@@ -136,8 +136,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                     function (response) {
 
                         if (response.Status) {
-                            modal.find("#previewer").html(response.Data.header + response.Data.body);
-
+                            //modal.find("#previewer").html(response.Data.header + response.Data.body);
+                            modal.find("#previewer").html(response.Data.body);
                         } else {
                             modal.find("#previewer").html("Error retrieving email details");
                         }

@@ -11,35 +11,8 @@ namespace Gabriels.CRM.LeadManagement
     public static class ContactController
     {
         #region Get Contacts/ Contact Groups/ Get Contacts Context
-        public static List<Dictionary<string, object>> GetContactsContext(UserType UserType, string IdUser, int IdAccount, int IdAccountGroup, string IdContacts, bool IncludeChildrenContactsOnly = false)
-        {
-            List<Dictionary<string, object>> contacts = new List<Dictionary<string, object>>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdAgent", (UserType==UserType.Agent)? IdUser:null),
-                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                                new SqlParameter("@IdAccount", IdAccount),
-                                                new SqlParameter("@Mode", 2),
-                                                new SqlParameter("@IdContacts", IdContacts),
-                                                new SqlParameter("@IncludeChildrenContactsOnly", IncludeChildrenContactsOnly?"Y":":N") 
-                                            };
-            try
-            {
-                DataSet agentContacts = DbHelperSQL.RunProcedure("usp_CRM_GetContacts", parameters, "Contacts");
-                if (agentContacts != null)
-                {
-                    contacts.AddRange(from DataRow record in agentContacts.Tables[0].Rows select record.Table.Columns.Cast<DataColumn>().ToDictionary<DataColumn, string, object>(Column => Column.ColumnName, Column => record[Column.ColumnName]));
-                }
+        
 
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM Agent Retrieving contacts for {0} Error ", IdUser), ex));
-
-            }
-            return contacts;
-        }
         public static ProcessActionResult GetContacts(string IdAgent, int IdAccount, int IdAccountGroup, int Mode = 1, string IdContacts = null)
         {
 

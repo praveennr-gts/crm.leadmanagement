@@ -1144,6 +1144,11 @@
   padding: 4px 7px;
   margin-right: 5px;
 }
+#activityHistory .comments {
+    max-height: 10em;
+    overflow-x: hidden;
+    overflow-y:auto
+}
 /* line 699, ../sass/crm.scss */
 #leadChart {
   height: 135px;

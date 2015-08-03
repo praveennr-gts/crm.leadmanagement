@@ -52,7 +52,6 @@ namespace Gabriels.CRM.LeadManagement
 
         List<ServiceProviderReview> GetServiceProviderReviews(int IdServiceProvider);
         List<EventTemplateAssociation> GetEventTemplateAssociations();
-        List<Dictionary<string, object>> GetContactsContext(string IdContacts, bool IncludeChildrenContactsOnly = false);
         Contact GetContact(int IdContact);
 
         ServiceProvider GetServiceProvider(int IdServiceProvider);
