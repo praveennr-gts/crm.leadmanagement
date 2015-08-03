@@ -63,7 +63,7 @@ namespace LeadManagement.Includes.ajax
                         {
                            
                              actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
-                            returnValue = LeadManagementHelper.Serialize(actionResult);
+                             returnValue = LeadManagementHelper.Serialize(actionResult);
 
                             
                         }

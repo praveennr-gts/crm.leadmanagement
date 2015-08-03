@@ -1925,10 +1925,16 @@ namespace Gabriels.CRM.LeadManagement
                                                                         ? Parameters.GetString("Body")
                                                                         : null));
 
+                        Template template = null;
+                        if(status)
+                        {
+                            template = GetTemplate(Parameters.GetInt("IdEmailTemplate"));
+                        }
                         return new ProcessActionResult
                                    {
                                        Status = status,
-                                       Message = (status) ? "Success updating template" : "Error updating template"
+                                       Message = (status) ? "Success updating template" : "Error updating template",
+                                       Data = new {template=template}
                                    };
 
                         #endregion

@@ -12,10 +12,6 @@
                         <label>Send a test to:</label>
                         <input type="text" placeholder="Email Address" name="Name" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Email address is required!" />
                     </div>
-					<div class="form-group">
-                        <label id="defaultFrmName">DefaultFromName:</label>
-                        <input type="text" placeholder="DefaultFromName" name="DefaultFromName" />
-                    </div>
                 </form>
             </div>
           

@@ -54,8 +54,9 @@
                     CKEDITOR.on('instanceReady', function (ev) {
                         ev.editor.setReadOnly(result.AllowUpdate == "N");
                     });
-
+                    console.log(result);
                     api.getViewCache("ckeditor").setData(result.Body);
+                    api.setViewCache("defaultFrom", result.DefaultFrom);
                     return this;
                 }
             }, this);
@@ -82,6 +83,9 @@
                             api.updateTemplate(params, function (result) {
                                 modalComplete(result);
                                 if (result.Status) {
+                                    var template = result.Data.template;
+                                    
+                                    api.setViewCache("defaultFrom", template.DefaultFrom);
                                     $("#templateName").html(params.Name);
                                     $("#templateDetails").find("input[name='Name']").val(params["Name"]);
                                     $("#templateDetails").find("input[name='Subject']").val(params["Subject"]);
@@ -123,26 +127,20 @@
             if (!modal.loaded) {
                 var form = modal.find("form:first");
                 modal.on("click.modalManager", ".js-send-email", function () {
-                    if (form.validationEngine("validate")) {
-                        var defaultFromName = modal.find('input[name="DefaultFromName"]').val();
-                        if (!(defaultFromName == "" || /^[0-9a-zA-Z\s]*$/.test(defaultFromName))) {
 
-                            $("#defaultFrmName").validationEngine('showPrompt', 'Only letters and space for DefaultFromName field. ', 'load');
-                            return;
-                        }
-                        api.sendTestEmail({
-                            "subject": $("#templateDetails").find("input[name='Subject']").val(),
-                            "to": modal.find('input[name="Name"]').val(),
-                            "defaultFromName": defaultFromName,
-                            "body": api.getViewCache("ckeditor").getData()
-                        },
-                            $(".btn-preview > span"),
-                            $("<span/>").append("<i class='icon-spinner icon-spin'></i>"),
-                            function (response) {
-                                UIManager.promptResult(response, "Send test email");
-                            });
-                        modal.modal('hide');
-                    }
+                    api.sendTestEmail({
+                        "subject": $("#templateDetails").find("input[name='Subject']").val(),
+                        "to": modal.find('input[name="Name"]').val(),
+                        "defaultFrom": api.getViewCache("defaultFrom"),
+                        "body": api.getViewCache("ckeditor").getData()
+                    },
+                        $(".btn-preview > span"),
+                        $("<span/>").append("<i class='icon-spinner icon-spin'></i>"),
+                        function (response) {
+                            UIManager.promptResult(response, "Send test email");
+                        });
+                    modal.modal('hide');
+
                 });
             };
             modal.modal("show");

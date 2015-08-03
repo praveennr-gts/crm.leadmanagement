@@ -216,8 +216,8 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.SendTestEmail:
                     {
                         url = LeadManagementHelper.FileServiceUrl + "/sendTestEmail";
-                        string defaultFrom = !String.IsNullOrEmpty(ActionParameters.GetString("defaultFromName"))
-                                                     ? ActionParameters.GetString("defaultFromName") + " <crm@gabriels.net>"
+                        string defaultFrom = !String.IsNullOrEmpty(ActionParameters.GetString("defaultFrom"))
+                                                     ? ActionParameters.GetString("defaultFrom")
                                                      : "";
                         string body = !String.IsNullOrEmpty(ActionParameters.GetString("body")) ? HttpUtility.UrlEncode(ActionParameters.GetString("body")) : "";
                         string subject = String.IsNullOrEmpty(ActionParameters.GetString("subject"))
