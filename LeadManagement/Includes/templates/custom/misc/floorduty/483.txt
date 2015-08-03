@@ -18,6 +18,6 @@
     <div class="label label-gray label-duty" style="font-size:1.1em;">Off Duty</div>
     <br/>
     <br/>
-    <button class="btn btn-primary btn-floor-duty">Request floor duty</button>
+    <button class="btn btn-primary btn-floor-duty">Request Floor Duty</button>
     {{/onduty}}    
 {{/floordutyinfo}}

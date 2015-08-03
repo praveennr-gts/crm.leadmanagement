@@ -232,7 +232,7 @@
                         <td><div>{{DisplayType}}</div></td>                                           
                         <td>
                             <div class="status">{{DateCreated}}{{#ValidationStatus}}<span class="label label-blue">{{ValidationStatus}}</span>{{/ValidationStatus}}</div>
-                            <div>{{#wrapped}}{{Comments}}{{/wrapped}}</div>
+                            <div>{{#wrapped}}{{{Comments}}}{{/wrapped}}</div>
                         </td>
                     </tr>
                     {{/ActivitiesFiltered}}
