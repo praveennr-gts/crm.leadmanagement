@@ -140,14 +140,14 @@
 
                     data.columns = result.Data.reportData.Columns.map(function (ele) {
                         return { "column": ele };
-                    }); 
+                    });
 
 
                     var template = $("#tpl_report").text();
                     var html = Mustache.render(template, data);
                     var rows = "";
-                    if(showSubtotal) {
-                         var currentDate = "";
+                    if (showSubtotal) {
+                        var currentDate = "";
 
                         //var subtotal = { "Affinity Revenue": 0, "Xcelerate Revenue": 0 };
                         var subtotal = {};
@@ -157,39 +157,39 @@
                         }
 
                     }
-                   
+
 
 
                     datarows.forEach(function (ele, ind) {
-                    if(showSubtotal) {
-                        if (currentDate == "") {
-                            currentDate = ele[subtotalKey]; // ele["Date Closed"];
-                        }
+                        if (showSubtotal) {
+                            if (currentDate == "") {
+                                currentDate = ele[subtotalKey]; // ele["Date Closed"];
+                            }
 
-                        if (currentDate != ele[subtotalKey]) { //ele["Date Closed"]) {
+                            if (currentDate != ele[subtotalKey]) { //ele["Date Closed"]) {
 
-                            //var subtotalRow = "<tr><td></td><td></td><th>" + currentDate + "</th><th>" + subtotal["Affinity Revenue"] + "</th><th>" + subtotal["Xcelerate Revenue"] + "</th></tr>";
-                            var subtotalRow = "<tr><td></td><td></td><th>" + currentDate + "</th>";
+                                //var subtotalRow = "<tr><td></td><td></td><th>" + currentDate + "</th><th>" + subtotal["Affinity Revenue"] + "</th><th>" + subtotal["Xcelerate Revenue"] + "</th></tr>";
+                                var subtotalRow = "<tr><td></td><td></td><th>" + currentDate + "</th>";
+                                for (var i = 0; i < subtotalcolumns.length; i++) {
+
+                                    subtotalRow += "<th>Subtotal: " + subtotal[subtotalcolumns[i]] + "</th>";
+                                }
+                                subtotalRow += "</tr>";
+                                rows += subtotalRow;
+                                for (k in subtotal) {
+                                    subtotal[k] = 0;
+                                }
+                                currentDate = ele[subtotalKey]; //ele["Date Closed"];
+                            }
+
+                            //subtotal["Affinity Revenue"] += parseInt(ele["Affinity Revenue"]);
+                            //subtotal["Xcelerate Revenue"] += parseInt(ele["Xcelerate Revenue"]);
+
                             for (var i = 0; i < subtotalcolumns.length; i++) {
-
-                                subtotalRow += "<th>Subtotal: " + subtotal[subtotalcolumns[i]] + "</th>";
+                                subtotal[subtotalcolumns[i]] += parseInt(ele[subtotalcolumns[i]]);
                             }
-                            subtotalRow += "</tr>";
-                            rows += subtotalRow;
-                            for (k in subtotal) {
-                                subtotal[k] = 0;
-                            }
-                            currentDate = ele[subtotalKey]; //ele["Date Closed"];
                         }
 
-                        //subtotal["Affinity Revenue"] += parseInt(ele["Affinity Revenue"]);
-                        //subtotal["Xcelerate Revenue"] += parseInt(ele["Xcelerate Revenue"]);
-
-                        for (var i = 0; i < subtotalcolumns.length; i++) {
-                            subtotal[subtotalcolumns[i]] += parseInt(ele[subtotalcolumns[i]]);
-                        }
-                    }
-                        
 
 
                         var isSummaryRow = (ele["DataRowType"] == "SUMMARY");
@@ -229,7 +229,7 @@
                     });
 
                     //var subtotalRow = "<tr><td></td><td></td><th>" + currentDate + "</th><th>" + subtotal["Affinity Revenue"] + "</th><th>" + subtotal["Xcelerate Revenue"] + "</th></tr>";
-                    if(showSubtotal) {
+                    if (showSubtotal) {
                         var subtotalRow = "<tr><td></td><td></td><th>" + currentDate + "</th>";
                         for (var i = 0; i < subtotalcolumns.length; i++) {
                             subtotalRow += "<th>Subtotal: " + subtotal[subtotalcolumns[i]] + "</th>";
@@ -238,7 +238,7 @@
 
                         rows += subtotalRow;
                     }
-                    
+
 
                     $("#reportConfig").find('.icon-spin').remove();
                     $("#reportData").html(html).find("tbody").append(rows);
@@ -255,7 +255,8 @@
             e.preventDefault();
             var reportName = $(".report-name.active").text();
             var reportDate = $(".form_datetime[name=StartDate]").val() + " - " + $(".form_datetime[name=EndDate]").val();
-            var content = '<head><link href="http://crm-dev.gabriels.net/includes/css/application.css" type="text/css" rel="stylesheet" /><style>span.report-summary-label { float: left; color: rgb(130, 179, 70); font-size: 0.4em; font-weight: bold;} span.report-summary-data {float: right;font-weight: bold;color: rgb(102, 102, 102);} .thumb {width:78px;height:58px;} table {font-size:12px;}</style></head><body><div class="container"><div class="row"><div class="col-md-8 col-md-offset-2"><h3>' + reportName + '</h3><h5>' + reportDate + '</h5>' + $("#reportData").html() + '</div></div></div></body>';
+            var domainName = window.location.hostname;
+            var content = '<head><link href="http://' + domainName + '/includes/css/application.css" type="text/css" rel="stylesheet" /><style>span.report-summary-label { float: left; color: rgb(130, 179, 70); font-size: 0.4em; font-weight: bold;} span.report-summary-data {float: right;font-weight: bold;color: rgb(102, 102, 102);} .thumb {width:78px;height:58px;} table {font-size:12px;}</style></head><body><div class="container"><div class="row"><div class="col-md-12"><h3>' + reportName + '</h3><h5>' + reportDate + '</h5>' + $("#reportData").html() + '</div></div></div></body>';
             var myReport = window.open('', 'myReport');
 
             myReport.document.write(content);
