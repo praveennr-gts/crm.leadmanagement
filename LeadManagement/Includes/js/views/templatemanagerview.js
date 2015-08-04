@@ -160,7 +160,7 @@
                 'modal-template',
                 { "title": "Add Template", "Name": "", "IdEmailTemplateGroup": 0, "DefaultCC": "", "DefaultBCC": "", "Subject": "", IsShared: api.getUserType() == "Broker" ? "Y" : "N" },
                 function (formData, modalComplete) {
-                    var params = $.extend({ "Body": "", IsShared: $('.isShared').prop('checked') ? "Y" : "N" }, formData);
+                    var params = $.extend({ "Body": "", IsShared: $('.isShared').prop('checked') ? "Y" : "N" , idEmailTemplateType:20}, formData);
 
                     
                     api.addTemplate(params, function (result) {

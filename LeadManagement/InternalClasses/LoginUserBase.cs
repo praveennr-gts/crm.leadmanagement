@@ -1866,6 +1866,7 @@ namespace Gabriels.CRM.LeadManagement
                         #region Case AddTemplate
 
                     case PageAction.AddTemplate:
+
                         int idEmailTemlate = TemplateController.AddTemplate(this.IdAccount,
                                                                             this.IdAccountGroup,
                                                                             UserType==UserType.Agent?IdUser:"", 
@@ -1883,7 +1884,11 @@ namespace Gabriels.CRM.LeadManagement
                                                                             ? Parameters.GetString("IsShared")
                                                                             : null),
                                                                             Parameters.GetString("Subject"),
-                                                                            Parameters.GetString("Body"));
+                                                                            Parameters.GetString("Body"),
+                                                                            (Parameters.Exists("IdEmailTemplateType")&&
+                                                                            Parameters.GetInt("IdEmailTemplateType") > 0
+                                                                            ? Parameters.GetInt("IdEmailTemplateType")
+                                                                            : 20));
                         return new ProcessActionResult
                                    {
                                        Status = (idEmailTemlate > 0),
