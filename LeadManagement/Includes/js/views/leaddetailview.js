@@ -253,39 +253,64 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
             addDripCampaign: function () {
 
                 var loadLeadData = $.proxy(this.loadLeadData, this);
-
                 api.getWorkflows({}, function (response) {
                     if (response.Status) {
                         var data = response.Data.workflows;
                         var workflows = [];
+                        var in_progress_workflows = [];
                         $.each(data, function (ind, ele) {
                             var assignedWorkflow = api.getViewCache("leadContext").DripMarketingCampaigns.filter(function (campaign) {
                                 return ele.IdDripMarketingWorkflow == campaign.IdDripMarketingWorkflow && campaign.Active == "Active";
                             });
 
                             if (assignedWorkflow.length) {
-                                ele["Active"] = true;
+                                //ele["Active"] = true;
+                                in_progress_workflows.push(ele);
                             } else {
-                                ele["Active"] = false;
+                                //ele["Active"] = false;
+                                workflows.push(ele);
                             }
-                            workflows.push(ele);
+
                         });
-
-                        var modal = UIManager.loadModal('modal-add-drip', { "workflows": workflows }, {}, null, true);
-
-                        if (!modal.loaded) {
-                            modal.on("click", ".btn-dripmarketing", function (e) {
-                                var oButton = $(e.currentTarget);
-                                var id = oButton.parent().data("id");
-                                var params = $.extend({}, { idlead: api.getViewCache("idLead"), IdDripMarketingWorkflow: id });
-
+                        var modal = UIManager.loadModal('modal-add-drip', { "in_progress_workflows": in_progress_workflows, workflows: workflows }, {},
+                            function (formData, modalComplete) {
+                                //var id = $("#dripMarketingWorkflow").val();
+                                //var startDate = modal.find(".form_date_time[name=StartDate]").val();
+                                //var params = $.extend({}, { idlead: api.getViewCache("idLead"), IdDripMarketingWorkflow: id, StartDate: startDate });
+                                var params = $.extend({}, { idlead: api.getViewCache("idLead") }, formData);
+                                console.log(params);
                                 api.addDripMarketingCampaign(params, function (result) {
+                                    modalComplete(result);
                                     if (result.Status) {
-                                        oButton.parent().html('<button type="button" class="btn btn-gray" disabled="disabled">In Progress</button>');
                                         loadLeadData();
                                     }
                                 });
+                            }, true);
+
+                        modal.find(".form_datetime").datetimepicker({
+                            format: "m/d/yyyy",
+                            autoclose: true,
+                            startView: "month",
+                            minView: "month",
+                            maxView: "month",
+                            todayBtn: true,
+                            minuteStep: 15,
+                            startDate: getTodayDate("yyyy-mm-dd"),
+                            pickerPosition: "bottom-left"
+                        });
+                        $(".form_datetime[name='StartDate']").datetimepicker("setDate", new Date());
+                        modal.find(".uniform").uniform();
+                        modal.find("#dripMarketingConfig").hide();
+                        if (!modal.loaded) {
+                            modal.on("change", "#dripMarketingWorkflow", function (e) {
+                                var id = $("#dripMarketingWorkflow").val();
+                                if (id == "") {
+                                    modal.find("#dripMarketingConfig").hide();
+                                } else {
+                                    modal.find("#dripMarketingConfig").show();
+                                }
                             });
+
                             modal.modal("show");
                         }
                     }

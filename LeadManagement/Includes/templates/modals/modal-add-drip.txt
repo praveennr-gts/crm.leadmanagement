@@ -8,31 +8,47 @@
 
             <div class="modal-body">
                 <form id="dripMarketing" class="fill-up">
-				{{#workflows}}
-                    <div class="row">
-                        <div class="col-lg-6">
-                            <div class="form-group">
-                                <label><span class="label label-purple">{{Name}}</span></label>
-                                <blockquote class="note" style="padding:5px">{{Description}}</blockquote>
-                            </div>
-                        </div>
-                        <div class="col-lg-6">
-                            
-                            <div class="form-group" data-id="{{IdDripMarketingWorkflow}}">
-                                {{^Active}}
-									<button type="button" class="btn btn-green btn-dripmarketing" >Activate Drip Marketing Campaign</button>
-                                {{/Active}}
-                                {{#Active}}
+                    {{#in_progress_workflows}}
+					<div class="row">
+						<div class="col-lg-6">
+							<div class="form-group">
+								<label><span class="label label-purple">{{Name}}</span></label>
+								<blockquote class="note" style="padding:5px">{{Description}}</blockquote>
+							</div>
+						</div>
+						<div class="col-lg-6">
+							<div class="form-group" data-id="{{IdDripMarketingWorkflow}}">
 									<button type="button" class="btn btn-gray" disabled="disabled">In Progress</button>
-								{{/Active}}
-                            </div>
-
-                        </div>
-                    </div>
-                    <div class="divider"><span></span></div>
-				{{/workflows}}
+							</div>
+						</div>
+					</div>
+					<div class="divider"><span></span></div>
+					{{/in_progress_workflows}}
+					{{#workflows.0}}
+					<div class="row">
+						<div class="col-lg-6">
+							<div class="form-group">
+								<select class="uniform" id="dripMarketingWorkflow" name="dripMarketingWorkflow">
+									<option value="">--add drip marketing--</option>
+									{{#workflows}}
+									<option value="{{IdDripMarketingWorkflow}}">{{Name}}</option>
+									{{/workflows}}
+								</select>
+							</div>
+						</div>
+					</div>
+					<div class="row" id="dripMarketingConfig">
+						<div class="col-lg-6">
+							<input type="text" class="form_datetime validate[required]" placeholder="StartDate" name="StartDate">
+						</div>
+						<div class="col-lg-6">
+							<div class="form-group" data-id="{{IdDripMarketingWorkflow}}">
+								<button type="button" class="btn btn-submit btn-green btn-dripmarketing" >Activate Drip Marketing Campaign</button>
+							</div>
+						</div>
+					</div>
+					{{/workflows.0}}
                 </form>
-				
             </div>
           
             <div class="modal-footer">

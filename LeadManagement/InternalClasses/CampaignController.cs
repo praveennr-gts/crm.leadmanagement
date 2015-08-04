@@ -577,13 +577,14 @@ namespace Gabriels.CRM.LeadManagement
         }
 
 
-        public static bool AddDripMarketingCompaign (int IdLead, int IdDripMarketingWorkflow, string CreatedBy)
+        public static bool AddDripMarketingCompaign (int IdLead, int IdDripMarketingWorkflow, string CreatedBy, string StartDate)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdLead", IdLead),
                                                 new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow),
-                                                new SqlParameter("@CreatedBy ", CreatedBy)
+                                                new SqlParameter("@CreatedBy ", CreatedBy),
+                                                new SqlParameter("@StartDate ", StartDate)
                                             };
             try
             {

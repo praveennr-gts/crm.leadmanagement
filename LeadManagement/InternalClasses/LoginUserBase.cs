@@ -266,7 +266,14 @@ namespace Gabriels.CRM.LeadManagement
 
             if (_EneRecord.Count > 0)
             {
-                _Token = Token; // Guid.NewGuid().ToString().Replace("-", "");
+                _Token = Token; 
+
+            }else
+            {
+                //the issue with endeca...
+                ExceptionLogger.LogException(
+                   new CRMException(String.Format("LoginUserBase:Endeca.GetRecord no record returned for LoginUserEndecaId[{0}], WebsiteId [{1}], CRM UserId [{2}], Token [{3}] ", LoginUserEndecaId, this.Website.IdWebsite, IdUser, this.Token)));
+
             }
 
             Email = UserEmail;
@@ -386,7 +393,7 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM Get render context for logged in user {0} Error ", IdUser), ex));
+                    new CRMException(String.Format("CRM Get render context for logged in user {0} [athentication token {1}] Error ", IdUser, this.Token), ex));
 
             }
             return renderContext;
@@ -1407,7 +1414,10 @@ namespace Gabriels.CRM.LeadManagement
                     case PageAction.AddDripMarketingCampaign:
 
 
-                        status = CampaignController.AddDripMarketingCompaign(Parameters.GetInt("idlead"), Parameters.GetInt("iddripmarketingworkflow"), IdUser);
+                        status = CampaignController.AddDripMarketingCompaign(Parameters.GetInt("idlead"), 
+                                                                             Parameters.GetInt("dripmarketingworkflow"), 
+                                                                             IdUser,
+                                                                             Parameters.GetString("StartDate"));
 
                         return new ProcessActionResult
                         {

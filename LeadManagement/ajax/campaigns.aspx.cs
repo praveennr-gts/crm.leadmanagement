@@ -67,6 +67,7 @@ namespace LeadManagement.Includes.ajax
                     {
                         
                         List<DripMarketingWorkflow> workflows = curLoginUser.GetDripMarketingWorkflows();
+
                         actionResult = new ProcessActionResult {Status = true, Data = new {workflows = workflows}};
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                          break;
