@@ -138,12 +138,9 @@
                     var subtotalKey = result.Data.reportData.SubtotalKey;
                     var showSubtotal = (subtotalcolumns && subtotalKey) || false;
 
-                    if (showSubtotal) {
-                       
-                        data.columns = result.Data.reportData.Columns.map(function (ele) {
-                            return { "column": ele };
-                        }); 
-                    }
+                    data.columns = result.Data.reportData.Columns.map(function (ele) {
+                        return { "column": ele };
+                    }); 
 
 
                     var template = $("#tpl_report").text();
