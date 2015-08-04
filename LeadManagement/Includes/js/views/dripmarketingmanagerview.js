@@ -254,7 +254,7 @@
 
 
                     var modal = UIManager.loadModal('modal-drip-workflow',
-                                { title: 'Drip Marketing Workflow', "Template": templates },
+                                { title: 'Workflow', "Template": templates },
                                 modalDefaults,
                                 modalCallback, true);
 

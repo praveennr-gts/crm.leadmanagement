@@ -2,7 +2,7 @@
     <div class="row">
         <div class="area-top clearfix">
             <div class="pull-left header">
-                <h3 class="title"><i class="icon-cogs"></i>Drip Marketing</h3>                
+                <h3 class="title"><i class="icon-cogs"></i>Workflow</h3>                
             </div>
 
            
@@ -25,7 +25,7 @@
 
             <div class="breadcrumb-button">
                 <span class="breadcrumb-label">
-                    <i class="icon-cogs"></i> Drip Marketing
+                    <i class="icon-cogs"></i> Workflows
                 </span>
                 <span class="breadcrumb-arrow">
                     <span></span>
@@ -42,7 +42,7 @@
             <div class="row action-nav-row">
                <div class="col-sm-3 action-nav-button ">
                     <a href="javascript:void(0);" id="btn_addCampaign">                      
-                        <span>Add Drip Campaign</span>
+                        <span>Add Workflow</span>
                     </a>
                     <span class="triangle-button orange"><i class="icon-plus"></i></span>
                 </div>
@@ -54,7 +54,7 @@
 <div class="container">
     <div class="box">
         <div class="box-header">
-            <span class="title">Drip Marketing Campaigns</span>
+            <span class="title">Workflows</span>
             <ul class="box-toolbar">
                 <li><span id="lbl_count" class="label label-green">-</span></li>
             </ul>
@@ -67,7 +67,7 @@
                         <thead class="show-mobile">
                             <tr>
                                 <th>
-                                    <div>Campaign Name</div>
+                                    <div>Workflow Name</div>
                                 </th>
                                 <th>
                                     <div>Start Date</div>
@@ -85,7 +85,7 @@
                         <thead class="show-browser">
                             <tr>
                                  <th>
-                                    <div>Campaign Name</div>
+                                    <div>Workflow Name</div>
                                 </th>
                                 <th>
                                     <div>Date Created</div>

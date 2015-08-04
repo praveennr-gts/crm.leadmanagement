@@ -1,9 +1,9 @@
-﻿<div class="modal fade" data-title="Add Drip Marketing Campaign">
+﻿<div class="modal fade" data-title="Add Workflow">
     <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header">
             <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-            <h6 class="modal-title">Add Drip Marketing Campaign</h6>
+            <h6 class="modal-title">Add Workflow</h6>
           </div>
 
             <div class="modal-body">
@@ -29,7 +29,7 @@
 						<div class="col-lg-6">
 							<div class="form-group">
 								<select class="uniform" id="dripMarketingWorkflow" name="dripMarketingWorkflow">
-									<option value="">--add drip marketing--</option>
+									<option value="">--add workflow--</option>
 									{{#workflows}}
 									<option value="{{IdDripMarketingWorkflow}}">{{Name}}</option>
 									{{/workflows}}
@@ -43,7 +43,7 @@
 						</div>
 						<div class="col-lg-6">
 							<div class="form-group" data-id="{{IdDripMarketingWorkflow}}">
-								<button type="button" class="btn btn-submit btn-green btn-dripmarketing" >Activate Drip Marketing Campaign</button>
+								<button type="button" class="btn btn-submit btn-green btn-dripmarketing" >Activate Workflow</button>
 							</div>
 						</div>
 					</div>

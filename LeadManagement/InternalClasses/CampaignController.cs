@@ -294,7 +294,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving Drip Marketing Campaigns for {0} Error ", IdAgent ?? IdAccount.ToString()), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving Drip Marketing workflows for {0} Error ", IdAgent ?? IdAccount.ToString()), ex));
 
             }
 

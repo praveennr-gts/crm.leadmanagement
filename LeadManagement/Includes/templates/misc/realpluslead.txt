@@ -257,7 +257,7 @@
 </div>
 
 {{#enableDripMarketing}}
-<!-- Drip Marketing -->
+<!-- Drip Marketing Workflow -->
 <div class="box">
     <div class="box-header">
         <span class="title">Drip Marketing</span>

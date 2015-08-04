@@ -147,7 +147,7 @@
                 {{#enableDripMarketing}}
                 <li>
                     <a data-ref="dripmarketingmanager">
-                        Drip Marketing 
+                        Workflow
                     </a>
                 </li>
                 {{/enableDripMarketing}}
