@@ -219,7 +219,7 @@
                         <td><div>{{DisplayType}}</div></td>                                           
                         <td>
                             <div class="status">{{DateCreated}}{{#ValidationStatus}}<span class="label label-blue">{{ValidationStatus}}</span>{{/ValidationStatus}}</div>
-                            <div>{{#wrapped}}{{Comments}}{{/wrapped}}</div>
+                            <div>{{#wrapped}}{{{Comments}}}{{/wrapped}}</div>
                         </td>
                     </tr>
                     {{/ActivitiesFiltered}}
@@ -290,7 +290,7 @@
 		<li class="active">
             <a href="#myCampaigns" data-toggle="tab">
                 <i class="icon-bullhorn"></i>
-                <span>Listing Search</span>
+                <span>Listing Searches</span>
                 <span class="label label-green">{{LeadListingSearchCampaignCount}}</span>   
             </a>
         </li>
@@ -298,7 +298,7 @@
         <li>
             <a href="#dripmarketingcampaigns" data-toggle="tab">
                 <i class="icon-cogs"></i>
-                <span>Workflow</span>
+                <span>Workflows</span>
                 <span class="label label-green">{{LeadDripMarketingCampaignCount}}</span>   
             </a>
         </li>

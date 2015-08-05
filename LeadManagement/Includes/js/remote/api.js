@@ -28,10 +28,7 @@ define(['config'], function (config) {
     //---------------------------END PAYMENTS---------------------------------------
 
     //---------------------------LEADS----------------------------------------------
-    api.saveCustomerAccountHealthSurvey = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/leads.aspx", "SaveCustomerAccountHealthSurvey", params, callback);
-    };
+   
     api.addLeadListingAssociation = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "AddLeadListingAssociation", params, callback);
@@ -234,6 +231,10 @@ define(['config'], function (config) {
     api.xcelerateConnectSendLink = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/email.aspx", "XcelerateConnectSendLink", params, callback);
+    };
+    api.saveCustomerAccountHealthSurvey = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/email.aspx", "SaveCustomerAccountHealthSurvey", params, callback);
     };
 
     //---------------------------END LEADS---------------------------------------------------

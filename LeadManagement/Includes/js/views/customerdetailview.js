@@ -109,7 +109,26 @@
             "click .js-cancel-update": "cancelUpdatingStatus",
             "click #btn_betasitesetup": "setupBetaSite",
             "click #btn_change_status": "changeStatus",
-            "click #btn_survey": "makeSurveyCall"
+            "click #btn_survey": "makeSurveyCall",
+            "click .btn-campaignemail-detail": "getCampaignEmailById"
+        },
+        getCampaignEmailById: function (e) {
+
+            var idCampaignEmail = $(e.currentTarget).data("id");
+            var modal = UIManager.loadModal('modal-campaign-email', {}, {});
+            modal.find("#previewer").html("");
+            modal.modal("show");
+            api.getCampaignEmailById({ IdCampaignEmail: idCampaignEmail, IdContact: api.getViewCache("contactContext").IdContact },
+                    function (response) {
+
+                        if (response.Status) {
+                            //modal.find("#previewer").html(response.Data.header + response.Data.body);
+                            modal.find("#previewer").html(response.Data.body);
+                        } else {
+                            modal.find("#previewer").html("Error retrieving email details");
+                        }
+
+                    }, $("#previewer"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
         },
         makeSurveyCall: function () {
             var lead = api.getViewCache("leadContext");
@@ -159,7 +178,7 @@
             //var loadLeadData = $.proxy(this.loadLeadData, this);
             var modal = UIManager.loadModal(
             'modal-survey',
-            { "title": "Account Health Call Survey", "questionnaire": questionnaire },
+            { "title": "Customer Expirience Survey", "questionnaire": questionnaire },
             {
                 "RatingOverall": "",
                 "RatingAffinity": "",
@@ -170,8 +189,30 @@
 
             },
             function (formData, modalComplete) {
-                var params = $.extend({idlead:api.getViewCache("idLead")}, formData);
-                //validation?
+                var survey = [];
+                for (p in formData) {
+                    var question = questionnaire.filter(function (q) {
+                        return q.name == p;
+                    });
+                    if (question.length > 0) {
+                        //"<h6>" + question[0].question + "</h6>";
+                        if (question[0].isMultiple) {
+                            var answer = question[0].answers.filter(function (a) {
+                                return a.value == formData[p];
+                            });
+                            if (answer.length > 0) {
+                                survey.push("<h5>" + question[0].question + "</h5>" + "<p>" + answer[0].key + "</p>");
+                            }else {
+                                survey.push("<h5>" + question[0].question + "</h5>" + "<p>N/A</p>");
+                            }
+                        } else {
+                            survey.push("<h5>" + question[0].question + "</h5>" + "<p>" + formData[p] + "</p>");
+                        }
+                    }
+                }
+                
+                var params = $.extend({ idlead: api.getViewCache("idLead"), idcontact: api.getViewCache("leadContext").IdContact, surveyResponse:survey.join("") }, formData);
+                
                 console.log(params);
                 api.saveCustomerAccountHealthSurvey(params, function (response) {
                     modalComplete(response);

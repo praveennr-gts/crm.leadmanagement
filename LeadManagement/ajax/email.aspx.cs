@@ -15,9 +15,11 @@ namespace LeadManagement.Includes.ajax
 {
     public class email : BaseAjaxPage
     {
+        
         protected void Page_Load(object Sender, EventArgs E)
         {
             bool childContactsOnly = false;
+            
             switch (Action)
             {
               #region XcelerateConnectSendLink
@@ -50,6 +52,8 @@ namespace LeadManagement.Includes.ajax
                                 "",
                                 "",
                                 false);
+                           ProcessActionResult result = new ProcessActionResult() { Status = true };
+                           Response.Write(LeadManagementHelper.Serialize(result));
                            
                        }
                        else
@@ -155,9 +159,69 @@ namespace LeadManagement.Includes.ajax
                                 idRecords,
                                 scheduledDateTime,
                                 childContactsOnly);
+                    ProcessActionResult result = new ProcessActionResult() { Status = true };
+                    Response.Write(LeadManagementHelper.Serialize(result));
                        
                         break;
                 }
+                #endregion
+              #region SaveCustomerAccountHealthSurvey
+                //Template surveyTemplate = GetTemplate(188); //hardcoded special template both the dev and gts have the same id for the template
+
+                    //    List<SqlParameter> parameters = new List<SqlParameter>
+                    //                        {
+                    //                            new SqlParameter("@IdContacts", Parameters.GetInt("IdContact")),
+                    //                            new SqlParameter("@IdStatusGroups", ""),
+                    //                            new SqlParameter("@IdContactGroups", ""),
+                    //                            new SqlParameter("@IdTagGroups", ""),
+                    //                            new SqlParameter("@IdLeadTypeGroups", ""),
+                    //                            new SqlParameter("@AuthenticationToken", this.Token),
+                    //                            new SqlParameter("@Body", surveyTemplate.Body.Replace("{{SurveyResponse}}",Parameters.GetString("SurveyResponse"))),
+                    //                            new SqlParameter("@BCCAddress", surveyTemplate.DefaultBCC),
+                    //                            new SqlParameter("@Subject", surveyTemplate.Subject),
+                    //                            new SqlParameter("@FromAddress", surveyTemplate.DefaultFrom),
+                    //                            new SqlParameter("@CCAddress", surveyTemplate.DefaultCC ),
+                    //                            new SqlParameter("@IncludeChildrenContactsOnly", "Y")
+                    //                        };
+                    //    string parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}',", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
+
+                    //    try
+                    //    {
+                    //        int rowsAffected = 0;
+                    //        DbHelperSQL.RunProcedure("usp_Utility_PushDripCampaignQueue", parameters.ToArray(), out rowsAffected);
+                    //    }
+                    //    catch (Exception ex)
+                    //    {
+                    //        ExceptionLogger.LogException(new CRMException(String.Format("Survey Drip Email  [{0}] ", parametersValues), ex));
+                    //    }
+
+                case PageAction.SaveCustomerAccountHealthSurvey:
+                {
+                    
+                    Template surveyTemplate = curLoginUser.GetTemplate(188); //SPECIAL 
+                    Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
+                    PushDripCampaignQueue(ActionParameters.GetString("IdContact"),
+                                            "",
+                                            "",
+                                            "",
+                                            "",
+                                            curLoginUser.Token,
+                                            0,
+                                            ActionParameters.GetString("SurveyResponse"),
+                                            surveyTemplate.Body.Replace("{{SurveyResponse}}",
+                                                                        ActionParameters.GetString("SurveyResponse")),
+                                            surveyTemplate.Subject,
+                                            surveyTemplate.DefaultFrom,
+                                            surveyTemplate.DefaultCC,
+                                            surveyTemplate.DefaultBCC,
+                                            "",
+                                            "",
+                                            true);
+                    ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                    Response.Write(LeadManagementHelper.Serialize(actionResult));
+                    break;
+                }
+
                 #endregion
             }
             
@@ -226,8 +290,7 @@ namespace LeadManagement.Includes.ajax
                 ExceptionLogger.LogException(new CRMException(String.Format("QueueDripCampaignQueue [{0}] ", parametersValues), ex));
             }
 
-            ProcessActionResult result = new ProcessActionResult() { Status = true };
-            Response.Write(LeadManagementHelper.Serialize(result));
+            
 
         }
        

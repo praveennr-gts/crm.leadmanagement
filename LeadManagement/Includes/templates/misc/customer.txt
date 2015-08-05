@@ -188,7 +188,12 @@
                     <tr class="datarow">
                         <td><div>{{DisplayType}}</div></td>                                           
                         <td><div class="status">{{DateCreated}}{{#ValidationStatus}}<span class="label label-blue">{{ValidationStatus}}</span>{{/ValidationStatus}}</div></td>
-                        <td><div>{{#wrapped}}{{{Comments}}}{{/wrapped}}</div></td>
+                        <td><div class="comments">{{#wrapped}}{{{Comments}}}{{/wrapped}}</div></td>
+                        <td style="width:60px;">
+                            {{#IdCampaignEmail}}
+								<button class="tip btn-campaignemail-detail btn btn-blue" data-id="{{IdCampaignEmail}}"  title="" data-original-title="Details"><i class="icon-book"></i></button>
+                            {{/IdCampaignEmail}}
+                        </td>
                     </tr>
                     {{/ActivitiesFiltered}}
                 </tbody>

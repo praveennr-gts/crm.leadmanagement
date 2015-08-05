@@ -273,8 +273,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.DeleteLead:
                 case PageAction.UpdateLeadStatus:
                 case PageAction.XcelerateConnect:
-                case PageAction.SaveCustomerAccountHealthSurvey:
-                    {
+                {
                         Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
                         if (lead == null)
                         {
