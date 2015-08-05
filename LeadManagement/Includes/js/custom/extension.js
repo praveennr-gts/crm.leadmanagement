@@ -118,13 +118,13 @@ function getValueByKey(arrKvpLookup, value) {
 
     return result;
 };
-function getShortDateString(date, format) {
+function getShortDateString(date, format, removePadding) {
     format = format || "mm/dd/yyyy";
-    
-    var dd = date.getDate() < 10 ? "0" + date.getDate() : date.getDate();
-    var mm = (date.getMonth() + 1) < 10 ? "0" + (date.getMonth() + 1) : date.getMonth() + 1; //January is 0!
+    removePadding = removePadding || false;
+    var padding = (removePadding) ? "" : "0";
+    var dd = date.getDate() < 10 ? padding + date.getDate() : date.getDate();
+    var mm = (date.getMonth() + 1) < 10 ? padding + (date.getMonth() + 1) : date.getMonth() + 1; //January is 0!
     var yyyy = date.getFullYear();
-
     return format.replace("mm", mm).replace("dd", dd).replace("yyyy", yyyy);
 }
 function getShortTimeString(date) {

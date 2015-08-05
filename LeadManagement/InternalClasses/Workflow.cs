@@ -10,12 +10,15 @@ namespace Gabriels.CRM.LeadManagement
         public int IdDripMarketingWorkflow { get; set; }
         public string  Name { get; set; }
         public string Description { get; set; }
+        public int Duration { get; set; }
+
         #endregion
         #region Constructor
 
         public DripMarketingWorkflow(DataRow Record)
         {
             IdDripMarketingWorkflow = Convert.ToInt32(Record["IdDripMarketingWorkflow"]);
+            Duration = Convert.ToInt32(Record["Duration"]);
             Name = Convert.ToString(Record["Name"]);
             Description = (Record.Table.Columns.Contains("Description")) ? Convert.ToString(Record["Description"]) : "";
         }
