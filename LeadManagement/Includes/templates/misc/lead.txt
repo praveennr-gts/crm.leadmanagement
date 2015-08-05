@@ -265,23 +265,7 @@
 <div class="box">
   <div class="box-header">
     <ul class="nav nav-tabs nav-tabs-left">
-        <li class="active">
-            <a href="#myCampaigns" data-toggle="tab">
-                <i class="icon-bullhorn"></i>
-                <span>Listing Search</span>
-                <span class="label label-green">{{LeadListingSearchCampaignCount}}</span>   
-            </a>
-        </li>
-		{{#enableDripMarketing}}
-        <li>
-            <a href="#dripmarketingcampaigns" data-toggle="tab">
-                <i class="icon-cogs"></i>
-                <span>Workflow</span>
-                <span class="label label-green">{{LeadDripMarketingCampaignCount}}</span>   
-            </a>
-        </li>
-		{{/enableDripMarketing}}
-      
+        
         <li>
             <a href="#contactedlistings" data-toggle="tab">
                 <i class="icon-home"></i>
@@ -303,132 +287,31 @@
                 <span class="label label-green">{{SavedSearchesCount}}</span> 
             </a>
         </li>
+		<li class="active">
+            <a href="#myCampaigns" data-toggle="tab">
+                <i class="icon-bullhorn"></i>
+                <span>Listing Search</span>
+                <span class="label label-green">{{LeadListingSearchCampaignCount}}</span>   
+            </a>
+        </li>
+		{{#enableDripMarketing}}
+        <li>
+            <a href="#dripmarketingcampaigns" data-toggle="tab">
+                <i class="icon-cogs"></i>
+                <span>Workflow</span>
+                <span class="label label-green">{{LeadDripMarketingCampaignCount}}</span>   
+            </a>
+        </li>
+		{{/enableDripMarketing}}
      
     </ul>
   </div>
 
   <div class="box-content">
     <div class="tab-content">
-        <div class="tab-pane active" id="myCampaigns">
-            <div id="leadCampaigns" >
-                {{^isMobile}}
-                <table class="dataTable table-normal">
-                    <thead>
-                        <tr>
-                            <th ><div>Campaign Name</div></th>
-                            <th ><div>Filters</div></th>
-							<th style="width: 70px;"><div>Status</div></th>
-                            <th style="width: 100px;"><div>Emails Sent</div></th>
-							<th style="width: 60px;"><div>Action</div></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {{#ListingSearchCampaigns}}
-                        <tr class="datarow" data-filters="{{SerializedFilters}}">
-                            <td><div>{{Name}}</div></td>                                   
-                            <td><div class="display-filters" style="line-height:2.4"></div></td>
-							<td ><div>{{Active}}</div></td>               
-                            <td >    
-                                <div class="progress tip" title="{{EmailOpened}} Checked">
-                                    <div class="progress-bar progress-blue" data-percent="{{Ratio}}" style="width: {{Ratio}}%"></div>
-                                </div><div class="stats-label">{{EmailSent}} Total</div>
-                            </td>
-                            <td >
-                                <button class="tip btn-campaign-detail btn btn-blue" data-id="{{Id}}"  title="" data-original-title="Details"><i class="icon-book"></i></button>
-                            </td>
-                        </tr>
-                        {{/ListingSearchCampaigns}}
-                        {{^ListingSearchCampaigns}}
-                        <tr><td>No record.</td></tr>
-                        {{/ListingSearchCampaigns}}
-                    </tbody>
-                </table> 
-                {{/isMobile}}
-
-                {{#isMobile}}
-                <table class="dataTable table-normal">
-                    <thead>
-                        <tr>
-                            <th><div>Campaign Name</div></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {{#ListingSearchCampaigns}}
-                        <tr class="datarow">
-                            <td>
-                                <div><a href="javascript:void(0);" data-id="{{Id}}" class="btn_detailCampaign">{{Name}}</a></div>                                 
-                                <div class="progress tip" title="{{EmailOpened}} Checked">
-                                    <div class="progress-bar progress-blue" data-percent="{{Ratio}}" style="width: {{Ratio}}%"></div>
-                                </div>
-                                <div class="stats-label">{{EmailSent}} Total</div>
-                            </td>
-                        </tr>
-                        {{/ListingSearchCampaigns}}
-                        {{^ListingSearchCampaigns}}
-                        <tr><td>No record.</td></tr>
-                        {{/ListingSearchCampaigns}}
-                    </tbody>
-                </table>    
-                {{/isMobile}}
-            </div>
-        </div>
-		{{#enableDripMarketing}}
-		<div class="tab-pane" id="dripmarketingcampaigns">
-        <div id="leadDripMarketingCampaigns" >
-            {{^isMobile}}
-            <table class="dataTable table-normal">
-                <thead>
-                    <tr>
-                        <th><div>Campaign Name</div></th>
-                        <th><div>Date Created</div></th>
-                        <th><div>Start Date</div></th>
-						<th><div>Task(s) Completed</div></th>
-                        <th><div>Status</div></th>                       
-                    </tr>
-                </thead>
-                <tbody>
-                   {{#DripMarketingCampaigns}}
-                    <tr class="datarow">
-                        <td><div><a href="javascript:void(0);" data-id="{{Id}}" class="btn_detailDripMarketingCampaign">{{Name}}</a></div></td>                                   
-                        <td><div>{{DateCreated}}</div></td>
-						<td><div>{{StartDate}}</div></td>
-						<td><div>{{Sequence}} out of {{MaxSequence}}</div></td>
-						<td><div>{{Active}}</div></td>                        
-                    </tr>
-                   {{/DripMarketingCampaigns}}
-                   {{^DripMarketingCampaigns}}
-                   <tr><td>No record.</td></tr>
-                   {{/DripMarketingCampaigns}}
-                </tbody>
-            </table> 
-            {{/isMobile}}
-
-            {{#isMobile}}
-            <table class="dataTable table-normal">
-                <thead>
-                    <tr>
-                        <th><div>Campaign Name</div></th>
-                    </tr>
-                </thead>
-                <tbody>
-                   {{#DripMarketingCampaigns}}
-                    <tr class="datarow">
-                        <td>
-                            <div><a href="javascript:void(0);" data-id="{{Id}}" class="btn_detailDripMarketingCampaign">{{Name}}</a></div>
-                        </td>
-                    </tr>
-                   {{/DripMarketingCampaigns}}
-                   {{^DripMarketingCampaigns}}
-                   <tr><td>No record.</td></tr>
-                   {{/DripMarketingCampaigns}}
-                </tbody>
-            </table>    
-            {{/isMobile}}
-        </div>
-      </div>
-	  {{/enableDripMarketing}}
+        
      
-      <div class="tab-pane" id="contactedlistings">
+      <div class="tab-pane active" id="contactedlistings">
             <div id="contactListings">
                 {{^isMobile}}
                 <table class="dataTable table-normal" style="table-layout:fixed;">
@@ -614,7 +497,124 @@
             {{/isMobile}}
         </div>
       </div>
-     
+     <div class="tab-pane" id="myCampaigns">
+            <div id="leadCampaigns" >
+                {{^isMobile}}
+                <table class="dataTable table-normal">
+                    <thead>
+                        <tr>
+                            <th ><div>Campaign Name</div></th>
+                            <th ><div>Filters</div></th>
+							<th style="width: 70px;"><div>Status</div></th>
+                            <th style="width: 100px;"><div>Emails Sent</div></th>
+							<th style="width: 60px;"><div>Action</div></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#ListingSearchCampaigns}}
+                        <tr class="datarow" data-filters="{{SerializedFilters}}">
+                            <td><div>{{Name}}</div></td>                                   
+                            <td><div class="display-filters" style="line-height:2.4"></div></td>
+							<td ><div>{{Active}}</div></td>               
+                            <td >    
+                                <div class="progress tip" title="{{EmailOpened}} Checked">
+                                    <div class="progress-bar progress-blue" data-percent="{{Ratio}}" style="width: {{Ratio}}%"></div>
+                                </div><div class="stats-label">{{EmailSent}} Total</div>
+                            </td>
+                            <td >
+                                <button class="tip btn-campaign-detail btn btn-blue" data-id="{{Id}}"  title="" data-original-title="Details"><i class="icon-book"></i></button>
+                            </td>
+                        </tr>
+                        {{/ListingSearchCampaigns}}
+                        {{^ListingSearchCampaigns}}
+                        <tr><td>No record.</td></tr>
+                        {{/ListingSearchCampaigns}}
+                    </tbody>
+                </table> 
+                {{/isMobile}}
+
+                {{#isMobile}}
+                <table class="dataTable table-normal">
+                    <thead>
+                        <tr>
+                            <th><div>Campaign Name</div></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#ListingSearchCampaigns}}
+                        <tr class="datarow">
+                            <td>
+                                <div><a href="javascript:void(0);" data-id="{{Id}}" class="btn_detailCampaign">{{Name}}</a></div>                                 
+                                <div class="progress tip" title="{{EmailOpened}} Checked">
+                                    <div class="progress-bar progress-blue" data-percent="{{Ratio}}" style="width: {{Ratio}}%"></div>
+                                </div>
+                                <div class="stats-label">{{EmailSent}} Total</div>
+                            </td>
+                        </tr>
+                        {{/ListingSearchCampaigns}}
+                        {{^ListingSearchCampaigns}}
+                        <tr><td>No record.</td></tr>
+                        {{/ListingSearchCampaigns}}
+                    </tbody>
+                </table>    
+                {{/isMobile}}
+            </div>
+        </div>
+		{{#enableDripMarketing}}
+		<div class="tab-pane" id="dripmarketingcampaigns">
+        <div id="leadDripMarketingCampaigns" >
+            {{^isMobile}}
+            <table class="dataTable table-normal">
+                <thead>
+                    <tr>
+                        <th><div>Campaign Name</div></th>
+                        <th><div>Date Created</div></th>
+                        <th><div>Start Date</div></th>
+						<th><div>Task(s) Completed</div></th>
+                        <th><div>Status</div></th>                       
+                    </tr>
+                </thead>
+                <tbody>
+                   {{#DripMarketingCampaigns}}
+                    <tr class="datarow">
+                        <td><div><a href="javascript:void(0);" data-id="{{Id}}" class="btn_detailDripMarketingCampaign">{{Name}}</a></div></td>                                   
+                        <td><div>{{DateCreated}}</div></td>
+						<td><div>{{StartDate}}</div></td>
+						<td><div>{{Sequence}} out of {{MaxSequence}}</div></td>
+						<td><div>{{Active}}</div></td>                        
+                    </tr>
+                   {{/DripMarketingCampaigns}}
+                   {{^DripMarketingCampaigns}}
+                   <tr><td>No record.</td></tr>
+                   {{/DripMarketingCampaigns}}
+                </tbody>
+            </table> 
+            {{/isMobile}}
+
+            {{#isMobile}}
+            <table class="dataTable table-normal">
+                <thead>
+                    <tr>
+                        <th><div>Campaign Name</div></th>
+                    </tr>
+                </thead>
+                <tbody>
+                   {{#DripMarketingCampaigns}}
+                    <tr class="datarow">
+                        <td>
+                            <div><a href="javascript:void(0);" data-id="{{Id}}" class="btn_detailDripMarketingCampaign">{{Name}}</a></div>
+                        </td>
+                    </tr>
+                   {{/DripMarketingCampaigns}}
+                   {{^DripMarketingCampaigns}}
+                   <tr><td>No record.</td></tr>
+                   {{/DripMarketingCampaigns}}
+                </tbody>
+            </table>    
+            {{/isMobile}}
+        </div>
+      </div>
+	  {{/enableDripMarketing}}
 
     </div>
 

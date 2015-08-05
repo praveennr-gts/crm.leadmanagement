@@ -37,6 +37,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdContact", IdContact ),
                                                 new SqlParameter("@AuthenticationToken", AuthenticationToken)                                               
                                             };
+
+            string parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}',", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
             try
             {
                 int rowsAffected = 0;
