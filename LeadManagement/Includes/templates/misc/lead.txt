@@ -266,7 +266,7 @@
   <div class="box-header">
     <ul class="nav nav-tabs nav-tabs-left">
         
-        <li>
+        <li  class="active">
             <a href="#contactedlistings" data-toggle="tab">
                 <i class="icon-home"></i>
                 <span>Contacted Listings</span>
@@ -287,7 +287,7 @@
                 <span class="label label-green">{{SavedSearchesCount}}</span> 
             </a>
         </li>
-		<li class="active">
+		<li>
             <a href="#myCampaigns" data-toggle="tab">
                 <i class="icon-bullhorn"></i>
                 <span>Listing Searches</span>
