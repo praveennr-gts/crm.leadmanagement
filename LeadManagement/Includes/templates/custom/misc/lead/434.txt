@@ -380,7 +380,7 @@
                 <tbody>
                    {{#DripMarketingCampaigns}}
                     <tr class="datarow">
-                        <td><div><a href="javascript:void(0);" data-id="{{Id}}" class="btn_detailDripMarketingCampaign">{{Name}}</a></div></td>                                   
+                        <td><div>{{Name}}</div></td>                                   
                         <td><div>{{DateCreated}}</div></td>
 						<td><div>{{StartDate}}</div></td>
 						<td><div>{{Sequence}} out of {{MaxSequence}}</div></td>

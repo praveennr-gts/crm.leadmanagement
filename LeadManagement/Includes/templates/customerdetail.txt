@@ -50,13 +50,7 @@
                     </a>
                     <span class="triangle-button red"><i class="icon-pencil"></i></span>
                 </div>
-				 <div class="col-sm-2 action-nav-button">
-                        <a href="javascript:void(0);" id="btn_change_status">                      
-                            <span>Change Status</span>
-                        </a>
-                        <span class="triangle-button gold"><i class="icon-bolt"></i></span>
-                    </div>
-                <div class="col-sm-2 action-nav-button">
+				<div class="col-sm-2 action-nav-button">
                     <a href="javascript:void(0);" id="btn_info" data-type='40'>
                         <span>Customer Info</span>
                     </a>
@@ -103,7 +97,9 @@
                         <ul>
                             <li class="show-browser"><a href="javascript:void(0);" class="activity" data-type='1'><i class="icon-hand-right"></i> Reassign</a></li>
                             <li><a href="javascript:void(0);" class="activity" data-type='30'><i class="icon-plus-sign"></i> Add Note</a></li>
-							<li><a href="javascript:void(0);" id="btn_survey"><i class="icon-phone"></i> Customer Expirience Survey</a></li>
+							<li><a href="javascript:void(0);" id="btn_drip_campaign"><i class="icon-cogs" ></i> Workflow</a></li>
+                            <li><a href="javascript:void(0);" id="btn_survey"><i class="icon-phone"></i> Customer Expirience Survey</a></li>
+							<li><a href="javascript:void(0);" id="btn_change_status"><i class="icon-bolt"></i> Change Status</a></li>
                             <li><a href="javascript:void(0);" id="btn_delete" data-type='40'><i class="icon-remove-sign"></i> Delete Customer</a></li>
 							<li><a href="javascript:void(0);" id="btn_managebilling" data-type='40'><i class="icon-money"></i> Manage Billing</a></li>                                                        
                         </ul>

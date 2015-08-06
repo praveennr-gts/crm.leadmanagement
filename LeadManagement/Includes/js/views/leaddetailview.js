@@ -121,7 +121,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                 "click  .toContactDetail": "editChildContact",
                 "click #btn_add_contact": "addContact",
                 "click #btn_addDeal": "addDeal",
-                "click .btn_detailDripMarketingCampaign": "displayWorkflow",
                 "click #btn_filter": "showFilterListingsWizard",
                 "click #btn_xcelerate": "xcelerateConnect",
                 "click #btn_associateListings": "associateListings"
@@ -257,22 +256,18 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                     if (response.Status) {
                         var data = response.Data.workflows;
                         var workflows = [];
-//                        var in_progress_workflows = [];
-//                        $.each(data, function (ind, ele) {
-//                            var assignedWorkflow = api.getViewCache("leadContext").DripMarketingCampaigns.filter(function (campaign) {
-//                                return ele.IdDripMarketingWorkflow == campaign.IdDripMarketingWorkflow && campaign.Active == "Active";
-//                            });
+                        
+                        $.each(data, function (ind, ele) {
+                            var assignedWorkflow = api.getViewCache("leadContext").DripMarketingCampaigns.filter(function (campaign) {
+                                return ele.IdDripMarketingWorkflow == campaign.IdDripMarketingWorkflow && campaign.Active == "Active";
+                            });
 
-//                            if (assignedWorkflow.length) {
-//                                //ele["Active"] = true;
-//                                in_progress_workflows.push(ele);
-//                            } else {
-//                                //ele["Active"] = false;
-//                                workflows.push(ele);
-//                            }
+                            if (!assignedWorkflow.length) {
+                                workflows.push(ele);
+                            }
 
-//                        });
-                        var modal = UIManager.loadModal('modal-add-drip', { "in_progress_workflows": in_progress_workflows, workflows: workflows }, {},
+                        });
+                        var modal = UIManager.loadModal('modal-add-drip', { workflows: workflows }, {},
                             function (formData, modalComplete) {
                                 var params = $.extend({}, { idlead: api.getViewCache("idLead") }, formData);
                                 api.addDripMarketingCampaign(params, function (result) {
