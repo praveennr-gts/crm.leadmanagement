@@ -11,7 +11,7 @@ var template = {
       "page-width" : "8.63in",
       "page-count" : 2
    },
-   "wordsnumber": 70, 
+   "wordsnumber": 60, 
    "layouts":[
       {
          "name":"header",
@@ -158,19 +158,19 @@ var template = {
         '<table class="js-multiple-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFF" page-number="0" active="true" align="center" bgcolor="#FFF" width="1124" height="733" border="0" cellpadding="0" cellspacing="0">' + 
           '<tr>' +
           '<td valign="top">' +
-            '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
-            '<tr class="js-theme-modifier" modifier-type="background"> <td valign="middle" style="padding: 20px;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:15px; height:100px"> <td class="js-second-logo" valign="middle" width="100%" align="center" style="border:none;color:#FFFFFF;"></td></tr></table> </td></tr>' + 
-            '</table>' +
+              '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
+                 '<tr class="js-theme-modifier" modifier-type="background"> <td valign="middle" style="padding: 20px;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:15px; height:100px"> <td class="js-second-logo" valign="middle" width="100%" align="center" style="border:none;"></td></tr></table> </td></tr>' + 
+              '</table>' +
              '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
              '<tr>'+
-                '<td class="js-big-image" width="49%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; padding: 4px 2px 0 2px;">'+
+                '<td class="js-big-image" width="49%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; padding: 4px 2px 0 3px;">'+
                     '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="400" width="100%">'+
                         '<tr>'+
                             '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color:#FFFFFF; font-size:12px;">Drop image here</td>'+
                         '</tr>'+
                     '</table>'+
                 '</td>'+
-                '<td class="js-big-image" width="49%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; padding: 4px 2px 0 2px;">'+
+                '<td class="js-big-image" width="49%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; padding: 4px 3px 0 2px;">'+
                     '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="400" width="100%">'+
                         '<tr>'+
                             '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color:#FFFFFF; font-size:12px;">Drop image here</td>'+
@@ -201,7 +201,7 @@ var template = {
              '</table>' +
            '<table width="100%" border="0" cellspacing="0" cellpadding="0">'+
                 '<tr>'+
-                    '<td class="js-small-image" width="33.3%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; padding: 4px 2px 0 0;">'+
+                    '<td class="js-small-image" width="33.3%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; padding: 4px 2px 0 4px;">'+
                         '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="280" width="100%">'+
                             '<tr>'+
                                 '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
@@ -215,7 +215,7 @@ var template = {
                             '</tr>'+
                         '</table>'+
                     '</td>'+
-                    '<td class="js-small-image" width="33.3%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; padding: 4px 0 0 2px;">'+
+                    '<td class="js-small-image" width="33.3%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; padding: 4px 4px 0 2px;">'+
                         '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="280" width="100%">'+
                             '<tr>'+
                                 '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+

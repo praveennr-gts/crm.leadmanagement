@@ -11,7 +11,7 @@ var template = {
       "page-width" : "8.63in",
       "page-count" : 1
    },
-   "wordsnumber": 180, 
+   "wordsnumber": 130, 
    "layouts":[
       {
          "name":"header",
@@ -117,7 +117,7 @@ var template = {
             units = '';
         };
 
-         content += (y[i] != '' && y[i] != null) ? '<tr><td style="text-align:right; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;" width="50%">'+ x[i] +':</td><td style="text-align:left; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 20px; color: #000; padding-left:2%;" width="48%">'+ y[i] + ' ' + units +'</td></tr>' : '';   
+         content += (y[i] != '' && y[i] != null) ? '<tr><td style="text-align:right; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;" width="50%">'+ x[i] +':</td><td style="text-align:left; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 20px; color: #000; padding-left:2%;word-break: break-word;" width="48%">'+ y[i] + ' ' + units +'</td></tr>' : '';   
 
       };
 
@@ -332,8 +332,8 @@ var template = {
                                     '<td width="50%" style="text-align: right;" valign="top">' +
                                       '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
                                         '<tr>' +
-                                          '<td height="102"></td>' +
-                                          '<td class="js-agent-photo" align="right" width="100" height="102"></td>' +
+                                         
+                                          '<td class="js-agent-photo" align="right"  height="102"></td>' +
                                         '</tr>' +
                                       '</table>' +
                                     '</td>' +

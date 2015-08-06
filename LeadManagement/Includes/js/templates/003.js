@@ -291,26 +291,29 @@ var template = {
         ' </tr>' +
         ' </table> ' +
         ' </td> ' +
-        ' <td width="64%" style="padding:20px 20px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 23px; color: #000;" valign="top"> ' +
+        ' <td width="64%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 23px; color: #000;" valign="top"> ' +
         '  <table valign="top" width="100%" border="0" cellpadding="0" cellspacing="0" style="color: #000;"> ' +
-        '  <tr> ' +
-        ' <td valign="top">' +
-        '<p class="js-property-address" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 40px; font-weight: bold; color: #000; text-align: center;"></p>' +
-        '<p class="js-property-description" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; text-align:justify; font-size: 26px; color: #000;"></p></td> ' +
-        ' </tr>' +
+        '<tr> ' +
+            '<td valign="top" style="padding:0 20px;">' +
+                '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
+                    '<tr><td class="js-property-address" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 40px; font-weight: bold; color: #000; text-align: center;"></td></tr>' +
+                    '<tr><td class="js-property-description" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; text-align:justify; font-size: 26px; color: #000; padding:10px 0;"></td></tr>' +
+                '</table>' +
+            '</td> ' +
+        '</tr>' +
         //agent details
         '<tr>' +
-            '<td style="padding:20px 10px;">' +
-                '<table width="55%" border="0" cellpadding="0" cellspacing="0">' +
+            '<td style="padding:20px;">' +
+                '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
                     '<tr>' +
-                        '<td style="text-align: right;" valign="top">' +
-                            '<table border="0" cellpadding="0" cellspacing="0">' +
+                        '<td width="90" align="left" valign="top">' +
+                            '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
                                 '<tr>' +
-                                '<td class="js-agent-photo" align="right"></td>' +
+                                    '<td class="js-agent-photo" align="left" width="80" height="102" valign="top" style="padding:0 10px 0 0;"></td>' +
                                 '</tr>' +
                             '</table>' +
                         '</td>' +
-                        '<td class="js-font" style="text-align:left; padding-left:2%;">' +
+                        '<td class="js-font" align="left" style="text-align:left;" valign="top">' +
                             '<div class="js-agent-name" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 20px; color:#000;"></div>' +
                             '<div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 20px; color: #000;"></div>' +
                             '<div class="js-agent-email" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 20px; color: #000; word-break: break-word;"></div>' +
