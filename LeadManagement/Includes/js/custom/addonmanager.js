@@ -21,8 +21,6 @@ define(["config","api"], function (config, api) {
 
             init: function () {
             },
-            toggleActivityButton: function () {
-            },
             associateLeadListings: function () {
             }
         },

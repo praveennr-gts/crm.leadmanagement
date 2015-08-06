@@ -8,13 +8,7 @@
         $("#contactGroups a[data-statusdisplay='Default']").parent().click();
     };
     //END CONTACTMANAGER
-    //LEADDETAIL
-    leaddetailview.toggleActivityButton = function () {
-        $(".iButton-icons").iButton("toggle");
-        $("#activityHistory").show();
-        $("#leadChart").hide();
-    };
-    //END LEADDETAIL
+   
     //TEMPLATE DETAILS 
     templatemanagerview.setDefaultTemplateGroup = function () {
         $(".js-filter-group a[data-statusdisplay='Greetings']").parent().click();

@@ -719,14 +719,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                                             }
                                         }
                                     });
-                                    if (result.ActivitiesFiltered.length <= 10) {
-                                        $("#showall").closest("tr").hide();
-                                        $(".iButton-icons").iButton("toggle");
-                                        $("#activityHistory").show();
-                                        $("#leadChart").hide();
-                                    } else {
-                                        api.getViewCache("addon").toggleActivityButton();
-                                    }
+                                    $("#activityHistory").show();
+                                    $("#leadChart").hide();
+
                                     $("#activityHistory table").find('tr.datarow:gt(10)').hide();
                                     $("#leadCampaigns table").find(".tip").tooltip("destroy").tooltip();
 
