@@ -539,7 +539,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                                 });
 
                                 result.CalendarEventsCount = result.CalendarEvents.length;
-                                result.showCalendarEvents = (api.getViewCache("isMobile")) ? api.getViewCache("isMobile") : config.enableGTS;
+                                result.showCalendarEvents = (api.getViewCache("isMobile")) ? api.getViewCache("isMobile") : config.enableLeadCalendar;
 
                                 if (result) {
                                     result = $.extend({}, result, config,

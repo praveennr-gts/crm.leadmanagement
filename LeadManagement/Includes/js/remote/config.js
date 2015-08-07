@@ -15,6 +15,7 @@
         'enableContactManager': true,
         'enableLeadListingAlert': false,
         'enableXcelerateConnect': false,
+        'enableLeadCalendar':false,
         'templates' : []
     };
     return config;

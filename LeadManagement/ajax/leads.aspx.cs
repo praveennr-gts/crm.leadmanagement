@@ -242,7 +242,7 @@ namespace LeadManagement.Includes.ajax
                                 }
                                 lead.Activities = activities.ToArray();
 
-                                if (curLoginUser.Configuration.GetBool("enableGTS"))
+                                if (curLoginUser.Configuration.GetBool("enableLeadCalendar"))
                                 {
                                     var list = curLoginUser.GetCalendarEvents().Where(C => C.IdLead == lead.IdLead).ToList();
                                     list.Sort(
