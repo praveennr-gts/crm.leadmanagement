@@ -40,6 +40,9 @@ namespace LeadManagement
                         if(redirectUrl=="ListingManager/AgentListings")
                         {
                             redirectUrl = "MyListingManager";
+                        }else if(redirectUrl == "LeadManager/Transaction")
+                        {
+                            redirectUrl = "TransactionManager";
                         }
                         context.Response.Redirect(DEFAULT_LOGIN_PAGE + "?redirectUrl=" + redirectUrl, true);
                         return;

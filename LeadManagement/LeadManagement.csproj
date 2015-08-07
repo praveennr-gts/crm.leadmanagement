@@ -180,6 +180,7 @@
     <Content Include="Includes\js\custom\addons\479.js" />
     <Content Include="Includes\js\custom\addons\483.js" />
     <Content Include="Includes\js\custom\addons\487.js" />
+    <Content Include="Includes\js\custom\addons\503.js" />
     <Content Include="Includes\js\custom\extension.js" />
     <Content Include="Includes\js\custom\uimanager.js" />
     <Content Include="Includes\js\libs\application-min.js" />
@@ -605,6 +606,7 @@
     <Content Include="Includes\templates\custom\master\288.txt" />
     <Content Include="Includes\templates\custom\master\434.txt" />
     <Content Include="Includes\templates\custom\master\479.txt" />
+    <Content Include="Includes\templates\custom\master\503.txt" />
     <Content Include="Includes\templates\custom\misc\floorduty\483.txt" />
     <Content Include="Includes\templates\custom\misc\lead\434.txt" />
     <Content Include="Includes\templates\custom\misc\tagcount\479.txt" />

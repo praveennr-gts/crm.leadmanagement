@@ -317,7 +317,7 @@
                 <table class="dataTable table-normal" style="table-layout:fixed;">
                     <thead>
                         <tr>
-                            <th width="13%"><div>Contacted Listings</div></th>
+                            <th width="13%"><div>Listings</div></th>
                             <th width="43%"><div>Listing Info</div></th>
                             <th width="34%"><div>Message</div></th>
 							<th width="15%"><div>Date Contacted</div></th>
@@ -348,7 +348,9 @@
                 <table class="dataTable table-normal" style="table-layout:fixed;">
                     <thead>
                         <tr>
-                            <th><div>Contacted Listings</div></th>
+                            <th><div>
+                                    Listings
+                                </div></th>
                         </tr>
                     </thead>
                     <tbody>

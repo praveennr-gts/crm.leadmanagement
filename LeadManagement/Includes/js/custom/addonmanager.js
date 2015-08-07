@@ -12,7 +12,9 @@ define(["config","api"], function (config, api) {
         },
         leadmanagerview: {
 
-            init: function () {
+            init: function (options) {
+            },
+            setDefaultFilterByLeadType:function() {
             },
             sortDefaultByLeadStatus: function () {
             }

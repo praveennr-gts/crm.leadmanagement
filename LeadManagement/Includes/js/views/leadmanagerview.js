@@ -22,6 +22,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     this.renderMobile(options);
                 }
                 else {
+                    api.getViewCache("addon").init(options);
                     this.renderBrowser(options);
                 }
 
@@ -267,7 +268,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 $("#myLeads .table-header").append('<div id="Advanced"><button class="btn btn-sm btn-blue">Advanced</button></div><div id="Reset"><button class="btn btn-sm btn-blue">Reset</button></div>');
                 this.loadAdvancedSearch();
 
-
                 //TODO: add overlay on table header up until data is ready to prevent user from interactions...
                 /*$("#tableFilter").on('keyup change', 'input', function () {
                 oTable.column(0).search(this.value).draw();
@@ -295,7 +295,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
 
                 var showAdvanced = false;
                 $("#Advanced").on("click", function () {
-
+                    console.log("triggered");
                     if (!showAdvanced) {
                         $("#advancedSearch").show();
                         $(this).children(".btn").text("Hide");
@@ -306,7 +306,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                         showAdvanced = false;
                     }
                 });
-
+                api.getViewCache("addon").setDefaultFilterByLeadType();
                 $("#leadStatus").on('click', 'li', function () {
                     var status = $(this).find("a").data("status");
                     onLeadStatusChange(status);
@@ -1048,15 +1048,10 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 } else {
                     api.getAgents(callback);
                 }
-
-
-
             },
-
             loadAdvancedSearch: function () {
                 $("#Reset").after(Mustache.render($("#tpl_advanced").html(), { "leadtype": api.getLeadType(), "leadflag": api.getLeadFlag() }));
                 $("#myLeads .table-header").find(".uniform").uniform();
-
 
             },
             loadContactTags: function () {

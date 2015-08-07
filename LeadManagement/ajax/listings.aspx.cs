@@ -283,7 +283,7 @@ namespace LeadManagement.Includes.ajax
                             {
                                 //create webrequest http://172.20.5.50:13000/GeneratePropertyWebsite?IdListing=[IdListing]&recreate=1
                                 //TODO: get the url base on a client
-                               string propertyWebsiteUrl = curLoginUser.PropertyWebsiteURL;
+                                string propertyWebsiteUrl = "http://172.20.5.50:13001/GeneratePropertyWebsite?IdListing=";//curLoginUser.PropertyWebsiteURL;
                                 string url = propertyWebsiteUrl + idListing;
                                 if(!string.IsNullOrEmpty(propertyWebsiteUrl))
                                 {
