@@ -8,7 +8,22 @@
             <div class="modal-body">
                 <div data-status="NO_SITE" class="website-status">
                     No property website for {{IdListing}} - {{DisplayAddress}} exists.
-					Please click Create to generate website. 
+                    Please click Create to generate website. 
+					<div class="row" style="margin-top:10px;">
+                        <div class="col-lg-12">
+                            <input type="checkbox" class="icheck"  />
+                            <label class="text-info">Dedicated Domain</label>
+                        </div>
+                    </div>
+                    <div class="row" id="checkDomainAvailability">
+                        <div class="col-lg-12" >
+                            <label class="text-info">Name:</label>
+                            <input type="text" id="domainname" />	
+							<span id="availabilityStatus" />						
+                            <button type="button" class="btn btn-default btn-check-availability" >Check</button>
+                            
+                        </div>
+                    </div>
                 </div>
                 <div data-status="IN_PROGRESS" class="website-status">
                     Website Building In Progress <i class='icon-spinner icon-spin'></i>
@@ -21,6 +36,7 @@
                     <label>UserName:</label><span name="Username"></span> <br/>
                     <label>Password:</label><span name="Password"></span> <br/>   
                 </div>
+
             </div>
             <div class="modal-footer">
                 

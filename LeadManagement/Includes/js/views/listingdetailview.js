@@ -223,20 +223,84 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
              api.getPropertyWebsite({ idlisting: idListing }, function (response) {
                  if (response.Status) {
                      var siteData = response.Data.propertyWebsite;
-                     
+
                      modal = UIManager.loadModal(
                          "modal-property-website",
                          $.extend({}, { title: "Property Website", IdListing: idListing, DisplayAddress: dispAddress }, siteData),
                          {},
                          function (formData, modalComplete) {
                              showSiteStatusSection({ ProcessStatus: 0 });
-                             api.createPropertyWebsite($.extend({},{ idlisting: idListing }, siteData), function (data) {
+                             api.createPropertyWebsite($.extend({}, { idlisting: idListing, createDedicatedDomain: modal.find(".icheck").prop('checked'), domainName: modal.find("#domainname").val() }, siteData), function (data) {
                                  if (data.Status) {
                                      showSiteStatusSection(data.Data.propertyWebsite);
                                  }
                              });
                          });
                      showSiteStatusSection(siteData);
+
+                     modal.find(".icheck").prop('checked', false);
+                     modal.find(".icheck").iCheck('update');
+                     modal.find("#checkDomainAvailability").hide();
+                     modal.find("#availabilityStatus").hide();
+                     if (!modal.loaded) {
+                         var buttonDisplayed = false;
+                         modal.on("click", ".btn-check-availability", function () {
+                             var domainName = modal.find("#domainname").val();
+                             modal.find("#availabilityStatus").show();
+                             api.checkDomainNames({ "domainname": domainName },
+                                 $("#availabilityStatus"),
+                                 $("<i class='icon-spinner icon-spin'></i>"),
+                                 function (data) {
+                                     if (data.Status) {
+                                         var domainList = data.Data.domainAvailabilityStatus;
+                                         if (domainList[domainName]) {
+                                             modal.find(".btn-create").removeClass("disabled");
+                                             modal.find(".btn-check-availability").hide();
+                                             buttonDisplayed = false;
+                                             modal.find("#availabilityStatus").append("<i class='icon-ok'></i>");
+                                         } else {
+                                             modal.find(".btn-check-availability").hide();
+                                             modal.find(".btn-create").addClass("disabled");
+                                             buttonDisplayed = false;
+                                             modal.find("#availabilityStatus").append("<i class='icon-remove'></i>");
+                                         }
+                                     }
+                                 });
+                         });
+                         modal.on("keyup", "#domainname", function (e) {
+                             if (buttonDisplayed) {
+                                 if (this.value.length == 0) {
+                                     modal.find(".btn-check-availability").hide();
+                                     modal.find("#availabilityStatus").html("");
+                                     buttonDisplayed = false;
+                                 }
+                             } else {
+                                 if (this.value.length > 0) {
+                                     modal.find(".btn-check-availability").show();
+                                     buttonDisplayed = true;
+                                 }
+                             }
+
+                         });
+                         modal.on("click", "#domainname", function (e) {
+                             this.value = "";
+                             modal.find("#availabilityStatus").html("");
+                             modal.find(".btn-check-availability").hide();
+                             modal.find(".btn-create").addClass("disabled");
+                             buttonDisplayed = false;
+                         });
+
+                         modal.on('ifChecked', '.icheck', function (e) {
+                             modal.find(".btn-create").addClass("disabled");
+                             modal.find("#checkDomainAvailability").show();
+                             modal.find(".btn-check-availability").hide();
+                         });
+                         modal.on('ifUnchecked', '.icheck', function (e) {
+                             modal.find(".btn-create").removeClass("disabled");
+                             modal.find("#checkDomainAvailability").hide();
+                         });
+
+                     }
                      modal.modal("show");
                  }
              });

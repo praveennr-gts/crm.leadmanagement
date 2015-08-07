@@ -576,7 +576,7 @@ define(['config'], function (config) {
     };
     api.createPropertyWebsite = function (formData, callback) {
         var params = $.extend({}, formData);
-        apiRequest("/ajax/listings.aspx", "CreatePropertyWebsite", params, callback);
+        apiRequest("/ajax/utility.aspx", "CreatePropertyWebsite", params, callback);
     };
 
     //------------------------------end LISTINGS details showings and instructions------------
@@ -1225,6 +1225,10 @@ define(['config'], function (config) {
 
 
     //---------------------------UTILITY-----------------------------------------------
+    api.checkDomainNames = function (formData,  spinnerTarget, spinnerEl,callback ) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/utility.aspx", "CheckDomainNames", params, callback, false, spinnerTarget, spinnerEl);
+    };
     api.getEmailRecipientsCount = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/utility.aspx", "GetEmailRecipientsCount", params, callback);

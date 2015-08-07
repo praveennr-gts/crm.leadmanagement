@@ -242,7 +242,100 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-                
+                #region CheckDomainNames
+                case PageAction.CheckDomainNames:
+                    {
+                        url = "http://localhost:9411/checkDomainNames";//LeadManagementHelper.FileServiceUrl + "/checkDomainNames";
+                        postData = "domainlist=" + ActionParameters.GetString("domainname");
+                        returnValue = GetUtilityActionResult(url, postData);
+                        break;
+                    }
+                #endregion
+
+                #region CreatePropertyWebsite
+                case PageAction.CreatePropertyWebsite:
+                    {
+                        string idListing = ActionParameters.GetString("idlisting");
+                        int processStatus = ActionParameters.GetInt("ProcessStatus");
+                        bool createDedicatedDomain = ActionParameters.GetBool("createDedicatedDomain");
+                        string domainName = ActionParameters.GetString("domainName");
+
+                        if (!String.IsNullOrEmpty(idListing))
+                        {
+                            int idPropertyWebsite = ActionParameters.GetInt("IdPropertyWebsite") > 0 ?
+                                ActionParameters.GetInt("IdPropertyWebsite") :
+                                curLoginUser.CreatePropertyWebsite(idListing);
+                            //IdPropertyWebsite
+
+                            if (idPropertyWebsite > 0)
+                            {
+                                //create webrequest http://172.20.5.50:13000/GeneratePropertyWebsite?IdListing=[IdListing]&recreate=1
+                                //TODO: get the url base on a client
+                                string propertyWebsiteUrl = "http://172.20.5.50:13001/GeneratePropertyWebsite?IdListing=";//curLoginUser.PropertyWebsiteURL;
+                                string serviceurl = propertyWebsiteUrl + idListing;
+                                if (!string.IsNullOrEmpty(propertyWebsiteUrl))
+                                {
+                                    if (processStatus == 1) //already exists and no error status allow recreate...
+                                    {
+                                        serviceurl += "&recreate=1";
+                                    }
+                                    HttpWebRequest httpWReq = (HttpWebRequest)WebRequest.Create(serviceurl);
+                                    httpWReq.Method = "GET";
+                                    try
+                                    {
+
+                                        HttpWebResponse response = (HttpWebResponse)httpWReq.GetResponse();
+                                        Stream streamTxt = response.GetResponseStream();
+
+                                        if (streamTxt != null)
+                                        {
+                                            string responseString = new StreamReader(streamTxt).ReadToEnd();
+                                            GenerateWebsiteStatusResponse obj = (GenerateWebsiteStatusResponse)LeadManagementHelper.Deserialize(responseString, typeof(GenerateWebsiteStatusResponse));
+                                            if (!obj.Equals(default(GenerateWebsiteStatusResponse)))
+                                            {
+                                                bool dbStatus = curLoginUser.UpdatePropertyWebsite(idPropertyWebsite, obj.Status ? 1 : -1, responseString, obj.WebsiteUrl, obj.Username, obj.Password);
+                                                if (obj.Status && createDedicatedDomain)
+                                                {
+                                                    url = "http://localhost:9411/createDomainName"; //LeadManagementHelper.FileServiceUrl + "/checkDomainNames";
+                                                    postData = "domain=" + domainName;
+                                                    postData += "&url=" + obj.WebsiteUrl;
+                                                    GetUtilityActionResult(url, postData);
+                                                    
+                                                }
+                                                returnValue = LeadManagementHelper.Serialize(obj.Status ? new ProcessActionResult { Data = new { propertyWebsite = curLoginUser.GetPropertyWebsite(idListing) }, Message = "", Status = true } :
+                                                    new ProcessActionResult { Data = new { propertyWebsite = new PropertyWebsite(-1) }, Message = obj.Message + "[" + obj.TimeStamp + "]", Status = false });
+                                            }
+                                        }
+
+                                    }
+                                    catch (Exception ex)
+                                    {
+                                        ExceptionLogger.LogException(new CRMException(String.Format("CRM GetHTTPResponse to generate PropertyWebsite  IdListing[ {0} ] Error ", idListing), ex));
+                                        returnValue =
+                                        LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { propertyWebsite = new PropertyWebsite(-1) }, Message = "Service Error Setting Up Website", Status = false });
+                                    }
+                                }
+                                else
+                                {
+                                    returnValue =
+                                    LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { propertyWebsite = new PropertyWebsite(-1) }, Message = "Error retriving Property Website api url ", Status = false });
+                                }
+
+
+                            }
+                            else
+                            {
+                                returnValue =
+                                   LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { propertyWebsite = new PropertyWebsite(-1) }, Message = "Service Error Setting Up Website", Status = false });
+                            }
+                        }
+                        else
+                            returnValue =
+                                       LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { propertyWebsite = new PropertyWebsite(-1) }, Message = "IdListing is expected", Status = false });
+
+                        break;
+                    }
+                #endregion
 
             }
 
