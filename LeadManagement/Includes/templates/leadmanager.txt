@@ -279,3 +279,23 @@
     </div>
 </script>
 <%={{ }}=%>
+
+{{=<% %>=}}
+<script type="text/mustache-template" id="tpl_portfolio">
+   {{#Listings.0}}
+		<table>
+		{{#Listings}}
+			<tr>				
+				{{#SEOUrl}}
+				<td><div><a href="{{SEOUrl}}" target="_blank">{{DisplayTitle}}</a></div></td>
+				{{/SEOUrl}}
+				{{^SEOUrl}}
+				<td><div>{{DisplayTitle}}</div></td>
+				{{/SEOUrl}} 				                      
+			</tr>
+		{{/Listings}}
+		</table>
+	{{/Listings.0}}	
+</script>
+<%={{ }}=%>
+

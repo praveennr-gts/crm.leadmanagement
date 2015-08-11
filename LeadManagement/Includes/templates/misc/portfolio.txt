@@ -1,18 +1,19 @@
-﻿<ul class="action-nav-normal">
-   <li class="action-nav-button">
-        <a class="tip" title="Contact Listings">
+﻿<div id="popover_{{IdLead}}" class="popover-container" />
+<ul class="action-nav-normal">
+    <li class="action-nav-button contact-listings" data-lead="{{IdLead}}" data-count="{{ContactListingsCount}}" >
+        <a >
             <i class="icon-home green"></i>
         </a>
         <span class="label">{{ContactListingsCount}}</span>
     </li>
-    <li class="action-nav-button">
-        <a class="tip" title="Saved Listings">
+    <li class="action-nav-button  saved-listings" data-lead="{{IdLead}}" data-count="{{SavedListingsCount}}" >
+        <a>
             <i class="icon-home blue"></i>
         </a>
         <span class="label">{{SavedListingsCount}}</span>
     </li>
-    <li class="action-nav-button">
-        <a class="tip" title="Saved Searches">
+    <li class="action-nav-button saved-searches" data-lead="{{IdLead}}" data-count="{{SavedSearchesCount}}" >
+        <a>
             <i class="icon-search blue"></i>
         </a>
         <span class="label">{{SavedSearchesCount}}</span>

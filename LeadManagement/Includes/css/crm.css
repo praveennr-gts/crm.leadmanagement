@@ -5323,3 +5323,12 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
 .label-disabled {
   background-color: #DDDDDD;
 }
+
+.popover-container .popover {
+    max-width: 100%;
+}
+
+.popover-container table tr{
+    border-top: none;
+}
+

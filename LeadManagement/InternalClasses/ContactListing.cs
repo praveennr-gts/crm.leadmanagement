@@ -8,6 +8,7 @@ namespace Gabriels.CRM.LeadManagement
     {
         public string IdRecord { get; set; }
         public string Title { get; set; }
+        public string DisplayTitle { get; set; }
         public RecordType RecordType { get; set; }
         public string ReferrerUrl { get; set; }
         public string Message { get; set; }
@@ -20,6 +21,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             IdRecord = Convert.ToString(Record["IdRecord"]);
             Title = Convert.ToString(Record["Title"]);
+            DisplayTitle = Title;
             RecordType = (RecordType) Convert.ToInt32(Record["RecordType"]);
             ReferrerUrl = Convert.ToString(Record["ReferrerUrl"]);
             Message = Convert.ToString(Record["Message"]);

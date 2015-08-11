@@ -3307,3 +3307,10 @@ $brochure-width: 1200px;
     visibility: hidden; 
     }
 }
+
+// pop over style
+.popover-container
+{ 
+	.popover {max-width: 100%;}
+	table tr {border-top: none;}
+}
