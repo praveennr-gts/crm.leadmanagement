@@ -2360,6 +2360,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                  Parameters.GetString("CommentsOverall"),
                                                                  Parameters.GetInt("RatingAffinity"),
                                                                  Parameters.GetString("CommentsAffinity"),
+                                                                 Parameters.GetInt("RatingXcelerate"),
+                                                                 Parameters.GetString("CommentsXcelerate"),
                                                                  Parameters.GetInt("RatingCustomerService"),
                                                                  Parameters.GetString("CommentsCustomerService")
                                                                  );
