@@ -115,23 +115,23 @@
         },
         addDripCampaign: function () {
 
-                var loadLeadData = $.proxy(this.loadLeadData, this);
-                api.getWorkflows({}, function (response) {
-                    if (response.Status) {
-                        var data = response.Data.workflows;
-                        var workflows = [];
-                        
-                        $.each(data, function (ind, ele) {
-                            var assignedWorkflow = api.getViewCache("leadContext").DripMarketingCampaigns.filter(function (campaign) {
-                                return ele.IdDripMarketingWorkflow == campaign.IdDripMarketingWorkflow && campaign.Active == "Active";
-                            });
+            var loadLeadData = $.proxy(this.loadLeadData, this);
+            api.getWorkflows({}, function (response) {
+                if (response.Status) {
+                    var data = response.Data.workflows;
+                    var workflows = [];
 
-                            if (!assignedWorkflow.length) {
-                                workflows.push(ele);
-                            }
-
+                    $.each(data, function (ind, ele) {
+                        var assignedWorkflow = api.getViewCache("leadContext").DripMarketingCampaigns.filter(function (campaign) {
+                            return ele.IdDripMarketingWorkflow == campaign.IdDripMarketingWorkflow && campaign.Active == "Active";
                         });
-                        var modal = UIManager.loadModal('modal-add-drip', { workflows: workflows }, {},
+
+                        if (!assignedWorkflow.length) {
+                            workflows.push(ele);
+                        }
+
+                    });
+                    var modal = UIManager.loadModal('modal-add-drip', { workflows: workflows }, {},
                             function (formData, modalComplete) {
                                 var params = $.extend({}, { idlead: api.getViewCache("idLead") }, formData);
                                 api.addDripMarketingCampaign(params, function (result) {
@@ -142,51 +142,51 @@
                                 });
                             }, true);
 
-                        modal.find(".form_datetime").datetimepicker({
-                            format: "m/d/yyyy",
-                            autoclose: true,
-                            startView: "month",
-                            minView: "month",
-                            maxView: "month",
-                            todayBtn: true,
-                            minuteStep: 15,
-                            startDate: getTodayDate("yyyy-mm-dd"),
-                            pickerPosition: "bottom-left"
-                        });
+                    modal.find(".form_datetime").datetimepicker({
+                        format: "m/d/yyyy",
+                        autoclose: true,
+                        startView: "month",
+                        minView: "month",
+                        maxView: "month",
+                        todayBtn: true,
+                        minuteStep: 15,
+                        startDate: getTodayDate("yyyy-mm-dd"),
+                        pickerPosition: "bottom-left"
+                    });
 
-                        $(".form_datetime[name='StartDate']").datetimepicker("setDate", new Date());
-                        modal.find(".uniform").uniform();
+                    $(".form_datetime[name='StartDate']").datetimepicker("setDate", new Date());
+                    modal.find(".uniform").uniform();
 
-                        modal.find("#dripMarketingConfig").hide();
-                        var setEndDate = function (startDate, duration) {
-                            var endDate = new Date(startDate);
-                            endDate.setDate(endDate.getDate() + duration);
-                            modal.find("[name=EndDate]").val(getShortDateString(endDate, "mm/dd/yyyy", true));
-                        };
-                        if (!modal.loaded) {
+                    modal.find("#dripMarketingConfig").hide();
+                    var setEndDate = function (startDate, duration) {
+                        var endDate = new Date(startDate);
+                        endDate.setDate(endDate.getDate() + duration);
+                        modal.find("[name=EndDate]").val(getShortDateString(endDate, "mm/dd/yyyy", true));
+                    };
+                    if (!modal.loaded) {
 
-                            modal.on("change", "#dripMarketingWorkflow", function (e) {
-                                var id = $("#dripMarketingWorkflow").val();
-                                if (id == "") {
-                                    modal.find("#dripMarketingConfig").hide();
-                                    modal.find("[name=EndDate]").val("");
-                                } else {
-                                    modal.find("#dripMarketingConfig").show();
-                                    var wData = workflows.filter(function (w) { return w.IdDripMarketingWorkflow == id });
-                                    if (wData.length > 0) {
-                                        api.setViewCache("duration", wData[0].Duration);
-                                        setEndDate($(".form_datetime[name='StartDate']").val(), wData[0].Duration);
-                                    }
+                        modal.on("change", "#dripMarketingWorkflow", function (e) {
+                            var id = $("#dripMarketingWorkflow").val();
+                            if (id == "") {
+                                modal.find("#dripMarketingConfig").hide();
+                                modal.find("[name=EndDate]").val("");
+                            } else {
+                                modal.find("#dripMarketingConfig").show();
+                                var wData = workflows.filter(function (w) { return w.IdDripMarketingWorkflow == id });
+                                if (wData.length > 0) {
+                                    api.setViewCache("duration", wData[0].Duration);
+                                    setEndDate($(".form_datetime[name='StartDate']").val(), wData[0].Duration);
                                 }
-                            });
-                            modal.on("change", ".form_datetime[name='StartDate']", function (e) {
-                                setEndDate($(".form_datetime[name='StartDate']").val(), api.getViewCache("duration"));
-                            });
-                            modal.modal("show");
-                        }
+                            }
+                        });
+                        modal.on("change", ".form_datetime[name='StartDate']", function (e) {
+                            setEndDate($(".form_datetime[name='StartDate']").val(), api.getViewCache("duration"));
+                        });
+                        modal.modal("show");
                     }
-                });
-            },
+                }
+            });
+        },
         getCampaignEmailById: function (e) {
 
             var idCampaignEmail = $(e.currentTarget).data("id");
@@ -208,8 +208,10 @@
         makeSurveyCall: function () {
             var lead = api.getViewCache("leadContext");
 
+
             var questionnaire = [
               { isMultiple: true,
+                  type: "All",
                   name: "RatingOverall",
                   question: "Overall, how satisfied or dissatisfied are you with Gabriels Technology Solutions?",
                   answers: [{ key: "Very satisfied", value: "5" },
@@ -220,6 +222,7 @@
               },
                  { isMultiple: true,
                      name: "RatingAffinity",
+                     type: "Affinity",
                      question: "How would you rate the Affinity Website Platform?",
                      answers: [{ key: "Excellent ", value: "5" },
                         { key: "Very Good ", value: "4" },
@@ -228,10 +231,27 @@
                         { key: "Poor", value: "1"}]
                  },
                  { isMultiple: false,
+                     type: "Affinity",
                      name: "CommentsAffinity",
                      question: "What specifically can we do to improve your rating?"
                  },
+                { isMultiple: true,
+                    name: "RatingXcelerate",
+                    type: "Xcelerate",
+                    question: "How would you rate the Xcelerate CRM Website Platform?",
+                    answers: [{ key: "Excellent ", value: "5" },
+                        { key: "Very Good ", value: "4" },
+                        { key: "Good", value: "3" },
+                        { key: "Fair", value: "2" },
+                        { key: "Poor", value: "1"}]
+                },
+                 { isMultiple: false,
+                     type: "Xcelerate",
+                     name: "CommentsXcelerate",
+                     question: "What specifically can we do to improve your rating?"
+                 },
                  { isMultiple: true,
+                     type: "All",
                      name: "RatingCustomerService",
                      question: "How would you rate your Customer Service Experience?",
                      answers: [{ key: "Excellent ", value: "5" },
@@ -241,23 +261,43 @@
                         { key: "Poor", value: "1"}]
                  },
                  { isMultiple: false,
+                     type: "All",
                      name: "CommentsCustomerService",
                      question: "What specifically can we do to improve your rating?"
                  },
                 { isMultiple: false,
+                    type: "All",
                     name: "CommentsOverall",
                     question: " Do you have any other comments, questions, or concerns?"
                 }
             ];
 
-            //var loadLeadData = $.proxy(this.loadLeadData, this);
+            questionnaire = questionnaire.filter(function (q) {
+                var flag = "";
+                if (lead.Flag.indexOf(",Xcelerate CRM,") > -1 &&
+                    lead.Flag.indexOf(",Affinity Platform,") > -1) {
+                    return true;
+                } else {
+                    if (lead.Flag.indexOf(",Xcelerate CRM,") > -1) {
+                        return q.type == "Xcelerate" || q.type == "All";
+                    } else if (lead.Flag.indexOf(",Affinity Platform,") > -1) {
+                        return q.type == "Affinity" || q.type == "All";
+                    } else {
+                        return q.type == "All";
+                    }
+
+                }
+            });
+
             var modal = UIManager.loadModal(
             'modal-survey',
-            { "title": "Customer Expirience Survey", "questionnaire": questionnaire },
+            { "title": "Customer Expirience Survey", "questionnaire": questionnaire, Xcelerate: lead.Flag.indexOf(",Xcelerate CRM,") > -1, Affinity: lead.Flag.indexOf(",Affinity Platform,") > -1 },
             {
                 "RatingOverall": "",
                 "RatingAffinity": "",
                 "CommentsAffinity": "",
+                "RatingXcelerate": "",
+                "CommentsXcelerate": "",
                 "RatingCustomerService": "",
                 "CommentsCustomerService": "",
                 "CommentsOverall": ""
@@ -277,7 +317,7 @@
                             });
                             if (answer.length > 0) {
                                 survey.push("<h5>" + question[0].question + "</h5>" + "<p>" + answer[0].key + "</p>");
-                            }else {
+                            } else {
                                 survey.push("<h5>" + question[0].question + "</h5>" + "<p>N/A</p>");
                             }
                         } else {
@@ -285,9 +325,9 @@
                         }
                     }
                 }
-                
-                var params = $.extend({ idlead: api.getViewCache("idLead"), idcontact: api.getViewCache("leadContext").IdContact, surveyResponse:survey.join("") }, formData);
-                
+
+                var params = $.extend({ idlead: api.getViewCache("idLead"), idcontact: api.getViewCache("leadContext").IdContact, surveyResponse: survey.join("") }, formData);
+
                 console.log(params);
                 api.saveCustomerAccountHealthSurvey(params, function (response) {
                     modalComplete(response);
@@ -924,7 +964,7 @@
         },
 
         loadLeadData: function () {
-            console.log("here");
+
             var idLead = api.getViewCache("idLead");
 
             api.getLeadDetail(idLead, function (responsedata) {
@@ -951,6 +991,7 @@
                         });
 
                     }
+
                     api.getContact({ idcontact: result.IdContact }, function (response) {
                         if (response.Status) {
                             var data = response.Data.contact;
@@ -1002,7 +1043,7 @@
                             }
                             result.DripMarketingCampaigns = camp;
                             result.LeadDripMarketingCampaignCount = camp.length;
-                            
+
                             result.ChildContacts = result.ChildContacts.map(function (ele) {
                                 if (ele.Phone) {
                                     if (regexPhoneUsa.test(ele.Phone)) {

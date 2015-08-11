@@ -1091,7 +1091,9 @@ namespace Gabriels.CRM.LeadManagement
             int RatingOverall, 
             string CommentsOverall, 
             int RatingAffinity, 
-            string CommentsAffinity, 
+            string CommentsAffinity,
+            int RatingXcelerate,
+            string CommentsXcelerate,
             int RatingCustomerService, 
             string CommentsCustomerService)
         {
@@ -1105,6 +1107,8 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@CommentsOverall", CommentsOverall),
                                             new SqlParameter("@RatingAffinity", RatingAffinity),
                                             new SqlParameter("@CommentsAffinity", CommentsAffinity),
+                                            new SqlParameter("@RatingXcelerate", RatingXcelerate),
+                                            new SqlParameter("@CommentsXcelerate", CommentsXcelerate),
                                             new SqlParameter("@RatingCustomerService", RatingCustomerService),
                                             new SqlParameter("@CommentsCustomerService", CommentsCustomerService)
                                            
