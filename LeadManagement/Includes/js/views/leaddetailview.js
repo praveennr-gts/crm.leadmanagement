@@ -131,12 +131,12 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                 document.getElementById('previewer').contentWindow.document.body.innerHTML = "";
                 modal.modal("show");
                 api.getCampaignEmailById({ IdCampaignEmail: idCampaignEmail, IdContact: api.getViewCache("contactContext").IdContact },
-                     
+
                     function (response) {
 
                         if (response.Status) {
                             document.getElementById('previewer').contentWindow.document.body.innerHTML = response.Data.body;
-                          
+
                         } else {
                             $("#preview-loader").html("<h3 style='color:red'>Error retrieving email details.</h3>");
                         }
@@ -256,7 +256,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                     if (response.Status) {
                         var data = response.Data.workflows;
                         var workflows = [];
-                        
+
                         $.each(data, function (ind, ele) {
                             var assignedWorkflow = api.getViewCache("leadContext").DripMarketingCampaigns.filter(function (campaign) {
                                 return ele.IdDripMarketingWorkflow == campaign.IdDripMarketingWorkflow && campaign.Active == "Active";
@@ -286,37 +286,58 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                             maxView: "month",
                             todayBtn: true,
                             minuteStep: 15,
-                            startDate: getTodayDate("yyyy-mm-dd"),
+                            startDate: getTodayDate("mm/dd/yyyy"),
                             pickerPosition: "bottom-left"
                         });
 
                         $(".form_datetime[name='StartDate']").datetimepicker("setDate", new Date());
+                        $(".form_datetime[name='EndDate']").datetimepicker("setDate", new Date());
+
                         modal.find(".uniform").uniform();
 
                         modal.find("#dripMarketingConfig").hide();
                         var setEndDate = function (startDate, duration) {
                             var endDate = new Date(startDate);
+                            var minDate = new Date();
                             endDate.setDate(endDate.getDate() + duration);
-                            modal.find("[name=EndDate]").val(getShortDateString(endDate, "mm/dd/yyyy", true));
+                            minDate.setDate(minDate.getDate() + duration);
+                            $(".form_datetime[name='EndDate']").datetimepicker("setDate", endDate);
+                            $(".form_datetime[name='EndDate']").datetimepicker("setStartDate", minDate);
+                        };
+                        var setStartDate = function (endDate, duration) {
+                            var startDate = new Date(endDate);
+                            startDate.setDate(startDate.getDate() - duration);
+                            $(".form_datetime[name='StartDate']").datetimepicker("setDate", new Date(startDate));
                         };
                         if (!modal.loaded) {
 
                             modal.on("change", "#dripMarketingWorkflow", function (e) {
+                                $(".form_datetime[name='StartDate']").datetimepicker("setDate", new Date());
                                 var id = $("#dripMarketingWorkflow").val();
                                 if (id == "") {
+                                    api.setViewCache("duration", 0);
+                                    $(".form_datetime[name='StartDate']").datetimepicker("setDate", new Date());
+                                    setEndDate($(".form_datetime[name='StartDate']").val(), 0);
                                     modal.find("#dripMarketingConfig").hide();
-                                    modal.find("[name=EndDate]").val("");
                                 } else {
                                     modal.find("#dripMarketingConfig").show();
-                                    var wData = workflows.filter(function (w) { return w.IdDripMarketingWorkflow == id });
+
+                                    var wData = workflows.filter(function (w) { return w.IdDripMarketingWorkflow == id; });
                                     if (wData.length > 0) {
+                                        console.log(wData[0]);
                                         api.setViewCache("duration", wData[0].Duration);
                                         setEndDate($(".form_datetime[name='StartDate']").val(), wData[0].Duration);
                                     }
                                 }
+                                console.log(api.getViewCache("duration"));
                             });
                             modal.on("change", ".form_datetime[name='StartDate']", function (e) {
+                                console.log(api.getViewCache("duration"));
                                 setEndDate($(".form_datetime[name='StartDate']").val(), api.getViewCache("duration"));
+                            });
+                            modal.on("change", ".form_datetime[name='EndDate']", function (e) {
+                                console.log(api.getViewCache("duration"));
+                                setStartDate($(".form_datetime[name='EndDate']").val(), api.getViewCache("duration"));
                             });
                             modal.modal("show");
                         }

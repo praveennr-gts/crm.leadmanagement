@@ -30,7 +30,7 @@
 					    </div>
 					    <div class="col-lg-6">
 					        <label>End Date</label>
-					        <input type="text" readonly name="EndDate">
+					        <input type="text" class="form_datetime validate[required]" name="EndDate">
 					    </div>
 					</div>
                     {{/workflows.0}}
