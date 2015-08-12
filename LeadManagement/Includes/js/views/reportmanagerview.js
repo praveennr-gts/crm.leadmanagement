@@ -34,10 +34,44 @@
         renderBrowser: function (options) {
             var $el = this.$el;
 
-            api.getReports({}, function (result) {
-                api.setViewCache("reports", result.Data.reports);
 
-                var data = $.extend({}, options, { reports: result.Data.reports });
+            var groupReports = function groupBy(data, key) {
+                var groups = {};
+                for (var i in data) {
+                    if (!groups.hasOwnProperty(data[i][key])) groups[data[i][key]] = [];
+                    groups[data[i][key]].push(data[i]);
+                }
+                return groups;
+            };
+
+            api.getReports({}, function (result) {
+                var reports = result.Data.reports;
+
+                /*var unique = {};
+                var distinct = [];
+                for (var i = 0; i < reports.length; i++) {
+                    if (typeof (unique[reports[i].ReportGroupName]) == "undefined") {
+                        distinct.push(reports[i].ReportGroupName);
+                    }
+                    unique[reports[i].ReportGroupName] = 0;
+                }
+                console.log(distinct);*/
+
+                var temp = {};
+                for (var r in reports) {
+                    if (!temp.hasOwnProperty(reports[r]["ReportGroupName"])) temp[reports[r]["ReportGroupName"]] = [];
+                    temp[reports[r]["ReportGroupName"]].push(reports[r]);
+                }
+                var groups = [];
+                for (var groupName in temp) {
+                    groups.push({ "groupName": groupName, "reports": temp[groupName] });
+                }
+                
+                console.log(groups);
+
+                api.setViewCache("reports", reports);
+
+                var data = $.extend({}, options, { groups: groups });
                 $el.html(UIManager.getTemplate({ template: "reportmanager", data: data }));
 
             });

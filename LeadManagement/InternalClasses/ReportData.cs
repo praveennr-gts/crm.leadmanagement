@@ -13,12 +13,14 @@ namespace Gabriels.CRM.LeadManagement
         public string[] StoredProcedureParams { get; set; }
         public string ReportName { get; set; }
         public string StoredProcedureName { get; set; }
+        public string ReportGroupName { get; set; }
         public int IdReport { get; set;  }
        
         public ReportConfig(DataRow Record)
         {
             IdReport = (Record.Table.Columns.Contains("IdReport")) ? Convert.ToInt32(Record["IdReport"]) : 0;
             ReportName = (Record.Table.Columns.Contains("ReportName")) ? Convert.ToString(Record["ReportName"]) : "";
+            ReportGroupName = (Record.Table.Columns.Contains("ReportGroupName")) ? Convert.ToString(Record["ReportGroupName"]) : "";
             string fields = (Record.Table.Columns.Contains("StoredProcedureParams")) ? Convert.ToString(Record["StoredProcedureParams"]) : "";
             StoredProcedureParams = fields==""? new string[ ]{}: fields.Split(',');
             StoredProcedureName = (Record.Table.Columns.Contains("StoredProcedureName")) ? Convert.ToString(Record["StoredProcedureName"]) : "";

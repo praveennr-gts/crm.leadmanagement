@@ -52,9 +52,12 @@
                         <div class="col-md-3">
                             <div id="reportList">
                                 <ul>
-                                    {{#reports}}
+                                    {{#groups}}
+									{{#groupName}}<h6>{{groupName}}</h6>{{/groupName}}
+										{{#reports}}
                                     <li class="report-name"><a class="label label-blue" data-value="{{IdReport}}">{{ReportName}}</a></li>
-                                    {{/reports}}
+										{{/reports}}
+                                    {{/groups}}
                                 </ul>
                             </div>
                         </div>
