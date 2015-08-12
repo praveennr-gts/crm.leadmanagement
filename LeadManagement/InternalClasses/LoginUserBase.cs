@@ -639,6 +639,11 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ListingController.CreatePropertyWebsite(IdListing);
         }
+        //public bool UpdatePropertyWebsite(int IdPropertyWebsite, int ProcessStatus, string ResponseLog = null, string WebsiteUrl = null, string DomainName = null, string UserName = null, string Password = null)
+        //{
+        //    return ListingController.UpdatePropertyWebsite(IdPropertyWebsite, ProcessStatus, ResponseLog, WebsiteUrl, DomainName, UserName, Password);
+        //}
+
         public bool UpdatePropertyWebsite(int IdPropertyWebsite, int ProcessStatus, string ResponseLog = null, string WebsiteUrl = null, string UserName = null, string Password = null)
         {
             return ListingController.UpdatePropertyWebsite(IdPropertyWebsite, ProcessStatus, ResponseLog, WebsiteUrl, UserName, Password);
@@ -1701,8 +1706,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                  Parameters.GetIntOrNull("IdEmailPreference"),
                                                                  Parameters.GetString("Tag"),
                                                                  Parameters.GetString("Active"));
-                        
-                        bool includeLeadData = Parameters.GetInt("IdLead") > 0;
+                        bool leadMode = Parameters.Exists("LeadMode") && Parameters.GetBool("LeadMode");
+                        bool includeLeadData = Parameters.GetInt("IdLead") > 0 && leadMode;
                         if(includeLeadData & status)
                         {
                             status = LeadController.UpdateLead(Token,
