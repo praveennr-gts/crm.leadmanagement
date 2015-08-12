@@ -11,7 +11,7 @@ var template = {
         "page-width": "8.63in",
         "page-count": 1
     },
-    "wordsnumber": 300,
+    "wordsnumber": 150,
     "layouts": [{
         "name": "header",
         "layouts": [{
