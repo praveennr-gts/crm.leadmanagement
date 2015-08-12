@@ -17,10 +17,10 @@
                     </div>
                     <div class="row" id="checkDomainAvailability">
                         <div class="col-lg-12" >
-                            <label class="text-info">Name:</label>
+                            <label class="text-info">Domain:</label>
                             <input type="text" id="domainname" />	
 							<span id="availabilityStatus" />						
-                            <button type="button" class="btn btn-default btn-check-availability" >Check</button>
+                            <button type="button" class="btn btn-default btn-check-availability" >Check Availability</button>
                             
                         </div>
                     </div>
@@ -32,7 +32,9 @@
                     ERROR!
                 </div>
                 <div data-status="SITE" class="website-status form-group">
-                    <label>Website URL:</label><a name="WebsiteUrl" target="_blank" style="color:#3d94c0; text-decoration:underline"></a><br/>
+                    <label>Website URL:</label>
+						<a name="WebsiteUrl" target="_blank" style="color:#3d94c0; text-decoration:underline"></a>
+					<br/>
                     <label>UserName:</label><span name="Username"></span> <br/>
                     <label>Password:</label><span name="Password"></span> <br/>   
                 </div>

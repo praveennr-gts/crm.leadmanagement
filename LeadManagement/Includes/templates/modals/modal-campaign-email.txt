@@ -5,11 +5,10 @@
                 <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
                 <h6 id="modal-formLabel">Email Details</h6>
             </div>
-            <div class="modal-body">
+            <div class="modal-body" style="padding:0px;">
                 
-                <div id="previewer">
-                    
-                </div>
+                <div id="preview-loader" style="position: absolute; top: 20px; left: 20px; text-align: center;"></div>
+				<iframe id="previewer" width="724" height="600" seamless="true" scrolling="auto" style="border:none;"></iframe>
 					
             </div>
             <div class="modal-footer">

@@ -126,22 +126,22 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                 "click #btn_associateListings": "associateListings"
             },
             getCampaignEmailById: function (e) {
-
                 var idCampaignEmail = $(e.currentTarget).data("id");
                 var modal = UIManager.loadModal('modal-campaign-email', {}, {});
-                modal.find("#previewer").html("");
+                document.getElementById('previewer').contentWindow.document.body.innerHTML = "";
                 modal.modal("show");
                 api.getCampaignEmailById({ IdCampaignEmail: idCampaignEmail, IdContact: api.getViewCache("contactContext").IdContact },
+                     
                     function (response) {
 
                         if (response.Status) {
-                            //modal.find("#previewer").html(response.Data.header + response.Data.body);
-                            modal.find("#previewer").html(response.Data.body);
+                            document.getElementById('previewer').contentWindow.document.body.innerHTML = response.Data.body;
+                          
                         } else {
-                            modal.find("#previewer").html("Error retrieving email details");
+                            $("#preview-loader").html("<h3 style='color:red'>Error retrieving email details.</h3>");
                         }
 
-                    }, $("#previewer"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
+                    }, $("#preview-loader"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
             },
             associateListings: function () {
                 api.getViewCache("addon").addLeadListingAssociation();
