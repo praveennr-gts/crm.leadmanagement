@@ -206,6 +206,10 @@ define(['config'], function (config) {
     };
 
     api.addLeadActivity = function (idLead, idAgent, formData, callback) {
+        if (formData["Comments"]) {
+            formData["Comments"] = formData["Comments"].replace( /<\/?[^>]+(>|$)/g , "");
+        }
+        
         var params = $.extend({}, { "idlead": idLead, "idagent": idAgent }, formData, { "test": 0 });
         apiRequest("/ajax/leads.aspx", "AddLeadActivity", params, callback);
     };
