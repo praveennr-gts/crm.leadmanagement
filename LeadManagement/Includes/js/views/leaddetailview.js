@@ -409,7 +409,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                     ele.html("Hide <i class='icon-sort-up'></i>");
                     ele.data("action", "hide");
                 } else {
-                    $("#activityHistory table").find('tr.datarow:gt(10)').hide();
+                    $("#activityHistory table").find('tr.datarow:gt(9)').hide(); //:gt(index) index is 0-based so to see 10 rows use 9!
                     ele.html("Show All <i class='icon-sort-down'></i>");
                     ele.data("action", "show");
                 }
@@ -735,10 +735,16 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                                             }
                                         }
                                     });
+
+
                                     $("#activityHistory").show();
                                     $("#leadChart").hide();
 
-                                    $("#activityHistory table").find('tr.datarow:gt(10)').hide();
+                                    if (result.ActivitiesFiltered.length <= 10) {
+                                        $("#showall").closest("tr").hide();
+                                    }
+
+                                    $("#activityHistory table").find('tr.datarow:gt(9)').hide(); //gt is jquery selector that counts from 0
                                     $("#leadCampaigns table").find(".tip").tooltip("destroy").tooltip();
 
                                 } else {
