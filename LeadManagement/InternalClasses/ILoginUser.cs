@@ -133,10 +133,9 @@ namespace Gabriels.CRM.LeadManagement
         int CreatePropertyWebsite(string IdListing);
 
         bool UpdatePropertyWebsite(int IdPropertyWebsite, int ProcessStatus, string ResponseLog = null,
-                                   string WebsiteUrl = null, string Username = null, string Password = null);
+                                   string WebsiteUrl = null, string DomainName = null, string Username = null, string Password = null);
 
         List<KeyValuePair<string, int>> GetDealStatus();
-
         List<KeyValuePair<string, string>> GetLeadFlag();
 
         

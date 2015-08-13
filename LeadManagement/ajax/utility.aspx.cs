@@ -30,7 +30,7 @@ namespace LeadManagement.Includes.ajax
                     postData += "&siteUrl=" + ActionParameters.GetString("siteUrl");
                     postData += "&idWebsite=" + ActionParameters.GetString("idWebsite");
                     url = LeadManagementHelper.FileServiceUrl + "/completeBetaSiteCMSSetup";
-                    returnValue = GetUtilityActionResult(url, postData);
+                    returnValue = GetUtilityActionResultString(url, postData);
                     break;
                 #endregion
                 #region CompleteBetaSiteSetup
@@ -40,7 +40,7 @@ namespace LeadManagement.Includes.ajax
                     postData += "&idlead=" + ActionParameters.GetString("idLead");
                     postData += "&adminToolUrl=" + ActionParameters.GetString("AdminToolUrl");
                     url = LeadManagementHelper.FileServiceUrl + "/completeBetaSiteSetup";
-                    returnValue = GetUtilityActionResult(url, postData);
+                    returnValue = GetUtilityActionResultString(url, postData);
                     break;
                 #endregion    
                 #region ConfigureAdminSetup
@@ -53,7 +53,7 @@ namespace LeadManagement.Includes.ajax
                     postData += "&adminGroupId=" + ActionParameters.GetString("AdminGroupId");
                     postData += "&adminToolUrl=" + ActionParameters.GetString("AdminToolUrl");
                     url = LeadManagementHelper.FileServiceUrl + "/configureAdminSetup";
-                    returnValue = GetUtilityActionResult(url, postData);
+                    returnValue = GetUtilityActionResultString(url, postData);
                     break;
                 #endregion     
                 #region GenerateIdWebsite
@@ -64,7 +64,7 @@ namespace LeadManagement.Includes.ajax
                     postData += "&idlead=" + ActionParameters.GetString("idlead");
                     url = LeadManagementHelper.FileServiceUrl + "/generateIdWebsite";
                     
-                    returnValue = GetUtilityActionResult(url, postData);
+                    returnValue = GetUtilityActionResultString(url, postData);
                     break;
                 #endregion
                 #region emailPdfBrochure
@@ -77,7 +77,7 @@ namespace LeadManagement.Includes.ajax
                     postData += "&body=" + ActionParameters.GetString("body");
                     postData += "&subject=" + ActionParameters.GetString("subject");
                     url = LeadManagementHelper.FileServiceUrl + "/emailPdfBrochure";
-                    returnValue = GetUtilityActionResult(url, postData);
+                    returnValue = GetUtilityActionResultString(url, postData);
                     break;
                 #endregion
                 #region processPdfBrochure
@@ -86,7 +86,7 @@ namespace LeadManagement.Includes.ajax
                         postData += "&title=" + ActionParameters.GetString("title");
                         postData += "&pdfsettings=" + ActionParameters.GetString("pdfsettings");
                         url = LeadManagementHelper.FileServiceUrl + "/processPdfBrochure"; 
-                        returnValue = GetUtilityActionResult(url, postData);
+                        returnValue = GetUtilityActionResultString(url, postData);
                     break;
                 #endregion
                 #region sharePdfBrochure
@@ -95,7 +95,7 @@ namespace LeadManagement.Includes.ajax
                     postData += "&title=" + ActionParameters.GetString("title");
                     postData += "&pdfsettings=" + ActionParameters.GetString("pdfsettings");
                     url = LeadManagementHelper.FileServiceUrl + "/sharePdfBrochure";
-                    returnValue = GetUtilityActionResult(url, postData);
+                    returnValue = GetUtilityActionResultString(url, postData);
                     break;
                 #endregion
                 #region GetEmailRecipientsCount
@@ -121,7 +121,7 @@ namespace LeadManagement.Includes.ajax
                             postData += "&childContactsOnly=" + childContactsOnly;
 
 
-                        returnValue = GetUtilityActionResult(url, postData);
+                        returnValue = GetUtilityActionResultString(url, postData);
                         break;
                     }
                 #endregion
@@ -165,7 +165,7 @@ namespace LeadManagement.Includes.ajax
                         postData += "&idlistings=" + idlistings;
                         postData += "&body=" + body;
 
-                        returnValue = GetUtilityActionResult(url, postData);
+                        returnValue = GetUtilityActionResultString(url, postData);
                         break;
                     }
                 #endregion
@@ -186,7 +186,7 @@ namespace LeadManagement.Includes.ajax
                         postData += "&StatusUpdatePending=" + ActionParameters.GetString("StatusUpdatePending");
                         postData += "&Sold=" + ActionParameters.GetString("Sold");
 
-                        returnValue = GetUtilityActionResult(url, postData);
+                        returnValue = GetUtilityActionResultString(url, postData);
                         break;
                     }
                 #endregion
@@ -208,7 +208,7 @@ namespace LeadManagement.Includes.ajax
                         postData += "&StatusUpdatePending=" + ActionParameters.GetString("StatusUpdatePending");
                         postData += "&Sold=" + ActionParameters.GetString("Sold");
 
-                        returnValue = GetUtilityActionResult(url, postData);
+                        returnValue = GetUtilityActionResultString(url, postData);
                         break;
                     }
                 #endregion
@@ -228,7 +228,7 @@ namespace LeadManagement.Includes.ajax
                         postData += "&defaultFrom=" + defaultFrom;
                         postData += "&body=" + body;
 
-                        returnValue = GetUtilityActionResult(url, postData);
+                        returnValue = GetUtilityActionResultString(url, postData);
                         break;
                     }
                 #endregion
@@ -238,7 +238,7 @@ namespace LeadManagement.Includes.ajax
                         url = LeadManagementHelper.FileServiceUrl + "/viewCampaignEmailById";
                         postData = "&IdCampaignEmail=" + ActionParameters.GetInt("IdCampaignEmail");
                         postData += "&IdContact=" + ActionParameters.GetInt("IdContact");
-                        returnValue = GetUtilityActionResult(url, postData);
+                        returnValue = GetUtilityActionResultString(url, postData);
                         break;
                     }
                 #endregion
@@ -247,7 +247,7 @@ namespace LeadManagement.Includes.ajax
                     {
                         url = "http://localhost:9411/checkDomainNames";//LeadManagementHelper.FileServiceUrl + "/checkDomainNames";
                         postData = "domainlist=" + ActionParameters.GetString("domainname");
-                        returnValue = GetUtilityActionResult(url, postData);
+                        returnValue = GetUtilityActionResultString(url, postData);
                         break;
                     }
                 #endregion
@@ -271,7 +271,15 @@ namespace LeadManagement.Includes.ajax
                             {
                                 //create webrequest http://172.20.5.50:13000/GeneratePropertyWebsite?IdListing=[IdListing]&recreate=1
                                 //TODO: get the url base on a client
-                                string propertyWebsiteUrl = "http://172.20.5.50:13001/GeneratePropertyWebsite?IdListing=";//curLoginUser.PropertyWebsiteURL;
+                                //----------------------------------------------------------------------------------------------------
+                                // 1. call internal service to create property website url(gabriels domain)
+                                // 2. if gabriels url is created -> if custom domain WAS requested call utility to CREATE (setDefault, setHosts)
+                                // 3. RETURN Status=true if gabriels url is created
+                                //    return Message="" if NO custom domain was requested
+                                //    return custom domain create status in Message ... ="CreateDedicatedDomainSuccess" or ... ="CreateDedicatedDomainError[ErrorDetailsFromUtility]"
+                                //     if custom domain WAS requested
+                                //----------------------------------------------------------------------------------------------------
+                                string propertyWebsiteUrl = curLoginUser.PropertyWebsiteURL;
                                 string serviceurl = propertyWebsiteUrl + idListing;
                                 if (!string.IsNullOrEmpty(propertyWebsiteUrl))
                                 {
@@ -293,16 +301,32 @@ namespace LeadManagement.Includes.ajax
                                             GenerateWebsiteStatusResponse obj = (GenerateWebsiteStatusResponse)LeadManagementHelper.Deserialize(responseString, typeof(GenerateWebsiteStatusResponse));
                                             if (!obj.Equals(default(GenerateWebsiteStatusResponse)))
                                             {
-                                                bool dbStatus = curLoginUser.UpdatePropertyWebsite(idPropertyWebsite, obj.Status ? 1 : -1, responseString, obj.WebsiteUrl, obj.Username, obj.Password);
-                                                if (obj.Status && createDedicatedDomain)
+                                                bool status = curLoginUser.UpdatePropertyWebsite(idPropertyWebsite, obj.Status ? 1 : -1, responseString, obj.WebsiteUrl, null, obj.Username, obj.Password);
+                                                bool createPropertyWebsiteStatus = status && obj.Status;
+                                                string messageCreateDomain = "";
+                                                if (createPropertyWebsiteStatus && createDedicatedDomain)
                                                 {
-                                                    url = "http://localhost:9411/createDomainName"; //LeadManagementHelper.FileServiceUrl + "/checkDomainNames";
+                                                    url = LeadManagementHelper.FileServiceUrl + "/checkDomainNames";
                                                     postData = "domain=" + domainName;
                                                     postData += "&url=" + obj.WebsiteUrl;
-                                                    GetUtilityActionResult(url, postData);
+                                                    postData += "&idpropertywebsite=" + idPropertyWebsite;
+
+                                                    ProcessActionResult result = GetUtilityActionResult(url, postData);
                                                     
+                                                    //ExceptionLogger.LogException(new CRMException(String.Format("CRM Create Dedicated Domain Utility Response {0}", LeadManagementHelper.Serialize(result)), null));
+                                                    if(result.Status)
+                                                    {
+                                                        curLoginUser.UpdatePropertyWebsite(idPropertyWebsite, 1, DomainName: domainName);
+                                                        messageCreateDomain = "CreateDedicatedDomainSuccess";
+                                                    }
+                                                    else
+                                                    {
+                                                        messageCreateDomain = String.Format("CreateDedicatedDomainError[{0}]", result.Message);
+                                                    }
+
                                                 }
-                                                returnValue = LeadManagementHelper.Serialize(obj.Status ? new ProcessActionResult { Data = new { propertyWebsite = curLoginUser.GetPropertyWebsite(idListing) }, Message = "", Status = true } :
+                                                returnValue = LeadManagementHelper.Serialize(createPropertyWebsiteStatus ?
+                                                    new ProcessActionResult { Data = new { propertyWebsite = curLoginUser.GetPropertyWebsite(idListing), }, Message = messageCreateDomain, Status = true } :
                                                     new ProcessActionResult { Data = new { propertyWebsite = new PropertyWebsite(-1) }, Message = obj.Message + "[" + obj.TimeStamp + "]", Status = false });
                                             }
                                         }
@@ -346,15 +370,13 @@ namespace LeadManagement.Includes.ajax
 
             Response.Write(returnValue);
         }
-        
-        private string GetUtilityActionResult (string URL, string PostData )
+        private ProcessActionResult GetUtilityActionResult(string URL, string PostData)
         {
-            
             string token = curLoginUser.Token;
             PostData += "&token=" + token;
 
             HttpWebRequest httpWReq = (HttpWebRequest)WebRequest.Create(URL);
-            
+
             byte[] data = Encoding.UTF8.GetBytes(PostData);
             httpWReq.Method = "POST";
             httpWReq.ContentType = "application/x-www-form-urlencoded";
@@ -372,23 +394,26 @@ namespace LeadManagement.Includes.ajax
                 if (streamTxt != null)
                 {
                     string responseString = new StreamReader(streamTxt).ReadToEnd();
-                    
+
                     ProcessActionResult result = (ProcessActionResult)LeadManagementHelper.Deserialize(responseString, typeof(ProcessActionResult));
                     if (!result.Equals(default(ProcessActionResult)))
                     {
-                        return LeadManagementHelper.Serialize(result);
+                        return result;
                     }
-                    
+
                 }
             }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException(String.Format("{0} for {1}", URL, PostData), ex));
-                return LeadManagementHelper.Serialize(new ProcessActionResult
-                                                       {Status = false, Message = "Error", Data = null});
+                return new ProcessActionResult {Status = false, Message = "Error", Data = null};
             }
-            return LeadManagementHelper.Serialize(new ProcessActionResult
-                                                               {Status = false, Message = "NoData", Data = null});
+            return new ProcessActionResult {Status = false, Message = "NoData", Data = null};
+        }
+        private string GetUtilityActionResultString (string URL, string PostData )
+        {
+            ProcessActionResult result = GetUtilityActionResult(URL, PostData);
+            return LeadManagementHelper.Serialize(result);
         }
 
 

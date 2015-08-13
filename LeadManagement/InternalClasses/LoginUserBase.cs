@@ -639,15 +639,15 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ListingController.CreatePropertyWebsite(IdListing);
         }
-        //public bool UpdatePropertyWebsite(int IdPropertyWebsite, int ProcessStatus, string ResponseLog = null, string WebsiteUrl = null, string DomainName = null, string UserName = null, string Password = null)
-        //{
-        //    return ListingController.UpdatePropertyWebsite(IdPropertyWebsite, ProcessStatus, ResponseLog, WebsiteUrl, DomainName, UserName, Password);
-        //}
-
-        public bool UpdatePropertyWebsite(int IdPropertyWebsite, int ProcessStatus, string ResponseLog = null, string WebsiteUrl = null, string UserName = null, string Password = null)
+        public bool UpdatePropertyWebsite(int IdPropertyWebsite, int ProcessStatus, string ResponseLog = null, string WebsiteUrl = null, string DomainName = null, string UserName = null, string Password = null)
         {
-            return ListingController.UpdatePropertyWebsite(IdPropertyWebsite, ProcessStatus, ResponseLog, WebsiteUrl, UserName, Password);
+            return ListingController.UpdatePropertyWebsite(IdPropertyWebsite, ProcessStatus, ResponseLog, WebsiteUrl, DomainName, UserName, Password);
         }
+
+        //public bool UpdatePropertyWebsite(int IdPropertyWebsite, int ProcessStatus, string ResponseLog = null, string WebsiteUrl = null, string UserName = null, string Password = null)
+        //{
+        //    return ListingController.UpdatePropertyWebsite(IdPropertyWebsite, ProcessStatus, ResponseLog, WebsiteUrl, UserName, Password);
+        //}
 
         public List<KeyValuePair<string, int>> GetDealStatus()
         {
