@@ -1222,6 +1222,8 @@
                                     leadChart.drawChart();
                                 }
 
+
+
                                 $(".iButton-icons").iButton({
                                     labelOn: "<i class='icon-table'></i>",
                                     labelOff: "<i class='icon-bar-chart'></i>",
@@ -1231,8 +1233,7 @@
                                         if (checked) {
                                             $("#activityHistory").show();
                                             $("#leadChart").hide();
-                                        }
-                                        else {
+                                        } else {
                                             $("#activityHistory").hide();
                                             $("#leadChart").show();
                                             leadChart.drawChart();
@@ -1240,15 +1241,13 @@
                                     }
                                 });
 
-
-                                if (result.Activities.length <= 10) {
+                                $("#activityHistory").show();
+                                if (result.ActivitiesFiltered.length <= 10) {
                                     $("#showall").closest("tr").hide();
-                                    $(".iButton-icons").iButton("toggle");
-                                    $("#activityHistory").show();
-                                    $("#leadChart").hide();
-                                }
+                                } 
+                                $("#leadChart").hide();
 
-                                $("#activityHistory table").find('tr.datarow:gt(10)').hide();
+                                $("#activityHistory table").find('tr.datarow:gt(9)').hide(); //gt is jquery selector that counts from 0
                                 $("#leadCampaigns table").find(".tip").tooltip("destroy").tooltip();
 
                             }
