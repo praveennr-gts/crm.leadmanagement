@@ -1,6 +1,6 @@
 ﻿define(["config", "api", "uimanager"], function (config, api, UIManager) {
     var dashboardview = {};
-    var leaddetailview = {};
+    
     var templatemanagerview = {};
     var contactmanagerview = {};
     //CONCTACTMANAGER
@@ -46,7 +46,6 @@
 
     return {
         dashboardview: dashboardview,
-        leaddetailview: leaddetailview,
         templatemanagerview: templatemanagerview,
         contactmanagerview: contactmanagerview
     };
