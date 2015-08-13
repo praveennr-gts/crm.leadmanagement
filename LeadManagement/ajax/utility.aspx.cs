@@ -245,7 +245,7 @@ namespace LeadManagement.Includes.ajax
                 #region CheckDomainNames
                 case PageAction.CheckDomainNames:
                     {
-                        url = "http://localhost:9411/checkDomainNames";//LeadManagementHelper.FileServiceUrl + "/checkDomainNames";
+                        url = LeadManagementHelper.FileServiceUrl + "/checkDomainNames";
                         postData = "domainlist=" + ActionParameters.GetString("domainname");
                         returnValue = GetUtilityActionResultString(url, postData);
                         break;
@@ -288,6 +288,7 @@ namespace LeadManagement.Includes.ajax
                                         serviceurl += "&recreate=1";
                                     }
                                     HttpWebRequest httpWReq = (HttpWebRequest)WebRequest.Create(serviceurl);
+                                    httpWReq.Timeout = 300000;
                                     httpWReq.Method = "GET";
                                     try
                                     {
@@ -306,7 +307,7 @@ namespace LeadManagement.Includes.ajax
                                                 string messageCreateDomain = "";
                                                 if (createPropertyWebsiteStatus && createDedicatedDomain)
                                                 {
-                                                    url = LeadManagementHelper.FileServiceUrl + "/checkDomainNames";
+                                                    url = LeadManagementHelper.FileServiceUrl + "/createDomainName";
                                                     postData = "domain=" + domainName;
                                                     postData += "&url=" + obj.WebsiteUrl;
                                                     postData += "&idpropertywebsite=" + idPropertyWebsite;
@@ -376,6 +377,7 @@ namespace LeadManagement.Includes.ajax
             PostData += "&token=" + token;
 
             HttpWebRequest httpWReq = (HttpWebRequest)WebRequest.Create(URL);
+            httpWReq.Timeout = 300000;
 
             byte[] data = Encoding.UTF8.GetBytes(PostData);
             httpWReq.Method = "POST";
