@@ -655,6 +655,7 @@
     <Content Include="Includes\templates\modals\modal-profile.txt" />
     <Content Include="Includes\templates\modals\modal-property-website.txt" />
     <Content Include="Includes\templates\modals\modal-reassign.txt" />
+    <Content Include="Includes\templates\modals\modal-seller-report.txt" />
     <Content Include="Includes\templates\modals\modal-site-setup.txt" />
     <Content Include="Includes\templates\modals\modal-survey.txt" />
     <Content Include="Includes\templates\modals\modal-test-email.txt" />
