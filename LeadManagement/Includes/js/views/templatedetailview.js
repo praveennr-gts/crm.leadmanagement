@@ -136,21 +136,23 @@
         sendTestEmail: function () {
             var modal = UIManager.loadModal('modal-test-email', 
                 $.extend({ title: "Send test email" }),
-                {Name:""},
+                {},
                 function (formData, modalComplete) {
 
-                    api.sendTestEmail({
+                    api.sendTestEmail(
+                        {
                             "subject": $("#templateDetails").find("input[name='Subject']").val(),
                             "to": modal.find('input[name="Name"]').val(),
                             "defaultFrom": api.getViewCache("defaultFrom"),
                             "body": api.getViewCache("ckeditor").getData()
                         },
-                        $(".btn-preview > span"), 
-                        $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (result) {
+                        $(".btn-preview > span"),
+                        $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), 
+                        function (result) {
                             modalComplete(result);
-                        });
-                    }, 
-                true);
+                        }
+                    );
+            });
 
             modal.modal("show");
             
