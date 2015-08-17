@@ -134,28 +134,27 @@
         },
 
         sendTestEmail: function () {
-            var modal = UIManager.loadModal('modal-test-email', $.extend({ title: "Send test email" }),
-            function (formData, modalComplete) { }, true);
-            if (!modal.loaded) {
-                var form = modal.find("form:first");
-                modal.on("click.modalManager", ".js-send-email", function () {
+            var modal = UIManager.loadModal('modal-test-email', 
+                $.extend({ title: "Send test email" }),
+                {Name:""},
+                function (formData, modalComplete) {
 
                     api.sendTestEmail({
-                        "subject": $("#templateDetails").find("input[name='Subject']").val(),
-                        "to": modal.find('input[name="Name"]').val(),
-                        "defaultFrom": api.getViewCache("defaultFrom"),
-                        "body": api.getViewCache("ckeditor").getData()
-                    },
-                        $(".btn-preview > span"),
-                        $("<span/>").append("<i class='icon-spinner icon-spin'></i>"),
-                        function (response) {
-                            UIManager.promptResult(response, "Send test email");
+                            "subject": $("#templateDetails").find("input[name='Subject']").val(),
+                            "to": modal.find('input[name="Name"]').val(),
+                            "defaultFrom": api.getViewCache("defaultFrom"),
+                            "body": api.getViewCache("ckeditor").getData()
+                        },
+                        $(".btn-preview > span"), 
+                        $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (result) {
+                            modalComplete(result);
                         });
-                    modal.modal('hide');
+                    }, 
+                true);
 
-                });
-            };
             modal.modal("show");
+            
+            
         },
 
         updateTemplate: function () {
