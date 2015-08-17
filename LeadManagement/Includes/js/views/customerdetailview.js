@@ -197,13 +197,13 @@
                     function (response) {
 
                         if (response.Status) {
-                            //modal.find("#previewer").html(response.Data.header + response.Data.body);
-                            modal.find("#previewer").html(response.Data.body);
+                            document.getElementById('previewer').contentWindow.document.body.innerHTML = response.Data.body;
+
                         } else {
-                            modal.find("#previewer").html("Error retrieving email details");
+                            $("#preview-loader").html("<h3 style='color:red'>Error retrieving email details.</h3>");
                         }
 
-                    }, $("#previewer"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
+                    }, $("#preview-loader"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
         },
         makeSurveyCall: function () {
             var lead = api.getViewCache("leadContext");
