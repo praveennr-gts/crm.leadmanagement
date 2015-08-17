@@ -364,15 +364,22 @@ namespace Gabriels.CRM.LeadManagement
             get
             {
                 List<KeyValuePair<int, string>> _photos = new List<KeyValuePair<int, string>>();
-                if(_EneListing.ContainsKey("Photos") ){
-                
-                   string[] temp =  Convert.ToString(_EneListing["Photos"]).Split('^');
-                   if (temp.Length >= _NumberOfPhotos)
-                        {
-                            temp = temp.Take(_NumberOfPhotos).ToArray();
-                        }
-                    _photos.AddRange(temp.Select((T, J) => new KeyValuePair<int, string>(J + 1, T)));
+                if(_EneListing.ContainsKey("Photos") )
+                {
+                    string[] tempPhotos = Convert.ToString(_EneListing["Photos"]).Split('^');
+                    _photos.AddRange(tempPhotos.Select((T, J) => new KeyValuePair<int, string>(J + 1, T)));
                 }
+                if (_EneListing.ContainsKey("FloorPlans") && _NumberOfPhotos == int.MaxValue)//add only for brochure generated image...
+                {
+                    string[]  tempFloorPlans = Convert.ToString(_EneListing["FloorPlans"]).Split('^');
+                    _photos.AddRange(tempFloorPlans.Select((T, J) => new KeyValuePair<int, string>(J + 1, T)));
+                }
+                if (_photos.Count >= _NumberOfPhotos)
+                {
+                    _photos = _photos.Take(_NumberOfPhotos).ToList();
+                }
+                
+               
                 return _photos;
 
             }

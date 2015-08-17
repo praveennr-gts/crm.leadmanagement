@@ -23,6 +23,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                  {
                                                                      "PropertyThumbnail",
                                                                      "Photos",
+                                                                     "FloorPlans",
                                                                      "RecordType",
                                                                      "Address",
                                                                      "AddrDisplay",
@@ -70,6 +71,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                  {
                                                                      "PropertyThumbnail",
                                                                      "Photos",
+                                                                     "FloorPlans",
                                                                      "RecordType",
                                                                      "Address",
                                                                      "AddrDisplay",
@@ -369,6 +371,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                  {
                                                                      "PropertyThumbnail",
                                                                      "Photos",
+                                                                     "FloorPlans",
                                                                      "RecordType",
                                                                      "AddrDisplay",
                                                                      "Address",
@@ -441,6 +444,7 @@ namespace Gabriels.CRM.LeadManagement
                 EndecaUtility.GetOfflineListings(Website.IdWebsite, out totalRecords, new List<string>{
                                                                      "PropertyThumbnail",
                                                                      "Photos",
+                                                                     "FloorPlans",
                                                                      "RecordType",
                                                                      "AddrDisplay",
                                                                      "Address",

@@ -73,7 +73,13 @@
                     </a>
                     <span class="triangle-button blue"><i class="icon-home"></i></span>
                 </div>
-				{{/enablePropertyWebsite}}
+                {{/enablePropertyWebsite}}
+				 <div class="col-sm-2 action-nav-button">
+                    <a href="javascript:void(0);" id="btn_printSellerReport">                      
+                        <span>Seller Report</span>
+                    </a>
+                    <span class="triangle-button gold"><i class="icon-bar-chart"></i></span>
+                </div>
             </div>
         </div>
     </div>
