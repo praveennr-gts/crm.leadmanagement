@@ -1906,17 +1906,17 @@ namespace Gabriels.CRM.LeadManagement
                         #region Case UpdateTemplate
 
                     case PageAction.UpdateTemplate:
-                        string defaultFromName = null; 
-                        if(Parameters.Exists("DefaultFromName"))
+                        string defaultFrom = null;
+                        
+                        if (Parameters.Exists("DefaultFromName"))
                         {
-                            if(!String.IsNullOrEmpty(Parameters.GetString("DefaultFromName")))
+                            if (!String.IsNullOrEmpty(Parameters.GetString("DefaultFromName")))
                             {
-                                defaultFromName = Parameters.GetString("DefaultFromName") + " <crm@gabriels.net>";
-
-                            } else
-                            {
-                                defaultFromName = "";
+                               
+                               defaultFrom = Parameters.GetString("DefaultFromName"); 
+                                
                             }
+                            
                         }
                                                    
                       status = TemplateController.UpdateTemplate(this.Token, Parameters.GetInt("IdEmailTemplate"),
@@ -1930,7 +1930,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                    (Parameters.Exists("DefaultBCC")
                                                                         ? Parameters.GetString("DefaultBCC")
                                                                         : null),
-                                                                    defaultFromName,
+                                                                    defaultFrom,
                                                                    (Parameters.Exists("IsShared")
                                                                    ? Parameters.GetString("IsShared")
                                                                    : null),

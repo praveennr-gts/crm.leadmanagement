@@ -10,11 +10,11 @@
                 me.render(options);
                 api.setViewCache("upload", new publicUpload({ IdFileType: FileTypeEnum.MEDIA }));
             });
-           
+
         },
 
         render: function (options) {
-            
+
             if (options.isMobile) {
                 this.renderMobile(options);
             } else {
@@ -43,8 +43,13 @@
             api.getTemplates({}, function (response) {
                 if (response.Status) {
                     var result = response.Data.templates;
+                    if (!config.enableGTS) {
+                        $.each(result, function (ind, template) {
+                            template.DefaultFromName = template.DefaultFromName.replace("<crm@gabriels.net>", "");
+                        });
+                    }
                     api.setViewCache("tempatesLookup", result);
-                    
+
 
                     el.html(UIManager.getTemplate({
                         template: "templatemanager",
@@ -71,8 +76,8 @@
                         }
                     }));
                     initGroups();
-                   
-                    
+
+
                     UIManager.formatView(this);
                     //trigger change event on the real input
                     $(".js-template-thumb .iCheck-helper").on('click', function () {
@@ -99,14 +104,14 @@
                     $(".js-template-thumb .iCheck-helper").on('click', function () {
                         $(this).prev().trigger("change");
                     });
-                   
+
                 }
             });
-            
+
             $("body").on("refresh.publicUpload", function (e) {
                 api.getViewCache("upload").getFiles();
             });
-            
+
 
         },
 
@@ -118,7 +123,7 @@
             var getTemplates = $.proxy(this.getTemplates, this);
 
             api.moveEmailTemplateGroup(params, function (result) {
-                
+
                 if (result.Status) {
                     api.setViewCache("selectedTemplates", []);
                     updateCount();
@@ -160,9 +165,9 @@
                 'modal-template',
                 { "title": "Add Template", "Name": "", "IdEmailTemplateGroup": 0, "DefaultCC": "", "DefaultBCC": "", "Subject": "", IsShared: api.getUserType() == "Broker" ? "Y" : "N" },
                 function (formData, modalComplete) {
-                    var params = $.extend({ "Body": "", IsShared: $('.isShared').prop('checked') ? "Y" : "N" , idEmailTemplateType:20}, formData);
+                    var params = $.extend({ "Body": "", IsShared: $('.isShared').prop('checked') ? "Y" : "N", idEmailTemplateType: 20 }, formData);
 
-                    
+
                     api.addTemplate(params, function (result) {
                         modalComplete(result);
                         if (result.Status) {
@@ -182,7 +187,7 @@
             var editTemplate = $.grep(api.getViewCache("tempatesLookup"), function (template) {
                 return template.IdEmailTemplate == id;
             });
-           
+
             var getTemplates = $.proxy(this.getTemplates, this);
 
             var modal = UIManager.getModal(
@@ -191,11 +196,19 @@
                 function (formData, modalComplete) {
                     var params = $.extend({ IdEmailTemplate: id, IsShared: $('.isShared').prop('checked') ? "Y" : "N" }, formData);
                     //validation on defaultfromname field
-                    if (!(params["DefaultFromName"] == "" || /^[0-9a-zA-Z\s]*$/.test(params["DefaultFromName"]))) {
-
-                        $("#defaultFrmName").validationEngine('showPrompt', 'Only letters, numbers and space for DefaultFromName field. ', 'load');
-                        return;
+                    if (!config.enableGTS) {
+                        if (!(params["DefaultFromName"] == "" || /^[0-9a-zA-Z\s]*$/.test(params["DefaultFromName"]))) {
+                            $("#defaultFrmName").validationEngine('showPrompt', 'Only letters, numbers and space for DefaultFromName field. ', 'load');
+                            return;
+                        } 
+                        
+                        if (params["DefaultFromName"] != "") {
+                            params["DefaultFromName"] += " <crm@gabriels.net>";
+                        }
+                        
                     }
+                    console.log(params);
+
                     api.updateTemplate(params, function (result) {
                         modalComplete(result);
                         if (result.Status) {
@@ -216,7 +229,7 @@
             api.getTemplate({ IdEmailTemplate: id }, function (response) {
                 if (response.Status) {
                     var data = response.Data.template;
-                    
+
                     data.Name = data.Name + " - CLONE";
                     delete data.IdEmailTemplate;
                     delete data.DateModified;

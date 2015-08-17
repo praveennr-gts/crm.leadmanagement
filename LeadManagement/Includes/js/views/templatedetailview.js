@@ -1,4 +1,4 @@
-﻿define(["uimanager", "api", "modals/drip-email-new", "backbone", "ckeditor-jquery"], function (UIManager, api, dripEmail) {
+﻿define(["uimanager", "api", "modals/drip-email-new", "config", "backbone", "ckeditor-jquery"], function (UIManager, api, dripEmail, config) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -39,7 +39,10 @@
             var loadTemplateDetail = $.proxy(function (response) {
                 if (response.Status) {
                     var result = response.Data.template;
-
+                    if (!config.enableGTS) {
+                        result.DefaultFromName = result.DefaultFromName.replace(" <crm@gabriels.net>", "");
+                    }
+                    console.log(result);
                     options = $.extend(options, { "update": (result.AllowUpdate != "N") });
 
                     this.$el.html(UIManager.getTemplate({ template: "templatedetail", data: options }));
@@ -71,20 +74,29 @@
         editTemplate: function (e) {
             var id = this.id;
             api.getTemplate({ IdEmailTemplate: id }, function (response) {
+                if (!config.enableGTS) {
+                    var template = response.Data.template;
+                    template.DefaultFromName = template.DefaultFromName.replace(" <crm@gabriels.net>", "");
+                }
                 var modal = UIManager.loadModal('modal-template', { templateGroups: api.getViewCache("templateGroups") }, $.extend({ title: "Edit Template" }, response.Data.template),
                         function (formData, modalComplete) {
                             var params = $.extend({ IdEmailTemplate: id, IsShared: $('.isShared').prop('checked') ? "Y" : "N" }, formData);
                             //validation on defaultfromname field
-                            if (!(params["DefaultFromName"] == "" || /^[0-9a-zA-Z\s]*$/.test(params["DefaultFromName"]))) {
-
-                                $("#defaultFrmName").validationEngine('showPrompt', 'Only letters and space for DefaultFromName field. ', 'load');
-                                return;
+                            if (!config.enableGTS) {
+                                if (!(params["DefaultFromName"] == "" || /^[0-9a-zA-Z\s]*$/.test(params["DefaultFromName"]))) {
+                                    $("#defaultFrmName").validationEngine('showPrompt', 'Only letters and space for DefaultFrom field. ', 'load');
+                                    return;
+                                }
+                                if (params["DefaultFromName"] != "") {
+                                    params["DefaultFromName"] += " <crm@gabriels.net>";
+                                }
                             }
+                            console.log(params);
                             api.updateTemplate(params, function (result) {
                                 modalComplete(result);
                                 if (result.Status) {
                                     var template = result.Data.template;
-                                    
+
                                     api.setViewCache("defaultFrom", template.DefaultFrom);
                                     $("#templateName").html(params.Name);
                                     $("#templateDetails").find("input[name='Name']").val(params["Name"]);
