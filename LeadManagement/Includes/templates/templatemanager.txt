@@ -130,7 +130,7 @@
 									{{^PreviewImageUrl}}<img src="/includes/images/templatescreen-sample.png" alt="{{Name}}"/>{{/PreviewImageUrl}}
                                     <div class="buttons-placeholder">
                                         <div class="buttons-wrapper">
-                                            <a class="btn-template-detail">Template Details</a>
+                                            <a href="/TemplateDetail/{{IdEmailTemplate}}" class="btn-template-detail">Template Details</a>
                                             <div class="template-actions">
                                                 {{#showquickedit}}{{AllowUpdate}}{{/showquickedit}}
                                                 <button class="btn-clone-template btn btn-gold">Clone</button>
@@ -175,7 +175,7 @@
                     {{^PreviewImageUrl}}<img src="/includes/images/templatescreen-sample.png" alt="{{Name}}"/>{{/PreviewImageUrl}}
                     <div class="buttons-placeholder">
                         <div class="buttons-wrapper">
-                            <a class="btn-template-detail">Template Details</a>
+                            <a href="/TemplateDetail/{{IdEmailTemplate}}" class="btn-template-detail">Template Details</a>
                             <div class="template-actions">
                                 <button class="btn-edit-template btn btn-blue">Quick Edit</button>
                                 <button class="btn-clone-template btn btn-gold">Clone</button>

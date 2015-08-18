@@ -221,7 +221,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                             });
                         }
 
-                        $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + (aData.Name ? aData.Name : "[no name]") + '</a>' + flag + tag + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
+                        $('td:eq(0)', nRow).html('<a href="/LeadDetail/' + aData.IdLead + '"  class="btn-lead-detail" data-id="' + aData.IdLead + '">' + (aData.Name ? aData.Name : "[no name]") + '</a>' + flag + tag + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
 
                         $('td:eq(1)', nRow).html(displayPhoneFormatter(aData.Phone));
                         var actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.IdAgent, isMobile: false}] };
@@ -1122,6 +1122,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
 
             navigateToDetail: function (e) {
                 var id = $(e.currentTarget).data("id");
+                if (e.ctrlKey && !config.isMobile) return false;
                 UIManager.navigateTo("LeadDetail", { id: id }, e.ctrlKey);
             },
 

@@ -481,6 +481,7 @@
 
         navigateToDetail: function (e) {
             var id = $(e.currentTarget).data("id");
+            if (e.ctrlKey && !config.isMobile) return false;
             UIManager.navigateTo("ContactDetail", { id: id }, e.ctrlKey);
         },
 
@@ -550,7 +551,7 @@
             }
 
             $('td:eq(0)', nRow).html('<input type="checkbox"' + checked + ' class="icheck" id="' + aData.IdContact + '"/>');
-            $('td:eq(1)', nRow).html('<a href="javascript:void(0);" data-id="' + aData.IdContact + '" class="btn-contact-detail">' + (aData.Name ? aData.Name : "[no name]") + '</a>' + tag);
+            $('td:eq(1)', nRow).html('<a href="/ContactDetail/' + aData.IdContact + '" data-id="' + aData.IdContact + '" class="btn-contact-detail">' + (aData.Name ? aData.Name : "[no name]") + '</a>' + tag);
 
             if (aData.ContactGroupName == "Agent Private Group") {
                 aData.ContactGroupName = (api.getUserType() == "Broker") ? aData.ContactGroupName : aData.ContactGroupName.replace("Agent", api.getUserName() + "'s");

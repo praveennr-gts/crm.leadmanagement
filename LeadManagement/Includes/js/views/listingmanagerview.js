@@ -228,7 +228,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                     $('td:eq(5)', nRow).html(aData.Bedroom);
                     $('td:eq(6)', nRow).html(aData.BathsFull);
 
-                    var actionhtml = "<button class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + aData.IdListing + "'><i class='icon-book'></i></button>";
+                    var actionhtml = "<a href='/ListingDetail/" + aData.IdListing + "' class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + aData.IdListing + "'><i class='icon-book'></i></a>";
                     $('td:eq(7)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
                 }
@@ -713,7 +713,9 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
 
         navigateToDetail: function (e) {
             var id = $(e.currentTarget).closest(".btn-listing-detail").data("id");
-            UIManager.navigateTo("ListingDetail", { id: id });
+            if (e.ctrlKey && !config.isMobile) return false;
+            UIManager.navigateTo("ListingDetail", { id: id }, e.ctrlKey);
+           
         }
     });
 

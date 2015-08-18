@@ -36,11 +36,11 @@
                 tag += " <label class='tip label label-default' title='" + pt.Value + "'>" + pt.ShortValue + "</label> ";
             });
         }
-        $('td:eq(0)', nRow).html('<a class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + flag + tag + '</a>' + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
+        $('td:eq(0)', nRow).html('<a href="/CustomerDetail/' + aData.IdLead + '" class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + flag + tag + '</a>' + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
         $('td:eq(1)', nRow).html(displayPhoneFormatter(aData.Phone));
-        
-        
-        
+
+
+
         var actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.IdAgent, isMobile: false}] };
         var actionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: actionContext });
         $('td:eq(5)', nRow).html(actionhtml);
@@ -48,7 +48,7 @@
 
     return Backbone.View.extend({
         el: "#mainContentView",
-         
+
         initialize: function (options) {
             this.render(options);
         },
@@ -67,7 +67,7 @@
         },
 
         events: {
-            
+
             "click #myLeads .activity": "processActivity",
             "click .btn-lead-detail": "navigateToDetail",
             "click .btn-call-mobile": "makeCall",
@@ -104,8 +104,8 @@
                     { "data": "LastActive", "width": "103px" },
                     { "data": "AgentName" },
                     { "data": null },
-                    { "data": "Tag"},
-                    { "data": "LeadType"},
+                    { "data": "Tag" },
+                    { "data": "LeadType" },
                     { "data": "Flag" }
                 ],
                 "columnDefs": [
@@ -121,10 +121,10 @@
                     $("#lbl_count").html(display.length);
                 }
             });
-            oTable.column(6).visible(false);//tag
-            oTable.column(7).visible(false);//lead type
-            oTable.column(8).visible(false);//flag
-            
+            oTable.column(6).visible(false); //tag
+            oTable.column(7).visible(false); //lead type
+            oTable.column(8).visible(false); //flag
+
             $(".dataTables_length select").uniform();
 
             $("#myLeads .table-header").addClass("clearfix");
@@ -133,10 +133,10 @@
             $("#leadStatus").append(this.loadSelect()).find(".title").hide();
             $("#myLeads .dataTables_length").before('<div id="agents" class="clearfix"><label>Agent:</label></div>');
             this.loadAgentSelect();
-            
+
             $("#myLeads .table-header").append('<div id="Advanced"><button class="btn btn-sm btn-blue">Advanced</button></div><div id="Reset"><button class="btn btn-sm btn-blue">Reset</button></div>');
             this.loadAdvancedSearch();
-            
+
             var status = window.location.hash.substr(1);
             if (status) {
                 $("#leadStatus").find(".title").text(status).show();
@@ -194,7 +194,7 @@
                 }
             });
 
-          
+
             $("#contactTags").on('change', function () {
                 var tagVal = $(this).select2("data").text;
 
@@ -209,7 +209,7 @@
                 else oTable.column(7).search("").draw();
 
             });
-            
+
             $("#leadFlag").on('change', 'select', function () {
                 var typeVal = $(this).find("option:selected").val();
                 if (typeVal !== "") oTable.column(8).search(typeVal).draw();
@@ -319,12 +319,12 @@
 
 
 
-            
+
 
 
 
         },
-        
+
         loadAdvancedSearch: function () {
             $("#Reset").after(Mustache.render($("#tpl_advanced").html(), { "leadtype": api.getLeadType(), "leadflag": api.getLeadFlag() }));
             $("#myLeads .table-header").find(".uniform").uniform();
@@ -348,7 +348,7 @@
                 });
 
                 api.getTags(function (data) {
-                    
+
                     $("#contactTags").select2({ data: data });
                 });
 
@@ -356,11 +356,11 @@
                 $("#myLeads table").DataTable().row(nRow).data(aData).draw();
             };
             var adminMode = (api.getUserType() == "Broker");
-            
+
             contactManager.showEditLeadEditor(lead["IdLead"], adminMode, true, callback);
         },
-       
-        
+
+
         loadSelect: function () {
             var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span><i class="icon-magic"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
             $.each(api.getLeadStatus(2), function (ind, ele) {
@@ -383,7 +383,10 @@
 
         navigateToDetail: function (e) {
             var id = $(e.currentTarget).data("id");
+            if (e.ctrlKey && !config.isMobile) return false;
+            
             UIManager.navigateTo("CustomerDetail", { id: id }, e.ctrlKey);
+           
         },
 
         makeCall: function (e) {
@@ -422,16 +425,16 @@
                             function (formData, modalComplete) {
                                 api.reassignLead(idlead, $.extend({}, formData, { "ShouldNotifyAgentByEmail": $(".notification").prop("checked") ? "Y" : "N" }), function (result) {
                                     modalComplete(result);
-                                    if(result.Status) {
+                                    if (result.Status) {
                                         var aData = result.Data.lead;
                                         aData["LeadType"] = paddingWithZeros(aData["LeadType"]);
                                         myTable.row(nRow).data(aData).draw();
                                         //loadRowData(nRow, aData);   
                                     }
-                                    
+
                                 });
                             }).modal("show");
-                            modal.find(".notification").iCheck("check");
+                        modal.find(".notification").iCheck("check");
                     });
                     break;
                 case ActivityTypeEnum.ADDNOTE:
@@ -460,7 +463,7 @@
                             showChildContacts = (data.length > 0) && (activitytype != ActivityTypeEnum.ADDNOTE) && config.enableGTS;
                         }
                         context = $.extend(context, { childContacts: data, showChildContacts: showChildContacts });
-                        
+
                         modal = UIManager.loadModal(
                         'modal-activity',
                         context,
@@ -474,12 +477,12 @@
                                     myTable.row(nRow).data(aData).draw();
                                     //loadRowData(nRow, aData);
                                 }
-                               
-                                
+
+
                             });
                         }).modal("show");
                     }
-                    
+
                 });
             }
 

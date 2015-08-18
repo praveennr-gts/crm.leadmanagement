@@ -510,8 +510,8 @@
 
         var t = config.templates[customTKey] || (options.path + options.template);
         var template = mustache_templates[t];
-        
-        
+
+
         if (!template) {
             $.ajax({
                 url: tplBaseUrl + t + options.extension + "?v=" + APP_VERSION,

@@ -157,7 +157,9 @@
 
         navigateToDetail: function (e) {
             var id = $(e.currentTarget).closest(".template").data("id");
-            UIManager.navigateTo("TemplateDetail", { id: id });
+            console.log(e.ctrlKey && !config.isMobile);
+            if (e.ctrlKey && !config.isMobile) return;
+            UIManager.navigateTo("TemplateDetail", { id: id }, e.ctrlKey);
         },
 
         addTemplate: function () {
@@ -200,12 +202,12 @@
                         if (!(params["DefaultFromName"] == "" || /^[0-9a-zA-Z\s]*$/.test(params["DefaultFromName"]))) {
                             $("#defaultFrmName").validationEngine('showPrompt', 'Only letters, numbers and space for DefaultFromName field. ', 'load');
                             return;
-                        } 
-                        
+                        }
+
                         if (params["DefaultFromName"] != "") {
                             params["DefaultFromName"] += " <crm@gabriels.net>";
                         }
-                        
+
                     }
                     console.log(params);
 
