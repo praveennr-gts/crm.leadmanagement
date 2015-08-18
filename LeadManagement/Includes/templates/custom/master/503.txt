@@ -108,6 +108,11 @@
             </a>
             <ul id="Listings" class="collapse">
                 <li>
+                    <a data-ref="mylistingmanager">
+                         My Listings
+                    </a>
+                </li>
+				<li>
                     <a data-ref="listingmanager">
                         Active Listings
                     </a>
