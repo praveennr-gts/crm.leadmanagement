@@ -16,26 +16,20 @@
         <table class="table table-normal">
             <tbody>
                 <tr>
-                    <td width="140">Acitively Shown</td>
-                    <td>{{IfActive}}</td>
-                </tr>
-                <tr>
-                    <td>Vacant</td>
-                    <td>{{IfVacant}}</td>
+                    <td width="15%">Acitively Shown</td>
+                    <td width="35%">{{IfActive}}</td>
+                    <td width="15%">Vacant</td>
+                    <td width="35%">{{IfVacant}}</td>
                 </tr>
                 <tr>
                     <td>Showing Instructions</td>
                     <td>{{displayShowingInstructions}}</td>
-                </tr>
-                <tr>
                     <td>Entry Instructions</td>
                     <td>{{displayEntryInstructions}}</td>
                 </tr>
                 <tr>
                     <td>Instruction Details</td>
                     <td>{{InstructDetails}}</td>
-                </tr>
-                <tr>
                     <td>Special Notes</td>
                     <td>{{Note}}</td>
                 </tr>
