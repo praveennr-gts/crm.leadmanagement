@@ -25,9 +25,12 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             }
             $("#btn_saveCampaign").hide();
             $("#btn_showAgentList").hide();
+
+            //this.loadLastFilter();
+
             return this;
         },
-        
+
         events: {
             "click .icheck": "toggleCheck",
             "click .checkRow": "toggleCheckRow",
@@ -35,12 +38,14 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             "click #btn_saveCampaign": "addLeadCampaign",
             "click #btn_checkAll": "toggleCheckAll",
             "click #btn_filter": "showFilterListingsWizard",
+            "click #btn_lastsearch_filter": "showLastSearchFilter",
             "click .filter": "removeFilter",
             "click #btn_showAgentList": "showFilteredAgents",
             "click .btn-listing-detail": "navigateToDetail",
             "click .listingDetail": "navigateToDetail",
             "click #btn_generateTemplate": "generateTemplate",
-            "click #btn_xcelerate": "xcelerateConnect"
+            "click #btn_xcelerate": "xcelerateConnect",
+            "click .dropdown-menu": "showLastSearchFilter"
         },
 
         renderBrowser: function (options) {
@@ -123,12 +128,42 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                 }
             });
 
-            $("#myListings .table-header").addClass("clearfix").append("<div><button class='btn btn-gold' id='btn_filter'><i class='icon-filter'></i> Filter Listings</button></div>");
+            var filterButton = "";
+            //check if filters are saved...
+            var recentFilters = api.loadSessionData("selectedFilters");
+            if(recentFilters) {
+                filterButton = "<div class='btn-group'>" +
+                                    "<button class='btn btn-gold'  id='btn_filter'>" +
+                                        "<i class='icon-filter'></i> Filter Listings" +
+                                    "</button>" +
+                                    "<button  class='btn btn-gold dropdown-toggle' data-toggle='dropdown' aria-haspopup='true' >" +
+                                        "<span class='caret' ></span>" +
+                                    "</button>" +
+                                    "<ul class='dropdown-menu'>" +
+                                        "<li>Load Last Filter</li>" +
+                                    "</ul>" +
+                                "</div>";
+            }else {
+                filterButton = "<div>" +
+                                    "<button class='btn btn-gold'  id='btn_filter'>" +
+                                        "<i class='icon-filter'></i> Filter Listings" +
+                                    "</button>"+
+                                "</div>";  
+            }
+           
+
+            $("#myListings .table-header")
+                .addClass("clearfix")
+                .append(filterButton);
+
+            $('.dropdown-toggle').dropdown();
+
             $("#myListings .table-header").append("<span id='filters'/>");
             $("#myListings .table-footer").prepend("<div class='dataTables_info' style='padding: 5px'></div>");
 
             var onResize = function () { UIManager.resizeTables(myListings, [1, 3, 4, 5, 6]); };
             $(window).bind("resize", onResize);
+
 
             UIManager.formatView(this);
         },
@@ -186,6 +221,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
 
             UIManager.formatView(this);
         },
+
         xcelerateConnect: function () {
             //if (api.getViewCache("selectedListingIds").length === 0) return;
             xcelerateConnect.Show({ idlistings: api.getViewCache("selectedListingIds") });
@@ -215,11 +251,11 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                 else {
 
                     if (aData.PropertyThumbnail === "") {
-                        //$('td:eq(1)', nRow).html('<a  href="' + aData.SeoURL + '" target="_blank"><div class="no-image"><i class="icon-picture icon-4x"></i></div></a>');
+                        
                         $('td:eq(1)', nRow).html('<div class="no-image"><i class="icon-picture icon-4x"></i></div>');
                     } else {
-                        //$('td:eq(1)', nRow).html('<a  href="' + aData.SeoURL + '" target="_blank"><img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=160&H=120&ImageUrl=' + aData.PropertyThumbnail + '" class="thumb"></a>');
-                        $('td:eq(1)', nRow).html('<img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=160&H=120&ImageUrl=' + aData.PropertyThumbnail + '" class="thumb">');
+
+                        $('td:eq(1)', nRow).html('<img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=160&H=120&Option=P&ImageUrl=' + aData.PropertyThumbnail + '" class="thumb">');
                     }
                     //$('td:eq(2)', nRow).html('<a style="text-decoration:underline" class="text-info" href="' + aData.SeoURL + '" target="_blank">' + aData.AddressDisplay + '</a>');
                     $('td:eq(2)', nRow).html(aData.AddressDisplay);
@@ -509,7 +545,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                     displayFilters[key] !== "0+" &&
                     displayFilters[key] !== "0 sq.ft." &&
                     displayFilters[key] !== "Max sq.ft." &&
-                    displayFilters[key] !== "0 sq.m." && 
+                    displayFilters[key] !== "0 sq.m." &&
                     displayFilters[key] !== "Max sq.m.") {
 
                     var ele = $("<a/>").data("filter", key).addClass("filter label label-blue").attr("href", "javascript:void(0)").html("<i class='icon-remove'></i>");
@@ -531,6 +567,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                 $("#btn_saveCampaign").show(); //show campaign button only if other than custom filters selected as well
             }
 
+            api.saveSessionData("selectedFilters", selectedFilters);
 
             var oTable = $("#myListings table").DataTable();
             setTimeout(function () {
@@ -540,14 +577,29 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
 
         },
 
+
+        /*loadLastFilter: function () {
+            var recentFilters = api.loadSessionData("selectedFilters");
+            if (recentFilters != null) {
+                this.filter = new filter("Filter Listings", recentFilters, $("#filters"), $("<div/>").append("<i class='icon-spinner icon-spin'></i><span> Loading Filters...</span>"));
+                this.filterCallback(recentFilters);
+            }
+        },*/
         showFilterListingsWizard: function () {
-            if (!this.filter) this.filter = new filter("Filter Listings", {}, $("#filters"), $("<div/>").append("<i class='icon-spinner icon-spin'></i><span> Loading Filters...</span>"));
+            var recentFilters = api.loadSessionData("selectedFilters") || {};
+            if (!this.filter) this.filter = new filter("Filter Listings", recentFilters, $("#filters"), $("<div/>").append("<i class='icon-spinner icon-spin'></i><span> Loading Filters...</span>"));
             this.filter.showModal(this.filterCallback);
+        },
+        
+        showLastSearchFilter: function (e) {
+            var recentFilters = api.loadSessionData("selectedFilters") || {};
+            if (!this.filter) this.filter = new filter("Filter Listings", recentFilters, $("#filters"), $("<div/>").append("<i class='icon-spinner icon-spin'></i><span> Loading Filters...</span>"));
+            this.filter.showModal(this.filterCallback);
+
         },
 
         removeFilter: function (e) {
             var filterkey = $(e.currentTarget).closest(".filter").data("filter");
-
             this.filter.remove(filterkey, this.filterCallback);
         },
         showFilteredAgents: function () {
@@ -715,7 +767,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             var id = $(e.currentTarget).closest(".btn-listing-detail").data("id");
             if (e.ctrlKey && !config.isMobile) return false;
             UIManager.navigateTo("ListingDetail", { id: id }, e.ctrlKey);
-           
+
         }
     });
 

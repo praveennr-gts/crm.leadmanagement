@@ -1,5 +1,6 @@
 ﻿define(["uimanager", "api"], function (UIManager, api) {
     return function (title, defaults, spinnerTarget, spinnerEle) {
+
         var priceLookup = [0, 500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 100000, 200000, 250000, 300000, 350000, 400000, 450000, 500000, 550000, 600000, 650000, 700000, 750000, 800000, 850000, 900000, 950000, 1000000, 2000000, 3000000, 4000000, 5000000, 6000000, 7000000, 8000000, 9000000, 10000000, 100000000, 999000000];
         var sqfeetLookup = [0, 500, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900, 2000, 2100, 2200, 2300, 2400, 2500, 2600, 2700, 2800, 2900, 3000, 3100, 3200, 3300, 3400, 3500, 4000, 4500, 5000, 6000, 7000, 8000, 9000, 10000, 20000, 30000, 40000, 50000, 100000, 200000, 500000, 1000000, 999000000];
         var sqmeterLookup = [0, 50, 60, 70, 80, 100, 120, 140, 160, 200, 250, 300, 350, 400, 450, 500, 600, 700, 800, 900, 1000, 1500, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 1000, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000, 5000000, 10000000, 50000000, 92810097];
@@ -27,7 +28,8 @@
                 "tcounty": ""
             }, defaults);
 
-        var selectedFilters = {};
+        // var selectedFilters = {}; the only change made for loading last saved search...
+        var selectedFilters = { };
         var name = "modal-filter-listings";
 
         this.remove = function (filterkey, callback) {
@@ -40,7 +42,6 @@
             selectedFilters.location = JSON.stringify((filterkey == "location") ? [] : selectedFilters.location);
             callback(selectedFilters);
         };
-
         this.showModal = function (callback) {
             if (wizardContext) {
                 //TODO: if you want to poison someone's life remove empty {}!!!
@@ -104,13 +105,13 @@
 
                     $(".ranged-slider-label.sqmeterinterior").html(minparts[1] + "-" + maxparts[1]);
 
-                    
+
                     var mmin = 0;
                     var mmax = sqmeterLookup.length - 1;
                     $.each(sqmeterLookup, function (ind, value) {
                         //since we calculating back and forth sometimes the result of calculation is not an exact match 
                         //thats why we do not exactly match value from lookup but allow approximation
-                        if ( ((value - 2) < sqmetermin) && (sqmetermin < (value + 2))) {
+                        if (((value - 2) < sqmetermin) && (sqmetermin < (value + 2))) {
                             mmin = ind;
                         }
                         if (((value - 2) < sqmetermax) && (sqmetermax < (value + 2))) {
