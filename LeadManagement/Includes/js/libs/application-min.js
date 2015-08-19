@@ -54847,7 +54847,8 @@ jQuery.extend( jQuery.easing,
     
 		// monitor when the mouse button is released
 		$(document).bind("mouseup.iButton_" + id + " touchend.iButton_" + id, function(e) {
-			if( mouse.clicked != $handle ){ return false }
+			if( mouse.clicked != $handle ){
+			    return;  }
 			e.preventDefault();
 
 			// track if the value has changed			
