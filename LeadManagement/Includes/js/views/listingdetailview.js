@@ -13,6 +13,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
              api.setViewCache("agentContactInfo", null);
              api.setViewCache("agentContactInfoCustom", null);
              this.render(options);
+             this.getListingImpressions();
+
          },
 
          render: function (options) {
@@ -174,6 +176,81 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
              "click #btn_propertyWebsite": "getPropertyWebsite",
              "click #btn_printSellerReport": "printSellerReport"
          },
+         getListingImpressionsChartData: function () {
+             api.getlistingImpressionsReportData({ IdListing: api.getViewCache("idListing"), Mode: 1 }, function (response) {
+                 if (response.Status) {
+                     var listingImpressionsData = response.Data.listingImpressionsReportData.Impressions;
+                     var chartData = listingImpressionsData.filter(function (ele) {
+                         return (new Date(ele.Date)).getFullYear() == (new Date()).getFullYear() - 1;
+                     });
+
+                     require(["goog!visualization,1,packages:[corechart]"], function () {
+                       
+                     var data = google.visualization.arrayToDataTable([
+                              ["Website", 'Impressions'],
+                              ["Gis Dataset", 224],
+                              ["SIR Corporate", 1242],
+                              ["List Sotheby's International Realty", 201]
+                            ]);
+
+                     var chartOptions = {
+                         title: 'Result Impressions'
+                     };
+
+                     var chart = new google.visualization.PieChart(document.getElementById('ResultImpressionsChart'));
+                     chart.draw(data, chartOptions);
+
+
+                     data = google.visualization.arrayToDataTable([
+                              ["Website", 'Impressions'],
+                              ["Gis Dataset", 41],
+                              ["SIR Corporate", 76],
+                              ["List Sotheby's International Realty", 123]
+                            ]);
+
+                     var chartOptions = {
+                         title: 'Details Page Impressions'
+                     };
+
+                     var chart = new google.visualization.PieChart(document.getElementById('DetailImpressionsChart'));
+                     chart.draw(data, chartOptions);    
+                     
+                 });
+                 }
+             });
+         },
+         getListingImpressions: function () {
+             var getListingImpressionsChartData = $.proxy(this.getListingImpressionsChartData, this);
+
+             api.getlistingImpressionsReportData({ IdListing: api.getViewCache("idListing"), Mode: 2 }, function (response) {
+                 if (response.Status) {
+                     var listingImpressionsData = response.Data.listingImpressionsReportData.Impressions;
+                     var listingLeadData = response.Data.listingImpressionsReportData.LeadData;
+                     console.log(listingImpressionsData);
+                     console.log(listingLeadData);
+                     var monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+                     $.each(listingImpressionsData, function (ind, ele) {
+                         var d = new Date(ele["Date"]);
+                         ele["DisplayDate"] = monthNames[d.getMonth()] + ", " + d.getFullYear();
+
+                         ele["ResultPageRateIncreased"] = (ele["ResultPageImpTotalRate"] > 0);
+                         ele["DetailPageRateIncreased"] = (ele["DetailPageImpTotalRate"] > 0);
+                         ele["ClickThroughsRateIncreased"] = (ele["ClickThroughsTotalRate"] > 0);
+                     });
+
+                     var impressions = listingImpressionsData.filter(function (ele) {
+
+                         return (new Date(ele.Date)).getMonth() == (new Date()).getMonth() - 1;
+                     });
+
+                     var html = UIManager.getTemplate({ path: "misc/", template: "impressions", data: { Leads: listingLeadData, Impressions: impressions} });
+                     $("#Impressions").html(html);
+                     getListingImpressionsChartData();
+                 }
+
+
+             }, $("#impressions"), $("<i class='icon-spinner icon-spin'>Loading Listing Impressions...</i>"));
+         },
          printSellerReport: function () {
              var modal = UIManager.loadModal("modal-seller-report", {}, {});
              modal.modal("show");
@@ -230,10 +307,10 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                                  internalUrl.attr("href", "http://" + siteData.WebsiteUrl);
                                  internalUrl.text(siteData.WebsiteUrl);
                              } else {
-//                                 if (message.indexOf("CreateDedicatedDomainError") > -1) {
-//                                     //the dedicated domain can be empty cause it was an error in utility (should we display an error...)
-//                                     console.log(message);
-//                                 }
+                                 //                                 if (message.indexOf("CreateDedicatedDomainError") > -1) {
+                                 //                                     //the dedicated domain can be empty cause it was an error in utility (should we display an error...)
+                                 //                                     console.log(message);
+                                 //                                 }
                                  modal.find("#customDomain").hide();
 
                                  websiteUrl.attr("href", "http://" + siteData.WebsiteUrl);

@@ -138,7 +138,8 @@ namespace Gabriels.CRM.LeadManagement
         List<KeyValuePair<string, int>> GetDealStatus();
         List<KeyValuePair<string, string>> GetLeadFlag();
 
-        
+
+        ListingImpressionsReportData GetListingImpressions(string IdListing, int Mode);
     }
 
     

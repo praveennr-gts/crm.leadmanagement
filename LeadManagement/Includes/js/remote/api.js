@@ -28,7 +28,7 @@ define(['config'], function (config) {
     //---------------------------END PAYMENTS---------------------------------------
 
     //---------------------------LEADS----------------------------------------------
-   
+
     api.addLeadListingAssociation = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "AddLeadListingAssociation", params, callback);
@@ -207,9 +207,9 @@ define(['config'], function (config) {
 
     api.addLeadActivity = function (idLead, idAgent, formData, callback) {
         if (formData["Comments"]) {
-            formData["Comments"] = formData["Comments"].replace( /<\/?[^>]+(>|$)/g , "");
+            formData["Comments"] = formData["Comments"].replace(/<\/?[^>]+(>|$)/g, "");
         }
-        
+
         var params = $.extend({}, { "idlead": idLead, "idagent": idAgent }, formData, { "test": 0 });
         apiRequest("/ajax/leads.aspx", "AddLeadActivity", params, callback);
     };
@@ -463,6 +463,10 @@ define(['config'], function (config) {
 
     //------------------------------LISTINGS details showings and instructions-------------------
 
+    api.getlistingImpressionsReportData = function (formData, callback, spinnerTarget, spinnerEle) {
+        var params = $.extend({ }, formData);
+        apiRequest("/ajax/listings.aspx", "GetlistingImpressionsReportData", params, callback, false, spinnerTarget, spinnerEle);
+    };
     api.getInstructions = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "GetInstructions", params, callback);
@@ -1229,7 +1233,7 @@ define(['config'], function (config) {
 
 
     //---------------------------UTILITY-----------------------------------------------
-    api.checkDomainNames = function (formData,  spinnerTarget, spinnerEl,callback ) {
+    api.checkDomainNames = function (formData, spinnerTarget, spinnerEl, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/utility.aspx", "CheckDomainNames", params, callback, false, spinnerTarget, spinnerEl);
     };
@@ -1267,7 +1271,7 @@ define(['config'], function (config) {
     };
 
     api.getCampaignEmailById = function (formData, callback, spinnerTarget, spinnerEl) {
-        var params = $.extend({ }, formData);
+        var params = $.extend({}, formData);
         apiRequest("/ajax/utility.aspx", "GetCampaignEmailById", params, callback, false, spinnerTarget, spinnerEl);
     };
 

@@ -23,6 +23,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             else {
                 this.renderBrowser(options);
             }
+            
             $("#btn_saveCampaign").hide();
             $("#btn_showAgentList").hide();
 
@@ -131,7 +132,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             var filterButton = "";
             //check if filters are saved...
             var recentFilters = api.loadSessionData("selectedFilters");
-            if(recentFilters) {
+            if (recentFilters) {
                 filterButton = "<div class='btn-group'>" +
                                     "<button class='btn btn-gold'  id='btn_filter'>" +
                                         "<i class='icon-filter'></i> Filter Listings" +
@@ -143,14 +144,14 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                                         "<li>Load Last Filter</li>" +
                                     "</ul>" +
                                 "</div>";
-            }else {
+            } else {
                 filterButton = "<div>" +
                                     "<button class='btn btn-gold'  id='btn_filter'>" +
                                         "<i class='icon-filter'></i> Filter Listings" +
-                                    "</button>"+
-                                "</div>";  
+                                    "</button>" +
+                                "</div>";
             }
-           
+
 
             $("#myListings .table-header")
                 .addClass("clearfix")
@@ -251,7 +252,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                 else {
 
                     if (aData.PropertyThumbnail === "") {
-                        
+
                         $('td:eq(1)', nRow).html('<div class="no-image"><i class="icon-picture icon-4x"></i></div>');
                     } else {
 
@@ -579,18 +580,18 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
 
 
         /*loadLastFilter: function () {
-            var recentFilters = api.loadSessionData("selectedFilters");
-            if (recentFilters != null) {
-                this.filter = new filter("Filter Listings", recentFilters, $("#filters"), $("<div/>").append("<i class='icon-spinner icon-spin'></i><span> Loading Filters...</span>"));
-                this.filterCallback(recentFilters);
-            }
+        var recentFilters = api.loadSessionData("selectedFilters");
+        if (recentFilters != null) {
+        this.filter = new filter("Filter Listings", recentFilters, $("#filters"), $("<div/>").append("<i class='icon-spinner icon-spin'></i><span> Loading Filters...</span>"));
+        this.filterCallback(recentFilters);
+        }
         },*/
         showFilterListingsWizard: function () {
             var recentFilters = api.loadSessionData("selectedFilters") || {};
             if (!this.filter) this.filter = new filter("Filter Listings", recentFilters, $("#filters"), $("<div/>").append("<i class='icon-spinner icon-spin'></i><span> Loading Filters...</span>"));
             this.filter.showModal(this.filterCallback);
         },
-        
+
         showLastSearchFilter: function (e) {
             var recentFilters = api.loadSessionData("selectedFilters") || {};
             if (!this.filter) this.filter = new filter("Filter Listings", recentFilters, $("#filters"), $("<div/>").append("<i class='icon-spinner icon-spin'></i><span> Loading Filters...</span>"));

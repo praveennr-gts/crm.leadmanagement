@@ -216,7 +216,8 @@
         GetFloorDutySchedule,
         GetAgentsOnDuty,
         GetCampaignEmailById,
-        CheckDomainNames
+        CheckDomainNames,
+        GetlistingImpressionsReportData
     }
 
     

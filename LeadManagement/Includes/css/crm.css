@@ -1539,6 +1539,37 @@
   color: #B4B4B4;
 }
 
+#Impressions .site-impression .site-list {
+  font-size:0.9em;  
+}
+
+#Impressions h4 span.subtitle
+{
+  font-size: 0.8em;
+  margin-left: 0.5em;
+}
+
+#Impressions h4 span.subtitle i
+{
+  font-size: 1em;
+}
+
+#Impressions h4 span.blue
+{
+    color: #6e97aa;
+    font-size: 1.6em;
+}
+
+#Impressions h4 span.green
+{
+    color: #82b346;
+}
+
+#Impressions h4 span.red
+{
+    color: #c75d5d;
+}
+
 /* Pocket Listing */
 /* line 885, ../sass/crm.scss */
 #frmListing .selector select {

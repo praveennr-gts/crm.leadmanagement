@@ -1087,6 +1087,7 @@ FastClick.prototype.onMouse = function (event) {
         }
 
         // Cancel the event
+        
         event.stopPropagation();
         event.preventDefault();
 

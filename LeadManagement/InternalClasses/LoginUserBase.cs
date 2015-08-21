@@ -658,6 +658,12 @@ namespace Gabriels.CRM.LeadManagement
         {
             return LeadController.GetLeadFlag(IdAccount, IdAccountGroup);
         }
+
+        public ListingImpressionsReportData GetListingImpressions(string IdListing, int Mode)
+        {
+            return ListingController.GetListingImpressions(this.IdAccountGroup, this.IdAccount, IdListing, Mode);
+        }
+
         public List<MassEmailCampaign> GetMassEmails()
         {
             return CampaignController.GetMassEmailCampaign(IdAccountGroup, IdAccount, this.UserType == UserType.Broker? null : this.IdUser);

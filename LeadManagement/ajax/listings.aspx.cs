@@ -270,6 +270,16 @@ namespace LeadManagement.Includes.ajax
                 
                 
                 #endregion
+
+                #region GetListingImperssions
+                case PageAction.GetlistingImpressionsReportData:
+                    {
+                        ListingImpressionsReportData listingImpressions = curLoginUser.GetListingImpressions(ActionParameters.GetString("idlisting"), ActionParameters.GetInt("Mode"));
+                        result = new ProcessActionResult { Status = true, Data = new { listingImpressionsReportData = listingImpressions } };
+                        returnValue = LeadManagementHelper.Serialize(result);
+                        break;
+                    }
+                #endregion
             }
             if (!Response.IsClientConnected) return;
             //Thread.Sleep((int)TimeSpan.FromSeconds(5).TotalMilliseconds);

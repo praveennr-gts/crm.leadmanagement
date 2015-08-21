@@ -7,11 +7,45 @@ using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 
+
 namespace Gabriels.CRM.LeadManagement
 {
     public static class ListingController
     {
+        #region GetListingImperssions
+        public static ListingImpressionsReportData GetListingImpressions(int IdAccountGroup, int IdAccount, string IdListing, int Mode)
+        {
+            try
+            {
+                IdListing = IdListing.Split(new string[] { "-l-" }, StringSplitOptions.None)[1];
+                SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdListing", IdListing ),
+                                                new SqlParameter("@IdAccount", IdAccount ),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup ),
+                                                new SqlParameter("@ReportMode", Mode )
+                                            };
 
+                DataSet listingImpressionsRecordsets = DbHelperSQL.RunProcedure("usp_Report_GetListingInquiryImpressions", parameters, "listingImpressions");
+
+                if (listingImpressionsRecordsets != null && listingImpressionsRecordsets.Tables.Count > 1)
+                {
+                    //return new ListingImpressionsReportData(listingImpressionsRecordsets.Tables[0].Rows,
+                    //                              listingImpressionsRecordsets.Tables[1].Rows, Mode);
+                    return new ListingImpressionsReportData(listingImpressionsRecordsets.Tables[0],
+                                                  listingImpressionsRecordsets.Tables[1], Mode);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("ListingController GetListingImpressions {0}-{1} [{2}]", IdAccountGroup.ToString(), IdAccount.ToString(), IdListing), ex));
+            }
+            return null;
+
+        }
+        #endregion
         #region Endeca Related Methods
         public static Listing GetOfflineListing(string IdListing, Website Website)
         {
@@ -117,7 +151,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             return null;
         }
-        
+        #region filtered agents - not used
         //public static List<CSVAgentInfo> GetFitleredAgents(Website Website, string Filters)
         //{
         //    //TODO: we are not using AT A TIME this function and the code has been refactor to 
@@ -270,7 +304,7 @@ namespace Gabriels.CRM.LeadManagement
         //    return agents;
 
         //}
-        
+#endregion
         public static KeyValuePair<Int64, List<Listing>> GetOpenHouseListings(Website Website, int IdAccount, int IdAccountGroup)
         {
             Dictionary<string, List<KeyValuePair<string, string>>> filters = EndecaUtility.GetWebsiteFilters(Website.IdWebsite, IdAccount, IdAccountGroup);

@@ -12,8 +12,7 @@ namespace Gabriels.CRM.LeadManagement
     public static class LeadController
     {
         
-
-       #region GetLeadsById
+        #region GetLeadsById
         public static ProcessActionResult  GetLeads(string IdAgent, int IdAccount, int IdAccountGroup, int Mode, string IdLeads)
        {
 

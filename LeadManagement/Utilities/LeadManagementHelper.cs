@@ -18,6 +18,15 @@ namespace Gabriels.CRM.LeadManagement
         public int IdWebsite;
         public string WebsiteUrl;
         public string WebsiteName;
+        public Website(int IdWeb, string WebUrl, string WebName)
+        {
+            IdWebsite = IdWeb;
+            WebsiteUrl = WebUrl;
+            WebsiteName = WebName;
+        }
+        public Website()
+        {
+        }
     }
    
     public static class LeadManagementHelper

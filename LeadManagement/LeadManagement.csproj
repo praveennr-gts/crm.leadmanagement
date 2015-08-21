@@ -616,6 +616,7 @@
     <Content Include="Includes\templates\expiredlistingmanager.txt" />
     <Content Include="Includes\templates\media.txt" />
     <Content Include="Includes\templates\misc\chartwidget.txt" />
+    <Content Include="Includes\templates\misc\impressions.txt" />
     <Content Include="Includes\templates\misc\printshowings.txt" />
     <Content Include="Includes\templates\misc\serviceprovider.txt" />
     <Content Include="Includes\templates\modals\modal-activity.txt" />
@@ -811,6 +812,7 @@
     <Compile Include="InternalClasses\FloorDuty.cs" />
     <Compile Include="InternalClasses\GoogleSync.cs" />
     <Compile Include="InternalClasses\GTSCustomerLaunchStatus.cs" />
+    <Compile Include="InternalClasses\ListingImpressionsReportData.cs" />
     <Compile Include="InternalClasses\MassEmail.cs" />
     <Compile Include="InternalClasses\MyPortfolioUser.cs" />
     <Compile Include="InternalClasses\NotificationController.cs" />

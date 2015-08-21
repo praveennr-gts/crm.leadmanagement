@@ -14,7 +14,7 @@
             </div>
 
             <div class="box-content">
-                <div id="detailLead" class="row padded">
+                <div id="detailLead" class="padded">
                     <div class="thumbnail">                                 
                             <img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=480&H=0&ImageUrl={{{PropertyThumbnail}}}&Option=P" />                        
                     </div>                    
@@ -57,11 +57,13 @@
 
      <!--Showing Info -->
 
-    <div class="col-md-8">
-        <div id="Impressions"></div>
-        <div id="Instructs"></div>
-        <div id="Showings"></div>
-    </div>
+	<div class="col-md-8">
+		<div id="Impressions"></div>
+		<div id="Instructs"></div>
+		<div id="Showings"></div>
+	</div>
+
+  
 </div>
 
 
