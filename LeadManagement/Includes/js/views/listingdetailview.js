@@ -126,8 +126,10 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                      api.setViewCache("listingData", listingResult);
                      api.setViewCache("agentContactInfoCustom", listingResult.ContactListingAgentInfo);
 
-
-                     getListingImpressions();
+                     if (showingPermissions == PermissionsEnum.FULL) {
+                         getListingImpressions();
+                     }
+                     
 
                      //preload images for "generate brochure"
                      for (i = 0; i < listingResult.Photos.length; i++) {
