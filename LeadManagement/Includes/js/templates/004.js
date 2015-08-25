@@ -11,7 +11,7 @@ var template = {
       "page-width" : "8.63in",
       "page-count" : 2
    },
-   "wordsnumber": 60, 
+   "wordsnumber": 235, 
    "layouts":[
       {
          "name":"header",
@@ -59,11 +59,27 @@ var template = {
         var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, "");
             me.flyerContent.propertyDetail = data;
 
-        if (me.StepOne.currentDocument == 0 && me.template.wordsnumber != undefined) {
+        /*if (me.StepOne.currentDocument == 0 && me.template.wordsnumber != undefined) {
             main.find($(".js-property-description")).html('<div class="js-edit-text edit-text" data-type="text">' + me.limitWords(data, me.template.wordsnumber) + '</div>');
-        } else {
+        } else {*/
             main.find($(".js-property-description")).html(data);
-        };     
+        //};   
+
+  
+       var divheight = $(".js-property-description").height(); 
+       var lineheight = $(".js-property-description").css('line-height').replace("px","");
+      // alert(Math.round(divheight/parseInt(lineheight)));
+      if(Math.round(divheight/parseInt(lineheight)) > 9){
+         var desctextarr = $("#js-property-description").html().split('<br>');
+         var desctext = "";
+        for (var i = 0; i <= 9; i++)
+        {
+          desctext = desctext+" "+desctextarr[i];
+        }
+         main.find($(".js-property-description")).html('<div class="js-edit-text edit-text" data-type="text">'+desctext+'</div>');
+      }else{
+        main.find($(".js-property-description")).html('<div class="js-edit-text edit-text" data-type="text">'+data+'</div>');
+      }
 
         if (listingData.AddrDisplay != '' && listingData.AddrDisplay != null) {
           main.find(".js-property-addressdisp").html('<div class="js-edit-text edit-text" position="custom" type="custom">' + listingData.AddrDisplay + '</div>');
@@ -71,6 +87,9 @@ var template = {
 
         me.companyLogo(me.agentData, ".js-header-logo", "white");
         me.companyLogo(me.agentData, ".js-second-logo", "black");
+
+         main.find($(".js-header-logo img").attr("height", "120px"));
+         main.find($(".js-second-logo img").attr("height", "120px"));
    },
    textEditor : function (e, generateBrochure) {
         var me = generateBrochure,
@@ -152,112 +171,128 @@ var template = {
         };
    },
    "html":'<div class="main-table js-main-table">'+
-    '<table width="100%" border="0" cellspacing="0" cellpadding="0">' + 
-      '<tr>'+
-        '<td>' +
-        '<table class="js-multiple-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFF" page-number="0" active="true" align="center" bgcolor="#FFF" width="1124" height="733" border="0" cellpadding="0" cellspacing="0">' + 
-          '<tr>' +
-          '<td valign="top">' +
-              '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
-                 '<tr class="js-theme-modifier" modifier-type="background"> <td valign="middle" style="padding: 20px;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:15px; height:100px"> <td class="js-second-logo" valign="middle" width="100%" align="center" style="border:none;"></td></tr></table> </td></tr>' + 
-              '</table>' +
-             '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
-             '<tr>'+
-                '<td class="js-big-image" width="49%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; padding: 4px 2px 0 3px;">'+
-                    '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="400" width="100%">'+
-                        '<tr>'+
-                            '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color:#FFFFFF; font-size:12px;">Drop image here</td>'+
-                        '</tr>'+
-                    '</table>'+
-                '</td>'+
-                '<td class="js-big-image" width="49%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; padding: 4px 3px 0 2px;">'+
-                    '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="400" width="100%">'+
-                        '<tr>'+
-                            '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color:#FFFFFF; font-size:12px;">Drop image here</td>'+
-                        '</tr>'+
-                    '</table>'+
-                '</td>'+     
-            '</tr>' +
-            '</table>' +
-             '<table border="0" cellpadding="0" cellspacing="0" width="100%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: #142EA2; font-size: 22px;">' +
-             '<tr>'+
-             '<td class="js-property-addresscity" modifier-type="text" style="padding:10px 10px; color: #000000; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 26px;  font-weight:bold;" valign="middle" align="center"></td>'+
-             '</tr>' +
-             '<tr>'+
-             '<td class="js-property-address" modifier-type="text" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: #142EA2; font-size: 20px;" valign="middle" align="center"></td>'+
-             '</tr>' +
-             '<tr>'+
-             '<td class="js-property-addresszip" modifier-type="text" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: #142EA2; font-size: 19px;" valign="middle" align="center"></td>'+
-             '</tr>' +
-        '</table>' +
-          '</td>' +
-          '</tr>' +
-        '</table>' +
-        '<table class="js-multiple-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;background-color:#FFF" page-number="1" active="false" align="center" bgcolor="#FFF" width="1124" height="733" border="0" cellpadding="0" cellspacing="0">' + 
-          '<tr>' +
-          '<td valign="top">' +
-          '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
-            '<tr class="js-theme-modifier" modifier-type="background"> <td valign="middle" style="padding: 20px;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="font-size:15px; height:100px"> <td class="js-second-logo" valign="middle" width="100%" align="center" style="border:none;color:#FFFFFF;"></td></tr></table> </td></tr>' + 
-             '</table>' +
-           '<table width="100%" border="0" cellspacing="0" cellpadding="0">'+
-                '<tr>'+
-                    '<td class="js-small-image" width="33.3%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; padding: 4px 2px 0 4px;">'+
-                        '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="280" width="100%">'+
-                            '<tr>'+
-                                '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
-                            '</tr>'+
-                        '</table>'+
-                    '</td>'+
-                    '<td class="js-small-image" width="33.3%" style="padding: 4px 2px 0 2px;">'+
-                        '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="280" width="100%">'+
-                            '<tr>'+
-                                '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
-                            '</tr>'+
-                        '</table>'+
-                    '</td>'+
-                    '<td class="js-small-image" width="33.3%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; padding: 4px 4px 0 2px;">'+
-                        '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="280" width="100%">'+
-                            '<tr>'+
-                                '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
-                            '</tr>'+
-                        '</table>'+
-                    '</td>'+
-                '</tr>'+
-            '</table>'+
-            '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
-              '<tr><td><table width="100%" border="0" cellspacing="0" cellpadding="0"> <tr> <td width="50%" style="padding: 5px 0; vertical-align:top"> <table class="js-theme-modifier" modifier-type="border" width="100%" border="0" cellspacing="0" cellpadding="0" >' + 
-              
-               '<tr> <td class="js-property-addressdisp js-theme-modifier" modifier-type="text" style="padding:5px 10px; color: #142EA2; font-weight:bold; font-size: 26px;" valign="middle" align="center"></td></tr>'+
-              '<tr> <td class="js-theme-modifier" modifier-type="text" style="padding:5px 10px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: #002B5E; font-size: 16px;"> <div class="js-property-description"></div></td></tr>' + 
-              '<tr> <td class="js-property-price js-theme-modifier" modifier-type="text" style="padding:5px 10px; color: #002B5E; font-weight:bold; font-size: 25px;" valign="middle" align="center"></td></tr>'+
-
-              
-            '<td style="padding:1px 20px;">' +
-                '<table border="0" cellpadding="0" cellspacing="0" width="40%">' +
-                    '<tr>' +
-                        '<td style="text-align: right;" valign="top">' +
-                            '<table  border="0" cellpadding="0" cellspacing="0">' +
-                                '<tr>' +
-                                '<td class="js-agent-photo" align="right"></td>' +
-                                '</tr>' +
-                            '</table>' +
-                        '</td>' +
-                        '<td class="js-font" style="text-align:left; padding-left:2%;">' +
-                            '<div class="js-agent-name" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 16px; color:#002B5E;"></div>' +
-                            '<div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 16px; color: #002B5E;"></div>' +
-                            '<div class="js-agent-phoneO" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 16px; color: #002B5E;"></div>' +
-                            '<div class="js-agent-email" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 16px; color: #002B5E; word-break: break-word;"></div>' +
-                        '</td>' +
-                    '</tr>' +
-                '</table>' +
+      '<table width="100%" border="0" cellspacing="0" cellpadding="0">' + 
+        '<tr>'+
+          '<td>' +
+            '<table class="js-multiple-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFF" page-number="0" active="true" align="center" bgcolor="#FFF" width="1124" height="733" border="0" cellpadding="0" cellspacing="0">' + 
+                  '<tr>' +
+                    '<td valign="top">' +
+                        '<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">' +
+                           '<tr class="js-theme-modifier" modifier-type="background"> <td valign="middle" style="padding: 20px;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:15px;"> <td class="js-second-logo" valign="middle" width="100%" align="center" style="border:none;"></td></tr>'+
+                         '</table>' + 
+                      '</td>' + 
+                    '</tr>' + 
+               '</table>' +
+               '<table align="right" border="0" cellpadding="0" cellspacing="0" width="1124">' +
+                   '<tr>'+
+                      '<td align="right" class="js-big-image" width="48%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; padding: 4px 2px 0 10%;">'+
+                          '<table align="right"  border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="410" width="100%">'+
+                              '<tr>'+
+                                  '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color:#FFFFFF; font-size:14px;">Drop image here</td>'+
+                             '</tr>'+
+                          '</table>'+
+                        '</td>'+
+                        '<td align="left" class="js-big-image" width="48%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; padding: 4px 10% 0 2px;">'+
+                            '<table align="left" border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="410" width="100%">'+
+                                '<tr>'+
+                                    '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color:#FFFFFF; font-size:14px;">Drop image here</td>'+
+                                '</tr>'+
+                            '</table>'+
+                        '</td>'+     
+                      '</tr>' +
+                  '</table>' +
+                 '<table valign="middle" align="center" border="0" cellpadding="0" cellspacing="0" width="100%" style="padding:0;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: #142EA2; font-size: 28px;">' +
+                   '<tr>'+
+                     '<td><div width="100%" class="js-property-addresscity" modifier-type="text" style="padding:0; color: #000000; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 33px;line-height:35px; font-weight:400;" valign="middle" align="center"></div>'+
+                     '<div width="100%" class="js-property-address" modifier-type="text" style="padding:0;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: #002B5E; font-size: 24px;line-height:25px;" valign="middle" align="center"></div>'+
+                     '<div width="100%" class="js-property-addresszip" modifier-type="text" style="padding:0;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: #002B5E; font-size: 22px;line-height:23px;" valign="middle" align="center"></div></td>'+
+                   '</tr>' +
+               '</table>' +
             '</td>' +
         '</tr>' +
-            '</table>' +
-          '</td>' +
-          '</tr>' +
-        '</table>' + 
+     '</table>' +
+        
+    '<table class="js-multiple-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;background-color:#FFF" page-number="1" active="false" align="center" bgcolor="#FFF" width="1124" height="733" border="0" cellpadding="0" cellspacing="0">' + 
+        '<tr>' +
+          '<td valign="top">' +
+            '<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">' +
+              '<tr class="js-theme-modifier" modifier-type="background"> <td valign="middle" style="padding: 20px;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="font-size:15px;"> <td class="js-second-logo" valign="middle" width="100%" align="center" style="border:none;color:#FFFFFF;"></td></tr></table> </td></tr>' + 
+               '</table>' +
+               '<table align="center" width="1124" border="0" cellspacing="0" cellpadding="0">'+
+                    '<tr>'+
+                        '<td align="center" class="js-small-image" width="33.3%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; padding: 5px 20px 0 30px;">'+
+                            '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="200" width="100%">'+
+                                '<tr>'+
+                                    '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
+                                '</tr>'+
+                            '</table>'+
+                          '</td>'+
+                          '<td align="center" class="js-small-image" width="33.3%" style="padding: 5px 20px 0 10px;">'+
+                              '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="200" width="100%">'+
+                                  '<tr>'+
+                                      '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
+                                  '</tr>'+
+                              '</table>'+
+                          '</td>'+
+                          '<td align="center" class="js-small-image" width="33.3%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; padding: 5px 30px 0 10px;">'+
+                              '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="200" width="100%">'+
+                                  '<tr>'+
+                                      '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
+                                  '</tr>'+
+                              '</table>'+
+                          '</td>'+
+                      '</tr>'+
+                  '</table>'+
+                  '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
+                    '<tr>'+ 
+                      '<td>'+ 
+                        '<table width="100%" border="0" cellspacing="0" cellpadding="0">'+ 
+                          '<tr>'+ 
+                            '<td width="50%" style="padding: 5px 0; vertical-align:top">'+
+                              '<table class="js-theme-modifier" modifier-type="border" width="100%" border="0" cellspacing="0" cellpadding="0" >' +  
+                                 '<tr>'+ 
+                                  '<td class="js-property-addressdisp js-theme-modifier" modifier-type="text" style="padding:5px 10px 0 10px; color: #002B5E; font-weight:500; font-size: 28px;" valign="middle" align="center"></td>'+ 
+                                 '</tr>'+
+                                 '<tr>'+ 
+                                  '<td class="js-theme-modifier" modifier-type="text" style="padding:5px 10px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;line-height:16px;font-size: 15px;text-align:center;"> <div class="js-property-description"></div></td>'+ 
+                                 '</tr>' + 
+                                 '<tr>'+
+                                  '<td class="js-property-price js-theme-modifier" modifier-type="text" style="padding:1px 10px 2px 10px; color: #000; font-weight:bold; font-size: 25px;" valign="middle" align="center"></td>'+
+                                 '</tr>'+
+                              '</table>' +
+                           '</td>'+ 
+                        '</tr>'+
+                        '<tr>'+
+                          '<td style="padding:0 20px;">' +
+                              '<table border="0" cellpadding="0" cellspacing="0" width="40%">' +
+                                  '<tr>' +
+                                      '<td style="text-align: right;" valign="top">' +
+                                          '<table border="0" cellpadding="0" cellspacing="0">' +
+                                              '<tr>' +
+                                                '<td class="js-agent-photo" align="right"></td>' +
+                                              '</tr>' +
+                                          '</table>' +
+                                      '</td>' +
+                                      '<td valign="middle" class="js-font" style=" color: #000;text-align:left; padding-left:1%;">' +
+                                          '<div class="js-agent-name" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 16px; color: #000;"></div>' +
+                                          '<div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 16px;  color: #000;"></div>' +
+                                          '<div class="js-agent-phoneO" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 16px;  color: #000;"></div>' +
+                                          '<div class="js-agent-email" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 16px; color: #000; word-break: break-word;"></div>' +
+                                      '</td>' +
+                                  '</tr>' +
+                              '</table>' +                              
+                          '</td>' +
+                      '</tr>' +
+                  '</table>' +
+              '</td>' +
+            '</tr>' +
+          '</table>' + 
+         
+         
+             
         '</td>' +
-        '</tr>' + 
-        '</table>' +
-   '</div>'
+      '</tr>' +
+    '</table>' + 
+
+  '</div>'
 }
