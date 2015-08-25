@@ -13,11 +13,12 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
              api.setViewCache("agentContactInfo", null);
              api.setViewCache("agentContactInfoCustom", null);
              this.render(options);
-             this.getListingImpressions();
+
 
          },
 
          render: function (options) {
+
              api.getAgentContactInfo({}, function (response) {
                  if (response.Status) {
                      api.setViewCache("agentContactInfo", response.Data.agentContactInfo);
@@ -71,7 +72,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                  },
                 options)
              }));
-
+             var getListingImpressions = $.proxy(this.getListingImpressions, this);
              UIManager.formatView(this);
              api.getListing({ "idlisting": api.getViewCache("idListing"), type: api.getViewCache("listingType") }, function (response) {
                  if (response.Status) {
@@ -124,6 +125,10 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                      api.setViewCache("listingPrice", listingResult.PriceUnformatted);
                      api.setViewCache("listingData", listingResult);
                      api.setViewCache("agentContactInfoCustom", listingResult.ContactListingAgentInfo);
+
+
+                     getListingImpressions();
+
                      //preload images for "generate brochure"
                      for (i = 0; i < listingResult.Photos.length; i++) {
                          $('<img src="' + 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl=' + listingResult.Photos[i].Value + '"/>');
@@ -163,6 +168,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                  api.getViewCache("file").getFiles();
              });
 
+
+
              return this;
          },
 
@@ -176,59 +183,90 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
              "click #btn_propertyWebsite": "getPropertyWebsite",
              "click #btn_printSellerReport": "printSellerReport"
          },
-         getListingImpressionsChartData: function () {
+         getListingImpressionsPieChartData: function () {
              api.getlistingImpressionsReportData({ IdListing: api.getViewCache("idListing"), Mode: 1 }, function (response) {
                  if (response.Status) {
                      var listingImpressionsData = response.Data.listingImpressionsReportData.Impressions;
+
                      var chartData = listingImpressionsData.filter(function (ele) {
-                         return (new Date(ele.Date)).getFullYear() == (new Date()).getFullYear() - 1;
+                         return (new Date(ele.Date)).getFullYear() == (new Date()).getFullYear(); //this year data?
                      });
+                     console.log(chartData);
+                     if (chartData.length) {
+                         var arrayResultsData = [["Website", 'Results Page Impressions']];
+                         $.each(chartData[0].SitesResultPageImpressions, function (ind, ele) {
+                             var temp = [];
+                             temp.push(ele.Key.WebsiteName);
+                             temp.push(ele.Value);
+                             arrayResultsData.push(temp);
+                         });
 
-                     require(["goog!visualization,1,packages:[corechart]"], function () {
-                       
-                     var data = google.visualization.arrayToDataTable([
-                              ["Website", 'Impressions'],
-                              ["Gis Dataset", 224],
-                              ["SIR Corporate", 1242],
-                              ["List Sotheby's International Realty", 201]
-                            ]);
+                         var arrayDetailsData = [["Website", 'Detail Page Impressions']];
+                         $.each(chartData[0].SitesDetailPageImpressions, function (ind, ele) {
+                             var temp = [];
+                             temp.push(ele.Key.WebsiteName);
+                             temp.push(ele.Value);
+                             arrayDetailsData.push(temp);
+                         });
 
-                     var chartOptions = {
-                         title: 'Result Impressions'
-                     };
+                         require(["goog!visualization,1,packages:[corechart]"], function () {
 
-                     var chart = new google.visualization.PieChart(document.getElementById('ResultImpressionsChart'));
-                     chart.draw(data, chartOptions);
+                             var dataResults = google.visualization.arrayToDataTable(arrayResultsData);
+                             var chartResults = new google.visualization.PieChart(document.getElementById('ResultImpressionsChart'));
+                             chartResults.draw(dataResults, { title: 'Result Page Impressions' });
 
 
-                     data = google.visualization.arrayToDataTable([
-                              ["Website", 'Impressions'],
-                              ["Gis Dataset", 41],
-                              ["SIR Corporate", 76],
-                              ["List Sotheby's International Realty", 123]
-                            ]);
+                             var dataDetails = google.visualization.arrayToDataTable(arrayDetailsData);
+                             var chartDetails = new google.visualization.PieChart(document.getElementById('DetailImpressionsChart'));
+                             chartDetails.draw(dataDetails, { title: 'Details Page Impressions' });
 
-                     var chartOptions = {
-                         title: 'Details Page Impressions'
-                     };
+                         });
+                     }
 
-                     var chart = new google.visualization.PieChart(document.getElementById('DetailImpressionsChart'));
-                     chart.draw(data, chartOptions);    
-                     
-                 });
                  }
+             }, $("#Charts"), $("<i class='icon-spinner icon-spin'></i>Loading Charts..."));
+         },
+         getListingImpressionsChart: function () {
+             var type = $("#chartType").val();
+             var chartData = api.getViewCache(type);
+             require(["goog!visualization,1.1,packages:[bar]"], function () {
+                 var chartDataFormatted = google.visualization.arrayToDataTable(chartData.data);
+                 var chart = new google.charts.Bar(document.getElementById('ImpressionsChart'));
+                 chart.draw(chartDataFormatted, google.charts.Bar.convertOptions(chartData.options));
              });
          },
          getListingImpressions: function () {
-             var getListingImpressionsChartData = $.proxy(this.getListingImpressionsChartData, this);
-
+             //var getListingImpressionsPieChartData = $.proxy(this.getListingImpressionsPieChartData, this);
+             var getListingImpressionsChart = $.proxy(this.getListingImpressionsChart, this);
              api.getlistingImpressionsReportData({ IdListing: api.getViewCache("idListing"), Mode: 2 }, function (response) {
                  if (response.Status) {
                      var listingImpressionsData = response.Data.listingImpressionsReportData.Impressions;
                      var listingLeadData = response.Data.listingImpressionsReportData.LeadData;
-                     console.log(listingImpressionsData);
-                     console.log(listingLeadData);
+                     var sites = response.Data.listingImpressionsReportData.Sites;
+                     var dates = response.Data.listingImpressionsReportData.reportDates;
+
                      var monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+                     var subtitleDateRange = "";
+
+                     if (dates.length > 0) {
+                         var reportFirstDate = new Date(dates[0]);
+                         var reportLastDate = new Date(dates[dates.length - 1]);
+                         if (dates.length == 1) {
+                             subtitleDateRange = monthNames[reportFirstDate.getMonth()] + ", " + reportFirstDate.getFullYear();
+                         } else {
+                             subtitleDateRange = monthNames[reportFirstDate.getMonth()] + ", " + reportFirstDate.getFullYear() + " - " + monthNames[reportLastDate.getMonth()] + ", " + reportLastDate.getFullYear();
+                         }
+                     }
+
+                     var resultChartData = [];
+                     var detailChartData = [];
+                     sites.unshift('Report Date');
+
+                     var columnNumber = sites.length;
+
+                     resultChartData.push(sites);
+                     detailChartData.push(sites);
+
                      $.each(listingImpressionsData, function (ind, ele) {
                          var d = new Date(ele["Date"]);
                          ele["DisplayDate"] = monthNames[d.getMonth()] + ", " + d.getFullYear();
@@ -236,20 +274,59 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                          ele["ResultPageRateIncreased"] = (ele["ResultPageImpTotalRate"] > 0);
                          ele["DetailPageRateIncreased"] = (ele["DetailPageImpTotalRate"] > 0);
                          ele["ClickThroughsRateIncreased"] = (ele["ClickThroughsTotalRate"] > 0);
+
+                         var tempDetail = new Array(columnNumber);
+                         var tempResult = new Array(columnNumber);
+
+
+                         tempResult[0] = ele["DisplayDate"];
+                         $.each(ele["SitesResultPageImpressions"], function (ind, ele) {
+                             tempResult[ind + 1] = ele.Value;
+                         });
+                         resultChartData.push(tempResult);
+
+
+                         tempDetail[0] = ele["DisplayDate"];
+                         $.each(ele["SitesDetailPageImpressions"], function (ind, ele) {
+                             tempDetail[ind + 1] = ele.Value;
+                         });
+                         detailChartData.push(tempDetail);
+
+                     });
+
+                     api.setViewCache("resultChart", { data: resultChartData, options: { chart: { title: 'Total Views - Search Result',
+                         subtitle: subtitleDateRange
+                     },
+                         legend: { position: 'none'} //top and bottom are not supported 
+                     }
+                     });
+
+                     api.setViewCache("detailChart", { data: detailChartData, options: { chart: { title: 'Total Views - Details Page',
+                         subtitle: subtitleDateRange
+                     },
+                         legend: { position: 'none'} //top and bottom are not supported 
+                     }
                      });
 
                      var impressions = listingImpressionsData.filter(function (ele) {
-
-                         return (new Date(ele.Date)).getMonth() == (new Date()).getMonth() - 1;
+                         //return (new Date(ele.Date)).getMonth() == (new Date()).getMonth() - 1;
+                         return (new Date(ele.Date)).getMonth() == (new Date()).getMonth();
                      });
 
                      var html = UIManager.getTemplate({ path: "misc/", template: "impressions", data: { Leads: listingLeadData, Impressions: impressions} });
+
                      $("#Impressions").html(html);
-                     getListingImpressionsChartData();
+                     $(".uniform").uniform();
+                     
+                     $("body").on("change", "#chartType", function () {
+                         getListingImpressionsChart();
+                     });
+                     getListingImpressionsChart();
+
                  }
 
 
-             }, $("#impressions"), $("<i class='icon-spinner icon-spin'>Loading Listing Impressions...</i>"));
+             }, $("#Impressions"), $("<i class='icon-spinner icon-spin'></i>Loading Listing Impressions..."));
          },
          printSellerReport: function () {
              var modal = UIManager.loadModal("modal-seller-report", {}, {});

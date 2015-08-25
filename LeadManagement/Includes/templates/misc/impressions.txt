@@ -14,77 +14,105 @@
         
         {{#Impressions}}
         <div class="box-content">
-            <div>
+            <div class="clearfix">
                 <h4 style="margin: 15px; color: #AAA">
                     Listing Impression Data for <span style="color:#cf6e20">{{DisplayDate}}</span>
                 </h4>
                 <div class="col-md-4 site-impression">
                     <ul class="separate-sections">
-                    <li>
-                        <h4>Search Result Views</h4>
-                        <h4><span class="blue">{{ResultPageImpressionsTotal}}</span>
-                         {{#ResultPageRateIncreased}}
-                            <span class="green subtitle">{{ResultPageImpTotalRate}} % <i class="icon-circle-arrow-up"></i></span>
-                         {{/ResultPageRateIncreased}}
-                         {{^ResultPageRateIncreased}}
-                            <span class="red subtitle">{{ResultPageImpTotalRate}} % <i class="icon-circle-arrow-down"></i></span>
-                         {{/ResultPageRateIncreased}}
-                        </h4>
-                    </li>
-                    <li class="site-list">            
-                    {{#SitesResultPageImpressions}}	
-                    <div>{{#Key}}{{WebsiteName}}{{/Key}} <span>: {{Value}}</span></div>
-                    {{/SitesResultPageImpressions}}	
-                    </li>
-                    </ul>			
+                        <li>
+                            <h4>Search Result Views</h4>
+                            <h4><span class="blue">{{ResultPageImpressionsTotal}}</span>
+							{{#ResultPageImpTotalRate}}
+                                {{#ResultPageRateIncreased}}
+                                <span class="green subtitle">+{{ResultPageImpTotalRate}} % <i class="icon-circle-arrow-up"></i></span>
+                                {{/ResultPageRateIncreased}}
+                                {{^ResultPageRateIncreased}}
+                                <span class="red subtitle">{{ResultPageImpTotalRate}} % <i class="icon-circle-arrow-down"></i></span>
+                                {{/ResultPageRateIncreased}}
+                             {{/ResultPageImpTotalRate}}
+                                {{^ResultPageImpTotalRate}}
+								<span class="subtitle">{{ResultPageImpTotalRate}} %</span>
+							{{/ResultPageImpTotalRate}}
+                            </h4>
+                        </li>
+                        <li class="site-list">            
+                            {{#SitesResultPageImpressions}}	
+                            <div>{{#Key}}{{WebsiteName}}{{/Key}} <span>: {{Value}}</span></div>
+                            {{/SitesResultPageImpressions}}	
+                        </li>
+                    </ul>					
                 </div>
 
                 <div class="col-md-4 site-impression">
                     <ul class="separate-sections">
-                    <li>
-                        <h4>Details Page Views</h4>
-                        <h4><span class="blue">{{DetailPageImpressionsTotal}}</span>
-                        {{#DetailPageRateIncreased}}
-                            <span class="green subtitle">{{DetailPageImpTotalRate}} % <i class="icon-circle-arrow-up"></i></span>
-                        {{/DetailPageRateIncreased}}
-                        {{^DetailPageRateIncreased}}
-                            <span class="red subtitle">{{DetailPageImpTotalRate}} % <i class="icon-circle-arrow-down"></i></span>
-                        {{/DetailPageRateIncreased}}
-                    </li>
-                    <li class="site-list">            
-                    {{#SitesDetailPageImpressions}} 
-                        <div>{{#Key}}{{WebsiteName}}{{/Key}} <span>:{{Value}}</span></div>
-                    {{/SitesDetailPageImpressions}}
-                    </li>
+                        <li>
+                            <h4>Details Page Views</h4>
+                            <h4><span class="blue">{{DetailPageImpressionsTotal}}</span>
+							{{#DetailPageImpTotalRate}}
+                                {{#DetailPageRateIncreased}}
+                                <span class="green subtitle">+{{DetailPageImpTotalRate}} % <i class="icon-circle-arrow-up"></i></span>
+                                {{/DetailPageRateIncreased}}
+                                {{^DetailPageRateIncreased}}
+                                <span class="red subtitle">{{DetailPageImpTotalRate}} % <i class="icon-circle-arrow-down"></i></span>
+                                {{/DetailPageRateIncreased}}
+                            {{/DetailPageImpTotalRate}}
+                            {{^DetailPageImpTotalRate}}
+								<span class="subtitle">{{DetailPageImpTotalRate}} %</span>
+							{{/DetailPageImpTotalRate}}
+                            </h4>
+                        </li>
+                        <li class="site-list">            
+                            {{#SitesDetailPageImpressions}} 
+                            <div>{{#Key}}{{WebsiteName}}{{/Key}} <span>:{{Value}}</span></div>
+                            {{/SitesDetailPageImpressions}}
+                        </li>
                     </ul>           
                 </div>
 
                 <div class="col-md-4 site-impression">
                     <ul class="separate-sections">
-                    <li>
-                        <h4>Click-Through Rates</h4>
-                        <h4><span class="blue">{{ClickThroughsTotal}}%</span>
-                        {{#ClickThroughsRateIncreased}}
-                            <span class="green subtitle">{{ClickThroughsTotalRate}} % <i class="icon-circle-arrow-up"></i></span>
-                        {{/ClickThroughsRateIncreased}}
-                        {{^ClickThroughsRateIncreased}}
-                            <span class="red subtitle">{{ClickThroughsTotalRate}} % <i class="icon-circle-arrow-down"></i></span>
-                        {{/ClickThroughsRateIncreased}}                     
-                    </li>
-                    <li class="site-list">            
-                    {{#SitesClickTroughs}}  
-                         <div>{{#Key}}{{WebsiteName}}{{/Key}} <span>:{{Value}} %</span></div>
-                    {{/SitesClickTroughs}}
-                    </li>
+                        <li>
+                            <h4>Click-Through Rates</h4>
+                            <h4><span class="blue">{{ClickThroughsTotal}}%</span>
+							{{#ClickThroughsTotalRate}}
+                                {{#ClickThroughsRateIncreased}}
+                                <span class="green subtitle">+{{ClickThroughsTotalRate}} % <i class="icon-circle-arrow-up"></i></span>
+                                {{/ClickThroughsRateIncreased}}
+                                {{^ClickThroughsRateIncreased}}
+                                <span class="red subtitle">{{ClickThroughsTotalRate}} % <i class="icon-circle-arrow-down"></i></span>
+                                {{/ClickThroughsRateIncreased}}
+                             {{/ClickThroughsTotalRate}}
+                             {{^ClickThroughsTotalRate}}
+								<span class="subtitle">{{ClickThroughsTotalRate}} %</span>
+							 {{/ClickThroughsTotalRate}}		  
+                            </h4>                   
+                        </li>
+                        <li class="site-list">            
+                            {{#SitesClickTroughs}}  
+                            <div>{{#Key}}{{WebsiteName}}{{/Key}} <span>:{{Value}} %</span></div>
+                            {{/SitesClickTroughs}}
+                        </li>
                     </ul>           
                 </div>                       
-            </div>
+            </div>			
         </div>	
     {{/Impressions}}
+
     <div class="box-content">
-        <div class="col-md-6" id="ResultImpressionsChart"></div>
-        <div class="col-md-6" id="DetailImpressionsChart"></div>
+        <div class="col-md-4 col-md-push-8" style="z-index: 100;">
+			<select class="uniform" id="chartType">
+				<option value="resultChart">Search Results Total Impressions</option>
+				<option value="detailChart">Details Page Total Impressions</option>
+			</select>		      
+		</div>
+        <div class="col-md-12">
+            <div style="width: 100%; height: 300px;" id="ImpressionsChart">
+            </div>
+    	       
+        </div>
     </div>
+
     {{#Leads.0}}
         <div class="box-content">
             <table class="table table-normal">

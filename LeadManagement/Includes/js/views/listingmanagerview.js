@@ -39,14 +39,13 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             "click #btn_saveCampaign": "addLeadCampaign",
             "click #btn_checkAll": "toggleCheckAll",
             "click #btn_filter": "showFilterListingsWizard",
-            "click #btn_lastsearch_filter": "showLastSearchFilter",
             "click .filter": "removeFilter",
             "click #btn_showAgentList": "showFilteredAgents",
             "click .btn-listing-detail": "navigateToDetail",
             "click .listingDetail": "navigateToDetail",
             "click #btn_generateTemplate": "generateTemplate",
             "click #btn_xcelerate": "xcelerateConnect",
-            "click .dropdown-menu": "showLastSearchFilter"
+            "click #btn_showLastSearchFilter": "showLastSearchFilter"
         },
 
         renderBrowser: function (options) {
@@ -137,11 +136,11 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                                     "<button class='btn btn-gold'  id='btn_filter'>" +
                                         "<i class='icon-filter'></i> Filter Listings" +
                                     "</button>" +
-                                    "<button  class='btn btn-gold dropdown-toggle' data-toggle='dropdown' aria-haspopup='true' >" +
+                                    "<button  class='btn btn-gold dropdown-toggle' data-toggle='dropdown' aria-haspopup='true' style='height:32px;'>" +
                                         "<span class='caret' ></span>" +
                                     "</button>" +
                                     "<ul class='dropdown-menu'>" +
-                                        "<li>Load Last Filter</li>" +
+                                        "<li><a id='btn_showLastSearchFilter' href='#'>Load Last Filter</a></li>" +
                                     "</ul>" +
                                 "</div>";
             } else {

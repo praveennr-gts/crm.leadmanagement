@@ -15,6 +15,8 @@ namespace Gabriels.CRM.LeadManagement
 
         public List<ListingLead> LeadData{get;set;}
         public List<Impressions> Impressions { get; set; }
+        public List<string> Sites { get; set; }
+        public List<string> reportDates { get; set; }
 
         #endregion
         
@@ -24,20 +26,29 @@ namespace Gabriels.CRM.LeadManagement
             try
             {
                 LeadData = new List<ListingLead>();
+                Sites = new List<string>();
+                reportDates = new List<string>();
                 LeadData.AddRange(from DataRow record in Leads.Rows select new ListingLead(record));
                 Impressions = new List<Impressions>();
                 
-                List<string> reportDates = ImpressionsData.AsEnumerable().
+                reportDates = ImpressionsData.AsEnumerable().
                     Select(R => Convert.ToString(R["ReportDate"])).
+                    Distinct().
+                    OrderBy(R=>R).
+                    ToList();
+
+                Sites = ImpressionsData.AsEnumerable().
+                    Select(R => Convert.ToString(R["WebsiteName"])).
                     Distinct().
                     ToList();
 
+
                 if(Mode>1)
                 {
-                    for (int ind = 1; ind < reportDates.Count; ind++)
+                    for (int ind = 0; ind < reportDates.Count; ind++)
                     {
                         string lastPeriodDate = reportDates[ind];
-                        string periodToCompareDate = reportDates[ind - 1];
+                        string periodToCompareDate = reportDates[(ind==0) ? ind : (ind - 1)];
 
                         List<SiteReport> lastPeriodReports = ImpressionsData.AsEnumerable()
                             .Where(R => Convert.ToString(R["ReportDate"]) == lastPeriodDate)
@@ -126,7 +137,8 @@ namespace Gabriels.CRM.LeadManagement
     {
         public string ResultPageImpressionsTotal { get; set; }
         public string DetailPageImpressionsTotal { get; set; }
-        public int ClickThroughsTotalCount { get; set; }
+        public string ClickThroughsImpressionsTotal { get; set; }
+        
         public double ClickThroughsTotal { get; set; }
 
         public double ResultPageImpTotalRate { get; set; }
@@ -143,7 +155,7 @@ namespace Gabriels.CRM.LeadManagement
             int resultImpressionsTotal = 0;
             int detailsImpressionsTotal = 0;
             ClickThroughsTotal = 0;
-            ClickThroughsTotalCount = 0;
+            
             Date = ReportDate;
             //DateTime d = Convert.ToDateTime(Date);
             //DisplayDate = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(d.Month) + ", " + d.Year;
@@ -155,7 +167,6 @@ namespace Gabriels.CRM.LeadManagement
             {
                 resultImpressionsTotal += R.ResultPageImpressions;
                 detailsImpressionsTotal += R.DetailPageImpressions;
-                ClickThroughsTotalCount += R.ClickThroughsCount;
                 ClickThroughsTotal += R.ClickThroughs;
 
                 KeyValuePair<Website, int> siteResultPageImpressions = new KeyValuePair<Website, int>(R.Website,R.ResultPageImpressions);
@@ -167,20 +178,19 @@ namespace Gabriels.CRM.LeadManagement
             }
             ResultPageImpressionsTotal = String.Format("{0:n0}",resultImpressionsTotal);
             DetailPageImpressionsTotal = String.Format("{0:n0}", detailsImpressionsTotal);
+            ClickThroughsImpressionsTotal = String.Format("{0:n0}", ClickThroughsTotal);
         }
         public Impressions(List<SiteReport> SiteReports, List<SiteReport> PreviousPeriodSiteReports, string ReportDate)
         {
             int resultImpressionsTotal = 0;
             int detailsImpressionsTotal = 0;
             ClickThroughsTotal = 0;
-
             Date = ReportDate;
-            //DateTime d = Convert.ToDateTime(Date);
-            //DisplayDate = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(d.Month) + ", " + d.Year;
 
             SitesResultPageImpressions = new List<KeyValuePair<Website, int>>();
             SitesDetailPageImpressions = new List<KeyValuePair<Website, int>>();
             SitesClickTroughs = new List<KeyValuePair<Website, double>>();
+            
             foreach (SiteReport R in SiteReports)
             {
                 resultImpressionsTotal += R.ResultPageImpressions;
@@ -206,14 +216,23 @@ namespace Gabriels.CRM.LeadManagement
                 prevClickThroughsTotal += R.ClickThroughs;
             }
 
+            ResultPageImpTotalRate = prevResultImpressionsTotal !=0  ?
+                ((resultImpressionsTotal - prevResultImpressionsTotal) * 100.0) / prevResultImpressionsTotal
+                :100.0;
             ResultPageImpTotalRate =
-                Math.Round(((resultImpressionsTotal - prevResultImpressionsTotal)*100.0)/resultImpressionsTotal, 2);
-            DetailPageImpTotalRate = Math.Round(((detailsImpressionsTotal - prevDetailsImpressionsTotal) * 100.0) /detailsImpressionsTotal,2);
-            ClickThroughsTotalRate = Math.Round(ClickThroughsTotal - prevClickThroughsTotal, 2);
+                Math.Round(ResultPageImpTotalRate, 2);
 
+            DetailPageImpTotalRate = (prevDetailsImpressionsTotal != 0)?
+                ((detailsImpressionsTotal - prevDetailsImpressionsTotal) * 100.0) / prevDetailsImpressionsTotal :
+                100.0;
+            DetailPageImpTotalRate = Math.Round(DetailPageImpTotalRate, 2);
+            
+            ClickThroughsTotalRate = Math.Round(ClickThroughsTotal - prevClickThroughsTotal,2);
 
             ResultPageImpressionsTotal = String.Format("{0:n0}", resultImpressionsTotal);
             DetailPageImpressionsTotal = String.Format("{0:n0}", detailsImpressionsTotal);
+            ClickThroughsImpressionsTotal = String.Format("{0:n0}", ClickThroughsTotalRate);
+
         }
         public Impressions ()
         {
