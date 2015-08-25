@@ -861,6 +861,26 @@ $backgroundcolor: #002c61;
 	}
 }
 
+
+#Impressions {
+	.site-impression .site-list {font-size:0.9em;}
+	
+	h4 
+	{
+		span.subtitle {
+		  font-size: 0.8em;
+		  margin-left: 0.5em;
+
+		  i {font-size: 1em;}	
+		}
+
+		span.blue {color: #6e97aa; font-size: 1.6em;}
+		span.green {color: #82b346; }
+		span.red {color: #c75d5d; }
+	}
+
+}
+
 /* Pocket Listing */
 #frmListing .selector select { width: 100%; }
 
