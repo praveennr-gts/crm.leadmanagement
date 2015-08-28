@@ -256,6 +256,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.CreatePropertyWebsite:
                     {
                         string idListing = ActionParameters.GetString("idlisting");
+                        int listingType = ActionParameters.GetInt("listingtype"); //var ListingTypeEnum = { ACTIVE: 1, EXPIRED: 2, POCKET: 3, OFFLINE:4 };
                         int processStatus = ActionParameters.GetInt("ProcessStatus");
                         bool createDedicatedDomain = ActionParameters.GetBool("createDedicatedDomain");
                         string domainName = ActionParameters.GetString("domainName");
@@ -281,6 +282,12 @@ namespace LeadManagement.Includes.ajax
                                 //----------------------------------------------------------------------------------------------------
                                 string propertyWebsiteUrl = curLoginUser.PropertyWebsiteURL;
                                 string serviceurl = propertyWebsiteUrl + idListing;
+                                
+                                if(listingType==4) //offline listing
+                                {
+                                    serviceurl = propertyWebsiteUrl + idListing + "-offline";
+                                }
+
                                 if (!string.IsNullOrEmpty(propertyWebsiteUrl))
                                 {
                                     if (processStatus == 1) //already exists and no error status allow recreate...

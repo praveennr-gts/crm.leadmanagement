@@ -419,7 +419,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                          {},
                          function (formData, modalComplete) {
                              showSiteStatusSection({ ProcessStatus: 0 });
-                             api.createPropertyWebsite($.extend({}, { idlisting: idListing, createDedicatedDomain: modal.find(".icheck").prop('checked'), domainName: modal.find("#domainname").val() }, siteData), function (data) {
+                             
+                             api.createPropertyWebsite($.extend({}, { listingtype:api.getViewCache("listingType"), idlisting: idListing, createDedicatedDomain: modal.find(".icheck").prop('checked'), domainName: modal.find("#domainname").val() }, siteData), function (data) {
                                  showSiteStatusSection(data.Data.propertyWebsite, data.Data.Message);
 
                              });
