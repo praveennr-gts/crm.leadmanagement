@@ -126,7 +126,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                      api.setViewCache("listingData", listingResult);
                      api.setViewCache("agentContactInfoCustom", listingResult.ContactListingAgentInfo);
 
-                     if (showingPermissions == PermissionsEnum.FULL) {
+
+                     if (config.enableListingImpression && showingPermissions == PermissionsEnum.FULL) {
                          getListingImpressions();
                      }
                      

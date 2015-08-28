@@ -18,6 +18,7 @@
 		'enableLeadListingAlert':false,
 		'enableXcelerateConnect':false,
 		'enableLeadCalendar':false,
+		'enableListingImpression':false,
 		templates:{}
 };
     config = $.extend({ }, config, {{{options}}});
