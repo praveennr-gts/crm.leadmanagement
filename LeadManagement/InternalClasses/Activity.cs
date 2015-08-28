@@ -36,7 +36,7 @@ namespace Gabriels.CRM.LeadManagement
             this.ValidationStatus = Convert.ToString(Record["ValidationStatus"]);
             this.IdCampaignEmail = 0;
             this.IdDripEmail = Convert.ToInt32(Record["IdDripEmail"]);
-            if (this.Type == 10 && this.IdDripEmail > 0 )
+            if ((this.Type == 10 || this.Type == 1020) && this.IdDripEmail > 0 )
             {
                this.IdCampaignEmail =  Convert.ToInt32(Record["IdCampaignEmail"]);
             }
