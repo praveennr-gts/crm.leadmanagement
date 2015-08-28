@@ -18,10 +18,12 @@ namespace Gabriels.CRM.LeadManagement
             try
             {
                 IdListing = IdListing.Split(new string[] { "-l-" }, StringSplitOptions.None)[1];
+                string idAccountListing = IdListing.Split(new string[] { "-" }, StringSplitOptions.None)[0];
+
                 SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdListing", IdListing ),
-                                                new SqlParameter("@IdAccount", IdAccount ),
+                                                new SqlParameter("@IdAccount", idAccountListing ),
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup ),
                                                 new SqlParameter("@ReportMode", Mode )
                                             };
