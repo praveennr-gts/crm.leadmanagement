@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
+using System.Xml;
 using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
+using Newtonsoft.Json;
 
 
 namespace Gabriels.CRM.LeadManagement
@@ -944,7 +946,36 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
+        public static string GetListingRawDataById(string IdListing)
+        {
+            if(String.IsNullOrEmpty( IdListing))
+            {
+                return "{\"Status\":false,\"Data\":null,\"Message\":\"Error\"}";
+            }
+            try
+            {
+                IdListing = IdListing.Split(new string[] { "-l-" }, StringSplitOptions.None)[1].ToUpper();
+                SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdListing", IdListing )
+                                            };
+                DataSet listingRawData = DbHelperSQL.RunProcedure("usp_Listings_GetRawXMLDataById", parameters, "listingrawxml");
+                if(listingRawData!=null  && listingRawData.Tables.Count > 0 && listingRawData.Tables[0].Rows.Count > 0 )
+                {
 
+                    string xml =  Convert.ToString(listingRawData.Tables[0].Rows[0]["RawData"]);
+                    XmlDocument doc = new XmlDocument();
+                    doc.LoadXml(xml);
+                    return JsonConvert.SerializeXmlNode(doc);
+                }
+
+            }catch(Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM GetListingRawDataById IdListing[ {0} ] Error ", IdListing), ex));
+
+            }
+            return "{\"Status\":false,\"Data\":null,\"Message\":\"Error\"}";
+        }
     }
 
 

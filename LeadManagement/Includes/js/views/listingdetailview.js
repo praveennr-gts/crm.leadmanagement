@@ -1,20 +1,22 @@
-define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-manager", "modals/generate-brochure", "modals/upload-protected-manager", "modals/deal-manager", "backbone"],
- function (Mustache, UIManager, api, mobile, config, showingManager, generateBrochure, protectedUpload, dealManager) {
+define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "modals/showing-manager", "modals/generate-brochure", "modals/upload-protected-manager", "modals/deal-manager", "backbone"],
+ function (Mustache, UIManager, AddonManager, api, mobile, config, showingManager, generateBrochure, protectedUpload, dealManager) {
      return Backbone.View.extend({
          el: "#mainContentView",
 
          initialize: function (options) {
-             api.setViewCache("idListing", options["id"]);
 
-             api.setViewCache("view", options["view"]);
-             api.setViewCache("addressDisplay", null);
-             api.setViewCache("channel", null);
-             api.setViewCache("sumDoc", 0);
-             api.setViewCache("agentContactInfo", null);
-             api.setViewCache("agentContactInfoCustom", null);
-             this.render(options);
-
-
+             var me = this;
+             AddonManager.getAddon(options.view, options, function (addon) {
+                 api.setViewCache("addon", addon);
+                 api.setViewCache("idListing", options["id"]);
+                 api.setViewCache("view", options["view"]);
+                 api.setViewCache("addressDisplay", null);
+                 api.setViewCache("channel", null);
+                 api.setViewCache("sumDoc", 0);
+                 api.setViewCache("agentContactInfo", null);
+                 api.setViewCache("agentContactInfoCustom", null);
+                 me.render(options);
+             });
          },
 
          render: function (options) {
@@ -77,65 +79,76 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
              api.getListing({ "idlisting": api.getViewCache("idListing"), type: api.getViewCache("listingType") }, function (response) {
                  if (response.Status) {
                      var listingResult = response.Data.listing;
-                     var showingPermissions;
+                     api.getListingRawDataById({ "idlisting": api.getViewCache("idListing") }, function (rawDataResponse) {
+                         api.setViewCache("rawData", rawDataResponse);
+                         console.log(rawDataResponse);
+                         var showingPermissions;
+                         if (api.getUserType() == "Broker" ||
+                            (listingResult.IdAgents != "" && listingResult.IdAgents.indexOf(api.getIdUser()) > -1)) {
+                             showingPermissions = PermissionsEnum.FULL;
+                         } else {
+                             showingPermissions = PermissionsEnum.READONLY;
+                         }
 
-                     if (api.getUserType() == "Broker" ||
-                        (listingResult.IdAgents != "" && listingResult.IdAgents.indexOf(api.getIdUser()) > -1)) {
-                         showingPermissions = PermissionsEnum.FULL;
-                     } else {
-                         showingPermissions = PermissionsEnum.READONLY;
-                     }
+                         if (api.getViewCache("listingType") == ListingTypeEnum.POCKET ||
+                             api.getViewCache("listingType") == ListingTypeEnum.OFFLINE) {
+                             showingPermissions = PermissionsEnum.NONE;
+                         }
+                         if (listingResult.AgentDirectoryNames) {
+                             listingResult.AgentDirectoryNames = listingResult.AgentDirectoryNames.join(", ");
+                         }
+                         var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: $.extend({}, { enablePropertyWebsite: config.enablePropertyWebsite }, listingResult) });
 
-                     if (api.getViewCache("listingType") == ListingTypeEnum.POCKET ||
-                         api.getViewCache("listingType") == ListingTypeEnum.OFFLINE) {
-                         showingPermissions = PermissionsEnum.NONE;
-                     }
-                     if (listingResult.AgentDirectoryNames) {
-                         listingResult.AgentDirectoryNames = listingResult.AgentDirectoryNames.join(", ");
-                     }
-                     var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: $.extend({}, { enablePropertyWebsite: config.enablePropertyWebsite }, listingResult) });
+                         $("#dataListing").html(listinghtml);
+                         var file = new protectedUpload({ IdSource: api.getViewCache("idListing"),
+                             IdFileType: FileTypeEnum.LISTING,
+                             "displayFilesEle": $("#dataListing").find("#Docs")
+                         });
+                         api.setViewCache("file", file);
+                         api.getViewCache("file").getFiles();
 
-                     $("#dataListing").html(listinghtml);
-                     var file = new protectedUpload({ IdSource: api.getViewCache("idListing"),
-                         IdFileType: FileTypeEnum.LISTING,
-                         "displayFilesEle": $("#dataListing").find("#Docs")
+                         var listingData = { Channel: listingResult.Channel,
+                             IdListing: api.getViewCache("idListing"),
+                             Thumbnail: listingResult.PropertyThumbnail,
+                             Title: listingResult.AddressDisplay,
+                             IdAgents: listingResult.IdAgents,
+                             ListingAgentEmail: listingResult.AgentDirectoryEmails
+                         };
+
+                         listingResult = $.extend({}, api.getViewCache("addon").parseRawData(), listingResult);
+                         console.log(listingResult);
+                         
+                         if (showingPermissions != PermissionsEnum.FULL) {
+                             $("#btn_addShowing").parent().hide();
+                         }
+                         if (showingPermissions == PermissionsEnum.NONE) {
+                             $("#btn_printShowing").parent().hide();
+                         }
+
+
+                         showingManager.render($("#dataListing"), $.extend({}, { Permissions: showingPermissions }, listingData));
+                         api.setViewCache("channel", listingResult.Channel);
+                         api.setViewCache("addressDisplay", listingResult.AddressDisplay);
+                         api.setViewCache("propertyThumbnail", listingResult.PropertyThumbnail);
+                         api.setViewCache("listingPrice", listingResult.PriceUnformatted);
+                         api.setViewCache("listingData", listingResult);
+                         api.setViewCache("agentContactInfoCustom", listingResult.ContactListingAgentInfo);
+
+
+
+                         if (config.enableListingImpression && showingPermissions == PermissionsEnum.FULL) {
+                             getListingImpressions();
+                         }
+
+
+                         //preload images for "generate brochure"
+                         for (i = 0; i < listingResult.Photos.length; i++) {
+                             $('<img src="' + 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl=' + listingResult.Photos[i].Value + '"/>');
+                         };
+
+
                      });
-                     api.setViewCache("file", file);
-                     api.getViewCache("file").getFiles();
-                     var listingData = { Channel: listingResult.Channel,
-                         IdListing: api.getViewCache("idListing"),
-                         Thumbnail: listingResult.PropertyThumbnail,
-                         Title: listingResult.AddressDisplay,
-                         IdAgents: listingResult.IdAgents,
-                         ListingAgentEmail: listingResult.AgentDirectoryEmails
-                     };
 
-                     console.log(listingData);
-                     if (showingPermissions != PermissionsEnum.FULL) {
-                         $("#btn_addShowing").parent().hide();
-                     }
-                     if (showingPermissions == PermissionsEnum.NONE) {
-                         $("#btn_printShowing").parent().hide();
-                     }
-
-                     showingManager.render($("#dataListing"), $.extend({}, { Permissions: showingPermissions }, listingData));
-                     api.setViewCache("channel", listingResult.Channel);
-                     api.setViewCache("addressDisplay", listingResult.AddressDisplay);
-                     api.setViewCache("propertyThumbnail", listingResult.PropertyThumbnail);
-                     api.setViewCache("listingPrice", listingResult.PriceUnformatted);
-                     api.setViewCache("listingData", listingResult);
-                     api.setViewCache("agentContactInfoCustom", listingResult.ContactListingAgentInfo);
-
-
-                     if (config.enableListingImpression && showingPermissions == PermissionsEnum.FULL) {
-                         getListingImpressions();
-                     }
-                     
-
-                     //preload images for "generate brochure"
-                     for (i = 0; i < listingResult.Photos.length; i++) {
-                         $('<img src="' + 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl=' + listingResult.Photos[i].Value + '"/>');
-                     };
                  }
              });
              $("body").on("change", "#Start", function () {
@@ -320,7 +333,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
 
                      $("#Impressions").html(html);
                      $(".uniform").uniform();
-                     
+
                      $("body").on("change", "#chartType", function () {
                          getListingImpressionsChart();
                      });
@@ -419,8 +432,8 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/showing-mana
                          {},
                          function (formData, modalComplete) {
                              showSiteStatusSection({ ProcessStatus: 0 });
-                             
-                             api.createPropertyWebsite($.extend({}, { listingtype:api.getViewCache("listingType"), idlisting: idListing, createDedicatedDomain: modal.find(".icheck").prop('checked'), domainName: modal.find("#domainname").val() }, siteData), function (data) {
+
+                             api.createPropertyWebsite($.extend({}, { listingtype: api.getViewCache("listingType"), idlisting: idListing, createDedicatedDomain: modal.find(".icheck").prop('checked'), domainName: modal.find("#domainname").val() }, siteData), function (data) {
                                  showSiteStatusSection(data.Data.propertyWebsite, data.Data.Message);
 
                              });

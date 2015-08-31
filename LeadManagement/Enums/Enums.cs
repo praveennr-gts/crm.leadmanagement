@@ -217,7 +217,8 @@
         GetAgentsOnDuty,
         GetCampaignEmailById,
         CheckDomainNames,
-        GetlistingImpressionsReportData
+        GetlistingImpressionsReportData,
+        GetListingRawDataById
     }
 
     

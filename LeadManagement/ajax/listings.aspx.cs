@@ -4,9 +4,11 @@ using System.Data;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Xml;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
+using Newtonsoft.Json;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -280,6 +282,16 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+
+                #region GetListingRawDataById
+                case PageAction.GetListingRawDataById:
+                    {
+                       
+                        returnValue = ListingController.GetListingRawDataById(ActionParameters.GetString("idlisting"));
+                        break;
+                    }
+
+                    #endregion
             }
             if (!Response.IsClientConnected) return;
             //Thread.Sleep((int)TimeSpan.FromSeconds(5).TotalMilliseconds);

@@ -1,14 +1,27 @@
 ﻿define(["config", "api", "uimanager"], function (config, api, UIManager) {
     var dashboardview = {};
-    
     var templatemanagerview = {};
     var contactmanagerview = {};
+    var listingdetailview = {};
+
+    //LISTINGDETAIL
+    listingdetailview.parseRawData = function () {
+        var rawData = api.getViewCache("rawData");
+        try {
+            var taxRollNo = rawData["ArrayOfResidentialSaleListingDetail"]["ResidentialSaleListingDetail"]["Property"]["ResidentialProperty"]["TaxRollNo"];
+            console.log(taxRollNo);
+            return { "TaxRollNumber": taxRollNo };
+        } catch (ex) {
+            //console.log(ex);
+            return null;
+        }
+    },
     //CONCTACTMANAGER
-    contactmanagerview.setDefaultGroup = function() {
+    contactmanagerview.setDefaultGroup = function () {
         $("#contactGroups a[data-statusdisplay='Default']").parent().click();
     };
     //END CONTACTMANAGER
-   
+
     //TEMPLATE DETAILS 
     templatemanagerview.setDefaultTemplateGroup = function () {
         $(".js-filter-group a[data-statusdisplay='Greetings']").parent().click();
@@ -47,6 +60,7 @@
     return {
         dashboardview: dashboardview,
         templatemanagerview: templatemanagerview,
-        contactmanagerview: contactmanagerview
+        contactmanagerview: contactmanagerview,
+        listingdetailview: listingdetailview
     };
 });

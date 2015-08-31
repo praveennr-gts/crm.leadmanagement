@@ -462,9 +462,13 @@ define(['config'], function (config) {
     //-----------------------------END REPORTS---------------------------------------------------
 
     //------------------------------LISTINGS details showings and instructions-------------------
+    api.getListingRawDataById = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listings.aspx", "GetListingRawDataById", params, callback);
 
+    };
     api.getlistingImpressionsReportData = function (formData, callback, spinnerTarget, spinnerEle) {
-        var params = $.extend({ }, formData);
+        var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "GetlistingImpressionsReportData", params, callback, false, spinnerTarget, spinnerEle);
     };
     api.getInstructions = function (formData, callback) {
@@ -1380,6 +1384,7 @@ define(['config'], function (config) {
         }).success(function (result) {
             callback(result);
         }).error(function (err, ajaxOptions, thrownError) {
+            console.log(action);
             console.log(thrownError);
             if (isMobile && err.status == 503) {
                 //unauthorized user - the authentication failed

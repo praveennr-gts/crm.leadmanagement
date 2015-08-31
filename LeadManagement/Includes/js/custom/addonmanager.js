@@ -1,4 +1,4 @@
-define(["config","api"], function (config, api) {
+define(["config", "api"], function (config, api) {
     var AddonManager = {};
 
     var defaultAddon = {
@@ -14,7 +14,7 @@ define(["config","api"], function (config, api) {
 
             init: function (options) {
             },
-            setDefaultFilterByLeadType:function() {
+            setDefaultFilterByLeadType: function () {
             },
             sortDefaultByLeadStatus: function () {
             }
@@ -40,6 +40,13 @@ define(["config","api"], function (config, api) {
             init: function () {
             },
             setDefaultGroup: function () {
+            }
+        },
+        listingdetailview: {
+            init: function () {
+            },
+            paresRawData: function () {
+                return null;
             }
         }
     };
