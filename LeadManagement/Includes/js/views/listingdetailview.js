@@ -4,7 +4,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
          el: "#mainContentView",
 
          initialize: function (options) {
-
              var me = this;
              AddonManager.getAddon(options.view, options, function (addon) {
                  api.setViewCache("addon", addon);

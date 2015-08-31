@@ -45,7 +45,7 @@ define(["config", "api"], function (config, api) {
         listingdetailview: {
             init: function () {
             },
-            paresRawData: function () {
+            parseRawData: function () {
                 return null;
             }
         }
