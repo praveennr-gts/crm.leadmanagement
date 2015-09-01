@@ -716,6 +716,13 @@ namespace Gabriels.CRM.LeadManagement
         {
             return CalendarController.GetEvents(IdAccountGroup, IdAccount, (UserType == UserType.Agent) ? IdUser : null);
         }
+
+        public List<FollowUpLead> GetFollowUpLeads()
+        {
+            return LeadController.GetFollowUpLeads(IdAccountGroup, IdAccount,
+                                                   (UserType == UserType.Agent) ? IdUser : null);
+        }
+
         public List<Template> GetTemplates(int IdType = 20)
         {
             return TemplateController.GetTemplates(this.IdAccount, this.IdAccountGroup, IdType, this.UserType == UserType.Agent? this.IdUser:null);

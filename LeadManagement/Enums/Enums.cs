@@ -218,7 +218,8 @@
         GetCampaignEmailById,
         CheckDomainNames,
         GetlistingImpressionsReportData,
-        GetListingRawDataById
+        GetListingRawDataById,
+        GetFollowUps
     }
 
     

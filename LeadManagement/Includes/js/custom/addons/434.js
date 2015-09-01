@@ -4,13 +4,13 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
     var reportmanagerview = {};
 
 
-    reportmanagerview.initDates = function (){
+    reportmanagerview.initDates = function () {
 
         if (api.getUserType() == "Broker") {
             $(".form_datetime[name='StartDate']").datetimepicker("setDate", new Date(new Date().getFullYear(), 0, 1));
             $(".form_datetime[name='EndDate']").datetimepicker("setDate", new Date());
         }
-        
+
     };
 
     leaddetailview.init = function () {
@@ -43,7 +43,9 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
         $("body").on('change', "select[name='IdTeam']", function (e) {
             getActivityChart();
         });
-
+        
+        $("body").on("click", "#showall", toggleShowAll);
+        
         window.onresize = function () {
             if ($("#chartArea").is(":visible")) {
                 getActivityChart();
@@ -64,6 +66,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
         });
 
         $("#activitysummary [data-toggle=crm-buttons]").data("action", getActivityChart);
+        
     };
 
     dashboardview.loadTab = function (tab) {
@@ -74,7 +77,40 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             $("#teams").hide();
 
     };
+    dashboardview.getFollowUps = function () {
+        if ($("#followUps").length > 0) {
 
+            api.getFollowUps({},function (response) {
+                if (response.Status) {
+                    var result = response.Data.followUps;
+                    $.each(result, function (ind, ele) {
+                        ele["LeadStatusName"] =  getKeyByValue(api.getLeadStatus(), ele["LeadStatus"]);
+                    });
+                    $("#followUps").html(UIManager.getTemplate({ path: "misc/", template: "followup", data: { FollowUps: result} }));
+                    $("#followUps table").find('tr.datarow:gt(9)').hide();
+                }
+
+            });
+
+        }
+    };
+    
+    function toggleShowAll(e) {
+        var ele = $(e.currentTarget);
+
+        if (ele.data("action") == "show") {
+            //show all the records
+            $("#followUps table").find('tr.datarow').show();
+            ele.html("Hide <i class='icon-sort-up'></i>");
+            ele.data("action", "hide");
+        } else {
+            $("#followUps table").find('tr.datarow:gt(9)').hide(); 
+            ele.html("Show All <i class='icon-sort-down'></i>");
+            ele.data("action", "show");
+        }
+    }
+
+    
     function initWidgets(parentContainer) {
         api.getWidgetsConfigurations({}, function (response) {
             if (response.Status) {

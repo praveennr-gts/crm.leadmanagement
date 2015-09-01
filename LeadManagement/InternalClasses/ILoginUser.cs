@@ -99,6 +99,7 @@ namespace Gabriels.CRM.LeadManagement
         List<GTSCustomerLaunchStatus> GetCustomerStatusById(int IdLead);
         List<Listing> GetListingsByIds(string Ids);
         List<CalendarEvent> GetCalendarEvents();
+        List<FollowUpLead> GetFollowUpLeads();
 
         ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters);
 
@@ -140,6 +141,8 @@ namespace Gabriels.CRM.LeadManagement
 
 
         ListingImpressionsReportData GetListingImpressions(string IdListing, int Mode);
+
+    
     }
 
     

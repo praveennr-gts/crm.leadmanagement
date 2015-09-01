@@ -152,4 +152,22 @@ namespace Gabriels.CRM.LeadManagement
        
 
     } 
+
+    public class FollowUpLead
+    {
+        public string Name { get; set; }
+        public int LeadStatus { get; set; }
+        public int IdLead { get; set; }
+        public int LastActiveDaysElapsed { get; set; }
+        public FollowUpLead(DataRow Record)
+        {
+            IdLead = Convert.ToInt32(Record["IdLead"]);
+            Name = Convert.ToString(Record["Name"]);
+            LastActiveDaysElapsed = Convert.ToInt32(Record["LastActiveDaysElapsed"]);
+            LeadStatus = 30; // Convert.ToInt32(Record["LeadStatus"]);
+        }
+        public FollowUpLead()
+        {
+        }
+    }
 }

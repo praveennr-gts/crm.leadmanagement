@@ -8,6 +8,8 @@ define(["config", "api"], function (config, api) {
             init: function () {
             },
             loadTab: function (tab) {
+            },
+            getFollowUps:function () {
             }
         },
         leadmanagerview: {

@@ -1128,6 +1128,33 @@ namespace Gabriels.CRM.LeadManagement
             return result;
 
         }
+
+        public static List<FollowUpLead> GetFollowUpLeads(int IdAccountGroup, int IdAccount, string IdAgent)
+        {
+            List<FollowUpLead> leads = new List<FollowUpLead>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdAgent", IdAgent),
+                                               new SqlParameter("@IdAccount", IdAccount),
+                                               new SqlParameter("@IdAccountGroup", IdAccountGroup)
+                                           };
+            try
+            {
+                DataSet followupLeads = DbHelperSQL.RunProcedure("usp_CRM_GetFollowUpLeadList", parameters, "FollowupLeads");
+                if (followupLeads != null)
+                {
+                    leads.AddRange(from DataRow record in followupLeads.Tables[0].Rows select new FollowUpLead(record));
+                    
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM  Retrieving FollowupLeads for {0} Error ", IdAgent), ex));
+            }
+
+            return leads;
+        }
     }
 
 }

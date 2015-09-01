@@ -223,7 +223,17 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-                    
+                #region GetFollowUps
+                case PageAction.GetFollowUps:
+                    {
+                        List<FollowUpLead> followUps = curLoginUser.GetFollowUpLeads(); 
+                        actionResult = new ProcessActionResult { Status = true, Data = new { followUps = followUps.ToArray() } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+                #endregion
+
 
             }
             if (!Response.IsClientConnected) return;

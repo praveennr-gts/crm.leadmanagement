@@ -44,9 +44,11 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                 getUpcomingEvents();
                 getLeadMessage();
                 loadTab();
-
+                api.getViewCache("addon").getFollowUps(); //gts users
+                
                 api.getViewCache("addon").init();
-
+                
+               
                 UIManager.formatView(this);
 
                 $("#leadsummary [data-toggle=crm-buttons]").data("action", getCountChart);

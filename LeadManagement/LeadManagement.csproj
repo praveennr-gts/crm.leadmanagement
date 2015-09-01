@@ -611,6 +611,7 @@
     <Content Include="Includes\templates\custom\master\479.txt" />
     <Content Include="Includes\templates\custom\master\503.txt" />
     <Content Include="Includes\templates\custom\misc\floorduty\483.txt" />
+    <Content Include="Includes\templates\custom\misc\followup\434.txt" />
     <Content Include="Includes\templates\custom\misc\lead\434.txt" />
     <Content Include="Includes\templates\custom\misc\tagcount\479.txt" />
     <Content Include="Includes\templates\custom\modals\modal-filter-listings\288.txt" />

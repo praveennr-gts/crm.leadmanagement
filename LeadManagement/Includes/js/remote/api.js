@@ -704,6 +704,10 @@ define(['config'], function (config) {
     //-----------------------------------END CALENDAR--------------------------------------
 
     //-----------------------------------STATISTICS----------------------------------------
+    api.getFollowUps = function(formData,callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/stats.aspx", "GetFollowUps", params, callback);
+    };
     api.getLeadMessage = function (count, callback) {
         var params = $.extend({}, { "count": count });
         apiRequest("/ajax/stats.aspx", "GetLeadMessage", params, callback);
