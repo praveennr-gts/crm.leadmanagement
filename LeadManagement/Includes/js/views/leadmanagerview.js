@@ -169,7 +169,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                                         }
 
                                     } catch (ex) {
-
+                                        console.log(ex);
                                     }
                                 }
 
@@ -275,7 +275,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                                     if (responsedata.Status) {
 
                                         var contactListings = responsedata.Data.lead.ContactListings;
-                                       var savedListings = responsedata.Data.lead.SavedListings;
+                                        var savedListings = responsedata.Data.lead.SavedListings;
                                         var savedSearches = responsedata.Data.lead.SavedSearches;
 
                                         var data = {};

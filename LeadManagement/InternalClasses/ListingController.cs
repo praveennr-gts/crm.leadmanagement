@@ -98,7 +98,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "OpenHouse3Date",
                                                                      "OpenHouse1Time",
                                                                      "OpenHouse2Time",
-                                                                     "OpenHouse3Time"
+                                                                     "OpenHouse3Time",
+                                                                     "RealEstateTaxAnnual"
 
                                                                  }, Pipeline);
             return new Listing(eneListing, Website.WebsiteUrl, int.MaxValue);
@@ -146,7 +147,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "OpenHouse3Date",
                                                                      "OpenHouse1Time",
                                                                      "OpenHouse2Time",
-                                                                     "OpenHouse3Time"
+                                                                     "OpenHouse3Time",
+                                                                     "RealEstateTaxAnnual"
 
                                                                                                                  }, PipelineInfo);
             if (eneListings.Count>0)
@@ -447,7 +449,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "OpenHouse3Date",
                                                                      "OpenHouse1Time",
                                                                      "OpenHouse2Time",
-                                                                     "OpenHouse3Time"
+                                                                     "OpenHouse3Time",
+                                                                     "RealEstateTaxAnnual"
                                                                  }, customFilters, SearchInterface: Parameters.GetString("si"), IdAgent: IdAgent, ShowBrokerListingsOnly: BrokerListingsOnly);
               listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website.WebsiteUrl)));
 
@@ -520,7 +523,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "OpenHouse3Date",
                                                                      "OpenHouse1Time",
                                                                      "OpenHouse2Time",
-                                                                     "OpenHouse3Time"
+                                                                     "OpenHouse3Time",
+                                                                     "RealEstateTaxAnnual"
                                                                  });
                 listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website.WebsiteUrl)));
 
