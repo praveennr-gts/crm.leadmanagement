@@ -6,8 +6,8 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
 
     reportmanagerview.initDates = function (){
 
-        $(".form_datetime[name='StartDate']").datetimepicker("setDate", new Date(new Date().getFullYear(), 0, 1));
-        if (api.getUserType()=="Agent") {
+        if (api.getUserType() == "Broker") {
+            $(".form_datetime[name='StartDate']").datetimepicker("setDate", new Date(new Date().getFullYear(), 0, 1));
             $(".form_datetime[name='EndDate']").datetimepicker("setDate", new Date());
         }
         
