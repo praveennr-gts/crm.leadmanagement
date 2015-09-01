@@ -73,6 +73,64 @@ var template = {
          "layouts":''
       }
    ],
+  addData: function(generateBrochure, data) {
+        var listingData = generateBrochure.listingData;
+        var agentData = (data != undefined) ? data : generateBrochure.agentData;
+        var main = $(".js-main-table:visible");
+        var el = undefined;
+        var me = generateBrochure;
+
+        me.addAgentData(agentData);
+        me.addCustomDetails(listingData);
+
+        //adding header logo
+        me.companyLogo(me.agentData, ".js-header-logo", "white");
+
+        //adding listing data 
+        el = main.find(".js-property-addrdisplay");
+        (listingData.AddrDisplay != '' && listingData.AddrDisplay != null) ? el.html(listingData.AddrDisplay): el.remove();
+        el = main.find(".js-city");
+        (listingData.AddrCity != '' && listingData.AddrCity != null) ? el.html(listingData.AddrCity): el.remove();
+        el = main.find(".js-property-price");
+        (listingData.Price != '' && listingData.Price != null) ? el.html(listingData.Price): el.remove();
+        el = main.find(".js-short-address");
+        (listingData.Address != '' && listingData.Address != null) ? el.html(listingData.Address + ' - '): el.remove();
+        el = main.find(".js-advertiser-name");
+        (listingData.AdvertiserName != '' && listingData.AdvertiserName != null) ? el.text(listingData.AdvertiserName): el.remove();
+
+       
+      
+
+        //adding agent data
+
+        el = main.find(".js-website");
+        (agentData.WebsiteURL != '' && agentData.WebsiteURL != null) ? el.find('a').attr("href", 'http://' + agentData.WebsiteURL).text(agentData.WebsiteURL): el.empty();
+
+        var text = listingData.Price != '' ? 'Now Offered at ' + listingData.Price : '';
+        main.find($(".js-address-price")).html(text);
+
+        //add property description
+        if (listingData.CommentsLong != '' && listingData.CommentsLong != null) {
+            var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, ""); // used to remove all html tags
+           // me.flyerContent.propertyDetail = data;
+            //main.find($(".js-property-description")).html('<div class="js-edit-text edit-text" data-type="text">' + me.limitWords(data, me.template.wordsnumber) + '</div>');
+           main.find($(".js-property-description")).text(me.limitWords(data, me.template.wordsnumber));
+        };
+
+        //adding footer logo
+        me.companyLogo(me.agentData, ".js-footer-logo", "white");
+
+
+    if (agentData.IdWebsite == 479) {
+        html =  '<td class="js-font-bottom" valign="top" style="padding: 0; font-size:15px; text-align:center;">' +
+                '<div style="padding: 10px 5px; background-color:#002349; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 11px;  width:100%; color:#FFF;">KAHALA OFFICE: 4211 Waialae Avenue, Suite 100 | Honolulu, HI 96816 | t 808.735.2411 | f 808.739.4411 | www.listsothebysrealty.com</div>' +
+                '<div class="js-font-small" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 10px; background-color:#FFF; color: #000; text-align:center; padding: 10px 10px;"> Each Office is Independently Owned and Operated.The above information was gathered from sources deemed reliable but is not guaranteed by LIST Sotheby&#39;s International Realty or its agents. All square footage is approximate and may not match tax office records</div>' + 
+              '</td>';
+        el = main.find(".js-footer2");
+        el.replaceWith(html);
+    };
+
+    },
    "html": '<table class="js-main-table main-table" bgcolor="#FFFFFF" style="background-color:#FFF" border="0" cellpadding="0" cellspacing="0" width="100%">' + 
     '<tr>' + 
         '<td>' +
@@ -181,5 +239,10 @@ var template = {
             '</table>' +
         '</td>' +
     '</tr>' +
+
+    '<tr class="js-footer2">'+
+          
+    '</tr>'+
+
 '</table>'
 }

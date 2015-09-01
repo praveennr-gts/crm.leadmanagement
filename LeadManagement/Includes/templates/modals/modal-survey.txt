@@ -7,6 +7,9 @@
           </div>
 
             <div class="modal-body">
+                <blockquote style="color:#333333;">
+                    To assist us in gaining insight on your current customer experience I’d like to ask a few quick questions. Your responses will help GTS make key decisions about our products and services. The completed survey will be sent to you via email.
+                </blockquote>
                 <form id="surveyCall" class="fill-up">
                     {{#questionnaire}}
                     <div class="row">

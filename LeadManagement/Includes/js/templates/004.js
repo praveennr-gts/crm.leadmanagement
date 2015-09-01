@@ -21,7 +21,16 @@ var template = {
          "layouts":''
       },{
          "name":"text",
-         "layouts":''
+         "layouts":[
+            {
+               "id":0,
+               "name":"All"
+            },
+            {
+               "id":1,
+               "name":"Listing Price Only"
+            }
+         ]
       },{
          "name":"agent",
          "layouts":''

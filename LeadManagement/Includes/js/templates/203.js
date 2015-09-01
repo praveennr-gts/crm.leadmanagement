@@ -82,10 +82,12 @@ var template = {
         var main = $(".js-main-table:visible");
         var el = undefined;
         var me = generateBrochure;
+        var agentData = (data != undefined) ? data : generateBrochure.agentData;
 
         var reg1 = /<\/?[^>]+(>|$)/g ; //remove html tags
         main.find($(".js-property-description")).html(listingData.CommentsLong.replace(reg1, ""));
 
+        //me.addAgentData(agentData);
         me.template.addAgentData(me, 0);
 
         var details = main.find(".js-property-details");
@@ -93,7 +95,6 @@ var template = {
         (listingData.AddressDisplay != '' && listingData.AddressDisplay != null) ? el.text(listingData.AddressDisplay) : el.remove();
         el = details.find(".price");
         (listingData.Price != '' && listingData.Price != null) ? el.text("Price: " + listingData.Price) : el.remove();
-
         el = details.find(".mls");
         (listingData.IdMLS != '' && listingData.IdMLS != null) ? el.text("MLS#: " + listingData.IdMLS) : el.remove();
         el = details.find(".bedrooms");
@@ -105,10 +106,19 @@ var template = {
         el = details.find(".interior");
         (listingData.SqFeetInteriorDisplay != '' && listingData.SqFeetInteriorDisplay != null) ? el.text("Living Area: " + listingData.SqFeetInteriorDisplay + ' Sq Ft.') : el.remove();
         el = details.find(".built");
-        (listingData.BuiltYear != '' && listingData.BuiltYear != null) ? el.text("Year Built: " + listingData.BuiltYear) : el.remove();
-
+        (listingData.BuiltYear != '' && listingData.BuiltYear != null) ? el.text("Year Built: " + listingData.BuiltYear) : el.remove(); 
         el = main.find(".js-more");
         (listingData.SeoURL != '' && listingData.SeoURL != null) ? el.find('a').attr("href", listingData.SeoURL) : el.remove();
+        
+      if (agentData.IdWebsite == 479) {
+        html =  '<td class="js-font-bottom" valign="top" style="padding:0; font-size:15px; text-align:center;">' +
+                '<div style="padding: 5px 5px; background-color:#002349; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 11px;  width:100%; color:#FFF;">KAHALA OFFICE: 4211 Waialae Avenue, Suite 100 | Honolulu, HI 96816 | t 808.735.2411 | f 808.739.4411 | www.listsothebysrealty.com</div>' +
+                '<div class="js-font-small" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 10px; background-color:#FFF; color: #000; text-align:center; padding: 10px 10px;"> Each Office is Independently Owned and Operated.The above information was gathered from sources deemed reliable but is not guaranteed by LIST Sotheby&#39;s International Realty or its agents. All square footage is approximate and may not match tax office records</div>' + 
+              '</td>';
+        el = main.find(".js-footer2");
+        el.replaceWith(html);
+   };
+
    },
    addAgentData : function (generateBrochure, layout) {
       var me = generateBrochure;
@@ -301,6 +311,12 @@ var template = {
             '</div>' +
           '</td>' + 
         '</tr>'+
-     '</table> </div></td></tr>'+
+     '</table> </div></td>'+
+     '</tr>'+
+
+     '<tr class="js-footer2">'+
+        
+      '</tr>'+
+
 '</table>'
 }

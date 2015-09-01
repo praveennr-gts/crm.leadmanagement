@@ -94,6 +94,36 @@ var template = {
          ]
       }
    ],
+    addData: function(generateBrochure, data) {
+        var me = generateBrochure;
+        var listingData = me.listingData;
+        var agentData = (data != undefined) ? data : me.agentData;
+        var main = $(".js-main-table:visible");
+        var el = undefined;
+
+        el = main.find(".js-property-address1");
+        if (listingData.Address != '' && listingData.Address != null) el.text(listingData.Address);
+        el = main.find(".js-property-address2");
+        if (listingData.AddrCity != '' && listingData.AddrCity != null) el.text(listingData.AddrCity+", "+listingData.AddrStateAbbr+", "+listingData.AddrZip);
+
+        //add property description
+        var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, "");
+            me.flyerContent.propertyDetail = data;
+
+        if (me.StepOne.currentDocument == 0 && me.template.wordsnumber != undefined) {
+            main.find($(".js-property-description")).html('<div class="js-edit-text edit-text" data-type="text">' + me.limitWords(data, me.template.wordsnumber) + '</div>');
+        } else {
+            main.find($(".js-property-description")).html(data);
+        };
+
+        me.companyLogo(me.agentData, ".js-header-logo", "white");
+        me.companyLogo(me.agentData, ".js-second-logo", "black");
+
+        //add agent details
+       me.addAgentData(agentData);
+       // me.template.addAgentData(me, 0);
+    },
+
    "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
     '<tr>'+
         '<td>'+
@@ -103,7 +133,16 @@ var template = {
                     '<td valign="middle" style="padding: 20px;">'+
                         '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
                             '<tr style="font-size:14px;">'+
-                                '<td class="js-header-address" valign="middle" width="50%" align="left" style="border:none;color:#FFFFFF;"></td>'+
+                              '<td align="left"  width="50%">'+
+                                '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="border:none;">'+
+                                  '<tr>'+
+                                  '<td class="js-property-address1" valign="middle" width="100%" align="left" style="font-size:28px;border:none;color:#FFFFFF;"></td>'+
+                                  '</tr>'+
+                                  '<tr>'+
+                                  '<td class="js-property-address2" valign="middle" width="100%" align="left" style="font-size:28px;border:none;color:#FFFFFF;"></td>'+
+                                 '</tr>'+
+                                 '</table>'+
+                              '</td>'+
                                 '<td class="js-header-logo" valign="middle" width="50%" height="100" align="right" style="border:none;color:#FFFFFF;">'+
                                 '</td>'+
                             '</tr>'+

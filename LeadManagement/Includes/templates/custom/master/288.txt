@@ -118,34 +118,24 @@
                 <span>Listings<i class="icon-caret-down"></i></span>
             </a>
             <ul id="Listings" class="collapse">
-                <!--li>
-                    <a href="" target="_blank">
-                        Listing Launch
-                    </a>
-                </li-->
-                <!--li>
-                    <a data-ref="">
-                        Pre-Market
-                    </a>
-                </li-->
 				<li>
                     <a data-ref="mylistingmanager">
-                        {{#AdminMode}}Office{{/AdminMode}}{{^AdminMode}}Agent{{/AdminMode}}
+                        My Listings
                     </a>
                 </li>
                 <li>
                     <a data-ref="listingmanager">
-                        Active
+                        Active Listings
                     </a>
                 </li>
                 <li>
                     <a data-ref="offlinelistingmanager">
-                        Pocket
+                        Pocket Listings
                     </a>
                 </li>
                 <li>
                     <a data-ref="expiredlistingmanager">
-                        Expired
+                        Expired Listings
                     </a>
                 </li>
             </ul>

@@ -29,6 +29,8 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     generateBrochure.agentDataCustom = '';
     generateBrochure.flyerContent = { agentDetail: '', propertyDetail: '' };
     generateBrochure.editTextButton = '<div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>';
+    generateBrochure.paginationCurrentPage = '';
+    generateBrochure.lastKnownHeight = '';
 
     //modal parameters
     var settings = '';
@@ -144,6 +146,10 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             me.navigationCreated = false; //make sure option layouts are created again
             me.active(subtype, $(this));
 
+            //reset pagination value
+            me.paginationCurrentPage = '';
+            me.lastKnownHeight = '';
+
             //enable next step    
             me.StepOne.enableNext = true;
 
@@ -219,7 +225,8 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         $(step[me.Step.currentStep]).attr('active', 'true');
 
         if (me.Step.currentStep == 2) {
-            this.wrap($(".js-main-table:visible")[0]);
+            me.calculateScale();
+            this.wrap($(".js-main-table:visible")[0], false);
         };
 
         if (me.Step.currentStep == 1) {
@@ -232,30 +239,51 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         };
     };
 
-    generateBrochure.wrap = function (element) {
+    //calculate the scale of the main container
+    //the width of the viewable area is 635px; in order to view all the template we need to downsize it
+    generateBrochure.calculateScale = function () {
+        var me = this;
+        //only for flyers, document type 0
+        if (me.StepOne.selectedDocumentType == "0"){
+            var main = $(".js-main-table:visible");
+            var multiple = $(".js-multiple-page:visible");
+
+            var width = (multiple.length > 0) ? multiple.width() : main.width();
+            var scale = 'scale(' + $(".js-size-wrapper:visible").width() / width + ')';
+            main.css({"webkitTransform": scale, "MozTransform": scale, "msTransform": scale, "OTransform": scale, "transform": scale });
+        }
+    };
+
+    generateBrochure.wrap = function (element, pagination) {
+        //TODO:rdumitrescu improve this method
         var me = this;
 
         var rectangle = element.getBoundingClientRect();
         /* the element "js-size-wrapper" was created with the purpose of keeping 
         the scaled template center aligned and fit it in the main container */
         $(".js-size-wrapper:visible").css({
-            "width": rectangle.width,
             "height": rectangle.height
         });
         // for flyers with multiple pages
-        var page = $(".js-multiple-page:visible");
-        if (page[0] != undefined) {
-            var value = 0;
-            if (me.Step.currentStep == 2) {
-                page.each(function () {
-                    value += this.getBoundingClientRect().height;
-                })
-            } else {
-                value = page[0].getBoundingClientRect().height;
-            };
+        if (!pagination){
+            var page = $(".js-multiple-page:visible");
+            if (page[0] != undefined) {
+                var value = 0;
+                if (me.Step.currentStep == 2) {
+                    page.each(function () {
+                        value += this.getBoundingClientRect().height;
+                    })
+                } else {
+                    value = page[0].getBoundingClientRect().height;
+                };
+                $(".js-size-wrapper:visible").css({
+                    "height": value
+                });
+            }
+        }
+        if (me.lastKnownHeight != '' && me.Step.currentStep == 1){
             $(".js-size-wrapper:visible").css({
-                "height": value,
-                "width": page[0].getBoundingClientRect().width
+                "height": me.lastKnownHeight
             });
         }
     };
@@ -372,7 +400,8 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                         break;
                     case "image": me.changeImageLayout(layout, documentType);
                         break;
-                    case "text": me.changeTextLayout(layout, documentType);
+                    case "text": me.template.changeTextLayout != undefined ? 
+                        me.template.changeTextLayout(layout, documentType) : me.changeTextLayout(layout, documentType) ;
                         break;
                     case "agent": me.template.changeAgentLayout != undefined ?
                         me.template.changeAgentLayout(layout, documentType) : me.changeAgentLayout(layout, documentType);
@@ -393,8 +422,10 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                 if (element == "agent") el.attr('agent', layout);
             };
 
+            me.calculateScale();
+
             //wrap template
-            me.wrap($(".js-main-table:visible")[0]);
+            me.wrap($(".js-main-table:visible")[0], false);
         });
 
         $(".js-agent-change").on('click', function () {
@@ -491,9 +522,10 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
 
         this.addEditTags();
         this.pageNavigation();
+        me.calculateScale();
 
         //wrap template
-        this.wrap($(".js-main-table:visible")[0]);
+        this.wrap($(".js-main-table:visible")[0], false);
 
         var dropzone = $(".js-drop-zone");
 
@@ -529,33 +561,74 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     generateBrochure.pageNavigation = function () {
         var me = this;
         var main = $(".js-main-table:visible");
+        var multiple = main.find(".js-multiple-page");
+        var target = $(".js-preview-area[active='true']");
 
-        if ($(".js-multiple-page:visible").length > 0) {
-            var target = $(".js-preview-area[active='true']");
-            var container = $(".js-multiple-page:visible");
-            var html = '';
-            if (container != undefined) {
-                html = ($(".js-multiple-page[active='true']").attr("page-number") == 0) ?
-                '<div class="arrow-navigation js-arrow-navigation"><a class="left js-prev-next" active="false"></a>' + '<span class="js-navigation-counter">1</span>' + ' of ' + container.length + '<a class="right js-prev-next" active="true"></a></div>' :
-                '<div class="arrow-navigation js-arrow-navigation"><a class="left js-prev-next" active="true"></a>' + '<span class="js-navigation-counter">2</span>' + ' of ' + container.length + '<a class="right js-prev-next" active="false"></a></div>';
-            };
-            target.after(html);
-            $(".js-prev-next").on('click', function () {
-                if ($(this).hasClass("left") && $(this).attr("active") == "true") {
-                    $(container[0]).attr("active", true);
-                    $(container[1]).attr("active", false);
-                    $(this).attr("active", false);
-                    $(".js-prev-next.right").attr("active", true);
-                    $(".js-navigation-counter").text("1");
+        //number of pages
+        var pageNumber = multiple.length;
+        if (pageNumber > 0){
+            //current page
+            var currentPage = (me.paginationCurrentPage != '') ? me.paginationCurrentPage : 1;    
+
+            //generate html
+            var renderControls = function(currentPage) {
+                var html = '<ul class="arrow-navigation js-arrow-navigation"><li><a class="js-nav left" name="previous"></a></li>';
+                for (var i = 1; i <= pageNumber; i++) {
+                    if (i != currentPage) {
+                        html += '<li><a class="js-nav" name="select" href="#">' + i + '</a></li>';
+                    } else {
+                        html += '<li class="active">' + i + '</li>';
+                    }
                 };
-                if ($(this).hasClass("right") && $(this).attr("active") == "true") {
-                    $(container[1]).attr("active", true);
-                    $(container[0]).attr("active", false);
-                    $(this).attr("active", false);
-                    $(".js-prev-next.left").attr("active", true);
-                    $(".js-navigation-counter").text("2");
-                }
-            })
+                html += '<li><a class="js-nav right" name="next"></a></li></ul>';
+                target.after(html);
+                bindEvents();
+                showCurrentSelection();
+            };
+
+            //select action for each action: next previous and select
+            var bindEvents = function(){
+                var target = $(".js-arrow-navigation");
+                target.find('.js-nav').on('click', function(event){
+                    switch(event.currentTarget.name){
+                        case "previous":
+                            if (currentPage != 1) {
+                                currentPage = currentPage - 1;
+                                target.remove();
+                                renderControls(currentPage);
+                            }
+                        break;
+                        case "next":
+                            if (currentPage < pageNumber) {
+                                currentPage = currentPage + 1;
+                                target.remove();
+                                renderControls(currentPage);
+                            }
+                        break;
+                        case "select":
+                            currentPage = parseInt($(this).html());
+                            target.remove();
+                            renderControls(currentPage);
+                        break;
+                    };
+
+                    me.lastKnownHeight = multiple[currentPage - 1].getBoundingClientRect().height;
+
+                    //change the wrap size
+                    me.wrap(multiple[currentPage - 1], true);
+
+                    // for further usage, when you go back from step 3 to step 2 we need to know where we left off
+                    me.paginationCurrentPage = currentPage;
+                });
+            };
+
+            //show selected page
+            var showCurrentSelection = function (){
+                multiple.attr('active', false);
+                $(multiple[currentPage - 1]).attr('active', true);
+            };
+
+            renderControls(currentPage);
         }
     };
 
@@ -1064,7 +1137,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         this.templateEmailSettings();
         this.template.generateTemplateContent != undefined ? this.template.generateTemplateContent(this) : this.generateTemplateContent();
         this.addEditTags();
-        this.addKerning(target);
+        //this.addKerning(target);
     };
 
     generateBrochure.resizeAgentImage = function () {
@@ -1163,12 +1236,12 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
 
     };
 
-    generateBrochure.addKerning = function (target) {
+    /*generateBrochure.addKerning = function (target) {
         var multiple = target.find($(".js-multiple-page"));
         if (multiple != undefined) {
             multiple.last().before('<p class="js-extra-height" style="height:17px; margin:0; padding:0;"></p>');
         }
-    };
+    };*/
 
     generateBrochure.generateImage = function (width, height, src, flyer) {
         //flyer needs to have bigger images (2 x original size)

@@ -3913,21 +3913,29 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
 
 /* line 2221, ../sass/crm.scss */
 .step-two__center {
+  overflow-x: auto;
   width: 58%;
   padding: 0 20px;
 }
-/* line 2223, ../sass/crm.scss */
+/* line 2222, ../sass/crm.scss */
+.step-two__center .rotate {
+  -moz-transform: rotate(0deg) !important;
+  -ms-transform: rotate(0deg) !important;
+  -webkit-transform: rotate(0deg) !important;
+  transform: rotate(0deg) !important;
+}
+/* line 2227, ../sass/crm.scss */
 .step-two__center .edit-text {
   position: relative;
 }
-/* line 2226, ../sass/crm.scss */
+/* line 2230, ../sass/crm.scss */
 .step-two__center .edit-text[position="custom"] .placeholder .text {
   -moz-transform: translate(0, -33px);
   -ms-transform: translate(0, -33px);
   -webkit-transform: translate(0, -33px);
   transform: translate(0, -33px);
 }
-/* line 2228, ../sass/crm.scss */
+/* line 2232, ../sass/crm.scss */
 .step-two__center .edit-text .placeholder {
   position: absolute;
   top: 0;
@@ -3937,7 +3945,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   height: 100%;
   padding: 20px;
 }
-/* line 2236, ../sass/crm.scss */
+/* line 2240, ../sass/crm.scss */
 .step-two__center .edit-text .placeholder .text {
   cursor: pointer;
   background-color: rgba(66, 151, 194, 0.5);
@@ -3952,12 +3960,12 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   width: 60px;
   height: 60px;
 }
-/* line 2246, ../sass/crm.scss */
+/* line 2250, ../sass/crm.scss */
 .step-two__center .edit-text .placeholder .text i {
   font-size: 33px;
   line-height: 60px;
 }
-/* line 2250, ../sass/crm.scss */
+/* line 2254, ../sass/crm.scss */
 .step-two__center .edit-text .placeholder .text:hover {
   background-color: #4297c2;
   -moz-transition: background-color 0.5s ease;
@@ -3965,7 +3973,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   -webkit-transition: background-color 0.5s ease;
   transition: background-color 0.5s ease;
 }
-/* line 2259, ../sass/crm.scss */
+/* line 2263, ../sass/crm.scss */
 .step-two__center .preview-area {
   position: relative;
   background-color: #FFF;
@@ -3974,11 +3982,11 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   box-shadow: 0 2px 4px #ccc;
   display: none;
 }
-/* line 2264, ../sass/crm.scss */
+/* line 2268, ../sass/crm.scss */
 .step-two__center .preview-area[active="true"] {
   display: block;
 }
-/* line 2268, ../sass/crm.scss */
+/* line 2272, ../sass/crm.scss */
 .step-two__center .multiple-page {
   position: absolute;
   background-color: #FFF !important;
@@ -3986,42 +3994,55 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   left: 0;
   opacity: 0;
 }
-/* line 2274, ../sass/crm.scss */
+/* line 2278, ../sass/crm.scss */
 .step-two__center .multiple-page[active="true"] {
   opacity: 1;
   z-index: 1;
 }
-/* line 2279, ../sass/crm.scss */
+/* line 2283, ../sass/crm.scss */
 .step-two__center .arrow-navigation {
   text-align: center;
   padding: 10px;
 }
-/* line 2282, ../sass/crm.scss */
+/* line 2286, ../sass/crm.scss */
+.step-two__center .arrow-navigation li {
+  display: inline-block;
+  padding: 5px 8px;
+}
+/* line 2289, ../sass/crm.scss */
+.step-two__center .arrow-navigation li.active {
+  border: 1px solid #DDD;
+  background-color: #DDD;
+  -moz-border-radius: 10px;
+  -webkit-border-radius: 10px;
+  border-radius: 10px;
+}
+/* line 2295, ../sass/crm.scss */
 .step-two__center .arrow-navigation .left {
   border-right: 8px solid #CCC;
   border-bottom: 5px solid transparent;
   border-top: 5px solid transparent;
-  display: inline-block;
   margin-right: 5px;
+  display: inline-block;
 }
-/* line 2288, ../sass/crm.scss */
+/* line 2301, ../sass/crm.scss */
 .step-two__center .arrow-navigation .left[active="true"] {
   border-right-color: #999;
 }
-/* line 2292, ../sass/crm.scss */
+/* line 2305, ../sass/crm.scss */
 .step-two__center .arrow-navigation .right {
   border-left: 8px solid #CCC;
   border-bottom: 5px solid transparent;
   border-top: 5px solid transparent;
-  display: inline-block;
   margin-left: 5px;
+  display: inline-block;
 }
-/* line 2298, ../sass/crm.scss */
+/* line 2311, ../sass/crm.scss */
 .step-two__center .arrow-navigation .right[active="true"] {
   border-left-color: #999;
 }
 
-/* line 2305, ../sass/crm.scss */
+/* line 2318, ../sass/crm.scss */
 .final-template {
   visibility: hidden;
   width: 0;
@@ -4029,7 +4050,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   overflow: hidden;
 }
 
-/* line 2311, ../sass/crm.scss */
+/* line 2324, ../sass/crm.scss */
 .edit-box {
   position: absolute;
   bottom: 15%;
@@ -4041,41 +4062,41 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   -webkit-box-shadow: 0px 0px 7px #333;
   box-shadow: 0px 0px 7px #333;
 }
-/* line 2319, ../sass/crm.scss */
+/* line 2332, ../sass/crm.scss */
 .edit-box.small {
   left: 20%;
 }
-/* line 2321, ../sass/crm.scss */
+/* line 2334, ../sass/crm.scss */
 .edit-box.small .textarea {
   width: 350px;
 }
-/* line 2322, ../sass/crm.scss */
+/* line 2335, ../sass/crm.scss */
 .edit-box.small .textarea .icon-move {
   cursor: pointer;
   margin-right: 4px;
   font-size: 11px;
   color: #333;
 }
-/* line 2328, ../sass/crm.scss */
+/* line 2341, ../sass/crm.scss */
 .edit-box.small .textarea .icon-minus-sign {
   color: #9E2421;
   margin-left: 4px;
   cursor: pointer;
 }
-/* line 2334, ../sass/crm.scss */
+/* line 2347, ../sass/crm.scss */
 .edit-box.small .textarea > div {
   margin-bottom: 2px;
 }
-/* line 2335, ../sass/crm.scss */
+/* line 2348, ../sass/crm.scss */
 .edit-box.small .textarea label {
   margin-right: 2px;
   width: 34%;
 }
-/* line 2336, ../sass/crm.scss */
+/* line 2349, ../sass/crm.scss */
 .edit-box.small .textarea input {
   width: 54%;
 }
-/* line 2339, ../sass/crm.scss */
+/* line 2352, ../sass/crm.scss */
 .edit-box .add-info {
   padding: 5px;
   border: 1px dashed #EEE;
@@ -4087,12 +4108,12 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   width: 93%;
   color: #FFF;
 }
-/* line 2350, ../sass/crm.scss */
+/* line 2363, ../sass/crm.scss */
 .edit-box textarea {
   height: 200px;
   width: 500px;
 }
-/* line 2354, ../sass/crm.scss */
+/* line 2367, ../sass/crm.scss */
 .edit-box .info-overlay {
   padding: 10px;
   text-align: center;
@@ -4104,45 +4125,42 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   left: 0;
   display: none;
 }
-/* line 2364, ../sass/crm.scss */
+/* line 2377, ../sass/crm.scss */
 .edit-box .info-overlay > div {
   margin-top: 5px;
 }
-/* line 2368, ../sass/crm.scss */
+/* line 2381, ../sass/crm.scss */
 .edit-box .wrap-btn {
   padding: 10px 0 0;
   text-align: center;
 }
-/* line 2371, ../sass/crm.scss */
+/* line 2384, ../sass/crm.scss */
 .edit-box .wrap-btn .btn {
   margin-left: 5px;
 }
 
-/* line 2378, ../sass/crm.scss */
+/* line 2391, ../sass/crm.scss */
 .flyer-preview .main-table {
   position: relative;
-  -moz-transform: scale(0.565);
-  -ms-transform: scale(0.565);
-  -webkit-transform: scale(0.565);
-  transform: scale(0.565);
   -moz-transform-origin: 0 0;
   -ms-transform-origin: 0 0;
   -webkit-transform-origin: 0 0;
   transform-origin: 0 0;
 }
 
-/* line 2385, ../sass/crm.scss */
+/* line 2397, ../sass/crm.scss */
 .keep-bounded {
   overflow: hidden;
+  width: 635px;
 }
 
-/* line 2389, ../sass/crm.scss */
+/* line 2402, ../sass/crm.scss */
 .brochure-preview {
   overflow: hidden;
   position: relative;
   min-height: 660px;
 }
-/* line 2393, ../sass/crm.scss */
+/* line 2406, ../sass/crm.scss */
 .brochure-preview .arrow {
   display: none;
   cursor: pointer;
@@ -4155,87 +4173,87 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   bottom: 30px;
   opacity: 0.7;
 }
-/* line 2404, ../sass/crm.scss */
+/* line 2417, ../sass/crm.scss */
 .brochure-preview .arrow.next {
   border-left: 15px solid #666;
   right: 20px;
 }
-/* line 2408, ../sass/crm.scss */
+/* line 2421, ../sass/crm.scss */
 .brochure-preview .arrow.previous {
   border-right: 15px solid #666;
   left: 20px;
 }
-/* line 2415, ../sass/crm.scss */
+/* line 2428, ../sass/crm.scss */
 .brochure-preview[imageLayout="0"] .image-placeholder {
   background-color: #FFF;
   width: 252px;
   height: 180px;
   margin: 14px;
 }
-/* line 2424, ../sass/crm.scss */
+/* line 2437, ../sass/crm.scss */
 .brochure-preview[imageLayout="1"] .image-placeholder {
   background-color: #FFF;
   width: 252px;
   height: 180px;
   margin: 14px;
 }
-/* line 2432, ../sass/crm.scss */
+/* line 2445, ../sass/crm.scss */
 .brochure-preview[imageLayout="1"] #exterior-panel__third .image-placeholder {
   -moz-transform: translate(0, 70px);
   -ms-transform: translate(0, 70px);
   -webkit-transform: translate(0, 70px);
   transform: translate(0, 70px);
 }
-/* line 2433, ../sass/crm.scss */
+/* line 2446, ../sass/crm.scss */
 .brochure-preview[imageLayout="1"] #exterior-panel__third .text-placeholder.header {
   -moz-transform: translate(0, -185px);
   -ms-transform: translate(0, -185px);
   -webkit-transform: translate(0, -185px);
   transform: translate(0, -185px);
 }
-/* line 2434, ../sass/crm.scss */
+/* line 2447, ../sass/crm.scss */
 .brochure-preview[imageLayout="1"] #exterior-panel__third .text-placeholder.subheader {
   -moz-transform: translate(0, -200px);
   -ms-transform: translate(0, -200px);
   -webkit-transform: translate(0, -200px);
   transform: translate(0, -200px);
 }
-/* line 2438, ../sass/crm.scss */
+/* line 2451, ../sass/crm.scss */
 .brochure-preview[imageLayout="1"] #exterior-panel__second .image-placeholder {
   -moz-transform: translate(0, -200px);
   -ms-transform: translate(0, -200px);
   -webkit-transform: translate(0, -200px);
   transform: translate(0, -200px);
 }
-/* line 2439, ../sass/crm.scss */
+/* line 2452, ../sass/crm.scss */
 .brochure-preview[imageLayout="1"] #exterior-panel__second .text-placeholder:first-child {
   -moz-transform: translate(0, 200px);
   -ms-transform: translate(0, 200px);
   -webkit-transform: translate(0, 200px);
   transform: translate(0, 200px);
 }
-/* line 2440, ../sass/crm.scss */
+/* line 2453, ../sass/crm.scss */
 .brochure-preview[imageLayout="1"] #exterior-panel__second .text-placeholder:last-child {
   -moz-transform: translate(0, -10px);
   -ms-transform: translate(0, -10px);
   -webkit-transform: translate(0, -10px);
   transform: translate(0, -10px);
 }
-/* line 2443, ../sass/crm.scss */
+/* line 2456, ../sass/crm.scss */
 .brochure-preview[imageLayout="1"] #interior-panel__first .image-placeholder {
   -moz-transform: translate(0, 140px);
   -ms-transform: translate(0, 140px);
   -webkit-transform: translate(0, 140px);
   transform: translate(0, 140px);
 }
-/* line 2444, ../sass/crm.scss */
+/* line 2457, ../sass/crm.scss */
 .brochure-preview[imageLayout="1"] #interior-panel__first .text-placeholder:nth-child(2) {
   -moz-transform: translate(0, -193px);
   -ms-transform: translate(0, -193px);
   -webkit-transform: translate(0, -193px);
   transform: translate(0, -193px);
 }
-/* line 2453, ../sass/crm.scss */
+/* line 2466, ../sass/crm.scss */
 .brochure-preview[textLayout="0"] .brochure-preview__sides .text-placeholder.header {
   width: 252px;
   margin: 5%;
@@ -4244,7 +4262,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   text-transform: uppercase;
   font-weight: bold;
 }
-/* line 2461, ../sass/crm.scss */
+/* line 2474, ../sass/crm.scss */
 .brochure-preview[textLayout="0"] .brochure-preview__sides .text-placeholder.subheader {
   font-size: 12px;
   width: 252px;
@@ -4253,44 +4271,44 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   text-transform: capitalize;
   font-weight: bold;
 }
-/* line 2469, ../sass/crm.scss */
+/* line 2482, ../sass/crm.scss */
 .brochure-preview[textLayout="0"] .brochure-preview__sides .text-placeholder.content {
   font-size: 12px;
   width: 252px;
   color: #474C39;
   margin: 10% 5%;
 }
-/* line 2476, ../sass/crm.scss */
+/* line 2489, ../sass/crm.scss */
 .brochure-preview[textLayout="0"] .brochure-preview__sides .contact {
   display: table-cell;
   vertical-align: middle;
 }
-/* line 2479, ../sass/crm.scss */
+/* line 2492, ../sass/crm.scss */
 .brochure-preview[textLayout="0"] .brochure-preview__sides .contact .subheader {
   padding-bottom: 10px;
 }
-/* line 2482, ../sass/crm.scss */
+/* line 2495, ../sass/crm.scss */
 .brochure-preview[textLayout="0"] .brochure-preview__sides .contact p {
   margin: 3% 5% !important;
 }
-/* line 2490, ../sass/crm.scss */
+/* line 2503, ../sass/crm.scss */
 .brochure-preview[agentLayout="0"] .agent {
   vertical-align: middle;
   display: table-cell;
   font-size: 11px;
 }
-/* line 2495, ../sass/crm.scss */
+/* line 2508, ../sass/crm.scss */
 .brochure-preview[agentLayout="0"] .agent__details {
   margin: 0 5%;
   padding: 4px;
   border: 1px solid #666;
 }
-/* line 2499, ../sass/crm.scss */
+/* line 2512, ../sass/crm.scss */
 .brochure-preview[agentLayout="0"] .agent__details .details {
   float: left;
   width: 160px;
 }
-/* line 2503, ../sass/crm.scss */
+/* line 2516, ../sass/crm.scss */
 .brochure-preview[agentLayout="0"] .agent__details .name {
   color: #333;
   font-size: 13px;
@@ -4298,57 +4316,57 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   border-bottom: 1px solid #666;
   margin-right: 10px;
 }
-/* line 2510, ../sass/crm.scss */
+/* line 2523, ../sass/crm.scss */
 .brochure-preview[agentLayout="0"] .agent__details .office-name {
   margin-bottom: 4px;
 }
-/* line 2513, ../sass/crm.scss */
+/* line 2526, ../sass/crm.scss */
 .brochure-preview[agentLayout="0"] .agent__details .address {
   margin-bottom: 2px;
 }
-/* line 2516, ../sass/crm.scss */
+/* line 2529, ../sass/crm.scss */
 .brochure-preview[agentLayout="0"] .agent__details .photo {
   float: right;
 }
-/* line 2520, ../sass/crm.scss */
+/* line 2533, ../sass/crm.scss */
 .brochure-preview[agentLayout="0"] .agent__description {
   margin: 0 5%;
   margin-top: 11px;
 }
-/* line 2527, ../sass/crm.scss */
+/* line 2540, ../sass/crm.scss */
 .brochure-preview[agentLayout="1"] .agent {
   margin-top: 5%;
   color: #474C39;
   font-size: 11px;
 }
-/* line 2532, ../sass/crm.scss */
+/* line 2545, ../sass/crm.scss */
 .brochure-preview[agentLayout="1"] .agent__details {
   margin: 0 5%;
 }
-/* line 2534, ../sass/crm.scss */
+/* line 2547, ../sass/crm.scss */
 .brochure-preview[agentLayout="1"] .agent__details .details {
   float: right;
   width: 158px;
   text-align: center;
 }
-/* line 2539, ../sass/crm.scss */
+/* line 2552, ../sass/crm.scss */
 .brochure-preview[agentLayout="1"] .agent__details .name {
   font-weight: bold;
 }
-/* line 2542, ../sass/crm.scss */
+/* line 2555, ../sass/crm.scss */
 .brochure-preview[agentLayout="1"] .agent__details .office-name {
   margin-bottom: 3px;
 }
-/* line 2545, ../sass/crm.scss */
+/* line 2558, ../sass/crm.scss */
 .brochure-preview[agentLayout="1"] .agent__details .address {
   margin-bottom: 2px;
 }
-/* line 2548, ../sass/crm.scss */
+/* line 2561, ../sass/crm.scss */
 .brochure-preview[agentLayout="1"] .agent__details .photo {
   float: left;
   padding: 3px;
 }
-/* line 2553, ../sass/crm.scss */
+/* line 2566, ../sass/crm.scss */
 .brochure-preview[agentLayout="1"] .agent__description {
   margin: 0 5%;
   border-top: 1px solid #474C39;
@@ -4356,7 +4374,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   margin-top: 10px;
 }
 
-/* line 2562, ../sass/crm.scss */
+/* line 2575, ../sass/crm.scss */
 .brochure-preview__sides {
   position: absolute;
   z-index: 0;
@@ -4366,13 +4384,13 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   margin: 25px 0;
   padding: 0 20px;
 }
-/* line 2570, ../sass/crm.scss */
+/* line 2583, ../sass/crm.scss */
 .brochure-preview__sides[active="true"] {
   top: 25px;
   left: 20px;
   z-index: 1;
 }
-/* line 2574, ../sass/crm.scss */
+/* line 2587, ../sass/crm.scss */
 .brochure-preview__sides[active="true"] .brochure-preview__scale {
   -moz-box-shadow: 0px 0px 8px rgba(64, 151, 194, 0.8);
   -webkit-box-shadow: 0px 0px 8px rgba(64, 151, 194, 0.8);
@@ -4380,31 +4398,31 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   cursor: pointer;
 }
 
-/* line 2581, ../sass/crm.scss */
+/* line 2594, ../sass/crm.scss */
 .brochure-preview__title {
   text-align: left;
   font-size: 11px;
   padding: 5px 25px;
 }
-/* line 2585, ../sass/crm.scss */
+/* line 2598, ../sass/crm.scss */
 .brochure-preview__title > a {
   float: left;
 }
-/* line 2587, ../sass/crm.scss */
+/* line 2600, ../sass/crm.scss */
 .brochure-preview__title > a:first-child {
   border-right: 1px solid #999;
   padding-right: 5px;
 }
-/* line 2591, ../sass/crm.scss */
+/* line 2604, ../sass/crm.scss */
 .brochure-preview__title > a:last-child {
   padding-left: 5px;
 }
-/* line 2594, ../sass/crm.scss */
+/* line 2607, ../sass/crm.scss */
 .brochure-preview__title > a[active="true"] {
   color: #4297C2;
 }
 
-/* line 2600, ../sass/crm.scss */
+/* line 2613, ../sass/crm.scss */
 .brochure-preview__scale {
   -moz-transform: scale(0.68);
   -ms-transform: scale(0.68);
@@ -4424,21 +4442,21 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   background-color: #E1E3DB;
   box-shadow: 0 0 3px #CCC;
 }
-/* line 2608, ../sass/crm.scss */
+/* line 2621, ../sass/crm.scss */
 .brochure-preview__scale[zoom="left"] {
   -moz-transform: translate(0, 0) scale(1);
   -ms-transform: translate(0, 0) scale(1);
   -webkit-transform: translate(0, 0) scale(1);
   transform: translate(0, 0) scale(1);
 }
-/* line 2609, ../sass/crm.scss */
+/* line 2622, ../sass/crm.scss */
 .brochure-preview__scale[zoom="center"] {
   -moz-transform: translate(-15%, 0) scale(1);
   -ms-transform: translate(-15%, 0) scale(1);
   -webkit-transform: translate(-15%, 0) scale(1);
   transform: translate(-15%, 0) scale(1);
 }
-/* line 2610, ../sass/crm.scss */
+/* line 2623, ../sass/crm.scss */
 .brochure-preview__scale[zoom="right"] {
   -moz-transform: translate(-30%, 0) scale(1);
   -ms-transform: translate(-30%, 0) scale(1);
@@ -4446,25 +4464,25 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   transform: translate(-30%, 0) scale(1);
 }
 
-/* line 2613, ../sass/crm.scss */
+/* line 2626, ../sass/crm.scss */
 .brochure-preview__panel {
   width: 33.2%;
   height: 100%;
   float: left;
   display: table;
 }
-/* line 2618, ../sass/crm.scss */
+/* line 2631, ../sass/crm.scss */
 .brochure-preview__panel:nth-child(2) {
   border-left: 1px dashed #FFF;
   border-right: 1px dashed #FFF;
 }
 
-/* line 2624, ../sass/crm.scss */
+/* line 2637, ../sass/crm.scss */
 .newsletter-preview {
   width: 600px;
 }
 
-/* line 2628, ../sass/crm.scss */
+/* line 2641, ../sass/crm.scss */
 .step-two__right {
   background-color: #ffffff;
   border: 1px solid #eaeaea;
@@ -4473,12 +4491,12 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   height: 580px;
   width: 26%;
 }
-/* line 2635, ../sass/crm.scss */
+/* line 2648, ../sass/crm.scss */
 .step-two__right ul {
   overflow: auto;
   height: 490px;
 }
-/* line 2639, ../sass/crm.scss */
+/* line 2652, ../sass/crm.scss */
 .step-two__right li {
   float: left;
   margin: 4px;
@@ -4486,7 +4504,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   height: 90px;
   text-align: center;
 }
-/* line 2646, ../sass/crm.scss */
+/* line 2659, ../sass/crm.scss */
 .step-two__right img {
   -moz-box-shadow: 0px 0px 8px #ddd;
   -webkit-box-shadow: 0px 0px 8px #ddd;
@@ -4496,23 +4514,30 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   max-height: 90px;
 }
 
-/* line 2655, ../sass/crm.scss */
+/* line 2668, ../sass/crm.scss */
 .step-three__left input {
   width: 100%;
 }
-/* line 2658, ../sass/crm.scss */
+/* line 2671, ../sass/crm.scss */
 .step-three__left .form-group {
   margin-bottom: 5px;
 }
 
-/* line 2664, ../sass/crm.scss */
+/* line 2677, ../sass/crm.scss */
+.step-three__right .rotate {
+  -moz-transform: rotate(180deg) !important;
+  -ms-transform: rotate(180deg) !important;
+  -webkit-transform: rotate(180deg) !important;
+  transform: rotate(180deg) !important;
+}
+/* line 2678, ../sass/crm.scss */
 .step-three__right .preview {
   background-color: #CCC;
   -moz-box-shadow: 0 2px 4px #ccc;
   -webkit-box-shadow: 0 2px 4px #ccc;
   box-shadow: 0 2px 4px #ccc;
 }
-/* line 2668, ../sass/crm.scss */
+/* line 2682, ../sass/crm.scss */
 .step-three__right .preview[document-type="flyer"] .main-table {
   -moz-transform: scale(0.491);
   -ms-transform: scale(0.491);
@@ -4523,7 +4548,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   -webkit-transform-origin: left top;
   transform-origin: left top;
 }
-/* line 2674, ../sass/crm.scss */
+/* line 2688, ../sass/crm.scss */
 .step-three__right .preview[document-type="newsletter"] .main-table {
   -moz-transform: scale(0.64);
   -ms-transform: scale(0.64);
@@ -4534,52 +4559,52 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   -webkit-transform-origin: left top;
   transform-origin: left top;
 }
-/* line 2680, ../sass/crm.scss */
+/* line 2694, ../sass/crm.scss */
 .step-three__right .size-wrapper {
   margin: 0 auto;
 }
 
-/* line 2684, ../sass/crm.scss */
+/* line 2698, ../sass/crm.scss */
 .modal-footer .brochure-save-template,
 .modal-footer .brochure-preview-print {
   display: none;
 }
-/* line 2689, ../sass/crm.scss */
+/* line 2703, ../sass/crm.scss */
 .modal-footer[step="2"] .brochure-save-template {
   display: inline-block;
 }
-/* line 2692, ../sass/crm.scss */
+/* line 2706, ../sass/crm.scss */
 .modal-footer[step="2"] .brochure-next-step {
   display: none;
 }
-/* line 2696, ../sass/crm.scss */
+/* line 2710, ../sass/crm.scss */
 .modal-footer[step="2"][document-type="0"] .brochure-preview-print {
   display: inline-block;
 }
 
-/* line 2704, ../sass/crm.scss */
+/* line 2718, ../sass/crm.scss */
 .teams-grouping .adjust-row {
   padding: 0 20px;
 }
-/* line 2707, ../sass/crm.scss */
+/* line 2721, ../sass/crm.scss */
 .teams-grouping .adjust-box {
   padding: 0 5px;
 }
-/* line 2710, ../sass/crm.scss */
+/* line 2724, ../sass/crm.scss */
 .teams-grouping .no-results {
   padding-bottom: 10px;
   text-align: center;
   display: none;
 }
 
-/* line 2717, ../sass/crm.scss */
+/* line 2731, ../sass/crm.scss */
 .team-item {
   padding: 5%;
   text-align: center;
   background: #fefefe;
   margin-bottom: 10px;
 }
-/* line 2722, ../sass/crm.scss */
+/* line 2736, ../sass/crm.scss */
 .team-item .team-name {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -4588,78 +4613,78 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
 }
 
 @media (min-width: 1023px) {
-  /* line 2730, ../sass/crm.scss */
+  /* line 2744, ../sass/crm.scss */
   .team-modal {
     width: 800px;
   }
 }
 
-/* line 2736, ../sass/crm.scss */
+/* line 2750, ../sass/crm.scss */
 .team-container {
   height: 310px;
   overflow-y: auto;
 }
-/* line 2739, ../sass/crm.scss */
+/* line 2753, ../sass/crm.scss */
 .team-container .agent {
   width: 97%;
 }
 
-/* line 2744, ../sass/crm.scss */
+/* line 2758, ../sass/crm.scss */
 .agents-container {
   height: 240px;
   overflow-y: auto;
   margin-top: 10px;
 }
-/* line 2745, ../sass/crm.scss */
+/* line 2759, ../sass/crm.scss */
 .agents-container .agent {
   width: 97%;
 }
 
-/* line 2753, ../sass/crm.scss */
+/* line 2767, ../sass/crm.scss */
 .team-agent__name {
   margin-right: 10px;
 }
 
-/* line 2759, ../sass/crm.scss */
+/* line 2773, ../sass/crm.scss */
 .review-box[visible="false"] {
   display: none;
 }
 
-/* line 2764, ../sass/crm.scss */
+/* line 2778, ../sass/crm.scss */
 .reviewsTable {
   width: 100%;
   min-height: 100px;
 }
-/* line 2767, ../sass/crm.scss */
+/* line 2781, ../sass/crm.scss */
 .reviewsTable td {
   padding: 7px 11px;
   border-left: 1px solid #eaebef;
   border-top: 1px solid #eaebef;
 }
-/* line 2772, ../sass/crm.scss */
+/* line 2786, ../sass/crm.scss */
 .reviewsTable .last {
   width: 60px;
 }
-/* line 2773, ../sass/crm.scss */
+/* line 2787, ../sass/crm.scss */
 .reviewsTable .star-td {
   width: 100px;
 }
 
-/* line 2776, ../sass/crm.scss */
+/* line 2790, ../sass/crm.scss */
 .average-wrapper {
   padding: 10px 10px 0;
 }
-/* line 2778, ../sass/crm.scss */
+/* line 2792, ../sass/crm.scss */
 .average-wrapper .average-rating {
   display: inline-block;
 }
 
-/* line 2783, ../sass/crm.scss */
+/* line 2797, ../sass/crm.scss */
 .ratings-summary {
   padding: 5px 10px 10px;
 }
 
-/* line 2787, ../sass/crm.scss */
+/* line 2801, ../sass/crm.scss */
 .remove-review {
   color: #B95D5D;
   font-size: 20px;
@@ -4667,7 +4692,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   float: left;
 }
 
-/* line 2794, ../sass/crm.scss */
+/* line 2808, ../sass/crm.scss */
 .edit-review {
   cursor: pointer;
   color: #fff;
@@ -4681,13 +4706,13 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   margin-right: 2px;
 }
 
-/* line 2805, ../sass/crm.scss */
+/* line 2819, ../sass/crm.scss */
 .more-reviews {
   text-align: center;
   font-weight: 600;
   margin-top: 5px;
 }
-/* line 2809, ../sass/crm.scss */
+/* line 2823, ../sass/crm.scss */
 .more-reviews .arrow {
   margin-left: 5px;
   display: inline-block;
@@ -4698,82 +4723,82 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   border-top: 6px solid #666;
 }
 
-/* line 2820, ../sass/crm.scss */
+/* line 2834, ../sass/crm.scss */
 .reviews__more-container {
   display: none;
 }
 
-/* line 2825, ../sass/crm.scss */
+/* line 2839, ../sass/crm.scss */
 .review-row[visible="false"] {
   display: none;
 }
 
-/* line 2830, ../sass/crm.scss */
+/* line 2844, ../sass/crm.scss */
 .review-date {
   font-weight: 600;
   color: #666;
   padding-top: 5px;
 }
 
-/* line 2837, ../sass/crm.scss */
+/* line 2851, ../sass/crm.scss */
 .rating-star__custom[value="0"] {
   width: 0;
 }
-/* line 2840, ../sass/crm.scss */
+/* line 2854, ../sass/crm.scss */
 .rating-star__custom[value="0.5"] {
   width: 12%;
 }
-/* line 2843, ../sass/crm.scss */
+/* line 2857, ../sass/crm.scss */
 .rating-star__custom[value="1"] {
   width: 22%;
 }
-/* line 2846, ../sass/crm.scss */
+/* line 2860, ../sass/crm.scss */
 .rating-star__custom[value="1.5"] {
   width: 31%;
 }
-/* line 2849, ../sass/crm.scss */
+/* line 2863, ../sass/crm.scss */
 .rating-star__custom[value="2"] {
   width: 41%;
 }
-/* line 2852, ../sass/crm.scss */
+/* line 2866, ../sass/crm.scss */
 .rating-star__custom[value="2.5"] {
   width: 51%;
 }
-/* line 2855, ../sass/crm.scss */
+/* line 2869, ../sass/crm.scss */
 .rating-star__custom[value="3"] {
   width: 60%;
 }
-/* line 2858, ../sass/crm.scss */
+/* line 2872, ../sass/crm.scss */
 .rating-star__custom[value="3.5"] {
   width: 70.5%;
 }
-/* line 2861, ../sass/crm.scss */
+/* line 2875, ../sass/crm.scss */
 .rating-star__custom[value="4"] {
   width: 80%;
 }
-/* line 2864, ../sass/crm.scss */
+/* line 2878, ../sass/crm.scss */
 .rating-star__custom[value="4.5"] {
   width: 90%;
 }
-/* line 2867, ../sass/crm.scss */
+/* line 2881, ../sass/crm.scss */
 .rating-star__custom[value="5"] {
   width: 100%;
 }
 
-/* line 2873, ../sass/crm.scss */
+/* line 2887, ../sass/crm.scss */
 .drip-marketing {
   position: relative;
   margin: 20px;
 }
 
-/* line 2878, ../sass/crm.scss */
+/* line 2892, ../sass/crm.scss */
 .drip-marketing:after {
   clear: both;
   content: "";
   display: block;
 }
 
-/* line 2884, ../sass/crm.scss */
+/* line 2898, ../sass/crm.scss */
 .drip-marketing__steps {
   list-style: none;
   float: left;
@@ -4781,7 +4806,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   margin-bottom: 0;
 }
 
-/* line 2891, ../sass/crm.scss */
+/* line 2905, ../sass/crm.scss */
 .events__timeline {
   border-left: 1px dotted #ccc;
   height: 100%;
@@ -4789,13 +4814,13 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   position: absolute;
 }
 
-/* line 2898, ../sass/crm.scss */
+/* line 2912, ../sass/crm.scss */
 .event__time-lapse {
   margin-left: 20px;
   display: table;
   height: 80px;
 }
-/* line 2902, ../sass/crm.scss */
+/* line 2916, ../sass/crm.scss */
 .event__time-lapse .event__clock-icon {
   background-image: url("/includes/images/clock-icon.png");
   background-color: #f5f5f5;
@@ -4805,14 +4830,14 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   position: relative;
 }
 
-/* line 2912, ../sass/crm.scss */
+/* line 2926, ../sass/crm.scss */
 .event__clock-wrapper {
   display: table-cell;
   vertical-align: middle;
   font-size: 12px;
   line-height: 20px;
 }
-/* line 2917, ../sass/crm.scss */
+/* line 2931, ../sass/crm.scss */
 .event__clock-wrapper > span {
   line-height: 20px;
   vertical-align: top;
@@ -4820,7 +4845,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
 }
 
 /*icons*/
-/* line 2927, ../sass/crm.scss */
+/* line 2941, ../sass/crm.scss */
 .event__item .event__icon {
   background-image: url("/includes/images/event-icons.png");
   display: inline-block;
@@ -4828,7 +4853,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   height: 38px;
   width: 34px;
 }
-/* line 2935, ../sass/crm.scss */
+/* line 2949, ../sass/crm.scss */
 .event__item .event__pin {
   position: absolute;
   z-index: 1;
@@ -4842,43 +4867,43 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   -webkit-transform: rotate(-45deg);
   transform: rotate(-45deg);
 }
-/* line 2947, ../sass/crm.scss */
+/* line 2961, ../sass/crm.scss */
 .event__item .event__half-arrow[color="green"] {
   border-right: 10px solid #159049;
 }
-/* line 2952, ../sass/crm.scss */
+/* line 2966, ../sass/crm.scss */
 .event__item .event__pin[color="green"],
 .event__item .event__label[color="green"] {
   background: #159049;
 }
-/* line 2947, ../sass/crm.scss */
+/* line 2961, ../sass/crm.scss */
 .event__item .event__half-arrow[color="gold"] {
   border-right: 10px solid #E8C447;
 }
-/* line 2952, ../sass/crm.scss */
+/* line 2966, ../sass/crm.scss */
 .event__item .event__pin[color="gold"],
 .event__item .event__label[color="gold"] {
   background: #E8C447;
 }
-/* line 2947, ../sass/crm.scss */
+/* line 2961, ../sass/crm.scss */
 .event__item .event__half-arrow[color="beige"] {
   border-right: 10px solid #CBBFA8;
 }
-/* line 2952, ../sass/crm.scss */
+/* line 2966, ../sass/crm.scss */
 .event__item .event__pin[color="beige"],
 .event__item .event__label[color="beige"] {
   background: #CBBFA8;
 }
-/* line 2947, ../sass/crm.scss */
+/* line 2961, ../sass/crm.scss */
 .event__item .event__half-arrow[color="red"] {
   border-right: 10px solid #9C1E28;
 }
-/* line 2952, ../sass/crm.scss */
+/* line 2966, ../sass/crm.scss */
 .event__item .event__pin[color="red"],
 .event__item .event__label[color="red"] {
   background: #9C1E28;
 }
-/* line 2958, ../sass/crm.scss */
+/* line 2972, ../sass/crm.scss */
 .event__item .event__label {
   color: #fff;
   position: absolute;
@@ -4889,38 +4914,38 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   font-weight: 600;
   font-size: 13px;
 }
-/* line 2969, ../sass/crm.scss */
+/* line 2983, ../sass/crm.scss */
 .event__item .event__figure {
   position: relative;
 }
-/* line 2972, ../sass/crm.scss */
+/* line 2986, ../sass/crm.scss */
 .event__item .event__figure[figure="calendar"] {
   background-color: #E8C447;
 }
-/* line 2974, ../sass/crm.scss */
+/* line 2988, ../sass/crm.scss */
 .event__item .event__figure[figure="calendar"] .event__icon {
   background-position: 0 0;
 }
-/* line 2978, ../sass/crm.scss */
+/* line 2992, ../sass/crm.scss */
 .event__item .event__figure[figure="email"] {
   background-color: #CBBFA8;
 }
-/* line 2980, ../sass/crm.scss */
+/* line 2994, ../sass/crm.scss */
 .event__item .event__figure[figure="email"] .event__icon {
   background-position: -35px 0;
 }
-/* line 2984, ../sass/crm.scss */
+/* line 2998, ../sass/crm.scss */
 .event__item .event__figure[type="start-stop"] {
   height: 48px;
   width: 40px;
   margin-left: 10px;
 }
-/* line 2988, ../sass/crm.scss */
+/* line 3002, ../sass/crm.scss */
 .event__item .event__figure[type="start-stop"] .event__label {
   left: 55px;
   top: 20px;
 }
-/* line 2994, ../sass/crm.scss */
+/* line 3008, ../sass/crm.scss */
 .event__item .event__figure[type="intermediate"] {
   width: 60px;
   height: 60px;
@@ -4929,18 +4954,18 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   border-radius: 50% 50% 50% 50%;
   cursor: pointer;
 }
-/* line 2999, ../sass/crm.scss */
+/* line 3013, ../sass/crm.scss */
 .event__item .event__figure[type="intermediate"] .event__label {
   left: 75px;
   top: 30px;
   transition: left .5s;
 }
-/* line 3005, ../sass/crm.scss */
+/* line 3019, ../sass/crm.scss */
 .event__item .event__figure[type="intermediate"]:hover .event__label {
   transition: left .5s;
   left: 70px;
 }
-/* line 3013, ../sass/crm.scss */
+/* line 3027, ../sass/crm.scss */
 .event__item .event__arrow {
   border-bottom: 8px solid transparent;
   border-left: 11px solid #fff;
@@ -4951,7 +4976,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   width: 0;
   z-index: 2;
 }
-/* line 3024, ../sass/crm.scss */
+/* line 3038, ../sass/crm.scss */
 .event__item .event__half-arrow {
   border-bottom: 10px solid transparent;
   border-top: 0 solid transparent;
@@ -4961,7 +4986,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   width: 0;
   top: 0;
 }
-/* line 3034, ../sass/crm.scss */
+/* line 3048, ../sass/crm.scss */
 .event__item .event__end-line {
   background-color: #fff;
   border-radius: 4px;
@@ -4972,7 +4997,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   width: 19px;
   z-index: 2;
 }
-/* line 3045, ../sass/crm.scss */
+/* line 3059, ../sass/crm.scss */
 .event__item .event__pin[color="red"]:after {
   content: '';
   width: 30px;
@@ -4984,7 +5009,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   border-radius: 50%;
 }
 
-/* line 3057, ../sass/crm.scss */
+/* line 3071, ../sass/crm.scss */
 .drip-marketing__details {
   opacity: 0;
   color: #666;
@@ -5004,7 +5029,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   width: 330px;
   padding-bottom: 25px;
 }
-/* line 3069, ../sass/crm.scss */
+/* line 3083, ../sass/crm.scss */
 .drip-marketing__details h1 {
   border-left: 16px solid;
   font-size: 22px;
@@ -5014,24 +5039,24 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   padding-left: 5px;
   text-transform: capitalize;
 }
-/* line 3077, ../sass/crm.scss */
+/* line 3091, ../sass/crm.scss */
 .drip-marketing__details h1.gold {
   border-color: #e8c447;
 }
-/* line 3080, ../sass/crm.scss */
+/* line 3094, ../sass/crm.scss */
 .drip-marketing__details h1.beige {
   border-color: #CBBFA8;
 }
-/* line 3085, ../sass/crm.scss */
+/* line 3099, ../sass/crm.scss */
 .drip-marketing__details h2 {
   font-size: 17px;
 }
-/* line 3088, ../sass/crm.scss */
+/* line 3102, ../sass/crm.scss */
 .drip-marketing__details.visible {
   opacity: 1;
 }
 
-/* line 3093, ../sass/crm.scss */
+/* line 3107, ../sass/crm.scss */
 .drip-marketing__notice {
   position: absolute;
   top: 25%;
@@ -5040,35 +5065,35 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   border: 1px dashed #CCC;
 }
 
-/* line 3101, ../sass/crm.scss */
+/* line 3115, ../sass/crm.scss */
 .details__common {
   margin: 0 20px 15px;
 }
-/* line 3103, ../sass/crm.scss */
+/* line 3117, ../sass/crm.scss */
 .details__common > div {
   font-size: 13px;
   line-height: 18px;
   margin-top: 3px;
 }
 
-/* line 3110, ../sass/crm.scss */
+/* line 3124, ../sass/crm.scss */
 .details__type > div {
   text-transform: capitalize;
 }
 
-/* line 3115, ../sass/crm.scss */
+/* line 3129, ../sass/crm.scss */
 .details__image img {
   height: 240px;
   margin: 20px;
   width: 290px;
 }
 
-/* line 3122, ../sass/crm.scss */
+/* line 3136, ../sass/crm.scss */
 .dashboard-list {
   list-style: none;
 }
 
-/* line 3127, ../sass/crm.scss */
+/* line 3141, ../sass/crm.scss */
 .support-videos .video-preview {
   display: inline-block;
   width: 64px;
@@ -5077,37 +5102,37 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   text-align: center;
   margin: 0 10px 5px 0;
 }
-/* line 3134, ../sass/crm.scss */
+/* line 3148, ../sass/crm.scss */
 .support-videos .video-preview .icon-facetime-video {
   font-size: 22px;
   padding: 13px 0;
 }
-/* line 3140, ../sass/crm.scss */
+/* line 3154, ../sass/crm.scss */
 .support-videos .video-link {
   color: #337ca1;
   font-weight: 600;
 }
 
-/* line 3147, ../sass/crm.scss */
+/* line 3161, ../sass/crm.scss */
 .xcelerate-connect .tagsinput {
   height: 120px;
 }
-/* line 3150, ../sass/crm.scss */
+/* line 3164, ../sass/crm.scss */
 .xcelerate-connect input[type="radio"] {
   width: auto;
   padding: 0;
   margin: 0 0 0 5px;
   vertical-align: middle;
 }
-/* line 3156, ../sass/crm.scss */
+/* line 3170, ../sass/crm.scss */
 .xcelerate-connect .spacing {
   margin-left: 4px;
 }
-/* line 3159, ../sass/crm.scss */
+/* line 3173, ../sass/crm.scss */
 .xcelerate-connect .btn-search {
   float: right;
 }
-/* line 3163, ../sass/crm.scss */
+/* line 3177, ../sass/crm.scss */
 .xcelerate-connect .no-listing[visible="true"] {
   -moz-transition: opacity 1s ease;
   -o-transition: opacity 1s ease;
@@ -5116,7 +5141,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   opacity: 1;
   height: auto;
 }
-/* line 3168, ../sass/crm.scss */
+/* line 3182, ../sass/crm.scss */
 .xcelerate-connect .no-listing[visible="false"] {
   -moz-transition: opacity 1s ease;
   -o-transition: opacity 1s ease;
@@ -5126,35 +5151,35 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   height: 0;
   overflow: hidden;
 }
-/* line 3174, ../sass/crm.scss */
+/* line 3188, ../sass/crm.scss */
 .xcelerate-connect .no-listing p {
   color: #AE0B07;
   font-weight: 600;
   padding: 3px;
 }
-/* line 3180, ../sass/crm.scss */
+/* line 3194, ../sass/crm.scss */
 .xcelerate-connect .tag {
   width: 97%;
 }
-/* line 3181, ../sass/crm.scss */
+/* line 3195, ../sass/crm.scss */
 .xcelerate-connect .view-website {
   float: left;
 }
 @media (min-width: 750px) {
-  /* line 3184, ../sass/crm.scss */
+  /* line 3198, ../sass/crm.scss */
   .xcelerate-connect .no-padding {
     padding: 0;
   }
 }
 
-/* line 3191, ../sass/crm.scss */
+/* line 3205, ../sass/crm.scss */
 .media-container {
   margin: 0;
   padding: 0 10px 10px;
   list-style: none;
 }
 
-/* line 3197, ../sass/crm.scss */
+/* line 3211, ../sass/crm.scss */
 .media-container__photo {
   -moz-border-radius: 3px;
   -webkit-border-radius: 3px;
@@ -5168,7 +5193,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   background-color: #EEE;
   position: relative;
 }
-/* line 3208, ../sass/crm.scss */
+/* line 3222, ../sass/crm.scss */
 .media-container__photo:hover .media-container__wrap {
   opacity: 1;
   -moz-transition: opacity 0.6s ease-in;
@@ -5176,7 +5201,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   -webkit-transition: opacity 0.6s ease-in;
   transition: opacity 0.6s ease-in;
 }
-/* line 3213, ../sass/crm.scss */
+/* line 3227, ../sass/crm.scss */
 .media-container__photo .thumb {
   width: 100px;
   height: 100px;
@@ -5188,7 +5213,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   max-width: 100%;
   max-height: 100%;
 }
-/* line 3224, ../sass/crm.scss */
+/* line 3238, ../sass/crm.scss */
 .media-container__photo .centered {
   width: 100%;
   height: 100%;
@@ -5197,7 +5222,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   -webkit-transform: translate(50%, 50%);
   transform: translate(50%, 50%);
 }
-/* line 3229, ../sass/crm.scss */
+/* line 3243, ../sass/crm.scss */
 .media-container__photo img {
   width: auto;
   height: 100px;
@@ -5206,7 +5231,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   -webkit-transform: translate(-50%, -50%);
   transform: translate(-50%, -50%);
 }
-/* line 3234, ../sass/crm.scss */
+/* line 3248, ../sass/crm.scss */
 .media-container__photo .icon-spinner {
   color: #FFF;
   position: absolute;
@@ -5216,7 +5241,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   top: 29px;
 }
 
-/* line 3244, ../sass/crm.scss */
+/* line 3258, ../sass/crm.scss */
 .media-container__wrap {
   opacity: 0;
   -moz-transition: opacity 0.4s ease-out;
@@ -5231,24 +5256,24 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   text-align: right;
   word-wrap: break-word;
 }
-/* line 3254, ../sass/crm.scss */
+/* line 3268, ../sass/crm.scss */
 .media-container__wrap .photo-info {
   padding: 5px;
   height: 75px;
 }
-/* line 3258, ../sass/crm.scss */
+/* line 3272, ../sass/crm.scss */
 .media-container__wrap .name {
   color: #FFF;
   font-size: 11px;
   text-align: left;
 }
-/* line 3263, ../sass/crm.scss */
+/* line 3277, ../sass/crm.scss */
 .media-container__wrap .date {
   color: #FFF;
   font-size: 11px;
   text-align: left;
 }
-/* line 3268, ../sass/crm.scss */
+/* line 3282, ../sass/crm.scss */
 .media-container__wrap .circle {
   background-color: rgba(0, 0, 0, 0.7);
   line-height: 20px;
@@ -5261,12 +5286,12 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   text-align: center;
   margin: 0 4px 4px 0;
 }
-/* line 3278, ../sass/crm.scss */
+/* line 3292, ../sass/crm.scss */
 .media-container__wrap i {
   color: #FFF;
 }
 
-/* line 3283, ../sass/crm.scss */
+/* line 3297, ../sass/crm.scss */
 .media-dragzone {
   float: left;
   width: 102px;
@@ -5276,28 +5301,28 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   text-align: center;
   cursor: pointer;
 }
-/* line 3291, ../sass/crm.scss */
+/* line 3305, ../sass/crm.scss */
 .media-dragzone.is-hovered {
   border-color: #666;
 }
-/* line 3295, ../sass/crm.scss */
+/* line 3309, ../sass/crm.scss */
 .media-dragzone .dotted-text {
   margin: 10px 0 5px;
   display: inline-block;
 }
-/* line 3300, ../sass/crm.scss */
+/* line 3314, ../sass/crm.scss */
 .media-dragzone .plus {
   display: block;
   font-weight: bold;
   font-size: 18px;
 }
 
-/* line 3307, ../sass/crm.scss */
+/* line 3321, ../sass/crm.scss */
 .add-media-container {
   color: #666 !important;
   margin: 5px 0 !important;
 }
-/* line 3310, ../sass/crm.scss */
+/* line 3324, ../sass/crm.scss */
 .add-media-container select {
   border: 1px solid #BBB;
   -moz-border-radius: 2px;
@@ -5308,7 +5333,708 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   margin-left: 5px;
 }
 
-/* line 3321, ../sass/crm.scss */
+/* line 3333, ../sass/crm.scss */
+.template-studio-icon {
+  background: url("../images/template-studio-logo.png") 0 0 no-repeat;
+  width: 100px;
+  height: 100px;
+  display: inline-block;
+}
+
+/* line 3340, ../sass/crm.scss */
+.fullscreen {
+  overflow-y: hidden;
+}
+/* line 3342, ../sass/crm.scss */
+.fullscreen .modal-dialog {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+}
+/* line 3347, ../sass/crm.scss */
+.fullscreen .modal-dialog .modal-content {
+  padding: 0;
+  margin: 0;
+  -moz-border-radius: 0;
+  -webkit-border-radius: 0;
+  border-radius: 0;
+  border: 0;
+  height: 100%;
+}
+/* line 3355, ../sass/crm.scss */
+.fullscreen .modal-header {
+  background-color: #002C61;
+  background-image: none;
+  color: #FFF;
+  -moz-border-radius: 0;
+  -webkit-border-radius: 0;
+  border-radius: 0;
+}
+/* line 3361, ../sass/crm.scss */
+.fullscreen .nav {
+  border: none;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-image: url("../images/template-studio.png");
+  height: 30px;
+  width: 30px;
+  margin-top: -2px;
+  filter: progid:DXImageTransform.Microsoft.Alpha(enabled=false);
+  opacity: 1;
+}
+/* line 3371, ../sass/crm.scss */
+.fullscreen .close {
+  background-position: -30px 0;
+}
+/* line 3374, ../sass/crm.scss */
+.fullscreen .back {
+  background-position: 0 0;
+  position: absolute;
+  left: 10px;
+  top: 14px;
+  display: none;
+}
+/* line 3381, ../sass/crm.scss */
+.fullscreen h6 {
+  color: #FFF;
+  font-weight: normal;
+  font-size: 1.4em;
+}
+/* line 3386, ../sass/crm.scss */
+.fullscreen .white-bar {
+  display: table;
+  background-color: #FFF;
+  width: 500px;
+  height: 100%;
+  padding: 0 70px;
+  margin: 0 auto;
+  -moz-box-shadow: 0px 0px 4px #999;
+  -webkit-box-shadow: 0px 0px 4px #999;
+  box-shadow: 0px 0px 4px #999;
+}
+@media (max-width: 700px) {
+  /* line 3386, ../sass/crm.scss */
+  .fullscreen .white-bar {
+    width: 100%;
+    padding: 0 15px;
+  }
+}
+/* line 3398, ../sass/crm.scss */
+.fullscreen .white-bar .inside {
+  display: table-cell;
+  vertical-align: middle;
+  padding-bottom: 60px;
+}
+/* line 3403, ../sass/crm.scss */
+.fullscreen .white-bar[position="right"] {
+  -moz-transition: all 1s ease-out;
+  -o-transition: all 1s ease-out;
+  -webkit-transition: all 1s ease-out;
+  transition: all 1s ease-out;
+  -moz-transform: translate(300%, 1em);
+  -ms-transform: translate(300%, 1em);
+  -webkit-transform: translate(300%, 1em);
+  transform: translate(300%, 1em);
+  opacity: 0;
+}
+/* line 3409, ../sass/crm.scss */
+.fullscreen .logo-wrapper {
+  text-align: center;
+  padding-bottom: 10px;
+}
+/* line 3413, ../sass/crm.scss */
+.fullscreen .checkbox-shared {
+  text-align: right;
+}
+/* line 3416, ../sass/crm.scss */
+.fullscreen .checkbox-wrapper {
+  border-radius: 10px;
+  background-color: #F8F8F8;
+  padding: 10px 0 0 10px;
+  margin: 15px 0 10px;
+}
+/* line 3422, ../sass/crm.scss */
+.fullscreen .modal-body {
+  height: calc(100% - 54px);
+  padding: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+/* line 3427, ../sass/crm.scss */
+.fullscreen .modal-body.no-overflow {
+  overflow: hidden;
+}
+/* line 3429, ../sass/crm.scss */
+.fullscreen .modal-body.no-overflow .themes-wrapper {
+  overflow-y: auto;
+}
+/* line 3432, ../sass/crm.scss */
+.fullscreen .modal-body.no-overflow .preview-overflow {
+  overflow-y: auto;
+  height: 100%;
+}
+/* line 3435, ../sass/crm.scss */
+.fullscreen .modal-body.no-overflow .preview-overflow.smaller {
+  height: calc(100% - 44px);
+}
+/* line 3441, ../sass/crm.scss */
+.fullscreen .buttons-wrapper {
+  text-align: center;
+  padding-top: 20px;
+}
+/* line 3444, ../sass/crm.scss */
+.fullscreen .buttons-wrapper button {
+  margin: 2px;
+}
+/* line 3448, ../sass/crm.scss */
+.fullscreen .step-two, .fullscreen .step-three {
+  height: 100%;
+  opacity: 0;
+  display: none;
+}
+/* line 3452, ../sass/crm.scss */
+.fullscreen .step-two.visible, .fullscreen .step-three.visible {
+  -moz-transition: all 1s ease-out;
+  -o-transition: all 1s ease-out;
+  -webkit-transition: all 1s ease-out;
+  transition: all 1s ease-out;
+  opacity: 1;
+  display: block;
+}
+/* line 3457, ../sass/crm.scss */
+.fullscreen .step-two .themes-wrapper, .fullscreen .step-three .themes-wrapper {
+  position: absolute;
+  left: 0;
+  right: 420px;
+  padding: 20px;
+  height: 100%;
+  -moz-transition: all 200ms ease-in;
+  -o-transition: all 200ms ease-in;
+  -webkit-transition: all 200ms ease-in;
+  transition: all 200ms ease-in;
+  background-color: transparent;
+  float: left;
+}
+@media (max-width: 1000px) {
+  /* line 3457, ../sass/crm.scss */
+  .fullscreen .step-two .themes-wrapper, .fullscreen .step-three .themes-wrapper {
+    right: 0px;
+    -moz-transition: all 1s ease-out;
+    -o-transition: all 1s ease-out;
+    -webkit-transition: all 1s ease-out;
+    transition: all 1s ease-out;
+  }
+}
+/* line 3471, ../sass/crm.scss */
+.fullscreen .step-two .searchbar-wrapper, .fullscreen .step-three .searchbar-wrapper {
+  position: relative;
+  width: 400px;
+  margin-left: 15px;
+  padding-bottom: 20px;
+}
+@media (max-width: 600px) {
+  /* line 3471, ../sass/crm.scss */
+  .fullscreen .step-two .searchbar-wrapper, .fullscreen .step-three .searchbar-wrapper {
+    width: 90%;
+  }
+}
+/* line 3479, ../sass/crm.scss */
+.fullscreen .step-two .searchbar-wrapper input, .fullscreen .step-three .searchbar-wrapper input {
+  width: 100%;
+}
+/* line 3482, ../sass/crm.scss */
+.fullscreen .step-two .searchbar-wrapper > span, .fullscreen .step-three .searchbar-wrapper > span {
+  padding: 5px;
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+/* line 3488, ../sass/crm.scss */
+.fullscreen .step-two .searchbar-wrapper .icon-search, .fullscreen .step-three .searchbar-wrapper .icon-search {
+  color: #CCC;
+}
+/* line 3492, ../sass/crm.scss */
+.fullscreen .step-two .wrap-theme, .fullscreen .step-three .wrap-theme {
+  background-color: #FFF;
+  border: 1px solid #E0E0E0;
+  border-radius: 3px;
+  margin: 0;
+}
+/* line 3497, ../sass/crm.scss */
+.fullscreen .step-two .wrap-theme h5, .fullscreen .step-three .wrap-theme h5 {
+  border-bottom: 1px solid #999;
+}
+/* line 3500, ../sass/crm.scss */
+.fullscreen .step-two .wrap-theme .placeholder, .fullscreen .step-three .wrap-theme .placeholder {
+  background-color: #eee;
+  background-size: 100%;
+  background-repeat: no-repeat;
+  border: 1px solid #E0E0E0;
+  height: 200px;
+  width: 100%;
+  display: table;
+  margin: 10px 0;
+}
+/* line 3509, ../sass/crm.scss */
+.fullscreen .step-two .wrap-theme .placeholder.blank, .fullscreen .step-three .wrap-theme .placeholder.blank {
+  text-align: center;
+}
+/* line 3511, ../sass/crm.scss */
+.fullscreen .step-two .wrap-theme .placeholder.blank > div, .fullscreen .step-three .wrap-theme .placeholder.blank > div {
+  display: table-cell;
+  vertical-align: middle;
+}
+/* line 3515, ../sass/crm.scss */
+.fullscreen .step-two .wrap-theme .placeholder.blank span, .fullscreen .step-three .wrap-theme .placeholder.blank span {
+  background-color: #FFF;
+  -moz-border-radius: 70px;
+  -webkit-border-radius: 70px;
+  border-radius: 70px;
+  line-height: 70px;
+  height: 70px;
+  width: 70px;
+  display: inline-block;
+  font-size: 12px;
+  color: #858585;
+}
+/* line 3527, ../sass/crm.scss */
+.fullscreen .step-two .wrap-theme .description, .fullscreen .step-three .wrap-theme .description {
+  height: 140px;
+}
+/* line 3530, ../sass/crm.scss */
+.fullscreen .step-two .wrap-theme .button-wrapper, .fullscreen .step-three .wrap-theme .button-wrapper {
+  text-align: center;
+}
+/* line 3533, ../sass/crm.scss */
+.fullscreen .step-two .wrap-theme button, .fullscreen .step-three .wrap-theme button {
+  width: 100%;
+  margin-bottom: 10px;
+}
+/* line 3538, ../sass/crm.scss */
+.fullscreen .step-two .preview-panel, .fullscreen .step-three .preview-panel {
+  width: 420px;
+  height: 100%;
+  background-color: #FFF;
+  position: absolute;
+  right: 0;
+  -moz-box-shadow: -1px 0px 4px #999;
+  -webkit-box-shadow: -1px 0px 4px #999;
+  box-shadow: -1px 0px 4px #999;
+}
+@media (max-width: 1000px) {
+  /* line 3538, ../sass/crm.scss */
+  .fullscreen .step-two .preview-panel, .fullscreen .step-three .preview-panel {
+    right: -420px;
+    -moz-transition: all 1s ease-out;
+    -o-transition: all 1s ease-out;
+    -webkit-transition: all 1s ease-out;
+    transition: all 1s ease-out;
+  }
+}
+/* line 3549, ../sass/crm.scss */
+.fullscreen .step-two .preview-panel.open, .fullscreen .step-three .preview-panel.open {
+  right: 0;
+}
+/* line 3551, ../sass/crm.scss */
+.fullscreen .step-two .preview-panel.open .collapse i, .fullscreen .step-three .preview-panel.open .collapse i {
+  -moz-transform: rotate(180deg);
+  -ms-transform: rotate(180deg);
+  -webkit-transform: rotate(180deg);
+  transform: rotate(180deg);
+}
+/* line 3556, ../sass/crm.scss */
+.fullscreen .step-two .theme, .fullscreen .step-three .theme {
+  margin-bottom: 20px;
+}
+/* line 3561, ../sass/crm.scss */
+.fullscreen .aside header {
+  background-color: #F6F6F6;
+  color: #002C5F;
+  margin-top: 15px;
+  padding: 10px;
+  margin-left: 15px;
+  font-size: 15px;
+  font-weight: 600;
+}
+/* line 3570, ../sass/crm.scss */
+.fullscreen .aside section {
+  padding: 15px;
+}
+/* line 3573, ../sass/crm.scss */
+.fullscreen .aside figure {
+  background-size: 100%;
+  background-repeat: no-repeat;
+  display: table;
+  background-color: #FFF;
+  border: 1px dashed #DEDEDE;
+  width: 100%;
+  height: 550px;
+}
+/* line 3581, ../sass/crm.scss */
+.fullscreen .aside figure > span {
+  vertical-align: middle;
+  display: table-cell;
+  text-align: center;
+  font-size: 13px;
+}
+/* line 3590, ../sass/crm.scss */
+.fullscreen .theme-1 .placeholder {
+  background-image: url("../images/themes/000.png");
+}
+/* line 3594, ../sass/crm.scss */
+.fullscreen .toolbar {
+  background-color: #002C61;
+  width: 100%;
+  vertical-align: bottom;
+  position: absolute;
+  bottom: 0;
+  text-align: center;
+  padding: 5px;
+  -moz-transition: all 0.5s ease-in;
+  -o-transition: all 0.5s ease-in;
+  -webkit-transition: all 0.5s ease-in;
+  transition: all 0.5s ease-in;
+  opacity: 0;
+}
+/* line 3604, ../sass/crm.scss */
+.fullscreen .toolbar[visible="true"] {
+  opacity: 1;
+}
+/* line 3607, ../sass/crm.scss */
+.fullscreen .toolbar .next {
+  background: url("../images/template-studio.png") 0 -30px no-repeat;
+  width: 30px;
+  height: 30px;
+  display: inline-block;
+}
+/* line 3614, ../sass/crm.scss */
+.fullscreen .collapse {
+  display: inline-block;
+  background-color: #FFF;
+  position: absolute;
+  padding: 11px 15px;
+  left: -38px;
+  top: 15px;
+  border-top-left-radius: 19px;
+  border-bottom-left-radius: 19px;
+  opacity: 0;
+  -moz-box-shadow: -1px 0px 1px #999;
+  -webkit-box-shadow: -1px 0px 1px #999;
+  box-shadow: -1px 0px 1px #999;
+}
+@media (max-width: 1000px) {
+  /* line 3614, ../sass/crm.scss */
+  .fullscreen .collapse {
+    opacity: 1;
+    -moz-transition: all 200ms ease-in;
+    -o-transition: all 200ms ease-in;
+    -webkit-transition: all 200ms ease-in;
+    transition: all 200ms ease-in;
+  }
+}
+/* line 3630, ../sass/crm.scss */
+.fullscreen .step-three {
+  display: none;
+}
+/* line 3634, ../sass/crm.scss */
+.fullscreen .step-3 .step-three {
+  opacity: 1;
+  display: block;
+}
+/* line 3638, ../sass/crm.scss */
+.fullscreen .step-3 .back {
+  display: block;
+}
+/* line 3641, ../sass/crm.scss */
+.fullscreen .step-3 h6 {
+  text-align: center;
+}
+/* line 3644, ../sass/crm.scss */
+.fullscreen .step-3 .themes-wrapper {
+  overflow-y: inherit !important;
+  padding: 0px !important;
+}
+/* line 3649, ../sass/crm.scss */
+.fullscreen .step-3 .edit-preview-wrapper {
+  padding: 20px;
+}
+/* line 3652, ../sass/crm.scss */
+.fullscreen .step-3 .template-wrapper {
+  height: calc(100% - 60px);
+}
+/* line 3656, ../sass/crm.scss */
+.fullscreen .edit-preview-wrapper {
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+}
+/* line 3661, ../sass/crm.scss */
+.fullscreen .edit-preview-wrapper a[active="true"] {
+  color: #002C61;
+}
+/* line 3665, ../sass/crm.scss */
+.fullscreen .edit-preview-wrapper span {
+  padding: 0 1px;
+}
+/* line 3669, ../sass/crm.scss */
+.fullscreen .edit-section {
+  -moz-transition: all 200ms ease-in;
+  -o-transition: all 200ms ease-in;
+  -webkit-transition: all 200ms ease-in;
+  transition: all 200ms ease-in;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  z-index: 1;
+  background-color: #FFF;
+}
+/* line 3677, ../sass/crm.scss */
+.fullscreen .edit-section.visible {
+  opacity: 1;
+}
+/* line 3681, ../sass/crm.scss */
+.fullscreen .edit-section__main {
+  height: calc(100% - 44px);
+}
+/* line 3684, ../sass/crm.scss */
+.fullscreen .edit-section__footer {
+  height: 44px;
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  text-align: center;
+}
+/* line 3690, ../sass/crm.scss */
+.fullscreen .edit-section__footer .cancel {
+  background-color: #758294;
+}
+/* line 3693, ../sass/crm.scss */
+.fullscreen .edit-section__footer .save {
+  background-color: #002C61;
+}
+/* line 3696, ../sass/crm.scss */
+.fullscreen .edit-section__footer .edit-button {
+  color: #FFF;
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+  padding: 7px 36px;
+  margin: 12px 5px 0;
+  font-size: 13px;
+  display: inline-block;
+}
+/* line 3707, ../sass/crm.scss */
+.fullscreen .image-upload-preview {
+  display: table;
+  float: left;
+  height: 80px;
+  width: 110px;
+  border: 1px solid #eee;
+  margin-right: 10px;
+  padding: 5px;
+}
+/* line 3715, ../sass/crm.scss */
+.fullscreen .image-upload-preview span {
+  display: table-cell;
+  vertical-align: middle;
+}
+/* line 3719, ../sass/crm.scss */
+.fullscreen .image-upload-preview img {
+  max-width: 100px;
+}
+/* line 3723, ../sass/crm.scss */
+.fullscreen .image-details {
+  float: left;
+  display: table;
+  position: relative;
+  height: 80px;
+  width: calc(100% - 122px);
+}
+/* line 3730, ../sass/crm.scss */
+.fullscreen .image-details__name {
+  color: #002C5F;
+  font-weight: 600;
+  font-size: 13px;
+}
+/* line 3736, ../sass/crm.scss */
+.fullscreen .image-details__actions .tab {
+  color: #333;
+  font-weight: 600;
+  padding: 7px 10px;
+  display: inline-block;
+  background-color: #EEE;
+  border-top-left-radius: 5px;
+  border-top-right-radius: 5px;
+  margin: 10px 0 0;
+}
+/* line 3745, ../sass/crm.scss */
+.fullscreen .image-details__actions .tab[active='true'] {
+  background-color: #666;
+  color: #fff;
+}
+/* line 3752, ../sass/crm.scss */
+.fullscreen .image-details__reactions {
+  -moz-transition: all 200ms ease-in;
+  -o-transition: all 200ms ease-in;
+  -webkit-transition: all 200ms ease-in;
+  transition: all 200ms ease-in;
+  background-color: #FFF;
+  -moz-box-shadow: 1px 1px 3px 1px #CCC;
+  -webkit-box-shadow: 1px 1px 3px 1px #CCC;
+  box-shadow: 1px 1px 3px 1px #CCC;
+  padding: 10px;
+}
+/* line 3757, ../sass/crm.scss */
+.fullscreen .image-details__reactions .dotted {
+  border: 2px dashed #eee;
+  text-align: center;
+  -moz-transition: all 200ms ease-out;
+  -o-transition: all 200ms ease-out;
+  -webkit-transition: all 200ms ease-out;
+  transition: all 200ms ease-out;
+}
+/* line 3761, ../sass/crm.scss */
+.fullscreen .image-details__reactions .dotted:hover {
+  border-color: #999;
+  -moz-transition: all 200ms ease-in;
+  -o-transition: all 200ms ease-in;
+  -webkit-transition: all 200ms ease-in;
+  transition: all 200ms ease-in;
+}
+/* line 3766, ../sass/crm.scss */
+.fullscreen .image-details__reactions li {
+  margin: 2px;
+  list-style: none;
+  width: 118px;
+  height: 118px;
+  float: left;
+  cursor: pointer;
+}
+/* line 3774, ../sass/crm.scss */
+.fullscreen .image-details__reactions .dotted-text {
+  display: block;
+  text-align: center;
+  padding: 12px 8px;
+}
+/* line 3779, ../sass/crm.scss */
+.fullscreen .image-details__reactions .icon-plus-sign {
+  font-size: 20px;
+}
+/* line 3782, ../sass/crm.scss */
+.fullscreen .image-details__reactions .tab-content {
+  width: 100%;
+  display: none;
+}
+/* line 3785, ../sass/crm.scss */
+.fullscreen .image-details__reactions .tab-content[active='true'] {
+  display: block;
+}
+/* line 3790, ../sass/crm.scss */
+.fullscreen .image-container__wrap {
+  opacity: 0;
+  cursor: auto;
+  -moz-transition: opacity 0.4s ease-out;
+  -o-transition: opacity 0.4s ease-out;
+  -webkit-transition: opacity 0.4s ease-out;
+  transition: opacity 0.4s ease-out;
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.8);
+  bottom: 0;
+  text-align: center;
+  word-wrap: break-word;
+}
+/* line 3801, ../sass/crm.scss */
+.fullscreen .image-container__wrap .photo-name {
+  cursor: pointer;
+  padding: 5px;
+  height: 50px;
+  color: #000;
+  display: table;
+  font-size: 11px;
+  width: 100%;
+  text-align: center;
+}
+/* line 3810, ../sass/crm.scss */
+.fullscreen .image-container__wrap .photo-name .name {
+  vertical-align: middle;
+  display: table-cell;
+}
+/* line 3815, ../sass/crm.scss */
+.fullscreen .image-container__wrap .icon-wrapper {
+  width: 100%;
+  padding: 5px;
+}
+/* line 3819, ../sass/crm.scss */
+.fullscreen .image-container__wrap a {
+  display: inline-block;
+}
+/* line 3822, ../sass/crm.scss */
+.fullscreen .image-container__wrap i {
+  color: #000;
+  font-size: 23px;
+}
+/* line 3827, ../sass/crm.scss */
+.fullscreen .image-container {
+  -moz-border-radius: 3px;
+  -webkit-border-radius: 3px;
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid #DDD;
+  background-color: #EEE;
+  position: relative;
+}
+/* line 3834, ../sass/crm.scss */
+.fullscreen .image-container:hover .image-container__wrap {
+  opacity: 1;
+  -moz-transition: opacity 0.3s ease-in;
+  -o-transition: opacity 0.3s ease-in;
+  -webkit-transition: opacity 0.3s ease-in;
+  transition: opacity 0.3s ease-in;
+}
+/* line 3839, ../sass/crm.scss */
+.fullscreen .image-container .thumb {
+  width: 116px;
+  height: 116px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0 auto;
+  overflow: hidden;
+  max-width: 100%;
+  max-height: 100%;
+}
+/* line 3850, ../sass/crm.scss */
+.fullscreen .image-container .centered {
+  width: 100%;
+  height: 100%;
+  -moz-transform: translate(50%, 50%);
+  -ms-transform: translate(50%, 50%);
+  -webkit-transform: translate(50%, 50%);
+  transform: translate(50%, 50%);
+}
+/* line 3855, ../sass/crm.scss */
+.fullscreen .image-container img {
+  width: auto;
+  height: 100px;
+  -moz-transform: translate(-50%, -50%);
+  -ms-transform: translate(-50%, -50%);
+  -webkit-transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%);
+}
+/* line 3860, ../sass/crm.scss */
+.fullscreen .image-container .icon-spinner {
+  color: #FFF;
+  position: absolute;
+  z-index: 1;
+  font-size: 35px;
+  left: 29px;
+  top: 29px;
+}
+
+/* line 3873, ../sass/crm.scss */
 .group:after {
   clear: both;
   content: "";
@@ -5318,11 +6044,11 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   visibility: hidden;
 }
 
-/* line 3334, ../sass/crm.scss */
+/* line 3886, ../sass/crm.scss */
 .popover-container .popover {
   max-width: 100%;
 }
-/* line 3335, ../sass/crm.scss */
+/* line 3887, ../sass/crm.scss */
 .popover-container table tr {
   border-top: none;
 }

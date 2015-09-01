@@ -82,7 +82,7 @@
 				  				<div class="dimensions">8.5" × 11"</div>
 				  			</a>
 							
-							<!--  --><a class="flyer-type common-type js-select-type" id="003" type="0">
+							<a class="flyer-type common-type js-select-type" id="003" type="0">
 				  				<figure>
 				  					<span class="inside-object text" style="height: 7%; margin-top: 10%;"></span>
 				  					<div style="height: 33%; margin-left: 11.5%; margin-right: 11.5%; margin-bottom: 2%;margin-top: 4%;">
@@ -96,7 +96,7 @@
 				  				</figure> Real Estate Flyer 
 				  				<div class="dimensions">8.5" × 14"</div>
 				  			</a>
-					<a class="flyer-type common-type js-select-type" id="004" type="0">
+							<a class="flyer-type common-type js-select-type" id="004" type="0">
 				  				<figure style="height: 120px;">
 				  					<span class="inside-object text" style="width: 87%; height:10%;"></span>	  	
 				  					<div style="height: 60%;margin-top: 0.5%;margin-left: 6.5%; margin-right: 6.5%;">
@@ -107,6 +107,35 @@
 				  				</figure> Real Estate Flyer 
 				  				<div class="dimensions">Letter (2 pages)</div>
 				  			</a> 
+
+				  			<a class="flyer-type common-type js-select-type" id="005" type="0">
+				  				<figure>
+				  					<span class="inside-object text" style="height: 5%; margin-top: 10%;"></span>
+				  					<div style="height: 20%; margin-left: 11.5%; margin-right: 11.5%;">
+					  					<span class="inside-object text" style="width: 57%; float:left; margin-top: 0; margin-right: 2%; height: 100%;"></span>
+					  					<span class="inside-object text" style="margin-top: 0; width: 40%; height: 47%; float:right; margin-left: 1%;"></span>
+					  					<span class="inside-object text" style="margin-top: 0; width: 40%; height: 47%; float:left; margin-left: 1%; margin-top: 2%;"></span>
+				  					</div>
+				  					<div style="height: 13%;margin-left: 11.5%; margin-right: 11.5%;">
+					  					<span class="inside-object text" style="width: 32%; float:left; height: 100%;"></span>
+					  					<span class="inside-object text" style="width: 32%; float:left; height: 100%;margin-left: 1%;"></span>
+					  					<span class="inside-object text" style="width: 32%; height: 100%; float:left; margin-left: 1%; "></span>
+				  					</div>
+					  				<span class="inside-object text" style="height: 28%;"></span>
+					  				<span class="inside-object text" style="height: 5%;margin-top:0;"></span>	
+				  				</figure> Real Estate Flyer 
+				  				<div class="dimensions">4 Page(PostCard)</div>
+				  			</a>
+				  		<!--<a class="flyer-type common-type js-select-type" id="006" type="0">
+				  				<figure>
+				  					<span class="inside-object image"></span>
+				  					<span class="inside-object text"></span>
+				  					<span class="inside-object text"></span>
+				  					<span class="inside-object text"></span>
+				  				</figure> Real Estate Flyer 
+				  				<div class="dimensions">4 PAGE</div>
+				  			</a>-->
+
 				  		</div>
 
 				  		<!-- Property Brochure Section-->

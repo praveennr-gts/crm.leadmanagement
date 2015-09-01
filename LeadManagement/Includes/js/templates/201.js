@@ -125,6 +125,16 @@ var template = {
         $(".js-footer:visible").html(listingData.AdvertiserName);
 
         me.companyLogo(me.agentData, ".js-header-logo", "white");
+
+    if (agentData.IdWebsite == 479) {
+        html =  '<td class="js-font-bottom" valign="top" style="padding: 0; font-size:15px; text-align:center;">' +
+                '<div style="padding: 10px 5px; background-color:#002349; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 11px;  width:100%; color:#FFF;">KAHALA OFFICE: 4211 Waialae Avenue, Suite 100 | Honolulu, HI 96816 | t 808.735.2411 | f 808.739.4411 | www.listsothebysrealty.com</div>' +
+                '<div class="js-font-small" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 10px; background-color:#FFF; color: #000; text-align:center; padding: 10px 10px;"> Each Office is Independently Owned and Operated.The above information was gathered from sources deemed reliable but is not guaranteed by LIST Sotheby&#39;s International Realty or its agents. All square footage is approximate and may not match tax office records</div>' + 
+              '</td>';
+        el = main.find(".js-footer2");
+        el.replaceWith(html);
+    };
+
     },
    "html": '<table class="js-main-table main-table" bgcolor="#FFFFFF" style="background-color:#FFF" border="0" cellpadding="0" cellspacing="0" width="100%">' + 
      '<tr> <td bgcolor="#E9E9E9"> <div align="center">'+
@@ -159,6 +169,12 @@ var template = {
           '<div class="js-agent-phoneM" style="font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;"></div>'+
         '</span>' +
      '</span>' + 
-     '<div style="font-size:9.0pt; margin-top:5px; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;; color:#195D93"><a class="js-website-url" href="" style="text-decoration:none; color:#195D93;"></a></div><br></td></tr></table> </td></tr></table> </td></tr></table> </div></td></tr><tr bgcolor="#E9E9E9"> <td style="padding: 10px 0 0"> <div align="center"> <table border="0" cellspacing="0" cellspacing="0" width="600" style="background:#F4F4F4;"> <tr> <td colspan="2" style="border:none; padding:15px 20px"><div class="js-footer" style="font-size:15px; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;; color:#195D93; text-align:center"></div></td></tr></table> </div></td></tr>'+
+     '<div style="font-size:9.0pt; margin-top:5px; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;; color:#195D93"><a class="js-website-url" href="" style="text-decoration:none; color:#195D93;"></a></div><br></td></tr></table> </td></tr></table> </td></tr></table> </div></td></tr><tr bgcolor="#E9E9E9"> <td style="padding: 10px 0 0"> <div align="center"> <table border="0" cellspacing="0" cellspacing="0" width="600" style="background:#F4F4F4;"> <tr> <td colspan="2" style="border:none; padding:15px 20px"><div class="js-footer" style="font-size:15px; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;; color:#195D93; text-align:center"></div></td></tr></table> </div></td>'+
+     '</tr>'+
+
+     '<tr class="js-footer2">'+
+          
+      '</tr>'+
+
 '</table>'
 }
