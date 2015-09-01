@@ -452,7 +452,7 @@
             var defaults = nRow.data("filters");
             
             
-            (new filter("Campaign Filters", defaults, $("#spinner_" + id), $("<i class='icon-spinner icon-spin'></i>"))).showModal(function (selectedFilters) {
+            (new filter("Campaign Filters", {}, $("#spinner_" + id), $("<i class='icon-spinner icon-spin'></i>"))).showModal(function (selectedFilters) {
 
                 var formDataFilters = {};
                 for (var key in selectedFilters) {
@@ -503,7 +503,7 @@
                     }
 
                 });
-            });
+            }, defaults);
         },
 
         addCampaign: function () {

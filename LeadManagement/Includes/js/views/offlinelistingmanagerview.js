@@ -531,7 +531,7 @@
 
         showFilterListingsWizard: function () {
             if (!this.filter) this.filter = new filter("Filter Listings", {}, $("#filters"), $("<div/>").append("<i class='icon-spinner icon-spin'></i><span> Loading Filters...</span>"));
-            this.filter.showModal(this.filterCallback);
+            this.filter.showModal(this.filterCallback, {});
         },
 
         removeFilter: function (e) {

@@ -23,7 +23,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             else {
                 this.renderBrowser(options);
             }
-            
+
             $("#btn_saveCampaign").hide();
             $("#btn_showAgentList").hide();
 
@@ -568,7 +568,8 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             }
 
             api.saveSessionData("selectedFilters", selectedFilters);
-
+            api.setViewCache("selectedFilters", selectedFilters);
+            
             var oTable = $("#myListings table").DataTable();
             setTimeout(function () {
                 //$("#myListings").find(".overlay").remove();
@@ -578,24 +579,24 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
         },
 
 
-        /*loadLastFilter: function () {
-        var recentFilters = api.loadSessionData("selectedFilters");
-        if (recentFilters != null) {
-        this.filter = new filter("Filter Listings", recentFilters, $("#filters"), $("<div/>").append("<i class='icon-spinner icon-spin'></i><span> Loading Filters...</span>"));
-        this.filterCallback(recentFilters);
-        }
-        },*/
+//                loadLastFilter: function () {
+//                    var recentFilters = api.loadSessionData("selectedFilters");
+//                    if (recentFilters != null) {
+//                        this.filter = new filter("Filter Listings", recentFilters, $("#filters"), $("<div/>").append("<i class='icon-spinner icon-spin'></i><span> Loading Filters...</span>"));
+//                        this.filterCallback(recentFilters);
+//                    }
+//                },
+        
         showFilterListingsWizard: function () {
-            var recentFilters = api.loadSessionData("selectedFilters") || {};
-            if (!this.filter) this.filter = new filter("Filter Listings", recentFilters, $("#filters"), $("<div/>").append("<i class='icon-spinner icon-spin'></i><span> Loading Filters...</span>"));
-            this.filter.showModal(this.filterCallback);
+            var pageFilters = api.getViewCache("selectedFilters") || {};
+            if (!this.filter) this.filter = new filter("Filter Listings", pageFilters, $("#filters"), $("<div/>").append("<i class='icon-spinner icon-spin'></i><span> Loading Filters...</span>"));
+            this.filter.showModal(this.filterCallback, pageFilters);
         },
 
         showLastSearchFilter: function (e) {
             var recentFilters = api.loadSessionData("selectedFilters") || {};
             if (!this.filter) this.filter = new filter("Filter Listings", recentFilters, $("#filters"), $("<div/>").append("<i class='icon-spinner icon-spin'></i><span> Loading Filters...</span>"));
-            this.filter.showModal(this.filterCallback);
-
+            this.filter.showModal(this.filterCallback, recentFilters);
         },
 
         removeFilter: function (e) {

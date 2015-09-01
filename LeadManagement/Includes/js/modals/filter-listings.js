@@ -7,29 +7,11 @@
 
         var wizardContext = null; //contains ajax filters to load initialy into dropdowns
         //defaults = JSON.parse('{ "location": "31844:2000310000463|ATLANTA,MS,USA", "pricemin": "0|$0", "pricemax": "800000|$800.0K", "keyword": "drive", "propertytype": ["114612|Single Family Home", "114587|Townhouse"], "channel": "119603|Sales", "beds": "2|2+", "baths": "3|3+" }');
-        var wizardDefaults = $.extend({},
-            {
-                "lifestyle": "",
-                "propertytype": "",
-                "petpolicy": "",
-                "beds": "0|0+",
-                "baths": "0|0+",
-                "keyword": "",
-                "si": "address",
-                "channel": "",
-                "location": "",
-                "pricemin": "0|$0",
-                "pricemax": "999000000|$Max",
-                "sizemin": "0|0 sq.ft.",
-                "sizemax": "999000000|Max sq.ft.",
-                "openhouse": "",
-                "datasourcetype": "",
-                "customfilters": "",
-                "tcounty": ""
-            }, defaults);
+        var wizardDefaults = {};
+        setWizardDefaults(defaults);
 
         // var selectedFilters = {}; the only change made for loading last saved search...
-        var selectedFilters = { };
+        var selectedFilters = {};
         var name = "modal-filter-listings";
 
         this.remove = function (filterkey, callback) {
@@ -42,7 +24,9 @@
             selectedFilters.location = JSON.stringify((filterkey == "location") ? [] : selectedFilters.location);
             callback(selectedFilters);
         };
-        this.showModal = function (callback) {
+        this.showModal = function (callback, defaults) {
+            setWizardDefaults(defaults);
+
             if (wizardContext) {
                 //TODO: if you want to poison someone's life remove empty {}!!!
                 selectedFilters = $.extend({}, wizardDefaults, selectedFilters);
@@ -149,6 +133,28 @@
             }
 
 
+        };
+        function setWizardDefaults(defaults) {
+            wizardDefaults = $.extend({},
+            {
+                "lifestyle": "",
+                "propertytype": "",
+                "petpolicy": "",
+                "beds": "0|0+",
+                "baths": "0|0+",
+                "keyword": "",
+                "si": "address",
+                "channel": "",
+                "location": "",
+                "pricemin": "0|$0",
+                "pricemax": "999000000|$Max",
+                "sizemin": "0|0 sq.ft.",
+                "sizemax": "999000000|Max sq.ft.",
+                "openhouse": "",
+                "datasourcetype": "",
+                "customfilters": "",
+                "tcounty": ""
+            }, defaults);
         };
         function initializeModal(callback) {
 
