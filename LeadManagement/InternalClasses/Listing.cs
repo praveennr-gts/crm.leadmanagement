@@ -53,7 +53,25 @@ namespace Gabriels.CRM.LeadManagement
             get
             {
                 return _EneListing.ContainsKey("RealEstateTaxAnnual")
-                           ? String.Format("{0:C0}", Convert.ToDouble(_EneListing["RealEstateTaxAnnual"]))
+                           ? String.Format("{0:C}", Convert.ToDouble(_EneListing["RealEstateTaxAnnual"]))
+                           : "";
+            }
+            set { }
+        }
+        public Double MonthlyCCMaintainenceUnformatted
+        {
+            get
+            {
+                return (!_EneListing.ContainsKey("MonthlyCCMaintainence") || String.IsNullOrEmpty(Convert.ToString(_EneListing["MonthlyCCMaintainence"]))) ? 0 : Convert.ToDouble(_EneListing["MonthlyCCMaintainence"]);
+            }
+            set { }
+        }
+        public string MonthlyCCMaintainence
+        {
+            get
+            {
+                return _EneListing.ContainsKey("MonthlyCCMaintainence")
+                           ? String.Format("{0:C}", Convert.ToDouble(_EneListing["MonthlyCCMaintainence"]))
                            : "";
             }
             set { }
