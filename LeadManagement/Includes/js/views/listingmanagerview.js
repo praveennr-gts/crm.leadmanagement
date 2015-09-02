@@ -27,7 +27,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             $("#btn_saveCampaign").hide();
             $("#btn_showAgentList").hide();
 
-            //this.loadLastFilter();
+            this.loadLastFilter();
 
             return this;
         },
@@ -45,7 +45,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             "click .listingDetail": "navigateToDetail",
             "click #btn_generateTemplate": "generateTemplate",
             "click #btn_xcelerate": "xcelerateConnect",
-            "click #btn_showLastSearchFilter": "showLastSearchFilter"
+            "click #btn_clearLastSearchFilter": "removeAllFilters"
         },
 
         renderBrowser: function (options) {
@@ -130,9 +130,10 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
 
             var filterButton = "";
             //check if filters are saved...
-            var recentFilters = api.loadSessionData("selectedFilters");
-            if (recentFilters) {
-                filterButton = "<div class='btn-group'>" +
+            //var recentFilters = api.loadSessionData("selectedFilters");
+            //if (recentFilters) {
+            
+            filterButton = "<div class='btn-group'>" +
                                     "<button class='btn btn-gold'  id='btn_filter'>" +
                                         "<i class='icon-filter'></i> Filter Listings" +
                                     "</button>" +
@@ -140,16 +141,16 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                                         "<span class='caret' ></span>" +
                                     "</button>" +
                                     "<ul class='dropdown-menu'>" +
-                                        "<li><a id='btn_showLastSearchFilter' href='#'>Load Last Filter</a></li>" +
+                                        "<li><a id='btn_clearLastSearchFilter' href='#'>Clear Last Filters</a></li>" +
                                     "</ul>" +
                                 "</div>";
-            } else {
-                filterButton = "<div>" +
-                                    "<button class='btn btn-gold'  id='btn_filter'>" +
-                                        "<i class='icon-filter'></i> Filter Listings" +
-                                    "</button>" +
-                                "</div>";
-            }
+//            } else {
+//                filterButton = "<div>" +
+//                                    "<button class='btn btn-gold'  id='btn_filter'>" +
+//                                        "<i class='icon-filter'></i> Filter Listings" +
+//                                    "</button>" +
+//                                "</div>";
+//            }
 
 
             $("#myListings .table-header")
@@ -569,7 +570,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
 
             api.saveSessionData("selectedFilters", selectedFilters);
             api.setViewCache("selectedFilters", selectedFilters);
-            
+
             var oTable = $("#myListings table").DataTable();
             setTimeout(function () {
                 //$("#myListings").find(".overlay").remove();
@@ -577,32 +578,39 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             }, 500);
 
         },
+        loadLastFilter: function () {
+            var recentFilters = api.loadSessionData("selectedFilters");
+            console.log("here");
+            if (recentFilters != null) {
+                console.log("setting filter");
+                this.filter = new filter("Filter Listings", recentFilters, $("#filters"), $("<div/>").append("<i class='icon-spinner icon-spin'></i><span> Loading Filters...</span>"));
+                this.filterCallback(recentFilters);
+            }
+        },
 
-
-//                loadLastFilter: function () {
-//                    var recentFilters = api.loadSessionData("selectedFilters");
-//                    if (recentFilters != null) {
-//                        this.filter = new filter("Filter Listings", recentFilters, $("#filters"), $("<div/>").append("<i class='icon-spinner icon-spin'></i><span> Loading Filters...</span>"));
-//                        this.filterCallback(recentFilters);
-//                    }
-//                },
-        
         showFilterListingsWizard: function () {
             var pageFilters = api.getViewCache("selectedFilters") || {};
             if (!this.filter) this.filter = new filter("Filter Listings", pageFilters, $("#filters"), $("<div/>").append("<i class='icon-spinner icon-spin'></i><span> Loading Filters...</span>"));
             this.filter.showModal(this.filterCallback, pageFilters);
         },
 
-        showLastSearchFilter: function (e) {
-            var recentFilters = api.loadSessionData("selectedFilters") || {};
-            if (!this.filter) this.filter = new filter("Filter Listings", recentFilters, $("#filters"), $("<div/>").append("<i class='icon-spinner icon-spin'></i><span> Loading Filters...</span>"));
-            this.filter.showModal(this.filterCallback, recentFilters);
+        //        showLastSearchFilter: function (e) {
+        //            var recentFilters = api.loadSessionData("selectedFilters") || {};
+        //            if (!this.filter) this.filter = new filter("Filter Listings", recentFilters, $("#filters"), $("<div/>").append("<i class='icon-spinner icon-spin'></i><span> Loading Filters...</span>"));
+        //            this.filter.showModal(this.filterCallback, recentFilters);
+        //        },
+
+        removeAllFilters: function (e) {
+            if(this.filter) {
+                this.filter.removeAll(this.filterCallback);
+            }
         },
 
         removeFilter: function (e) {
             var filterkey = $(e.currentTarget).closest(".filter").data("filter");
             this.filter.remove(filterkey, this.filterCallback);
         },
+        
         showFilteredAgents: function () {
             var modal = UIManager.loadModal(
                 "modal-generate-agents",

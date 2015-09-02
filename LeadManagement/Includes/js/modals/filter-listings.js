@@ -13,7 +13,12 @@
         // var selectedFilters = {}; the only change made for loading last saved search...
         var selectedFilters = {};
         var name = "modal-filter-listings";
-
+        
+        this.removeAll = function (callback) {
+            setWizardDefaults({});
+            selectedFilters = {};
+            callback(selectedFilters);
+        };
         this.remove = function (filterkey, callback) {
             delete selectedFilters[filterkey];
             if (filterkey == "keyword") {
