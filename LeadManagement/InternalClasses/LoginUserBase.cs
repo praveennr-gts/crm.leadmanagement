@@ -322,7 +322,7 @@ namespace Gabriels.CRM.LeadManagement
                 }
 
                 List<string> arrIds = ListingIdAgents.Contains("^") ? ListingIdAgents.Split('^').ToList() : new List<string>{ListingIdAgents};
-                arrIds = arrIds.Select(A => String.Format("{0}-{1}", A.Split('-')[2], A.Split('-')[3])).ToList();
+                arrIds = arrIds.Select(A => A.Split(new string[] { "-a-" }, StringSplitOptions.None)[1]).ToList();
                 contactListingAgents =
                     agents.Where(C => arrIds.Contains(C.AgentId.ToString())).ToList();
 
