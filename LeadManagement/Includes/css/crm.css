@@ -4570,7 +4570,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   display: none;
 }
 /* line 2703, ../sass/crm.scss */
-.modal-footer[step="2"] .brochure-save-template {
+.modal-footer[step="2"][document-type="2"] .brochure-save-template {
   display: inline-block;
 }
 /* line 2706, ../sass/crm.scss */

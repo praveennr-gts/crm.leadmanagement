@@ -2700,9 +2700,11 @@ $brochure-width: 1200px;
         display:none; 
     }
     &[step="2"]{
-        .brochure-save-template {
-            display:inline-block; 
-        }
+        &[document-type="2"]{
+			.brochure-save-template {
+				display:inline-block; 
+			}
+		}
         .brochure-next-step { 
             display:none; 
         }
