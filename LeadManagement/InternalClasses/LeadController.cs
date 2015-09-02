@@ -370,6 +370,7 @@ namespace Gabriels.CRM.LeadManagement
                                            };
            try
            {
+
                DataSet leadtype = DbHelperSQL.RunProcedure("usp_Configuration_LeadType", parameters, "type");
                if (leadtype != null)
                {

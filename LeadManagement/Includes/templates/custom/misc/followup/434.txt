@@ -6,13 +6,6 @@
                 <th><div>Days Last Active</div></th>
             </tr>
         </thead>
-        <tfoot>
-            <tr>
-                <td colspan="3" align="center">
-                <button id="showall" class="btn btn-default" data-action="show">Show All <i class="icon-sort-down"></i></button>
-                </td>
-            </tr>
-        </tfoot>
         <tbody>
             {{#FollowUps}}
 				<tr class="datarow">

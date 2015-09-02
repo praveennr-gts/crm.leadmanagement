@@ -182,6 +182,10 @@
             <div class="box">
                 <div class="box-header">
                     <span class="title">Follow-up List</span>
+					<ul class="box-toolbar">
+						<li><span id="lbl_followup_count" class="label label-green"></span></li>
+					</ul>
+					
                 </div>
                 <div id="followUps" class="box-content scrollable" style="height: 400px; overflow-y: auto">
                 </div>				
