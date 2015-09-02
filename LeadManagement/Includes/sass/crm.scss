@@ -729,7 +729,7 @@ $backgroundcolor: #002c61;
 
 /* Listings */
 #filters { 
-    width: 85%; float: left; 
+    float: left; 
     > a { margin-top: 3px; display: inline-block; margin-right: 3px; }
 }
 #saveCampaignFilters > span { display: inline-block; margin-right: 3px; margin-bottom: 3px; }
