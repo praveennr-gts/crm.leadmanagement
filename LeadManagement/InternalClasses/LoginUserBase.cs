@@ -664,6 +664,11 @@ namespace Gabriels.CRM.LeadManagement
             return ListingController.GetListingImpressions(this.IdAccountGroup, this.IdAccount, IdListing, Mode);
         }
 
+        public List<string> GetContactTags()
+        {
+            return ContactController.GetContactTags(IdAccount, IdAccountGroup);
+        }
+
         public List<MassEmailCampaign> GetMassEmails()
         {
             return CampaignController.GetMassEmailCampaign(IdAccountGroup, IdAccount, this.UserType == UserType.Broker? null : this.IdUser);
@@ -789,7 +794,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public List<KeyValuePair<string, int>> GetTagCount()
         {
-            return ContactController.GetContactTags(IdAccount, IdAccountGroup, UserType==UserType.Broker ? null:IdUser);
+            return ContactController.GetContactTagsCount(IdAccount, IdAccountGroup, UserType==UserType.Broker ? null:IdUser);
         }
 
         public List<KeyValuePair<string, int>> GetLeadStatus()

@@ -15,7 +15,9 @@ namespace Gabriels.CRM.LeadManagement
 
         public static ProcessActionResult GetContacts(string IdAgent, int IdAccount, int IdAccountGroup, int Mode = 1, string IdContacts = null)
         {
-
+            
+           
+           
             List<BaseContact> contacts = new List<BaseContact>();
             string signature = null;
             SqlParameter[] parameters = new SqlParameter[]
@@ -440,7 +442,7 @@ namespace Gabriels.CRM.LeadManagement
             return contacts;
         }
 
-        public static List<KeyValuePair<string, int>> GetContactTags(int IdAccount, int IdAccountGroup, string IdAgent = null)
+        public static List<KeyValuePair<string, int>> GetContactTagsCount(int IdAccount, int IdAccountGroup, string IdAgent = null)
         {
             List<KeyValuePair<string, int>> result = new List<KeyValuePair<string, int>>();
             SqlParameter[] parameters = new SqlParameter[]
@@ -457,6 +459,41 @@ namespace Gabriels.CRM.LeadManagement
                 if (tagCount != null)
                 {
                     result.AddRange(from DataRow record in tagCount.Tables[0].Rows select (new KeyValuePair<string, int>(Convert.ToString(record["Tag"]), Convert.ToInt32(record["Contacts"]))));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("ContactController GetContacTags  Error IdAccount:{0} IdAccountGroup:{1} ", IdAccount, IdAccountGroup), ex));
+            }
+
+            return result;
+        }
+
+        public static List<string> GetContactTags(int IdAccount, int IdAccountGroup)
+        {
+            List<string> result = new List<string>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                               new SqlParameter("@IdAccount", IdAccount)
+                                           };
+
+
+            try
+            {
+                
+
+                var watch1 = Stopwatch.StartNew();
+                DataSet tags = DbHelperSQL.RunProcedure("usp_CRM_GetContactTags", parameters, "Tags");
+                watch1.Stop();
+                var elapsedMs1 = watch1.ElapsedMilliseconds;
+                ExceptionLogger.LogException(new CRMException(String.Format("getting contact tags - {0};", elapsedMs1)));
+
+                if (tags != null)
+                {
+                    result.AddRange(from DataRow record in tags.Tables[0].Rows select Convert.ToString(record["VALUE"]));
+                    result = result.Where(S => !string.IsNullOrWhiteSpace(S)).Distinct().ToList();
                 }
 
             }

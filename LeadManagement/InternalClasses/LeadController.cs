@@ -362,6 +362,7 @@ namespace Gabriels.CRM.LeadManagement
        }
        public static List<KeyValuePair<string, int>> GetLeadType(int IdAccountGroup, int IdAccount)
        {
+
            List<KeyValuePair<string, int>> result = new List<KeyValuePair<string, int>>();
            SqlParameter[] parameters = new SqlParameter[]
                                            {

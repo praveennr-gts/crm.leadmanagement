@@ -58,12 +58,8 @@ namespace LeadManagement.Includes.ajax{
                 #region GetTags
                 case PageAction.GetTags:
                         {
-                            ProcessActionResult contactsResult = curLoginUser.GetContacts();
-                            List<BaseContact> contacts = (List<BaseContact>)contactsResult.Data;
-                            string strAllTags = String.Join(",", contacts.Select(O => O.Tag).ToArray());
-
-                            string[] allTags = strAllTags.Split(',').Distinct().OrderBy(o => o).ToArray();
                             
+                            List<string> allTags = curLoginUser.GetContactTags();
                             actionResult = new ProcessActionResult
                             {
                                 Message = "",
@@ -71,9 +67,10 @@ namespace LeadManagement.Includes.ajax{
                                 Data =
                                     new
                                     {
-                                        tags = allTags
+                                        tags = allTags.ToArray()
                                     }
                             };
+                           
                             returnValue = LeadManagementHelper.Serialize(actionResult);
                             break;
                         }
