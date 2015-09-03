@@ -42,7 +42,27 @@ var template = {
          "layouts":''
       }
    ],
+    changeTextLayout : function(layout, documentType) {
+      var price = $(".js-property-price");
+      var tax = $(".js-property-taxes");
+      var commonCharges = $(".js-property-commonCharges");
+      var type = "text";
 
+      switch (layout) {
+        case "0":
+          tax.css("display", "block");
+          price.css("width", "33.33%");
+          commonCharges.css("display", "block");
+          this.informer(type, layout);
+          break;
+        case "1":
+          tax.css("display", "none");
+          price.css("width", "100%");
+          commonCharges.css("display", "none");
+          this.informer(type, layout);
+          break;
+        }
+      },
    addData : function (generateBrochure, data) {
         var listingData = generateBrochure.listingData;
         var agentData = (data != undefined) ? data : generateBrochure.agentData;
@@ -61,8 +81,14 @@ var template = {
       el = main.find(".js-property-addresscity");
        (listingData.AddrCity != '' && listingData.AddrCity != null) ? el.text(listingData.AddrCity): el.remove();  
     
-       el = main.find(".js-property-addresszip");
+      el = main.find(".js-property-addresszip");
         (listingData.AddrZip != '' && listingData.AddrZip != null) ? el.text(listingData.AddrCountry+' '+listingData.AddrZip) : el.remove();  
+
+      el = main.find(".js-property-taxes");
+       (listingData.RealEstateTaxAnnual != '' && listingData.RealEstateTaxAnnual != null) ? el.text('Taxes : ' + listingData.RealEstateTaxAnnual) : el.remove();
+
+      el = main.find(".js-property-commonCharges");
+       (listingData.MonthlyCCMaintainence != '' && listingData.MonthlyCCMaintainence != null) ? el.text('Common Charges : ' + listingData.MonthlyCCMaintainence) : el.remove();
 
         //add property description
         var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, "");
@@ -78,17 +104,17 @@ var template = {
        var divheight = $(".js-property-description").height(); 
        var lineheight = $(".js-property-description").css('line-height').replace("px","");
       // alert(Math.round(divheight/parseInt(lineheight)));
-      if(Math.round(divheight/parseInt(lineheight)) > 9){
-         var desctextarr = $("#js-property-description").html().split('<br>');
-         var desctext = "";
+      if(Math.round(divheight/parseInt(lineheight)) > 9) {
+        var desctextarr = $(".js-property-description").html().split('<br>');
+        var desctext = "";
         for (var i = 0; i <= 9; i++)
         {
           desctext = desctext+" "+desctextarr[i];
         }
-         main.find($(".js-property-description")).html('<div class="js-edit-text edit-text" data-type="text">'+desctext+'</div>');
-      }else{
-        main.find($(".js-property-description")).html('<div class="js-edit-text edit-text" data-type="text">'+data+'</div>');
-      }
+        main.find($(".js-property-description")).html('<div class="js-edit-text edit-text" data-type="text">'+desctext+'</div>');
+      } else {
+          main.find($(".js-property-description")).html('<div class="js-edit-text edit-text" data-type="text">'+data+'</div>');
+        }
 
         if (listingData.AddrDisplay != '' && listingData.AddrDisplay != null) {
           main.find(".js-property-addressdisp").html('<div class="js-edit-text edit-text" position="custom" type="custom">' + listingData.AddrDisplay + '</div>');
@@ -227,8 +253,8 @@ var template = {
             '<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">' +
               '<tr class="js-theme-modifier" modifier-type="background"> <td valign="middle" style="padding: 20px;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="font-size:15px;"> <td class="js-second-logo" valign="middle" width="100%" align="center" style="border:none;color:#FFFFFF;"></td></tr></table> </td></tr>' + 
                '</table>' +
-               '<table align="center" width="1124" border="0" cellspacing="0" cellpadding="0">'+
-                    '<tr>'+
+                  '<table align="center" width="1124" border="0" cellspacing="0" cellpadding="0">'+
+                      '<tr>'+
                         '<td align="center" class="js-small-image" width="33.3%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; padding: 5px 20px 0 30px;">'+
                             '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="200" width="100%">'+
                                 '<tr>'+
@@ -259,17 +285,25 @@ var template = {
                           '<tr>'+ 
                             '<td width="50%" style="padding: 5px 0; vertical-align:top">'+
                               '<table class="js-theme-modifier" modifier-type="border" width="100%" border="0" cellspacing="0" cellpadding="0" >' +  
-                                 '<tr>'+ 
-                                  '<td class="js-property-addressdisp js-theme-modifier" modifier-type="text" style="padding:5px 10px 0 10px; color: #002B5E; font-weight:500; font-size: 28px;" valign="middle" align="center"></td>'+ 
-                                 '</tr>'+
-                                 '<tr>'+ 
-                                  '<td class="js-theme-modifier" modifier-type="text" style="padding:5px 10px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;line-height:16px;font-size: 15px;text-align:center;"> <div class="js-property-description"></div></td>'+ 
-                                 '</tr>' + 
-                                 '<tr>'+
-                                  '<td class="js-property-price js-theme-modifier" modifier-type="text" style="padding:1px 10px 2px 10px; color: #000; font-weight:bold; font-size: 25px;" valign="middle" align="center"></td>'+
-                                 '</tr>'+
-                              '</table>' +
+                                  '<tr>'+ 
+                                    '<td width="100%" class="js-property-addressdisp js-theme-modifier" modifier-type="text" style="padding:5px 10px 0 10px; color: #002B5E; font-weight:500; font-size: 28px;" valign="middle" align="center"></td>'+ 
+                                  '</tr>'+
+                                  '<tr>'+ 
+                                    '<td width="100%" class="js-theme-modifier" modifier-type="text" style="padding:5px 10px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;line-height:16px;font-size: 15px;text-align:center;"> <div class="js-property-description"></div></td>'+ 
+                                  '</tr>' + 
+                                '</table>' +
                            '</td>'+ 
+                        '</tr>'+
+                        '<tr>'+
+                          '<td width="100%" style="padding: 5px 0; vertical-align:top">'+
+                            '<table class="js-theme-modifier" modifier-type="border" width="100%" border="0" cellspacing="0" cellpadding="0" >' +  
+                              '<tr>'+ 
+                                '<td class="js-property-price js-theme-modifier" modifier-type="text" style="float: left;width: 33.33%; color: #000; font-weight:bold; font-size: 25px;" valign="middle" align="center"></td>'+
+                                '<td class="js-property-commonCharges js-theme-modifier" modifier-type="text" style="display: block;float: left;width: 33.33%; color: #000; font-weight:bold; font-size: 25px; " valign="middle" align="center"></td>'+
+                                '<td class="js-property-taxes js-theme-modifier" modifier-type="text" style="display: block;float: left;width: 33.33%; color: #000; font-weight:bold; font-size: 25px;" valign="middle" align="center"></td>'+
+                              '</tr>'+
+                            '</table>' +
+                          '</td>'+ 
                         '</tr>'+
                         '<tr>'+
                           '<td style="padding:0 20px;">' +

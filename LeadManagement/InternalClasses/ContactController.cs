@@ -481,14 +481,8 @@ namespace Gabriels.CRM.LeadManagement
 
 
             try
-            {
-                
-
-                var watch1 = Stopwatch.StartNew();
+            {                                
                 DataSet tags = DbHelperSQL.RunProcedure("usp_CRM_GetContactTags", parameters, "Tags");
-                watch1.Stop();
-                var elapsedMs1 = watch1.ElapsedMilliseconds;
-                ExceptionLogger.LogException(new CRMException(String.Format("getting contact tags - {0};", elapsedMs1)));
 
                 if (tags != null)
                 {
