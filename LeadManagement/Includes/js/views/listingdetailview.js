@@ -116,7 +116,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
 
                          listingResult = $.extend({}, api.getViewCache("addon").parseRawData(), listingResult);
                          console.log(listingResult);
-                         
+
                          if (showingPermissions != PermissionsEnum.FULL) {
                              $("#btn_addShowing").parent().hide();
                          }
@@ -256,6 +256,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              api.getlistingImpressionsReportData({ IdListing: api.getViewCache("idListing"), Mode: 2 }, function (response) {
                  if (response.Status) {
                      var listingImpressionsData = response.Data.listingImpressionsReportData.Impressions;
+
                      var listingLeadData = response.Data.listingImpressionsReportData.LeadData;
                      var sites = response.Data.listingImpressionsReportData.Sites;
                      var dates = response.Data.listingImpressionsReportData.reportDates;
@@ -269,7 +270,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          if (dates.length == 1) {
                              subtitleDateRange = monthNames[reportFirstDate.getMonth()] + ", " + reportFirstDate.getFullYear();
                          } else {
-                             subtitleDateRange = monthNames[reportFirstDate.getMonth()] + ", " + reportFirstDate.getFullYear() + " - " + monthNames[reportLastDate.getMonth()] + ", " + reportLastDate.getFullYear();
+                             subtitleDateRange = monthNames[reportFirstDate.getMonth()] + ", " + reportFirstDate.getFullYear() + " - " + monthNames[reportLastDate.getMonth() - 1] + ", " + reportLastDate.getFullYear();
                          }
                      }
 
@@ -281,7 +282,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
 
                      resultChartData.push(sites);
                      detailChartData.push(sites);
-
+                     if (listingImpressionsData.length > 1) {
+                         listingImpressionsData.pop();
+                     }
                      $.each(listingImpressionsData, function (ind, ele) {
                          var d = new Date(ele["Date"]);
                          ele["DisplayDate"] = monthNames[d.getMonth()] + ", " + d.getFullYear();
@@ -293,8 +296,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          var tempDetail = new Array(columnNumber);
                          var tempResult = new Array(columnNumber);
 
-
                          tempResult[0] = ele["DisplayDate"];
+
                          $.each(ele["SitesResultPageImpressions"], function (ind, ele) {
                              tempResult[ind + 1] = ele.Value;
                          });
@@ -324,8 +327,11 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                      });
 
                      var impressions = listingImpressionsData.filter(function (ele) {
-                         //return (new Date(ele.Date)).getMonth() == (new Date()).getMonth() - 1;
-                         return (new Date(ele.Date)).getMonth() == (new Date()).getMonth();
+                         if (dates.length > 1) {
+                             return (new Date(ele.Date)).getMonth() == (new Date()).getMonth() - 1;
+                         } else {
+                             return (new Date(ele.Date)).getMonth() == (new Date()).getMonth();
+                         }
                      });
 
                      var html = UIManager.getTemplate({ path: "misc/", template: "impressions", data: { Leads: listingLeadData, Impressions: impressions} });

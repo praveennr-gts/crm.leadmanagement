@@ -74,7 +74,7 @@
                     <ul class="separate-sections">
                         <li>
                             <h4>Click-Through Rates</h4>
-                            <h4><span class="blue">{{ClickThroughsTotal}}%</span>
+                            <h4><span class="blue">{{ClickThroughsImpressionsTotal}}%</span>
 							{{#ClickThroughsTotalRate}}
                                 {{#ClickThroughsRateIncreased}}
                                 <span class="green subtitle">+{{ClickThroughsTotalRate}} % <i class="icon-circle-arrow-up"></i></span>

@@ -178,7 +178,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             ResultPageImpressionsTotal = String.Format("{0:n0}",resultImpressionsTotal);
             DetailPageImpressionsTotal = String.Format("{0:n0}", detailsImpressionsTotal);
-            ClickThroughsImpressionsTotal = String.Format("{0:n0}", ClickThroughsTotal);
+            ClickThroughsImpressionsTotal = String.Format("{0:0.00}", ClickThroughsTotal);
         }
         public Impressions(List<SiteReport> SiteReports, List<SiteReport> PreviousPeriodSiteReports, string ReportDate)
         {
@@ -231,7 +231,7 @@ namespace Gabriels.CRM.LeadManagement
 
             ResultPageImpressionsTotal = String.Format("{0:n0}", resultImpressionsTotal);
             DetailPageImpressionsTotal = String.Format("{0:n0}", detailsImpressionsTotal);
-            ClickThroughsImpressionsTotal = String.Format("{0:n0}", ClickThroughsTotalRate);
+            ClickThroughsImpressionsTotal = String.Format("{0:0.00}", ClickThroughsTotal);
 
         }
         public Impressions ()
