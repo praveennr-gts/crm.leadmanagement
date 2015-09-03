@@ -497,6 +497,7 @@
                     if ($(this).val() == 0) {
                         myEditor.setData("");
                         myEditor.updateElement();
+                        wizard.el.find("input[name='campaignname']").val("[Blank] - " + getTodayDate().replace(/\//g, ""));
                         card.el.find("input[name='Subject']").val("");
                         card.el.find("input[name='DefaultCC']").val("");
                         card.el.find("input[name='DefaultBCC']").val("");
@@ -508,8 +509,8 @@
                             if (response.Status) {
                                 var result = response.Data.template;
                                 myEditor.setData(result.Body);
-
                                 myEditor.updateElement();
+                                wizard.el.find("input[name='campaignname']").val(result.Name + " - " + getTodayDate().replace(/\//g, ""));
                                 card.el.find("input[name='Subject']").val(result.Subject);
                                 card.el.find("input[name='DefaultCC']").val(result.DefaultCC);
                                 card.el.find("input[name='DefaultBCC']").val(result.DefaultBCC);
@@ -557,7 +558,9 @@
                 return valid;
             });
             wizardModal.cards["confirm"].on("loaded", function (card) {
-                card.el.find("input[name='campaignname'], input[name='calendardate'], select[name='calendartime']").val("");
+                
+                card.el.find(" input[name='calendardate'], select[name='calendartime']").val("");
+                //card.el.find("input[name='campaignname'], input[name='calendardate'], select[name='calendartime']").val("");
                 card.el.find("#campaign .col-sm-6, #calendar .col-sm-4").hide();
                 $.uniform.update();
 
@@ -569,7 +572,7 @@
                         else card.el.find("#calendar .col-sm-4").show();
                     } else {
                         if (id == "campaign") {
-                            card.el.find("input[name='campaignname']").val("");
+                            //card.el.find("input[name='campaignname']").val("");
                             card.el.find("#campaign .col-sm-6").hide();
                         } else {
                             card.el.find("input[name='calendardate'], select[name='calendartime']").val("");
@@ -586,6 +589,7 @@
             });
 
             wizardModal.cards["preview"].on("selected", function (card) {
+                
                 var data = wizardModal.getWizardFormData();
                 document.getElementById('previewer').contentWindow.document.body.innerHTML = "";
                 wizard.disableNextButton();
@@ -616,7 +620,8 @@
                 //var selectedIds = $("select[name='idcontacts']").val();
                 wizard.disableNextButton();
                 card.el.find("#confirm").html("<i class='icon-spinner icon-spin'></i>");
-                card.el.find("input[name='campaignname'], input[name='calendardate'], select[name='calendartime']").val("");
+                //card.el.find("input[name='campaignname'], input[name='calendardate'], select[name='calendartime']").val("");
+                card.el.find("input[name='calendardate'], select[name='calendartime']").val("");
                 card.el.find("#campaign .col-sm-6, #calendar .col-sm-4").hide();
                 card.el.find(".icheck").iCheck('uncheck');
                 card.el.find(".popover").remove();
@@ -660,8 +665,8 @@
                 }).concat($.grep(wizardModal.predefinedtaggroups, function (group) {
                     return ($.inArray(group.IdTag, selectedTagIds) > -1);
                 }));
-                
-                console.log(selectedTagGroups);
+
+                //console.log(selectedTagGroups);
 
                 var selectedLeadTypesIds;
                 selectedLeadTypesIds = $.map(wizardModal.el.find(".contacts .tag.leadtype"), function (ele) {

@@ -78,7 +78,8 @@ namespace LeadManagement.Includes.ajax
                                 lead.ChildContacts = ContactController.GetChildContacts(lead.IdContact).ToArray();
                                 returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Message = "", Status = true, Data = new { childContacts = lead.ChildContacts } });
                             }
-                            
+
+
                             
                         }
 
