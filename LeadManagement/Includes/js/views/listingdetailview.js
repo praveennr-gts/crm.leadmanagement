@@ -258,6 +258,11 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                      var listingImpressionsData = response.Data.listingImpressionsReportData.Impressions;
 
                      var listingLeadData = response.Data.listingImpressionsReportData.LeadData;
+                     var leadCount = listingLeadData.length;
+                     $.each(listingLeadData, function (ind, ele) {
+                         ele["LeadStatusName"] = getKeyByValue(api.getLeadStatus(), ele["LeadStatus"]);
+                     });
+
                      var sites = response.Data.listingImpressionsReportData.Sites;
                      var dates = response.Data.listingImpressionsReportData.reportDates;
 
@@ -337,6 +342,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                      var html = UIManager.getTemplate({ path: "misc/", template: "impressions", data: { Leads: listingLeadData, Impressions: impressions} });
 
                      $("#Impressions").html(html);
+                     $("#Impressions").find("#lbl_count").html(leadCount);
                      $(".uniform").uniform();
 
                      $("body").on("change", "#chartType", function () {
