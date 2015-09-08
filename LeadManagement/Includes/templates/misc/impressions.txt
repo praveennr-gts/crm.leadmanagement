@@ -119,24 +119,24 @@
         <table class="table table-normal">
             <thead>
                 <tr>
-                    <th>Listing Inquiries</th>
-                    <th colspan="3" >
+                    <th colspan="3">Listing Inquiries</th>
+                    <th>
                         <span id="lbl_count" class="label label-green" style="float:right"></span>
                     </th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
-                    <td width="15%">Lead Status</td>
+                    <td width="20%">Date</td>                    
                     <td width="15%">Name</td>
-                    <td width="20%">Date</td>
+                    <td width="15%">Status</td>                    
                     <td width="50%">Message</td>
                 </tr>
                 {{#Leads}}
                 <tr>
-                    <td>{{LeadStatusName}}</td>
+                    <td>{{InquiryDate}}</td>                    
                     <td><a href="/LeadDetail/{{IdLead}}">{{Name}}</a></td>
-                    <td>{{InquiryDate}}</td>
+                    <td>{{LeadStatusName}}</td>
                     <td>{{InquiryMessage}}</td>
                 </tr>
                 {{/Leads}}

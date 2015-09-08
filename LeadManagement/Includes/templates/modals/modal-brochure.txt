@@ -43,18 +43,24 @@
 				  		<div class="document-view js-document-view" active="true">
 				  			<a class="flyer-type common-type js-select-type" id="000" type="0">
 				  				<figure>
-				  					<span class="inside-object image"></span>
-				  					<span class="inside-object text"></span>
-				  					<span class="inside-object text"></span>
-				  					<span class="inside-object text"></span>
-				  				</figure> Real Estate Flyer 
+				  					<span class="inside-object text" style="height: 5%; margin-top: 10%;"></span>
+				  					<span class="inside-object image" style="margin-top: 0;"></span>
+				  					<div style="height: 13%;margin-left: 11.5%; margin-right: 11.5%; margin-top: -9%;">
+					  					<span class="inside-object text" style="width: 32%; float:left; height: 100%;"></span>
+					  					<span class="inside-object text" style="width: 32%; float:left; height: 100%;margin-left: 1%;"></span>
+					  					<span class="inside-object text" style="width: 32%; height: 100%; float:left; margin-left: 1%; "></span>
+				  					</div>
+				  					<span class="inside-object text" style="margin-top: 0; height:3%;"></span>
+				  					<span class="inside-object text" style="margin-top: 0; height:5%;"></span>
+				  					<span class="inside-object text" style="margin-top: 0; height:5%;"></span>
+				  				</figure> Property Flyer
 				  				<div class="dimensions">8.5" × 11"</div>
 				  			</a>
 				  			<a class="flyer-type common-type js-select-type" id="001" type="0">
 				  				<figure style="height: 120px;">
 				  					<span class="inside-object text" style="width: 87%; height:10%;"></span>
 				  					<span class="inside-object image" style="height: 70%; margin-top: 4%; width: 87%;"></span>
-				  				</figure> Real Estate Flyer 
+				  				</figure> Postcard 
 				  				<div class="dimensions">8.5" × 5.5" (2 pages)</div>
 				  			</a>
 				  			<a class="flyer-type common-type js-select-type" id="002" type="0">
@@ -78,7 +84,7 @@
 					  					<span class="inside-object text" style="margin-top: 0; width: 40%; height: 100%; float:right; margin-left: 1%;"></span>
 				  					</div>
 				  					<span class="inside-object text" style="margin-top: 0; height: 9%;"></span>
-				  				</figure> Real Estate Flyer 
+				  				</figure> Fact Sheet
 				  				<div class="dimensions">8.5" × 11"</div>
 				  			</a>
 							
@@ -93,8 +99,8 @@
 					  					<span class="inside-object text" style="width: 30%; float:left; margin-top: 0; margin-right: 2%; height: 100%;"></span>
 					  					<span class="inside-object text" style="margin-top: 0; width: 67%; height: 100%; float:right; margin-left: 1%; "></span>
 				  					</div>				  					
-				  				</figure> Real Estate Flyer 
-				  				<div class="dimensions">8.5" × 14"</div>
+				  				</figure> Windows Card
+				  				<div class="dimensions">8.5" × 14" (Legal)</div>
 				  			</a>
 							<a class="flyer-type common-type js-select-type" id="004" type="0">
 				  				<figure style="height: 120px;">
@@ -104,7 +110,7 @@
 					  					<span class="inside-object text" style="margin-top: 0; width: 49%; height: 100%; float:right; margin-left: 1%; "></span>
 				  					</div>	
 				  				<span class="inside-object text" style="width: 60%; height:5%;"></span>	
-				  				</figure> Real Estate Flyer 
+				  				</figure>Show Sheet
 				  				<div class="dimensions">Letter (2 pages)</div>
 				  			</a> 
 
@@ -123,19 +129,9 @@
 				  					</div>
 					  				<span class="inside-object text" style="height: 28%;"></span>
 					  				<span class="inside-object text" style="height: 5%;margin-top:0;"></span>	
-				  				</figure> Real Estate Flyer 
-				  				<div class="dimensions">4 Page(PostCard)</div>
+				  				</figure> Bi-Fold Brochure
+				  				<div class="dimensions">11" x 17"</div>
 				  			</a>
-				  		<!--<a class="flyer-type common-type js-select-type" id="006" type="0">
-				  				<figure>
-				  					<span class="inside-object image"></span>
-				  					<span class="inside-object text"></span>
-				  					<span class="inside-object text"></span>
-				  					<span class="inside-object text"></span>
-				  				</figure> Real Estate Flyer 
-				  				<div class="dimensions">4 PAGE</div>
-				  			</a>-->
-
 				  		</div>
 
 				  		<!-- Property Brochure Section-->

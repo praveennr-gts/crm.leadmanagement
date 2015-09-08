@@ -14,16 +14,7 @@ var template = {
    "layouts":[
       {
          "name":"header",
-         "layouts":[
-            {
-               "id":0,
-               "name":"logo right"
-            },
-            {
-               "id":1,
-               "name":"logo left"
-            }
-         ]
+         "layouts":''
       },{
          "name":"image",
          "layouts":[
@@ -41,12 +32,12 @@ var template = {
          "layouts":[
             {
                "id":0,
-               "name":"wide",
+               "name":"One Column",
                "wordsnumber":120
             },
             {
                "id":1,
-               "name":"narrow",
+               "name":"Two Column",
                "wordsnumber":75
             }
          ]
@@ -66,16 +57,7 @@ var template = {
          ]
       },{
          "name":"footer",
-         "layouts":[
-            {
-               "id":0,
-               "name":"centered"
-            },
-            {
-               "id":1,
-               "name":"left aligned"
-            }
-         ]
+         "layouts":''
       },{
          "name":"theme",
          "layouts":[
@@ -94,6 +76,22 @@ var template = {
          ]
       }
    ],
+    changeTextLayout : function(layout, documentType) {
+      var oneColumn = $(".one-column");
+      var towColumn = $(".two-column");
+      switch (layout) {
+        case "0":
+          oneColumn.css("display", "block");
+          towColumn.css("display", "none");
+          this.informer(type, layout);
+          break;
+        case "1":
+          oneColumn.css("display", "none");
+          towColumn.css("display", "block");
+          this.informer(type, layout);
+          break;
+      }
+    },
     addData: function(generateBrochure, data) {
         var me = generateBrochure;
         var listingData = me.listingData;
@@ -116,8 +114,15 @@ var template = {
             main.find($(".js-property-description")).html(data);
         };
 
-        me.companyLogo(me.agentData, ".js-header-logo", "white");
-        me.companyLogo(me.agentData, ".js-second-logo", "black");
+        if (listingData.AddrDisplay != '' && listingData.AddrDisplay != null) {
+          main.find(".js-property-addressdisp").html(listingData.AddrDisplay);
+        }
+
+        el = main.find(".js-property-price");
+          if (listingData.Price != '' && listingData.Price != null) el.text(listingData.Price);
+
+        me.companyLogo(me.agentData, ".js-header-logo", "white", "500");
+        me.companyLogo(me.agentData, ".js-second-logo", "black", "500");
 
         //add agent details
        me.addAgentData(agentData);
@@ -125,7 +130,7 @@ var template = {
     },
 
    "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
-    '<tr>'+
+      '<tr>'+
         '<td>'+
             '<table bgcolor="#FFF" class="js-main-container" width="1124" align="center" border="0" cellpadding="0" cellspacing="0">'+
 
@@ -191,57 +196,117 @@ var template = {
                     '</td>'+
                 '</tr>'+
 
-                '<tr class="js-agent">'+
-                    '<td valign="top" style="padding:10px 20px 20px; font-size:16px; color: #333">'+
-                        '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
-                            '<tr>'+
-                                '<td width="50%" valign="top" style="padding:10px">'+
-                                    '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
-                                        '<tr>' +
-                                            '<td style="padding:10px 0; font-size:14px; color:#222"></td>' +
-                                            '<a style="color:#002B5E; font-weight:bold; text-decoration:none;" class="js-agent-name js-theme-modifier" modifier-type="text" target="_blank"></a>' +
-                                        '</tr>' +
+                '<tr>'+ 
+                    '<td width="100%" style="vertical-align:top">'+
+                      '<table class="js-theme-modifier" modifier-type="border" width="100%" border="0" cellspacing="0" cellpadding="0" >' +  
+                        '<tr>'+ 
+                          '<td class="js-property-addressdisp js-theme-modifier" valign="top" modifier-type="text" style="width:80%;  float: left; color: #002B5E; font-weight:500; font-size: 30px;padding: 10px 0 0 30px;" valign="right"></td>'+ 
+                          '<td class="js-property-price js-theme-modifier" valign="top"  modifier-type="text" style="float: right; width: 20%; color: #002B5E;  font-weight:500; font-size: 30px;padding: 10px 30px 0 0;" valign="right" align="right"></td>'+
+                        '</tr>'+
+                      '</table>' +
+                    '</td>'+ 
+                '</tr>'+
 
-                                        '<tr>' +
-                                            '<td>' +
-                                                '<table class="js-agent-layout" width="100%" border="0" cellpadding="0" cellspacing="0">' +
-                                                    '<tr>' +
-                                                        '<td class="js-agent-photo" width="80" height="102" style="padding:0 10px 0 0" valign="top"></td>' +
-                                                        '<td class="js-agent-details" valign="top" align="left">' +
-                                                            '<table border="0" cellpadding="0" cellspacing="0">' +
-                                                                '<tr>'+
-                                                                    '<td style="padding-top:5px; padding-left:3px; font-size:15px; color:#333;" class="js-agent-email"></td>' +
-                                                                '</tr>'+
-                                                                '<tr>'+
-                                                                    '<td style="padding-top:2px; padding-left:3px; font-size:15px; color:#333;" class="js-agent-phoneM"></td>' +
-                                                                '</tr>'+
-                                                                '<tr>'+
-                                                                    '<td style="padding-top:2px; padding-left:3px; font-size:15px; color:#333;" class="js-agent-phoneO"></td>' +
-                                                                '</tr>'+
-                                                                '<tr>'+
-                                                                    '<td style="padding-top:2px; padding-left:3px; font-size:15px; color:#333;" class="js-agent-description"></td>' +
-                                                                '</tr>'+
-                                                            '</table>'+
-                                                        '</td>'+
-                                                    '</tr>'+
-                                                '</table>'+
-                                            '</td>'+
-                                        '</tr>'+
-                                    '</table>'+
-                                '</td>' +
-                                '<td width="50%" valign="top" style="padding:10px">' +
-                                    '<table class="js-text" width="100%" align="right" border="0" cellpadding="0" cellspacing="0">' +
-                                        '<tr>' +
-                                            '<td class="js-property-price js-theme-modifier" modifier-type="text" align="right" style="color:#002B5E; font-weight:bold; padding:0 0 10px"></td>' +
-                                        '</tr>'+
-                                        '<tr>'+
-                                            '<td align="right" class="js-property-description" style="font-size:15px"></td>' +
-                                        '</tr>'+
-                                    '</table>'+
+                '<tr class="js-agent" height="0">'+
+                    '<td class="two-column" height="335" width="100%" valign="top" style="padding:0 20px 20px; font-size:16px; color: #333;display:none">'+
+                      '<table border="0" cellpadding="0" cellspacing="0">'+
+                        '<tr>'+
+                          '<td valign="top" width="50%" style="padding:10px">'+
+                              '<table border="0" cellpadding="0" cellspacing="0">'+
+                                  
+                                  '<tr>' +
+                                    '<td>' +
+                                      '<table class="js-agent-layout" border="0" cellpadding="0" cellspacing="0">' +
+                                          '<tr>' +
+                                              '<td class="js-agent-photo" width="80" height="102" style="padding:0 10px 0 0" valign="top"></td>' +
+                                              '<td class="js-agent-details" valign="top" align="left">' +
+                                                  '<table border="0" cellpadding="0" cellspacing="0">' +
+                                                      '<tr>' +
+                                                        '<td style="padding-top:5px; padding-left:3px; font-size:15px; color:#333;">' +
+                                                          '<a style="color:#002B5E; font-weight:bold; text-decoration:none;" class="js-agent-name js-theme-modifier" modifier-type="text" target="_blank"></a></td>' +
+                                                      '</tr>' +
+                                                      '<tr>'+
+                                                          '<td style="padding-top:5px; padding-left:3px; font-size:15px; color:#333;" class="js-agent-email"></td>' +
+                                                      '</tr>'+
+                                                      '<tr>'+
+                                                          '<td style="padding-top:2px; padding-left:3px; font-size:15px; color:#333;" class="js-agent-phoneM"></td>' +
+                                                      '</tr>'+
+                                                      '<tr>'+
+                                                          '<td style="padding-top:2px; padding-left:3px; font-size:15px; color:#333;" class="js-agent-phoneO"></td>' +
+                                                      '</tr>'+
+                                                      '<tr>'+
+                                                        '<td style="padding-top:2px; padding-left:3px; font-size:15px; color:#333;" class="js-agent-description"></td>' +
+                                                      '</tr>'+
+                                                  '</table>'+
+                                              '</td>'+
+                                          '</tr>'+
+                                      '</table>'+
+                                    '</td>'+
+                                  '</tr>'+
+                              '</table>'+
+                          '</td>' +                              
+                          '<td valign="top" width="50%" style="padding:10px; font-size:16px; color: #333">'+
+                            '<table border="0" cellpadding="0" cellspacing="0">'+
+                              '<tr>'+
+                                '<td valign="top" style="padding:0px">' +
+                                  '<table class="js-text"  align="right" border="0" cellpadding="0" cellspacing="0">' +
+                                    '<tr>'+
+                                      '<td align="right" class="js-property-description" style="font-size:15px;text-align:justify"></td>' +
+                                    '</tr>'+
+                                  '</table>'+
                                 '</td>'+
-                            '</tr>'+
-                        '</table>'+
+                              '</tr>'+
+                            '</table>'+
+                          '</td>'+
+                        '</tr>'+
+                      '</table>'+
                     '</td>'+
+                '</tr>'+
+
+                '<tr>'+
+                  '<td class="one-column" width="100%" >'+
+                    '<table border="0" cellpadding="0" cellspacing="0">'+
+                      '<tr>'+ 
+                        '<td width="100%" height="130" class="js-theme-modifier" modifier-type="text" style="padding:10px 30px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;font-size: 16px;text-align:justify;"> <div class="js-property-description" style="vertical-align:middle;overflow:hidden;"></div></td>'+
+                      '</tr>' + 
+                      '<tr>'+
+                          '<td valign="top" height="205" style="padding:10px 30px;">'+
+                                    '<table border="0" cellpadding="0" cellspacing="0">'+
+                                        
+                                        '<tr>' +
+                                          '<td>' +
+                                            '<table class="js-agent-layout" border="0" cellpadding="0" cellspacing="0">' +
+                                                '<tr>' +
+                                                    '<td class="js-agent-photo" width="80" height="102" style="padding:0 10px 0 0" valign="top"></td>' +
+                                                    '<td class="js-agent-details" valign="top" align="left">' +
+                                                        '<table border="0" cellpadding="0" cellspacing="0">' +
+                                                            '<tr>' +
+                                                              '<td style="padding-top:5px; padding-left:3px; font-size:15px; color:#333;">' +
+                                                                '<a style="color:#002B5E; font-weight:bold; text-decoration:none;" class="js-agent-name js-theme-modifier" modifier-type="text" target="_blank"></a></td>' +
+                                                            '</tr>' +
+                                                            '<tr>'+
+                                                                '<td style="padding-top:5px; padding-left:3px; font-size:15px; color:#333;" class="js-agent-email"></td>' +
+                                                            '</tr>'+
+                                                            '<tr>'+
+                                                                '<td style="padding-top:2px; padding-left:3px; font-size:15px; color:#333;" class="js-agent-phoneM"></td>' +
+                                                            '</tr>'+
+                                                            '<tr>'+
+                                                                '<td style="padding-top:2px; padding-left:3px; font-size:15px; color:#333;" class="js-agent-phoneO"></td>' +
+                                                            '</tr>'+
+                                                            '<tr>'+
+                                                              '<td style="padding-top:2px; padding-left:3px; font-size:15px; color:#333;" class="js-agent-description"></td>' +
+                                                            '</tr>'+
+                                                        '</table>'+
+                                                    '</td>'+
+                                                '</tr>'+
+                                            '</table>'+
+                                          '</td>'+
+                                        '</tr>'+
+                                    '</table>'+
+                          '</td>' +  
+                      '</tr>'+
+                    '</table>'+
+                  '</td>'+
                 '</tr>'+
 
                 '<tr bgcolor="#002B5E" class="js-theme-modifier" modifier-type="background" style="color:#FFFFFF;">'+
@@ -249,6 +314,6 @@ var template = {
                 '</tr>'+
             '</table>'+
         '</td>'+ 
-    '</tr>'+
-'</table>'
+      '</tr>'+
+    '</table>'
 }

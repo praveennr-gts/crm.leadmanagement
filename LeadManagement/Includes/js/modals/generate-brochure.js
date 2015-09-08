@@ -27,7 +27,8 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     generateBrochure.listingData = '';
     generateBrochure.agentData = '';
     generateBrochure.agentDataCustom = '';
-    generateBrochure.flyerContent = { agentDetail: '', propertyDetail: '' };
+    //multipleEdits will have inside an array which will be used to store the value of the edited text; structure [{id: 0, data: "data"},{id: 1, data: "data"}] 
+    generateBrochure.flyerContent = { agentDetail: '', propertyDetail: '', multipleEdits: '' }; 
     generateBrochure.editTextButton = '<div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>';
     generateBrochure.paginationCurrentPage = '';
     generateBrochure.lastKnownHeight = '';
@@ -517,7 +518,8 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
 
         //add editing event
         $(".js-edit-text").on('click', function (event) {
-            $(this).attr("type") == "custom" ? me.template.textEditor(event, me) : me.textEditor(event);
+            var id = $(this).parent().data('id');
+            $(this).attr("type") == "custom" ? me.template.textEditor(event, me) : me.textEditor(event, null, id);
         });
 
         this.addEditTags();
@@ -773,13 +775,17 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         };
     };
 
-    generateBrochure.textEditor = function (e) {
+    generateBrochure.textEditor = function (e, undefined, id) {
         var me = this,
             el = $(e.currentTarget);
 
         var reg1 = /<\/?[^>]+(>|$)/g, // used to remove all html tags the first time text is processed
             reg2 = /<br\s*[\/]?>/gi,  // used to replace br tags with line brakes each time the text is edited for the 2nd time ++
             reg3 = /\r\n|\r|\n/g;     // used to replace line brakes with br tags when the text is added back the html template
+
+        me.flyerContent.propertyDetail = me.flyerContent.multipleEdits != '' ?
+        me.flyerContent.multipleEdits[id].data :
+        me.flyerContent.propertyDetail;
 
         var agentDetail = me.flyerContent.agentDetail != '' ?
                 me.flyerContent.agentDetail.replace(reg2, "\n") :
@@ -824,6 +830,8 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             (type == "agent") ?
                 me.flyerContent.agentDetail = content :
                 me.flyerContent.propertyDetail = content;
+                me.flyerContent.multipleEdits != '' ? me.flyerContent.multipleEdits[id].data = content : '';
+ 
             //TODO:rdumitrescu add description
             el.empty().html(me.limitWords(content, wordNumber - (me.occurrences(content, '<br/>', false) * 6)) + me.editTextButton);
             $(".js-edit-box").remove();
