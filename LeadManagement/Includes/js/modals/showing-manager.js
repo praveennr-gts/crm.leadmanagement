@@ -27,7 +27,8 @@
                                                     { Value: 5, Key: "Scheduled - Transferred to Agent" },
                                                     { Value: 6, Key: "Follow-up - Left Owner Message" },
                                                     { Value: 7, Key: "Follow-up - Transferred To Agent" },
-                                                    { Value: 8, Key: "Follow-up - See Note" }
+                                                    { Value: 8, Key: "Follow-up - See Note" },
+                                                    { Value: 9, Key: "Cancelled" }
                                                 ];
 
     showingManager.render = function (parentNode, listingData) {
