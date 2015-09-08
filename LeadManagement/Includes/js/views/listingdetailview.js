@@ -275,7 +275,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          if (dates.length == 1) {
                              subtitleDateRange = monthNames[reportFirstDate.getMonth()] + ", " + reportFirstDate.getFullYear();
                          } else {
-                             subtitleDateRange = monthNames[reportFirstDate.getMonth()] + ", " + reportFirstDate.getFullYear() + " - " + monthNames[reportLastDate.getMonth() - 1] + ", " + reportLastDate.getFullYear();
+                             subtitleDateRange = monthNames[reportFirstDate.getMonth()] + ", " + reportFirstDate.getFullYear() + " - " + monthNames[reportLastDate.getMonth()] + ", " + reportLastDate.getFullYear();
                          }
                      }
 
@@ -287,9 +287,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
 
                      resultChartData.push(sites);
                      detailChartData.push(sites);
-                     if (listingImpressionsData.length > 1) {
+                     /*if (listingImpressionsData.length > 1) {
                          listingImpressionsData.pop();
-                     }
+                     }*/
                      $.each(listingImpressionsData, function (ind, ele) {
                          var d = new Date(ele["Date"]);
                          ele["DisplayDate"] = monthNames[d.getMonth()] + ", " + d.getFullYear();
