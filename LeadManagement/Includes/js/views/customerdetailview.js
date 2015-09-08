@@ -681,6 +681,8 @@
         },
 
         updateLaunchStatus: function () {
+            var adminMode = (api.getUserType() == "Broker");
+            if (!adminMode) return;
             if ($(".js-color-table").attr("state") == "preview") {
 
                 //get id of the launch statuses
@@ -845,8 +847,11 @@
                         });
                     };
 
-                    //add Edit button
-                    $("#countDown").append('<a class="js-edit-chart edit-chart"><i class="icon-edit"></i>Edit</a>');
+                    //add Edit button - admin login only
+                    var adminMode = (api.getUserType() == "Broker");
+                    if (adminMode) {
+                        $("#countDown").append('<a class="js-edit-chart edit-chart"><i class="icon-edit"></i>Edit</a>');
+                    }
                     $(".js-done-editing").on("click", function () {
                         $(".js-color-table").attr("state", "preview");
                         $(".js-edit-chart").html('<i class="icon-edit"></i>Edit');
@@ -1244,7 +1249,7 @@
                                 $("#activityHistory").show();
                                 if (result.ActivitiesFiltered.length <= 10) {
                                     $("#showall").closest("tr").hide();
-                                } 
+                                }
                                 $("#leadChart").hide();
 
                                 $("#activityHistory table").find('tr.datarow:gt(9)').hide(); //gt is jquery selector that counts from 0
