@@ -58,6 +58,24 @@ namespace Gabriels.CRM.LeadManagement
             }
             set { }
         }
+        public Double RealEstateTaxMonthlyUnformatted
+        {
+            get
+            {
+                return (!_EneListing.ContainsKey("RealEstateTaxAnnual") || String.IsNullOrEmpty(Convert.ToString(_EneListing["RealEstateTaxAnnual"]))) ? 0 : Convert.ToDouble(_EneListing["RealEstateTaxAnnual"]) / 12;
+            }
+            set { }
+        }
+        public string RealEstateTaxMonthly
+        {
+            get
+            {
+                return _EneListing.ContainsKey("RealEstateTaxAnnual")
+                           ? String.Format("{0:C}", Convert.ToDouble(_EneListing["RealEstateTaxAnnual"]) / 12)
+                           : "";
+            }
+            set { }
+        }
         public Double MonthlyCCMaintainenceUnformatted
         {
             get
@@ -76,6 +94,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             set { }
         }
+
         public Double RealEstateTaxAnnualUnformatted
         {
             get
