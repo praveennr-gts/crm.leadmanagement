@@ -669,6 +669,11 @@ namespace Gabriels.CRM.LeadManagement
             return ContactController.GetContactTags(IdAccount, IdAccountGroup);
         }
 
+        public List<CustomWidgetConfig> GetCustomWidgetConfigurations()
+        {
+            return CustomWidgetController.GetCustomWidgetConfigurations(IdAccount, IdAccountGroup);
+        }
+
         public List<MassEmailCampaign> GetMassEmails()
         {
             return CampaignController.GetMassEmailCampaign(IdAccountGroup, IdAccount, this.UserType == UserType.Broker? null : this.IdUser);
@@ -2327,13 +2332,15 @@ namespace Gabriels.CRM.LeadManagement
 
                         status = LeadController.UpdateCustomerInfo(Parameters.GetInt("IdLead"), 
                             Parameters.GetString("IdAgentSales"),
-                            Parameters.GetString("IdAgentSim"), 
                             Parameters.GetString("IdAgentCsm"), 
                             Parameters.GetInt("IdContractTerm"),
                             Parameters.GetInt("IdWebsite"),
                             Parameters.GetInt("ImplementationCycle"),
+                            Parameters.GetInt("ImplementationType"),
                             Parameters.GetIntOrNull("Powering_Affinity"),
                              Parameters.GetIntOrNull("Powering_Xcelerate"),
+                             Parameters.GetIntOrNull("Implementation_Affinity"),
+                             Parameters.GetIntOrNull("Implementation_Xcelerate"),
                             Parameters.GetString("BetaSiteUrl"),
                             Parameters.GetString("ProductionLaunchUrl"));
                         return new ProcessActionResult { Status = status, Message = (status) ? "" : "Error saving customer info", Data = null };

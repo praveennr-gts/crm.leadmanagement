@@ -652,17 +652,21 @@
         setCustomerInfo: function () {
             api.getCustomerInfo({ idlead: api.getViewCache("idLead"), forcerefresh: true }, function (info) {
                 var terms = [{ Value: 10, Key: "Standard 2 Yr Auto Renewal" }, { Value: 20, Key: "Standard 3 Yr Auto Renewal"}]; //api call later...
+                var types = [{ Value: 10, Key: "Affinity Home Page Template" }, { Value: 20, Key: "Custom Home Page Template (Existing Functionality)" }, { Value: 30, Key: "Semi-Custom" }, { Value: 40, Key: "Full Custom"}]; //api call later...
                 api.getBrokerAgents(function (result) {
                     var modal = UIManager.loadModal('modal-customer-info',
-                            { "title": "Set Customer Info", "agents": result, terms: terms },
+                            { "title": "Set Customer Info", "agents": result, terms: terms , implementationTypes:types},
                             { "idAgentSales": info["IdAgentSales"],
                                 "idAgentSim": info["IdAgentSim"],
                                 "idAgentCsm": info["IdAgentCsm"],
                                 "idContractTerm": info["IdContractTerm"], //question what is the values?
                                 "idWebsite": info["IdWebsite"],
                                 "ImplementationCycle": info["ImplementationCycle"],
+                                "ImplementationType":info["ImplementationType"],
                                 "Powering_Xcelerate": info["Powering_Xcelerate"],
                                 "Powering_Affinity": info["Powering_Affinity"],
+                                "Implementation_Xcelerate": info["Implementation_Xcelerate"],
+                                "Implementation_Affinity": info["Implementation_Affinity"],
                                 "BetaSiteUrl": info["BetaSiteUrl"],
                                 "ProductionLaunchUrl": info["ProductionLaunchUrl"]
                             }, function (formData, modalComplete) {

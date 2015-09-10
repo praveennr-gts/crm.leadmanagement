@@ -144,6 +144,8 @@ namespace Gabriels.CRM.LeadManagement
 
 
         List<string> GetContactTags();
+
+        List<CustomWidgetConfig> GetCustomWidgetConfigurations();
     }
 
     

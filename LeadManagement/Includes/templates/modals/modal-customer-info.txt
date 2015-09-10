@@ -9,40 +9,22 @@
             <div class="modal-body">
                 <form class="fill-up">
                    <div class="row">
-                        <div class="col-lg-6">
-                            <div class="form-group">
-                                <label>Sales Agent :</label>
-                                <select class="uniform" name="idAgentSales" >
-                                    <option value="">
-                                        -- Select Sales Agent --
-                                    </option>
-                                    {{#agents}}
-                                    <option value="{{Key}}">
-                                        {{Value}}
-                                    </option>
-                                    {{/agents}}
-                                </select>
-                            </div>
-                        </div>
+                       <div class="col-lg-6">
+                           <div class="form-group">
+                               <label>Sales Agent :</label>
+                               <select class="uniform" name="idAgentSales" >
+                                   <option value="">
+                                       -- Select Sales Agent --
+                                   </option>
+                                   {{#agents}}
+                                   <option value="{{Key}}">
+                                       {{Value}}
+                                   </option>
+                                   {{/agents}}
+                               </select>
+                           </div>
+                       </div>
 						<div class="col-lg-6">
-                            <div class="form-group">
-                                <label>SIM Agent :</label>
-                                <select class="uniform" name="idAgentSim" >
-                                    <option value="">
-                                        -- Select SIM Agent --
-                                    </option>
-                                    {{#agents}}
-                                    <option value="{{Key}}">
-                                        {{Value}}
-                                    </option>
-                                    {{/agents}}
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="divider"><span></span></div>
-					<div class="row">
-                        <div class="col-lg-6">
                             <div class="form-group">
                                 <label>CSM Agent :</label>
                                 <select class="uniform" name="idAgentCsm" >
@@ -56,7 +38,17 @@
                                     {{/agents}}
                                 </select>
                             </div>
-                        </div>
+                        </div>	
+						
+                    </div>
+                    <div class="divider"><span></span></div>
+					<div class="row">
+                    <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Website Id:</label>
+                                <input type="text" name = "idWebsite" class="validate[required, custom[number]]" data-prompt-position="topLeft" />
+                            </div>
+                        </div>    
                     <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Contract Term :</label>
@@ -77,8 +69,17 @@
                     <div class="row">
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label>Website Id:</label>
-                                <input type="text" name = "idWebsite" class="validate[required, custom[number]]" data-prompt-position="topLeft" />
+                                <label>Implementation Type :</label>
+                                <select class="uniform" name="ImplementationType" >
+                                    <option value="">
+                                        -- Select Implementation Type --
+                                    </option>
+                                    {{#implementationTypes}}
+                                    <option value="{{Value}}">
+                                        {{Key}}
+                                    </option>
+                                    {{/implementationTypes}}
+                                </select>
                             </div>
                         </div>
                         <div class="col-lg-6">
@@ -126,6 +127,23 @@
                             <div class="form-group">
                                 <label>Powering Xcelerate:</label>
                                 <input type="text" name = "Powering_Xcelerate" class="validate[required, custom[number]]" data-prompt-position="topLeft" />
+                            </div>
+                        </div>
+                        
+                    </div>
+					<div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Impelementation Affinity:</label>
+                                <input type="text" name = "Implementation_Affinity" class="validate[required, custom[number]]" data-prompt-position="topLeft" />
+                            </div>
+                        </div>
+                        
+                   
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Impelementation Xcelerate:</label>
+                                <input type="text" name = "Implementation_Xcelerate" class="validate[required, custom[number]]" data-prompt-position="topLeft" />
                             </div>
                         </div>
                         

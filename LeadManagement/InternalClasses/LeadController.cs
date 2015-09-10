@@ -966,13 +966,15 @@ namespace Gabriels.CRM.LeadManagement
 
         public static bool UpdateCustomerInfo(int IdLead, 
                                             string IdAgentSales, 
-                                            string IdAgentSim, 
                                             string IdAgentCsm, 
                                             int IdContractTerm, 
                                             int IdWebsite,
                                             int ImplementationCycle,
+                                            int ImplementationType,
                                             int? Powering_Affinity = null,
                                             int? Powering_Xcelerate = null,
+                                            int? Implementation_Affinity = null,
+                                            int? Implementation_Xcelerate = null,
                                             string BetaSiteUrl = null,
                                             string ProductionLaunchUrl = null)
         {
@@ -980,13 +982,15 @@ namespace Gabriels.CRM.LeadManagement
                                         {
                                             new SqlParameter("@IdLead", IdLead),
                                             new SqlParameter("@IdAgent_Sales", IdAgentSales),
-                                            new SqlParameter("@IdAgent_SIM", IdAgentSim),
                                             new SqlParameter("@IdAgent_CSM", IdAgentCsm),
                                             new SqlParameter("@IdContractTerm", IdContractTerm),
                                             new SqlParameter("@IdWebsite", IdWebsite),
                                             new SqlParameter("@ImplementationCycle", ImplementationCycle),
+                                            new SqlParameter("@ImplementationType", ImplementationType),
                                             new SqlParameter("@Powering_Affinity", Powering_Affinity),
                                             new SqlParameter("@Powering_Xcelerate", Powering_Xcelerate),
+                                            new SqlParameter("@Implementation_Affinity", Implementation_Affinity),
+                                            new SqlParameter("@Implementation_Xcelerate", Implementation_Xcelerate),
                                             new SqlParameter("@BetaSiteUrl", BetaSiteUrl),
                                             new SqlParameter("@ProductionLaunchUrl", ProductionLaunchUrl)
                                         };
