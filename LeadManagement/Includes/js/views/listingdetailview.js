@@ -78,6 +78,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              api.getListing({ "idlisting": api.getViewCache("idListing"), type: api.getViewCache("listingType") }, function (response) {
                  if (response.Status) {
                      var listingResult = response.Data.listing;
+                    
                      api.getListingRawDataById({ "idlisting": api.getViewCache("idListing") }, function (rawDataResponse) {
                          api.setViewCache("rawData", rawDataResponse);
                          console.log(rawDataResponse);
@@ -135,7 +136,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
 
 
 
-                         if (config.enableListingImpression && showingPermissions == PermissionsEnum.FULL) {
+                         if (listingResult.IsBrokerListing && config.enableListingImpression && showingPermissions == PermissionsEnum.FULL) {
                              getListingImpressions();
                          }
 
@@ -288,7 +289,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                      resultChartData.push(sites);
                      detailChartData.push(sites);
                      /*if (listingImpressionsData.length > 1) {
-                         listingImpressionsData.pop();
+                     listingImpressionsData.pop();
                      }*/
                      $.each(listingImpressionsData, function (ind, ele) {
                          var d = new Date(ele["Date"]);

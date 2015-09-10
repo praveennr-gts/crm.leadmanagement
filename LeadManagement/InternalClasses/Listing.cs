@@ -407,6 +407,12 @@ namespace Gabriels.CRM.LeadManagement
             set { }
         }
 
+        public bool IsBrokerListing
+        {
+            get { return _EneListing.ContainsKey("IdBroker") && Convert.ToString(_EneListing["IdBroker"]).StartsWith(String.Format("{0}-b",Convert.ToString(this.IdWebsite))); }
+            set { }
+        }
+
         public string SeoURL
         {
             get { return (String.IsNullOrEmpty(this.WebsiteUrl)?"" :String.Format("http://{0}/id/{1}", this.WebsiteUrl, this.IdListing)); }
@@ -473,7 +479,7 @@ namespace Gabriels.CRM.LeadManagement
            
         }
         private string WebsiteUrl { get; set; }
-
+        private int IdWebsite { get; set; }
         #endregion
 
         /// <summary>
@@ -495,11 +501,12 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         private int _NumberOfPhotos = 6;
-        public Listing(Dictionary<string, string> EneListingRecord, string WebsiteUrl = "", int NOfPhotos = 6)
+        public Listing(Dictionary<string, string> EneListingRecord, Website Website = null, int NOfPhotos = 6)
         {
             this._EneListing = EneListingRecord;
             this._Source = EneListingRecord;
-            this.WebsiteUrl  = WebsiteUrl;
+            this.WebsiteUrl  = Website != null ? Website.WebsiteUrl : "";
+            this.IdWebsite = Website != null ? Website.IdWebsite : -1;
             _NumberOfPhotos = NOfPhotos;
         }
 

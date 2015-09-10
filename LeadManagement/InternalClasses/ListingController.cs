@@ -57,6 +57,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         public static Listing GetListing(string IdListing, Website Website, Pipeline Pipeline = Pipeline.ActiveListings )
         {
+
             Dictionary<string, string> eneListing = EndecaUtility.GetRecord(Website.IdWebsite, IdListing, new List<string>
                                                                  {
                                                                      "PropertyThumbnail",
@@ -103,7 +104,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "MonthlyCCMaintainence"
 
                                                                  }, Pipeline);
-            return new Listing(eneListing, Website.WebsiteUrl, int.MaxValue);
+            return new Listing(eneListing, Website, int.MaxValue);
         }
         public static Listing GetListingByIdMLS(string IdMLS, Website Website, Pipeline PipelineInfo = Pipeline.ActiveListings)
         {
@@ -155,7 +156,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                                                                  }, PipelineInfo);
             if (eneListings.Count>0)
             {
-                return new Listing(eneListings[0], Website.WebsiteUrl);
+                return new Listing(eneListings[0], Website);
             }
             return null;
         }
@@ -455,7 +456,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "RealEstateTaxAnnual",
                                                                      "MonthlyCCMaintainence"
                                                                  }, customFilters, SearchInterface: Parameters.GetString("si"), IdAgent: IdAgent, ShowBrokerListingsOnly: BrokerListingsOnly);
-              listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website.WebsiteUrl)));
+              listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website)));
 
             }
             catch (Exception ex)
@@ -475,7 +476,7 @@ namespace Gabriels.CRM.LeadManagement
             IdListing = String.Join("-", idListingParts.ToArray());
 
             Dictionary<string, string> eneListing = EndecaUtility.GetRecord(Website.IdWebsite, IdListing, PipelineType:Pipeline.ExpiredListings);
-            return new Listing(eneListing, Website.WebsiteUrl, int.MaxValue);
+            return new Listing(eneListing, Website, int.MaxValue);
         }
 
         public static KeyValuePair<long, List<Listing>> GetOfflineListings(Website Website)
@@ -530,7 +531,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "RealEstateTaxAnnual",
                                                                      "MonthlyCCMaintainence"
                                                                  });
-                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website.WebsiteUrl)));
+                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website)));
 
             }
             catch (Exception ex)
@@ -555,7 +556,7 @@ namespace Gabriels.CRM.LeadManagement
                 IEnumerable<Dictionary<string, string>> eneResult =
                 EndecaUtility.GetExpiredListingsBySearchTerm(Website.IdWebsite, AddressDisplay, "AddrDisplay");
                 //listings.AddRange(eneResult.Where(ENERecord => Convert.ToDouble(ENERecord["DateLastLoaded"]) <= twoDaysAgoLoaded).Select(ENERecord => new Listing(ENERecord, Website.WebsiteUrl)));
-                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website.WebsiteUrl)));
+                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website)));
 
             }
             catch (Exception ex)
@@ -573,7 +574,7 @@ namespace Gabriels.CRM.LeadManagement
             List<Dictionary<string, string>> eneRecords =  EndecaUtility.GetRecords(Website.IdWebsite, IDs.Replace(",", " "));
             if(eneRecords.Count > 0)
             {
-                listingsByIds.AddRange(eneRecords.Select(ENERecord => new Listing(ENERecord, Website.WebsiteUrl)));
+                listingsByIds.AddRange(eneRecords.Select(ENERecord => new Listing(ENERecord, Website)));
             }
             return listingsByIds;
         }
