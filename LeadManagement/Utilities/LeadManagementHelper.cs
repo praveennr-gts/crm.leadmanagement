@@ -131,6 +131,7 @@ namespace Gabriels.CRM.LeadManagement
                 result = new ProcessActionResult() {Status = false, Message = "Invalid Parameters"};
 
             SqlParameter[] parameters = new SqlParameter[]{
+                new SqlParameter("@IdAccountGroup", User.IdAccountGroup),
                 new SqlParameter("@IdAccount", User.IdAccount),
                 new SqlParameter("@IdUser", User.IdUser),
                 new SqlParameter("@Platform", Parameters.GetString("platform")),

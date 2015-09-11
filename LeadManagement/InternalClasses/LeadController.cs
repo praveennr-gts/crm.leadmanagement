@@ -1149,8 +1149,7 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet followupLeads = DbHelperSQL.RunProcedure("usp_CRM_GetFollowUpLeadList", parameters, "FollowupLeads");
                 if (followupLeads != null)
                 {
-                    leads.AddRange(from DataRow record in followupLeads.Tables[0].Rows select new FollowUpLead(record));
-                    
+                    leads.AddRange(from DataRow record in followupLeads.Tables[0].Rows select new FollowUpLead(record));                    
                 }
 
             }

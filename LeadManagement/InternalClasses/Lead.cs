@@ -164,7 +164,7 @@ namespace Gabriels.CRM.LeadManagement
             IdLead = Convert.ToInt32(Record["IdLead"]);
             Name = Convert.ToString(Record["Name"]);
             LastActiveDaysElapsed = Convert.ToInt32(Record["LastActiveDaysElapsed"]);
-            LeadStatus = 30; // Convert.ToInt32(Record["LeadStatus"]);
+            LeadStatus = Convert.ToInt32(Record["IdLeadStatus"]);
         }
         public FollowUpLead()
         {
