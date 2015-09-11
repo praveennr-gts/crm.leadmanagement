@@ -3579,6 +3579,9 @@ $brochure-width: 1200px;
             margin-left: 15px;
             font-size: 15px;
             font-weight: 600;
+            &.ui-accordion-header {
+                cursor: pointer;
+            }
         }
         section {
             padding: 15px;
@@ -3693,6 +3696,15 @@ $brochure-width: 1200px;
     }
     .edit-section__main {
         height: calc(100% - 44px);
+        .cke_top {
+            @include background(linear-gradient(#F6F6F6, #F6F6F6));
+        }
+        #cke_textarea-edit {
+            border: none;
+        }
+        .cke_contents {
+            border: 1px solid #F6F6F6;
+        }
     }
     .edit-section__footer {
         height: 44px;

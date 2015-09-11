@@ -1,0 +1,163 @@
+﻿<div class="modal fade fullscreen" data-title="{{title}}" data-type="template">
+    <div class="modal-dialog">
+        <div class="modal-content js-modal-content">
+          <div class="modal-header">
+            <button type="button" class="close nav" data-dismiss="modal" aria-hidden="true"></button>
+            <h6 class="modal-title js-modal-title">{{title}}</h6>
+            <button type="button" class="back nav js-back" aria-hidden="true"></button>
+          </div>
+
+            <div class="modal-body js-modal-body">
+                <div class="step-one white-bar js-step-one">
+                    <div class="inside">
+                    <div class="logo-wrapper">
+                        <span class="template-studio-icon"></span>
+                    </div>
+                    <form id="templateDetails" class="fill-up">
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <div class="form-group">
+                                    <label>Template Name:</label>
+                                    <input type="text" placeholder="Template Name" name="Name" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Name is required!" />
+                                    <input type="hidden" placeholder="Subject" name="Subject"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="divider"><span></span></div>
+
+                        <div class="row">
+    						<div class="col-lg-12">
+                                <div class="form-group">
+                                    <label>Template Group:</label>
+                                    <select class="uniform" name="IdEmailTemplateGroup">
+                                        {{#templateGroups}}
+                                        <option value="{{Value}}">{{Key}}</option>
+                                        {{/templateGroups}}
+                                    </select> 
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="checkbox-shared">
+                            <input type="checkbox" name="IsShared" class="icheck isShared" />
+                            <label>Shared</label>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-lg-6">
+                                <div class="checkbox-wrapper">
+                                    <input type="radio" name="icheck" class="icheck js-write" option="write"/>
+                                    <label>Write your own</label>
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="checkbox-wrapper">
+                                    <input type="radio" name="icheck" class="icheck" option="generate"/>
+                                    <label>Template Studio</label>
+                                </div>
+                            </div>
+                        </div>
+    					
+                    </form>
+                    <div class="buttons-wrapper">
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-blue btn-submit">Create</button>
+                    </div>
+                    </div>
+                </div>
+                <div class="step-two js-step-two">
+                    <div class="themes-wrapper">
+                        <div class="searchbar-wrapper">
+                            <input class="js-search-themes" type="text" placeholder="Search Themes" name="Search" />
+                            <span>
+                                <i class="icon-search"></i>
+                            </span>
+                        </div>
+                        <div class="theme js-theme col-lg-4 col-md-6 col-sm-6 theme-1" data-id="001">
+                            <div class="row wrap-theme">
+                                <div class="col-lg-6">
+                                    <div class="placeholder js-theme-image"></div>
+                                </div>
+                                <div class="col-lg-6">
+                                    <h5 data-id="000">Art & Home</h5>
+                                    <div class="description">Decription: header, main section with photo and description, two sub-sections and footer</div>
+                                    <button type="button" class="btn btn-gray js-select-theme">Select</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="theme js-theme col-lg-4 col-md-6 col-sm-6" data-id="000">
+                            <div class="row wrap-theme">
+                                <div class="col-lg-6">
+                                    <div class="placeholder blank js-theme-image">
+                                        <div>
+                                            <span>blank</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6">
+                                    <h5 data-id="001">Blank</h5>
+                                    <div class="description">Empty theme</div>
+                                    <button type="button" class="btn btn-gray js-select-theme">Select</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="preview-panel aside">
+                        <a class="collapse js-collapse">
+                            <i class="icon-chevron-left"></i>
+                        </a>
+                        <div class="preview-overflow">
+                            <header>Preview</header>
+                            <section>
+                                <figure class="js-theme-preview"><span>Select theme to preview</span></figure>
+                            </section>
+                        </div>
+                        <div class="toolbar js-toolbar">
+                            <a class="next js-next"></a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="step-three js-step-three">
+                    <div class="themes-wrapper">
+                        <div class="edit-preview-wrapper">
+                            <a class="js-template-state" active="true" state="edit">Edit</a>
+                            <span>|</span>
+                            <a class="js-template-state" state="preview">Preview</a>
+                        </div>
+                        <div class="template-wrapper">
+                            <iframe frameborder="0" class="js-edit-zone" style="height: 100%; width: 100%;"></iframe>
+                        </div>
+                    </div>
+                    <div class="preview-panel aside">
+                        <div class="edit-section js-section-container">
+                            <div class="edit-section__main js-edit-placeholder js-accordion"></div>
+                            <div class="edit-section__footer">
+                                <a class="cancel js-cancel-edit edit-button">Cancel</a>
+                                <a class="save js-save-edit edit-button">Save</a>
+                            </div>
+                        </div>
+                        <a class="collapse js-collapse">
+                            <i class="icon-chevron-left"></i>
+                        </a>
+                        <div class="preview-overflow">
+                            <header>Content</header>
+                            <section>
+                                TBD
+                            </section>
+                            <header>Listings</header>
+                            <section>
+                                TBD
+                            </section>
+                        </div>
+                        <div class="toolbar js-toolbar">
+                            <a class="next js-next"></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

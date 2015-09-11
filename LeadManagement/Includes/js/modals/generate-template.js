@@ -1,5 +1,15 @@
-define(["uimanager", "api", "config"], function (UIManager, api, config) {
+define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (UIManager, api, config, Mustache) {
     var generateTemplate = {};
+
+    generateTemplate.settings = { name: '', subject: '', group: '', shared: ''};
+
+    //the section object is used when the user tries to edit a section of the template; we store the content inside this object
+    generateTemplate.imageSection = { name: '', width: '', height: '', href: '', src: '', padding: '' }
+    generateTemplate.editSectionActive = false;
+    generateTemplate.imageFitWidth = false;
+    generateTemplate.currentImage = { oldHeight: 0, oldWidth: 0, currentHeight: '', currentWidth: '', padding: '30'};
+    generateTemplate.CKEeditor = '';
+
 
     generateTemplate.render = function () {
         var me = this;
@@ -20,10 +30,8 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                         }
                     });
                 } else {
-                    //go to step 2
-                    //alert("Under construction");
                     me.chooseTheme();
-                    
+                    me.settings.name = formData.Name;
                 }
             });
 
@@ -33,6 +41,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         modal.modal("show");
 
         api.setViewCache("generateTemplate", modal);
+        api.setViewCache("tag", "generate-template");
     };
 
     // 2nd Step
@@ -56,6 +65,8 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         modal.find(".js-select-theme").on('click', function(){
             modal.find(".js-select-theme[disabled]").removeAttr('disabled').text("Select");
             $(this).prop('disabled', true).text("Selected");
+            modal.find(".js-theme").removeAttr("active");
+            $(this).closest(".js-theme").attr("active", true);
 
             var image = $(this).parent().parent().find(".js-theme-image").css("background-image");
             if (image == "none"){
@@ -89,8 +100,546 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
      };
 
     generateTemplate.customizeTemplate = function(){
-        alert("Under construction");
-    }
+        var modal = api.getViewCache("generateTemplate");
+        var me = this;
+
+        modal.find(".js-step-two").hide();
+        modal.find(".js-modal-content").addClass("step-3");
+        modal.find(".js-modal-title").text(me.settings.name);
+
+        modal.find(".js-template-state").on('click', function(){
+            $(this).attr("active", true);
+            modal.find(".js-template-state").not(this).removeAttr("active");
+        })
+
+        //adding template content to an iframe
+        var html = me.getTemplate(modal.find(".js-theme[active='true']").data("id"));
+        modal.find(".js-edit-zone").contents().find('html').html(html);
+
+        var iframe = modal.find(".js-edit-zone").contents();
+        var editable = iframe.find(".js-editable-section");
+
+        editable.on("mouseenter", function(){
+            if (me.editSectionActive === false){
+                $(this).append('<div class="edit-container js-edit-container">' +
+                                    '<div class="icon-wrap">' +
+                                        '<a class="drag icon"></a>' +
+                                        '<a class="edit icon js-edit-section"></a>' +
+                                        '<a class="delete icon"></a>' +
+                                    '</div>' +
+                            '</div>');
+            }
+        });
+
+        editable.on("mouseleave", function(){
+            if (me.editSectionActive === false){
+                iframe.find(".js-edit-container").remove();
+            }
+        });
+
+        editable.on("click", ".js-edit-section", function() {
+            var el = $(this).closest(editable);
+            var type = el.attr("type");
+
+            me.editSectionActive = true;
+            //open edit section
+            me.showEditSection(true);
+            //add class active to the element we are currently editing
+            el.addClass("active");
+            switch (type){
+                case "image": 
+                    me.editImage(el);
+                break;
+                case "text": 
+                    me.editText(el);
+                break;
+                case "image-text": 
+                    me.editImageText(el);
+                break;
+
+            }
+            //$(this).closest(editable).attr("type");
+        });
+    };
+
+    generateTemplate.closeEditZone =  function (el){
+        var me = this;
+        var modal = api.getViewCache("generateTemplate");
+        var iframe = modal.find(".js-edit-zone").contents();
+
+        el.removeClass("active");
+        me.showEditSection(false);
+        me.editSectionActive = false;
+        iframe.find(".js-edit-container").remove();
+    };
+
+    generateTemplate.showEditSection =  function (open){
+        var modal = api.getViewCache("generateTemplate");
+        (open == true) ? modal.find(".js-section-container").addClass("visible") : modal.find(".js-section-container").removeClass("visible");
+    };
+
+    generateTemplate.editImage = function (el){
+        var me = this,
+            modal = api.getViewCache("generateTemplate"),
+            iframe = modal.find(".js-edit-zone").contents();
+
+        var img = el.find("img");
+        me.currentImage.currentWidth = img.width();
+        me.currentImage.currentHeight = img.height();
+
+        //default attributes before editing
+        me.imageSection = {
+            name: el.find('img').attr("name"),
+            width: el.find('img').width(),
+            height: el.find('img').height(),
+            href: el.find('a').attr("href"),
+            src: el.find('img').attr("src")
+        }
+
+        //see if the image has padding an preserve it in case the user hits cancel in the edit process
+        me.imageSection.padding = (parseInt(el.find('td').css('padding')) == me.currentImage.padding) ? true : false;
+
+        //append the edit image template
+        var template = "#image-edit";
+        modal.find(".js-edit-placeholder").append(Mustache.render($(template).html(), {
+            'name' : me.imageSection.name,
+            'width' : me.imageSection.width,
+            'height' : me.imageSection.height,
+            'link' : me.imageSection.href,
+            'src': me.imageSection.src
+            }));
+
+        var createEle = $.proxy(this.createEle, this);
+        api.getPublicFiles({ IdFileType: FileTypeEnum.MEDIA, tag: api.getViewCache("tag") }, function (response) {
+            if (response.Status) {
+                var result = response.Data.files;
+                var imgArr = '';
+                result.forEach(function (ele, ind) {
+                    imgArr += createEle(ele);
+                });
+                $(imgArr).insertBefore(".js-dotted");
+            }
+        });
+
+        modal.find(".js-tab").on('click', function(){
+            var index = modal.find(".js-tab").index($(this));
+            modal.find(".js-tab").removeAttr("active");
+            $(this).attr("active", true);
+            modal.find(".js-tab-content").removeAttr("active");
+            modal.find($(".js-tab-content")[index]).attr("active", true);
+        });
+
+        modal.on('click', '.js-delete-photo', function(event){
+            me.deleteImage(event);
+        });
+
+        //change image width or height
+        modal.find('.js-image-size').on('focus keyup blur', function(event) {
+            me.imageResizeInputEvents(event);
+        });
+
+        modal.find('.js-fit-width').on('click', function(){
+            if ($(this).is(":checked")) { 
+                me.imageFitWidth = true;
+            } else {
+                me.imageFitWidth = false;
+            }
+            //call a method that will change the width based on parameters
+            me.changeImageSize("fit");
+        });
+
+        //change image source
+        modal.on('click', '.js-select-photo', function(){
+            var id = $(event.currentTarget).attr("data-id");
+            var el = iframe.find(".js-editable-section.active");
+            var oldImg = el.find("img");
+            var newImg = $(this).closest('li').find('img');
+
+            var imageWidth = me.getImageNaturalWidth(newImg);
+
+            //remove padding
+            el.find("td").css("padding", 0);
+
+            //set new attributes to the image
+            var width = (imageWidth < el.width()) ? imageWidth : el.width();
+            oldImg.attr({ 'src': newImg.attr("src"), 'name': newImg.attr("name"), 'width': width, 'height': ''});
+
+            //disable inputs
+            modal.find(".js-image-size").attr("disabled", true);
+            //update panel values
+            var properties = { src: newImg.attr("src"), name: newImg.attr("name"), width: width, height: oldImg.height(), fit: true };
+            me.updatePanelValues('image', properties);
+        });
+
+        //drag and drop 
+        var imageDropZone = modal.find(".js-dotted"),
+            selectImage = modal.find(".js-select-image");
+
+        imageDropZone.on('drop dragdrop', function () {
+            imageDropZone.removeClass("is-hovered");
+            event.preventDefault();
+            var file = event.dataTransfer.files[0];
+            me.generateImage(event, file);
+        });
+
+        imageDropZone.on('dragleave', function () {
+            imageDropZone.removeClass("is-hovered");
+        });
+
+        imageDropZone.on('dragover', function (event) {
+            imageDropZone.addClass("is-hovered");
+            event.preventDefault();
+        });
+
+        imageDropZone.on('ondragend', function (event) {
+            event.preventDefault();
+        });
+
+        imageDropZone.on('click', function (event) {
+            event.preventDefault();
+            selectImage.trigger('click');
+        });
+
+        selectImage.on('click', function () {
+            $(this).val("");
+        });
+
+        selectImage.on('change', function () {
+            var file = this.files[0];
+            me.generateImage(this, file);
+        });
+
+        me.cancelSaveEvents("image", iframe.find(".js-editable-section.active"));
+    };
+
+    generateTemplate.editText = function(mainEl){
+        var me = this,
+            el = mainEl.find('td'),
+            modal = api.getViewCache("generateTemplate"),
+            originalHtml = el.html(),
+            template = "#text-edit";
+
+        modal.find(".js-edit-placeholder").append(Mustache.render($(template).html(), {
+            'html' : originalHtml
+        }));
+
+        //preview text inside iframe
+        CKEDITOR.once('instanceCreated', function(e){
+            me.CKEeditor = e.editor;
+            e.editor.on('change', function(ev){
+                el.html(ev.editor.getData());
+            });
+        });
+
+        //set the CKE editor
+        CKEDITOR.replace("textarea-edit", { customConfig: '../ckeditor/config_generate-template.js'});
+
+        me.cancelSaveEvents("text", el, originalHtml);
+    };
+
+    generateTemplate.editImageText = function(mainEl){
+        var me = this,
+            modal = api.getViewCache("generateTemplate"),
+            img = mainEl.find(".js-image-section"),
+            text = mainEl.find(".js-text-section");
+
+        me.editImage(img);
+        me.editText(text);
+        modal.find(".js-accordion").accordion({
+          heightStyle: "content"
+        });
+    };
+
+    generateTemplate.cancelSaveEvents = function(type, el, html){
+        var me = this,
+            modal = api.getViewCache("generateTemplate"),
+            cancel = modal.find(".js-cancel-edit"),
+            table = el.find('img').closest("table"),
+            save = modal.find(".js-save-edit");
+
+        //cancel editing
+        cancel.on('click', function(){
+            switch (type){
+                case "image": 
+                    table.find('img').attr({ "name": me.imageSection.name, "width": me.imageSection.width, "height": me.imageSection.height,"src": me.imageSection.src});
+                    table.find('a').attr("href", me.imageSection.href);
+                    if (me.imageSection.padding == true) { 
+                        table.find('td').css("padding", me.currentImage.padding); 
+                    } else {
+                        table.find('td').css("padding", 0); 
+                    };
+                break;
+                case "text": 
+                    el.html(html);
+                break;
+            };
+            defuse();
+        });
+
+        //save edit
+        save.on('click', function(){
+            switch (type){
+                case "image": 
+                    me.imageSection = { name: table.find('img').attr("name"), width: table.find('img').width(), height: table.find('img').height(), href: table.find('a').attr("href", modal.find('.js-href-image').val()),src: table.find('img').attr("src")};
+                break;
+            };
+            defuse();
+        });
+
+        var defuse = function(){
+            me.closeEditZone(el);
+            //remove event handlers
+            cancel.off('click');
+            save.off('click');
+            //delete the current editor instance
+            var editor = CKEDITOR.instances['textarea-edit'];
+            if(editor) editor.destroy();
+            //remove sections
+            modal.find(".js-edit-placeholder").empty();
+            //destroy accordion
+            if(modal.find(".js-accordion").data("ui-accordion")) modal.find(".js-accordion").accordion("destroy");
+        }
+    };
+
+    generateTemplate.imageResizeInputEvents = function (event){
+        var me = this, 
+            modal = api.getViewCache("generateTemplate"),
+
+            x = (event.currentTarget.name === "width") ? true : false, //when x === true we handle the width change; when x === false the height
+            c = me.currentImage;
+
+        switch(event.type){
+
+            /*CASE 1 when this event occurs we need to store the default image size in order
+              to be able to calculate aspect ratio or to restore the default image size*/
+            case 'focus':
+                c.oldWidth = c.currentWidth;
+                c.oldHeight = c.currentHeight;
+            break;
+
+            /*CASE 2 when this event occurs we calculate the aspect ratio and we find out the 
+            new height or width */
+            case 'keyup':
+                //calculate aspect ratio
+                var aspR = c.oldWidth / c.oldHeight;
+                var s = event.currentTarget.value;  
+                var size = Math.ceil(x ? s/aspR : s*aspR); 
+                    size = (isNaN(size)) ? 0 : size; 
+
+                modal.find(x ? '.js-image-size[name="height"]' : '.js-image-size[name="width"]').val(size);
+
+                //add values to our main object
+                c.currentWidth = x ? s : size;
+                c.currentHeight = x ? size : s;
+
+                //change the size of the image
+                me.changeImageSize('values');
+            break;
+
+            /*CASE 3 when this event occurs we set back the old values if the value of inputs
+            are '' or equal to 0*/
+            case 'blur':
+                var current = x ? c.currentWidth : c.currentHeight;
+                if (current == 0 || current == ""){
+                    c.currentWidth = c.oldWidth;
+                    c.currentHeight = c.oldHeight;
+
+                    //change the size of the image
+                    me.changeImageSize('values');
+                }
+                //update width and height size on the right panel
+                me.updateImageSize(c.currentWidth, c.currentHeight);
+            break;
+        }
+    };
+
+    generateTemplate.updateImageSize = function (width, height){
+        var modal = api.getViewCache("generateTemplate");
+
+        modal.find('.js-image-size[name="width"]').val(width);
+        modal.find('.js-image-size[name="height"]').val(height);
+        modal.find('.js-size-info').text(width + ' x ' + height);
+    };
+
+    generateTemplate.updatePanelValues = function (type, properties){
+        var me = this;
+        var modal = api.getViewCache("generateTemplate");
+
+        switch (type){
+            case 'image':
+                var fit = modal.find(".js-fit-width");
+
+                //update width and height size on the right panel
+                me.updateImageSize(properties.width, properties.height);
+
+                (properties.fit) ? fit.prop('checked', true) : fit.prop('checked', false);
+                //update name and src
+                modal.find('.js-image-name').text(properties.name);
+                modal.find('.js-upload-preview img').attr("src", properties.src);
+
+                me.currentImage = { currentHeight: properties.height, currentWidth: properties.width, padding: me.currentImage.padding };
+                me.imageFitWidth = properties.fit;
+            break;
+        }
+    };
+
+    generateTemplate.changeImageSize = function(action){
+        var me = this,
+            modal = api.getViewCache("generateTemplate"),
+            el = modal.find(".js-edit-zone").contents().find(".js-editable-section.active"),
+            img = el.find("img"),
+            table = img.closest("table"), //we use parent table width as max width
+            c = me.currentImage;
+
+        switch (action){
+            //when user uses "Fit Width" input
+            case 'fit':
+                var imageWidth = me.getImageNaturalWidth(img);       
+
+                //get the available width of the container where the image will be placed
+                var maxWidth = (me.imageFitWidth === true) ? table.width() : table.width() - parseInt(c.padding) * 2;
+
+                if (me.imageFitWidth === true){
+                    img.removeAttr("height");
+                    var width = (imageWidth < maxWidth) ? imageWidth : maxWidth;
+                    img.attr("width", width);
+                    c.currentWidth = width;
+                    //reset padding
+                    table.find("td").css("padding", 0);
+                    //disable inputs
+                    modal.find(".js-image-size").attr("disabled", true);
+                } else {
+                    if (c.currentWidth + c.padding * 2 > table.width()){
+                        c.currentWidth = c.currentWidth - c.padding * 2,
+                        c.currentHeight = c.currentHeight - c.padding * 2
+                    }
+                    img.attr({
+                        "width": c.currentWidth ,
+                        "height": c.currentHeight
+                    });
+                    table.find("td").css("padding", c.padding);
+                    //disable inputs
+                    modal.find(".js-image-size").attr("disabled", false);
+                }
+                //update the panel information
+                var properties = { src: img.attr("src"), name: img.attr("name"), width: img.width(), height: img.height(), fit: me.imageFitWidth };
+                me.updatePanelValues ('image', properties);
+            break;
+            //when user inputs new values for width and height
+            case 'values':
+                img.attr({
+                    "width": c.currentWidth,
+                    "height": c.currentHeight
+                });
+            break;
+        }
+    };
+
+    generateTemplate.getImageNaturalWidth = function(image){
+        var Img = new Image();
+        Img.src = image.attr("src");
+        var imageWidth = Img.width;
+
+        return imageWidth;
+    };
+
+    generateTemplate.generateImage = function(e, file){
+        var me = this;
+        var modal = api.getViewCache("generateTemplate");
+
+        api.getUtilityServiceContext({}, function (result) {
+            var uri = result.ServiceUrl + '/uploadpublic',
+            token = result.Token,
+            type = FileTypeEnum.MEDIA;
+            imageContainer = modal.find(".js-image-container");
+
+            var xmlHttpRequest = new XMLHttpRequest();
+            xmlHttpRequest.onreadystatechange = function (e) {
+                //we cant access status or most of the xmlHttpRequest data...
+
+                if (xmlHttpRequest.readyState == 4 && xmlHttpRequest.status == 200) {
+                    try {
+                        var message = JSON.parse(xmlHttpRequest.responseText);
+                        if (message.status) {
+                            var eleImg = me.createEle(message, true);
+                            imageContainer.find("li").last().before($(eleImg));
+                            imageContainer.find("li img").last().on("load", function () {
+                                imageContainer.find(".js-loader").remove();
+                                Growl.success({ title: message.title, text: message.text });
+                            });
+                        }
+                        else {
+                            Growl.error({ title: message.title, text: message.text });
+                        }
+                    } catch (ex) {
+                        console.log(ex);
+                    }
+                }
+            };
+
+            xmlHttpRequest.open("POST", uri, true);
+            var formData = new FormData();
+            formData.append("uploadedFile", file);
+            formData.append("Token", token);
+            formData.append("IdFileType", type);
+            formData.append("Tag", api.getViewCache("tag"));
+            formData.append("postMessageToParent", false);
+            xmlHttpRequest.send(formData);
+        });
+    };
+
+    generateTemplate.createEle = function (ele, preload) {
+        var preloader = (preload === true) ? '<i class="icon-spinner icon-spin js-loader"></i>' : '';
+        var imgEle = '<li class="image-container">' + preloader +
+                        '<div class="thumb">' +
+                            '<div class="centered">' +
+                                '<img data-id="' + ele.IdFile + '" src="' + ele.Url + '" name="' + ele.FileName + '">' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="image-container__wrap">' +
+                            '<div class="icon-wrapper js-select-photo">' +
+                                '<a class="js-select-photo" title="Select" data-id="' + ele.IdFile + '">' +
+                                    '<i class="icon-arrow-up"></i>' +
+                                '</a>' +
+                            '</div>' +
+                            '<div class="photo-name js-select-photo">' +
+                                '<div class="name js-name">' + ele.FileName + '</div>' +
+                            '</div>' +
+                            '<div class="icon-wrapper">' +
+                                '<a class="js-delete-photo" title="Delete" data-id="' + ele.IdFile + '">' +
+                                    '<i class="icon-trash"></i>' +
+                                '</a>' +
+                            '</div>' +
+                        '</div>' +
+                    '</li>';
+        return imgEle;
+    };
+
+    generateTemplate.deleteImage = function (event) {
+        var id = $(event.currentTarget).attr("data-id");
+        var el = $(event.currentTarget).closest('li');
+        api.deleteFile({ "IdFile": id }, function (result) {
+            if (result.Status) {
+                el.remove();
+                Growl.success({ title: "Deleted", text: "The image was deleted" });
+            }
+        });
+    };
+
+    generateTemplate.getTemplate =  function (id){
+        var x = {}, template;
+
+            $.ajax({
+                url: "/includes/templates/themes/" + id + ".txt?v=2.0.1",
+                dataType: "text",
+                async: false,
+                success: function (data) {
+                    x[id] = template = data;
+                }
+            });
+
+        return Mustache.render(template);
+    };
 
     return generateTemplate;
 });

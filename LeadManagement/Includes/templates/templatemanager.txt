@@ -201,3 +201,72 @@
         </div>
 </script>
 <%={{ }}=%>
+
+{{=<% %>=}}
+    <script type="text/mustache-template" id="image-edit">
+        <header>Image</header>
+        <section class="image-section">
+            <div class="clearfix" style="margin-bottom: 20px;">
+                <div class="image-upload-preview js-upload-preview">
+                    <span>
+                        <img src="{{src}}"></img>
+                    </span>
+                </div>
+                <div class="image-details">
+                    <div class="image-details__name js-image-name">{{name}}</div>
+                    <div class="image-details__size js-size-info">{{width}} x {{height}}</div>
+                </div>
+            </div>
+            <div class="image-details__actions">
+                <a class="js-tab tab" active="true">Image source</a>
+                <a class="js-tab tab">Change size</a>
+                <a class="js-tab tab" link="{{link}}">Link</a>
+            </div>
+            <div class="image-details__reactions">
+                <ul class="js-tab-content js-image-container tab-content clearfix" active="true">
+                    <li class="dotted js-dotted">
+                        <div class="dotted-text">Drag an drop image here or click to add</div>
+                        <i class="icon-plus-sign"></i>
+                    </li>
+                </ul>
+                <input class="js-select-image" name="file" type="file" accept="image/jpeg, image/gif, image/png, image/bmp" style="display:none"/>
+
+                <div class="tab-content js-tab-content clearfix">
+                    <div class="clearfix">
+                        <div style="padding: 1%; float:left; width: 48%;">
+                            <label>Width</label>
+                            <input class="js-image-size" type="text" name="width" value="{{width}}"/> px
+                        </div>
+                        <div style="padding: 1%; float:left; width: 48%;">
+                            <label>Height</label>
+                            <input class="js-image-size" type="text" name="height" value="{{height}}"/> px
+                        </div>
+                    </div>
+                    <div style="padding: 2%">
+                        <input class="js-fit-width" type="checkbox" name="fit-width" />
+                        <label>Fit Width</label>
+                    </div>
+                </div>
+                <div class="tab-content js-tab-content">
+                    <div style="text-align: center; padding: 2px;">
+                        <input class="js-href-image" type="text" placeholder="link" name="link" style="width:100%"/>
+                        <div style="text-align: left; padding-top: 4px;"">
+                            <span style="color: #AAAAAA;">Example: </span>http://www.realestate.com
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </script>
+<%={{ }}=%>
+
+{{=<% %>=}}
+    <script type="text/mustache-template" id="text-edit">
+        <header>Text</header>
+        <section class="text-section">
+            <textarea name="textarea-edit" id="textarea-edit" rows="10" cols="80">
+                {{html}}
+            </textarea>
+        </section>
+    </script>
+<%={{ }}=%>

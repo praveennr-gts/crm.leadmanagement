@@ -1,7 +1,7 @@
 ﻿<table class="dataTable table-normal">
         <thead>
             <tr>
-                <th><div>Lead Status</div></th>                
+                <th><div>Status</div></th>                
                 <th><div>Name </div></th>                                           
                 <th><div>Days Last Active</div></th>
             </tr>

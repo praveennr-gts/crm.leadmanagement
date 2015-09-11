@@ -132,6 +132,31 @@
 				  				</figure> Bi-Fold Brochure
 				  				<div class="dimensions">11" x 17"</div>
 				  			</a>
+
+					  		<a class="flyer-type common-type js-select-type" id="006" type="0">
+					  				<figure style="height: 120px;">
+					  					<span class="inside-object text" style="height:10%"></span>
+					  					<span class="inside-object text" style="height:10%"></span>
+					  					<div style="height: 50%; margin-left: 11.5%; margin-right: 11.5%; margin-bottom: 2%;">
+						  					<span class="inside-object text" style="width: 57%; float:left; margin-top: 0; margin-right: 2%; height: 100%;"></span>
+						  					<span class="inside-object text" style="margin-top: 0; width: 40%; height: 47%; float:right; margin-left: 1%;"></span>
+						  					<span class="inside-object text" style="margin-top: 0; width: 40%; height: 47%; float:right; margin-left: 1%; margin-top: 2%;"></span>
+					  					</div>
+					  				</figure> Postcard - Just Listed
+					  				<div class="dimensions">8.5" × 5.5" (2 pages)</div>
+				  			</a>
+
+				  			<a class="flyer-type common-type js-select-type" id="008" type="0">
+				  				<figure style="height: 120px;">
+				  					<span class="inside-object text" style="height:10%"></span>
+				  					<span class="inside-object text" style="height:10%"></span>
+				  					<div style="height: 50%; margin-left: 11.5%; margin-right: 11.5%; margin-bottom: 2%;">
+					  					<span class="inside-object text" style="width: 100%; float:left; margin-top: 0; margin-right: 2%; height: 100%;"></span>
+				  					</div>
+				  				</figure> Postcard - Just Sold
+				  				<div class="dimensions">8.5" × 5.5" (2 pages)</div>
+				  			</a>				  			
+				  			
 				  		</div>
 
 				  		<!-- Property Brochure Section-->

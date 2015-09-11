@@ -32,6 +32,8 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     generateBrochure.editTextButton = '<div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>';
     generateBrochure.paginationCurrentPage = '';
     generateBrochure.lastKnownHeight = '';
+    generateBrochure.themeIdOverride = [288];// id websites that need theme override
+    generateBrochure.overrideTheme = false;
 
     //modal parameters
     var settings = '';
@@ -300,52 +302,58 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     generateBrochure.generateLayoutOptions = function () {
         var me = this;
         var layouts = me.template.layouts;
+        var suboptions = $(".js-document-suboptions");
+        var layoutsNumber;
 
-        //TODO:rdumitrescu make this available for all document types;
-        if (me.template.documenttype == "flyer" || me.template.documenttype == "newsletter") {
-            var suboptions = $(".js-document-suboptions");
+        //make sure container is empty before adding new options
+        suboptions.empty();
 
-            //make sure container is empty before adding new options
-            suboptions.empty();
-
-            var html = '', i, j;
-
-            for (i = 0; i < layouts.length; i++) {
-                html += '<ul class="document-suboption js-document-suboption"';
-                html += (i == 0) ? ' active="true">' : '>';
-                html += '<li class="title">Layouts:</li>';
-                if (layouts[i].layouts != '') {
-                    if (me.agentDataCustom.length < 2 && me.template.multipleagents == true && layouts[i].name == "agent"){
-                        html += '<li style="text-transform:lowercase">not available</li>';
-                    } else {
-                        for (j = 0; j < layouts[i].layouts.length; j++) {
-                            var active = (j == 0) ? 'active="true"' : '';
-                            html += '<li><a class="js-activate-suboption" layout="' + j + '" element="' + layouts[i].name + '"' + active + '>' + layouts[i].layouts[j].name + '</a></li>';
-                        };
-                    }
-                } else {
-                    html += '<li style="text-transform:lowercase">not available</li>';
-                };
-                html += (layouts[i].name == "agent" && layouts[i].content != undefined) ?
-                '<li class="title">Content:</li>' +
-                '<li><a class="js-agent-content" layout="0" active="true">'+ layouts[i].content[0].name +'</a></li>' +
-                '<li><a class="js-agent-content" layout="1">'+ layouts[i].content[1].name +'</a></li>' : '';
-                if (layouts[i].name == "agent" && me.agentDataCustom != ''){
-                    html += '<li class="title">Source:</li>';
-                    if (me.agentDataCustom.length > 1 && me.template.multipleagents == false) {
-                        html += '<li><a class="js-agent-change" layout="0" active="true">Listing Agent 1</a></li>' + 
-                                '<li><a class="js-agent-change" layout="1">Listing Agent 2</a></li>' +
-                                '<li><a class="js-agent-change" layout="2">Current Agent</a></li>';
-                    } else {
-                        html += '<li><a class="js-agent-change" layout="0" active="true">Listing Agent</a></li>' +
-                                '<li><a class="js-agent-change" layout="1">Current Agent</a></li>';
-                    }
-                };
-                html += '</ul>';
-            };
-
-            suboptions.append(html);
+        for (i=0; i < me.themeIdOverride.length; i++){
+            me.overrideTheme = (me.themeIdOverride[i] == me.agentData.IdWebsite) ? true : false;
         };
+        
+        var html = '', i, j;
+
+        for (i = 0; i < layouts.length; i++) {
+            html += '<ul class="document-suboption js-document-suboption"';
+            html += (i == 0) ? ' active="true">' : '>';
+            html += '<li class="title">Layouts:</li>';
+            if (layouts[i].layouts != '') {
+                if (me.agentDataCustom.length < 2 && me.template.multipleagents == true && layouts[i].name == "agent"){
+                    html += '<li style="text-transform:lowercase">not available</li>';
+                } else {
+                    layoutsNumber = (me.overrideTheme && layouts[i].name == "theme") ? 1 : layouts[i].layouts.length;
+                    for (j = 0; j < layoutsNumber; j++) {
+                        var active = (j == 0) ? 'active="true"' : '';
+                        if (me.overrideTheme && layouts[i].name == "theme") {
+                            html += '<li style="text-transform:lowercase">not available</li>';
+                        } else {
+                            html += '<li><a class="js-activate-suboption" layout="' + j + '" element="' + layouts[i].name + '"' + active + '>' + layouts[i].layouts[j].name + '</a></li>';
+                        }
+                    };
+                }
+            } else {
+                html += '<li style="text-transform:lowercase">not available</li>';
+            };
+            html += (layouts[i].name == "agent" && layouts[i].content != undefined) ?
+            '<li class="title">Content:</li>' +
+            '<li><a class="js-agent-content" layout="0" active="true">'+ layouts[i].content[0].name +'</a></li>' +
+            '<li><a class="js-agent-content" layout="1">'+ layouts[i].content[1].name +'</a></li>' : '';
+            if (layouts[i].name == "agent" && me.agentDataCustom != ''){
+                html += '<li class="title">Source:</li>';
+                if (me.agentDataCustom.length > 1 && me.template.multipleagents == false) {
+                    html += '<li><a class="js-agent-change" layout="0" active="true">Listing Agent 1</a></li>' + 
+                            '<li><a class="js-agent-change" layout="1">Listing Agent 2</a></li>' +
+                            '<li><a class="js-agent-change" layout="2">Current Agent</a></li>';
+                } else {
+                    html += '<li><a class="js-agent-change" layout="0" active="true">Listing Agent</a></li>' +
+                            '<li><a class="js-agent-change" layout="1">Current Agent</a></li>';
+                }
+            };
+            html += '</ul>';
+        };
+
+        suboptions.append(html);
 
         //TODO:rdumitrescu remove when this will be available for all types of documents 
         if (me.StepOne.currentDocument == 2 && me.agentDataCustom != '') {
@@ -547,6 +555,9 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         $(".js-draggable").on('dragstart', function (event) {
             me.drag(event)
         });
+
+        //override default theme for certain website ids
+        if (me.overrideTheme) me.useSpecificTheme(me.agentData.IdWebsite);
     };
 
     generateBrochure.addEditTags = function (keep) {
@@ -1119,6 +1130,28 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                 borderModifier.css("border-color", wineberry);
                 break;
         }
+    };
+
+    generateBrochure.useSpecificTheme = function (websiteId) {
+        //this method was created with the purpose of keeping a specific color for certain id websites (agentData.IdWebsite)
+        var main = $(".js-main-table:visible"), color,
+            backgroundModifier = main.find(".js-theme-modifier[modifier-type='background']"),
+            textModifier = main.find(".js-theme-modifier[modifier-type='text']"),
+            borderModifier = main.find(".js-theme-modifier[modifier-type='border']");
+
+        var changeColor = function(){
+            backgroundModifier.attr("bgcolor", color).css("background-color", color);
+            textModifier.css("color", color);
+            borderModifier.css("border-color", color);
+        };
+
+        switch (websiteId) {
+            //DBSIRBlue
+            case 288:
+                color = '#002349';
+                changeColor();
+            break;
+        };
     };
 
     generateBrochure.initializeStepThree = function (documentType) {
