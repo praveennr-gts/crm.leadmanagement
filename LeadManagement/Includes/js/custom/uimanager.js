@@ -13,9 +13,9 @@
             if (message.type == eventType) {
                 callback(message);
             }
-
         });
     };
+
 
     UIManager.formatView = function (view) {
         view.$(".uniform").uniform();
@@ -25,7 +25,6 @@
             radioClass: 'iradio_flat-aero'
         });
         view.$(".editable").editable();
-
     };
 
     UIManager.setNotification = function (notification) {
@@ -505,13 +504,10 @@
     function getTemplateAjax(params) {
 
         var options = $.extend({}, defaults, params);
-
         var customTKey = options.path == "" ? options.template : "/" + options.path + options.template;
-
         var t = config.templates[customTKey] || (options.path + options.template);
         var template = mustache_templates[t];
-
-
+       
         if (!template) {
             $.ajax({
                 url: tplBaseUrl + t + options.extension + "?v=" + APP_VERSION,
@@ -523,7 +519,27 @@
             });
         }
 
-        return Mustache.render(template, options.data);
+        //Brian - the new logic to remove elements by IdPermissionGroup 
+        //the elements that should be restricted to level say 900 and above should have 
+        //data-permission defined to data-permission = 900;
+        //we will parse the returned html and remove all elements with higher permission level set  that the user's ..
+        
+        var container = $("<div />");
+        container.html(Mustache.render(template, options.data));
+
+
+        if (options.data["UserDetail"] !== undefined) {
+            var elementsToRemove = container.find("*").filter(function (i, el) {
+                return $(this).data("permission") !== undefined 
+                    && $(this).data("permission") > options.data.UserDetail.IdPermissionGroup;
+            });
+
+            $.each(elementsToRemove, function (ind, ele) {
+                $(ele).remove();
+            });
+        }
+
+        return container.html();
     }
 
     return UIManager;

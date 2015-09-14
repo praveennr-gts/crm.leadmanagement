@@ -47,7 +47,7 @@
                 
                 {{^isMobile}}
 				{{#showDownload}}
-                <div class="col-sm-2 action-nav-button">
+                <div class="col-sm-2 action-nav-button" data-permission="1000">
                     <a href="javascript:void(0);" id="btnToCSV">                      
                         <span>Download</span>
                     </a>
