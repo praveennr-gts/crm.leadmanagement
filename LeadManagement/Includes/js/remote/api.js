@@ -461,6 +461,17 @@ define(['config'], function (config) {
 
     //-----------------------------END REPORTS---------------------------------------------------
 
+    //------------------------------CUSTOM WIDGETS------------------------------------------------------
+    api.getCustomWidgets = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/widget.aspx", "ViewAll", params, callback);
+    };
+    //-----------------------------END CUSTOM WIDGETS---------------------------------------------------
+
+
+
+
+    
     //------------------------------LISTINGS details showings and instructions-------------------
     api.getListingRawDataById = function (formData, callback) {
         var params = $.extend({}, formData);
@@ -1019,6 +1030,9 @@ define(['config'], function (config) {
     };
     api.getUserType = function () {
         return (userDetail) ? userDetail.UserType : null;
+    };
+    api.getPermissionGroup = function () {
+        return (userDetail) ? userDetail.IdPermissionGroup : null;
     };
     //--------------------------------END USER---------------------------------------------
 

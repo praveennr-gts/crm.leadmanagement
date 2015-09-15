@@ -507,7 +507,7 @@
         var customTKey = options.path == "" ? options.template : "/" + options.path + options.template;
         var t = config.templates[customTKey] || (options.path + options.template);
         var template = mustache_templates[t];
-       
+
         if (!template) {
             $.ajax({
                 url: tplBaseUrl + t + options.extension + "?v=" + APP_VERSION,
@@ -523,15 +523,15 @@
         //the elements that should be restricted to level say 900 and above should have 
         //data-permission defined to data-permission = 900;
         //we will parse the returned html and remove all elements with higher permission level set  that the user's ..
-        
+
         var container = $("<div />");
         container.html(Mustache.render(template, options.data));
 
-
-        if (options.data["UserDetail"] !== undefined) {
+        var idPermissionGroup = api.getPermissionGroup();
+        if (idPermissionGroup) {
             var elementsToRemove = container.find("*").filter(function (i, el) {
-                return $(this).data("permission") !== undefined 
-                    && $(this).data("permission") > options.data.UserDetail.IdPermissionGroup;
+                return $(this).data("permission") !== undefined
+                    && $(this).data("permission") > idPermissionGroup;
             });
 
             $.each(elementsToRemove, function (ind, ele) {
