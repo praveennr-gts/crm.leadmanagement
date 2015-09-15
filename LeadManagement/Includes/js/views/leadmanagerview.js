@@ -341,15 +341,16 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     typingFlag = false;
                     if (api.getViewCache("timer")) clearTimeout(api.getViewCache("timer"));
                     var value = this.value;
-                    timer = setTimeout(function () {
+                    api.setViewCache("timer", setTimeout(function () {
                         oTable.column(0).search(value).draw();
-                    }, doneTypingInterval);
-                    api.setViewCache("timer", timer);
+                    }, doneTypingInterval));
 
                 });
-                $("#tableFilter").on('keydown change', 'input', function () {
+                
+                $("#tableFilter").on('keydown', 'input', function () {
                     typingFlag = true;
                     if (api.getViewCache("timer")) clearTimeout(api.getViewCache("timer"));
+                    
                 });
 
 
