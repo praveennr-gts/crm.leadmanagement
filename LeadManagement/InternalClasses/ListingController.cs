@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Xml;
+using System.Xml.Linq;
 using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
@@ -325,14 +327,28 @@ namespace Gabriels.CRM.LeadManagement
             ActionParams actPar = new ActionParams();
             //TODO:each refinement(filter) returns a list of keyvalue pairs [name/id|name] - open house so far returns only one value
             actPar.Add("openhouse", filters["Open House"][0].Value.Split('|')[0]);
-            return GetFilteredListings(Website, actPar);
+            return GetFilteredListings(IdAccount, IdAccountGroup, Website, actPar);
         }
-        public static KeyValuePair<Int64, List<Listing>> GetFilteredListings(Website Website, ActionParams Parameters, string IdAgent = null, bool BrokerListingsOnly = false)
+        public static KeyValuePair<Int64, List<Listing>> GetFilteredListings(int IdAccount, int IdAccountGroup, Website Website, ActionParams Parameters, string IdAgent = null, bool BrokerListingsOnly = false)
         {
             List<Listing> listings = new List<Listing>();
             Int64 totalRecords = 0;
             try
             {
+                List<string> ids = new List<string>();
+                
+                if (!String.IsNullOrEmpty(Parameters.GetString("owner")) || !String.IsNullOrEmpty(Parameters.GetString("dateavailable")))
+                {
+
+                    ids = GetListingsFromRawData(Website.IdWebsite, IdAccount, IdAccountGroup,
+                        !String.IsNullOrEmpty(Parameters.GetString("owner")) ? Parameters.GetString("owner") : null,
+                                                !String.IsNullOrEmpty(Parameters.GetString("dateavailable")) ? Parameters.GetString("dateavailable") : null);
+                    if(!ids.Any())
+                    {
+                        return new KeyValuePair<long, List<Listing>>(0, listings);
+                    }
+                }
+                
                 List<long> refinements = new List<long>();
                 
                 if (!String.IsNullOrEmpty(Parameters.GetString("openhouse")))
@@ -410,6 +426,11 @@ namespace Gabriels.CRM.LeadManagement
                     baths = Convert.ToInt32(Parameters.GetString("baths"));
                 }
                 
+                
+                if(!String.IsNullOrEmpty(Parameters.GetString("agent")))
+                {
+                    IdAgent = Parameters.GetString("agent");
+                }
                 IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetFilteredListings(Website.IdWebsite , refinements, Parameters.GetString("keyword"), priceMin, priceMax, sqFeetMin, sqFeetMax, out totalRecords,  beds, baths,  new List<string>
                                                                  {
                                                                      "PropertyThumbnail",
@@ -455,7 +476,11 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "OpenHouse3Time",
                                                                      "RealEstateTaxAnnual",
                                                                      "MonthlyCCMaintainence"
-                                                                 }, customFilters, SearchInterface: Parameters.GetString("si"), IdAgent: IdAgent, ShowBrokerListingsOnly: BrokerListingsOnly);
+                                                                 }, customFilters, 
+                                                                 SearchInterface: Parameters.GetString("si"), 
+                                                                 IdAgent: IdAgent, 
+                                                                 ShowBrokerListingsOnly: BrokerListingsOnly, 
+                                                                 Ids: ids.Count>0 ? String.Join(" ", ids.ToArray()):null);
               listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website)));
 
             }
@@ -973,8 +998,16 @@ namespace Gabriels.CRM.LeadManagement
                 {
 
                     string xml =  Convert.ToString(listingRawData.Tables[0].Rows[0]["RawData"]);
+                    
+                    //removing xml attributes - no use...
+                    System.Xml.Linq.XDocument d = XDocument.Parse(xml);
+                    foreach (var des in d.Descendants())
+                        des.RemoveAttributes();
                     XmlDocument doc = new XmlDocument();
-                    doc.LoadXml(xml);
+                    using (var xmlReader = d.CreateReader())
+                    {
+                        doc.Load(xmlReader);
+                    }
                     return JsonConvert.SerializeXmlNode(doc);
                 }
 
@@ -984,6 +1017,43 @@ namespace Gabriels.CRM.LeadManagement
 
             }
             return "{\"Status\":false,\"Data\":null,\"Message\":\"Error\"}";
+        }
+
+        private static List<string> GetListingsFromRawData(int IdWebsite, 
+            int IdAccount, 
+            int IdAccountGroup, 
+            string Owner, 
+            string DateAvailable)
+        {
+            List<string> listings = new List<string>();
+           
+            if(!String.IsNullOrEmpty(Owner))
+            {
+                Owner = Regex.Replace(Owner, @"\s+", " ");
+            }
+            
+            SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@IdAccount", IdAccount),
+                                            new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                            new SqlParameter("@Owner", Owner),
+                                            new SqlParameter("@DateAvailable", DateAvailable)
+                                        };
+            try
+            {
+                DataSet rawData = DbHelperSQL.RunProcedure("usp_ListingFilterCustomization", parameters, "rawData", BaseConfiguration.CRMListingsConnectionString);
+                if (rawData != null)
+                {
+                    listings.AddRange(from DataRow record in rawData.Tables[0].Rows select String.Format("{0}-l-{1}",IdWebsite, Convert.ToString(record["IdListing"]).ToLower()));
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM Getting Raw Data for SearchFilters listings {0} - {1} - {2} Error ", Owner, DateAvailable, IdAccount), ex));
+
+            }
+            return listings;
         }
     }
 

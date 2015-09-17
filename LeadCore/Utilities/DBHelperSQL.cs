@@ -568,10 +568,13 @@ namespace Gabriels.CRM.LeadCore.Utilities
             returnReader = command.ExecuteReader(CommandBehavior.CloseConnection);
             return returnReader;
         }
-        public static DataSet RunProcedure(string StoredProcName, IDataParameter[] Parameters, string TableName)
+        public static DataSet RunProcedure(string StoredProcName, IDataParameter[] Parameters, string TableName, string ConnectionStringOverride = null)
         {
-            
-            using (SqlConnection connection = new SqlConnection(ConnectionString)){
+            string connectionString = String.IsNullOrEmpty(ConnectionStringOverride)
+                                          ? ConnectionString
+                                          : ConnectionStringOverride;
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
                 DataSet dataSet = new DataSet();
                 connection.Open();
                 SqlDataAdapter sqlDA = new SqlDataAdapter();

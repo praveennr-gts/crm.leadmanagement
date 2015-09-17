@@ -12,6 +12,8 @@
   <link href="/includes/css/crm.css" media="screen" rel="stylesheet" type="text/css" />
   <link href="/includes/css/fonts.css" media="screen" rel="stylesheet" type="text/css" />
   <link href="/includes/css/star-rating.css" media="screen" rel="stylesheet" type="text/css" />
+  <link rel="stylesheet" href="/includes/css/jquery.sapling.css">
+
 </head>
 
 <body id="pageContent">
@@ -40,7 +42,8 @@
         'async': 'libs/async',
         'goog': 'libs/goog',
         'propertyParser': 'libs/propertyParser',
-        'star-rating': 'libs/star-rating.min'
+        'star-rating': 'libs/star-rating.min',
+        'sampling': 'libs/sapling.min'
         },
 
         shim: {

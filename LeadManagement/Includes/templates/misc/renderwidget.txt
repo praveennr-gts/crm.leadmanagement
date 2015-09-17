@@ -1,0 +1,83 @@
+﻿{{#widgetConfig}}
+	{{#bannerLeft}}
+		<div class="col-md-3">
+			<iframe src="{{url}}" frameborder="0" allowfullscreen></iframe>
+		</div>
+	{{/bannerLeft}}
+	{{#bannerCenter}}
+	<div class="col-md-6">
+    
+		<div id="carousel-6" class="carousel slide" data-ride="carousel">
+			<!-- Indicators -->
+		    <ol class="carousel-linked-nav pagination">
+		        {{#links}}
+					<li data-target="#carousel-6" data-slide-to="{{index}}" class="active">{{index}}</li>
+				{{/links}}
+		    </ol>
+
+			<!-- Wrapper for slides -->
+		    <div class="carousel-inner" role="listbox">
+		        {{#links}}
+					{{^index}}
+						<div class="item active">
+		            {{/index}}
+				   {{#index}}
+						<div class="item">
+		            {{/index}}
+							<a href="{{url}}" target="_blank"><img src="{{imageUrl}}" alt="{{alt}}" /></a>
+							<div class="carousel-caption">{{alt}}</div>
+						</div>
+				{{/links}}
+		    </div>
+
+			<!-- Controls -->
+			<a class="left carousel-control" href="#carousel-6" role="button" data-slide="prev">
+				<span class="glyphicon glyphicon-chevron-left" aria-hidden="true"></span>
+				<span class="sr-only">Previous</span>
+			</a>
+			<a class="right carousel-control" href="#carousel-6" role="button" data-slide="next">
+				<span class="glyphicon glyphicon-chevron-right" aria-hidden="true"></span>
+				<span class="sr-only">Next</span>
+			</a>
+		</div>
+
+	</div>
+	{{/bannerCenter}}
+	{{#bannerRight}}
+		<div class="col-md-3">
+			<div id="carousel-3" class="carousel slide" data-ride="carousel">
+					<!-- Indicators -->
+					<ol class="carousel-indicators">
+						{{#links}}
+							<li data-target="#carousel-3" data-slide-to="{{index}}" class="active"></li>
+						{{/links}}
+					</ol>
+
+					<!-- Wrapper for slides -->
+					<div class="carousel-inner" role="listbox">
+						{{#links}}
+							{{^index}}
+								<div class="item active">
+							{{/index}}
+						   {{#index}}
+								<div class="item">
+							{{/index}}
+									<a href="{{url}}" target="_blank"><img src="{{imageUrl}}" alt="{{alt}}" /></a>
+									<div class="carousel-caption">{{alt}}</div>
+								</div>
+						{{/links}}
+					</div>
+
+					<!-- Controls -->
+					<a class="left carousel-control" href="#carousel-3" role="button" data-slide="prev">
+						<span class="glyphicon glyphicon-chevron-left" aria-hidden="true"></span>
+						<span class="sr-only">Previous</span>
+					</a>
+					<a class="right carousel-control" href="#carousel-3" role="button" data-slide="next">
+						<span class="glyphicon glyphicon-chevron-right" aria-hidden="true"></span>
+						<span class="sr-only">Next</span>
+					</a>
+				</div>
+		</div>
+	{{/bannerRight}}
+{{/widgetConfig}}

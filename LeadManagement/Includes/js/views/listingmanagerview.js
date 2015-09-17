@@ -1,17 +1,25 @@
-define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-email-new", "modals/xcelerateconnect-manager", "backbone", "ckeditor-jquery"], function (UIManager, Mustache, api, filter, dripEmail, xcelerateConnect) {
+define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings", "modals/drip-email-new", "modals/xcelerateconnect-manager", "backbone", "ckeditor-jquery"], function (UIManager, AddonManager, Mustache, api, filter, dripEmail, xcelerateConnect) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
-            api.setViewCache("selectedListingIds", []);
-            api.setViewCache("leads", null);
-            api.setViewCache("listingsLookup", []);
-            api.setViewCache("filter", null);
-            api.setViewCache("totalListingCount", 0);
-            api.setViewCache("selectedMLSListings", []);
-            this.filter = null;
-            this.wizardDripEmail = null;
-            this.render(options);
+
+            var me = this;
+            AddonManager.getAddon(options.view, options, function (addon) {
+                api.setViewCache("addon", addon);
+                api.setViewCache("selectedListingIds", []);
+                api.setViewCache("leads", null);
+                api.setViewCache("listingsLookup", []);
+                api.setViewCache("filter", null);
+                api.setViewCache("totalListingCount", 0);
+                api.setViewCache("selectedMLSListings", []);
+                api.setViewCache("agentListings", (options["id"] == "AgentListings"));
+                me.filter = null;
+                me.wizardDripEmail = null;
+
+                me.render(options);
+            });
+
         },
 
         render: function (options) {
@@ -26,7 +34,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
 
             $("#btn_saveCampaign").hide();
             $("#btn_showAgentList").hide();
-
+            api.getViewCache("addon").init();
             this.loadLastFilter();
 
             return this;
@@ -51,7 +59,8 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
         renderBrowser: function (options) {
             var adminMode = (options.UserDetail.UserType == "Broker");
             var enableXcelerateConnect = options.enableXcelerateConnect && !adminMode;
-            options = $.extend({}, options, { agentListings: (options["id"] == "AgentListings"), enableXcelerateConnect: enableXcelerateConnect });
+
+            options = $.extend({}, options, { agentListings: api.getViewCache("agentListings"), enableXcelerateConnect: enableXcelerateConnect });
             this.$el.html(UIManager.getTemplate({ template: "listingmanager", data: options }));
 
             UIManager.formatView(this);
@@ -132,7 +141,7 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             //check if filters are saved...
             //var recentFilters = api.loadSessionData("selectedFilters");
             //if (recentFilters) {
-            
+
             filterButton = "<div class='btn-group'>" +
                                     "<button class='btn btn-gold'  id='btn_filter'>" +
                                         "<i class='icon-filter'></i> Filter Listings" +
@@ -144,13 +153,13 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
                                         "<li><a id='btn_clearLastSearchFilter' href='#'>Clear Last Filters</a></li>" +
                                     "</ul>" +
                                 "</div>";
-//            } else {
-//                filterButton = "<div>" +
-//                                    "<button class='btn btn-gold'  id='btn_filter'>" +
-//                                        "<i class='icon-filter'></i> Filter Listings" +
-//                                    "</button>" +
-//                                "</div>";
-//            }
+            //            } else {
+            //                filterButton = "<div>" +
+            //                                    "<button class='btn btn-gold'  id='btn_filter'>" +
+            //                                        "<i class='icon-filter'></i> Filter Listings" +
+            //                                    "</button>" +
+            //                                "</div>";
+            //            }
 
 
             $("#myListings .table-header")
@@ -580,7 +589,6 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
         },
         loadLastFilter: function () {
             var recentFilters = api.loadSessionData("selectedFilters");
-            console.log("here");
             if (recentFilters != null) {
                 console.log("setting filter");
                 this.filter = new filter("Filter Listings", recentFilters, $("#filters"), $("<div/>").append("<i class='icon-spinner icon-spin'></i><span> Loading Filters...</span>"));
@@ -594,23 +602,18 @@ define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-e
             this.filter.showModal(this.filterCallback, pageFilters);
         },
 
-        //        showLastSearchFilter: function (e) {
-        //            var recentFilters = api.loadSessionData("selectedFilters") || {};
-        //            if (!this.filter) this.filter = new filter("Filter Listings", recentFilters, $("#filters"), $("<div/>").append("<i class='icon-spinner icon-spin'></i><span> Loading Filters...</span>"));
-        //            this.filter.showModal(this.filterCallback, recentFilters);
-        //        },
-
         removeAllFilters: function (e) {
-            if(this.filter) {
+            if (this.filter) {
                 this.filter.removeAll(this.filterCallback);
             }
         },
 
         removeFilter: function (e) {
             var filterkey = $(e.currentTarget).closest(".filter").data("filter");
+            console.log(filterkey);
             this.filter.remove(filterkey, this.filterCallback);
         },
-        
+
         showFilteredAgents: function () {
             var modal = UIManager.loadModal(
                 "modal-generate-agents",

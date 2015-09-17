@@ -221,6 +221,11 @@
                         Teams
                     </a>
                 </li>
+				<li>
+                    <a data-ref="widgetmanager">
+                        Widgets 
+                    </a>
+                </li>
                 
             </ul>
         </li>

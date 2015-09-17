@@ -1,0 +1,98 @@
+﻿<div class="container">
+    <div class="row">
+        <div class="area-top clearfix">
+            <div class="pull-left header">
+                <h3 class="title"><i class="icon-group"></i>Custom Widgets </h3> 
+            </div>
+        </div>
+    </div>
+</div>
+
+{{^isMobile}}
+<div class="container padded">
+    <div class="row">
+
+        <!-- Breadcrumb line -->
+        <div id="breadcrumbs">
+            <div class="breadcrumb-button blue">
+                <a class="nav-link" data-ref="dashboard">
+                    <span class="breadcrumb-label"><i class="icon-inbox"></i> Home</span>
+                </a>
+                <span class="breadcrumb-arrow"><span></span></span>
+            </div>
+
+            <div class="breadcrumb-button">
+                <span class="breadcrumb-label">
+                    <i class="icon-group"></i> Custom Widgets 
+                </span>
+                <span class="breadcrumb-arrow">
+                    <span></span>
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+{{/isMobile}}
+
+<div class="container">
+</div>
+<div class="container">
+    <div class="box-content">
+        <div id="myWidgets" class="row">
+            <div class="col-md-2">
+                <div id="widgetList">
+                    <ul>
+                        {{#widgets}}
+                        <li class="widget-name"><a class="label label-blue" data-value="{{IdWidget}}">{{Name}}</a></li>
+                        {{/widgets}}
+                    </ul>
+                </div>
+            </div>
+        
+            <div class="col-md-9">
+                <form id="widgetConfig">
+                    
+                </form>
+            </div>
+        </div>
+       
+    </div>
+	</div>
+
+{{=<% %>=}}
+<script type="text/mustache-template" id="tpl_video">
+    <div class="video box">
+		<div class="box-header">
+			<h4>{{section}}</h4>
+		</div>
+        <div class="box-content padded">         
+			<input type="text" placeholder="Video Link Address" value="{{url}}" data-sid="url" />           
+        </div>
+    </div>	
+</script>
+<%={{ }}=%>
+
+{{=<% %>=}}
+<script type="text/mustache-template" id="tpl_banner">
+    <div class="banner box">
+		<div class="box-header">
+			<h4>{{section}}</h4>
+		</div>
+        <div class="box-content padded">           
+		   {{#links}}
+			   <div class="control">
+			   {{#imageUrl}}
+				<img src="{{imageUrl}}" class="thumb" />				
+			   {{/imageUrl}}
+			   {{^imageUrl}}
+				<input type="file" class="uploader" />				
+			   {{/imageUrl}}
+			   <input type="hidden" data-sid="imageUrl" value="{{imageUrl}}" />
+			   <input type="text" placeholder="Banner Url" data-sid="url" value="{{url}}" />
+			   </div>
+		   {{/links}}      
+        </div>
+    </div>	
+</script>
+<%={{ }}=%>
+

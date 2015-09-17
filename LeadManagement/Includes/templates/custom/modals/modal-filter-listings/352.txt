@@ -25,9 +25,10 @@
                                     </div>
                                     <div class="col-lg-6 padding-modifier right">
                                         <select class="uniform" name="si">
+                                            <option value="keyword" >Other</option>
                                             <option value="address">Address</option>
                                             <option value="idmls">MLS Id</option>
-                                            <option value="keyword">Other</option>
+                                            
                                         </select>
                                     </div>
                                 </div>
@@ -212,7 +213,22 @@
                             </div>                 
                         </div>
                     </div>
-					{{/showCustomFilters}}
+                    {{/showCustomFilters}}
+					<div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Owner / Owner Contact Number:</label>
+                                <input type="text" name="owner" id="owner" data-placeholder="Owner"/>
+                            </div>
+                        </div>
+						 <div class="col-lg-6">
+                            <div class="form-group">
+                               <label>Date Available:</label>
+                               <input type="text" class="form_datetime" name="dateavailable" id="dateavailable" >
+                            </div>
+                        </div>
+                       
+                    </div>
                  </form>
             </div>
             <div class="modal-footer">

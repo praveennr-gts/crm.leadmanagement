@@ -4,21 +4,24 @@
         var priceLookup = [0, 500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 100000, 200000, 250000, 300000, 350000, 400000, 450000, 500000, 550000, 600000, 650000, 700000, 750000, 800000, 850000, 900000, 950000, 1000000, 2000000, 3000000, 4000000, 5000000, 6000000, 7000000, 8000000, 9000000, 10000000, 100000000, 999000000];
         var sqfeetLookup = [0, 500, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900, 2000, 2100, 2200, 2300, 2400, 2500, 2600, 2700, 2800, 2900, 3000, 3100, 3200, 3300, 3400, 3500, 4000, 4500, 5000, 6000, 7000, 8000, 9000, 10000, 20000, 30000, 40000, 50000, 100000, 200000, 500000, 1000000, 999000000];
         var sqmeterLookup = [0, 50, 60, 70, 80, 100, 120, 140, 160, 200, 250, 300, 350, 400, 450, 500, 600, 700, 800, 900, 1000, 1500, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 1000, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000, 5000000, 10000000, 50000000, 92810097];
-
         var wizardContext = null; //contains ajax filters to load initialy into dropdowns
         //defaults = JSON.parse('{ "location": "31844:2000310000463|ATLANTA,MS,USA", "pricemin": "0|$0", "pricemax": "800000|$800.0K", "keyword": "drive", "propertytype": ["114612|Single Family Home", "114587|Townhouse"], "channel": "119603|Sales", "beds": "2|2+", "baths": "3|3+" }');
         var wizardDefaults = {};
-        setWizardDefaults(defaults);
 
-        // var selectedFilters = {}; the only change made for loading last saved search...
-        var selectedFilters = {};
-        var name = "modal-filter-listings";
+        setWizardDefaults(defaults);
         
+        // fix to remove last loaded filters bug ..
+        // var selectedFilters = {}; the only change made for loading last saved search...
+        var selectedFilters = $.extend({}, defaults);
+        
+        var name = "modal-filter-listings";
+
         this.removeAll = function (callback) {
             setWizardDefaults({});
             selectedFilters = {};
             callback(selectedFilters);
         };
+
         this.remove = function (filterkey, callback) {
             delete selectedFilters[filterkey];
             if (filterkey == "keyword") {
@@ -111,6 +114,7 @@
                 }
 
             } else {
+
                 api.getSearchFilters(function (result) {
                     if (result.Status) {
                         wizardContext = {
@@ -128,9 +132,14 @@
                                 wizardContext[key.replace(" ", "").toLowerCase()] = result.Data.filters[key];
                             }
                         }
-                        //show customfilters if defined only on Listings view...
-                        if (wizardContext["customfilters"] && title.indexOf("Listings") > -1)
+                        //show customfilters if defined only on Listings view... the campaigns and all are not...
+
+                        if (wizardContext["customfilters"] && title.indexOf("Listings") > -1) {
                             wizardContext["showCustomFilters"] = true;
+
+                        }
+
+
                         initializeModal(callback);
                     }
 
@@ -140,8 +149,8 @@
 
         };
         function setWizardDefaults(defaults) {
-            wizardDefaults = $.extend({},
-            {
+
+            var defaultFilterSettings = api.getViewCache("filterDefaults") || {
                 "lifestyle": "",
                 "propertytype": "",
                 "petpolicy": "",
@@ -158,10 +167,17 @@
                 "openhouse": "",
                 "datasourcetype": "",
                 "customfilters": "",
-                "tcounty": ""
-            }, defaults);
+                "tcounty": "",
+                "agent": ""
+
+            };
+            
+            
+            wizardDefaults = $.extend({}, defaultFilterSettings, defaults);
+            if (defaults["dateavailable"])
+                $(".form_datetime[name='dateavailable']").datetimepicker("setDate", new Date(defaults["dateavailable"]));
         };
-        function initializeModal(callback) {
+        function initializeModal(callback, options) {
 
             var modal = UIManager.loadModal(
                 name,

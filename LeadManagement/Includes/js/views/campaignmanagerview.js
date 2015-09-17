@@ -1,9 +1,13 @@
-﻿define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIManager, api, filter) {
+﻿define(["uimanager", "addonmanager", "api", "modals/filter-listings", "backbone"], function (UIManager, AddonManager, api, filter) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
-            this.render(options);
+            var me = this;
+            AddonManager.getAddon(options.view, options, function(addon) {
+                api.setViewCache("addon", addon);
+                me.render(options);
+            });
         },
 
         render: function (options) {
@@ -13,7 +17,7 @@
             else {
                 this.renderBrowser(options);
             }
-
+            api.getViewCache("addon").init();
             return this;
         },
 
@@ -67,8 +71,8 @@
                     var openedratio = ((aData.EmailOpened / aData.EmailSent) * 100).toFixed();
                     var clickedratio = ((aData.EmailClicked / aData.EmailSent) * 100).toFixed();
                     $('td:eq(2)', nRow).html('<div class="progress tip" title="' + aData.EmailOpened + ' Opened, ' + aData.EmailClicked + ' Clicked"><div class="progress-bar progress-blue" data-percent="' + openedratio + '" style="width: ' + openedratio + '%"></div><div class="progress-bar progress-orange" data-percent="' + clickedratio + '" style="width: ' + clickedratio + '%"></div></div><div class="stats-label">' + aData.EmailSent + ' Sent</div>');
-                    
-                    
+
+
 
                     var status = aData.Active == "Y" ? "Active" : "Inactive";
                     $('td:eq(3)', nRow).html(status);
@@ -450,8 +454,8 @@
             var nRow = $(e.currentTarget).closest("tr");
             var id = nRow.data("id");
             var defaults = nRow.data("filters");
-            
-            
+
+
             (new filter("Campaign Filters", {}, $("#spinner_" + id), $("<i class='icon-spinner icon-spin'></i>"))).showModal(function (selectedFilters) {
 
                 var formDataFilters = {};
@@ -491,13 +495,13 @@
                     }
                 }
                 var params = $.extend({}, { idcampaign: id }, formDataFilters, { filters: JSON.stringify(selectedFilters) });
-               
+
                 api.updateCampaignFilters(params, function (response) {
                     if (response.Status) {
                         //TODO: we can include the name in response to suggest for update 
                         UIManager.promptResult({ Status: true }, "Success Updating Campaign Filters");
                         nRow.data("filters", selectedFilters);
-                        
+
                     } else {
                         UIManager.promptResult({ Status: false }, "Error Updating Campaign Filters");
                     }

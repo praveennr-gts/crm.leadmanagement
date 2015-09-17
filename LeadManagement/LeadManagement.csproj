@@ -95,6 +95,7 @@
     <Content Include="ajax\subscribe.aspx" />
     <Content Include="ajax\templates.aspx" />
     <Content Include="ajax\utility.aspx" />
+    <Content Include="ajax\widget.aspx" />
     <Content Include="authenticate.aspx" />
     <Content Include="Billing\ajax\billing.aspx" />
     <Content Include="Billing\billingmanager.aspx" />
@@ -159,6 +160,7 @@
     <Content Include="Includes\css\crm.css" />
     <Content Include="Includes\css\fonts.css" />
     <Content Include="Includes\css\ie.css" />
+    <Content Include="Includes\css\jquery.sapling.css" />
     <Content Include="Includes\css\mobile.css" />
     <Content Include="Includes\css\print.css" />
     <Content Include="Includes\css\screen.css" />
@@ -179,6 +181,7 @@
     <Content Include="Includes\images\xcellerate.png" />
     <Content Include="Includes\index.html" />
     <Content Include="Includes\js\custom\addonmanager.js" />
+    <Content Include="Includes\js\custom\addons\352.js" />
     <Content Include="Includes\js\custom\addons\434.js" />
     <Content Include="Includes\js\custom\addons\479.js" />
     <Content Include="Includes\js\custom\addons\483.js" />
@@ -504,6 +507,7 @@
     <Content Include="Includes\js\libs\ckeditor\skins\moono\images\refresh.png" />
     <Content Include="Includes\js\libs\ckeditor\styles.js" />
     <Content Include="Includes\js\libs\goog.js" />
+    <Content Include="Includes\js\libs\sapling.min.js" />
     <Content Include="Includes\js\libs\mustache.js" />
     <Content Include="Includes\js\libs\propertyParser.js" />
     <Content Include="Includes\js\libs\require.js" />
@@ -588,6 +592,7 @@
     <Content Include="Includes\js\views\masterview.js" />
     <Content Include="Includes\js\views\signupview.js" />
     <Content Include="Includes\js\views\templatemanagerview.js" />
+    <Content Include="Includes\js\views\widgetmanagerview.js" />
     <Content Include="Includes\splash\Default%402x~iphone.png" />
     <Content Include="Includes\splash\Default-568h%402x~iphone.png" />
     <Content Include="Includes\splash\Default-Landscape%402x~ipad.png" />
@@ -615,6 +620,7 @@
     <Content Include="Includes\templates\custom\misc\lead\434.txt" />
     <Content Include="Includes\templates\custom\misc\tagcount\479.txt" />
     <Content Include="Includes\templates\custom\modals\modal-filter-listings\288.txt" />
+    <Content Include="Includes\templates\custom\modals\modal-filter-listings\328.txt" />
     <Content Include="Includes\templates\custom\modals\modal-filter-listings\352.txt" />
     <Content Include="Includes\templates\custom\modals\modal-filter-listings\483.txt" />
     <Content Include="Includes\templates\expiredlistingmanager.txt" />
@@ -622,6 +628,7 @@
     <Content Include="Includes\templates\misc\chartwidget.txt" />
     <Content Include="Includes\templates\misc\impressions.txt" />
     <Content Include="Includes\templates\misc\printshowings.txt" />
+    <Content Include="Includes\templates\misc\renderwidget.txt" />
     <Content Include="Includes\templates\misc\serviceprovider.txt" />
     <Content Include="Includes\templates\modals\modal-activity.txt" />
     <Content Include="Includes\templates\modals\modal-add-commission.txt" />
@@ -718,6 +725,7 @@
     <Content Include="Includes\templates\teammanager.txt" />
     <Content Include="Includes\templates\templatedetail.txt" />
     <Content Include="Includes\templates\templatemanager.txt" />
+    <Content Include="Includes\templates\widgetmanager.txt" />
     <Content Include="Web.config">
       <SubType>Designer</SubType>
     </Content>
@@ -774,6 +782,10 @@
       <DependentUpon>utility.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="ajax\widget.aspx.cs">
+      <DependentUpon>widget.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
     <Compile Include="authenticate.aspx.cs">
       <DependentUpon>authenticate.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -810,6 +822,7 @@
     <Compile Include="InternalClasses\CalendarEvent.cs" />
     <Compile Include="InternalClasses\Configuration.cs" />
     <Compile Include="InternalClasses\CustomerInfo.cs" />
+    <Compile Include="InternalClasses\CustomWidgetContoller.cs" />
     <Compile Include="InternalClasses\Deal.cs" />
     <Compile Include="InternalClasses\DealController.cs" />
     <Compile Include="InternalClasses\FileController.cs" />

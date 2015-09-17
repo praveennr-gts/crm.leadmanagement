@@ -33,6 +33,11 @@
 </div>
 {{/isMobile}}
 
+<!--div class="container">
+	<div class="row" id="widgets"></div>
+</div-->
+
+
 <div class="container">
    
 <div class="row">

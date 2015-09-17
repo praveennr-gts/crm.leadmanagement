@@ -219,7 +219,8 @@
         CheckDomainNames,
         GetlistingImpressionsReportData,
         GetListingRawDataById,
-        GetFollowUps
+        GetFollowUps,
+        UpdateWidget
     }
 
     

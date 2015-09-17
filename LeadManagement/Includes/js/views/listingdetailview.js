@@ -1,4 +1,4 @@
-define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "modals/showing-manager", "modals/generate-brochure", "modals/upload-protected-manager", "modals/deal-manager", "backbone"],
+define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "modals/showing-manager", "modals/generate-brochure", "modals/upload-protected-manager", "modals/deal-manager", "backbone", "sampling"],
  function (Mustache, UIManager, AddonManager, api, mobile, config, showingManager, generateBrochure, protectedUpload, dealManager) {
      return Backbone.View.extend({
          el: "#mainContentView",
@@ -73,15 +73,22 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                  },
                 options)
              }));
+
              var getListingImpressions = $.proxy(this.getListingImpressions, this);
+             var traverseRawXml = $.proxy(this.traverseRawXml, this);
+             var processNode = $.proxy(this.processNode, this);
+             var buildRawXmlList = $.proxy(this.buildRawXmlList, this);
              UIManager.formatView(this);
              api.getListing({ "idlisting": api.getViewCache("idListing"), type: api.getViewCache("listingType") }, function (response) {
                  if (response.Status) {
                      var listingResult = response.Data.listing;
-                    
+
                      api.getListingRawDataById({ "idlisting": api.getViewCache("idListing") }, function (rawDataResponse) {
+
                          api.setViewCache("rawData", rawDataResponse);
                          console.log(rawDataResponse);
+
+
                          var showingPermissions;
                          if (api.getUserType() == "Broker" ||
                             (listingResult.IdAgents != "" && listingResult.IdAgents.indexOf(api.getIdUser()) > -1)) {
@@ -99,7 +106,13 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          }
                          var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: $.extend({}, { enablePropertyWebsite: config.enablePropertyWebsite }, listingResult) });
 
+
+
                          $("#dataListing").html(listinghtml);
+                         //TODO: visuals for Brian - uncomment only this line to see the raw data loaded
+                         //buildRawXmlList(rawDataResponse, $("#dataListing"));
+
+
                          var file = new protectedUpload({ IdSource: api.getViewCache("idListing"),
                              IdFileType: FileTypeEnum.LISTING,
                              "displayFilesEle": $("#dataListing").find("#Docs")
@@ -198,6 +211,28 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              "click #btn_generateBrochure": "generateBrochure",
              "click #btn_propertyWebsite": "getPropertyWebsite",
              "click #btn_printSellerReport": "printSellerReport"
+         },
+
+         buildRawXmlList: function (jsonObj, container) {
+             var buildRawXmlList = $.proxy(this.buildRawXmlList, this);
+             var cont = $('<ul/>').attr("id", "list");
+
+             $.each(jsonObj, function (key, value) {
+                 var el = $('<li/>');
+
+                 if (jsonObj[key] !== null && typeof (jsonObj[key]) == "object") {
+                     el.html(key);
+                     el.append(buildRawXmlList(value, el));
+                 } else {
+                     //el.attr('class', key);
+                     el.html(key + "=" + value);
+                 }
+                 cont.append(el);
+             });
+
+             container.prepend(cont);
+             $('#list').sapling();
+
          },
          getListingImpressionsPieChartData: function () {
              api.getlistingImpressionsReportData({ IdListing: api.getViewCache("idListing"), Mode: 1 }, function (response) {

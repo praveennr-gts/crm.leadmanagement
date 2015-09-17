@@ -24,6 +24,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                 else {
                     this.renderBrowser(options);
                 }
+                api.getViewCache("addon").init();
                 return this;
             },
 

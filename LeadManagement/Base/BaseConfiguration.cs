@@ -10,6 +10,10 @@ namespace Gabriels.CRM.LeadManagement
         {
             get { return ConfigurationManager.ConnectionStrings["CRMConnectionString"].ConnectionString; }
         }
+        public static string CRMListingsConnectionString
+        {
+            get { return ConfigurationManager.ConnectionStrings["CRMListingsConnectionString"].ConnectionString; }
+        }
         public static string SmtpHost
         {
             get { return ConfigurationManager.AppSettings["SmtpHost"]; }

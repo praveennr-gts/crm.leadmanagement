@@ -32,6 +32,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
             var getActivityChart = $.proxy(this.getActivityChart, this);
             var getLeadStatusCount = $.proxy(this.getLeadStatusCount, this);
             var getLeadMessage = $.proxy(this.getLeadMessage, this);
+            var buildWidget = $.proxy(this.buildWidget, this);
             var loadTab = $.proxy(this.loadTab, this);
             var $el = this.$el;
 
@@ -45,10 +46,15 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                 getLeadMessage();
                 loadTab();
                 api.getViewCache("addon").getFollowUps(); //gts users
-                
+
                 api.getViewCache("addon").init();
                 
-               
+                //we will move later widget initialization from here to custom view file...
+                //if ($("widgets")) {
+                //  buildWidget();
+                //}
+
+
                 UIManager.formatView(this);
 
                 $("#leadsummary [data-toggle=crm-buttons]").data("action", getCountChart);
@@ -112,7 +118,58 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
             "click .events": "loadEvents",
             "click #btnCompleted": "completeEvent"
         },
+        buildWidget: function () {
+            //we should add here page? 
+            api.getCustomWidgets({}, function (result) {
+                var widgets = result.Data.widgets;
+                api.setViewCache("widgets", widgets);
+                //change here...
 
+            });
+            var widgetConfig = [{ "type": "video",
+                "url": "https://www.youtube.com/embed/1rtE4jLGG8Q",
+                "section": "Video player for company message",
+                "position": "left"
+            },
+                { "type": "banner", "section": "Rotating banner", "position": "center", "links":
+                    [{ "imageUrl": "https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png", "url": "http://www.gabriels.net" },
+                        { "imageUrl": "https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png", "url": "http://www.google.com" },
+                        { "imageUrl": "", "url": "" },
+                        { "imageUrl": "", "url": "" },
+                        { "imageUrl": "", "url": ""}]
+                }, { "type": "banner", "section": "Rotating banner", "position": "right",
+                    "links": [{ "imageUrl": "https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png", "url": "google.com" },
+                        { "imageUrl": "https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png", "url": "google.com"}]
+                }];
+
+            $.each(widgetConfig, function (ind, section) {
+                //remove empty links 
+                if (section.type == "banner" && section.links.length > 0) {
+                    section.links = section.links.filter(function (link) {
+                        return link.imageUrl != "";
+                    });
+                    $.each(section.links, function (i, ele) {
+                        ele["index"] = i;
+                    });
+                }
+            });
+            var bannerLeft = widgetConfig.filter(function (ele) {
+                return ele.position == "left";
+            })[0];
+
+            var bannerCenter = widgetConfig.filter(function (ele) {
+                return ele.position == "center";
+            })[0];
+            var bannerRight = widgetConfig.filter(function (ele) {
+                return ele.position == "right";
+            })[0];
+
+            console.log({ bannerLeft: bannerLeft, bannerCenter: bannerCenter, bannerRight: bannerRight });
+
+            $("#widgets").html(UIManager.getTemplate({ path: "misc/", template: "renderwidget", data: { widgetConfig: { bannerLeft: bannerLeft, bannerCenter: bannerCenter, bannerRight: bannerRight}} })).carousel({ interval: false });
+
+
+        },
         loadTab: function (e) {
             //TODO: change the logic the click happens before the class is changed...
             var tab = (e) ? $(e.currentTarget).attr("href") : $("#dashboardTabs li.active > a").attr("href");

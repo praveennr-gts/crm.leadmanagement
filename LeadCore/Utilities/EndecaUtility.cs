@@ -254,9 +254,40 @@ namespace Gabriels.CRM.LeadCore.Utilities
                                                   };
             if (!RefinementsLookup.ContainsKey(IdWebsite) || RefinementsLookup[IdWebsite] == null)
             {
+                List<KeyValuePair<string, string>> agents = new List<KeyValuePair<string, string>>();
+                SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAgent", null),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@IdAccount", IdAccount)
+                                            };
+                try
+                {
+                    DataSet agentslist = DbHelperSQL.RunProcedure("usp_CRM_GetAgents", parameters, "agents");
+                    if (agentslist != null)
+                    {
+                        foreach(DataRow record in agentslist.Tables[0].Rows )
+                        {
+                           string agentName = (record.Table.Columns.Contains("AgentNameFirst")) ? Convert.ToString(record["AgentNameFirst"]) : "";
+                            agentName +=  (record.Table.Columns.Contains("AgentNameLast")) ? " " + Convert.ToString(record["AgentNameLast"]) : "";
+                            agentName = agentName.Trim();
+
+                            string agentId = (record.Table.Columns.Contains("IdAgent")) ? Convert.ToString(record["IdAgent"]) : "";
+                            agents.Add(new KeyValuePair<string, string>(agentName, agentId + "|" + agentName));
+                        }
+                    }
+
+                }
+                catch (Exception ex)
+                {
+                    ExceptionLogger.LogException(
+                        new CRMException(String.Format("EndecaUtility: CRM GetDBAgents for WebsiteFilters   {0} Error ", IdAccount), ex));
+
+                }
                 Dictionary<string, List<KeyValuePair<string, string>>> filters = GetSearchFilters(IdWebsite, IdAccount, IdAccountGroup, refinements);
                 if(filters!=null)
                 {
+                    filters.Add("agents", agents);
                     RefinementsLookup.Add(IdWebsite, filters);
                     
                 }
@@ -601,20 +632,26 @@ namespace Gabriels.CRM.LeadCore.Utilities
             Pipeline PipelineType = Pipeline.ActiveListings, 
             string SearchInterface = null,
             string IdAgent = null,
-            bool ShowBrokerListingsOnly = false)
-        {
+            bool ShowBrokerListingsOnly = false,
+            string Ids = null )
+           {
             List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
             TotalRecords = 0;
+            string eqlMatchSelectedIds = "";
+            if (!String.IsNullOrEmpty(Ids))
+            {
+                eqlMatchSelectedIds = String.Format(" and endeca:matches(., \"IdSearch\", \"{0}\" , \"any\")", Ids);
+            }
             ENEQuery eneQuery = new ENEQuery
             {
-                NavRecordStructureExpr = String.Format("collection()/record[RecordType=\"L\" and IdClient={0}]", IdWebsite.ToString()),
+                NavRecordStructureExpr = String.Format("collection()/record[RecordType=\"L\" and IdClient={0} {1}]", IdWebsite.ToString(), eqlMatchSelectedIds),
                 NavDescriptors = new DimValIdList(),
                 NavRangeFilters = new RangeFilterList(),
                 NavERecSearches = new ERecSearchList(),
-                NavNumERecs = 500,
-                
+                NavNumERecs = 500
             };
-            //that will create a navigation query?
+            
+             
             if (Refinements != null && Refinements.Any())
             {
                 foreach (long refinement in Refinements)
@@ -707,6 +744,16 @@ namespace Gabriels.CRM.LeadCore.Utilities
                 erecSearchList.Add(i, new ERecSearch("IdBroker", string.Format("{0}-b", IdWebsite)));
             }
 
+
+            /*if (Ids!=null)
+            {
+                foreach(string idlisting in Ids)
+                {
+                    erecSearchList.Add(i, new ERecSearch("IdListing", string.Format("{0}-l-{1}", IdWebsite, idlisting),));
+                    i++;
+                }
+                
+            }*/
 
             eneQuery.NavERecSearches = erecSearchList;
             //last step - custom filters
@@ -848,7 +895,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
                 {
                     filters.Add("Custom Filters", customFilters);
                 }
-               
+
+                
                 return filters;
 
             }

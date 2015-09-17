@@ -463,12 +463,6 @@ namespace Gabriels.CRM.LeadManagement
          } 
         protected List<AgentInfo> GetDBAgents(string IdAgent = null, bool SetToken = false)
         {
-            //TODO: use the procedure not endeca..
-            //usp_CRM_GetAgents
-            // @IdAgent VARCHAR(50) = NULL,
-            // @IdAccount INT,
-            // @IdAccountGroup INT
-
             List<AgentInfo> agents = new List<AgentInfo>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -564,6 +558,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             Dictionary<string, List<KeyValuePair<string, string>>> filters =
                 EndecaUtility.GetWebsiteFilters(Website.IdWebsite, IdAccount, IdAccountGroup);
+            
             return filters;
         }
         public List<KeyValuePair<string, string>> GetConfigurationServiceUrls()
@@ -753,9 +748,9 @@ namespace Gabriels.CRM.LeadManagement
         {
             if(ShowLoginUserListingsOnly)
             {
-                return ListingController.GetFilteredListings(this.Website, Parameters, UserType==UserType.Agent? IdUser : null, (UserType==UserType.Broker));
+                return ListingController.GetFilteredListings(this.IdAccount, this.IdAccountGroup, this.Website, Parameters, UserType==UserType.Agent? IdUser : null, (UserType==UserType.Broker));
             }
-            return ListingController.GetFilteredListings(this.Website, Parameters);
+            return ListingController.GetFilteredListings(this.IdAccount, this.IdAccountGroup, this.Website, Parameters);
         }
 
         public List<Listing> GetExpiredListings(ActionParams Parameters)

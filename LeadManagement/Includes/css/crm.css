@@ -6086,3 +6086,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
 .popover-container table tr {
   border-top: none;
 }
+
+.banner .control input {
+    display: inline;
+}

@@ -9,7 +9,15 @@ define(["config", "api"], function (config, api) {
             },
             loadTab: function (tab) {
             },
-            getFollowUps:function () {
+            getFollowUps: function () {
+            }
+        },
+        campaignmanagerview: {
+            init:function () {
+            }
+        },
+        campaigndetailview: {
+            init: function () {
             }
         },
         leadmanagerview: {
@@ -22,7 +30,6 @@ define(["config", "api"], function (config, api) {
             }
         },
         leaddetailview: {
-
             init: function () {
             },
             associateLeadListings: function () {
@@ -42,6 +49,10 @@ define(["config", "api"], function (config, api) {
             init: function () {
             },
             setDefaultGroup: function () {
+            }
+        },
+        listingmanagerview: {
+            init: function () {
             }
         },
         listingdetailview: {

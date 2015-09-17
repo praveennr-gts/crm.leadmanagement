@@ -1,11 +1,15 @@
-﻿define(["uimanager", "api", "modals/filter-listings", "backbone"], function (UIManager, api, filter) {
+﻿define(["uimanager", "addonmanager", "api", "modals/filter-listings", "backbone"], function (UIManager, AddonManager, api, filter) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
-            api.setViewCache("campaignContext", null);
-            api.setViewCache("idCampaign", options.id);
-            this.render(options);
+            var me = this;
+            AddonManager.getAddon(options.view, options, function(addon) {
+                api.setViewCache("addon", addon);
+                api.setViewCache("campaignContext", null);
+                api.setViewCache("idCampaign", options.id);
+                me.render(options);
+            });
         },
 
         events: {
@@ -25,7 +29,7 @@
             else {
                 this.renderBrowser(options);
             }
-
+            api.getViewCache("addon").init();
             return this;
         },
 
@@ -195,7 +199,7 @@
             var filterCallback = $.proxy(this.filterCallback, this);
             var id = api.getViewCache("campaignContext").Id;
             var defaults = api.getViewCache("campaignContext").SerializedFilters;
-            
+
             (new filter("Campaign Filters", {}, $("#spinner"), $("<i class='icon-spinner icon-spin'></i>"))).showModal(function (selectedFilters) {
 
                 var formDataFilters = {};
