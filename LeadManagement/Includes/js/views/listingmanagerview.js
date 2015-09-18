@@ -570,8 +570,18 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                 }
             }
             $("#filters").data("display", display);
+            //custom filters that will not be a campaign
+            //CUSTOMFILTERS, OWNER, DATEAVAILABLE, AGENT - these will not save a campaign
+            var temp = $.extend([], display);
+            var nonCustom = temp.filter(function (ele) {
+                return ele.indexOf("CUSTOMFILTERS") == -1 &&
+                    ele.indexOf("AGENT") == -1 &&
+                        ele.indexOf("OWNER") == -1 &&
+                            ele.indexOf("DATEAVAILABLE") == -1;
+            });
 
-            if (display.length == 0 || (display.length == 1 && display[0].indexOf("CUSTOMFILTERS") > -1)) {
+            console.log(nonCustom);
+            if (nonCustom.length == 0) {
                 $("#btn_saveCampaign").hide();
             } else {
                 $("#btn_saveCampaign").show(); //show campaign button only if other than custom filters selected as well
@@ -685,7 +695,10 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                             //remove customfilters...
                             var filtersNoCustom = $.extend({}, filters);
                             delete filtersNoCustom["customfilters"];
-
+                            delete filtersNoCustom["agent"];
+                            delete filtersNoCustom["owner"];
+                            delete filtersNoCustom["dateavailable"];
+                            
                             api.addLeadCampaign($.extend({}, formData, params, { "filters": JSON.stringify(filtersNoCustom) }), function (data) {
                                 modalComplete(data);
                             });
@@ -694,7 +707,10 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                 modal.modal("show");
                 $("#saveCampaignFilters").html("");
                 $.each(display, function (ind, ele) {
-                    if (ele.indexOf("CUSTOMFILTERS") == -1) {
+                    if (ele.indexOf("CUSTOMFILTERS") == -1 && 
+                        ele.indexOf("OWNER") == -1 &&
+                        ele.indexOf("AGENT") == -1 &&
+                        ele.indexOf("DATEAVAILABLE") == -1) {
                         $("#saveCampaignFilters").append($('<span>' + ele + '</span>').addClass("filter label label-blue"));
                     }
                 });
