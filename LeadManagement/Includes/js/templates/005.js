@@ -5,7 +5,7 @@ var template = {
       "agent": 0,                   // this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
       "text": 0                     // this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
    },
-   "wordsnumber":100, 
+   "wordsnumber":95, 
    "imageasbackground": true,
    "multipleagents": true,         // for layouts with multiple agents (value: true or false)
    "pdfsettings": {
@@ -147,9 +147,12 @@ var template = {
         me.resizeAgentImage();
         me.templateContent = source.html();
    },
-   "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="1340" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
-    '<tr>'+
-      '<td valign="top">'+
+   "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
+   '<tr>' +
+    '<td>' +
+    '<table bgcolor="#FFF" class="js-main-container" align="center" width="1124" border="0" cellpadding="0" cellspacing="0">'+
+      '<tr>'+
+        '<td valign="top">' +
           '<table class="js-multiple-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFF" active="true" align="center" bgcolor="#FFF" width="100%" border="0" cellpadding="0" cellspacing="0">' + 
                   '<tr>' +
                     '<td valign="top">' +
@@ -412,5 +415,8 @@ var template = {
                 '</td>' +
            '</tr>' + 
         '</table>' +
+        '</table>' +
+        '<td>' +
+        '</tr>' + 
 '</table>'
 }

@@ -205,8 +205,10 @@ var template = {
             el.attr("height", Math.floor(newHeight));
         };
    },
-   "html":'<div class="main-table js-main-table">'+
-      '<table width="100%" border="0" cellspacing="0" cellpadding="0">' + 
+   "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
+   '<tr>' +
+    '<td>' +
+    '<table bgcolor="#FFF" class="js-main-container" align="center" width="1124" border="0" cellpadding="0" cellspacing="0">'+
         '<tr>'+
           '<td>' +
             '<table class="js-multiple-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFF" page-number="0" active="true" align="center" bgcolor="#FFF" width="1124" height="733" border="0" cellpadding="0" cellspacing="0">' + 
@@ -335,7 +337,8 @@ var template = {
              
         '</td>' +
       '</tr>' +
-    '</table>' + 
-
-  '</div>'
+        '</table>' +
+        '</td>' +
+        '</tr>' +
+   '</table>'
 }

@@ -11,6 +11,7 @@ var template = {
       "page-width" : "8.63in",
       "page-count" : 1
    },
+   "wordsnumber":90,
    "layouts":[
       {
          "name":"header",
@@ -33,12 +34,12 @@ var template = {
             {
                "id":0,
                "name":"One Column",
-               "wordsnumber":120
+               "wordsnumber":90
             },
             {
                "id":1,
                "name":"Two Column",
-               "wordsnumber":75
+               "wordsnumber":90
             }
          ]
       },{
@@ -47,12 +48,12 @@ var template = {
             {
                "id":0,
                "name":"default",
-               "wordsnumber":70
+               "wordsnumber":60
             },
             {
                "id":1,
                "name":"custom",
-               "wordsnumber":50
+               "wordsnumber":40
             }
          ]
       },{
@@ -88,6 +89,7 @@ var template = {
         case "1":
           oneColumn.css("display", "none");
           towColumn.css("display", "block");
+           $(".edit-text").append('<div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>');
           this.informer(type, layout);
           break;
       }
@@ -111,8 +113,9 @@ var template = {
         if (me.StepOne.currentDocument == 0 && me.template.wordsnumber != undefined) {
             main.find($(".js-property-description")).html('<div class="js-edit-text edit-text" data-type="text">' + me.limitWords(data, me.template.wordsnumber) + '</div>');
         } else {
-            main.find($(".js-property-description")).html(data);
+            main.find($(".js-property-description")).html('<div class="js-edit-text edit-text" data-type="text">' + data + '</div>');
         };
+
 
         if (listingData.AddrDisplay != '' && listingData.AddrDisplay != null) {
           main.find(".js-property-addressdisp").html(listingData.AddrDisplay);
@@ -124,11 +127,14 @@ var template = {
         me.companyLogo(me.agentData, ".js-header-logo", "white", "500");
         me.companyLogo(me.agentData, ".js-second-logo", "black", "500");
 
+          //main.find($(".edit-text")).append('<div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>');
+
         //add agent details
        me.addAgentData(agentData);
        // me.template.addAgentData(me, 0);
     },
 
+ 
    "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
       '<tr>'+
         '<td>'+
@@ -251,7 +257,7 @@ var template = {
                                 '<td valign="top" style="padding:0px">' +
                                   '<table class="js-text"  align="right" border="0" cellpadding="0" cellspacing="0">' +
                                     '<tr>'+
-                                      '<td align="right" class="js-property-description" style="font-size:15px;text-align:justify"></td>' +
+                                      '<td align="right" class="js-property-description" style="font-size:16px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: rgb(0, 43, 94);text-align:justify"></td>' +
                                     '</tr>'+
                                   '</table>'+
                                 '</td>'+
@@ -267,7 +273,7 @@ var template = {
                   '<td class="one-column" width="100%" >'+
                     '<table border="0" cellpadding="0" cellspacing="0">'+
                       '<tr>'+ 
-                        '<td width="100%" height="130" class="js-theme-modifier" modifier-type="text" style="padding:10px 30px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;font-size: 16px;text-align:justify;"> <div class="js-property-description" style="vertical-align:middle;overflow:hidden;"></div></td>'+
+                        '<td width="100%" height="130" class="js-theme-modifier" modifier-type="text" style="padding:10px 30px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: rgb(0, 43, 94);font-size: 16px;text-align:justify;"> <div class="js-property-description" style="vertical-align:middle;overflow:hidden;"></div></td>'+
                       '</tr>' + 
                       '<tr>'+
                           '<td valign="top" height="205" style="padding:10px 30px;">'+

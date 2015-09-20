@@ -2691,18 +2691,19 @@ $brochure-width: 1200px;
         @include box-shadow(0 2px 4px #ccc);
         &[document-type="flyer"]{
             .main-table { 
-                @include transform(scale(0.491));
                 @include transform-origin(left, top);
             }
         }
         &[document-type="newsletter"]{
             .main-table { 
-                @include transform(scale(0.64));
+                @include transform(scale(0.92));
                 @include transform-origin(left, top);
             }
         }
     }
-    .size-wrapper { margin:0 auto; }
+    .size-wrapper { 
+        margin:0 auto; 
+    }
 }
 
 .modal-footer {

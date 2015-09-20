@@ -4551,23 +4551,19 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   -webkit-box-shadow: 0 2px 4px #ccc;
   box-shadow: 0 2px 4px #ccc;
 }
-/* line 2693, ../sass/crm.scss */
+/* line 2660, ../sass/crm.scss */
 .step-three__right .preview[document-type="flyer"] .main-table {
-  -moz-transform: scale(0.491);
-  -ms-transform: scale(0.491);
-  -webkit-transform: scale(0.491);
-  transform: scale(0.491);
   -moz-transform-origin: left top;
   -ms-transform-origin: left top;
   -webkit-transform-origin: left top;
   transform-origin: left top;
 }
-/* line 2699, ../sass/crm.scss */
+/* line 2665, ../sass/crm.scss */
 .step-three__right .preview[document-type="newsletter"] .main-table {
-  -moz-transform: scale(0.64);
-  -ms-transform: scale(0.64);
-  -webkit-transform: scale(0.64);
-  transform: scale(0.64);
+  -moz-transform: scale(0.92);
+  -ms-transform: scale(0.92);
+  -webkit-transform: scale(0.92);
+  transform: scale(0.92);
   -moz-transform-origin: left top;
   -ms-transform-origin: left top;
   -webkit-transform-origin: left top;

@@ -223,9 +223,13 @@ var template = {
         me.resizeAgentImage();
         me.templateContent = source.html();
    },
-   "html":' <table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">'+  
-    ' <tr>'+
-        ' <td>'+
+
+   "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
+   '<tr>' +
+    '<td>' +
+    '<table bgcolor="#FFF" class="js-main-container" align="center" width="1124" border="0" cellpadding="0" cellspacing="0">'+
+      '<tr>'+
+        '<td>' +
             ' <table  class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="0" active="true" width="1124" height="733" align="center" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#57585A">'+
             ' <tbody>'+
               ' <tr>'+
@@ -382,5 +386,8 @@ var template = {
           ' </table>'+
         ' </td>'+ 
     ' </tr>'+
+    '</table>' +
+    '</td>' +
+    '</tr>' +
 ' </table>'
 }

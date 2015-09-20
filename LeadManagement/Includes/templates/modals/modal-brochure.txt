@@ -133,7 +133,7 @@
 				  				<div class="dimensions">11" x 17"</div>
 				  			</a>
 
-					  		<a class="flyer-type common-type js-select-type" id="006" type="0">
+					  		<!-- <a class="flyer-type common-type js-select-type" id="006" type="0">
 					  				<figure style="height: 120px;">
 					  					<span class="inside-object text" style="height:10%"></span>
 					  					<span class="inside-object text" style="height:10%"></span>
@@ -155,7 +155,14 @@
 				  					</div>
 				  				</figure> Postcard - Just Sold
 				  				<div class="dimensions">8.5" × 5.5" (2 pages)</div>
-				  			</a>				  			
+				  			</a> -->
+
+				  			<a class="flyer-type common-type js-select-type" id="009" type="0" private="510">
+				  				<figure style="height: 120px;">
+					  				<span class="inside-object image" style=" height:100px; margin:5%; " >
+				  				</figure> DE Real Estate Flyer 
+				  				<div class="dimensions">2 PAGE</div>
+				  			</a>			  			
 				  			
 				  		</div>
 

@@ -69,6 +69,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         modal.modal("show");
         if (!modal.loaded) {
             me.selectStep();
+            me.privateTemplates();
             me.bindEvents();
             me.selectDocumentType();
         }
@@ -109,6 +110,18 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
 
     generateBrochure.triggerMenuClick = function (i) {
         $($(".js-subheader-item")[i]).trigger('click');
+    };
+
+    generateBrochure.privateTemplates = function (){
+        var me = this;
+        var subtype = $(".js-select-type");
+        me.agentData.IdWebsite
+
+        subtype.each(function(index) {
+            if ($(this).attr("private") != undefined && $(this).attr("private") != me.agentData.IdWebsite){
+                $(this).hide();
+            }
+        })
     };
 
     generateBrochure.bindEvents = function () {
@@ -201,7 +214,6 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         $(".js-email-pdf").on('click', function () {
             me.emailPdf();
         });
-
     };
 
     generateBrochure.modifyTarget = function (target, targetAttr, index) {
@@ -250,8 +262,9 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         if (me.StepOne.selectedDocumentType == "0"){
             var main = $(".js-main-table:visible");
             var multiple = $(".js-multiple-page:visible");
+            var container = $(".js-main-container");
 
-            var width = (multiple.length > 0) ? multiple.width() : main.width();
+            var width = parseInt(container.attr("width"));
             var scale = 'scale(' + $(".js-size-wrapper:visible").width() / width + ')';
             main.css({"webkitTransform": scale, "MozTransform": scale, "msTransform": scale, "OTransform": scale, "transform": scale });
         }
