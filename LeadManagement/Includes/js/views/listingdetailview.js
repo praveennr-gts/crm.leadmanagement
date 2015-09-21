@@ -75,8 +75,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              }));
 
              var getListingImpressions = $.proxy(this.getListingImpressions, this);
-             var traverseRawXml = $.proxy(this.traverseRawXml, this);
-             var processNode = $.proxy(this.processNode, this);
              var buildRawXmlList = $.proxy(this.buildRawXmlList, this);
              UIManager.formatView(this);
              api.getListing({ "idlisting": api.getViewCache("idListing"), type: api.getViewCache("listingType") }, function (response) {
@@ -109,8 +107,10 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
 
 
                          $("#dataListing").html(listinghtml);
-                         //TODO: visuals for Brian - uncomment only this line to see the raw data loaded
-                         //buildRawXmlList(rawDataResponse, $("#dataListing"));
+                         if (rawDataResponse["Status"] != false) {
+                             $("#listingDetailsCrest").show();
+                             buildRawXmlList(rawDataResponse, $("#listingDetailsCrest").find(".box-content"), true);
+                         }
 
 
                          var file = new protectedUpload({ IdSource: api.getViewCache("idListing"),
@@ -213,25 +213,28 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              "click #btn_printSellerReport": "printSellerReport"
          },
 
-         buildRawXmlList: function (jsonObj, container) {
+         buildRawXmlList: function (jsonObj, container, isRootNode) {
              var buildRawXmlList = $.proxy(this.buildRawXmlList, this);
-             var cont = $('<ul/>').attr("id", "list");
 
+             var cont = $('<ul/>');
+             if (isRootNode) {
+                 cont.attr("id", "list");
+             }
              $.each(jsonObj, function (key, value) {
                  var el = $('<li/>');
 
                  if (jsonObj[key] !== null && typeof (jsonObj[key]) == "object") {
                      el.html(key);
-                     el.append(buildRawXmlList(value, el));
+                     el.append(buildRawXmlList(value, el, false));
                  } else {
-                     //el.attr('class', key);
-                     el.html(key + "=" + value);
+                     el.html(key + " = " + value);
                  }
                  cont.append(el);
              });
-
-             container.prepend(cont);
+             container.append(cont);
              $('#list').sapling();
+             //or
+             //$('#list').sapling({ animation: true });
 
          },
          getListingImpressionsPieChartData: function () {

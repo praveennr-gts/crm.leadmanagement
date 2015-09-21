@@ -861,6 +861,16 @@ $backgroundcolor: #002c61;
 	}
 }
 
+#listingDetailsCrest{
+	display:none;
+	.box-content:{
+		max-height:484px;
+		overflow:auto;
+	}
+	ul, li {
+		margin: auto; padding:10px 20px;	
+	}
+}
 
 #Impressions {
 	.site-impression .site-list {font-size:0.9em;}

@@ -1511,6 +1511,10 @@
   color: #B4B4B4;
 }
 
+#listingDetailsCrest { display: none;}
+#listingDetailsCrest .box-content {max-height: 484px; overflow: auto;}
+#listingDetailsCrest ul, #listingDetailsCrest li { margin: auto; padding:10px 20px}
+
 /* line 866, ../sass/crm.scss */
 #Impressions .site-impression .site-list {
   font-size: 0.9em;
