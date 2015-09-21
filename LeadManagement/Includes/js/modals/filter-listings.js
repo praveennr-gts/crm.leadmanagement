@@ -9,11 +9,11 @@
         var wizardDefaults = {};
 
         setWizardDefaults(defaults);
-        
+
         // fix to remove last loaded filters bug ..
         // var selectedFilters = {}; the only change made for loading last saved search...
         var selectedFilters = $.extend({}, defaults);
-        
+
         var name = "modal-filter-listings";
 
         this.removeAll = function (callback) {
@@ -171,11 +171,13 @@
                 "agent": ""
 
             };
-            
-            
+
             wizardDefaults = $.extend({}, defaultFilterSettings, defaults);
+            
             if (defaults["dateavailable"])
                 $(".form_datetime[name='dateavailable']").datetimepicker("setDate", new Date(defaults["dateavailable"]));
+
+
         };
         function initializeModal(callback, options) {
 
@@ -210,6 +212,10 @@
 
                 });
             };
+           
+            $(".form_datetime[name='dateavailable']").datetimepicker("setStartDate");
+            
+
 
             $('.autocomplete-location').val(null);
             $("#multilocation").html("");
