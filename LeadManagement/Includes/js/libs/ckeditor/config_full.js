@@ -13,4 +13,15 @@ CKEDITOR.editorConfig = function (config) {
     config.disableNativeSpellChecker = false;
     config.fillEmptyBlocks = false;
     config.readOnly = false;
+    
+    //  CLM-1442 CKEditor - Font Collection Change 
+    var temp = config.font_names;
+    var arrFonts = temp.split(";");
+    var newArrFonts = arrFonts.filter(function (ele) {
+        return ele.indexOf("Comic Sans MS") == -1 && ele.indexOf("Courier New") == -1;
+    });
+    newArrFonts.push("News Gothic");
+    config.font_names = newArrFonts.join(";");
 };
+
+
