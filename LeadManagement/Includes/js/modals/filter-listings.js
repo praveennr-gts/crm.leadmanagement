@@ -46,6 +46,7 @@
                         selectedFilters = getSelectedFilters(formData);
                         callback(selectedFilters);
                     });
+
                 modal.modal("show");
 
                 $('.autocomplete-location').val(null);
@@ -173,9 +174,10 @@
             };
 
             wizardDefaults = $.extend({}, defaultFilterSettings, defaults);
-            
+
             if (defaults["dateavailable"])
                 $(".form_datetime[name='dateavailable']").datetimepicker("setDate", new Date(defaults["dateavailable"]));
+
 
 
         };
@@ -197,6 +199,12 @@
                     var ele = $(e.currentTarget).parent();
                     ele.remove();
                 });
+                modal.on('mousewheel DOMMouseScroll', function (e) {
+                    if ($(".form_datetime[name='dateavailable']")) {
+                        $(".form_datetime[name='dateavailable']").datetimepicker('hide');
+                    }
+                });
+                
             }
             var ajaxSource = function (request, response) {
                 api.getSuggest(request.term, function (returndata) {
@@ -212,11 +220,24 @@
 
                 });
             };
-           
+
             $(".form_datetime[name='dateavailable']").datetimepicker("setStartDate");
+            //TODO: ask Brian if we want to keep calendar within the modal - how I got 140 I don't know how to calculate...
+            /*$(".form_datetime[name='dateavailable']").datetimepicker().on("show", function () {
+            var top = $(window).height() - 140 - $(".datetimepicker").offset().top;
+            if (top < 0) {
+            $(".datetimepicker").css({ 'top': ($(".datetimepicker").offset().top - 140) + "px" });
+            }
+            });*/
+
+
+            $(".form_datetime[name='dateavailable']").datetimepicker().on("show", function () {
+                var top = modal.height() - ($(".datetimepicker").offset().top + $(".datetimepicker").height());
+                if (top < 0) {
+                    $(".datetimepicker").css({ 'top': ($(".datetimepicker").offset().top + top) + "px" });
+                }
+            });
             
-
-
             $('.autocomplete-location').val(null);
             $("#multilocation").html("");
 
@@ -309,6 +330,7 @@
             updateSqMeterSliderLabel(mmin, mmax);
 
             modal.modal("show");
+
         };
 
         function updatePriceSliderLabel(min, max) {
