@@ -42,6 +42,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              }
 
              api.setViewCache("listingType", listingType);
+
              this.$el.html(UIManager.getTemplate({ template: "listingdetail",
                  data: $.extend({}, { listingType: listingType, wrappedTypeDisplay: function () {
                      return function (text, render) {
@@ -73,7 +74,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                  },
                 options)
              }));
-
+             $("#btn_propertyWebsite").parent().hide();
              var getListingImpressions = $.proxy(this.getListingImpressions, this);
              var buildRawXmlList = $.proxy(this.buildRawXmlList, this);
              UIManager.formatView(this);
@@ -88,6 +89,13 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
 
 
                          var showingPermissions;
+                         var adminOrListingAgent = false;
+                         
+                         if (listingResult.IdAgents && listingResult.IdAgents != '') {
+                             adminOrListingAgent = (api.getUserType() == "Broker" || listingResult.IdAgents.indexOf(api.getIdUser()) > -1);
+                         }
+                         if (adminOrListingAgent) $("#btn_propertyWebsite").parent().show();
+
                          if (api.getUserType() == "Broker" ||
                             (listingResult.IdAgents != "" && listingResult.IdAgents.indexOf(api.getIdUser()) > -1)) {
                              showingPermissions = PermissionsEnum.FULL;
@@ -102,7 +110,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          if (listingResult.AgentDirectoryNames) {
                              listingResult.AgentDirectoryNames = listingResult.AgentDirectoryNames.join(", ");
                          }
-                         var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: $.extend({}, { enablePropertyWebsite: config.enablePropertyWebsite }, listingResult) });
+                         var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: $.extend({}, { enablePropertyWebsite: adminOrListingAgent && config.enablePropertyWebsite }, listingResult) });
 
 
 
@@ -498,6 +506,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                      var buttonDisplayed = false;
                      modal.on("click", ".btn-check-availability", function () {
                          var domainName = modal.find("#domainname").val();
+
                          modal.find("#availabilityStatus").show();
                          api.checkDomainNames({ "domainname": domainName },
                                  $("#availabilityStatus"),
@@ -512,6 +521,15 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                                          } else {
                                              modal.find(".btn-check-availability").hide();
                                              modal.find(".btn-create").addClass("disabled");
+                                             modal.find("#availabilityStatus").append("<i class='icon-remove red'></i>");
+                                         }
+                                     } else {
+                                         modal.find(".btn-check-availability").hide();
+                                         modal.find(".btn-create").addClass("disabled");
+
+                                         if (data.Message == "TLDError") {
+                                             modal.find("#availabilityStatus").append("<i class='icon-remove red'></i> <span style='font-size:0.8em'> *Limit top level domain to .com, .us or .info!</span>");
+                                         } else {
                                              modal.find("#availabilityStatus").append("<i class='icon-remove red'></i>");
                                          }
                                      }
