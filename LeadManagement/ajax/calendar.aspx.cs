@@ -15,7 +15,9 @@ namespace LeadManagement.Includes.ajax
             switch (Action)
             {
                 case PageAction.AddEvent:
+                case PageAction.AddRecurringEvent:
                 case PageAction.UpdateEvent:
+                case PageAction.UpdateRecurringEvent:
                 case PageAction.DeleteEvent:
                 case PageAction.MarkAsCompleted:
                     {

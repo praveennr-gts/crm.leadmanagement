@@ -220,7 +220,9 @@
         GetlistingImpressionsReportData,
         GetListingRawDataById,
         GetFollowUps,
-        UpdateWidget
+        UpdateWidget,
+        AddRecurringEvent,
+        UpdateRecurringEvent
     }
 
     

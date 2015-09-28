@@ -159,5 +159,107 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
         #endregion
+
+        #region CreateCalendarRecurringEvent
+        public static int CreateCalendarRecurringEvent(int IdAccountGroup,
+                                    int IdAccount,
+                                    string Title,
+                                    string Description,
+                                    char IsPrivate,
+                                    char IsAllDay,
+                                    char IsRepeating,
+                                    string RepeatType,
+                                    string RepeatDays,
+                                    string StartDate,
+                                    string EndDate,
+                                    string StartTime,
+                                    string EndTime,
+                                    int IdEventType = 10,
+                                    int IdLead = -1,
+                                    int IdContact = -1,
+                                    string IdAgent = null)
+        {
+            
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@IdAccount", IdAccount),
+                                                new SqlParameter("@IdAgent", IdAgent),
+                                                new SqlParameter("@Title", Title),
+                                                new SqlParameter("@Description", Description),
+                                                new SqlParameter("@IsPrivate", IsPrivate),
+                                                new SqlParameter("@IsAllDay", IsAllDay),
+                                                new SqlParameter("@IsRepeating", IsRepeating),
+                                                new SqlParameter("@RepeatType", RepeatType),
+                                                new SqlParameter("@RepeatDays", RepeatDays),
+                                                new SqlParameter("@StartDate", StartDate),
+                                                new SqlParameter("@EndDate", EndDate),
+                                                new SqlParameter("@StartTime", StartTime),
+                                                new SqlParameter("@EndTime", EndTime),
+                                                new SqlParameter("@IdEventType", IdEventType),
+                                                new SqlParameter("@IdLead", IdLead),
+                                                new SqlParameter("@IdContact", IdContact)
+                                            };
+            try
+            {
+                DataSet newRecurringEvent = DbHelperSQL.RunProcedure("usp_CRM_CreateCalendarRecurringEvent", parameters, "RecurringEvent");
+                if (newRecurringEvent != null)
+                {
+                    DataRow row = newRecurringEvent.Tables[0].Rows[0];
+                    return Convert.ToInt32(row["IdRecurringEvent"]);
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("CreateCalendarRecurringEvent {0} - {1}  {2}", Title, Convert.ToString(IdAccount), String.IsNullOrEmpty(IdAgent)? "Admin" : IdAgent, ex)));
+            }
+            return -1;
+        }
+        #endregion
+
+        #region Update RecurringEvent
+        public static bool UpdateRecurringEvent(string AuthenticationToken,
+                                        int IdCalendarEvent,
+                                        string Title,
+                                        string Description,
+                                        char IsPrivate,
+                                        string StartDate,
+                                        string EndDate,
+                                        char IsAllDay,
+                                        int IdEventType = 10,
+                                        int IdLead = -1,
+                                        int IdContact = -1)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdCalendarEvent", IdCalendarEvent),
+                                                new SqlParameter("@IdEventType", IdEventType),
+                                                new SqlParameter("@Title", Title),
+                                                new SqlParameter("@Description", Description),
+                                                new SqlParameter("@IsPrivate", IsPrivate),
+                                                new SqlParameter("@StartDate", StartDate),
+                                                new SqlParameter("@EndDate", EndDate),
+                                                new SqlParameter("@IsAllDay", IsAllDay),
+                                                new SqlParameter("@IdLead", IdLead ),
+                                                new SqlParameter("@IdContact", IdContact ),
+                                                new SqlParameter("@AuthenticationToken", AuthenticationToken)                                               
+                                            };
+
+            string parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}',", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_UpdateCalendarEvent", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("CreateCalendarEvent", ex));
+            }
+            return false;
+
+        }
+        #endregion
+
     }
 }

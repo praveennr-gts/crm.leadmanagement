@@ -1760,10 +1760,11 @@ namespace Gabriels.CRM.LeadManagement
 
                         #endregion
 
-                        #region Case Add Calendar Event
+                        #region Case Add RecurringEvent
 
-                    case PageAction.AddEvent:
-                        Int32 idCalendarEvent = CalendarController.AddEvent(IdAccountGroup,
+                    case PageAction.AddRecurringEvent:
+                        Int32 idRecurringEvent = CalendarController.CreateCalendarRecurringEvent(
+                                                                            IdAccountGroup,
                                                                             IdAccount,
                                                                             Parameters.GetString("eventtitle"),
                                                                             Parameters.GetString("description"),
@@ -1773,17 +1774,27 @@ namespace Gabriels.CRM.LeadManagement
                                                                                         ? 'Y'
                                                                                         : 'N')
                                                                                  : 'N'),
+                                                                            (Parameters.Exists("isallday")
+                                                                            ? (Parameters.GetString("isallday") ==
+                                                                            "Y"
+                                                                                ? 'Y'
+                                                                                : 'N')
+                                                                            : 'N'),
+                                                                            (Parameters.Exists("isrepeating")
+                                                                            ? (Parameters.GetString("isrepeating") ==
+                                                                            "Y"
+                                                                                ? 'Y'
+                                                                                : 'N')
+                                                                            : 'N'),
+                                                                            Parameters.GetString("repeattype"),
+                                                                            Parameters.GetString("repeatdays"),
                                                                             Parameters.GetString("startdate"),
                                                                             Parameters.GetString("enddate"),
-                                                                            (Parameters.Exists("isallday")
-                                                                                 ? (Parameters.GetString("isallday") ==
-                                                                                    "Y"
-                                                                                        ? 'Y'
-                                                                                        : 'N')
-                                                                                 : 'N'),
-                                                                            !Parameters.Exists("ideventtype")
+                                                                            Parameters.GetString("starttime"),
+                                                                            Parameters.GetString("endtime"),
+                                                                            (!Parameters.Exists("ideventtype")
                                                                                 ? 10
-                                                                                : Parameters.GetInt("ideventtype"),
+                                                                                : Parameters.GetInt("ideventtype")),
                                                                             !Parameters.Exists("idlead")
                                                                                 ? -1
                                                                                 : Parameters.GetInt("idlead"),
@@ -1791,17 +1802,62 @@ namespace Gabriels.CRM.LeadManagement
                                                                                 ? -1
                                                                                 : Parameters.GetInt("idcontact"),
                                                                             UserType == UserType.Agent ? IdUser : null);
-                        if (idCalendarEvent > 0)
+                        if (idRecurringEvent > 0)
                         {
                             status = true;
                         }
 
                         return new ProcessActionResult
-                                   {
-                                       Status = status,
-                                       Message = (status) ? "New calendar event is added" : "Error creating calendar event",
-                                       Data = new {IdCalendarEvent = idCalendarEvent}
-                                   };
+                        {
+                            Status = status,
+                            Message = (status) ? "New recurring event is added" : "Error recurring calendar event",
+                            Data = new { IdRecurringEvent = idRecurringEvent }
+                        };
+
+                    #endregion
+
+                        #region Case Add Calendar Event
+
+                        case PageAction.AddEvent:
+                            Int32 idCalendarEvent = CalendarController.AddEvent(IdAccountGroup,
+                                                                                IdAccount,
+                                                                                Parameters.GetString("eventtitle"),
+                                                                                Parameters.GetString("description"),
+                                                                                (Parameters.Exists("isprivate")
+                                                                                     ? (Parameters.GetString("isPrivate") ==
+                                                                                        "Y"
+                                                                                            ? 'Y'
+                                                                                            : 'N')
+                                                                                     : 'N'),
+                                                                                Parameters.GetString("startdate"),
+                                                                                Parameters.GetString("enddate"),
+                                                                                (Parameters.Exists("isallday")
+                                                                                     ? (Parameters.GetString("isallday") ==
+                                                                                        "Y"
+                                                                                            ? 'Y'
+                                                                                            : 'N')
+                                                                                     : 'N'),
+                                                                                !Parameters.Exists("ideventtype")
+                                                                                    ? 10
+                                                                                    : Parameters.GetInt("ideventtype"),
+                                                                                !Parameters.Exists("idlead")
+                                                                                    ? -1
+                                                                                    : Parameters.GetInt("idlead"),
+                                                                                !Parameters.Exists("idcontact")
+                                                                                    ? -1
+                                                                                    : Parameters.GetInt("idcontact"),
+                                                                                UserType == UserType.Agent ? IdUser : null);
+                            if (idCalendarEvent > 0)
+                            {
+                                status = true;
+                            }
+
+                            return new ProcessActionResult
+                                       {
+                                           Status = status,
+                                           Message = (status) ? "New calendar event is added" : "Error creating calendar event",
+                                           Data = new {IdCalendarEvent = idCalendarEvent}
+                                       };
 
                         #endregion
 
@@ -1843,6 +1899,45 @@ namespace Gabriels.CRM.LeadManagement
                                    };
 
                         #endregion
+
+                    #region Case Update RecurringEvent
+
+                    case PageAction.UpdateRecurringEvent:
+                        status = CalendarController.UpdateRecurringEvent(
+                                                                this.Token,
+                                                                Parameters.GetInt("idevent"),
+                                                                Parameters.GetString("title"),
+                                                                Parameters.GetString("description"),
+                                                                (Parameters.Exists("isprivate")
+                                                                     ? (Parameters.GetString("isPrivate") == "Y"
+                                                                            ? 'Y'
+                                                                            : 'N')
+                                                                     : 'N'),
+                                                                Parameters.GetString("startdate"),
+                                                                Parameters.GetString("enddate"),
+                                                                (Parameters.Exists("isallday")
+                                                                     ? (Parameters.GetString("isallday") == "Y"
+                                                                            ? 'Y'
+                                                                            : 'N')
+                                                                     : 'N'),
+                                                                !Parameters.Exists("ideventtype")
+                                                                    ? 10
+                                                                    : Parameters.GetInt("ideventtype"),
+                                                                !Parameters.Exists("idlead")
+                                                                    ? -1
+                                                                    : Parameters.GetInt("idlead"),
+                                                                !Parameters.Exists("idcontact")
+                                                                    ? -1
+                                                                    : Parameters.GetInt("idcontact"));
+
+                        return new ProcessActionResult
+                        {
+                            Status = status,
+                            Message =
+                                (status) ? "Success updating calendar event" : "Error updating calendar event"
+                        };
+
+                    #endregion
 
                         #region Case Delete Calendar Event
 

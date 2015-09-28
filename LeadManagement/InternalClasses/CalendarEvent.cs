@@ -8,6 +8,7 @@ namespace Gabriels.CRM.LeadManagement
         #region Fields and Properties
 
         public int IdCalendarEvent { get; set; }
+        public int IdRecurringEvent { get; set; }
         public string Title { get; set; }
         public string Description { get; set; }
         public int IdLead { get; set; }
@@ -23,6 +24,7 @@ namespace Gabriels.CRM.LeadManagement
         public int IdEventType { get; set; }
         public int IdContact { get; set; }
         public int IdEventStatus { get; set; }
+
 
         #endregion
         #region Constructor
@@ -49,6 +51,7 @@ namespace Gabriels.CRM.LeadManagement
             IsAllDay = Convert.ToChar(Record["IsAllDay"]);
             IdEventStatus = Convert.ToInt32(Record["IdEventStatus"]);
             AllowUpdate = Convert.ToChar(Record["AllowUpdate"]);
+            IdRecurringEvent = Convert.ToInt32(Record["IdRecurringEvent"]);
         }
 
 
