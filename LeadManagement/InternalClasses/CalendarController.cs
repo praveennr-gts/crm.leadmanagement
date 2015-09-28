@@ -219,27 +219,39 @@ namespace Gabriels.CRM.LeadManagement
 
         #region Update RecurringEvent
         public static bool UpdateRecurringEvent(string AuthenticationToken,
-                                        int IdCalendarEvent,
+                                        int IdRecurringEvent,
                                         string Title,
                                         string Description,
                                         char IsPrivate,
+                                        char IsAllDay, 
+                                        char IsRepeating,
+                                        string RepeatType,
+                                        string RepeatDays,
+                                        char ForceUpdate, 
                                         string StartDate,
                                         string EndDate,
-                                        char IsAllDay,
+                                        string StartTime,
+                                        string EndTime,
                                         int IdEventType = 10,
                                         int IdLead = -1,
                                         int IdContact = -1)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@IdCalendarEvent", IdCalendarEvent),
+                                                new SqlParameter("@IdRecurringEvent", IdRecurringEvent),
                                                 new SqlParameter("@IdEventType", IdEventType),
                                                 new SqlParameter("@Title", Title),
                                                 new SqlParameter("@Description", Description),
                                                 new SqlParameter("@IsPrivate", IsPrivate),
+                                                new SqlParameter("@IsRepeating", IsRepeating),
+                                                new SqlParameter("@RepeatType", RepeatType),
+                                                new SqlParameter("@RepeatDays", RepeatDays),
+                                                new SqlParameter("@ForceUpdate", ForceUpdate),
                                                 new SqlParameter("@StartDate", StartDate),
                                                 new SqlParameter("@EndDate", EndDate),
-                                                new SqlParameter("@IsAllDay", IsAllDay),
+                                                new SqlParameter("@StartTime", StartTime),
+                                                new SqlParameter("@EndTime", EndTime),
+                                                new SqlParameter("@IsAllDay ", IsAllDay),
                                                 new SqlParameter("@IdLead", IdLead ),
                                                 new SqlParameter("@IdContact", IdContact ),
                                                 new SqlParameter("@AuthenticationToken", AuthenticationToken)                                               
@@ -249,7 +261,7 @@ namespace Gabriels.CRM.LeadManagement
             try
             {
                 int rowsAffected = 0;
-                DbHelperSQL.RunProcedure("usp_CRM_UpdateCalendarEvent", parameters, out rowsAffected);
+                DbHelperSQL.RunProcedure("usp_CRM_UpdateCalendarRecurringEvent", parameters, out rowsAffected);
                 return (rowsAffected > 0);
             }
             catch (Exception ex)

@@ -1766,7 +1766,7 @@ namespace Gabriels.CRM.LeadManagement
                         Int32 idRecurringEvent = CalendarController.CreateCalendarRecurringEvent(
                                                                             IdAccountGroup,
                                                                             IdAccount,
-                                                                            Parameters.GetString("eventtitle"),
+                                                                            Parameters.GetString("title"),
                                                                             Parameters.GetString("description"),
                                                                             (Parameters.Exists("isprivate")
                                                                                  ? (Parameters.GetString("isPrivate") ==
@@ -1900,26 +1900,40 @@ namespace Gabriels.CRM.LeadManagement
 
                         #endregion
 
-                    #region Case Update RecurringEvent
+                        #region Case Update RecurringEvent
 
                     case PageAction.UpdateRecurringEvent:
                         status = CalendarController.UpdateRecurringEvent(
                                                                 this.Token,
-                                                                Parameters.GetInt("idevent"),
+                                                                Parameters.GetInt("idrecurringevent"),
                                                                 Parameters.GetString("title"),
                                                                 Parameters.GetString("description"),
                                                                 (Parameters.Exists("isprivate")
-                                                                     ? (Parameters.GetString("isPrivate") == "Y"
-                                                                            ? 'Y'
-                                                                            : 'N')
-                                                                     : 'N'),
+                                                                ? (Parameters.GetString("isPrivate") == "Y"
+                                                                    ? 'Y'
+                                                                    : 'N')
+                                                                : 'N'),
+                                                                (Parameters.Exists("isallday")
+                                                                ? (Parameters.GetString("isallday") == "Y"
+                                                                    ? 'Y'
+                                                                    : 'N')
+                                                                : 'N'),
+                                                                (Parameters.Exists("isrepeating")
+                                                                ? (Parameters.GetString("isrepeating") == "Y"
+                                                                    ? 'Y'
+                                                                    : 'N')
+                                                                : 'N'),
+                                                                Parameters.GetString("repeattype"),
+                                                                Parameters.GetString("repeatdays"),
+                                                                (Parameters.Exists("forceupdate")
+                                                                ? (Parameters.GetString("forceupdate") == "Y"
+                                                                    ? 'Y'
+                                                                    : 'N')
+                                                                : 'N'),
                                                                 Parameters.GetString("startdate"),
                                                                 Parameters.GetString("enddate"),
-                                                                (Parameters.Exists("isallday")
-                                                                     ? (Parameters.GetString("isallday") == "Y"
-                                                                            ? 'Y'
-                                                                            : 'N')
-                                                                     : 'N'),
+                                                                Parameters.GetString("starttime"),
+                                                                Parameters.GetString("endtime"),
                                                                 !Parameters.Exists("ideventtype")
                                                                     ? 10
                                                                     : Parameters.GetInt("ideventtype"),
