@@ -122,7 +122,9 @@ namespace LeadManagement.Includes.ajax
 
 
                         int campaignId = 0;
-                        if (!String.IsNullOrEmpty(ActionParameters.GetString("campaignname")))
+                        if (ActionParameters.Exists("savecampaign") && 
+                            ActionParameters.GetString("savecampaign")=="on" &&
+                            !String.IsNullOrEmpty(ActionParameters.GetString("campaignname")))
                         {
                             campaignId =
                             curLoginUser.AddMassEmailCampaign(ActionParameters.GetString("campaignname"), body, subject);
