@@ -57,4 +57,74 @@ namespace Gabriels.CRM.LeadManagement
 
         #endregion
     }
+    public class RecurringEvent
+    {
+        #region Fields and Properties
+
+        public string IdAgent { get; set; }
+        public string AgentName { get; set; }
+        public int IdRecurringEvent { get; set; }
+        public int IdEventType { get; set; }
+        public string Title { get; set; }
+        public string Description { get; set; }
+        public char IsPrivate { get; set; }
+        public char IsAllDay { get; set; }
+        public char IsRepeating { get; set; }
+        public int IdLead { get; set; }
+        public string LeadName { get; set; }
+        public string ContactName { get; set; }
+
+        public string RepeatDays { get; set; }
+        public string RepeatType { get; set; }
+        public string DateCreated { get; set; }
+        public string StartDate { get; set; }
+        public string EndDate { get; set; }
+        public string StartTime { get; set; }
+        public string EndTime { get; set; }
+        public char AllowUpdate { get; set; }
+        
+        public int IdContact { get; set; }
+       
+
+
+        #endregion
+        #region Constructor
+
+
+        public RecurringEvent()
+        {
+        }
+
+        public RecurringEvent(DataRow Record)
+        {
+            IdAgent = (Record["IdAgent"] is DBNull) ? null : Convert.ToString(Record["IdAgent"]);
+            IdRecurringEvent = Convert.ToInt32(Record["IdRecurringEvent"]);
+            IdEventType = Convert.ToInt32(Record["IdEventType"]);
+            Title = Convert.ToString(Record["Title"]);
+            Description = Convert.ToString(Record["Description"]);
+            
+            IsPrivate = Convert.ToChar(Record["IsPrivate"]);
+            IsAllDay = Convert.ToChar(Record["IsAllDay"]);
+            IsRepeating = Convert.ToChar(Record["IsRepeating"]);
+            RepeatDays = Convert.ToString(Record["RepeatDays"]);
+            RepeatType = (Record.Table.Columns.Contains("RepeatType")) ? Convert.ToString(Record["RepeatType"]) : null;
+            
+            StartDate = Convert.ToString(Record["StartDate"]);
+            EndDate = Convert.ToString(Record["EndDate"]);
+            StartTime = Convert.ToString(Record["StartTime"]);
+            EndTime = Convert.ToString(Record["EndTime"]);
+
+            IdLead = Convert.ToInt32(Record["IdLead"]);
+            LeadName = Convert.ToString(Record["LeadName"]);
+            IdContact = Convert.ToInt32(Record["IdContact"]);
+            ContactName = Convert.ToString(Record["ContactName"]);
+            
+            AllowUpdate = Convert.ToChar(Record["AllowUpdate"]);
+            DateCreated = Convert.ToDateTime(Record["DateCreated"]).ToShortDateString();
+            
+        }
+
+
+        #endregion
+    }
 }

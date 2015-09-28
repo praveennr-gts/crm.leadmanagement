@@ -222,7 +222,9 @@
         GetFollowUps,
         UpdateWidget,
         AddRecurringEvent,
-        UpdateRecurringEvent
+        UpdateRecurringEvent,
+        ViewAllRecurringEvents,
+        DeleteRecurringEvent
     }
 
     

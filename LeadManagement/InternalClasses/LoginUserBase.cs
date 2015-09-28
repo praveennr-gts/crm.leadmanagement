@@ -722,6 +722,11 @@ namespace Gabriels.CRM.LeadManagement
             return CalendarController.GetEvents(IdAccountGroup, IdAccount, (UserType == UserType.Agent) ? IdUser : null);
         }
 
+        public List<RecurringEvent> GetRecurringEvents()
+        {
+            return CalendarController.GetRecurringEvents(IdAccountGroup, IdAccount, (UserType == UserType.Agent) ? IdUser : null);
+        }
+
         public List<FollowUpLead> GetFollowUpLeads()
         {
             return LeadController.GetFollowUpLeads(IdAccountGroup, IdAccount,
@@ -1965,7 +1970,25 @@ namespace Gabriels.CRM.LeadManagement
                                    };
 
                         #endregion
+                    #region Case Delete Recurring Event
 
+                    case PageAction.DeleteRecurringEvent:
+                        status = CalendarController.DeleteRecurringEvent(this.Token, 
+                                                                            Parameters.GetInt("idrecurringevent"), 
+                                                                            (Parameters.Exists("forceupdate")
+                                                                            ? (Parameters.GetString("forceupdate") ==
+                                                                            "Y"
+                                                                                ? 'Y'
+                                                                                : 'N')
+                                                                            : 'N'));
+                        return new ProcessActionResult
+                        {
+                            Status = status,
+                            Message =
+                                (status) ? "Success deleting recurring event" : "Error deleting recurring event"
+                        };
+
+                    #endregion
                         #region Case MarkAsCompleted Calendar Event
 
                     case PageAction.MarkAsCompleted:

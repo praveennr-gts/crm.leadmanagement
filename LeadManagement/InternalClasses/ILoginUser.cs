@@ -99,6 +99,7 @@ namespace Gabriels.CRM.LeadManagement
         List<GTSCustomerLaunchStatus> GetCustomerStatusById(int IdLead);
         List<Listing> GetListingsByIds(string Ids);
         List<CalendarEvent> GetCalendarEvents();
+        List<RecurringEvent> GetRecurringEvents();
         List<FollowUpLead> GetFollowUpLeads();
 
         ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters);

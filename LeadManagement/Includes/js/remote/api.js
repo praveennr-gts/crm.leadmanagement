@@ -714,7 +714,7 @@ define(['config'], function (config) {
     };
     //-----------------------------------END CALENDAR--------------------------------------
 
-    //-----------------------------------RECURRINGEVENT------------------------------------------
+    //-----------------------------------RECURRING EVENT------------------------------------------
     api.addRecurringCalendarEvent = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/calendar.aspx", "AddRecurringEvent", params, callback);
@@ -727,13 +727,12 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/calendar.aspx", "DeleteRecurringEvent", params, callback);
     };
-    
     api.getRecurringCalendarEvents = function (formData, callback) {
         var params = $.extend({}, formData);
-        apiRequest("/ajax/calendar.aspx", "ViewAll", params, callback);
+        apiRequest("/ajax/calendar.aspx", "ViewAllRecurringEvents", params, callback);
     };
-
-    //-----------------------------------END RECURRINGEVENT--------------------------------------
+    
+    //-----------------------------------END RECURRING EVENT--------------------------------------
 
 
 

@@ -19,6 +19,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.UpdateEvent:
                 case PageAction.UpdateRecurringEvent:
                 case PageAction.DeleteEvent:
+                case PageAction.DeleteRecurringEvent:
                 case PageAction.MarkAsCompleted:
                     {
                         actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
@@ -35,6 +36,14 @@ namespace LeadManagement.Includes.ajax
                         }
                         actionResult = new ProcessActionResult
                                            {Status = true, Data = new {calendarEvents = myEvents.ToArray()}};
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                case PageAction.ViewAllRecurringEvents:
+                    {
+                        List<RecurringEvent> myRecurringEvents = curLoginUser.GetRecurringEvents();
+                        actionResult = new ProcessActionResult { Status = true, Data = new { recurringEvents = myRecurringEvents.ToArray() } };
+                        
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }

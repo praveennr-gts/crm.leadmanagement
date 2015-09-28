@@ -132,6 +132,32 @@ namespace Gabriels.CRM.LeadManagement
 
             return events;
         }
+        public static List<RecurringEvent> GetRecurringEvents(int IdAccountGroup, int IdAccount, string IdAgent)
+        {
+            List<RecurringEvent> events = new List<RecurringEvent>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@IdAccount", IdAccount),
+                                                new SqlParameter("@IdAgent", IdAgent)
+                                            };
+            try
+            {
+                DataSet eventResult = DbHelperSQL.RunProcedure("usp_CRM_GetCalendarRecurringEvent", parameters, "Events");
+                if (eventResult != null)
+                {
+                    events.AddRange(from DataRow record in eventResult.Tables[0].Rows select new RecurringEvent(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM Retrieving Calendar RecurringEvents for {0} Error ", IdAgent ?? IdAccount.ToString()), ex));
+
+            }
+
+            return events;
+        }
         #endregion
 
         #region DeleteEvent, Mark as Completed
@@ -267,6 +293,34 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException("CreateCalendarEvent", ex));
+            }
+            return false;
+
+        }
+        #endregion
+
+        #region Delete RecurringEvent
+        public static bool DeleteRecurringEvent(string AuthenticationToken,
+                                        int IdRecurringEvent,
+                                        char ForceUpdate)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdRecurringEvent", IdRecurringEvent),
+                                                new SqlParameter("@ForceUpdate", ForceUpdate),
+                                                new SqlParameter("@AuthenticationToken", AuthenticationToken)                                               
+                                            };
+
+            string parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}',", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_DeleteCalendarRecurringEvent", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("DeleteRecurringEvent - {0}", AuthenticationToken), ex));
             }
             return false;
 
