@@ -204,7 +204,7 @@
                         $(".form_datetime[name='dateavailable']").datetimepicker('hide');
                     }
                 });
-                
+
             }
             var ajaxSource = function (request, response) {
                 api.getSuggest(request.term, function (returndata) {
@@ -222,22 +222,25 @@
             };
 
             $(".form_datetime[name='dateavailable']").datetimepicker("setStartDate");
-            //TODO: ask Brian if we want to keep calendar within the modal - how I got 140 I don't know how to calculate...
-            /*$(".form_datetime[name='dateavailable']").datetimepicker().on("show", function () {
-            var top = $(window).height() - 140 - $(".datetimepicker").offset().top;
-            if (top < 0) {
-            $(".datetimepicker").css({ 'top': ($(".datetimepicker").offset().top - 140) + "px" });
-            }
-            });*/
-
-
-            $(".form_datetime[name='dateavailable']").datetimepicker().on("show", function () {
+            var tempTop = null;
+            
+            $(".form_datetime[name='dateavailable']").datetimepicker().on("show", function (e) {
                 var top = modal.height() - ($(".datetimepicker").offset().top + $(".datetimepicker").height());
                 if (top < 0) {
-                    $(".datetimepicker").css({ 'top': ($(".datetimepicker").offset().top + top) + "px" });
+                    tempTop = ($(".datetimepicker").offset().top + top) + "px";
+                    $(".datetimepicker").css({ 'top': tempTop });
                 }
             });
-            
+            $(".form_datetime[name='dateavailable']").datetimepicker().on("hide", function (e) {
+                tempTop = null;
+            });
+            //custom event added in application-min.js - 
+            $(".form_datetime[name='dateavailable']").datetimepicker().on("placed", function (e) {
+                if(tempTop!=null) {
+                    $(".datetimepicker").css({ 'top': tempTop }); 
+                }
+            });
+
             $('.autocomplete-location').val(null);
             $("#multilocation").html("");
 

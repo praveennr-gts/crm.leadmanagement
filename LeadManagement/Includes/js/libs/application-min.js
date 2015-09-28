@@ -25281,11 +25281,23 @@ if (typeof jQuery === 'undefined') {
             } else {
                 top = offset.top + this.height;
             }
+            
             this.picker.css({
                 top: top,
                 left: left,
                 zIndex: zIndex
             });
+            //this is custom event added by Irina 
+            //to fix modal positioning issue refer to  https://workflow.gabriels.net/browse/CLM-1434?focusedCommentId=484811&page=com.atlassian.jira.plugin.system.issuetabpanels:comment-tabpanel#comment-484811
+            this.element.trigger({
+                type: 'placed',
+                css: {
+                        top: top,
+                        left: left,
+                        zIndex: zIndex
+                    }
+            });
+            
         },
 
         update: function(){
