@@ -204,10 +204,10 @@ var template = {
 
                 '<tr>'+ 
                     '<td width="100%" style="vertical-align:top">'+
-                      '<table class="js-theme-modifier" modifier-type="border" width="100%" border="0" cellspacing="0" cellpadding="0" >' +  
+                      '<table width="100%" border="0" cellspacing="0" cellpadding="0" >' +  
                         '<tr>'+ 
-                          '<td class="js-property-addressdisp js-theme-modifier" valign="top" modifier-type="text" style="width:80%;  float: left; color: #002B5E; font-weight:500; font-size: 30px;padding: 10px 0 0 30px;" valign="right"></td>'+ 
-                          '<td class="js-property-price js-theme-modifier" valign="top"  modifier-type="text" style="float: right; width: 20%; color: #002B5E;  font-weight:500; font-size: 30px;padding: 10px 30px 0 0;" valign="right" align="right"></td>'+
+                          '<td class="js-property-addressdisp" valign="top" style="width:80%;  float: left; color: #002B5E; font-weight:500; font-size: 30px;padding: 10px 0 0 30px;" valign="right"></td>'+ 
+                          '<td class="js-property-price" valign="top" style="float: right; width: 20%; color: #002B5E;  font-weight:500; font-size: 30px;padding: 10px 30px 0 0;" valign="right" align="right"></td>'+
                         '</tr>'+
                       '</table>' +
                     '</td>'+ 
@@ -229,7 +229,7 @@ var template = {
                                                   '<table border="0" cellpadding="0" cellspacing="0">' +
                                                       '<tr>' +
                                                         '<td style="padding-top:5px; padding-left:3px; font-size:15px; color:#333;">' +
-                                                          '<a style="color:#002B5E; font-weight:bold; text-decoration:none;" class="js-agent-name js-theme-modifier" modifier-type="text" target="_blank"></a></td>' +
+                                                          '<a style="color:#002B5E; font-weight:bold; text-decoration:none;" class="js-agent-name" target="_blank"></a></td>' +
                                                       '</tr>' +
                                                       '<tr>'+
                                                           '<td style="padding-top:5px; padding-left:3px; font-size:15px; color:#333;" class="js-agent-email"></td>' +
@@ -273,7 +273,7 @@ var template = {
                   '<td class="one-column" width="100%" >'+
                     '<table border="0" cellpadding="0" cellspacing="0">'+
                       '<tr>'+ 
-                        '<td width="100%" height="130" class="js-theme-modifier" modifier-type="text" style="padding:10px 30px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: rgb(0, 43, 94);font-size: 16px;text-align:justify;"> <div class="js-property-description" style="vertical-align:middle;overflow:hidden;"></div></td>'+
+                        '<td width="100%" height="130" style="padding:10px 30px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: rgb(0, 43, 94);font-size: 16px;text-align:justify;"> <div class="js-property-description" style="vertical-align:middle;overflow:hidden;"></div></td>'+
                       '</tr>' + 
                       '<tr>'+
                           '<td valign="top" height="205" style="padding:10px 30px;">'+
@@ -288,7 +288,7 @@ var template = {
                                                         '<table border="0" cellpadding="0" cellspacing="0">' +
                                                             '<tr>' +
                                                               '<td style="padding-top:5px; padding-left:3px; font-size:15px; color:#333;">' +
-                                                                '<a style="color:#002B5E; font-weight:bold; text-decoration:none;" class="js-agent-name js-theme-modifier" modifier-type="text" target="_blank"></a></td>' +
+                                                                '<a style="color:#002B5E; font-weight:bold; text-decoration:none;" class="js-agent-name" target="_blank"></a></td>' +
                                                             '</tr>' +
                                                             '<tr>'+
                                                                 '<td style="padding-top:5px; padding-left:3px; font-size:15px; color:#333;" class="js-agent-email"></td>' +

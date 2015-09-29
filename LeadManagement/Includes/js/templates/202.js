@@ -250,11 +250,20 @@ var template = {
             '</div>' +
           '</td>' + 
         '</tr>'+
+
+        '<tr>'+
+        '<td valign="top" bgcolor="#002349">' +
+            '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#FFF" width="100%">' +  
+                '<tr class="js-footer2" valign="middle" >' +
+
+                '</tr>' +
+            '</table>' +
+        '</td>' +
+    '</tr>'+
+    
      '</table> </div></td>'+
      '</tr>'+
 
-     '<tr class="js-footer2">'+
-          
-      '</tr>'+
+    
 '</table>'
 }

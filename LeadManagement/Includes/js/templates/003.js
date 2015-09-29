@@ -57,7 +57,20 @@ var template = {
         "layouts": ''
     }, {
         "name": "theme",
-        "layouts":''
+        "layouts":[
+            {
+               "id":0,
+               "name":"marine blue"
+            },
+            {
+               "id":1,
+               "name":"burgundy"
+            },
+            {
+               "id":2,
+               "name":"wine berry"
+            }
+         ]
     }],
     changeHeaderLayout: function(layout, documentType) {
         var logo = $(".js-header-logo:visible");
@@ -72,6 +85,42 @@ var template = {
             case "2":
                 logo.attr("align", "right");
                 break;
+        }
+    },
+    changeThemeLayout: function (layout,me) {
+       
+        var main = $(".js-main-table:visible");
+        var backgroundModifier = main.find(".js-theme-modifier[modifier-type='background']"),
+            textModifier = main.find(".js-theme-modifier[modifier-type='text']"),
+            borderModifier = main.find(".js-theme-modifier[modifier-type='border']"),
+            blue      = '#002B5E',
+            burgundy  = '#791029',
+            wineberry = '#4F1E42';
+
+        switch (layout) {
+            //marine blue
+            case "0":
+                backgroundModifier.attr("bgcolor", blue).css("background-color", blue);
+                textModifier.css("color", blue);
+                borderModifier.css("border-color", blue);
+                me.companyLogo(me.agentData, ".js-header-logo", "white",'550px'); 
+              //main.find($(".js-header-logo img").attr("height", "550px"));
+                break;
+            //burgundy
+            case "1":
+                backgroundModifier.attr("bgcolor", burgundy).css("background-color", burgundy);
+                textModifier.css("color", burgundy);
+                borderModifier.css("border-color", burgundy);
+                me.companyLogo(me.agentData, ".js-header-logo", "white",'550px'); 
+                break;
+            //wine berry
+            case "2":
+                backgroundModifier.attr("bgcolor", wineberry).css("background-color", wineberry);
+                textModifier.css("color", wineberry);
+                borderModifier.css("border-color", wineberry);
+                me.companyLogo(me.agentData, ".js-header-logo", "white",'550px'); 
+                break;
+
         }
     },
     addData: function(generateBrochure, data) {

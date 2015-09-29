@@ -18,6 +18,9 @@ var template = {
          "name":"header",
          "layouts":''
       },{
+         "name":"image",
+         "layouts":''
+      },{
          "name":"text",
          "layouts":''
       },{
@@ -197,9 +200,9 @@ var template = {
                                             '<td width="50%" valign="top" style="padding:5px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">'+   
                                               '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
                                                 '<tr>'+
-                                                  '<td width="50%" class="js-property-url js-theme-modifier" modifier-type="text" style="padding:1px 10px 2px 10px; color: #002B5F; font-weight:400; font-size: 24px;" valign="middle" align="left">'+
+                                                  '<td width="50%" class="js-property-url" style="padding:1px 10px 2px 10px; color: #002B5F; font-weight:400; font-size: 24px;" valign="middle" align="left">'+
                                                   '</td>'+
-                                                  '<td width="50%" class="js-property-price js-theme-modifier" modifier-type="text" style="padding:1px 10px 2px 10px; color: #002B5F; font-weight:400; font-size: 25px;" valign="middle" align="right">'+
+                                                  '<td width="50%" class="js-property-price" style="padding:1px 10px 2px 10px; color: #002B5F; font-weight:400; font-size: 25px;" valign="middle" align="right">'+
                                                   '</td>'+
                                                 '</tr>'+
                                               '</table>'+
@@ -207,7 +210,7 @@ var template = {
                                           '</tr>'+  
                                       '</table>'+
                                   '</td>'+
-                                  '<td width="50%" valign="top" class="js-theme-modifier" modifier-type="text" style="padding:0 30px 20px 10px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #002B5F;font-size: 16px;text-align:justify;">'+
+                                  '<td width="50%" valign="top" style="padding:0 30px 20px 10px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #002B5F;font-size: 16px;text-align:justify;">'+
                                       '<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">' +
                                           '<tr>'+
                                              '<td class="js-property-description" data-id="0" style="color: #002B5F;text-align:justify; padding:0 0 20px;"></td>'+ 
@@ -388,12 +391,12 @@ var template = {
               '<table width="100%" border="0" cellspacing="0" cellpadding="0">'+ 
                 '<tr>'+ 
                   '<td valign="top"  width="100%"  style="padding: 20px 0 11px; vertical-align:top;">'+
-                    '<table class="js-theme-modifier" modifier-type="border" width="100%" border="0" cellspacing="0" cellpadding="0" >' +  
+                    '<table width="100%" border="0" cellspacing="0" cellpadding="0" >' +  
                       '<tr>'+ 
-                        '<td class="js-property-addressdisp js-theme-modifier" modifier-type="text" style="padding:10px 30px; color: #002B5E; font-weight:bold; font-size: 30px;" valign="middle" align="center"></td>'+ 
+                        '<td class="js-property-addressdisp "style="padding:10px 30px; color: #002B5E; font-weight:bold; font-size: 30px;" valign="middle" align="center"></td>'+ 
                       '</tr>'+
                       '<tr >'+ 
-                        '<td valign="middle" height="150" class="js-theme-modifier" modifier-type="text" style="padding:10px 30px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #002B5F;font-size: 20px;text-align:justify;">'+
+                        '<td valign="middle" height="150" style="padding:10px 30px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #002B5F;font-size: 20px;text-align:justify;">'+
                           '<div valign="middle" class="js-property-description" data-id="1" style="min-height:150px;vertical-align:middle;margin:0;"></div>'+
                         '</td>'+ 
                       '</tr>' + 

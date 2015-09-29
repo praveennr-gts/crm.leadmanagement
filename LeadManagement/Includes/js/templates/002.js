@@ -84,6 +84,13 @@ var template = {
       var main = $(".js-main-table:visible");
       var el = undefined;
 
+      var tmk = listingData.RealEstateTaxMonthly;
+      var tmk_data="";
+      if(tmk == 0)
+        tmk_data="";
+      else
+        tmk_data=tmk+"/month";
+
       //add logo
       me.companyLogo(me.agentData, ".js-header-logo", "white", "400px");
 
@@ -103,7 +110,7 @@ var template = {
       //add property details
       var content = '';
       var x = ['TMK', 'MLS#', 'BEDROOM', 'BATH', 'INTERIOR AREA', 'OTHER AREA','GARBAGE AREA','LAND AREA', 'YEAR BUILT','TAXES','INCLUSIONS'];
-      var y = ["", listingData.IdMLS, listingData.Bedroom, listingData.BathsCombined, listingData.SqFeetInteriorDisplay, "","",listingData.LotSizeDisplay, listingData.BuiltYear,"",listingData.Inclusions];
+      var y = [listingData.TaxRollNumber, listingData.IdMLS, listingData.Bedroom, listingData.BathsCombined, listingData.SqFeetInteriorDisplay, "","",listingData.LotSizeDisplay, listingData.BuiltYear,tmk_data,listingData.Inclusions];
 
       for ( i=0; i < x.length; i++) {
         switch(x[i]) {
@@ -319,7 +326,7 @@ var template = {
                             '</tr>' +
                             '<tr>' +
                               '<td style="padding-top:10px">' +
-                                '<table class="js-property-details js-edit-text edit-text" type="custom" width="100%" border="0" cellpadding="0" cellspacing="0">' +
+                                '<table class="js-property-details js-edit-text edit-text" type="custom" width="100%" border="0" cellpadding="0" cellspacing="0" style="word-break: break-all">' +
                                   //content goes here
                                 '</table>' +
                               '</td>' +

@@ -70,7 +70,20 @@ var template = {
          ]
       },{
          "name":"theme",
-         "layouts":''
+         "layouts":[
+            {
+               "id":0,
+               "name":"marine blue"
+            },
+            {
+               "id":1,
+               "name":"burgundy"
+            },
+            {
+               "id":2,
+               "name":"wine berry"
+            }
+         ]
       }
    ],
   addData: function(generateBrochure, data) {
@@ -137,7 +150,7 @@ var template = {
             '<table align="center" border="0" cellpadding="0" cellspacing="0" width="600" bgcolor="#E6F0EF" style="background-color:#E6F0EF; margin:auto;">' +
                 '<tr>' +
                     '<td>' +
-                        '<table border="0" cellpadding="0" cellspacing="0" width="100%" bgcolor="#002349" style="background-color:#002349">' +
+                        '<table border="0" cellpadding="0" cellspacing="0" width="100%" bgcolor="#002349" class="js-theme-modifier" modifier-type="background" style="background-color:#002349">' +
                             '<tr width="100%">' +
                                 '<td class="js-header-logo" style="border:none;margin: 0; padding: 10px; width:280px">' +
                                 '</td>' +
@@ -236,13 +249,21 @@ var template = {
                 '<tr bgcolor="#002349" style="color:#FFFFFF;">' +
                     '<td class="js-footer" valign="top" style="padding: 10px; font-size:13px; text-align:center; font-family: times new roman,times,serif;"></td>' +
                 '</tr>' +
+
+                '<tr>'+
+                    '<td valign="top" bgcolor="#002349">' +
+                        '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#FFF" width="100%">' +  
+                            '<tr class="js-footer2" valign="middle" >' +
+
+                            '</tr>' +
+                        '</table>' +
+                    '</td>' +
+                '</tr>'+
+                    
             '</table>' +
         '</td>' +
     '</tr>' +
 
-    '<tr class="js-footer2">'+
-          
-    '</tr>'+
 
 '</table>'
 }

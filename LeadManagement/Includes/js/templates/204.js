@@ -290,8 +290,8 @@ var template = {
              '</td>' +
         '</tr>' +
 
-        '<tr style="background-color:#002349;padding-top: 2px;">'+
-            '<td style="padding: 10px 0 0"> <div align="center"> <table class="js-theme-modifier" modifier-type="background" border="0" cellspacing="0" cellspacing="0" width="600" style="background:#002349;">' +
+        '<tr style="padding-top: 2px;">'+
+            '<td style="padding: 10px 0 0"> <div align="center"> <table class="js-theme-modifier" modifier-type="background" border="0" cellspacing="0" cellspacing="0" width="600" style="background-color:#002349;">' +
                 '<tr>' +
                     '<td style="border:none; padding:10px 20px">' +
                         '<div style="font-size:15px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:13px; color:#FFF;">' +
@@ -313,18 +313,24 @@ var template = {
                                     '<td width="40%" valign="middle" class="js-footer-logo js-theme-modifier" modifier-type="text" style="border:0;color: #002B5E; text-align:right">'+
                                     '</td>' +
                                 '</tr>' +
+
+                                '<tr>'+
+                                    '<td valign="top" bgcolor="#002349">' +
+                                        '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#FFF" width="100%">' +  
+                                            '<tr class="js-footer2" valign="middle" >' +
+
+                                            '</tr>' +
+                                        '</table>' +
+                                    '</td>' +
+                                '</tr>'+
+
+
                             '</table>' +
                         '</div>' +
                     '</td>' +
                 '</tr>' +
             '</td>'+
         '</tr>' +
-        '<tr class="js-footer2">'+
-          
-        '</tr>'+
-
-
-
 
     '</table>'
 }

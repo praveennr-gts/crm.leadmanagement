@@ -431,7 +431,8 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                     case "footer": me.template.changeFooterLayout != undefined ?
                         me.template.changeFooterLayout(layout, documentType) : me.changeFooterLayout(layout, documentType);
                         break;
-                    case "theme": me.changeThemeLayout(layout, documentType);
+                    case "theme": me.template.changeThemeLayout != undefined ?
+                        me.template.changeThemeLayout(layout, me) : me.changeThemeLayout(layout, documentType); 
                         break;
                 }
             };

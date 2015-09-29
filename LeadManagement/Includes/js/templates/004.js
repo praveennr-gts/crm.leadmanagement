@@ -39,7 +39,20 @@ var template = {
          "layouts":''
       },{
          "name":"theme",
-         "layouts":''
+         "layouts":[
+            {
+               "id":0,
+               "name":"marine blue"
+            },
+            {
+               "id":1,
+               "name":"burgundy"
+            },
+            {
+               "id":2,
+               "name":"wine berry"
+            }
+         ]
       }
    ],
     changeTextLayout : function(layout, documentType) {
@@ -99,7 +112,6 @@ var template = {
         } else {*/
             main.find($(".js-property-description")).html(data);
         //};   
-
   
        var divheight = $(".js-property-description").height(); 
        var lineheight = $(".js-property-description").css('line-height').replace("px","");
@@ -120,12 +132,50 @@ var template = {
           main.find(".js-property-addressdisp").html('<div class="js-edit-text edit-text" position="custom" type="custom">' + listingData.AddrDisplay + '</div>');
         }
 
-        me.companyLogo(me.agentData, ".js-header-logo", "white");
-        me.companyLogo(me.agentData, ".js-second-logo", "black");
+       me.companyLogo(me.agentData, ".js-header-logo", "black");
+      // companyLogo(me.agentData, ".js-second-logo", "black");
 
          main.find($(".js-header-logo img").attr("height", "120px"));
-         main.find($(".js-second-logo img").attr("height", "120px"));
+       // main.find($(".js-second-logo img").attr("height", "120px"));
    },
+   changeThemeLayout: function (layout,me) {
+       
+        var main = $(".js-main-table:visible");
+        var backgroundModifier = main.find(".js-theme-modifier[modifier-type='background']"),
+            textModifier = main.find(".js-theme-modifier[modifier-type='text']"),
+            borderModifier = main.find(".js-theme-modifier[modifier-type='border']"),
+            blue      = '#002B5E',
+            burgundy  = '#791029',
+            wineberry = '#4F1E42';
+
+        switch (layout) {
+            //marine blue
+            case "0":
+                backgroundModifier.attr("bgcolor", blue).css("background-color", blue);
+                textModifier.css("color", blue);
+                borderModifier.css("border-color", blue);
+               me.companyLogo(me.agentData, ".js-header-logo", "white"); 
+                main.find($(".js-header-logo img").attr("height", "120px"));
+                break;
+            //burgundy
+            case "1":
+                backgroundModifier.attr("bgcolor", burgundy).css("background-color", burgundy);
+                textModifier.css("color", burgundy);
+                borderModifier.css("border-color", burgundy);
+                me.companyLogo(me.agentData, ".js-header-logo", "white"); 
+                 main.find($(".js-header-logo img").attr("height", "120px"));
+                break;
+            //wine berry
+            case "2":
+                backgroundModifier.attr("bgcolor", wineberry).css("background-color", wineberry);
+                textModifier.css("color", wineberry);
+                borderModifier.css("border-color", wineberry);
+                me.companyLogo(me.agentData, ".js-header-logo", "white"); 
+                 main.find($(".js-header-logo img").attr("height", "120px"));
+                break;
+
+        }
+    },
    textEditor : function (e, generateBrochure) {
         var me = generateBrochure,
             el = $(e.currentTarget),
@@ -160,7 +210,6 @@ var template = {
           $(".js-edit-box").remove();
         });
    },
-
    generateTemplateContent : function(me){
         var mainTable = $(".js-main-table:visible");
         var flyer = false;
@@ -192,7 +241,6 @@ var template = {
         me.resizeAgentImage();
         me.templateContent = source.html();
    },
-
    handleLogo : function(el){
         var logoMaxWidth = 280;
         //change svg to png, compatibility reasons
@@ -215,7 +263,7 @@ var template = {
                   '<tr>' +
                     '<td valign="top">' +
                         '<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">' +
-                           '<tr class="js-theme-modifier" modifier-type="background"> <td valign="middle" style="padding: 20px;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:15px;"> <td class="js-second-logo" valign="middle" width="100%" align="center" style="border:none;"></td></tr>'+
+                           '<tr class="js-theme-modifier" modifier-type="background"> <td valign="middle" style="padding: 20px;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:15px;"> <td class="js-header-logo" valign="middle" width="100%" align="center" style="border:none;"></td></tr>'+
                          '</table>' + 
                       '</td>' + 
                     '</tr>' + 
@@ -253,7 +301,7 @@ var template = {
         '<tr>' +
           '<td valign="top">' +
             '<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">' +
-              '<tr class="js-theme-modifier" modifier-type="background"> <td valign="middle" style="padding: 20px;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="font-size:15px;"> <td class="js-second-logo" valign="middle" width="100%" align="center" style="border:none;color:#FFFFFF;"></td></tr></table> </td></tr>' + 
+              '<tr class="js-theme-modifier" modifier-type="background"> <td valign="middle" style="padding: 20px;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="font-size:15px;"> <td class="js-header-logo" valign="middle" width="100%" align="center" style="border:none;color:#FFFFFF;"></td></tr></table> </td></tr>' + 
                '</table>' +
                   '<table align="center" width="1124" border="0" cellspacing="0" cellpadding="0">'+
                       '<tr>'+
@@ -286,23 +334,23 @@ var template = {
                         '<table width="100%" border="0" cellspacing="0" cellpadding="0">'+ 
                           '<tr>'+ 
                             '<td width="50%" style="padding: 5px 0; vertical-align:top">'+
-                              '<table class="js-theme-modifier" modifier-type="border" width="100%" border="0" cellspacing="0" cellpadding="0" >' +  
+                              '<table width="100%" border="0" cellspacing="0" cellpadding="0" >' +  
                                   '<tr>'+ 
-                                    '<td width="100%" class="js-property-addressdisp js-theme-modifier" modifier-type="text" style="padding:5px 10px 0 10px; color: #002B5E; font-weight:500; font-size: 28px;" valign="middle" align="center"></td>'+ 
+                                    '<td width="100%" class="js-property-addressdisp" style="padding:5px 10px 0 10px; color: #002B5E; font-weight:500; font-size: 28px;" valign="middle" align="center"></td>'+ 
                                   '</tr>'+
                                   '<tr>'+ 
-                                    '<td width="100%" class="js-theme-modifier" modifier-type="text" style="padding:5px 10px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;line-height:16px;font-size: 15px;text-align:center;"> <div class="js-property-description"></div></td>'+ 
+                                    '<td width="100%" style="padding:5px 10px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;line-height:16px;font-size: 15px;text-align:center;"> <div class="js-property-description"></div></td>'+ 
                                   '</tr>' + 
                                 '</table>' +
                            '</td>'+ 
                         '</tr>'+
                         '<tr>'+
                           '<td width="100%" style="padding: 5px 0; vertical-align:top">'+
-                            '<table class="js-theme-modifier" modifier-type="border" width="100%" border="0" cellspacing="0" cellpadding="0" >' +  
+                            '<table width="100%" border="0" cellspacing="0" cellpadding="0" >' +  
                               '<tr>'+ 
-                                '<td class="js-property-price js-theme-modifier" modifier-type="text" style="float: left;width: 33.33%; color: #000; font-weight:bold; font-size: 25px;" valign="middle" align="center"></td>'+
-                                '<td class="js-property-commonCharges js-theme-modifier" modifier-type="text" style="display: block;float: left;width: 33.33%; color: #000; font-weight:bold; font-size: 25px; " valign="middle" align="center"></td>'+
-                                '<td class="js-property-taxes js-theme-modifier" modifier-type="text" style="display: block;float: left;width: 33.33%; color: #000; font-weight:bold; font-size: 25px;" valign="middle" align="center"></td>'+
+                                '<td class="js-property-price" style="float: left;width: 33.33%; color: #000; font-weight:bold; font-size: 25px;" valign="middle" align="center"></td>'+
+                                '<td class="js-property-commonCharges" style="display: block;float: left;width: 33.33%; color: #000; font-weight:bold; font-size: 25px; " valign="middle" align="center"></td>'+
+                                '<td class="js-property-taxes" style="display: block;float: left;width: 33.33%; color: #000; font-weight:bold; font-size: 25px;" valign="middle" align="center"></td>'+
                               '</tr>'+
                             '</table>' +
                           '</td>'+ 

@@ -151,15 +151,15 @@ var template = {
           '<tr>' +
           '<td valign="top">' +
             '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
-              '<tr><td><table width="100%" border="0" cellspacing="0" cellpadding="0"> <tr> <td width="50%" style="padding: 20px 0; vertical-align:top"> <table class="js-theme-modifier" modifier-type="border" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-right: 1px dashed #002B5E">' + 
-              '<tr> <td class="js-property-price js-theme-modifier" modifier-type="text" style="padding:10px 20px; color: #002B5E; font-size: 16px;"></td></tr>'+
-              '<tr> <td class="js-theme-modifier" modifier-type="text" style="padding:10px 20px; color: #002B5E; font-size: 16px;"> <div class="js-property-description"></div><br><a class="js-property-details js-theme-modifier" modifier-type="text" style="color: #002B5E; text-decoration:none;" href=""></a></td></tr>' + 
+              '<tr><td><table width="100%" border="0" cellspacing="0" cellpadding="0"> <tr> <td width="50%" style="padding: 20px 0; vertical-align:top"> <table  width="100%" border="0" cellspacing="0" cellpadding="0" style="border-right: 1px dashed #002B5E">' + 
+              '<tr> <td class="js-property-price" style="padding:10px 20px; color: #002B5E; font-size: 16px;"></td></tr>'+
+              '<tr> <td  style="padding:10px 20px; color: #002B5E; font-size: 16px;"> <div class="js-property-description"></div><br><a class="js-property-details" modifier-type="text" style="color: #002B5E; text-decoration:none;" href=""></a></td></tr>' + 
               '<tr> <td style="padding:10px 20px; color: #002B5E; font-size: 16px;"> <table width="100%" border="0" cellspacing="0" cellpadding="0">' +
                 '<tr> <td class="js-agent-photo"></td></tr>' +
-                '<tr> <td class="js-agent-name js-theme-modifier" modifier-type="text" style="color: #002B5E; font-size: 16px; padding-top:5px;"></td></tr>' + 
-                '<tr> <td class="js-agent-phoneM js-theme-modifier" modifier-type="text" style="color: #002B5E; font-size: 16px;"></td></tr>' + 
-                '<tr> <td class="js-agent-phoneO js-theme-modifier" modifier-type="text" style="color: #002B5E; font-size: 16px;"></td></tr>' + 
-                '<tr> <td class="js-agent-email js-theme-modifier" modifier-type="text" style="color: #002B5E; font-size: 16px;"></td></tr>' +
+                '<tr> <td class="js-agent-name" style="color: #002B5E; font-size: 16px; padding-top:5px;"></td></tr>' + 
+                '<tr> <td class="js-agent-phoneM" style="color: #002B5E; font-size: 16px;"></td></tr>' + 
+                '<tr> <td class="js-agent-phoneO" style="color: #002B5E; font-size: 16px;"></td></tr>' + 
+                '<tr> <td class="js-agent-email" style="color: #002B5E; font-size: 16px;"></td></tr>' +
                 '</table> </td></tr></table> </td>' + 
                 '<td width="50%" style="padding: 20px 0; vertical-align:top">' + 
                   '<table width="100%" border="0" cellspacing="0" cellpadding="0"> <tr> <td class="js-second-logo js-theme-modifier" modifier-type="text" style="padding:10px 0 10px 20px; color: #002B5E"></td></tr></table> </td></tr></table> </td></tr>' +

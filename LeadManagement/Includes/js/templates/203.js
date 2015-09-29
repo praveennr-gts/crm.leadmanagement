@@ -227,8 +227,8 @@ var template = {
                                   '<table class="js-property-details" border="0" cellspacing="0" cellspacing="0" width="100%">' + 
                                       '<tr><td style="padding-bottom:5px"><table border="0" cellspacing="0" cellspacing="0" width="100%">' +
                                         '<tr>' +
-                                          '<td align="left" class="address js-theme-modifier" modifier-type="text" width="60%" valign="top" style="font-weight: 600; font-size: 15px; color: #002349; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></td>' +
-                                          '<td align="right" class="price js-theme-modifier" modifier-type="text" width="40%" valign="top" style="font-weight: 600; font-size: 15px; color: #002349; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></td>' +
+                                          '<td align="left" class="address" width="60%" valign="top" style="font-weight: 600; font-size: 15px; color: #002349; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></td>' +
+                                          '<td align="right" class="price" width="40%" valign="top" style="font-weight: 600; font-size: 15px; color: #002349; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></td>' +
                                         '</tr>' +
                                       '</tr></td></table>' +
                                       '<tr>' +

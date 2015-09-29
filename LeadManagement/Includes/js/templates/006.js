@@ -8,9 +8,9 @@ var template = {
    "multipleagents": false, 
     "wordsnumber": 120,         // for layouts with multiple agents (value: true or false)
    "pdfsettings": {
-      "page-height" : "11.13in",
+      "page-height" : "5.63in",
       "page-width" : "8.63in",
-      "page-count" : 1
+      "page-count" : 2
    },
    "layouts":[
       {
@@ -154,8 +154,10 @@ var template = {
         me.companyLogo(me.agentData, ".js-header-logo", "white","180");
         me.companyLogo(me.agentData, ".js-second-logo", "black","200");
 
+          main.find($('.js-agent-photo img').css('height','102px'));
+
         // $('.js-header-logo img').attr('width','180');
-        $('.js-header-logo img').css('margin','0 10px');
+         main.find($('.js-header-logo img').css('margin','0 10px'));
    },
     textEditor : function (e, generateBrochure) {
         var me = generateBrochure,
@@ -230,22 +232,23 @@ var template = {
     '<table bgcolor="#FFF" class="js-main-container" align="center" width="1124" border="0" cellpadding="0" cellspacing="0">'+
       '<tr>'+
         '<td>' +
+
+              /**page1**/
             ' <table  class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="0" active="true" width="1124" height="733" align="center" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#57585A">'+
             ' <tbody>'+
+              
+               /****/
               ' <tr>'+
-                ' <td style="padding-left:20px">'+
+                ' <td style="padding-left:33px">'+
                   ' <table height="173" border="0" cellspacing="0" cellpadding="0">'+
                     ' <tbody>'+
                       ' <tr>'+            
-                      ' <td width="20">'+
-                        ' <p>&nbsp; </p>'+
-                      ' </td>'+
-                        ' <td valign="bottom" class="js-header-logo" style="background-color:#002349;padding-bottom:28px;">'+
+                        ' <td  modifier-type="background" valign="bottom" class="js-theme-modifier js-header-logo" style="background-color:#002349;padding-bottom:28px;">'+
                         ' </td>'+
                         ' <td valign="bottom" width="600" style="font-size: 42px;color: #002349;padding-left: 10px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">'+
                           ' <p> <b>JUST LISTED </b> </p>'+
                         ' </td>'+
-                        ' <td valign="bottom" align="right" width="433" style="color:#57585A;padding-right:37px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">'+
+                        ' <td valign="bottom" align="right" width="433" style="color:#57585A;padding-right:22px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">'+
                            '<p style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"> <b> <span style="font-size: 32px;" class="js-property-addresscity"> </b> </span> <br /> <span style="font-size: 23px;" class="js-header-address">  </span> <br />  <span  style="font-size: 18px; class="js-listingid">Listing 0 </span> <br />  <span style="font-size: 18px; class="js-mlsid">MLS 0 </span> </p>'+
                         ' </td>'+
                       ' </tr>'+
@@ -253,141 +256,193 @@ var template = {
                   ' </table>'+
                 ' </td>'+
               ' </tr>'+
+               /**---**/
+
               ' <tr>'+
-                ' <td>&nbsp; </td>'+
-             ' </tr>'+
-              ' <tr>'+
-                ' <td style="padding-left:20px;">'+
-                ' <table height="110" border="0" cellspacing="0" cellpadding="0">'+
+                ' <td height="195" style="padding-left:20px;">'+
+                ' <table width="1124" border="0" cellspacing="0" cellpadding="0" >'+
                   ' <tbody>'+
                     ' <tr>'+           
-                       ' <td class="js-property-description" width="800" style="padding:20px 10px;text-align: justify;color:#57585A;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;font-size:18px;min-height:120px;padding-right:23px">'+
-                        ' </td>'+
+                       ' <td class="js-property-description" width="80%" style="padding:10px 10px;text-align: justify; color:#57585A; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;font-size:18px;min-height:190px;padding-right:20px">'+
+                        '</td>'+
                        
-                        ' <td valign="top" align="right" width="290" style="color:#A0A0A0;padding-right:25px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">'+
+                        ' <td valign="top" align="right" width="20%" style=" color:#A0A0A0; padding-right:25px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">'+
                             ' <b><div class="js-agent-name" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 23px; color: #57585A;"> </div></b>'+ 
                             ' <div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px;  color: #57585A;"> </div>'+ 
                             ' <div class="js-agent-phoneO" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px;  color: #57585A;"> </div>'+ 
                         ' </td>'+
-
                       ' </tr>'+
                     ' </tbody>'+
                   ' </table>'+
                 ' </td>'+
               ' </tr>'+
-              ' <tr>'+
-                ' <td >'+
-                  ' <table border="0" cellspacing="0" cellpadding="0" width="1124" height="450">'+
-                    ' <tbody>'+
-                      ' <tr>'+
-                        ' <td valign="top" height="255">'+
-                          ' <table width="695" height="100%" border="0" cellspacing="0" cellpadding="0">'+
-                            ' <tbody>'+
-                              ' <tr>'+
-                                ' <td class="js-drop-zone js-big-image" width="695" height="100%" bgcolor="#DDD" style="color:#FFFFFF; font-size:12px;background:#ddd;text-align:center">Drop image here '+ 
-                                ' </td>'+
-                              ' </tr>'+
-                            ' </tbody>'+
-                          ' </table>'+
-                        ' </td>'+
-                        ' <td width="10">&nbsp; </td>'+
-                        ' <td>'+
-                          ' <table width="419" height="100%" border="0" cellspacing="0" cellpadding="0">'+
-                            ' <tbody>'+
-                              ' <tr>'+
-                                ' <td class="js-drop-zone js-small-image" width="424" height="48%" style="color:#FFFFFF; font-size:12px;background:#ddd;text-align:center;">Drop image here '+
-                                ' </td>'+
-                              ' </tr>'+
-                              ' <tr>'+                              
-                              ' <td height="0.5%">&nbsp; </td>'+
-                              ' </tr>'+
-                              ' <tr>'+                              
-                                ' <td class="js-drop-zone js-small-image" width="419" height="49%" style="color:#FFFFFF; font-size:12px;background:#ddd;text-align:center;">Drop image here '+
-                                ' </td>'+
-                              ' </tr>'+
-                            ' </tbody>'+
-                          ' </table>'+
-                        ' </td>'+
-                      ' </tr>'+
-                    ' </tbody>'+
-                  ' </table>'+
-                ' </td>'+
-              ' </tr>'+              
-            ' </tbody>'+
-           ' </table>'+
-           ' <table  class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="1" active="false" width="1124" height="733" align="center" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#57585A">'+
+               /**---**/
+
+             '<tr>' +
+                  '<td height="369" valign="top">' +
+                    '<table width="100%"  border="0" cellpadding="0" cellspacing="0">' +
+                      '<tr>' + 
+                        //left column
+                        '<td width="65%" style="vertical-align:top;">' +
+                          '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
+                            '<tr>' +
+                              '<td class="js-drop-zone js-big-image" height="369" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">' +
+                                'Drop image here' +
+                              '</td>' +
+                            '</tr>' +
+                          '</table>'+
+                        '</td>'+
+                      
+
+                  //right column
+                  '<td width="35%" height="369" style="padding-left:1.5%; vertical-align:top;">' +
+                    '<table width="100%" border="0" height="100%" cellpadding="0" cellspacing="0">' +
+                      '<tr>' +
+                        '<td class="js-small-image" height="50%" style="padding-bottom:1%">'+
+                          '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="100%" width="100%">'+
+                              '<tr>'+
+                                '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
+                              '</tr>'+
+                          '</table>'+
+                        '</td>'+
+                      '</tr>' +
+                      '<tr>' +
+                        '<td class="js-small-image" height="50%" style="padding-top:1%" >'+
+                          '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="100%" width="100%">'+
+                              '<tr>'+
+                                '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
+                              '</tr>'+
+                          '</table>'+
+                        '</td>'+
+                      '</tr>' +
+                    '</table>'+
+                  '</td>'+
+                '</tr>'+
+              '</table>'+
+            '</td>'+
+          '</tr>'+
+           /**---**/
+
+      '</tbody>'+
+    '</table>'+
+
+             /**page2**/
+           ' <table  class="js-multiple-page multiple-page" page-number="1" active="false" width="100%" height="733" align="center" style="background-color:#FFF; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#57585A">'+
               ' <tbody>'+
+               
+               /****/
                 ' <tr>'+
-                ' <td valign="top" height="255">'+               
-                ' <table width="100%" height="253" border="0" cellspacing="0" cellpadding="0">'+
-                 ' <tbody>'+
-                    ' <tr>'+
-                     
-                      ' <td class="js-drop-zone js-big-image" valign="middle" width="50%" height="253" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">Drop image here </td>'+  
+                 ' <td valign="top" width="100%" height="270" style="position:absolute;">'+               
+                
+                  ' <table width="100%" height="270" border="0" cellspacing="0" cellpadding="0"  style="background-color:#FFF">'+
+                   ' <tbody>'+
+                      ' <tr >'+                    
+                         
+                         ' <td bgcolor="#fff" width="550">'+
+                            ' <table  width="100%" border="0" cellspacing="0" cellpadding="0">'+
+                               '<tr>'+                     
+                                  ' <td class="js-drop-zone js-big-image" width="100%" height="270" bgcolor="#DDD" style="color:#FFFFFF;text-align:center;font-size:12px;">Drop image here </td>'+
+                               '</tr>'+
+                            ' </table>'+
+                          '</td>'+  
+                          
+                          ' <td>'+
+                          ' <table width="100%" border="0" cellspacing="0" cellpadding="0">'+
+                            ' <tbody>'+
+                                ' <tr>'+
+                                  ' <td style="padding:19px" class="js-second-logo"> </td>'+
+                                ' </tr>'+
+                                ' <tr>'+
+                                  ' <td >'+
+                                      ' <p style="margin-left:25px;color:#57585A;font-size:14px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">4211 Waialae Avenue <br /> Kahala Mall Office Tower Suite 100 <br /> Honolulu, Hawaii 96816  </p>'+
+                                  ' </td>'+
+                                ' </tr>'+
+                            ' </tbody>'+
+                          ' </table>'+
+                        ' </td>'+
 
-                       ' <td style="padding-left: 11px;">'+
-                        ' <table border="0" cellspacing="0" cellpadding="0">'+
-                          ' <tbody>'+
-                            ' <tr>'+
-                              ' <td style="padding:19px" class="js-second-logo"> </td>'+
-                            ' </tr>'+
-                            ' <tr>'+
-                              ' <td >'+
-                                ' <p style="margin-left:25px;color:#57585A;font-size:14px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">4211 Waialae Avenue <br /> Kahala Mall Office Tower Suite 100 <br /> Honolulu, Hawaii 96816  </p>'+
-                              ' </td>'+
-                            ' </tr>'+
-                          ' </tbody>'+
-                        ' </table>'+
-                      ' </td>'+
-
-                      ' </tr>'+
-                    ' </tbody>'+
-                  ' </table>'+
+                        ' </tr>'+
+                      ' </tbody>'+
+                    ' </table>'+
 
                 ' </td>'+
               ' </tr>'+
-              ' <tr>'+
-                ' <td valign="top" width="500">'+
-                  ' <table  height="350" border="0" cellspacing="0" cellpadding="0">'+
+              /**---**/
+              
+              '<tr>'+
+                ' <td width="550" height="240" valign="top" style="position:absolute;margin-top:21px">'+
+                  ' <table align="left" width="550" height="100%" border="0" cellspacing="0" cellpadding="0">'+
                     ' <tbody>'+
-                      ' <tr>'+
-                        ' <td valign="top" height="150" align="center" width="500" style="font-size:14px;color:#57585A;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">'+
-                           '<p style="color:#002349;font-size: 23px;">Just Listed!  <span class="js-property-addresscity"> </span> </p>'+
-  '                         <p style="color:#57585A"> <span class="js-header-address"> </span> <br />  <span class="js-property-bed"> </span> |   <span class="js-property-bath"> </span> <br /> Approximately  <span class="js-property-interiorarea"> </span> sf - living area <br /> <span class="js-listingid"> </span>   </p>'+
-                  ' <p> <b> <l> <i>There are many buyers looking for a home in your community. </i> </b> </l> <br />'+
-                    '<l> <b> <i>Please contact me for a free market analysis and consultation. </i> </b> </l> </p> </td>'+
-                      ' </tr>'+
-                      ' <tr>'+
-                          ' <td align="center" height="200" valign="top" style="padding:10px 20px;">'+ 
-                              ' <table border="0" cellpadding="0" cellspacing="0" width="100%">'+ 
-                                  ' <tr>'+ 
-                                      ' <td width="100" style="text-align: right;" valign="top">'+ 
-                                          ' <table border="0" cellpadding="0" cellspacing="0">'+ 
-                                              ' <tr>'+ 
-                                                ' <td valign="top" class="js-agent-photo" align="right"> </td>'+ 
-                                              ' </tr>'+ 
-                                          ' </table>'+ 
-                                      ' </td>'+ 
-                                      ' <td valign="middle" class="js-font" style=" color: #000;text-align:left; padding-left:1%;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;font-size:14px;">'+ 
-                                          ' <div class="js-agent-name" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 16px; color: #000;"> </div>'+ 
-                                          ' <div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 16px;  color: #000;"> </div>'+ 
-                                          ' <div class="js-agent-phoneO" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 16px;  color: #000;"></div>'+ 
-                                          ' <div class="js-agent-email" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 16px; color: #000; word-break: break-word;"> </div>'+ 
-                                      ' </td>'+ 
-                                  ' </tr>'+ 
-                              ' </table>'+                               
-                          ' </td>'+ 
+                     
+                      ' <tr>'+                       
+                          '<td align="left" width="100%" style="font-size:17px;color:#57585A;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">'+
+                             '<p style="color:#002349;font-size: 27px;text-align: center;">Just Listed!  <span class="js-property-addresscity"> </span> </p>'+
+                          '</td>'+ 
+                        '</tr>'+
+                         
+                         '<tr>'+
+                           '<td align="left" width="100%" style="font-size:17px;color:#57585A;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">'+
+                               '<p style="color:#57585A;text-align: center;"> <span class="js-header-address"> </span> <br />  <span class="js-property-bed"> </span> |   <span class="js-property-bath"> </span> <br /> Approximately  <span class="js-property-interiorarea"> </span> sf - living area <br /> <span class="js-listingid"> </span>  </p>'+
+                          '</td>'+
+                        '</tr>'+
+
+                        '<tr>'+
+                  '<td align="left" width="100%" style="font-size:17px;color:#57585A;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">'+
+                      '<p style="text-align: center;"> <b> <i>There are many buyers looking for a home in your community. <br /> Please contact me for a free market analysis and consultation. </i> </b> </p><br />'+
+                  ' </td>'+
+                ' </tr>'+
+
+
+                     ' </tbody>'+
+                   ' </table>'+
+                  '</td>'+
+                '</tr>'+
+                /**---**/
+
+                
+                /**---**/
+             
+                ' <tr>'+
+                  '<td style="padding-left: 17px;position:absolute;">'+
+                    '<table align="left" height="110" border="0" cellspacing="0" cellpadding="0">'+
+                      '<tr>'+                          
+                        
+                        '<td height="110" style="">'+
+                          '<table height="100%" align="right" border="0" cellspacing="0" cellpadding="0">'+
+                            '<tr>'+
+                                ' <td valign="middle" class="js-agent-photo" height="110" style="padding:2px 2px 2px 20px;">'+
+                                ' </td>'+
+                              '</tr>'+
+                            '</table>'+
+                           '</td>'+ 
+                                  
+                           '<td height="110" style="padding-left:5px;">'+
+                              '<table height="100%" align="left" border="0" cellspacing="0" cellpadding="0">'+
+                                '<tr>'+
+                                  ' <td valign="middle" class="js-font" style= color: #000;text-align:left;  padding:2px 2px 2px 10px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;font-size:16px;word-break: break-word;">'+ 
+                                      ' <div class="js-agent-name" style="font-weight:bold;"></div>'+
+                                      ' <div class="js-agent-phoneM"></div>'+ 
+                                      ' <div class="js-agent-phoneO"></div>'+ 
+                                      ' <div class="js-agent-email"> </div>'+ 
+                                  ' </td>'+                                  
+                                '</tr>'+
+                              '</table>'+
+                            '</td>'+ 
+
+                           ' </tr>'+
+                          '</table>'+
+                        '</td>'+
                       ' </tr>'+ 
-                    ' </tbody>'+
-                  ' </table>'+
-                ' </td>'+
-              ' </tr>'+
+                      /**---**/
+
             ' </tbody>'+
           ' </table>'+
-        ' </td>'+ 
+
+      ' </td>'+ 
     ' </tr>'+
-    '</table>' +
+  '</table>' +
+      
     '</td>' +
-    '</tr>' +
-' </table>'
+   '</tr>' +
+  '</table>'
 }
