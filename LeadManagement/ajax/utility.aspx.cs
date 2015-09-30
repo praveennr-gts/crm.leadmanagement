@@ -145,7 +145,7 @@ namespace LeadManagement.Includes.ajax
                         string bcc = ActionParameters.GetString("DefaultBCC");
                         string cc = ActionParameters.GetString("DefaultCC");
                         string from = ActionParameters.GetString("DefaultFrom");
-                        string subject = ActionParameters.GetString("Subject");
+                        string subject = !String.IsNullOrEmpty(ActionParameters.GetString("subject")) ? HttpUtility.UrlEncode(ActionParameters.GetString("subject")) : "";
                         string body =!String.IsNullOrEmpty(ActionParameters.GetString("body")) ? HttpUtility.UrlEncode (ActionParameters.GetString("body")):"";
                         string idlistings = ActionParameters.GetString("idlistings");
 
