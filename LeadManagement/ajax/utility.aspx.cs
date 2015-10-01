@@ -75,7 +75,7 @@ namespace LeadManagement.Includes.ajax
                     postData += "&to=" + ActionParameters.GetString("to");
                     postData += "&cc=" + ActionParameters.GetString("cc");
                     postData += "&body=" + ActionParameters.GetString("body");
-                    postData += "&subject=" + ActionParameters.GetString("subject");
+                    postData += "&subject=" + (!String.IsNullOrEmpty(ActionParameters.GetString("subject")) ? HttpUtility.UrlEncode(ActionParameters.GetString("subject")) : "");
                     url = LeadManagementHelper.FileServiceUrl + "/emailPdfBrochure";
                     returnValue = GetUtilityActionResultString(url, postData);
                     break;
@@ -220,9 +220,7 @@ namespace LeadManagement.Includes.ajax
                                                      ? ActionParameters.GetString("defaultFrom")
                                                      : "";
                         string body = !String.IsNullOrEmpty(ActionParameters.GetString("body")) ? HttpUtility.UrlEncode(ActionParameters.GetString("body")) : "";
-                        string subject = String.IsNullOrEmpty(ActionParameters.GetString("subject"))
-                                             ? ""
-                                             : ActionParameters.GetString("subject");
+                        string subject = !String.IsNullOrEmpty(ActionParameters.GetString("subject")) ? HttpUtility.UrlEncode(ActionParameters.GetString("subject")) : "";
                         postData = "&to=" + ActionParameters.GetString("to");
                         postData += "&subject=" + subject;
                         postData += "&defaultFrom=" + defaultFrom;
