@@ -1778,7 +1778,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                                     "Y"
                                                                                         ? 'Y'
                                                                                         : 'N')
-                                                                                 : 'N'),
+                                                                                 : 'Y'),
                                                                             (Parameters.Exists("isallday")
                                                                             ? (Parameters.GetString("isallday") ==
                                                                             "Y"
@@ -1833,7 +1833,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                                         "Y"
                                                                                             ? 'Y'
                                                                                             : 'N')
-                                                                                     : 'N'),
+                                                                                     : 'Y'),
                                                                                 Parameters.GetString("startdate"),
                                                                                 Parameters.GetString("enddate"),
                                                                                 (Parameters.Exists("isallday")
@@ -1878,7 +1878,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      ? (Parameters.GetString("isPrivate") == "Y"
                                                                             ? 'Y'
                                                                             : 'N')
-                                                                     : 'N'),
+                                                                     : 'Y'),
                                                                 Parameters.GetString("startdate"),
                                                                 Parameters.GetString("enddate"),
                                                                 (Parameters.Exists("isallday")
@@ -1917,7 +1917,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                 ? (Parameters.GetString("isPrivate") == "Y"
                                                                     ? 'Y'
                                                                     : 'N')
-                                                                : 'N'),
+                                                                : 'Y'),
                                                                 (Parameters.Exists("isallday")
                                                                 ? (Parameters.GetString("isallday") == "Y"
                                                                     ? 'Y'

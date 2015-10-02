@@ -11,7 +11,7 @@
             "description": "",
             "date": "",
             "idLead": "",
-            "isPrivate": "N",
+            "isPrivate": "Y",
             "allowUpdate": false,
             "startTime": "9:00 AM",
             "endTime": "9:30 AM"
@@ -85,7 +85,7 @@
             "description": "",
             "date": "",
             "idLead": "",
-            "isPrivate": "N",
+            "isPrivate": "Y",
             "startTime": "9:00 AM",
             "endTime": "9:30 AM"
         }, options);
@@ -156,7 +156,7 @@
             "description": "",
             "date": "",
             "idLead": "",
-            "isPrivate": "N",
+            "isPrivate": "Y",
             "allowUpdate": false,
             "startTime": "9:00 AM",
             "endTime": "9:30 AM"
