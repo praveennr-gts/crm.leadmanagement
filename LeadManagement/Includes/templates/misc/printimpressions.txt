@@ -1,0 +1,181 @@
+﻿<head>
+    <meta charset="utf-8">
+    <link href="http://{{domain}}/includes/css/application.css" type="text/css" rel="stylesheet" />
+    <style>
+        table {font-size:12px;}
+		.address li {list-style-type:none; font-size:14px; font-weight:600;}
+		/* line 866, ../sass/crm.scss */
+		#Impressions .site-impression .site-list {
+		  font-size: 0.9em;
+		}
+		/* line 870, ../sass/crm.scss */
+		#Impressions h4 span.subtitle {
+		  font-size: 0.8em;
+		  margin-left: 0.5em;
+		}
+		/* line 874, ../sass/crm.scss */
+		#Impressions h4 span.subtitle i {
+		  font-size: 0.8em;
+		}
+		/* line 877, ../sass/crm.scss */
+		#Impressions h4 span.blue {
+		  color: #6e97aa;
+		  font-size: 1.6em;
+		}
+		/* line 878, ../sass/crm.scss */
+		#Impressions h4 span.green {
+		  color: #82b346;
+		}
+		/* line 879, ../sass/crm.scss */
+		#Impressions h4 span.red {
+		  color: #c75d5d;
+		}
+    </style>
+</head>
+<body>
+	<div class="container padded">
+	    <div class="row">
+	        <div class="col-md-12">
+	            <div class="address">{{#wrappedAddress}}{{address}}{{/wrappedAddress}}</div>
+				
+	            {{#Impressions.0}}  
+	            <div class="box" id="Impressions"> 
+ 
+	                <div class="box-header">
+	                    <span class="title">Listing Impressions</span>
+	                </div>
+        
+	                {{#Impressions}}
+	                <div class="box-content">
+	                    <div class="clearfix">
+	                        <h4 style="margin: 15px; color: #AAA">
+	                            Listing Impression Data for <span style="color:#cf6e20">{{DisplayDate}}</span>
+	                        </h4>
+	                        <div class="col-md-4 site-impression">
+	                            <ul class="separate-sections">
+	                                <li>
+	                                    <h4>Search Result Views</h4>
+	                                    <h4><span class="blue">{{ResultPageImpressionsTotal}}</span>
+	                                        {{#ResultPageImpTotalRate}}
+	                                        {{#ResultPageRateIncreased}}
+	                                        <span class="green subtitle">+{{ResultPageImpTotalRate}} % <i class="icon-circle-arrow-up"></i></span>
+	                                        {{/ResultPageRateIncreased}}
+	                                        {{^ResultPageRateIncreased}}
+	                                        <span class="red subtitle">{{ResultPageImpTotalRate}} % <i class="icon-circle-arrow-down"></i></span>
+	                                        {{/ResultPageRateIncreased}}
+	                                        {{/ResultPageImpTotalRate}}
+	                                        {{^ResultPageImpTotalRate}}
+	                                        <span class="subtitle">{{ResultPageImpTotalRate}} %</span>
+	                                        {{/ResultPageImpTotalRate}}
+	                                    </h4>
+	                                </li>
+	                                <li class="site-list">            
+	                                    {{#SitesResultPageImpressions}}	
+	                                    <div>{{#Key}}{{WebsiteName}}{{/Key}} <span>: {{Value}}</span></div>
+	                                    {{/SitesResultPageImpressions}}	
+	                                </li>
+	                            </ul>					
+	                        </div>
+
+	                        <div class="col-md-4 site-impression">
+	                            <ul class="separate-sections">
+	                                <li>
+	                                    <h4>Details Page Views</h4>
+	                                    <h4><span class="blue">{{DetailPageImpressionsTotal}}</span>
+	                                        {{#DetailPageImpTotalRate}}
+	                                        {{#DetailPageRateIncreased}}
+	                                        <span class="green subtitle">+{{DetailPageImpTotalRate}} % <i class="icon-circle-arrow-up"></i></span>
+	                                        {{/DetailPageRateIncreased}}
+	                                        {{^DetailPageRateIncreased}}
+	                                        <span class="red subtitle">{{DetailPageImpTotalRate}} % <i class="icon-circle-arrow-down"></i></span>
+	                                        {{/DetailPageRateIncreased}}
+	                                        {{/DetailPageImpTotalRate}}
+	                                        {{^DetailPageImpTotalRate}}
+	                                        <span class="subtitle">{{DetailPageImpTotalRate}} %</span>
+	                                        {{/DetailPageImpTotalRate}}
+	                                    </h4>
+	                                </li>
+	                                <li class="site-list">            
+	                                    {{#SitesDetailPageImpressions}} 
+	                                    <div>{{#Key}}{{WebsiteName}}{{/Key}} <span>:{{Value}}</span></div>
+	                                    {{/SitesDetailPageImpressions}}
+	                                </li>
+	                            </ul>           
+	                        </div>
+
+	                        <div class="col-md-4 site-impression">
+	                            <ul class="separate-sections">
+	                                <li>
+	                                    <h4>Click-Through Rates</h4>
+	                                    <h4><span class="blue">{{ClickThroughsImpressionsTotal}}%</span>
+	                                        {{#ClickThroughsTotalRate}}
+	                                        {{#ClickThroughsRateIncreased}}
+	                                        <span class="green subtitle">+{{ClickThroughsTotalRate}} % <i class="icon-circle-arrow-up"></i></span>
+	                                        {{/ClickThroughsRateIncreased}}
+	                                        {{^ClickThroughsRateIncreased}}
+	                                        <span class="red subtitle">{{ClickThroughsTotalRate}} % <i class="icon-circle-arrow-down"></i></span>
+	                                        {{/ClickThroughsRateIncreased}}
+	                                        {{/ClickThroughsTotalRate}}
+	                                        {{^ClickThroughsTotalRate}}
+	                                        <span class="subtitle">{{ClickThroughsTotalRate}} %</span>
+	                                        {{/ClickThroughsTotalRate}}		  
+	                                    </h4>                   
+	                                </li>
+	                                <li class="site-list">            
+	                                    {{#SitesClickTroughs}}  
+	                                    <div>{{#Key}}{{WebsiteName}}{{/Key}} <span>:{{Value}} %</span></div>
+	                                    {{/SitesClickTroughs}}
+	                                </li>
+	                            </ul>           
+	                        </div>                       
+	                    </div>			
+	                </div>	
+	                {{/Impressions}}
+
+	                <div class="box-content">
+	                    <div class="col-md-4 col-md-push-8" style="z-index: 100;">
+	                       {{chartType}}		      
+	                    </div>
+	                    <div class="col-md-12">
+	                        <div style="width: 100%; height: 300px;" id="ImpressionsChart">
+	                        </div>
+	                    </div>
+	                </div>
+
+	                {{#Leads.0}}
+	                <div class="box-content">
+        
+	                    <table class="table table-normal">
+	                        <thead>
+	                            <tr>
+	                                <th colspan="3">Listing Inquiries</th>
+	                                <th>
+	                                    <span id="lbl_count" class="label label-green" style="float:right">{{LeadCount}}</span>
+	                                </th>
+	                            </tr>
+	                        </thead>
+	                        <tbody>
+	                            <tr>
+	                                <td width="20%">Date</td>                    
+	                                <td width="15%">Name</td>
+	                                <td width="15%">Status</td>                    
+	                                <td width="50%">Message</td>
+	                            </tr>
+	                            {{#Leads}}
+	                            <tr>
+	                                <td>{{InquiryDate}}</td>                    
+	                                <td>{{Name}}</td>
+	                                <td>{{LeadStatusName}}</td>
+	                                <td>{{InquiryMessage}}</td>
+	                            </tr>
+	                            {{/Leads}}
+	                        </tbody>
+	                    </table>	
+	                </div>
+	                {{/Leads.0}}
+	            </div>
+	            {{/Impressions.0}}
+	        </div>		
+	    </div>
+	</div>
+</body>
