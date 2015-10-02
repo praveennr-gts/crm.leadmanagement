@@ -4,11 +4,18 @@
         <div class="box-header">
             <span class="title">Listing Impressions</span>
             <ul class="box-toolbar">
-              <li class="toolbar-link">
-                <a>
-                  <i class="icon-calendar"></i>
-                </a>
-              </li>
+                <li class="toolbar-link">
+                    <a data-toggle="dropdown" href="#"  ><i class="icon-calendar"></i></a>
+                    <ul class="dropdown-menu">
+                        {{#ChartModeOption}}
+                        <li data-value="{{mode}}" class="chart-mode-option"><a href="javascript:void(0);"><i class="{{icon}}"></i> {{label}}</a></li>
+                        {{/ChartModeOption}}
+                        
+                    </ul>
+                </li>
+                <li class="toolbar-link">
+                    <a href="javascript:void(0)" id="btn_printImpressions"><i class="icon-print"></i></a>
+                </li>
             </ul>
         </div>
         
@@ -121,7 +128,7 @@
                 <tr>
                     <th colspan="3">Listing Inquiries</th>
                     <th>
-                        <span id="lbl_count" class="label label-green" style="float:right"></span>
+                        <span id="lbl_count" class="label label-green" style="float:right">{{LeadCount}}</span>
                     </th>
                 </tr>
             </thead>

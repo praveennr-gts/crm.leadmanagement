@@ -14,7 +14,12 @@
 
             this.$el.html(UIManager.getTemplate({ template: "calendarmanager", data: options }));
             UIManager.formatView(this);
-
+            api.getRecurringCalendarEvents({}, function (response) {
+                var eventById = response.Data.recurringEvents.filter(function (ele) {
+                    return ele.IdRecurringEvent == 44; //for example
+                });
+                console.log(eventById[0]);
+            });
             api.getCalendarEvents({}, function (response) {
                 if (response.Status) {
                     var data = response.Data.calendarEvents;
@@ -64,7 +69,7 @@
                                 updateEvent(event);
                         },
                         eventDrop: function (event) {
-                            
+
                             if (event.eventstatus == 10)
                                 updateEvent(event);
                         }
