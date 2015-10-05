@@ -75,6 +75,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                 options)
              }));
              $("#btn_propertyWebsite").parent().hide();
+             $("#btn_generateBrochure").parent().hide();
              var getListingImpressions = $.proxy(this.getListingImpressions, this);
              var getListingImpressionsChart = $.proxy(this.getListingImpressionsChart, this);
              var buildRawXmlList = $.proxy(this.buildRawXmlList, this);
@@ -145,6 +146,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          }
                          if (showingPermissions == PermissionsEnum.NONE) {
                              $("#btn_printShowing").parent().hide();
+                         }
+                         if (listingResult.IsBrokerListing) {
+                             $("#btn_generateBrochure").parent().show();
                          }
 
 
