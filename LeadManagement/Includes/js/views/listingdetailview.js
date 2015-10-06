@@ -19,7 +19,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
          },
 
          render: function (options) {
-
+             require(["goog!visualization,1.1,{packages:[bar]"], function () {
+                 api.setViewCache("google", google);
+             });
              api.getAgentContactInfo({}, function (response) {
                  if (response.Status) {
                      api.setViewCache("agentContactInfo", response.Data.agentContactInfo);
@@ -257,16 +259,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              //$('#list').sapling({ animation: true });
 
          },
-         getListingImpressionsChart: function (container) {
-             var type = $("#chartType").val();
-             var chartData = api.getViewCache(type);
-             require(["goog!visualization,1.1,packages:[bar]"], function () {
-                 var chartDataFormatted = google.visualization.arrayToDataTable(chartData.data);
-                 //var chart = new google.charts.Bar(document.getElementById('ImpressionsChart'));
-                 var chart = new google.charts.Bar(container);
-                 chart.draw(chartDataFormatted, google.charts.Bar.convertOptions(chartData.options));
-             });
-         },
+
 
          getListingImpressionReportData: function (mode, template, callback) {
              api.setViewCache("chartModeOption", mode);
@@ -414,25 +407,29 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              }, $("#Impressions"), $("<i class='icon-spinner icon-spin'></i>Loading Listing Impressions..."));
          },
          getListingImpressions: function (mode) {
-
              var getListingImpressionsChart = $.proxy(this.getListingImpressionsChart, this);
              this.getListingImpressionReportData(mode, "impressions", function (html) {
                  $("#Impressions").html(html);
                  $(".uniform").uniform();
                  getListingImpressionsChart(document.getElementById('ImpressionsChart'));
              });
-
          },
          printImpressions: function () {
-
              var getListingImpressionsChart = $.proxy(this.getListingImpressionsChart, this);
-
              this.getListingImpressionReportData(api.getViewCache("chartModeOption"), "printimpressions", function (html) {
                  var printWindow = window.open("", 'printImpressions', "width=750, height=750, scrollbars=yes");
                  printWindow.document.write(html);
                  getListingImpressionsChart(printWindow.document.getElementById('ImpressionsChart'));
              });
 
+         },
+         getListingImpressionsChart: function (container) {
+             var type = $("#chartType").val();
+             var chartData = api.getViewCache(type);
+             var google = api.getViewCache("google");
+             var chartDataFormatted = google.visualization.arrayToDataTable(chartData.data);
+             var chart = new google.charts.Bar(container);
+             chart.draw(chartDataFormatted, google.charts.Bar.convertOptions(chartData.options));
          },
          printSellerReport: function () {
              var modal = UIManager.loadModal("modal-seller-report", {}, {});
