@@ -224,7 +224,8 @@
         AddRecurringEvent,
         UpdateRecurringEvent,
         ViewAllRecurringEvents,
-        DeleteRecurringEvent
+        DeleteRecurringEvent,
+        GetRecurringEventById
     }
 
     

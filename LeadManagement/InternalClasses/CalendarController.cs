@@ -158,6 +158,30 @@ namespace Gabriels.CRM.LeadManagement
 
             return events;
         }
+        public static RecurringEvent GetRecurringEventById(int IdRecurringEvent, string AuthenticationToken)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@AuthenticationToken", AuthenticationToken),
+                                                new SqlParameter("@IdRecurringEvent", IdRecurringEvent)
+                                            };
+            try
+            {
+                DataSet eventResult = DbHelperSQL.RunProcedure("usp_CRM_GetCalendarRecurringEventById", parameters, "Event");
+                if (eventResult != null && eventResult.Tables[0].Rows.Count > 0 )
+                {
+                    return new RecurringEvent(eventResult.Tables[0].Rows[0]);
+                }
+                
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM Retrieving Calendar RecurringEvent id = {0} Error ", IdRecurringEvent.ToString()), ex));
+
+            }
+
+            return null;
+        }
         #endregion
 
         #region DeleteEvent, Mark as Completed

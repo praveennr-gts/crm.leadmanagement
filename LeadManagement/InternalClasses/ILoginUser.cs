@@ -100,6 +100,7 @@ namespace Gabriels.CRM.LeadManagement
         List<Listing> GetListingsByIds(string Ids);
         List<CalendarEvent> GetCalendarEvents();
         List<RecurringEvent> GetRecurringEvents();
+        RecurringEvent GetRecurringEventById(int Id);
         List<FollowUpLead> GetFollowUpLeads();
 
         ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters);

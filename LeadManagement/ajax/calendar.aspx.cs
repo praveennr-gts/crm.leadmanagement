@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Net;
 using Gabriels.CRM.LeadManagement;
 using System.Linq;
 
@@ -47,6 +48,24 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
+                case PageAction.GetRecurringEventById:
+                    {
+                        int idRecurringEvent = ActionParameters.GetInt("IdRecurringEvent");
+                        if (idRecurringEvent > 0)
+                        {
+
+                            RecurringEvent recurringEvent = curLoginUser.GetRecurringEventById(idRecurringEvent);
+                            actionResult = new ProcessActionResult { Status = (recurringEvent != null), Data = new { recurringEvent = recurringEvent } };
+
+                            returnValue = LeadManagementHelper.Serialize(actionResult);
+                        }
+                        else
+                        {
+                            HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters for action - IdRecurringEvent is required!");
+                        }
+                        break;
+                    }
+
             }
             if (!Response.IsClientConnected) return;
             // TODO: enable for loader testing and then remove it!

@@ -48,11 +48,11 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                 api.getViewCache("addon").getFollowUps(); //gts users
 
                 api.getViewCache("addon").init();
-                
+
                 //we will move later widget initialization from here to custom view file...
-                //if ($("widgets")) {
-                //  buildWidget();
-                //}
+                if ($("widgets")) {
+                    buildWidget();
+                }
 
 
                 UIManager.formatView(this);
@@ -132,14 +132,14 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                 "position": "left"
             },
                 { "type": "banner", "section": "Rotating banner", "position": "center", "links":
-                    [{ "imageUrl": "https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png", "url": "http://www.gabriels.net" },
-                        { "imageUrl": "https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png", "url": "http://www.google.com" },
+                    [{ "imageUrl": "http://free-hq-wallpapers.com/wp-content/uploads/2009/07/New-York-Sunset-640x240.jpg", "url": "http://www.gabriels.net" },
+                        { "imageUrl": "http://free-hq-wallpapers.com/wp-content/uploads/2009/08/Clown-Fish-640x240.jpg", "url": "http://www.google.com" },
                         { "imageUrl": "", "url": "" },
                         { "imageUrl": "", "url": "" },
                         { "imageUrl": "", "url": ""}]
                 }, { "type": "banner", "section": "Rotating banner", "position": "right",
-                    "links": [{ "imageUrl": "https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png", "url": "google.com" },
-                        { "imageUrl": "https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png", "url": "google.com"}]
+                    "links": [{ "imageUrl": "http://www.blackberrygood.com/uploads/allimg/110419/2-1104192156130-L.jpg", "url": "google.com" },
+                        { "imageUrl": "http://www.obilesky.com/wallpapers/allimg/c110905/13151Z911JC0-41215.jpg", "url": "google.com"}]
                 }];
 
             $.each(widgetConfig, function (ind, section) {
@@ -150,6 +150,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                     });
                     $.each(section.links, function (i, ele) {
                         ele["index"] = i;
+                        ele["displayindex"] = i + 1;
                     });
                 }
             });

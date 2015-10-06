@@ -731,7 +731,10 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/calendar.aspx", "ViewAllRecurringEvents", params, callback);
     };
-    
+    api.getRecurringCalendarEventById = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/calendar.aspx", "GetRecurringEventById", params, callback);
+    };
     //-----------------------------------END RECURRING EVENT--------------------------------------
 
 

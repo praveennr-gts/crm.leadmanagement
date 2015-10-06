@@ -118,8 +118,8 @@ namespace Gabriels.CRM.LeadManagement
             LeadName = Convert.ToString(Record["LeadName"]);
             IdContact = Convert.ToInt32(Record["IdContact"]);
             ContactName = Convert.ToString(Record["ContactName"]);
-            
-            AllowUpdate = Convert.ToChar(Record["AllowUpdate"]);
+
+            AllowUpdate = (Record.Table.Columns.Contains("AllowUpdate")) ? Convert.ToChar(Record["AllowUpdate"]) : 'Y';
             DateCreated = Convert.ToDateTime(Record["DateCreated"]).ToShortDateString();
             
         }

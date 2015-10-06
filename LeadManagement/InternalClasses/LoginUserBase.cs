@@ -726,6 +726,11 @@ namespace Gabriels.CRM.LeadManagement
         {
             return CalendarController.GetRecurringEvents(IdAccountGroup, IdAccount, (UserType == UserType.Agent) ? IdUser : null);
         }
+        public RecurringEvent GetRecurringEventById(int IdRecurringEvent)
+        {
+            return CalendarController.GetRecurringEventById(IdRecurringEvent, this.Token);
+        }
+
 
         public List<FollowUpLead> GetFollowUpLeads()
         {
