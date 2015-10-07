@@ -131,7 +131,7 @@
                         </div>
                         
                     </div>
-					<div class="row">
+                    <div class="row">
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Impelementation Affinity:</label>
@@ -147,6 +147,22 @@
                             </div>
                         </div>
                         
+                    </div>
+					<div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Customer Tier:</label>
+                                
+								 <select class="uniform" name="CustomerTier" >
+								     <option value="">
+								         -- Select Customer Tier --
+								     </option>
+									 {{#customerTier}}
+								     <option value="{{.}}">{{.}}</option>
+									 {{/customerTier}}
+                                </select>
+                            </div>
+                        </div>
                     </div>
                     <div class="divider"><span></span></div>
                 </form>

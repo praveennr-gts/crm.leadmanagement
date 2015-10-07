@@ -26,6 +26,7 @@ namespace Gabriels.CRM.LeadManagement
         public int AdminGroupId { get; set; }
         public int BetaSiteStatus { get; set; }
         public int ImplementationType { get; set; }
+        public int CustomerTier { get; set; }
 
         #endregion
 
@@ -54,6 +55,7 @@ namespace Gabriels.CRM.LeadManagement
             SiteName = Convert.ToString(Record["SiteName"]);
             BetaSiteStatus = Convert.ToInt32(Record["BetaSiteStatus"]);
             AdminGroupId = Convert.ToInt32(Record["AdminGroupId"]);
+            CustomerTier = Convert.ToInt32(Record["CustomerTier"]);
         }
 
 

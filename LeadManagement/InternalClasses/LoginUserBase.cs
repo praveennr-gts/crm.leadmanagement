@@ -2470,9 +2470,10 @@ namespace Gabriels.CRM.LeadManagement
                             Parameters.GetInt("ImplementationCycle"),
                             Parameters.GetInt("ImplementationType"),
                             Parameters.GetIntOrNull("Powering_Affinity"),
-                             Parameters.GetIntOrNull("Powering_Xcelerate"),
-                             Parameters.GetIntOrNull("Implementation_Affinity"),
-                             Parameters.GetIntOrNull("Implementation_Xcelerate"),
+                            Parameters.GetIntOrNull("Powering_Xcelerate"),
+                            Parameters.GetIntOrNull("Implementation_Affinity"),
+                            Parameters.GetIntOrNull("Implementation_Xcelerate"),
+                            Parameters.GetIntOrNull("CustomerTier"),
                             Parameters.GetString("BetaSiteUrl"),
                             Parameters.GetString("ProductionLaunchUrl"));
                         return new ProcessActionResult { Status = status, Message = (status) ? "" : "Error saving customer info", Data = null };

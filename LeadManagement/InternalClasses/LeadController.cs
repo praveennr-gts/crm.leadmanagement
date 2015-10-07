@@ -975,6 +975,7 @@ namespace Gabriels.CRM.LeadManagement
                                             int? Powering_Xcelerate = null,
                                             int? Implementation_Affinity = null,
                                             int? Implementation_Xcelerate = null,
+                                            int? CustomerTier = null, 
                                             string BetaSiteUrl = null,
                                             string ProductionLaunchUrl = null)
         {
@@ -991,6 +992,7 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@Powering_Xcelerate", Powering_Xcelerate),
                                             new SqlParameter("@Implementation_Affinity", Implementation_Affinity),
                                             new SqlParameter("@Implementation_Xcelerate", Implementation_Xcelerate),
+                                            new SqlParameter("@CustomerTier", CustomerTier),
                                             new SqlParameter("@BetaSiteUrl", BetaSiteUrl),
                                             new SqlParameter("@ProductionLaunchUrl", ProductionLaunchUrl)
                                         };

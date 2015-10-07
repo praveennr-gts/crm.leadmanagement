@@ -655,7 +655,7 @@
                 var types = [{ Value: 10, Key: "Affinity Home Page Template" }, { Value: 20, Key: "Custom Home Page Template (Existing Functionality)" }, { Value: 30, Key: "Semi-Custom" }, { Value: 40, Key: "Full Custom"}]; //api call later...
                 api.getBrokerAgents(function (result) {
                     var modal = UIManager.loadModal('modal-customer-info',
-                            { "title": "Set Customer Info", "agents": result, terms: terms , implementationTypes:types},
+                            { "title": "Set Customer Info", "agents": result, terms: terms, implementationTypes: types, customerTier: [1, 2, 3, 4, 5, 6, 7] },
                             { "idAgentSales": info["IdAgentSales"],
                                 "idAgentSim": info["IdAgentSim"],
                                 "idAgentCsm": info["IdAgentCsm"],
@@ -668,7 +668,8 @@
                                 "Implementation_Xcelerate": info["Implementation_Xcelerate"],
                                 "Implementation_Affinity": info["Implementation_Affinity"],
                                 "BetaSiteUrl": info["BetaSiteUrl"],
-                                "ProductionLaunchUrl": info["ProductionLaunchUrl"]
+                                "ProductionLaunchUrl": info["ProductionLaunchUrl"],
+                                "CustomerTier" : info["CustomerTier"]
                             }, function (formData, modalComplete) {
                                 var params = $.extend(formData, { IdLead: api.getViewCache("idLead") });
                                 api.updateCustomerInfo(formData, function (data) {
