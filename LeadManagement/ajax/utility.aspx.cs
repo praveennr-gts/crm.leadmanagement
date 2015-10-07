@@ -185,7 +185,8 @@ namespace LeadManagement.Includes.ajax
                         postData += "&StatusUpdateACS=" + ActionParameters.GetString("StatusUpdateACS");
                         postData += "&StatusUpdatePending=" + ActionParameters.GetString("StatusUpdatePending");
                         postData += "&Sold=" + ActionParameters.GetString("Sold");
-
+                        postData += "&FirstOpen=" + ActionParameters.GetString("FirstOpen");
+                        postData += "&BackOnMarket=" + ActionParameters.GetString("BackOnMarket");
                         returnValue = GetUtilityActionResultString(url, postData);
                         break;
                     }
@@ -207,7 +208,8 @@ namespace LeadManagement.Includes.ajax
                         postData += "&StatusUpdateACS=" + ActionParameters.GetString("StatusUpdateACS");
                         postData += "&StatusUpdatePending=" + ActionParameters.GetString("StatusUpdatePending");
                         postData += "&Sold=" + ActionParameters.GetString("Sold");
-
+                        postData += "&FirstOpen=" + ActionParameters.GetString("FirstOpen");
+                        postData += "&BackOnMarket=" + ActionParameters.GetString("BackOnMarket");
                         returnValue = GetUtilityActionResultString(url, postData);
                         break;
                     }
@@ -249,7 +251,6 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-
                 #region CreatePropertyWebsite
                 case PageAction.CreatePropertyWebsite:
                     {

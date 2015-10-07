@@ -292,8 +292,9 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                 { Key: "Status Update: ACS", Value: "StatusUpdateACS", Type: PipelineTypeEnum.ACTIVE },
                 { Key: "Status Update: Pending", Value: "StatusUpdatePending", Type: PipelineTypeEnum.ACTIVE },
                 { Key: "Featured", Value: "Featured", Type: PipelineTypeEnum.ACTIVE },
+                { Key: "First Open", Value: "FirstOpen", Type: PipelineTypeEnum.ACTIVE },
+                { Key: "Back On Market", Value: "BackOnMarket", Type: PipelineTypeEnum.ACTIVE },
                 { Key: "Sold", Value: "Sold", Type: PipelineTypeEnum.OFFLINE }
-
             ];
             var showListingTemplateSections = function (sections) {
                 sections = sections || "Listings";
