@@ -180,15 +180,6 @@
 
 				  		<!-- HTML Newsletter Section-->
 				  		<div class="document-view js-document-view">
-				  			<a class="newsletter-type common-type js-select-type" id="200" type="2">
-				  				<figure style="height:220px">
-				  					<span class="inside-object image"></span>
-				  					<span class="inside-object text"></span>
-				  					<span class="inside-object text"></span>
-				  					<span class="inside-object text"></span>
-				  				</figure> Newsletter 
-				  				<div class="dimensions">600px × based on content</div>
-				  			</a>
 				  			<a class="newsletter-type common-type js-select-type" id="201" type="2">
 				  				<figure>
 				  					<span class="inside-object text" style="height: 7%; margin-top: 10%;"></span>
@@ -198,8 +189,17 @@
 				  					<span class="inside-object text" style="margin-top: 0;"></span>
 				  					<span class="inside-object text" style="height: 10%; margin-top:8%"></span>
 				  					<span class="inside-object text" style="margin-top: 0;"></span>
-				  				</figure> Newsletter #2
-				  				<div class="dimensions">600px × based on content</div>
+				  				</figure> New Listing (1 image)
+				  				<div class="dimensions">spacious layout</div>
+				  			</a>				  		
+				  			<a class="newsletter-type common-type js-select-type" id="200" type="2">
+				  				<figure style="height:220px">
+				  					<span class="inside-object image"></span>
+				  					<span class="inside-object text"></span>
+				  					<span class="inside-object text"></span>
+				  					<span class="inside-object text"></span>
+				  				</figure> New Listing (2 images)
+				  				<div class="dimensions">1 cover image, 1 thumb image</div>
 				  			</a>
 				  			<a class="newsletter-type common-type js-select-type" id="202" type="2">
 				  				<figure style="height:220px">
@@ -210,8 +210,8 @@
 				  					<span class="inside-object text" style="width: 42%;display: inline-block;margin-top: 0;height: 17%;"></span>
 				  					<span class="inside-object text" style="margin-top: 0;width: 33%;height: 17%;"></span>
 				  					<span class="inside-object text" style="margin-top: 0;"></span>
-				  				</figure> Newsletter #3
-				  				<div class="dimensions">600px × based on content</div>
+				  				</figure> New Listing (3 images)
+				  				<div class="dimensions">1 cover image, 2 thumb images</div>
 				  			</a>
 				  			<a class="newsletter-type common-type js-select-type" id="203" type="2">
 				  				<figure style="height:220px">
@@ -221,8 +221,8 @@
 				  					<span class="inside-object text" style="margin-top: 0;width: 37.5%;height: 17%;"></span>
 				  					<span class="inside-object text" style="width: 37.5%;display: inline-block;margin-top: 0;height: 17%;"></span>
 				  					<span class="inside-object text" style="margin-top: 0;"></span>
-				  				</figure> Newsletter #4
-				  				<div class="dimensions">600px × based on content</div>
+				  				</figure> Price Reduced (1 image)
+				  				<div class="dimensions">dual agent layout</div>
 				  			</a>
 				  			<a class="newsletter-type common-type js-select-type" id="204" type="2">
 				  				<figure style="height:220px">
@@ -236,8 +236,23 @@
 				  						<span class="inside-object text" style="width: 42%;display: inline-block;margin-top: 0;height: 15%;"></span>
 				  					<span class="inside-object text" style="margin-top: 0;width: 33%;height: 15%;"></span>
 				  					<span class="inside-object text" style="margin-top: 0;"></span>
-				  				</figure> Newsletter #5
-				  				<div class="dimensions">600px × based on content</div>
+				  				</figure> Price Reduced (7 images)
+				  				<div class="dimensions">1 cover image, 6 thumb images</div>
+				  			</a>
+				  			<a class="newsletter-type common-type js-select-type" id="205" type="2">
+				  				<figure>
+				  					<span class="inside-object text" style="height: 5%; margin-top: 10%;"></span>
+				  					<span class="inside-object image" style="margin-top: 0;"></span>
+				  					<div style="height: 13%;margin-left: 11.5%; margin-right: 11.5%; margin-top: -9%;">
+					  					<span class="inside-object text" style="width: 32%; float:left; height: 100%;"></span>
+					  					<span class="inside-object text" style="width: 32%; float:left; height: 100%;margin-left: 1%;"></span>
+					  					<span class="inside-object text" style="width: 32%; height: 100%; float:left; margin-left: 1%; "></span>
+				  					</div>
+				  					<span class="inside-object text" style="margin-top: 0; height:3%;"></span>
+				  					<span class="inside-object text" style="margin-top: 0; height:5%;"></span>
+				  					<span class="inside-object text" style="margin-top: 0; height:5%;"></span>
+				  				</figure> Listing Info (4 images)
+				  				<div class="dimensions">1 cover image, 3 thumb images</div>
 				  			</a>
 				  		</div>
 				  	</div>

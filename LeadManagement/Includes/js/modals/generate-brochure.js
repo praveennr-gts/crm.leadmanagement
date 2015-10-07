@@ -1,9 +1,9 @@
 define(["uimanager", "api", "config"], function (UIManager, api, config) {
     var generateBrochure = {};
 
-    generateBrochure.documentTypes = [{ Title: "Property Flyer", Subtitle: "Flat Print Document" },
+    generateBrochure.documentTypes = [{ Title: "Print Marketing", Subtitle: "Property Flyer, Brochure, Postcards" },
                                       //{ Title: "Property Brochure", Subtitle: "Folding Print" },
-                                      { Title: "HTML Newsletter", Subtitle: "Dynamic HTML Content"}];
+                                      { Title: "Email Marketing", Subtitle: "Property Campaign, HTML Newsletter"}];
 
     generateBrochure.menu = [{ option: "Header", class: "option-header" },
                              { option: "Image", class: "option-images" },
@@ -61,7 +61,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                 documentTypes: me.documentTypes,
                 steps: me.steps,
                 options: me.menu,
-                photos: me.listingData.Photos,
+                photos: me.encodeImageURL(me.listingData.Photos),
                 enablePremiumBrochureProcessing: config.enablePremiumBrochureProcessing
             },
             modalDefaults, modalCallback);
@@ -74,6 +74,13 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             me.selectDocumentType();
         }
 
+    };
+
+    generateBrochure.encodeImageURL = function (photos){
+        for (i=0; i<photos.length; i++){
+            photos[i].Value = encodeURIComponent(photos[i].Value);
+        }
+        return photos;
     };
 
     generateBrochure.selectStep = function (index) {

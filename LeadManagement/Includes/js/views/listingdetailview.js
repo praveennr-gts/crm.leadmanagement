@@ -171,7 +171,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
 
                          //preload images for "generate brochure"
                          for (i = 0; i < listingResult.Photos.length; i++) {
-                             $('<img src="' + 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl=' + listingResult.Photos[i].Value + '"/>');
+                             $('<img src="' + 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl=' + encodeURIComponent(listingResult.Photos[i].Value) + '"/>');
                          };
 
 
