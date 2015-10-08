@@ -757,6 +757,30 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
+        public static CampaignReciepientGroups GetMassEmailReciepientGroups(int IdCampaign)
+        {
+            
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdCampaign", IdCampaign )
+                                            };
+            try
+            {
+                DataSet groups = DbHelperSQL.RunProcedure("usp_CRM_GetCampaignMassEmailById", parameters, "groups");
+
+                if (groups != null)
+                {
+                    return new CampaignReciepientGroups(groups.Tables[0].Rows[0]);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM Getting MassEmailCampaign Reciepient Groups Details for {0} Error ", IdCampaign), ex));
+            }
+
+            return null; 
+        }
     }
 
     

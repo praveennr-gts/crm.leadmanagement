@@ -471,7 +471,7 @@ define(['config'], function (config) {
 
 
 
-    
+
     //------------------------------LISTINGS details showings and instructions-------------------
     api.getListingRawDataById = function (formData, callback) {
         var params = $.extend({}, formData);
@@ -644,6 +644,9 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/campaigns.aspx", "GetCampaignEmails", params, callback);
     };
+    api.getMassEmailReciepientGroups = function (formData, callback) {
+        apiRequest("/ajax/campaigns.aspx", "GetMassEmailReciepientGroups", formData, callback);
+    };
     //---------------------------------------END CAMPAINGS---------------------------------
 
     //---------------------------------------TEMPLATES-------------------------------------
@@ -740,7 +743,7 @@ define(['config'], function (config) {
 
 
     //-----------------------------------STATISTICS----------------------------------------
-    api.getFollowUps = function(formData,callback) {
+    api.getFollowUps = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/stats.aspx", "GetFollowUps", params, callback);
     };
@@ -794,10 +797,12 @@ define(['config'], function (config) {
             apiRequest("/ajax/stats.aspx", "GetLeadType", {}, function (response) {
                 if (response.Status) {
                     cache.LeadTypeLookup = response.Data.leadType;
+                    console.log(cache.LeadTypeLookup);
+                    return cache.LeadTypeLookup;
                 }
-
             }, true);
         }
+        
         return cache.LeadTypeLookup;
     };
     api.getLeadFlag = function () {

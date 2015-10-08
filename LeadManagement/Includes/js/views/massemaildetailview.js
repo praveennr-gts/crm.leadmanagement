@@ -10,75 +10,71 @@
         },
 
         render: function (options) {
-            //dummy data from api call
+            var me = this;
+            api.getContactGroups({}, function (contactGroups) {
+                api.setViewCache("contactGroups", contactGroups);
+                me.getReciepientGroups();
+                api.getMassEmailStats({ IdCampaign: api.getViewCache("id") }, function (response) {
+
+                    //TODO: Question to Brian how do I map them and what is subscribed? i changed to unsubscribed ... 
+                    if (response.Status) {
+                        var result = response.Data.massEmailStats;
+                        var statsdata = {};
+                        $.each(result, function (ind, ele) {
+                            ele["Detail"] = (ele.IdLead != 0) ? "LeadDetail" : "ContactDetail";
+                            ele["IdLeadOrContact"] = (ele.IdLead != 0) ? ele.IdLead : ele.IdContact;
+                        });
+                        statsdata["EmailSent"] = result; //all users
+                        statsdata["EmailOpened"] = result.filter(function (item) {
+                            return (item.ValidationStatus == 1 || item.ValidationStatus == 10);
+                        });
+                        statsdata["EmailClicked"] = result.filter(function (item) {
+                            return item.ValidationStatus == 10;
+                        });
+                        statsdata["EmailUnsubscribed"] = result.filter(function (item) {
+                            return item.ValidationStatus == -1;
+                        });
+                        statsdata["EmailBounced"] = [];
+                        statsdata["EmailBounced"] = result.filter(function (item) {
+                            return item.ValidationStatus == -100;
+                        });
+
+                        var total = statsdata.EmailSent.length;
+                        var opened = statsdata.EmailOpened.length;
+                        var clicked = statsdata.EmailClicked.length;
+                        var bounced = statsdata.EmailBounced.length;
+                        var unsubscribed = statsdata.EmailUnsubscribed.length;
+                        var data = $.extend({}, options, statsdata,
+                        { total: total, opened: opened, clicked: clicked, bounced: bounced, unsubscribed: unsubscribed,
+                            groups: api.getViewCache("groups"),
+                            wrapped: function () {
+                                return function (text, render) {
+                                    var text = render(text);
+                                    text = Math.round(text / total * 100) + "%";
+                                    return text;
+                                };
+                            }
+                        });
+
+                        api.setViewCache("totalEmail", total);
+                        console.log(data);
+                        me.$el.html(UIManager.getTemplate({ template: "massemaildetail", data: data }));
+                        UIManager.formatView(this);
+
+                        $(".easy-pie-chart").easyPieChart({
+                            lineWidth: 8,
+                            size: 90,
+                            lineCap: "square",
+                            barColor: "#6e97aa",
+                            scaleColor: "#6B787F",
+                            animate: 600
+                        });
 
 
-            //            var statsdata = {
-            //                EmailSent: [{ IdContact: 1, IdLead: 21704, Name: "Ameni" }, { IdLead: 35317, Name: "Ashley" }, { IdLead: 68847, Name: "Caroline Clarke" }, { IdLead: 67256, Name: "Chiquita Davis" }, { IdLead: 24519, Name: "Chris Walton" }, { IdLead: 36025, Name: "Elaine Garcia"}],
-            //                EmailOpened: [{ IdLead: 35317, Name: "Ashley" }, { IdLead: 68847, Name: "Caroline Clarke" }, { IdLead: 67256, Name: "Chiquita Davis"}],
-            //                EmailClicked: [{ IdLead: 21704, Name: "Ameni" }, { IdLead: 35317, Name: "Ashley" }, { IdLead: 68847, Name: "Caroline Clarke"}],
-            //                EmailSentValidated: [{ IdLead: 24519, Name: "Chris Walton" }, { IdLead: 36025, Name: "Elaine Garcia"}],
-            //                EmailSubscribed: [{ IdLead: 21704, Name: "Ameni"}]
-            //            };
+                    }
 
-            //            Unread = 0,
-            //            Opened = 1,
-            //            Unsubscribed = -1,
-            //            Clicked = 10
-            api.getMassEmailStats({ IdCampaign: api.getViewCache("id") }, $.proxy(function (response) {
-                //TODO: Question to Brian how do I map them and what is subscribed? i changed to unsubscribed ... 
-                if (response.Status) {
-                    var result = response.Data.massEmailStats;
-                    var statsdata = {};
-                    $.each(result, function (ind, ele) {
-                        ele["Detail"] = (ele.IdLead != 0) ? "LeadDetail" : "ContactDetail";
-                        ele["IdLeadOrContact"] = (ele.IdLead != 0) ? ele.IdLead : ele.IdContact;
-                    });
-                    statsdata["EmailSent"] = result; //all users
-                    statsdata["EmailOpened"] = result.filter(function (item) {
-                        return (item.ValidationStatus == 1 || item.ValidationStatus == 10);
-                    });
-                    statsdata["EmailClicked"] = result.filter(function (item) {
-                        return item.ValidationStatus == 10;
-                    });
-                    statsdata["EmailUnsubscribed"] = result.filter(function (item) {
-                        return item.ValidationStatus == -1;
-                    });
-                    statsdata["EmailBounced"] = [];
-                    statsdata["EmailBounced"] = result.filter(function (item) {
-                        return item.ValidationStatus == -100;
-                    });
-
-                    var total = statsdata.EmailSent.length;
-                    var opened = statsdata.EmailOpened.length;
-                    var clicked = statsdata.EmailClicked.length;
-                    var bounced = statsdata.EmailBounced.length;
-                    var unsubscribed = statsdata.EmailUnsubscribed.length;
-                    var data = $.extend({}, options, statsdata, { total: total, opened: opened, clicked: clicked, bounced: bounced, unsubscribed: unsubscribed,
-                        wrapped: function () {
-                            return function (text, render) {
-                                var text = render(text);
-                                text = Math.round(text / total * 100) + "%";
-                                return text;
-                            };
-                        }
-                    });
-                    
-                    api.setViewCache("totalEmail", total);
-                    this.$el.html(UIManager.getTemplate({ template: "massemaildetail", data: data }));
-                    UIManager.formatView(this);
-
-                    $(".easy-pie-chart").easyPieChart({
-                        lineWidth: 8,
-                        size: 90,
-                        lineCap: "square",
-                        barColor: "#6e97aa",
-                        scaleColor: "#6B787F",
-                        animate: 600
-                    });
-                }
-
-            }, this));
+                });
+            });
             return this;
         },
 
@@ -86,13 +82,77 @@
             "click .action-nav-button": "emailDetail",
             "click #btnToCSV": "downloadCSV"
         },
+        getReciepientGroups: function () {
+            api.getMassEmailReciepientGroups({ idcampaign: api.getViewCache("id") }, function (data) {
+                if (data.Status) {
+                    var groups = data.Data.groups;
+                    var temp;
+                    var displayGroups = [];
+                    var idstatusgroups = groups["IdStatusGroups"];
+                    var statusgroups = [];
+                    if (idstatusgroups) {
+                        temp = idstatusgroups.split(",");
+                        var statusGroups = api.getLeadStatus();
+                        $.each(temp, function (ind, ele) {
+                            var lg = statusGroups.filter(function (g) {
+                                return g.Value == ele;
+                            });
+                            if (lg.length > 0) {
+                                statusgroups.push(lg[0].Key);
+                            }
+                        });
+
+                        displayGroups.push({ "name": "Lead Status Group", "value": statusgroups.join(",") });
+                    }
+
+                    var idleadtypegroups = groups["IdLeadTypeGroups"];
+                    var leadtypegroups = [];
+                    if (idleadtypegroups) {
+                        temp = idleadtypegroups.split(",");
+                        var leadTypeGroups = api.getLeadType();
+                        $.each(temp, function (ind, ele) {
+                            var lg = leadTypeGroups.filter(function (g) {
+                                return g.Value == ele;
+                            });
+                            if (lg.length > 0) {
+                                leadtypegroups.push(lg[0].Key);
+                            }
+                        });
+                        displayGroups.push({ "name": "Lead Type Group", "value": leadtypegroups.join(",") });
+
+                    }
+
+                    var taggroups = groups["IdTagGroups"];
+                    if (taggroups) {
+                        displayGroups.push({ "name": "Tag Group", "value": taggroups });
+                    }
+
+                    var idcontactgroups = groups["IdContactGroups"];
+                    var contactgroups = [];
+                    if (idcontactgroups) {
+                        temp = idcontactgroups.split(",");
+                        var contactGroups = api.getViewCache("contactGroups");
+                        $.each(temp, function (ind, ele) {
+                            var cg = contactGroups.filter(function (g) {
+                                return g.Key == ele;
+                            });
+                            if (cg.length > 0) {
+                                contactgroups.push(cg[0].Value);
+                            }
+                        });
+                        displayGroups.push({ "name": "Contact Group", "value": contactgroups.join(",") });
+                    }
+                    api.setViewCache("groups", displayGroups);
+                }
+            });
+        },
         downloadCSV: function (e) {
             var $target = $(e.currentTarget);
             var verifiedStatus = $target.data("verifiedstatus");
             verifiedStatus = verifiedStatus.split("-")[1];
             api.getUtilityServiceContext({}, function (data) {
                 var path = '/campaignStatsToCSV?verifiedstatus=' + verifiedStatus + '&idcampaign=' + api.getViewCache("id") + '&token=' + data.Token;
-                
+
 
                 $("<iframe/>").attr({
                     src: data.ServiceUrl + path,
@@ -100,20 +160,20 @@
                 }).appendTo('body');
 
                 /*$("<iframe/>").attr({
-                    src: "http://localhost:9411" + path,
-                    style: "visibility:hidden;display:none"
+                src: "http://localhost:9411" + path,
+                style: "visibility:hidden;display:none"
                 }).appendTo('body');*/
-                
+
             });
         },
         emailDetail: function (e) {
             var $target = $(e.target);
             var name = $target.closest("a").attr("class");
             $("#emailDetail").find("#btnToCSV").data("verifiedstatus", name);
-            
+
             var html = $target.closest("a").data("email");
             var value = parseFloat($target.closest("a").text());
-            
+
 
             if (api.getViewCache("activeEmail") == name) return false;
             else {

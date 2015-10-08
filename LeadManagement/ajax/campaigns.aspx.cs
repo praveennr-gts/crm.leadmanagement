@@ -89,6 +89,23 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+                #region GetMassEmailReciepientGroups
+                case PageAction.GetMassEmailReciepientGroups:
+                    {
+                        CampaignReciepientGroups campaign = curLoginUser.GetMassEmailReciepientGroups(ActionParameters.GetInt("idcampaign"));
+
+                        if (campaign != null)
+                        {
+                            actionResult = new ProcessActionResult { Status = true, Data = new { groups = campaign } };
+                            returnValue = LeadManagementHelper.Serialize(actionResult);
+                        }
+                        else
+                        {
+                            returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = false, Data = null });
+                        }
+                        break;
+                    }
+                #endregion
                 #region GetCampaignEmails
                 case PageAction.GetCampaignEmails: //TODO:refactor to return ProcessActionResult
                     {
@@ -189,7 +206,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-
+                    
                 case PageAction.AddLeadCampaign:
                 case PageAction.AddDripMarketingCampaign:
                 case PageAction.UpdateLeadCampaign:

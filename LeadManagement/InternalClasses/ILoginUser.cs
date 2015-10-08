@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Data;
 using Gabriels.CRM.LeadCore.Utilities;
 
 namespace Gabriels.CRM.LeadManagement
@@ -148,6 +149,8 @@ namespace Gabriels.CRM.LeadManagement
         List<string> GetContactTags();
 
         List<CustomWidgetConfig> GetCustomWidgetConfigurations();
+
+        CampaignReciepientGroups GetMassEmailReciepientGroups(int GetInt);
     }
 
     

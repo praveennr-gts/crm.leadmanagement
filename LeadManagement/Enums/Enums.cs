@@ -225,7 +225,8 @@
         UpdateRecurringEvent,
         ViewAllRecurringEvents,
         DeleteRecurringEvent,
-        GetRecurringEventById
+        GetRecurringEventById,
+        GetMassEmailReciepientGroups
     }
 
     

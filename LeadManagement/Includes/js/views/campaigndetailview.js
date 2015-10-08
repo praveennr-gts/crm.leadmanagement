@@ -4,7 +4,7 @@
 
         initialize: function (options) {
             var me = this;
-            AddonManager.getAddon(options.view, options, function(addon) {
+            AddonManager.getAddon(options.view, options, function (addon) {
                 api.setViewCache("addon", addon);
                 api.setViewCache("campaignContext", null);
                 api.setViewCache("idCampaign", options.id);
@@ -136,6 +136,7 @@
             api.getCampaign({ idcampaign: api.getViewCache("idCampaign") }, function (response) {
                 //we keep the original data for lookup
                 if (response.Status) {
+
                     var result = response.Data.campaign;
                     result.SerializedFilters = JSON.parse(result.SerializedFilters);
                     api.setViewCache("campaignContext", result);
@@ -168,6 +169,8 @@
                             });
                         }
                     });
+                    
+                    
                 }
             });
         },

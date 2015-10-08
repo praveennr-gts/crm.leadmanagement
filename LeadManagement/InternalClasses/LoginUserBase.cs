@@ -669,6 +669,11 @@ namespace Gabriels.CRM.LeadManagement
             return CustomWidgetController.GetCustomWidgetConfigurations(IdAccount, IdAccountGroup);
         }
 
+        public CampaignReciepientGroups GetMassEmailReciepientGroups(int IdCampaign)
+        {
+            return CampaignController.GetMassEmailReciepientGroups(IdCampaign);
+        }
+
         public List<MassEmailCampaign> GetMassEmails()
         {
             return CampaignController.GetMassEmailCampaign(IdAccountGroup, IdAccount, this.UserType == UserType.Broker? null : this.IdUser);

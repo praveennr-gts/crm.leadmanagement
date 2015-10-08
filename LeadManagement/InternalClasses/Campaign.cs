@@ -69,4 +69,27 @@ namespace Gabriels.CRM.LeadManagement
             DisplayValidationStatus = Enum.GetName(typeof(ValidationStatus), ValidationStatus);
         }
     }
+   public class CampaignReciepientGroups
+   {
+       public int IdCampaign { get; set; }
+       public int IdDripEmail { get; set; }
+       public string IdStatusGroups { get; set; }
+       public string IdLeadTypeGroups { get; set; }
+       public string IdContactGroups { get; set; }
+       public string IdTagGroups { get; set; }
+       public int ProcessStatus { get; set; }
+       public string DateCreated { get; set; }
+
+       public CampaignReciepientGroups(DataRow Record)
+       {
+           IdCampaign = (Record.Table.Columns.Contains("IdCampaign")) ? Convert.ToInt32(Record["IdCampaign"]) : 0;
+           IdDripEmail = (Record.Table.Columns.Contains("IdDripEmail")) ? Convert.ToInt32(Record["IdDripEmail"]) : 0;
+           IdStatusGroups = (Record.Table.Columns.Contains("IdStatusGroups")) ? Convert.ToString(Record["IdStatusGroups"]) : "";
+           IdLeadTypeGroups = (Record.Table.Columns.Contains("IdLeadTypeGroups")) ? Convert.ToString(Record["IdLeadTypeGroups"]) : "";
+           IdContactGroups = (Record.Table.Columns.Contains("IdContactGroups")) ? Convert.ToString(Record["IdContactGroups"]) : "";
+           IdTagGroups = (Record.Table.Columns.Contains("IdTagGroups")) ? Convert.ToString(Record["IdTagGroups"]) : "";
+           ProcessStatus = (Record.Table.Columns.Contains("ProcessStatus")) ? Convert.ToInt32(Record["ProcessStatus"]) : 0;
+           DateCreated = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToString(Record["DateCreated"]) : "";
+       }
+   }
 }
