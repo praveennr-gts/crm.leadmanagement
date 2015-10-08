@@ -167,8 +167,9 @@
             });
         },
         emailDetail: function (e) {
-            var $target = $(e.target);
-            var name = $target.closest("a").attr("class");
+            var $target = $(e.currentTarget);
+            var name = $target.find("a").attr("class");
+            console.log(name);
             $("#emailDetail").find("#btnToCSV").data("verifiedstatus", name);
 
             var html = $target.closest("a").data("email");
@@ -182,8 +183,8 @@
 
                 $("#emailDetail .chat-box").show();
                 $("#emailDetail .content").find(".row").hide().end().find("." + name).show();
-                $("#massEmailInfo .action-nav-button").children("span").hide();
-                $target.closest(".action-nav-button").children("span").show();
+                $("#massEmailInfo .action-nav-button").children(".label-green").hide();
+                $target.closest(".action-nav-button").children(".label-green").show();
 
                 api.setViewCache("activeEmail", name);
             }
