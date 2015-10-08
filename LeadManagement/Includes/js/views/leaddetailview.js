@@ -38,49 +38,49 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                 api.getViewCache("addon").init();
                 UIManager.formatView(this);
                 this.loadLeadData();
-                
-//                loadLeadData = $.proxy(this.loadLeadData, this);
-//                $("body").on("loadLeadData.addon", loadLeadData);
 
-//                if (config.enableLeadDocuments) {
-//                    $("body").on("mouseover", ".doc", function () {
-//                        $(this).find(".download").show();
-//                    }).on("mouseout", ".doc", function () {
-//                        $(this).find(".download").hide();
-//                    }).on("click", ".doc", function () {
-//                        var idlistingfile = $(this).data("id");
-//                        var passwordProtected = $(this).data("protected");
-//                        api.getViewCache("file").getFile(idlistingfile, passwordProtected);
-//                    });
+                //                loadLeadData = $.proxy(this.loadLeadData, this);
+                //                $("body").on("loadLeadData.addon", loadLeadData);
 
-//                    $("body").on("click", ".btn-addDoc", function () {
-//                        api.getViewCache("file").showFileUpload();
-//                    });
+                //                if (config.enableLeadDocuments) {
+                //                    $("body").on("mouseover", ".doc", function () {
+                //                        $(this).find(".download").show();
+                //                    }).on("mouseout", ".doc", function () {
+                //                        $(this).find(".download").hide();
+                //                    }).on("click", ".doc", function () {
+                //                        var idlistingfile = $(this).data("id");
+                //                        var passwordProtected = $(this).data("protected");
+                //                        api.getViewCache("file").getFile(idlistingfile, passwordProtected);
+                //                    });
 
-//                    $("body").on("click", ".deletemode", function () {
+                //                    $("body").on("click", ".btn-addDoc", function () {
+                //                        api.getViewCache("file").showFileUpload();
+                //                    });
 
-//                        if ($(this).find("i").hasClass("icon-trash")) {
-//                            $(this).find("i").removeClass("icon-trash").addClass("icon-remove");
-//                            $.each($(".delete"), function (ind, ele) {
-//                                $(ele).show();
-//                            });
+                //                    $("body").on("click", ".deletemode", function () {
 
-//                        } else {
-//                            $(this).find("i").removeClass("icon-remove").addClass("icon-trash");
-//                            $.each($("body").find(".delete"), function (ind, ele) {
-//                                $(ele).hide();
-//                            });
-//                        }
-//                    });
-//                    $("body").on("click", ".delete", function () {
-//                        var idlistingfile = $(this).data("id");
-//                        api.getViewCache("file").deleteFile(idlistingfile, $(this).parent());
+                //                        if ($(this).find("i").hasClass("icon-trash")) {
+                //                            $(this).find("i").removeClass("icon-trash").addClass("icon-remove");
+                //                            $.each($(".delete"), function (ind, ele) {
+                //                                $(ele).show();
+                //                            });
 
-//                    });
-//                    $("body").on("refresh.protectedUpload", function (e) {
-//                        api.getViewCache("file").getFiles();
-//                    });
-//                }
+                //                        } else {
+                //                            $(this).find("i").removeClass("icon-remove").addClass("icon-trash");
+                //                            $.each($("body").find(".delete"), function (ind, ele) {
+                //                                $(ele).hide();
+                //                            });
+                //                        }
+                //                    });
+                //                    $("body").on("click", ".delete", function () {
+                //                        var idlistingfile = $(this).data("id");
+                //                        api.getViewCache("file").deleteFile(idlistingfile, $(this).parent());
+
+                //                    });
+                //                    $("body").on("refresh.protectedUpload", function (e) {
+                //                        api.getViewCache("file").getFiles();
+                //                    });
+                //                }
 
 
 
@@ -127,10 +127,12 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                 "click #btn_associateListings": "associateListings"
             },
             getCampaignEmailById: function (e) {
+
                 var idCampaignEmail = $(e.currentTarget).data("id");
                 var modal = UIManager.loadModal('modal-campaign-email', {}, {});
                 document.getElementById('previewer').contentWindow.document.body.innerHTML = "";
                 modal.modal("show");
+                $("#preview-loader").html("");
                 api.getCampaignEmailById({ IdCampaignEmail: idCampaignEmail, IdContact: api.getViewCache("contactContext").IdContact },
 
                     function (response) {
@@ -430,7 +432,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
             },
 
             deleteLead: function () {
-               var modal = UIManager.loadModal('modal-delete-lead', { "title": "Delete Lead", idcontact: api.getViewCache("leadContext").IdContact }, {},
+                var modal = UIManager.loadModal('modal-delete-lead', { "title": "Delete Lead", idcontact: api.getViewCache("leadContext").IdContact }, {},
                 function (formData, modalComplete) {
                     api.deleteLead($.extend({}, formData, { idlead: api.getViewCache("idLead") }), function (result) {
                         modalComplete(result);
@@ -754,7 +756,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                                 var verificationcode = api.getViewCache("leadContext")["LeadRoutingVerificationCode"];
 
                                 if (verificationcode != "") {
-                                    var modal = UIManager.loadModal('modal-lead-alert', {}, {}, 
+                                    var modal = UIManager.loadModal('modal-lead-alert', {}, {},
                                         function (formData, modalComplete) {
                                             api.AcknowledgeLeadRouting({ IdLead: api.getViewCache("idLead"), VerificationCode: verificationcode },
                                             function (result) {
