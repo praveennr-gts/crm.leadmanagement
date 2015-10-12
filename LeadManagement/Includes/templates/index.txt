@@ -43,7 +43,7 @@
         'goog': 'libs/goog',
         'propertyParser': 'libs/propertyParser',
         'star-rating': 'libs/star-rating.min',
-        'sampling': 'libs/sapling.min'
+        'sapling': 'libs/sapling.min'
         },
 
         shim: {

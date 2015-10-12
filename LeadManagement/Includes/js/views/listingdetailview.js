@@ -1,4 +1,4 @@
-define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "modals/showing-manager", "modals/generate-brochure", "modals/upload-protected-manager", "modals/deal-manager", "backbone", "sampling"],
+define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "modals/showing-manager", "modals/generate-brochure", "modals/upload-protected-manager", "modals/deal-manager", "backbone", "sapling"],
  function (Mustache, UIManager, AddonManager, api, mobile, config, showingManager, generateBrochure, protectedUpload, dealManager) {
      return Backbone.View.extend({
          el: "#mainContentView",
@@ -259,7 +259,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              //$('#list').sapling({ animation: true });
 
          },
-
 
          getListingImpressionReportData: function (mode, template, callback) {
              api.setViewCache("chartModeOption", mode);
