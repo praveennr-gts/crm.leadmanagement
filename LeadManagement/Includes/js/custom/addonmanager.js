@@ -4,7 +4,6 @@ define(["config", "api"], function (config, api) {
     var defaultAddon = {
 
         dashboardview: {
-
             init: function () {
             },
             loadTab: function (tab) {
@@ -57,6 +56,7 @@ define(["config", "api"], function (config, api) {
         },
         listingdetailview: {
             init: function () {
+                api.setViewCache("disableShowings", false);
             },
             parseRawData: function () {
                 return null;

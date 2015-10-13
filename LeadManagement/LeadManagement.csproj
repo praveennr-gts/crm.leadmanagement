@@ -187,6 +187,7 @@
     <Content Include="Includes\js\custom\addons\483.js" />
     <Content Include="Includes\js\custom\addons\487.js" />
     <Content Include="Includes\js\custom\addons\503.js" />
+    <Content Include="Includes\js\custom\addons\504.js" />
     <Content Include="Includes\js\custom\extension.js" />
     <Content Include="Includes\js\custom\uimanager.js" />
     <Content Include="Includes\js\libs\application-min.js" />
@@ -612,6 +613,7 @@
     <Content Include="Includes\templates\custom\dashboard\514.txt" />
     <Content Include="Includes\templates\custom\leaddetail\434.txt" />
     <Content Include="Includes\templates\custom\leaddetail\487.txt" />
+    <Content Include="Includes\templates\custom\listingdetail\504.txt" />
     <Content Include="Includes\templates\custom\master\288.txt" />
     <Content Include="Includes\templates\custom\master\434.txt" />
     <Content Include="Includes\templates\custom\master\479.txt" />
@@ -619,6 +621,7 @@
     <Content Include="Includes\templates\custom\misc\floorduty\483.txt" />
     <Content Include="Includes\templates\custom\misc\followup\434.txt" />
     <Content Include="Includes\templates\custom\misc\lead\434.txt" />
+    <Content Include="Includes\templates\custom\misc\listing\504.txt" />
     <Content Include="Includes\templates\custom\misc\tagcount\479.txt" />
     <Content Include="Includes\templates\custom\modals\modal-filter-listings\288.txt" />
     <Content Include="Includes\templates\custom\modals\modal-filter-listings\328.txt" />

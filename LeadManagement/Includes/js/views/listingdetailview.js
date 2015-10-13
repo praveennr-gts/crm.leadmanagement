@@ -19,6 +19,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
          },
 
          render: function (options) {
+             api.getViewCache("addon").init();
              require(["goog!visualization,1.1,{packages:[bar]"], function () {
                  api.setViewCache("google", google);
              });
@@ -149,12 +150,14 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          if (showingPermissions == PermissionsEnum.NONE) {
                              $("#btn_printShowing").parent().hide();
                          }
+
                          if (listingResult.IsBrokerListing) {
                              $("#btn_generateBrochure").parent().show();
                          }
 
 
                          showingManager.render($("#dataListing"), $.extend({}, { Permissions: showingPermissions }, listingData));
+
                          api.setViewCache("channel", listingResult.Channel);
                          api.setViewCache("addressDisplay", listingResult.AddressDisplay);
                          api.setViewCache("propertyThumbnail", listingResult.PropertyThumbnail);

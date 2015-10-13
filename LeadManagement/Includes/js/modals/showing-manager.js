@@ -32,6 +32,7 @@
                                                 ];
 
     showingManager.render = function (parentNode, listingData) {
+        
         showingManager.Permissions = listingData.Permissions;
         showingManager.IdListing = listingData.IdListing;
         showingManager.Thumbnail = listingData.Thumbnail;
@@ -46,22 +47,26 @@
         //TODO: get the contact agents from contacts - agents in my area?
         //
 
-        showingManager.renderShowings(parentNode.find("#Showings"));
+        if (!api.getViewCache("disableShowings")) {
+            showingManager.renderShowings(parentNode.find("#Showings"));
+        }
+        
         showingManager.renderInstruct(parentNode.find("#Instructs"));
     };
 
     showingManager.showAddEditShowing = function (defaults, callback) {
+        if (api.getViewCache("disableShowingManager")) return;
         var modal;
         //var startDate = getTodayDate("yyyy-mm-dd");
         api.getShowingAgents({ "forcerefresh": true }, function (result) {
-            
+
             $.each(result.Data.contacts, function (ind, agent) {
-               
+
                 var extraInfo = [];
                 try {
                     if (agent.ExtraInfo)
                         extraInfo = JSON.parse(agent.ExtraInfo);
-                   
+
                     var company = $.grep(extraInfo, function (o) {
                         return o.control == "other" && o.othername.toLowerCase() == "company" && o.othervalue != "";
                     });
@@ -127,6 +132,7 @@
     };
 
     showingManager.showAddShowing = function () {
+        if (api.getViewCache("disableShowingManager")) return;
         var defaults = { "title": "Add Showing", "agentName": "", "Name": "", "Phone": "", "Email": "", "Company": "", "date": "", "startTime": "12:00 AM", "endTime": "12:00 AM", "status": "", "note": "" };
 
         var callback = function (formData, modalComplete) {
@@ -134,9 +140,9 @@
             if (formData.Company != "") {
                 extraInfo = [{ "othername": "company", "othervalue": formData.Company, "control": "other"}];
             }
-            formData = $.extend(formData, { idListing: showingManager.IdListing, channel:showingManager.ListingChannel, thumbnail: showingManager.Thumbnail, title: showingManager.ListingTitle, IdListingAgent: showingManager.IdAgents, startDate: formData.date + " " + formData.startTime, endDate: formData.date + " " + formData.endTime, "extraInfo": JSON.stringify(extraInfo) });
-            
-            
+            formData = $.extend(formData, { idListing: showingManager.IdListing, channel: showingManager.ListingChannel, thumbnail: showingManager.Thumbnail, title: showingManager.ListingTitle, IdListingAgent: showingManager.IdAgents, startDate: formData.date + " " + formData.startTime, endDate: formData.date + " " + formData.endTime, "extraInfo": JSON.stringify(extraInfo) });
+
+
             api.addShowing(formData, function (result) {
                 modalComplete(result);
                 showingManager.renderShowings($("#Showings"));
@@ -148,6 +154,7 @@
     };
 
     showingManager.editShowing = function (id) {
+        if (api.getViewCache("disableShowingManager")) return;
         var data = $.grep(api.getViewCache("showingContext"), function (ele) {
             return ele.IdShowing == id;
         });
@@ -177,6 +184,7 @@
     };
 
     showingManager.renderShowings = function (currentNode) {
+        if (api.getViewCache("disableShowingManager")) return;
         if (showingManager.Permissions != PermissionsEnum.FULL) {
             currentNode.html("");
         } else {
@@ -232,6 +240,7 @@
     };
 
     showingManager.renderInstruct = function (currentNode) {
+        
         if (showingManager.Permissions == PermissionsEnum.NONE) {
             currentNode.html("");
         } else {
@@ -248,7 +257,7 @@
                     });
                     result.displayEntryInstructions = result.displayEntryInstructions.length ? result.displayEntryInstructions[0].Key : "";
                     api.setViewCache("instructionsContext", result);
-                    
+
                     var instructhtml = UIManager.getTemplate({ path: "misc/", template: "instructions", data: $.extend({}, { showEdit: (showingManager.Permissions == PermissionsEnum.FULL) }, result) });
                     currentNode.html(instructhtml);
                 }
@@ -258,6 +267,7 @@
     };
 
     showingManager.editInstruct = function () {
+        
         var ifactive = api.getViewCache("instructionsContext").IfActive;
         var ifvacant = api.getViewCache("instructionsContext").IfVacant;
         var showinginstruct = api.getViewCache("instructionsContext").ShowingInstruct;
@@ -274,7 +284,7 @@
 
                     //pass id listing
                     formData = $.extend(formData, { "idlisting": showingManager.IdListing });
-                    
+
                     api.updateInstructions(formData, function (result) {
                         if (result.Status) {
                             showingManager.renderInstruct($("#Instructs"));
@@ -292,6 +302,7 @@
     };
 
     showingManager.printShowings = function (address, domain) {
+        if (api.getViewCache("disableShowingManager")) return "";
         var showingcontext = api.getViewCache("showingContext");
         var showinghtml = UIManager.getTemplate({ path: "misc/", template: "printshowings",
             data: {
