@@ -154,6 +154,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             int resultImpressionsTotal = 0;
             int detailsImpressionsTotal = 0;
+            int clickTotalCount = 0;
             ClickThroughsTotal = 0;
             
             Date = ReportDate;
@@ -167,8 +168,9 @@ namespace Gabriels.CRM.LeadManagement
             {
                 resultImpressionsTotal += R.ResultPageImpressions;
                 detailsImpressionsTotal += R.DetailPageImpressions;
-                ClickThroughsTotal += R.ClickThroughs;
-
+                clickTotalCount += R.ClickThroughsCount;
+                    //ClickThroughsTotal += R.ClickThroughs;
+                    
                 KeyValuePair<Website, int> siteResultPageImpressions = new KeyValuePair<Website, int>(R.Website,R.ResultPageImpressions);
                 KeyValuePair<Website, int> siteDetailPageImpressions = new KeyValuePair<Website, int>(R.Website,R.DetailPageImpressions);
                 KeyValuePair<Website, double> siteClickThroughs = new KeyValuePair<Website, double>(R.Website,R.ClickThroughs);
@@ -178,12 +180,16 @@ namespace Gabriels.CRM.LeadManagement
             }
             ResultPageImpressionsTotal = String.Format("{0:n0}",resultImpressionsTotal);
             DetailPageImpressionsTotal = String.Format("{0:n0}", detailsImpressionsTotal);
-            ClickThroughsImpressionsTotal = String.Format("{0:0.00}", ClickThroughsTotal);
+            //ClickThroughsImpressionsTotal = String.Format("{0:0.00}", ClickThroughsTotal);
+
+            ClickThroughsImpressionsTotal = String.Format("{0:0.00}", Math.Round(resultImpressionsTotal != 0 ? (clickTotalCount * 100.0) / resultImpressionsTotal : 0, 2));
         }
         public Impressions(List<SiteReport> SiteReports, List<SiteReport> PreviousPeriodSiteReports, string ReportDate)
         {
             int resultImpressionsTotal = 0;
             int detailsImpressionsTotal = 0;
+            int clickTotalCount = 0;
+
             ClickThroughsTotal = 0;
             Date = ReportDate;
 
@@ -195,8 +201,8 @@ namespace Gabriels.CRM.LeadManagement
             {
                 resultImpressionsTotal += R.ResultPageImpressions;
                 detailsImpressionsTotal += R.DetailPageImpressions;
-                ClickThroughsTotal += R.ClickThroughs;
-
+                //ClickThroughsTotal += R.ClickThroughs;
+                clickTotalCount += R.ClickThroughsCount;
                 KeyValuePair<Website, int> siteResultPageImpressions = new KeyValuePair<Website, int>(R.Website, R.ResultPageImpressions);
                 KeyValuePair<Website, int> siteDetailPageImpressions = new KeyValuePair<Website, int>(R.Website, R.DetailPageImpressions);
                 KeyValuePair<Website, double> siteClickThroughs = new KeyValuePair<Website, double>(R.Website, R.ClickThroughs);
@@ -204,18 +210,23 @@ namespace Gabriels.CRM.LeadManagement
                 SitesDetailPageImpressions.Add(siteDetailPageImpressions);
                 SitesClickTroughs.Add(siteClickThroughs);
             }
+            ClickThroughsTotal =
+                Math.Round(resultImpressionsTotal != 0 ? (clickTotalCount*100.0)/resultImpressionsTotal : 0, 2);
 
             int prevResultImpressionsTotal = 0;
             int prevDetailsImpressionsTotal = 0;
             double prevClickThroughsTotal = 0;
-            
+
+            int prevClickTotalCount = 0;
             foreach (SiteReport R in PreviousPeriodSiteReports)
             {
                 prevResultImpressionsTotal += R.ResultPageImpressions;
                 prevDetailsImpressionsTotal += R.DetailPageImpressions;
-                prevClickThroughsTotal += R.ClickThroughs;
+                //prevClickThroughsTotal += R.ClickThroughs;
+                prevClickTotalCount += R.ClickThroughsCount;
             }
-
+            prevClickThroughsTotal = Math.Round(prevResultImpressionsTotal != 0 ? (prevClickTotalCount * 100.0) / prevResultImpressionsTotal : 0, 2);
+            
             ResultPageImpTotalRate = prevResultImpressionsTotal !=0  ?
                 ((resultImpressionsTotal - prevResultImpressionsTotal) * 100.0) / prevResultImpressionsTotal
                 :100.0;
@@ -227,6 +238,7 @@ namespace Gabriels.CRM.LeadManagement
                 100.0;
             DetailPageImpTotalRate = Math.Round(DetailPageImpTotalRate, 2);
             
+
             ClickThroughsTotalRate = Math.Round(ClickThroughsTotal - prevClickThroughsTotal,2);
 
             ResultPageImpressionsTotal = String.Format("{0:n0}", resultImpressionsTotal);
