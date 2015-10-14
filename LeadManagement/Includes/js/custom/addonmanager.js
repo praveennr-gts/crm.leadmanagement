@@ -56,7 +56,6 @@ define(["config", "api"], function (config, api) {
         },
         listingdetailview: {
             init: function () {
-                api.setViewCache("disableShowings", false);
             },
             parseRawData: function () {
                 return null;

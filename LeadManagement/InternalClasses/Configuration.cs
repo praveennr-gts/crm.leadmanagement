@@ -47,7 +47,8 @@ namespace Gabriels.CRM.LeadManagement
                     enableLeadCalendar = false,
                     enableBHS=false,
                     enableServiceProvider=false,
-                    enableListingImpression = false
+                    enableListingImpression = false,
+                    enableShowings = true
 
                 };
         #endregion

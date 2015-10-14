@@ -51,8 +51,9 @@
                 </div>
             </div>
         </div>
-
-        <div id="Docs"></div>
+		{{#enableShowings}}
+			<div id="Docs"></div>
+		{{/enableShowings}}
     </div>   
 
      <!--Showing Info -->
@@ -61,6 +62,9 @@
 		<div id="Impressions"></div>
 		<div id="Instructs"></div>
 	    <div id="Showings"></div>
+		{{^enableShowings}}
+			<div id="Docs"></div>
+		{{/enableShowings}}
 	    <div id="listingDetailsCrest">
 			<div class="box">
 				<div class="box-header">

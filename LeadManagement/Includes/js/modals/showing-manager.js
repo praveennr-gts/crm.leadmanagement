@@ -32,7 +32,7 @@
                                                 ];
 
     showingManager.render = function (parentNode, listingData) {
-        
+
         showingManager.Permissions = listingData.Permissions;
         showingManager.IdListing = listingData.IdListing;
         showingManager.Thumbnail = listingData.Thumbnail;
@@ -47,15 +47,12 @@
         //TODO: get the contact agents from contacts - agents in my area?
         //
 
-        if (!api.getViewCache("disableShowings")) {
-            showingManager.renderShowings(parentNode.find("#Showings"));
-        }
-        
+
+        showingManager.renderShowings(parentNode.find("#Showings"));
         showingManager.renderInstruct(parentNode.find("#Instructs"));
     };
 
     showingManager.showAddEditShowing = function (defaults, callback) {
-        if (api.getViewCache("disableShowingManager")) return;
         var modal;
         //var startDate = getTodayDate("yyyy-mm-dd");
         api.getShowingAgents({ "forcerefresh": true }, function (result) {
@@ -132,7 +129,6 @@
     };
 
     showingManager.showAddShowing = function () {
-        if (api.getViewCache("disableShowingManager")) return;
         var defaults = { "title": "Add Showing", "agentName": "", "Name": "", "Phone": "", "Email": "", "Company": "", "date": "", "startTime": "12:00 AM", "endTime": "12:00 AM", "status": "", "note": "" };
 
         var callback = function (formData, modalComplete) {
@@ -154,7 +150,6 @@
     };
 
     showingManager.editShowing = function (id) {
-        if (api.getViewCache("disableShowingManager")) return;
         var data = $.grep(api.getViewCache("showingContext"), function (ele) {
             return ele.IdShowing == id;
         });
@@ -184,7 +179,6 @@
     };
 
     showingManager.renderShowings = function (currentNode) {
-        if (api.getViewCache("disableShowingManager")) return;
         if (showingManager.Permissions != PermissionsEnum.FULL) {
             currentNode.html("");
         } else {
@@ -240,7 +234,7 @@
     };
 
     showingManager.renderInstruct = function (currentNode) {
-        
+
         if (showingManager.Permissions == PermissionsEnum.NONE) {
             currentNode.html("");
         } else {
@@ -267,7 +261,7 @@
     };
 
     showingManager.editInstruct = function () {
-        
+
         var ifactive = api.getViewCache("instructionsContext").IfActive;
         var ifvacant = api.getViewCache("instructionsContext").IfVacant;
         var showinginstruct = api.getViewCache("instructionsContext").ShowingInstruct;

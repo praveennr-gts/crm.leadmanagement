@@ -4,6 +4,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
          el: "#mainContentView",
 
          initialize: function (options) {
+             console.log(options);
              var me = this;
              AddonManager.getAddon(options.view, options, function (addon) {
                  api.setViewCache("addon", addon);
@@ -19,7 +20,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
          },
 
          render: function (options) {
-             api.getViewCache("addon").init();
              require(["goog!visualization,1.1,{packages:[bar]"], function () {
                  api.setViewCache("google", google);
              });
@@ -47,7 +47,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              api.setViewCache("listingType", listingType);
 
              this.$el.html(UIManager.getTemplate({ template: "listingdetail",
-                 data: $.extend({}, { listingType: listingType, wrappedTypeDisplay: function () {
+                 data: $.extend({}, { enableShowings:options.enableShowings, listingType: listingType, wrappedTypeDisplay: function () {
                      return function (text, render) {
                          var type = render(text);
                          if (type == 1) {
@@ -90,9 +90,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                      api.getListingRawDataById({ "idlisting": api.getViewCache("idListing") }, function (rawDataResponse) {
 
                          api.setViewCache("rawData", rawDataResponse);
-                         console.log(rawDataResponse);
-
-
+                         
                          var showingPermissions;
                          var adminOrListingAgent = false;
 
@@ -101,8 +99,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          }
                          if (adminOrListingAgent) $("#btn_propertyWebsite").parent().show();
 
-                         if (api.getUserType() == "Broker" ||
-                            (listingResult.IdAgents != "" && listingResult.IdAgents.indexOf(api.getIdUser()) > -1)) {
+                         if (options.enableShowings && (api.getUserType() == "Broker" ||
+                            (listingResult.IdAgents != "" && listingResult.IdAgents.indexOf(api.getIdUser()) > -1))) {
                              showingPermissions = PermissionsEnum.FULL;
                          } else {
                              showingPermissions = PermissionsEnum.READONLY;
@@ -115,7 +113,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          if (listingResult.AgentDirectoryNames) {
                              listingResult.AgentDirectoryNames = listingResult.AgentDirectoryNames.join(", ");
                          }
-                         var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: $.extend({}, { enablePropertyWebsite: adminOrListingAgent && config.enablePropertyWebsite }, listingResult) });
+                         var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: $.extend({}, { enableShowings: (showingPermissions == PermissionsEnum.FULL), enablePropertyWebsite: adminOrListingAgent && config.enablePropertyWebsite }, listingResult) });
 
 
 
@@ -142,7 +140,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          };
 
                          listingResult = $.extend({}, api.getViewCache("addon").parseRawData(), listingResult);
-                         console.log(listingResult);
 
                          if (showingPermissions != PermissionsEnum.FULL) {
                              $("#btn_addShowing").parent().hide();

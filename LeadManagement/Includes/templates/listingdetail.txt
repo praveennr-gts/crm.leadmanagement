@@ -42,39 +42,43 @@
     <div class="row">
         <div id="toolBar" class="col-md-12 action-nav-normal action-nav-line" style="width:100%">
             <div class="row action-nav-row">
+                {{#enableShowings}}
                 <div class="col-sm-2 action-nav-button">
                     <a href="javascript:void(0);" id="btn_addShowing">                      
                         <span>Schedule a Showing</span>
                     </a>
                     <span class="triangle-button orange"><i class="icon-plus"></i></span>
                 </div>
+				{{/enableShowings}}
                 <div class="col-sm-2 action-nav-button">
                     <a href="javascript:void(0);" id="btn_addDeal">                      
                         <span>Add Deal</span>
                     </a>
                     <span class="triangle-button blue"><i class="icon-plus-sign"></i></span>
                 </div>
-				<div class="col-sm-2 action-nav-button">
+                {{#enableShowings}}
+                <div class="col-sm-2 action-nav-button">
                     <a href="javascript:void(0);" id="btn_printShowing">                      
                         <span>Print Showing List</span>
                     </a>
                     <span class="triangle-button green"><i class="icon-print"></i></span>
                 </div>
+                {{/enableShowings}}
                 <div class="col-sm-2 action-nav-button">
                     <a href="javascript:void(0);" id="btn_generateBrochure">                      
                         <span>Generate Brochure</span>
                     </a>
                     <span class="triangle-button grey"><i class="icon-file"></i></span>
                 </div>
-				{{#enablePropertyWebsite}}
-				 <div class="col-sm-2 action-nav-button">
+                {{#enablePropertyWebsite}}
+                <div class="col-sm-2 action-nav-button">
                     <a href="javascript:void(0);" id="btn_propertyWebsite">                      
                         <span>Property Website</span>
                     </a>
                     <span class="triangle-button blue"><i class="icon-home"></i></span>
                 </div>
                 {{/enablePropertyWebsite}}
-				 <!--div class="col-sm-2 action-nav-button">
+                <!--div class="col-sm-2 action-nav-button">
                     <a href="javascript:void(0);" id="btn_printSellerReport">                      
                         <span>Seller Report</span>
                     </a>

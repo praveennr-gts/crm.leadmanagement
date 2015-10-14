@@ -16,7 +16,8 @@
         'enableLeadListingAlert': false,
         'enableXcelerateConnect': false,
         'enableLeadCalendar': false,
-        'enableListingImpression':false,
+        'enableListingImpression': false,
+        'enableShowings': true,
         'templates' : []
     };
     return config;
