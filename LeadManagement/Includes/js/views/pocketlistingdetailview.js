@@ -243,7 +243,7 @@
                 }
             };
 
-            var uploadListingUrl = api.getViewCache("ServiceUrl") + "/uploadlisting";
+            var uploadListingUrl = api.getViewCache("ServiceUrl") + "/uploadmedia";
             xmlHttpRequest.open("POST", uploadListingUrl, true);
             var dashes = '--';
             var boundary = 'crmlisting';
