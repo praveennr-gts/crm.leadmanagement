@@ -2,82 +2,10 @@
     var calendarManager = {};
     var timeArr = ["12:00 AM", "12:30 AM", "1:00 AM", "1:30 AM", "2:00 AM", "2:30 AM", "3:00 AM", "3:30 AM", "4:00 AM", "4:30 AM", "5:00 AM", "5:30 AM", "6:00 AM", "6:30 AM", "7:00 AM", "7:30 AM", "8:00 AM", "8:30 AM", "9:00 AM", "9:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM", "12:00 PM", "12:30 PM", "1:00 PM", "1:30 PM", "2:00 PM", "2:30 PM", "3:00 PM", "3:30 PM", "4:00 PM", "4:30 PM", "5:00 PM", "5:30 PM", "6:00 PM", "6:30 PM", "7:00 PM", "7:30 PM", "8:00 PM", "8:30 PM", "9:00 PM", "9:30 PM", "10:00 PM", "10:30 PM", "11:00 PM", "11:30 PM"];
 
-    calendarManager.editEvent = function (event, modalOptions, callback) {
-        var setAllDay = { "N": false, "Y": true };
-        //adding new parameter options to pass default pre-set values for modal - for IdLead from lead detail @Irina
-        modalOptions = $.extend({
-            "title": "Edit/Delete Event",
-            "eventTitle": "",
-            "description": "",
-            "date": "",
-            "idLead": "",
-            "isPrivate": "Y",
-            "allowUpdate": false,
-            "startTime": "9:00 AM",
-            "endTime": "9:30 AM"
-        }, modalOptions);
-        var modalCallback;
-        if (!modalOptions.allowUpdate) {
-
-            modalOptions.title = "View Event";
-            modalCallback = function (formData, modalComplete) {
-                return;
-            };
-        } else {
-            modalCallback = function (formData, modalComplete) {
-                if (!formData.isAllDay) formData.isAllDay = "N";
-
-                formData = $.extend({}, formData, { "title": formData.eventTitle,
-                    "startDate": formData.date + " " + formData.startTime,
-                    "endDate": formData.date + " " + formData.endTime,
-                    "idevent": modalOptions.idevent,
-                    "IdEventStatus": modalOptions.status
-                });
-                if (formData.submittype == "delete") {
-                    api.deleteCalendarEvent({ "idevent": modalOptions.idevent }, function (result) {
-                        //TODO: should we change the title to Edit/Delete - this way the prompt will say success Edit/Delete...?
-                        modalComplete(result);
-                        if (result.Status)
-                            if (callback) callback(formData, event);
-                    });
-
-                } else if (formData.submittype == "completed") {
-                    api.markCalendarEventAsCompleted({ "idevent": modalOptions.idevent }, function (result) {
-                        modalComplete(result);
-                        if (result.Status)
-                            if (callback) callback(formData, event);
-                    });
-
-                } else {
-                    api.editCalendarEvent(formData, function (result) {
-                        modalComplete(result);
-                        if (result.Status)
-                            if (callback) callback(formData, event);
-                    });
-                }
-            };
-        }
-
-
-
-        var modalInit = function (modal) {
-
-            if (modalOptions.status == 10) modal.find(".modal-footer .btn").show();
-            if (modalOptions.status == 100) modal.find(".modal-footer .btn").hide().end().find(".btn[data-submittype='delete'], .btn[data-dismiss='modal']").show();
-            if (!modalOptions.allowUpdate) modal.find(".modal-footer .btn").hide().end().find(".btn-close").html("Close").show();
-            if (modalOptions.isallday == "Y") {
-                modal.find(".icheck").iCheck("check");
-                $("#frm_activity").find(".ev-time").hide();
-            }
-        };
-
-        var modal = modalLoad(modalCallback, modalOptions, modalInit);
-        return modal;
-
-    };
-
     calendarManager.addEvent = function (callback, options) {
         var setAllDay = { "N": false, "Y": true };
+        var setRepeat = { "N": false, "Y": true };
+
         //adding new parameter options to pass default pre-set values for modal - for IdLead from lead detail @Irina
         var modalOptions = $.extend({
             "title": "Add Event",
@@ -85,7 +13,7 @@
             "description": "",
             "date": "",
             "idLead": "",
-            "isPrivate": "Y",
+            "isPrivate": "N",
             "startTime": "9:00 AM",
             "endTime": "9:30 AM"
         }, options);
@@ -93,37 +21,235 @@
 
         var modalCallback = function (formData, modalComplete) {
             if (!formData.isAllDay) formData.isAllDay = "N";
-            formData = $.extend({}, formData, { "title": formData.eventTitle, "startDate": formData.date + " " + formData.startTime, "endDate": formData.date + " " + formData.endTime });
+            if (formData.isRepeating == "Y"){
+                var days = repeatDays(formData.days);
+                formData = $.extend({}, formData, { 
+                    "title": formData.eventTitle, 
+                    "startDate": formData.startDate + " " + formData.startTime, 
+                    "endDate": formData.endDate + " " + formData.endTime,
+                    "repeatDays": (days != '') ? days : days
+                });
+                api.addRecurringCalendarEvent(formData, function (result) {
+                    modalComplete(result);
+                    if (result.Status) {
+                        calendarManager.reloadEvents();
+                    }
+                });
+            } else {
+                formData = $.extend({}, formData, { 
+                    "title": formData.eventTitle, 
+                    "startDate": formData.date + " " + formData.startTime, 
+                    "endDate": formData.date + " " + formData.endTime 
+                });
 
-            api.addCalendarEvent(formData, function (result) {
-                modalComplete(result);
-                if (result.Status) {
-                    var source = [];
-                    var event = {};
-                    event.title = formData.title;
-                    event.start = formData.startDate;
-                    event.end = formData.endDate;
-                    event.allDay = setAllDay[formData.isAllDay];
-                    event.description = formData.description;
-                    event.idlead = formData.idLead;
-                    event.isprivate = formData.isPrivate;
-                    event.idevent = result.Data.IdCalendarEvent;
-                    event.eventstatus = 10; //default status - Scheduled
-                    source.push(event);
+                api.addCalendarEvent(formData, function (result) {
+                    modalComplete(result);
+                    if (result.Status) {
+                        var source = [];
+                        var event = {};
+                        event.title = formData.title;
+                        event.start = formData.startDate;
+                        event.end = formData.endDate;
+                        event.allDay = setAllDay[formData.isAllDay];
+                        event.description = formData.description;
+                        event.idlead = formData.idLead;
+                        event.isprivate = formData.isPrivate;
+                        event.idevent = result.Data.IdCalendarEvent;
+                        event.eventstatus = 10; //default status - Scheduled
+                        source.push(event);
 
-                    if (callback) callback(source);
-                }
-            });
+                        if (callback) callback(source);
+                    }
+                });
+            }
         };
 
         var modalInit = function (modal) {
-
-            modal.find(".modal-footer .btn").show().end().find(".btn[data-submittype='delete'], .btn[data-submittype='completed']").hide();
-            modal.find(".icheck").iCheck("uncheck");
-            modal.find(".ev-time").show();
+            //STATE 1: add event
+            modal.attr({'state': 1, 'allday': false, 'repeat': false});
+            //uncheck both "all day" and "repeat" inputs when modal is initialized
+            modal.find(".js-uncheck").iCheck("uncheck");
         };
 
         modalLoad(modalCallback, modalOptions, modalInit);
+    };
+
+    calendarManager.editEvent = function (event, modalOptions, callback) {
+        var setAllDay = { "N": false, "Y": true };
+        var setRepeat = { "N": false, "Y": true };
+        //adding new parameter options to pass default pre-set values for modal - for IdLead from lead detail @Irina
+        modalOptions = $.extend({
+            "title": "Edit/Delete Event",
+            "eventTitle": "",
+            "description": "",
+            "date": "",
+            "idLead": "",
+            "isPrivate": "N",
+            "allowUpdate": false,
+            "startTime": "9:00 AM",
+            "endTime": "9:30 AM"
+        }, modalOptions);
+
+        var modalCallback;
+        if (!modalOptions.allowUpdate) {
+            modalOptions.title = "View Event";
+            modalCallback = function (formData, modalComplete) {
+                return;
+            };
+        } else {
+            modalCallback = function (formData, modalComplete) {
+                var checked = $("input[name='isRepeating']").is(':checked');
+                if (!formData.isAllDay) formData.isAllDay = "N";
+                if (formData.isRepeating == "Y" && checked){
+                    var days = repeatDays(formData.days);
+                    formData = $.extend({}, formData, { 
+                        "idrecurringevent": modalOptions.idRecurringEvent,
+                        "title": formData.eventTitle, 
+                        "startDate": formData.startDate + " " + formData.startTime, 
+                        "endDate": formData.endDate + " " + formData.endTime,
+                        "repeatDays": (days != '') ? days : days,
+                        "idevent": modalOptions.idevent,
+                        "IdEventStatus": modalOptions.status
+                    });
+                } else {
+                    formData = $.extend({}, formData, { 
+                        "title": formData.eventTitle,
+                        "startDate": formData.date + " " + formData.startTime,
+                        "endDate": formData.date + " " + formData.endTime,
+                        "idevent": modalOptions.idevent,
+                        "IdEventStatus": modalOptions.status
+                    });
+                };
+
+                var complete = function(result, repeat){
+                    modalComplete(result);
+                    if (result.Status)
+                    if (callback) callback(formData, event, repeat);
+                };
+
+                switch (formData.submittype){
+                    case "delete": 
+                        if (formData.isRepeating == "Y"){
+                            api.deleteRecurringCalendarEvent({ "idrecurringevent": modalOptions.idRecurringEvent }, function (result) {
+                                complete(result, true);
+                            });
+                        } else {
+                            api.deleteCalendarEvent({ "idevent": modalOptions.idevent }, function (result) {
+                                //TODO: should we change the title to Edit/Delete - this way the prompt will say success Edit/Delete...?
+                                complete(result, false);
+                            });
+                        }
+                        break;
+                    case "completed":
+                        api.markCalendarEventAsCompleted({ "idevent": modalOptions.idevent }, function (result) {
+                            complete(result);
+                        });
+                        break;
+                    default: //edit
+                        if (formData.isRepeating == "Y"){
+                            api.editRecurringCalendarEvent(formData, function (result) {
+                                complete(result, true);
+                            });
+                        } else {
+                            api.editCalendarEvent(formData, function (result) {
+                                complete(result, false);
+                            });
+                        }
+                }
+            };
+        }
+
+        var modalInit = function (modal, idRecurringEvent) {
+            var allDay = (modalOptions.isallday == "Y") ? true : false;
+            var repeat = (modalOptions.idRecurringEvent !== 0 && modalOptions.idRecurringEvent !== undefined) ? true : false;
+
+            //STATE 2: edit occurrence
+            modal.attr({'state': 2, 'allday': allDay, 'repeat': repeat});
+
+            (modalOptions.status == 100) ? modal.attr('completed', true) : modal.removeAttr('completed');
+            (!modalOptions.allowUpdate)  ? modal.attr('update', false)   : modal.removeAttr('update');
+
+            if (allDay) modal.find(".js-check-all").iCheck("check");
+            modal.find(".js-event-date").removeAttr("disabled");
+
+            modal.find(".js-edit-series").on('click', function(){
+                calendarManager.updateRecurringEvent(modal, idRecurringEvent);
+            });
+
+            modal.find(".js-edit-occurrence").on('click', function(){
+                calendarManager.updateEvent(modal, allDay, repeat);
+            });
+        };
+
+        var modal = modalLoad(modalCallback, modalOptions, modalInit);
+        return modal;
+    };
+
+    calendarManager.updateRecurringEvent = function(modal, id){
+        //STATE 3: edit series
+        modal.attr('state', 3);
+
+        api.getRecurringCalendarEventById({ IdRecurringEvent: id }, function (result) {
+            if (result.Status) {
+                var event = result.Data.recurringEvent;
+
+                modal.find(".js-event-date").attr("disabled","disabled");
+                modal.find(".js-check-repeat").iCheck("check");
+
+                modal.find(".js-repeat-type").val(event.RepeatType).trigger('change');
+                if (event.RepeatType == "Weekly") {
+                    var d = event.RepeatDays.split(', ');
+                    for (i=0; i<d.length; i++){
+                        modal.find("input[name='days'][value='"+ d[i] +"']").iCheck("check");
+                    }
+                };
+
+                //set start & end day
+                modal.find(".js-start-date").val(event.StartDate.substr(0,event.StartDate.indexOf(' ')));
+                modal.find(".js-end-date").val(event.EndDate.substr(0,event.EndDate.indexOf(' ')));
+            }
+          });
+    };
+
+    calendarManager.updateEvent = function(modal, allDay, repeat){
+        //STATE 2: edit occurrence
+        modal.attr({'state': 2, 'allday': allDay, 'repeat': repeat });
+        //we enable the date input
+        modal.find(".js-event-date").removeAttr("disabled");
+        modal.find(".js-check-repeat").iCheck("uncheck");
+    };
+
+    calendarManager.reloadEvents = function(){
+        var setAllDay = { "N": false, "Y": true };
+        var c = $('#myCalendar')
+        api.getCalendarEvents({}, function (response) {
+            if (response.Status) {
+                var data = response.Data.calendarEvents;
+                var events = [];
+
+                $.each(data, function (i, l) {
+                    events.push({ title: l.Title,
+                        start: l.StartDate,
+                        end: l.EndDate,
+                        allDay: setAllDay[l.IsAllDay],
+                        description: l.Description,
+                        idlead: l.IdLead,
+                        leadname: l.LeadName,
+                        isprivate: l.IsPrivate,
+                        allowUpdate: l.AllowUpdate,
+                        idevent: l.IdCalendarEvent,
+                        eventstatus: l.IdEventStatus,
+                        className: (l.AllowUpdate == "Y") ? "" : "disabled",
+                        editable: (l.AllowUpdate == "Y"),
+                        backgroundColor: (l.AllowUpdate == "Y") ? "" : "olive",
+                        idrecurringevent: l.IdRecurringEvent
+                    });
+                });
+                c.fullCalendar('removeEvents');
+                c.fullCalendar('addEventSource', events);
+                c.fullCalendar('rerenderEvents');
+            }
+        });
     };
 
     calendarManager.validateTime = function (value, autoSetEndTime) {
@@ -147,8 +273,19 @@
         return time[0] + ":" + time[1] + " " + arr[2];
     };
 
+    function repeatDays(d){
+        var days = '';
+        if (d) {
+            for (i=0; i<d.length; i++){
+                days += (i > 0) ? ', ' + d[i] : d[i]; //For Weekly RepeatType it Requires selected weekday separated by comma
+            }
+        };
+        return days;
+    };
+
     function modalLoad(modalCallback, modalOptions, modalInit) {
         var setAllDay = { "N": false, "Y": true };
+        var setRepeat = { "N": false, "Y": true };
         //adding new parameter options to pass default pre-set values for modal - for IdLead from lead detail @Irina
         modalOptions = $.extend({
             "title": "Add Event",
@@ -156,49 +293,82 @@
             "description": "",
             "date": "",
             "idLead": "",
-            "isPrivate": "Y",
+            "isPrivate": "N",
             "allowUpdate": false,
             "startTime": "9:00 AM",
             "endTime": "9:30 AM"
         }, modalOptions);
 
-
         var loadModal = function (leads) {
             var modal = UIManager.loadModal('modal-add-event', { "leads": leads, "isMobile": config.isMobile }, modalOptions, modalCallback);
-
             if (!modal.loaded) {
-                //$('.form_datetime').datetimepicker('setStartDate', null);
+                var showAll = true,
+                    showRepeat = true;
 
-                var show = true;
-                modal.on("ifChanged", ".icheck", function () {
-                    if (show) {
+                var showDays = function(x){
+                    var el = modal.find(".js-days");
+                    (x && modal.find(".js-repeat-type").val() === 'Weekly') ? el.show() : el.hide();
+                };
+
+                var repeat = function(x,y){//y is true when we have a repeating event 
+                    var d = "disabled";
+
+                    modal.find("input[repeat='"+ x +"']").removeAttr(d);
+                    modal.find("input[repeat='"+ y +"']").attr(d, d);
+                    $.uniform.update(".uniform");
+                    showDays(x);
+                    showRepeat = y;
+                };
+
+                modal.on("ifChanged", ".js-check-all", function () {
+                    if (showAll) {
                         $(this).iCheck("check");
-                        $("#frm_activity").find(".ev-time").hide().find("#Start").val("9:00 AM").end().find("#End").val("9:30 AM");
+                        modal.find(".ev-time").hide().find("#Start").val("9:00 AM").end().find("#End").val("9:30 AM");
                         $.uniform.update(".uniform");
-                        show = false;
+                        showAll = false;
                     } else {
                         $(this).iCheck("uncheck");
                         $("#frm_activity").find(".ev-time").show();
-                        show = true;
+                        showAll = true;
                     }
                 });
 
-                modal.on("click", ".all-day", function () {
-                    $(".icheck").iCheck("toggle");
+                modal.on("ifChanged", ".js-check-repeat", function () {
+                    if (showRepeat) {
+                        $(this).iCheck("check");
+                        repeat(true, false);
+                        modal.find(".ev-repeat").show();
+                    } else {
+                        $(this).iCheck("uncheck");
+                        repeat(false, true);
+                        modal.find(".ev-repeat").hide();
+                    }
+                });
+
+                modal.on("click", ".js-allday-checkbox", function () {
+                    $(".js-check-all").iCheck("toggle");
+                });
+
+                modal.on("click", ".js-repeat-checkbox", function () {
+                    $(".js-check-repeat").iCheck("toggle");
                 });
 
                 modal.on("change", "#Start", function () {
-                    var value = $(this).val();
-                    calendarManager.validateTime(value);
+                    calendarManager.validateTime(this.value);
+                });
+
+                modal.on("change", ".js-repeat-type", function(){
+                    showDays(true);
+                });
+
+                modal.on("change", ".js-start-date" ,function(){
+                    var minDate = $(this).val();
+                    $(".js-end-date").datetimepicker('setStartDate', $.fullCalendar.formatDate(new Date(minDate), "M/d/yyyy"));
                 });
             }
 
-            modal.find(".modal-footer .btn-close").html("Cancel");
-            modal.find(".modal-footer .btn").show().end().find("[data-submittype='delete']").hide();
-
             calendarManager.validateTime(modalOptions.startTime, false);
-            modalInit(modal);
-
+            modalInit(modal, modalOptions.idRecurringEvent);
             modal.modal("show");
         };
 

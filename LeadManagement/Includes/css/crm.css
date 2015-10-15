@@ -2101,22 +2101,88 @@
   font-size: 14px;
 }
 
-/* line 1181, ../sass/crm.scss */
-.calendar-form .time-checkbox {
+/* line 1164, ../sass/crm.scss */
+.calendar-modal[state="1"] .btn[data-submittype='delete'],
+.calendar-modal[state="1"] .btn[data-submittype='completed'],
+.calendar-modal[state="1"] .ev-repeat,
+.calendar-modal[state="1"] .btn-edit {
+  display: none;
+}
+/* line 1171, ../sass/crm.scss */
+.calendar-modal[state="1"][allday="true"] .time {
+  display: none;
+}
+/* line 1179, ../sass/crm.scss */
+.calendar-modal[state="2"] .series,
+.calendar-modal[state="2"] .repeat-checkbox {
+  display: none;
+}
+/* line 1184, ../sass/crm.scss */
+.calendar-modal[state="2"][repeat="true"] .edit-occurrence {
+  display: none;
+}
+/* line 1189, ../sass/crm.scss */
+.calendar-modal[state="2"][repeat="false"] .btn-edit {
+  display: none;
+}
+/* line 1197, ../sass/crm.scss */
+.calendar-modal[state="3"] .series {
+  display: block;
+}
+/* line 1200, ../sass/crm.scss */
+.calendar-modal[state="3"] .edit-series,
+.calendar-modal[state="3"] .btn[data-submittype='completed'] {
+  display: none;
+}
+/* line 1204, ../sass/crm.scss */
+.calendar-modal[state="3"] .repeat-checkbox {
+  display: inline-block;
+}
+/* line 1211, ../sass/crm.scss */
+.calendar-modal[update="false"] .modal-footer .btn {
+  display: none;
+}
+/* line 1213, ../sass/crm.scss */
+.calendar-modal[update="false"] .modal-footer .btn[data-dismiss='modal'] {
+  display: inline-block;
+}
+/* line 1222, ../sass/crm.scss */
+.calendar-modal[completed="true"] .modal-footer .submit,
+.calendar-modal[completed="true"] .modal-footer .btn[data-submittype='completed'] {
+  display: none;
+}
+/* line 1229, ../sass/crm.scss */
+.calendar-modal .time-checkbox {
   display: inline-block;
   width: 75px;
 }
-/* line 1185, ../sass/crm.scss */
-.calendar-form input[disabled="disabled"] {
+/* line 1233, ../sass/crm.scss */
+.calendar-modal input[disabled="disabled"] {
   opacity: 0.5;
 }
-/* line 1189, ../sass/crm.scss */
-.calendar-form .multiple-selectors .selector {
+/* line 1236, ../sass/crm.scss */
+.calendar-modal .days-container {
+  height: 24px;
+  padding-top: 3px;
+}
+@media (max-width: 340px) {
+  /* line 1236, ../sass/crm.scss */
+  .calendar-modal .days-container {
+    height: auto;
+  }
+}
+/* line 1243, ../sass/crm.scss */
+.calendar-modal .days {
   display: none;
 }
-/* line 1191, ../sass/crm.scss */
-.calendar-form .multiple-selectors .selector:nth-child(2) {
-  display: block;
+/* line 1245, ../sass/crm.scss */
+.calendar-modal .days label {
+  left: 0;
+  padding-right: 2px;
+}
+/* line 1250, ../sass/crm.scss */
+.calendar-modal .btn-green {
+  float: left;
 }
 
 /* line 1198, ../sass/crm.scss */

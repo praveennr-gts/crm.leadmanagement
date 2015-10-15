@@ -14,6 +14,7 @@
 
             this.$el.html(UIManager.getTemplate({ template: "calendarmanager", data: options }));
             UIManager.formatView(this);
+
             api.getCalendarEvents({}, function (response) {
                 if (response.Status) {
                     var data = response.Data.calendarEvents;
@@ -33,7 +34,8 @@
                             eventstatus: l.IdEventStatus,
                             className: (l.AllowUpdate == "Y") ? "" : "disabled",
                             editable: (l.AllowUpdate == "Y"),
-                            backgroundColor: (l.AllowUpdate == "Y") ? "" : "olive"
+                            backgroundColor: (l.AllowUpdate == "Y") ? "" : "olive",
+                            idrecurringevent: l.IdRecurringEvent
                         });
                     });
 
@@ -63,7 +65,7 @@
                                 updateEvent(event);
                         },
                         eventDrop: function (event) {
-
+                            
                             if (event.eventstatus == 10)
                                 updateEvent(event);
                         }
@@ -115,7 +117,9 @@
             var starttime = calendarManager.formatTime(startdate);
             var endtime;
             var setAllDay = { "N": false, "Y": true };
+            var setRepeat = { "N": false, "Y": true };
             var allowUpdate = event.allowUpdate;
+            var idrecurringevent =  event.idrecurringevent;
 
             if (!enddate) endtime = date + " 11:30:00 PM";
             else endtime = calendarManager.formatTime(enddate);
@@ -132,37 +136,43 @@
                 "idevent": idevent,
                 "status": status,
                 "allowUpdate": allowUpdate == "N" ? false : true,
-                "isallday": (isallday) ? "Y" : "N"
+                "isallday": (isallday) ? "Y" : "N",
+                "idRecurringEvent": idrecurringevent
             };
+
             var callback;
+            var calendar = $("#myCalendar");
             if (allowUpdate == "N") {
                 callback = function (formdata, event) {
                     return;
                 };
             } else {
-                callback = function (formData, event) {
+                callback = function (formData, event, repeat) {
                     switch (formData.submittype) {
                         case "delete":
-                            $("#myCalendar").fullCalendar('removeEvents', event._id);
+                            repeat ? calendarManager.reloadEvents() : calendar.fullCalendar('removeEvents', event._id);
                             break;
                         case "completed":
-                            $("#myCalendar").fullCalendar('removeEvents', event._id);
+                            calendar.fullCalendar('removeEvents', event._id);
                             break;
                         default:
-                            //edit itself
-                            event.title = formData.title;
-                            event.start = formData.startDate;
-                            event.end = formData.endDate;
-                            event.allDay = setAllDay[formData.isAllDay];
-                            event.description = formData.description;
-                            event.idlead = formData.idLead;
-                            event.isprivate = formData.isPrivate;
-                            event.idevent = formData.idevent;
-                            $('#myCalendar').fullCalendar('updateEvent', event);
+                            if (repeat){
+                                calendarManager.reloadEvents();
+                            } else {
+                                //edit itself
+                                event.title = formData.title;
+                                event.start = formData.startDate;
+                                event.end = formData.endDate;
+                                event.allDay = setAllDay[formData.isAllDay];
+                                event.description = formData.description;
+                                event.idlead = formData.idLead;
+                                event.isprivate = formData.isPrivate;
+                                event.idevent = formData.idevent;
+                                calendar.fullCalendar('updateEvent', event);
+                            }
                             break;
                     }
                 };
-
             }
 
             calendarManager.editEvent(event, modalOptions, callback);

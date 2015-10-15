@@ -1188,7 +1188,74 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
     legend { font-size: 14px; }
 } 
 
-.calendar-form {
+.calendar-modal {
+    //add event
+    &[state="1"]{
+        .btn[data-submittype='delete'],
+        .btn[data-submittype='completed'],
+        .ev-repeat,
+        .btn-edit { 
+            display:none; 
+        }
+        &[allday="true"]{
+            .time {
+                display: none;
+            }
+        }
+    }
+
+    //edit occurence
+    &[state="2"]{
+        .series,
+        .repeat-checkbox {
+            display: none;
+        }
+        &[repeat="true"]{
+            .edit-occurrence { 
+                display:none; 
+            }
+        }
+        &[repeat="false"]{
+            .btn-edit { 
+                display:none; 
+            }
+        }
+    }
+
+    //edit series
+    &[state="3"]{
+        .series {
+            display: block;
+        }
+        .edit-series,
+        .btn[data-submittype='completed'] { 
+            display:none; 
+        }
+        .repeat-checkbox {
+            display: inline-block;
+        }
+    }
+
+    //do not allow update
+    &[update="false"]{
+        .modal-footer .btn {
+            display: none;
+            &[data-dismiss='modal']{
+                display: inline-block;
+            }
+        }
+    }
+
+    //do not allow update
+    &[completed="true"]{
+        .modal-footer {
+            .submit, 
+            .btn[data-submittype='completed'] { 
+                display: none;
+            }
+        }
+    }
+
     .time-checkbox {
         display: inline-block;
         width: 75px;
@@ -1196,13 +1263,22 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
     input[disabled="disabled"]{
         opacity: 0.5;
     }
-    .multiple-selectors {
-        .selector { 
-            display: none; 
-            &:nth-child(2) {
-                display: block;
-            }
+    .days-container {
+        height: 24px;
+        padding-top: 3px;
+        @include respond-to(max-width, 340px) {
+            height: auto;
         }
+    }
+    .days {
+        display:none;
+        label {
+            left: 0;
+            padding-right: 2px;
+        }
+    }
+    .btn-green {
+        float: left;
     }
 }
 
