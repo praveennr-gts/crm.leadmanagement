@@ -37,7 +37,8 @@
             "customfilters": "",
             "tcounty": "",
             "dateavailable": "",
-            "owner": ""
+            "owner": "",
+            "rentalterms":""
         });
 
     };

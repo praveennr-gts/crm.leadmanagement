@@ -578,7 +578,8 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                 return ele.indexOf("CUSTOMFILTERS") == -1 &&
                     ele.indexOf("AGENT") == -1 &&
                         ele.indexOf("OWNER") == -1 &&
-                            ele.indexOf("DATEAVAILABLE") == -1;
+                            ele.indexOf("DATEAVAILABLE") == -1 &&
+                              ele.indexOf("RENTALTERMS") == -1;
             });
 
             console.log(nonCustom);
@@ -699,7 +700,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                             delete filtersNoCustom["agent"];
                             delete filtersNoCustom["owner"];
                             delete filtersNoCustom["dateavailable"];
-                            
+                            delete filtersNoCustom["rentalterms"];
                             api.addLeadCampaign($.extend({}, formData, params, { "filters": JSON.stringify(filtersNoCustom) }), function (data) {
                                 modalComplete(data);
                             });
@@ -711,7 +712,8 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                     if (ele.indexOf("CUSTOMFILTERS") == -1 && 
                         ele.indexOf("OWNER") == -1 &&
                         ele.indexOf("AGENT") == -1 &&
-                        ele.indexOf("DATEAVAILABLE") == -1) {
+                        ele.indexOf("DATEAVAILABLE") == -1 &&
+                        ele.indexOf("RENTALTERMS") == -1) {
                         $("#saveCampaignFilters").append($('<span>' + ele + '</span>').addClass("filter label label-blue"));
                     }
                 });

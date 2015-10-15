@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Gabriels.CRM.LeadCore.Exceptions;
 
@@ -103,11 +104,12 @@ namespace Gabriels.CRM.LeadManagement
             }
             set { }
         }
+
         public string Price
         {
             get
             {
-                return _EneListing.ContainsKey("PriceDisplay")
+               return _EneListing.ContainsKey("PriceDisplay")
                            ? Convert.ToString(_EneListing["PriceDisplay"])
                            : (!_EneListing.ContainsKey("Price") || String.IsNullOrEmpty(Convert.ToString(_EneListing["Price"]))) ? "" : String.Format("{0:C0}", Convert.ToDouble(_EneListing["Price"]));
             }

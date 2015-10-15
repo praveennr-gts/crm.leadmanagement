@@ -337,12 +337,15 @@ namespace Gabriels.CRM.LeadManagement
             {
                 List<string> ids = new List<string>();
                 
-                if (!String.IsNullOrEmpty(Parameters.GetString("owner")) || !String.IsNullOrEmpty(Parameters.GetString("dateavailable")))
+                if (!String.IsNullOrEmpty(Parameters.GetString("owner")) ||
+                    !String.IsNullOrEmpty(Parameters.GetString("dateavailable")) ||
+                    !String.IsNullOrEmpty(Parameters.GetString("rentalterms")))
                 {
 
                     ids = GetListingsFromRawData(Website.IdWebsite, IdAccount, IdAccountGroup,
                         !String.IsNullOrEmpty(Parameters.GetString("owner")) ? Parameters.GetString("owner") : null,
-                                                !String.IsNullOrEmpty(Parameters.GetString("dateavailable")) ? Parameters.GetString("dateavailable") : null);
+                                                !String.IsNullOrEmpty(Parameters.GetString("dateavailable")) ? Parameters.GetString("dateavailable") : null,
+                                                 !String.IsNullOrEmpty(Parameters.GetString("rentalterms")) ? Parameters.GetString("rentalterms") : null);
                     if(!ids.Any())
                     {
                         return new KeyValuePair<long, List<Listing>>(0, listings);
@@ -1023,7 +1026,8 @@ namespace Gabriels.CRM.LeadManagement
             int IdAccount, 
             int IdAccountGroup, 
             string Owner, 
-            string DateAvailable)
+            string DateAvailable,
+            string RentalTerms)
         {
             List<string> listings = new List<string>();
            
@@ -1037,7 +1041,8 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@IdAccount", IdAccount),
                                             new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                             new SqlParameter("@Owner", Owner),
-                                            new SqlParameter("@DateAvailable", DateAvailable)
+                                            new SqlParameter("@DateAvailable", DateAvailable),
+                                            new SqlParameter("@RentalTerms", RentalTerms)
                                         };
             try
             {
