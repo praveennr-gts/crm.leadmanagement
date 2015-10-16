@@ -164,7 +164,7 @@
 				  				<div class="dimensions">2 PAGE</div>
 				  			</a>	
 
-				  			<a class="flyer-type common-type js-select-type" id="010" type="0">
+				  			<a class="flyer-type common-type js-select-type" id="010" type="0" private="510">
 				  				<figure>
 				  					<span class="inside-object text" style="height: 7%; margin-top: 10%;"></span>
 				  					<div style="height: 24%; margin-left: 11.5%; margin-right: 11.5%; margin-bottom: 2%;">

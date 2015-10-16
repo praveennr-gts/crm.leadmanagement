@@ -208,7 +208,7 @@ var template = {
 
       function generateAgentData(mainEl, data){
         el = mainEl.find(".photo");
-        (data.AgentPhoto != '' && data.AgentPhoneOffice != null) ? el.empty().attr("width", 100).html("<img src='" + me.generateImage(100, 130, data.AgentPhoto) + "'/>") : el.empty().attr("width", 0);
+        (data.AgentPhoto != '' && data.AgentPhoneOffice != null) ? el.empty().attr("width", 90).html("<img src='" + me.generateImage(100, 130, data.AgentPhoto) + "'/>") : el.empty().attr("width", 0);
         el = mainEl.find(".js-agent-name");
         (data.AgentName != '' && data.AgentName != null) ? el.text(data.AgentName) : el.empty();
         el = mainEl.find(".js-agent-email");
@@ -392,37 +392,37 @@ var template = {
         '</tr>' +
         //agent details
         '<tr>' +
-            '<td width="100%" style="padding:20px;">' +
+            '<td width="100%" style="padding:20px 0px 20px 15px;">' +
                 '<table class="js-left-agent" align="left" width="50%" border="0" cellpadding="0" cellspacing="0">' +
                     '<tr>' +
                         '<td align="left" valign="middle">' +
                             '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
                                 '<tr>' +
-                                    '<td class="photo" align="left" valign="middle" style="padding:0 10px 0 0;"></td>' +
+                                    '<td class="photo" align="left" valign="middle" style="padding:0;"></td>' +
                                 '</tr>' +
                             '</table>' +
                         '</td>' +
                         '<td class="js-font" align="left" style="text-align:left;" valign="middle">' +
-                            '<div class="js-agent-name" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 20px; color:#000;"></div>' +
-                            '<div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 20px; color: #000;"></div>' +
-                            '<div class="js-agent-email" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 19px; color: #000; word-break: break-word;"></div>' +
+                            '<div class="js-agent-name" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 18px; color:#000;"></div>' +
+                            '<div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;"></div>' +
+                            '<div class="js-agent-email" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 17px; color: #000; word-break: break-word;"></div>' +
                         '</td>' +
                     '</tr>' +
                 '</table>' +
 
-                 '<table class="js-right-agent" style="padding-left:10px;" align="left" width="50%" border="0" cellpadding="0" cellspacing="0">' +
+                 '<table class="js-right-agent" style="padding-left:5px;" align="left" width="50%" border="0" cellpadding="0" cellspacing="0">' +
                     '<tr>' +
                         '<td align="left" valign="middle">' +
                             '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
                                 '<tr>' +
-                                    '<td class="photo" align="left" valign="middle" style="padding:0 10px 0 0;"></td>' +
+                                    '<td class="photo" align="left" valign="middle" style="padding:0;"></td>' +
                                 '</tr>' +
                             '</table>' +
                         '</td>' +
                         '<td class="js-font" align="left" style="text-align:left;" valign="middle">' +
-                            '<div class="js-agent-name" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 20px; color:#000;"></div>' +
-                            '<div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 20px; color: #000;"></div>' +
-                            '<div class="js-agent-email" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 19px; color: #000; word-break: break-word;"></div>' +
+                            '<div class="js-agent-name" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 18px; color:#000;"></div>' +
+                            '<div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;"></div>' +
+                            '<div class="js-agent-email" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 17px; color: #000; word-break: break-word;"></div>' +
                         '</td>' +
                     '</tr>' +
                 '</table>' +

@@ -43,13 +43,16 @@
     <div class="action-nav-normal action-nav-line">
         <div class="row action-nav-row">
             <div class="col-sm-6 action-nav-button">
-                <a class="email-sent" data-email="{{#wrapped}}{{total}}{{/wrapped}}">{{total}}<span>Emails Sent Totally</span></a>
-				{{#groups}}
+                <a class="email-sent" data-email="{{#wrapped}}{{total}}{{/wrapped}}">                
+                {{total}}<span>Emails Sent Totally
+                </span>
+                {{#groups}}
                 <span class="label label-blue" 
-						style="top: 144px;left: 19px;color: white;display:inline; text-transform:uppercase">
+                        style="color: white;">
                     {{name}}:{{value}}
                 </span>
-				{{/groups}}
+                {{/groups}}                
+                </a>
                 <span class="label label-green"><i class="icon-ok"></i></span>
             </div>
             <div class="col-sm-3 action-nav-button">
