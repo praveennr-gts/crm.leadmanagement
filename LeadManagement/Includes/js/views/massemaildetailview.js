@@ -151,9 +151,7 @@
             "click .action-nav-button": "emailDetail",
             "click #btnToCSV": "downloadCSV"
         },
-        getReciepientGroups: function () {
-
-        },
+       
         downloadCSV: function (e) {
             var $target = $(e.currentTarget);
             var verifiedStatus = $target.data("verifiedstatus");
