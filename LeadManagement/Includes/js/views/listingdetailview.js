@@ -47,7 +47,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              api.setViewCache("listingType", listingType);
 
              this.$el.html(UIManager.getTemplate({ template: "listingdetail",
-                 data: $.extend({}, { enableShowings:options.enableShowings, listingType: listingType, wrappedTypeDisplay: function () {
+                 data: $.extend({}, { enableShowings: options.enableShowings, listingType: listingType, wrappedTypeDisplay: function () {
                      return function (text, render) {
                          var type = render(text);
                          if (type == 1) {
@@ -86,11 +86,11 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              api.getListing({ "idlisting": api.getViewCache("idListing"), type: api.getViewCache("listingType") }, function (response) {
                  if (response.Status) {
                      var listingResult = response.Data.listing;
-
+                     console.log(listingResult);
                      api.getListingRawDataById({ "idlisting": api.getViewCache("idListing") }, function (rawDataResponse) {
 
                          api.setViewCache("rawData", rawDataResponse);
-                         
+
                          var showingPermissions;
                          var adminOrListingAgent = false;
 
@@ -121,6 +121,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          if (rawDataResponse["Status"] != false) {
                              $("#listingDetailsCrest").show();
                              buildRawXmlList(rawDataResponse, $("#listingDetailsCrest").find(".box-content"), true);
+                             $('#list').data('sapling').expand();
                          }
 
 
@@ -233,8 +234,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              "click #btn_generateBrochure": "generateBrochure",
              "click #btn_propertyWebsite": "getPropertyWebsite",
              "click #btn_printSellerReport": "printSellerReport"
+            
          },
-
+        
          buildRawXmlList: function (jsonObj, container, isRootNode) {
              var buildRawXmlList = $.proxy(this.buildRawXmlList, this);
 
@@ -254,10 +256,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                  cont.append(el);
              });
              container.append(cont);
-             $('#list').sapling();
-             //or
-             //$('#list').sapling({ animation: true });
-
+             $('#list').sapling({ multiexpand: true });
          },
 
          getListingImpressionReportData: function (mode, template, callback) {
