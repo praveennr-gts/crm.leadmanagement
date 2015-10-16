@@ -19,6 +19,7 @@
 		'enableXcelerateConnect':false,
 		'enableLeadCalendar':false,
 'enableListingImpression':false,
+'enableLocalCurrency':false,
 'enableShowings' : true,
 		templates:{}
 };

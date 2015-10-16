@@ -57,7 +57,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             return GetListing(IdListing, Website, Pipeline.OfflineListings);
         }
-        public static Listing GetListing(string IdListing, Website Website, Pipeline Pipeline = Pipeline.ActiveListings )
+        public static Listing GetListing(string IdListing, Website Website, Pipeline Pipeline = Pipeline.ActiveListings, bool UsePriceLocal = false)
         {
 
             Dictionary<string, string> eneListing = EndecaUtility.GetRecord(Website.IdWebsite, IdListing, new List<string>
@@ -96,6 +96,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "IdMLS",
                                                                      "Price",
                                                                      "PriceDisplay",
+                                                                     "PriceLocal",
+                                                                     "PriceLocalCurrency",
                                                                      "OpenHouse1Date",
                                                                      "OpenHouse2Date",
                                                                      "OpenHouse3Date",
@@ -106,7 +108,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "MonthlyCCMaintainence"
 
                                                                  }, Pipeline);
-            return new Listing(eneListing, Website, int.MaxValue);
+            return new Listing(eneListing, Website, int.MaxValue, UsePriceLocal: UsePriceLocal);
         }
         public static Listing GetListingByIdMLS(string IdMLS, Website Website, Pipeline PipelineInfo = Pipeline.ActiveListings)
         {
@@ -329,7 +331,13 @@ namespace Gabriels.CRM.LeadManagement
             actPar.Add("openhouse", filters["Open House"][0].Value.Split('|')[0]);
             return GetFilteredListings(IdAccount, IdAccountGroup, Website, actPar);
         }
-        public static KeyValuePair<Int64, List<Listing>> GetFilteredListings(int IdAccount, int IdAccountGroup, Website Website, ActionParams Parameters, string IdAgent = null, bool BrokerListingsOnly = false)
+        public static KeyValuePair<Int64, List<Listing>> GetFilteredListings(int IdAccount, 
+            int IdAccountGroup, 
+            Website Website, 
+            ActionParams Parameters, 
+            string IdAgent = null, 
+            bool BrokerListingsOnly = false,
+            bool UsePriceLocal = false)
         {
             List<Listing> listings = new List<Listing>();
             Int64 totalRecords = 0;
@@ -471,6 +479,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "IdMLS",
                                                                      "Price",
                                                                      "PriceDisplay",
+                                                                     "PriceLocalCurrency",
+                                                                     "PriceLocal",
                                                                      "OpenHouse1Date",
                                                                      "OpenHouse2Date",
                                                                      "OpenHouse3Date",
@@ -482,9 +492,10 @@ namespace Gabriels.CRM.LeadManagement
                                                                  }, customFilters, 
                                                                  SearchInterface: Parameters.GetString("si"), 
                                                                  IdAgent: IdAgent, 
-                                                                 ShowBrokerListingsOnly: BrokerListingsOnly, 
-                                                                 Ids: ids.Count>0 ? String.Join(" ", ids.ToArray()):null);
-              listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website)));
+                                                                 ShowBrokerListingsOnly: BrokerListingsOnly,
+                                                                 Ids: ids.Count > 0 ? String.Join(" ", ids.ToArray()) : null, 
+                                                                 UsePriceLocal:UsePriceLocal);
+                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website, UsePriceLocal:UsePriceLocal)));
 
             }
             catch (Exception ex)

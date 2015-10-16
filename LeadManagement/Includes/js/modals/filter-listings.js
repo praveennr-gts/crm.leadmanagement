@@ -150,7 +150,7 @@
 
         };
         function setWizardDefaults(defaults) {
-
+           
             var defaultFilterSettings = api.getViewCache("filterDefaults") || {
                 "lifestyle": "",
                 "propertytype": "",
@@ -170,7 +170,6 @@
                 "customfilters": "",
                 "tcounty": "",
                 "agent": ""
-
             };
 
             wizardDefaults = $.extend({}, defaultFilterSettings, defaults);
@@ -338,11 +337,11 @@
 
         function updatePriceSliderLabel(min, max) {
             var sliderLabel = $(".ranged-slider-label.price");
-            sliderLabel.html(nFormatter(priceLookup[min]) + "-" + nFormatter(priceLookup[max]));
+            sliderLabel.html(nFormatter(priceLookup[min], api.getViewCache("curSymbol")) + "-" + nFormatter(priceLookup[max], api.getViewCache("curSymbol")));
         };
         function updateSqFeetSliderLabel(min, max) {
             var sliderLabel = $(".ranged-slider-label.sqfeetinterior");
-            sliderLabel.html(formatSqFt(sqfeetLookup[min]) + "-" + formatSqFt(sqfeetLookup[max]));
+            sliderLabel.html(formatSqFt(sqfeetLookup[min], api.getViewCache("curSymbol")) + "-" + formatSqFt(sqfeetLookup[max], api.getViewCache("curSymbol")));
         };
 
         function updateSqMeterSliderLabel(min, max) {
@@ -375,9 +374,9 @@
 
             var priceRangeArr = $(".ranged-slider-ui.normal.price").slider("values");
             var pricemin = priceLookup[priceRangeArr[0]];
-            pricemin = pricemin + "|" + nFormatter(pricemin);
+            pricemin = pricemin + "|" + nFormatter(pricemin, api.getViewCache("curSymbol"));
             var pricemax = priceLookup[priceRangeArr[1]];
-            pricemax = pricemax + "|" + nFormatter(pricemax);
+            pricemax = pricemax + "|" + nFormatter(pricemax, api.getViewCache("curSymbol"));
 
             //sqfeetmin, sqfeetmax
             var sqfeetmin = wizardDefaults["sizemin"];

@@ -551,8 +551,8 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             var display = [];
             for (key in displayFilters) {
                 if (displayFilters[key] !== "" &&
-                    displayFilters[key] !== "$0" &&
-                    displayFilters[key] !== "$Max" &&
+                    displayFilters[key] !== (api.getViewCache("curSymbol") + "0") && 
+                    displayFilters[key] !== (api.getViewCache("curSymbol") + "Max") &&
                     displayFilters[key] !== "0+" &&
                     displayFilters[key] !== "0 sq.ft." &&
                     displayFilters[key] !== "Max sq.ft." &&
@@ -678,7 +678,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                 arrCampaignNameParts.push(displayFilters.tcounty);
             if (displayFilters.location.length != 0)
                 arrCampaignNameParts.push(displayFilters.location);
-            if (displayFilters.pricemin !== "$0" || displayFilters.pricemax != "$Max")
+            if (displayFilters.pricemin !== (api.getViewCache("curSymbol") + "0") || displayFilters.pricemax != (api.getViewCache("curSymbol") + "Max"))
                 arrCampaignNameParts.push(displayFilters.pricemin + "-" + displayFilters.pricemax);
             if (displayFilters.channel !== "")
                 arrCampaignNameParts.push(displayFilters.channel);
@@ -709,7 +709,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                 modal.modal("show");
                 $("#saveCampaignFilters").html("");
                 $.each(display, function (ind, ele) {
-                    if (ele.indexOf("CUSTOMFILTERS") == -1 && 
+                    if (ele.indexOf("CUSTOMFILTERS") == -1 &&
                         ele.indexOf("OWNER") == -1 &&
                         ele.indexOf("AGENT") == -1 &&
                         ele.indexOf("DATEAVAILABLE") == -1 &&
@@ -735,6 +735,8 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             //we will add more options maybe cards configuration title and so on 
             if (!this.wizardDripEmail) this.wizardDripEmail = new dripEmail(defaults);
             //do we need to pass callback?
+            console.log(selectedListings);
+            
             this.wizardDripEmail.showWizard({ selectedListings: selectedListings }, $("#btn_drip > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
         },
 

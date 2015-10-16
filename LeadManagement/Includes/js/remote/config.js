@@ -18,6 +18,7 @@
         'enableLeadCalendar': false,
         'enableListingImpression': false,
         'enableShowings': true,
+        'enableLocalCurrency':false,
         'templates' : []
     };
     return config;

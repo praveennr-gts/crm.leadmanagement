@@ -12,6 +12,8 @@ namespace Gabriels.CRM.LeadManagement
         
         private Dictionary<string, string> _EneListing = new Dictionary<string, string>();
         private Dictionary<string, string> _Source = new Dictionary<string, string>();
+        private bool _UsePriceLocal = false;
+        
         //"AgentDirectoryNames",
         //"AgentDirectoryEmails",
         //"AgentDirectoryPhonePrimaries",
@@ -109,9 +111,12 @@ namespace Gabriels.CRM.LeadManagement
         {
             get
             {
+               string priceField =_UsePriceLocal? "PriceLocal": "Price";
                return _EneListing.ContainsKey("PriceDisplay")
                            ? Convert.ToString(_EneListing["PriceDisplay"])
-                           : (!_EneListing.ContainsKey("Price") || String.IsNullOrEmpty(Convert.ToString(_EneListing["Price"]))) ? "" : String.Format("{0:C0}", Convert.ToDouble(_EneListing["Price"]));
+                           : (!_EneListing.ContainsKey(priceField) || String.IsNullOrEmpty(Convert.ToString(_EneListing[priceField]))) 
+                               ? "" : FormatCurrency((!_EneListing.ContainsKey("PriceLocalCurrency") 
+                                 ? "USD" : Convert.ToString(_EneListing["PriceLocalCurrency"])), Convert.ToDouble(_EneListing[priceField]));
             }
             set { }
         }
@@ -120,7 +125,8 @@ namespace Gabriels.CRM.LeadManagement
         {
          get
             {
-                return (!_EneListing.ContainsKey("Price") || String.IsNullOrEmpty(Convert.ToString(_EneListing["Price"]))) ? 0 : Convert.ToDouble(_EneListing["Price"]);
+                string priceField = _UsePriceLocal ? "PriceLocal" : "Price";
+                return (!_EneListing.ContainsKey(priceField) || String.IsNullOrEmpty(Convert.ToString(_EneListing[priceField]))) ? 0 : Convert.ToDouble(_EneListing[priceField]);
             }
             set { }
         }
@@ -501,14 +507,16 @@ namespace Gabriels.CRM.LeadManagement
         {
             return _EneListing.Count > 0;
         }
+        
 
         private int _NumberOfPhotos = 6;
-        public Listing(Dictionary<string, string> EneListingRecord, Website Website = null, int NOfPhotos = 6)
+        public Listing(Dictionary<string, string> EneListingRecord, Website Website = null, int NOfPhotos = 6, bool UsePriceLocal = false)
         {
             this._EneListing = EneListingRecord;
             this._Source = EneListingRecord;
             this.WebsiteUrl  = Website != null ? Website.WebsiteUrl : "";
             this.IdWebsite = Website != null ? Website.IdWebsite : -1;
+            this._UsePriceLocal = UsePriceLocal;
             _NumberOfPhotos = NOfPhotos;
         }
 
@@ -588,6 +596,19 @@ namespace Gabriels.CRM.LeadManagement
             {
                 return null;
             }
+        }
+        private string FormatCurrency(string CurrencyCode,double Amount)
+        {
+            var culture = (from c in CultureInfo.GetCultures(CultureTypes.SpecificCultures)
+                           let r = new RegionInfo(c.LCID)
+                           where r != null
+                           && r.ISOCurrencySymbol.ToUpper() == CurrencyCode.ToUpper()
+                           select c).FirstOrDefault();
+
+            if (culture == null)
+                return Amount.ToString("0.00");
+
+            return string.Format(culture, "{0:C0}", Amount);
         }
         #endregion
     }

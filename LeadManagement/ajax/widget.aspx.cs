@@ -17,7 +17,7 @@ namespace LeadManagement.ajax
                 case PageAction.ViewAll:
                     {
                         List<CustomWidgetConfig> widgets = curLoginUser.GetCustomWidgetConfigurations();
-                            actionResult = new ProcessActionResult { Status = true, Data = new { widgets = widgets.ToArray() } };
+                        actionResult = new ProcessActionResult { Status = true, Data = new { widgets = widgets.ToArray(), ServiceUrl = LeadManagementHelper.FileServiceUrl } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }

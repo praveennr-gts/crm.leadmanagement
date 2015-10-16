@@ -34,7 +34,7 @@
 {{/isMobile}}
 
 <div class="container">
-	<div class="row" id="widgets"></div>
+	<div class="row" id="widgets">here</div>
 </div>
 
 

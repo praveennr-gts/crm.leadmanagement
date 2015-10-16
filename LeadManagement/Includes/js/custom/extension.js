@@ -158,13 +158,14 @@ function ordinal_suffix_of(i) {
     }
     return i + "th";
 };
-function nFormatter(num) {
+function nFormatter(num, curSymbol) {
+    curSymbol = curSymbol || "$";
     if (Number(num) == NaN) return num;
-    if (num == 0) return "$0";
-    if (num == 999000000) return "$Max";
-    if (num >= 1000000) return "$" + (num / 1000000).toFixed(1) + 'M';
-    if (num >= 1000) return "$" + (num / 1000).toFixed(1) + 'K';
-    return "$" + num;
+    if (num == 0) return curSymbol + "0";
+    if (num == 999000000) return curSymbol + "Max";
+    if (num >= 1000000) return curSymbol + (num / 1000000).toFixed(1) + 'M';
+    if (num >= 1000) return curSymbol + (num / 1000).toFixed(1) + 'K';
+    return curSymbol + num;
 };
 
 formatSqFt = function (n) {

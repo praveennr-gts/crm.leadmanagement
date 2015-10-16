@@ -17,7 +17,7 @@
         initListingFilter();
     };
     function initListingFilter() {
-        
+        api.setViewCache("curSymbol", "€");
         api.setViewCache("filterDefaults", {
             "lifestyle": "",
             "propertytype": "",
@@ -28,8 +28,8 @@
             "si": "other",
             "channel": "",
             "location": "",
-            "pricemin": "0|$0",
-            "pricemax": "999000000|$Max",
+            "pricemin": "0|€0",
+            "pricemax": "999000000|€Max",
             "sizemin": "0|0 sq.ft.",
             "sizemax": "999000000|Max sq.ft.",
             "openhouse": "",
@@ -38,7 +38,7 @@
             "tcounty": "",
             "dateavailable": "",
             "owner": "",
-            "rentalterms":""
+            "rentalterms": ""
         });
 
     };

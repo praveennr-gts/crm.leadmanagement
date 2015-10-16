@@ -633,7 +633,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
             string SearchInterface = null,
             string IdAgent = null,
             bool ShowBrokerListingsOnly = false,
-            string Ids = null )
+            string Ids = null,
+            bool UsePriceLocal = false)
            {
             List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
             TotalRecords = 0;
@@ -670,7 +671,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
                 {
 
                     eneQuery.NavRangeFilters.Add(ind,
-                                                 new RangeFilter(String.Format("Price|BTWN {0} {1}", PriceMin.ToString(),
+                        new RangeFilter(String.Format("{0}|BTWN {1} {2}", (UsePriceLocal? "PriceLocal" : "Price"),PriceMin.ToString(),
                                                                                PriceMax.ToString())));
                     ind++;
 

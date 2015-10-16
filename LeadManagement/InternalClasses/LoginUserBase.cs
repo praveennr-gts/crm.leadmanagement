@@ -761,11 +761,12 @@ namespace Gabriels.CRM.LeadManagement
         }
         public KeyValuePair<Int64, List<Listing>> GetFilteredListings(ActionParams Parameters, bool ShowLoginUserListingsOnly = false)
         {
+            bool usePriceLocal = Configuration.GetBool("enableLocalCurrency");
             if(ShowLoginUserListingsOnly)
             {
-                return ListingController.GetFilteredListings(this.IdAccount, this.IdAccountGroup, this.Website, Parameters, UserType==UserType.Agent? IdUser : null, (UserType==UserType.Broker));
+                return ListingController.GetFilteredListings(this.IdAccount, this.IdAccountGroup, this.Website, Parameters, UserType==UserType.Agent? IdUser : null, (UserType==UserType.Broker), UsePriceLocal:usePriceLocal);
             }
-            return ListingController.GetFilteredListings(this.IdAccount, this.IdAccountGroup, this.Website, Parameters);
+            return ListingController.GetFilteredListings(this.IdAccount, this.IdAccountGroup, this.Website, Parameters, UsePriceLocal: usePriceLocal);
         }
 
         public List<Listing> GetExpiredListings(ActionParams Parameters)
@@ -857,12 +858,12 @@ namespace Gabriels.CRM.LeadManagement
         {
             if (IdListing.IndexOf("expired") > -1)
             {
-                return ListingController.GetExpiredListing(IdListing, this._Website);
+                return ListingController.GetExpiredListing(IdListing, this._Website );
                 //return null;
             }
             else
             {
-                return ListingController.GetListing(IdListing, this._Website);
+                return ListingController.GetListing(IdListing, this._Website, UsePriceLocal:this.Configuration.GetBool("enableLocalCurrency"));
             }
             
         }

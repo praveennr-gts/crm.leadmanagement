@@ -12,7 +12,7 @@ define(["config", "api"], function (config, api) {
             }
         },
         campaignmanagerview: {
-            init:function () {
+            init: function () {
             }
         },
         campaigndetailview: {
@@ -52,10 +52,12 @@ define(["config", "api"], function (config, api) {
         },
         listingmanagerview: {
             init: function () {
+                api.setViewCache("curSymbol", "$");
             }
         },
         listingdetailview: {
             init: function () {
+                api.setViewCache("curSymbol", "$");
             },
             parseRawData: function () {
                 return null;

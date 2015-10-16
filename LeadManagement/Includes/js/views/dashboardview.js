@@ -127,12 +127,12 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
 
             });
             var widgetConfig = [{ "type": "video",
-                "url": "https://www.youtube.com/embed/1rtE4jLGG8Q",
+                "url": "https://www.youtube.com/embed/UyE-VUTeNqY",
                 "section": "Video player for company message",
                 "position": "left"
             },
                 { "type": "banner", "section": "Rotating banner", "position": "center", "links":
-                    [{ "imageUrl": "http://free-hq-wallpapers.com/wp-content/uploads/2009/07/New-York-Sunset-640x240.jpg", "url": "http://www.gabriels.net" },
+                    [{ "imageUrl": "https://s3.amazonaws.com/gtslistings/[7f7219d1-ccd8-478f-bf10-318d30630ab3]banner1.png", "url": "http://www.njrealtor.com/wp-content/uploads/2015/09/Form-118-Draft.pdf" },
                         { "imageUrl": "http://free-hq-wallpapers.com/wp-content/uploads/2009/08/Clown-Fish-640x240.jpg", "url": "http://www.google.com" },
                         { "imageUrl": "", "url": "" },
                         { "imageUrl": "", "url": "" },
