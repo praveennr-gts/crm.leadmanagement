@@ -149,7 +149,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                              $("#btn_printShowing").parent().hide();
                          }
 
-                         if (listingResult.IsBrokerListing) {
+                         if (listingResult.IsBrokerListing || (listingResult.IdAgents && listingResult.IdAgents != '')) {
                              $("#btn_generateBrochure").parent().show();
                          }
 
