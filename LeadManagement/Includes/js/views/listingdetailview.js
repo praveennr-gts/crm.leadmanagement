@@ -81,15 +81,13 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              $("#btn_generateBrochure").parent().hide();
              var getListingImpressions = $.proxy(this.getListingImpressions, this);
              var getListingImpressionsChart = $.proxy(this.getListingImpressionsChart, this);
-             var buildRawXmlList = $.proxy(this.buildRawXmlList, this);
              UIManager.formatView(this);
              api.getListing({ "idlisting": api.getViewCache("idListing"), type: api.getViewCache("listingType") }, function (response) {
                  if (response.Status) {
                      var listingResult = response.Data.listing;
                      console.log(listingResult);
                      api.getListingRawDataById({ "idlisting": api.getViewCache("idListing") }, function (rawDataResponse) {
-
-                         api.setViewCache("rawData", rawDataResponse);
+                         api.setViewCache("rawData", rawDataResponse.Data);
 
                          var showingPermissions;
                          var adminOrListingAgent = false;
@@ -113,18 +111,18 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          if (listingResult.AgentDirectoryNames) {
                              listingResult.AgentDirectoryNames = listingResult.AgentDirectoryNames.join(", ");
                          }
-                         var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: $.extend({}, { enableShowings: (showingPermissions == PermissionsEnum.FULL), enablePropertyWebsite: adminOrListingAgent && config.enablePropertyWebsite }, listingResult) });
 
+                         var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: $.extend({}, {
+                                    enableShowings: (showingPermissions == PermissionsEnum.FULL), 
+                                    enablePropertyWebsite: adminOrListingAgent && config.enablePropertyWebsite,
+                                    isSellerDataDefined: api.getViewCache("addon").isSellerDataDefined
+                                }, listingResult) });
 
-
-                         $("#dataListing").html(listinghtml);
-                         if (rawDataResponse["Status"] != false) {
-                             $("#listingDetailsCrest").show();
-                             buildRawXmlList(rawDataResponse, $("#listingDetailsCrest").find(".box-content"), true);
-                             $('#list').data('sapling').expand();
-                         }
-
-
+                            $("#dataListing").html(listinghtml);
+                         
+                         api.getViewCache("addon").displayListingDetailCREST();
+                         api.getViewCache("addon").displayListingSeller();
+                         
                          var file = new protectedUpload({ IdSource: api.getViewCache("idListing"),
                              IdFileType: FileTypeEnum.LISTING,
                              "displayFilesEle": $("#dataListing").find("#Docs")
@@ -162,13 +160,10 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          api.setViewCache("listingPrice", listingResult.PriceUnformatted);
                          api.setViewCache("listingData", listingResult);
                          api.setViewCache("agentContactInfoCustom", listingResult.ContactListingAgentInfo);
-
-
-
+                         
                          if (listingResult.IsBrokerListing && config.enableListingImpression && showingPermissions == PermissionsEnum.FULL) {
                              getListingImpressions(2); //initial mode...monthly impression data
                          }
-
 
                          //preload images for "generate brochure"
                          for (i = 0; i < listingResult.Photos.length; i++) {
@@ -234,31 +229,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              "click #btn_generateBrochure": "generateBrochure",
              "click #btn_propertyWebsite": "getPropertyWebsite",
              "click #btn_printSellerReport": "printSellerReport"
-            
+
          },
-        
-         buildRawXmlList: function (jsonObj, container, isRootNode) {
-             var buildRawXmlList = $.proxy(this.buildRawXmlList, this);
-
-             var cont = $('<ul/>');
-             if (isRootNode) {
-                 cont.attr("id", "list");
-             }
-             $.each(jsonObj, function (key, value) {
-                 var el = $('<li/>');
-
-                 if (jsonObj[key] !== null && typeof (jsonObj[key]) == "object") {
-                     el.html(key);
-                     el.append(buildRawXmlList(value, el, false));
-                 } else {
-                     el.html(key + " = " + value);
-                 }
-                 cont.append(el);
-             });
-             container.append(cont);
-             $('#list').sapling({ multiexpand: true });
-         },
-
          getListingImpressionReportData: function (mode, template, callback) {
              api.setViewCache("chartModeOption", mode);
              api.getlistingImpressionsReportData({ IdListing: api.getViewCache("idListing"), Mode: mode }, function (response) {

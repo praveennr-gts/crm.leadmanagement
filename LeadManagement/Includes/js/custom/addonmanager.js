@@ -61,6 +61,15 @@ define(["config", "api"], function (config, api) {
             },
             parseRawData: function () {
                 return null;
+            },
+            displayListingDetailCREST: function () {
+                return;
+            },
+            displayListingSeller: function () {
+                return;
+            },
+            isSellerDataDefined: function () {
+                return false;
             }
         }
     };

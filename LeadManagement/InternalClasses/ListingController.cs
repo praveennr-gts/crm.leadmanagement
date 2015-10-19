@@ -1011,18 +1011,11 @@ namespace Gabriels.CRM.LeadManagement
                 if(listingRawData!=null  && listingRawData.Tables.Count > 0 && listingRawData.Tables[0].Rows.Count > 0 )
                 {
 
-                    string xml =  Convert.ToString(listingRawData.Tables[0].Rows[0]["RawData"]);
-                    
-                    //removing xml attributes - no use...
-                    System.Xml.Linq.XDocument d = XDocument.Parse(xml);
-                    foreach (var des in d.Descendants())
-                        des.RemoveAttributes();
-                    XmlDocument doc = new XmlDocument();
-                    using (var xmlReader = d.CreateReader())
-                    {
-                        doc.Load(xmlReader);
-                    }
-                    return JsonConvert.SerializeXmlNode(doc);
+                    string xml = "<Data>" + Convert.ToString(listingRawData.Tables[0].Rows[0]["RawData"]) +
+                                 Convert.ToString(listingRawData.Tables[0].Rows[0]["Sellers"]) + "</Data>";
+                    string rawData = SerilizeXmlNode(xml);
+                    return rawData;
+                    //return JsonConvert.SerializeXmlNode(doc);
                 }
 
             }catch(Exception ex)
@@ -1032,7 +1025,22 @@ namespace Gabriels.CRM.LeadManagement
             }
             return "{\"Status\":false,\"Data\":null,\"Message\":\"Error\"}";
         }
-
+        private static string SerilizeXmlNode(string Xml)
+        {
+            
+                //removing xml attributes - no use...
+                System.Xml.Linq.XDocument d = XDocument.Parse(Xml);
+                foreach (var des in d.Descendants())
+                    des.RemoveAttributes();
+                XmlDocument doc = new XmlDocument();
+                using (var xmlReader = d.CreateReader())
+                {
+                    doc.Load(xmlReader);
+                }   
+            
+                return JsonConvert.SerializeXmlNode(doc); 
+            
+        }
         private static List<string> GetListingsFromRawData(int IdWebsite, 
             int IdAccount, 
             int IdAccountGroup, 

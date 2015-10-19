@@ -47,6 +47,7 @@
                             <dt>Listing Agents:</dt>
                             <dd>{{AgentDirectoryNames}}</dd>
                         {{/AgentDirectoryNames}}
+						
                     </dl>
                 </div>
             </div>
@@ -65,17 +66,7 @@
 		{{^enableShowings}}
 			<div id="Docs"></div>
 		{{/enableShowings}}
-	    <div id="listingDetailsCrest">
-			<div class="box">
-				<div class="box-header">
-					<span class="title">Listing Detail - CREST</span>
-				</div>
-				<div class="box-content">
-					<div id="listingRawData">
-					</div>
-				</div>
-			</div>
-	    </div>
+	    
 	</div>
 
   
