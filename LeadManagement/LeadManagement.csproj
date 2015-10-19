@@ -613,6 +613,7 @@
     <Content Include="Includes\templates\custom\leaddetail\434.txt" />
     <Content Include="Includes\templates\custom\leaddetail\487.txt" />
     <Content Include="Includes\templates\custom\master\288.txt" />
+    <Content Include="Includes\templates\custom\master\352.txt" />
     <Content Include="Includes\templates\custom\master\434.txt" />
     <Content Include="Includes\templates\custom\master\479.txt" />
     <Content Include="Includes\templates\custom\master\503.txt" />
