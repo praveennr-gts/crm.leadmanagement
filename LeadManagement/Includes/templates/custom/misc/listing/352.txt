@@ -47,14 +47,12 @@
                         <dt>Listing Agents:</dt>
                         <dd>{{AgentDirectoryNames}}</dd>
                         {{/AgentDirectoryNames}}
-						              
+                        {{#sellers.0}} 
+                        <dt>Listing Sellers:</dt>
+						   <dd>{{#sellers}}<ul style="list-style: none;">{{#seller}}<li>{{.}}</li>{{/seller}}</ul>{{/sellers}}</dd>
+                        {{/sellers.0}}          
                     </dl>
-					{{#isSellerDataDefined}}
-                    <dl>
-                        <dt >Listing Seller:</dt>
-                        <dd id="listingSellerData"></dd>    
-                    </dl>
-					{{/isSellerDataDefined}}
+					
 					
                 </div>
             </div>

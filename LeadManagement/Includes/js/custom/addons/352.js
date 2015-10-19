@@ -23,7 +23,8 @@
 
             if (rawData) {
                 $("#listingDetailsCrest").show();
-                buildRawXmlList(rawData["ArrayOfResidentialSaleListingDetail"], $("#listingDetailsCrest").find(".box-content"), "list", true);
+                var rawdata = rawData["ArrayOfResidentialSaleListingDetail"] || rawData["ArrayOfResidentialRentalListingDetail"];
+                buildRawXmlList(rawdata, $("#listingDetailsCrest").find(".box-content"), "list", true);
                 $('#list').data('sapling').expand();
             }
         } catch (ex) {
@@ -43,32 +44,39 @@
         }
         return false;
     };
-    listingdetailview.displayListingSeller = function() {
+    listingdetailview.getListingSeller = function () {
         var rawData = api.getViewCache("rawData");
         try {
             if (rawData["ArrayOfSeller"]["Seller"]) {
-
-                (function filter(obj) {
-                    $.each(obj, function(key, value) {
-                        if (value === "" || value === null) {
-                            delete obj[key];
-                        } else if (Object.prototype.toString.call(value) === '[object Object]') {
-                            filter(value);
-                        } else if ($.isArray(value)) {
-                            $.each(value, function(k, v) { filter(v); });
-                        }
-                    });
-                })(rawData["ArrayOfSeller"]["Seller"]); //remove all null or empty properties
-                console.log("seller is defined");
                 $("#listingSellerData").show();
-                buildRawXmlList(rawData["ArrayOfSeller"], $("#listingSellerData"), "sellerlist", true);
-                $('#sellerlist').data('sapling').expand();
+                var sellers = [];
+                $.each(rawData["ArrayOfSeller"]["Seller"], function (ind, ele) {
+                    var arrParts = [];
+                    var sellerType = ele["SellerType"];
+                    if (sellerType == "Person") {
+                        arrParts.push(ele["SellerName"]["FirstName"] + " " + ele["SellerName"]["LastName"]);
+                    } else {
+                        arrParts.push(ele["BusinessEntityName"]);
+                    }
+                    arrParts.push(ele["PhoneNumber"]);
+                    arrParts.push(ele["Email"]);
+                    arrParts = arrParts.filter(function (ele) {
+                        return ele != "" && ele != null && typeof (ele) != "undefined";
+                    });
+                    if (arrParts.length > 0) {
+                        sellers.push({ seller: arrParts });
+                    }
+                });
+                return sellers;
+
             }
-        } catch(ex) {
+        } catch (ex) {
             //console.log(ex);
-            return null;
+
         }
+        return null;
     };
+
     function initListingFilter() {
         api.setViewCache("curSymbol", "€");
         console.log("here");

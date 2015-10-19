@@ -115,13 +115,12 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: $.extend({}, {
                                     enableShowings: (showingPermissions == PermissionsEnum.FULL), 
                                     enablePropertyWebsite: adminOrListingAgent && config.enablePropertyWebsite,
-                                    isSellerDataDefined: api.getViewCache("addon").isSellerDataDefined
+                                    sellers: api.getViewCache("addon").getListingSeller()
                                 }, listingResult) });
 
                             $("#dataListing").html(listinghtml);
                          
                          api.getViewCache("addon").displayListingDetailCREST();
-                         api.getViewCache("addon").displayListingSeller();
                          
                          var file = new protectedUpload({ IdSource: api.getViewCache("idListing"),
                              IdFileType: FileTypeEnum.LISTING,

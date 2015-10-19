@@ -1520,9 +1520,7 @@
 #listingDetailsCrest .box-content {max-height: 484px; overflow: auto;}
 #listingDetailsCrest ul, #listingDetailsCrest li { margin: auto; padding:10px 20px}
 
-#listingSellerData { display: none;}
-#listingSellerData {max-height: 100px; overflow: auto;}
-#listingSellerData ul , #listingSellerData li { margin: auto; padding:2px 4px}
+
 
 /* line 866, ../sass/crm.scss */
 #Impressions .site-impression .site-list {
