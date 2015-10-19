@@ -30,7 +30,7 @@
             //console.log(ex);
             return null;
         }
-    },
+    };
     listingdetailview.isSellerDataDefined = function () {
         var rawData = api.getViewCache("rawData");
         try {
@@ -42,35 +42,36 @@
             return false;
         }
         return false;
-    },
-    listingdetailview.displayListingSeller = function () {
+    };
+    listingdetailview.displayListingSeller = function() {
         var rawData = api.getViewCache("rawData");
         try {
             if (rawData["ArrayOfSeller"]["Seller"]) {
 
                 (function filter(obj) {
-                    $.each(obj, function (key, value) {
+                    $.each(obj, function(key, value) {
                         if (value === "" || value === null) {
                             delete obj[key];
                         } else if (Object.prototype.toString.call(value) === '[object Object]') {
                             filter(value);
                         } else if ($.isArray(value)) {
-                            $.each(value, function (k, v) { filter(v); });
+                            $.each(value, function(k, v) { filter(v); });
                         }
                     });
-                })(rawData["ArrayOfSeller"]["Seller"]);//remove all null or empty properties
+                })(rawData["ArrayOfSeller"]["Seller"]); //remove all null or empty properties
                 console.log("seller is defined");
                 $("#listingSellerData").show();
                 buildRawXmlList(rawData["ArrayOfSeller"], $("#listingSellerData"), "sellerlist", true);
                 $('#sellerlist').data('sapling').expand();
             }
-        } catch (ex) {
+        } catch(ex) {
             //console.log(ex);
             return null;
         }
-    },
+    };
     function initListingFilter() {
         api.setViewCache("curSymbol", "€");
+        console.log("here");
         api.setViewCache("filterDefaults", {
             "lifestyle": "",
             "propertytype": "",
@@ -93,7 +94,6 @@
             "owner": "",
             "rentalterms": ""
         });
-
     };
     function buildRawXmlList(jsonObj, container, id, isRootNode) {
         //var buildRawXmlList = $.proxy(this.buildRawXmlList, this);

@@ -13,10 +13,12 @@ define(["config", "api"], function (config, api) {
         },
         campaignmanagerview: {
             init: function () {
+                api.setViewCache("curSymbol", "$");
             }
         },
         campaigndetailview: {
             init: function () {
+                api.setViewCache("curSymbol", "$");
             }
         },
         leadmanagerview: {
@@ -30,6 +32,7 @@ define(["config", "api"], function (config, api) {
         },
         leaddetailview: {
             init: function () {
+                api.setViewCache("curSymbol", "$");
             },
             associateLeadListings: function () {
             }
