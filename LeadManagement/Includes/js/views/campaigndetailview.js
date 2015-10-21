@@ -292,8 +292,15 @@
 
             $("#campaignFilters").html("");
             var ele = "";
-            for (var key in displayFilters) {
-                if (displayFilters[key] !== "" && displayFilters[key] !== "$0" && displayFilters[key] !== "$Max" && displayFilters[key] !== "0+") {
+            for (key in displayFilters) {
+                if (displayFilters[key] !== "" &&
+                    displayFilters[key] !== (api.getViewCache("curSymbol") + "0") &&
+                    displayFilters[key] !== (api.getViewCache("curSymbol") + "Max") &&
+                    displayFilters[key] !== "0+" &&
+                    displayFilters[key] !== "0 sq.ft." &&
+                    displayFilters[key] !== "Max sq.ft." &&
+                    displayFilters[key] !== "0 sq.m." &&
+                    displayFilters[key] !== "Max sq.m.") {
                     var dKey = key.toUpperCase();
                     if (dKey == "DATASOURCETYPE") {
                         dKey = "LISTINGS";
