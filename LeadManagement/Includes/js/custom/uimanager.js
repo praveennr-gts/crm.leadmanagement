@@ -329,8 +329,10 @@
             todayBtn: true,
             minuteStep: 15,
             startDate: getTodayDate("yyyy-mm-dd"),
-            pickerPosition: "bottom-left"
+            pickerPosition: "bottom-right"
         });
+        
+
 
         modal.find("form").on("submit", function () {
             return false;

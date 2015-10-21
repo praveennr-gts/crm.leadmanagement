@@ -1306,9 +1306,14 @@ define(['config'], function (config) {
         apiRequest("/ajax/utility.aspx", "PreviewGeneratedTemplate", params, callback, false, spinnerTarget, spinnerEl);
     };
     api.generateTemplate = function (formData, callback) {
-        var params = $.extend({}, formData);
+        var params = $.extend({ width: 600 }, formData);
         apiRequest("/ajax/utility.aspx", "GenerateTemplate", params, callback);
     };
+    api.convertToImageAndUpload = function (formData, spinnerTarget, spinnerEl, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/utility.aspx", "ConvertToImageAndUpload", params, callback, false, spinnerTarget, spinnerEl);
+    };
+    
     api.processPdfBrochure = function (formData, spinnerTarget, spinnerEl, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/utility.aspx", "ProcessPdfBrochure", params, callback, false, spinnerTarget, spinnerEl);

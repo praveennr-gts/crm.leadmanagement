@@ -150,7 +150,7 @@
 
         };
         function setWizardDefaults(defaults) {
-           
+
             var defaultFilterSettings = api.getViewCache("filterDefaults") || {
                 "lifestyle": "",
                 "propertytype": "",
@@ -174,10 +174,12 @@
 
             wizardDefaults = $.extend({}, defaultFilterSettings, defaults);
 
-            if (defaults["dateavailable"])
-                $(".form_datetime[name='dateavailable']").datetimepicker("setDate", new Date(defaults["dateavailable"]));
+            if (defaults["dateavailablefrom"])
+                $(".form_datetime[name='dateavailablefrom']").datetimepicker("setDate", new Date(defaults["dateavailablefrom"]));
 
-
+            if (defaults["dateavailableto"])
+                $(".form_datetime[name='dateavailableto']").datetimepicker("setDate", new Date(defaults["dateavailableto"]));
+            
 
         };
         function initializeModal(callback, options) {
@@ -199,8 +201,11 @@
                     ele.remove();
                 });
                 modal.on('mousewheel DOMMouseScroll', function (e) {
-                    if ($(".form_datetime[name='dateavailable']")) {
-                        $(".form_datetime[name='dateavailable']").datetimepicker('hide');
+                    if ($(".form_datetime[name='dateavailablefrom']")) {
+                        $(".form_datetime[name='dateavailablefrom']").datetimepicker('hide');
+                    }
+                    if ($(".form_datetime[name='dateavailableto']")) {
+                        $(".form_datetime[name='dateavailableto']").datetimepicker('hide');
                     }
                 });
 
@@ -220,23 +225,25 @@
                 });
             };
 
-            $(".form_datetime[name='dateavailable']").datetimepicker("setStartDate");
+            $(".form_datetime[name='dateavailablefrom']").datetimepicker("setStartDate");
+            $(".form_datetime[name='dateavailableto']").datetimepicker("setStartDate");
+
             var tempTop = null;
-            
-            $(".form_datetime[name='dateavailable']").datetimepicker().on("show", function (e) {
-                var top = modal.height() - ($(".datetimepicker").offset().top + $(".datetimepicker").height());
+
+            $(".form_datetime").datetimepicker().on("show", function (e) {
+                var top = modal.height() - ($(".datetimepicker:visible").offset().top + $(".datetimepicker:visible").height());
                 if (top < 0) {
-                    tempTop = ($(".datetimepicker").offset().top + top) + "px";
-                    $(".datetimepicker").css({ 'top': tempTop });
+                    tempTop = ($(".datetimepicker:visible").offset().top + top) + "px";
+                    $(".datetimepicker:visible").css({ 'top': tempTop });
                 }
             });
-            $(".form_datetime[name='dateavailable']").datetimepicker().on("hide", function (e) {
+            $(".form_datetime").datetimepicker().on("hide", function (e) {
                 tempTop = null;
             });
             //custom event added in application-min.js - 
-            $(".form_datetime[name='dateavailable']").datetimepicker().on("placed", function (e) {
-                if(tempTop!=null) {
-                    $(".datetimepicker").css({ 'top': tempTop }); 
+            $(".form_datetime").datetimepicker().on("placed", function (e) {
+                if (tempTop != null) {
+                    $(".datetimepicker:visible").css({ 'top': tempTop });
                 }
             });
 

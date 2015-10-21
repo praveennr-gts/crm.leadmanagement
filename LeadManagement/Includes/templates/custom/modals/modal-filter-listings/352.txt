@@ -230,16 +230,22 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Owner / Owner Contact Number:</label>
+								
                                 <input type="text" name="owner" id="owner" data-placeholder="Owner"/>
                             </div>
                         </div>
-                        <div class="col-lg-6">
+                        <div class="col-lg-3">
                             <div class="form-group">
-                                <label>Date Available:</label>
-                                <input type="text" class="form_datetime" name="dateavailable" id="dateavailable" >
+                                <label>Available From:</label>
+                                <input type="text" class="form_datetime" name="dateavailablefrom" id="dateavailablefrom">
                             </div>
                         </div>
-                       
+                        <div class="col-lg-3">
+                            <div class="form-group">
+                                <label>Available To:</label>
+                                <input type="text" class="form_datetime" name="dateavailableto" id="dateavailableto" >
+                            </div>
+                        </div>
                     </div>
 					
                  </form>

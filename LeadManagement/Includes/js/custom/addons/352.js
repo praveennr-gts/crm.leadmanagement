@@ -98,7 +98,8 @@
             "datasourcetype": "",
             "customfilters": "",
             "tcounty": "",
-            "dateavailable": "",
+            "dateavailablefrom": "",
+            "dateavailableto": "",
             "owner": "",
             "rentalterms": ""
         });
