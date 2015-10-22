@@ -220,13 +220,14 @@
         GetlistingImpressionsReportData,
         GetListingRawDataById,
         GetFollowUps,
-        UpdateWidget,
         AddRecurringEvent,
         UpdateRecurringEvent,
         ViewAllRecurringEvents,
         DeleteRecurringEvent,
         GetRecurringEventById,
-        GetMassEmailReciepientGroups
+        GetMassEmailReciepientGroups,
+        ConvertToImageAndUpload,
+        UpdateWidget
     }
 
     

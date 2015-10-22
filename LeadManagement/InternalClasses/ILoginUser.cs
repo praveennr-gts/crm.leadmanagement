@@ -148,8 +148,9 @@ namespace Gabriels.CRM.LeadManagement
 
         List<string> GetContactTags();
 
-        List<CustomWidgetConfig> GetCustomWidgetConfigurations();
+        List<KeyValuePair<int, string>> GetCustomWidgets();
 
+       CustomWidgetConfig GetCustomWidgetById(int IdCustomWidget);
         CampaignReciepientGroups GetMassEmailReciepientGroups(int GetInt);
     }
 

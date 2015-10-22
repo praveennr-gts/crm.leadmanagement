@@ -664,11 +664,15 @@ namespace Gabriels.CRM.LeadManagement
             return ContactController.GetContactTags(IdAccount, IdAccountGroup);
         }
 
-        public List<CustomWidgetConfig> GetCustomWidgetConfigurations()
+        public List<KeyValuePair<int, string>> GetCustomWidgets()
         {
             return CustomWidgetController.GetCustomWidgetConfigurations(IdAccount, IdAccountGroup);
         }
 
+        public CustomWidgetConfig GetCustomWidgetById(int IdCustomWidget)
+        {
+            return CustomWidgetController.GetCustomWidgetConfigurationById(IdCustomWidget);
+        }
         public CampaignReciepientGroups GetMassEmailReciepientGroups(int IdCampaign)
         {
             return CampaignController.GetMassEmailReciepientGroups(IdCampaign);
@@ -914,7 +918,7 @@ namespace Gabriels.CRM.LeadManagement
         }
        public Contact GetContact(int IdContact)
         {
-            return ContactController.GetContact(IdContact, Token, Configuration.GetBool("AllowAgentAccessBrokerContacts")?"Y":"N");
+            return ContactController.GetContact(IdContact, Token, Configuration.GetBool("allowAgentAccessBrokerContacts") ? "Y" : "N");
         }
         public ServiceProvider GetServiceProvider(int IdServiceProvider)
         {
@@ -2560,6 +2564,14 @@ namespace Gabriels.CRM.LeadManagement
 
                         #endregion
 
+                        //UpdateWidget
+                        #region UpdateWidget
+                        case PageAction.UpdateWidget:
+                        status = CustomWidgetController.UpdateCustomWidgetbyId(Parameters.GetInt("IdCustomWidget"),
+                            Parameters.GetString("WidgetConfiguration"));
+                        return new ProcessActionResult { Status = status, Message = (status) ? "" : "Success updating widget configuration", Data = null };
+
+                        #endregion
                         
                 }
 

@@ -466,6 +466,14 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/widget.aspx", "ViewAll", params, callback);
     };
+    api.getCustomWidgetConfigurationById = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/widget.aspx", "Detail", params, callback);
+    };
+    api.updateCustomWidgetConfigurationById = function(formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/widget.aspx", "UpdateWidget", params, callback);
+    };
     //-----------------------------END CUSTOM WIDGETS---------------------------------------------------
 
 
@@ -802,7 +810,7 @@ define(['config'], function (config) {
                 }
             }, true);
         }
-        
+
         return cache.LeadTypeLookup;
     };
     api.getLeadFlag = function () {
@@ -1313,7 +1321,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/utility.aspx", "ConvertToImageAndUpload", params, callback, false, spinnerTarget, spinnerEl);
     };
-    
+
     api.processPdfBrochure = function (formData, spinnerTarget, spinnerEl, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/utility.aspx", "ProcessPdfBrochure", params, callback, false, spinnerTarget, spinnerEl);

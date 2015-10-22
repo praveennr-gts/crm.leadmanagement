@@ -13,6 +13,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
         },
 
         render: function (options) {
+            
             if (options.isMobile) {
                 this.renderMobile(options);
 
@@ -32,7 +33,6 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
             var getActivityChart = $.proxy(this.getActivityChart, this);
             var getLeadStatusCount = $.proxy(this.getLeadStatusCount, this);
             var getLeadMessage = $.proxy(this.getLeadMessage, this);
-            var buildWidget = $.proxy(this.buildWidget, this);
             var loadTab = $.proxy(this.loadTab, this);
             var $el = this.$el;
 
@@ -48,12 +48,6 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                 api.getViewCache("addon").getFollowUps(); //gts users
 
                 api.getViewCache("addon").init();
-
-                //we will move later widget initialization from here to custom view file...
-                if ($("widgets")) {
-                    buildWidget();
-                }
-
 
                 UIManager.formatView(this);
 
@@ -118,59 +112,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
             "click .events": "loadEvents",
             "click #btnCompleted": "completeEvent"
         },
-        buildWidget: function () {
-            //we should add here page? 
-            api.getCustomWidgets({}, function (result) {
-                var widgets = result.Data.widgets;
-                api.setViewCache("widgets", widgets);
-                //change here...
-
-            });
-            var widgetConfig = [{ "type": "video",
-                "url": "https://www.youtube.com/embed/UyE-VUTeNqY",
-                "section": "Video player for company message",
-                "position": "left"
-            },
-                { "type": "banner", "section": "Rotating banner", "position": "center", "links":
-                    [{ "imageUrl": "https://s3.amazonaws.com/gtslistings/[7f7219d1-ccd8-478f-bf10-318d30630ab3]banner1.png", "url": "http://www.njrealtor.com/wp-content/uploads/2015/09/Form-118-Draft.pdf" },
-                        { "imageUrl": "http://free-hq-wallpapers.com/wp-content/uploads/2009/08/Clown-Fish-640x240.jpg", "url": "http://www.google.com" },
-                        { "imageUrl": "", "url": "" },
-                        { "imageUrl": "", "url": "" },
-                        { "imageUrl": "", "url": ""}]
-                }, { "type": "banner", "section": "Rotating banner", "position": "right",
-                    "links": [{ "imageUrl": "http://www.blackberrygood.com/uploads/allimg/110419/2-1104192156130-L.jpg", "url": "google.com" },
-                        { "imageUrl": "http://www.obilesky.com/wallpapers/allimg/c110905/13151Z911JC0-41215.jpg", "url": "google.com"}]
-                }];
-
-            $.each(widgetConfig, function (ind, section) {
-                //remove empty links 
-                if (section.type == "banner" && section.links.length > 0) {
-                    section.links = section.links.filter(function (link) {
-                        return link.imageUrl != "";
-                    });
-                    $.each(section.links, function (i, ele) {
-                        ele["index"] = i;
-                        ele["displayindex"] = i + 1;
-                    });
-                }
-            });
-            var bannerLeft = widgetConfig.filter(function (ele) {
-                return ele.position == "left";
-            })[0];
-
-            var bannerCenter = widgetConfig.filter(function (ele) {
-                return ele.position == "center";
-            })[0];
-            var bannerRight = widgetConfig.filter(function (ele) {
-                return ele.position == "right";
-            })[0];
-
-            console.log({ bannerLeft: bannerLeft, bannerCenter: bannerCenter, bannerRight: bannerRight });
-
-            $("#widgets").html(UIManager.getTemplate({ path: "misc/", template: "renderwidget", data: { widgetConfig: { bannerLeft: bannerLeft, bannerCenter: bannerCenter, bannerRight: bannerRight}} })).carousel({ interval: false });
-
-
-        },
+       
         loadTab: function (e) {
             //TODO: change the logic the click happens before the class is changed...
             var tab = (e) ? $(e.currentTarget).attr("href") : $("#dashboardTabs li.active > a").attr("href");

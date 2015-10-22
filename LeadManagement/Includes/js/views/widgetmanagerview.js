@@ -84,7 +84,7 @@
             var reader = new FileReader();
             reader.onload = function (val) {
                 console.log("reader on load...")
-                container.prepend('<img class="thumb" src="' + val.target.result + '"/><input type="hidden" data-sid="imageUrl" value="" />');
+                container.prepend('<i class="icon-remove-sign" style="display: inline;color: red;"></i><img class="thumb" src="' + val.target.result + '"/><input type="hidden" data-sid="imageUrl" value="" />');
             };
 
             reader.readAsDataURL(file);
@@ -97,8 +97,6 @@
             api.getCustomWidgets({}, function (result) {
                 var widgets = result.Data.widgets;
                 api.setViewCache("ServiceUrl", result.Data.ServiceUrl);
-                api.setViewCache("widgets", widgets);
-
                 var data = $.extend({}, options, { widgets: widgets });
                 console.log(widgets);
                 $el.html(UIManager.getTemplate({ template: "widgetmanager", data: data }));
@@ -106,38 +104,22 @@
             });
 
             UIManager.formatView(this);
+            $("body").on('click', '.icon-remove-sign', function (e) {
+                var control = '<input type="file" class="uploader" />' +
+                              '<input type="hidden" data-sid="imageUrl" value="" />' +
+                              '<input type="text" placeholder="Banner Url" data-sid="url" value="" />';
+                $(this).parent().html(control);
+            });
             $("body").on('click', '.btn', function () {
                 var configs = [];
-
-                var widgetConfig = api.getViewCache("widgets").filter(function (w) {
-                    return w.IdWidget == api.getViewCache("idWidget");
-                });
-
-                //var defaults = widgetConfig.DefaultSettings;
-
-                var defaults = [
-                    { type: "video", "url": "", section: "Video player for company message", position: "left" },
-                    {
-                        type: "banner",
-                        section: "Rotating banner",
-                        position: "center",
-                        links: [
-                            { imageUrl: "", url: "" },
-                            { imageUrl: "", url: "" },
-                            { imageUrl: "", url: "" },
-                            { imageUrl: "", url: "" },
-                            { imageUrl: "", url: "" }
-                        ]
-                    },
-                    {
-                        type: "banner",
-                        section: "Training registration link",
-                        position: "right",
-                        links: [
-                            { imageUrl: "", url: "" },
-                            { imageUrl: "", url: "" }
-                        ]
-                    }];
+                var defaults = [];
+                try {
+                    defaults = JSON.parse(api.getViewCache("widget").DefaultConfiguration).sections || [];
+                }
+                catch (ex) {
+                    //console.log(ex);
+                }
+                var idwidget = api.getViewCache("widget").IdCustomWidget;
 
                 var videoSection = defaults.filter(function (s) {
                     return s.type == "video";
@@ -149,10 +131,13 @@
                     configs.push(section);
                 });
 
-                $("#widgetConfig").find(".banner").each(function () {
+                $("#widgetConfig").find(".banner").each(function (ind, ele) {
+                    var position = $(ele).data("position");
                     var bannerSection = defaults.filter(function (s) {
-                        return s.type == "banner";
+                        return (s.type == "banner" &&
+                               s.position == position);
                     });
+
                     var links = [];
 
                     $(this).find(".control").each(function () {
@@ -162,10 +147,16 @@
                     var section = $.extend({}, bannerSection[0], { links: links });
                     configs.push(section);
                 });
+                var sections = { "sections": configs };
+                api.updateCustomWidgetConfigurationById({ IdCustomWidget: idwidget, WidgetConfiguration: JSON.stringify(sections) }, function (result) {
+                    if (result.Status) {
+                        Growl.success({ title: "Success", text: "Success updating widget configuration" });
+                    } else {
+                        Growl.error({ title: "Error", text: "Error updating widget configuration" });
+                    }
+                });
 
-                console.log(JSON.stringify(configs));
             });
-
             $("body").on('change', '.uploader', function (e) {
                 var file = this.files[0];
                 generateImage(this, file);
@@ -174,70 +165,45 @@
                 if ($(this).hasClass("active")) return false;
                 else {
                     var idwidget = $(this).children().data("value");
-                    $("#widgetList").find("li").removeClass("active");
-                    $("#widgetConfig > div").remove();
+                    api.getCustomWidgetConfigurationById({ IdCustomWidget: idwidget }, function (result) {
+                        if (result.Status) {
+                            $(this).addClass("active");
+                            api.setViewCache("widget", result.Data.widget);
+                            $("#widgetList").find("li").removeClass("active");
+                            $("#widgetConfig > div").remove();
 
-                    if (idwidget !== 0) {
-                        api.setViewCache("idWidget", idwidget);
+                            var widgetConfig = [];
+                            var defaultConfig = [];
+                            try {
+                                widgetConfig = JSON.parse(result.Data.widget.WidgetConfiguration).sections || [];
+                            } catch (ex) {
+                                console.log(ex);
+                            }
 
-                        var widgetConfig = api.getViewCache("widgets").filter(function (w) {
-                            return w.IdWidget == idwidget;
-                        });
-                        $(this).addClass("active");
+                            try {
+                                defaultConfig = JSON.parse(result.Data.widget.DefaultConfiguration).sections || [];
+                            } catch (ex) {
+                                console.log(ex);
+                            }
+                            console.log(defaultConfig);
 
-                        var form = $("#widgetConfig");
-                        var widget = $.extend({}, options, { widget: widgetConfig });
+                            var settings = $.extend({}, defaultConfig, widgetConfig);
+                            console.log(settings);
+                            var form = $("#widgetConfig");
+                            $.each(settings, function (ind, section) {
 
-                        //this will move to db...
-                        //var defaults = widget.DefaultSettings;
-                        //var configurationsSettings = widget.ConfigurationSEttings;
+                                var template = "#tpl_" + section.type;
+                                form.append(Mustache.render($(template).html(), section)).find(".uniform").uniform();
 
-                        var configurationsSettings = [
-                            { "type": "video", "url": "https://www.youtube.com/embed/1rtE4jLGG8Q", "section": "Video player for company message", "position": "left" },
-                            { "type": "banner", "section": "Rotating banner", "position": "center", "links": [
-                                    { "imageUrl": "http://image.naldzgraphics.net/2012/03/2-Bizybee.jpg", "url": "gabriels.net" },
-                                    { "imageUrl": "http://www.webdesignburn.com/wp-content/uploads/2012/08/tiny-t.png", "url": "gabriels.net" }, { "imageUrl": "", "url": "" }, { "imageUrl": "", "url": "" }, { "imageUrl": "", "url": ""}]
-                            },
-                            { "type": "banner", "section": "Rotating banner", "position": "center", "links": [
-                                { "imageUrl": "", "url": "" }, { "imageUrl": "", "url": ""}]
-                            }];
-                        var defaults = [
-                        { type: "video", "url": "", section: "Video player for company message", position: "left" },
-                        {
-                            type: "banner",
-                            section: "Rotating banner",
-                            position: "center",
-                            links: [
-                                { imageUrl: "", url: "" },
-                                { imageUrl: "", url: "" },
-                                { imageUrl: "", url: "" },
-                                { imageUrl: "", url: "" },
-                                { imageUrl: "", url: "" }
-                            ]
-                        },
-                        {
-                            type: "banner",
-                            section: "Training registration link",
-                            position: "right",
-                            links: [
-                                { imageUrl: "", url: "" },
-                                { imageUrl: "", url: "" }
-                            ]
-                        }];
-                        var settings = $.extend({}, defaults, configurationsSettings);
-                        $.each(settings, function (ind, section) {
-
-                            var template = "#tpl_" + section.type;
-                            form.append(Mustache.render($(template).html(), section)).find(".uniform").uniform();
-
-                        });
-                        form.after("<button class='btn btn-blue'>Save Configuration</button>");
+                            });
+                            form.after("<button class='btn btn-blue'>Save Configuration</button>");
 
 
-                    } else {
-                        $("#widgetConfig").html("");
-                        api.setViewCache("idWidget", null);
-                    }
+                        } else {
+                            $("#widgetConfig").html("");
+                            api.setViewCache("widget", null);
+                        }
+                    });
 
                 }
             });

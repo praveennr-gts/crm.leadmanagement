@@ -13,7 +13,7 @@
 	        <li data-target="#carousel-6" data-slide-to="0" class="active"></li>
 	        {{/index}}
 	        {{#index}}
-	        <li data-target="#carousel-6" data-slide-to="1" class=""></li>
+	        <li data-target="#carousel-6" data-slide-to="{{index}}" class=""></li>
 	        {{/index}}
         {{/links}}
         </ol>
@@ -32,7 +32,7 @@
 	            {{/links}}
 	        </div>
 	        <!-- Controls -->
-	        <div class="text-right" style="width:100%;">
+	        <!--div class="text-right" style="width:100%;">
 	            <ol class="pagination" style="background-color:#6495ED; " >
 	                <li><i class="icon-caret-left" style="color:white;cursor:pointer;"></i></li>
 	                {{#links}}
@@ -45,43 +45,37 @@
 	                {{/links}}
 	                <li><i class="icon-caret-right" style="color:white;cursor:pointer;"></i></li>
 	            </ol>
-	        </div>
+	        </div-->
 	    </div>
 	</div>
 	{{/bannerCenter}}
 	{{#bannerRight}}
 		<div class="col-md-3" style="padding-left:0;padding-right:0;">
-			<div id="carousel-3" class="carousel slide" data-ride="carousel" style="height:240px;">
-					<div class="carousel-inner" role="listbox" >
-						{{#links}}
-							{{^index}}
-								<div class="item active">
-							{{/index}}
-						   {{#index}}
-								<div class="item">
-							{{/index}}
-									<a href="{{url}}" target="_blank"><img src="{{imageUrl}}" alt="{{alt}}" height="240"/></a>
-									<div class="carousel-caption">{{alt}}</div>
-								</div>
-						{{/links}}
-					</div>
-
-			<!-- Controls -->
-		        <div class="text-right" style="width:100%;">
-				<ol class="pagination" style="background-color:#6495ED; " >
-				    <li><i class="icon-caret-left" style="color:white;cursor:pointer;"></i></li>
-				    {{#links}}
-						{{^index}}
-							<li data-target="#carousel-3" data-slide-to="{{index}}"  style="color:red;cursor:pointer;">{{displayindex}}</li>
-						{{/index}}
-						{{#index}}
-							<li data-target="#carousel-3" data-slide-to="{{index}}"  style="color:white;cursor:pointer;">{{displayindex}}</li>
-						{{/index}}
-				    {{/links}}
-				    <li><i class="icon-caret-right" style="color:white;cursor:pointer;"></i></li>
-				</ol>
-			</div>
+		<div id="carousel-3" class="carousel slide" data-ride="carousel" style="height:240px;">
+		    <ol class="carousel-indicators">
+				{{#links}}
+					{{^index}}
+					<li data-target="#carousel-3" data-slide-to="0" class="active"></li>
+					{{/index}}
+					{{#index}}
+					<li data-target="#carousel-3" data-slide-to="{{index}}" class=""></li>
+					{{/index}}
+				{{/links}}
+			</ol>
+		    <div class="carousel-inner" role="listbox" >
+		        {{#links}}
+		        {{^index}}
+		        <div class="item active">
+		            {{/index}}
+		            {{#index}}
+		            <div class="item">
+		                {{/index}}
+		                <a href="{{url}}" target="_blank"><img src="{{imageUrl}}" alt="{{alt}}" height="240"/></a>
+		                <div class="carousel-caption">{{alt}}</div>
+		            </div>
+		            {{/links}}
+		        </div>
+		    </div>
 		</div>
-	</div>
 	{{/bannerRight}}
 {{/widgetConfig}}

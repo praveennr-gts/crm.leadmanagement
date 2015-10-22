@@ -60,12 +60,12 @@ namespace Gabriels.CRM.LeadManagement
             if (LeadManagementHelper.CustomTemplateCollection.ContainsKey(IdWebsite))
             {
                 templates = LeadManagementHelper.CustomTemplateCollection[IdWebsite];
-                if (!String.IsNullOrEmpty(Configuration))
-                {
-                    Dictionary<string, object> c = (Dictionary<string, object>)LeadManagementHelper.Deserialize(Configuration, typeof(Dictionary<string, object>));
-                    c.Add("templates", templates);
-                    Configuration = LeadManagementHelper.Serialize(c);
-                }
+                Dictionary<string, object> c = String.IsNullOrEmpty(Configuration) ? 
+                     new Dictionary<string, object>()
+                     :(Dictionary<string, object>)LeadManagementHelper.Deserialize(Configuration, typeof (Dictionary<string, object>));;
+                c.Add("templates", templates);
+                Configuration = LeadManagementHelper.Serialize(c);
+                
             }
             JSONConfiguration = (string.IsNullOrEmpty(Configuration)
                                      ? LeadManagementHelper.Serialize(_defaultConfiguration)

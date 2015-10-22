@@ -43,7 +43,7 @@
                 <div id="widgetList">
                     <ul>
                         {{#widgets}}
-                        <li class="widget-name" style="list-style-type: none;"><a class="label label-blue" data-value="{{IdWidget}}">{{Name}}</a></li>
+                        <li class="widget-name" style="list-style-type: none;"><a class="label label-blue" data-value="{{Key}}">{{Value}}</a></li>
                         {{/widgets}}
                     </ul>
                 </div>
@@ -73,7 +73,7 @@
 
 {{=<% %>=}}
 <script type="text/mustache-template" id="tpl_banner">
-    <div class="banner box">
+    <div class="banner  box" data-position="{{position}}">
 		<div class="box-header padded">
 			<h4>{{section}}</h4>
 		</div>
@@ -89,7 +89,6 @@
 			   {{/imageUrl}}
 			   <input type="hidden" data-sid="imageUrl" value="{{imageUrl}}" />
 			   <input type="text" placeholder="Banner Url" data-sid="url" value="{{url}}" />
-
 			   </div>
 		   {{/links}}      
         </div>
