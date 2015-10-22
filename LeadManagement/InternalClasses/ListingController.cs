@@ -346,13 +346,15 @@ namespace Gabriels.CRM.LeadManagement
                 List<string> ids = new List<string>();
                 
                 if (!String.IsNullOrEmpty(Parameters.GetString("owner")) ||
-                    !String.IsNullOrEmpty(Parameters.GetString("dateavailable")) ||
+                    !String.IsNullOrEmpty(Parameters.GetString("dateavailablefrom")) ||
+                    !String.IsNullOrEmpty(Parameters.GetString("dateavailableto")) ||
                     !String.IsNullOrEmpty(Parameters.GetString("rentalterms")))
                 {
 
                     ids = GetListingsFromRawData(Website.IdWebsite, IdAccount, IdAccountGroup,
                         !String.IsNullOrEmpty(Parameters.GetString("owner")) ? Parameters.GetString("owner") : null,
-                                                !String.IsNullOrEmpty(Parameters.GetString("dateavailable")) ? Parameters.GetString("dateavailable") : null,
+                                                !String.IsNullOrEmpty(Parameters.GetString("dateavailablefrom")) ? Parameters.GetString("dateavailablefrom") : null,
+                                                !String.IsNullOrEmpty(Parameters.GetString("dateavailableto")) ? Parameters.GetString("dateavailableto") : null,
                                                  !String.IsNullOrEmpty(Parameters.GetString("rentalterms")) ? Parameters.GetString("rentalterms") : null);
                     if(!ids.Any())
                     {
@@ -1045,7 +1047,8 @@ namespace Gabriels.CRM.LeadManagement
             int IdAccount, 
             int IdAccountGroup, 
             string Owner, 
-            string DateAvailable,
+            string StartDate,
+            string EndDate,
             string RentalTerms)
         {
             List<string> listings = new List<string>();
@@ -1060,12 +1063,13 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@IdAccount", IdAccount),
                                             new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                             new SqlParameter("@Owner", Owner),
-                                            new SqlParameter("@DateAvailable", DateAvailable),
+                                            new SqlParameter("@StartDate", StartDate),
+                                            new SqlParameter("@EndDate", EndDate),
                                             new SqlParameter("@RentalTerms", RentalTerms)
                                         };
             try
             {
-                DataSet rawData = DbHelperSQL.RunProcedure("usp_ListingFilterCustomization", parameters, "rawData", BaseConfiguration.CRMListingsConnectionString);
+                DataSet rawData = DbHelperSQL.RunProcedure("usp_Listing_RawXML_GetListingsByFilter", parameters, "rawData", BaseConfiguration.CRMListingsConnectionString);
                 if (rawData != null)
                 {
                     listings.AddRange(from DataRow record in rawData.Tables[0].Rows select String.Format("{0}-l-{1}",IdWebsite, Convert.ToString(record["IdListing"]).ToLower()));
@@ -1074,7 +1078,7 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM Getting Raw Data for SearchFilters listings {0} - {1} - {2} Error ", Owner, DateAvailable, IdAccount), ex));
+                    new CRMException(String.Format("CRM Getting Raw Data for SearchFilters listings [owner]{0}, [dates]{1} -  {2}, [account] {3} Error ", Owner, StartDate, EndDate, IdAccount), ex));
 
             }
             return listings;
