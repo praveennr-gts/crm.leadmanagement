@@ -45,33 +45,53 @@
         return false;
     };
     listingdetailview.getListingSeller = function () {
+
+        var isArray = function (a) {
+            return (!!a) && (a.constructor === Array);
+        };
+        var getSeller = function (ele) {
+            var arrParts = [];
+            var sellerType = ele["SellerType"];
+            if (sellerType == "Person") {
+                arrParts.push(ele["SellerName"]["FirstName"] + " " + ele["SellerName"]["LastName"]);
+            } else {
+                arrParts.push(ele["BusinessEntityName"]);
+            }
+            arrParts.push(ele["PhoneNumber"]);
+            arrParts.push(ele["Email"]);
+            arrParts = arrParts.filter(function (ele) {
+                return ele != "" && ele != null && typeof (ele) != "undefined";
+            });
+            if (arrParts.length > 0) {
+                //sellers.push();
+                return { seller: arrParts };
+            }
+            return null;
+        };
         var rawData = api.getViewCache("rawData");
         try {
             if (rawData["ArrayOfSeller"]["Seller"]) {
                 $("#listingSellerData").show();
                 var sellers = [];
-                $.each(rawData["ArrayOfSeller"]["Seller"], function (ind, ele) {
-                    var arrParts = [];
-                    var sellerType = ele["SellerType"];
-                    if (sellerType == "Person") {
-                        arrParts.push(ele["SellerName"]["FirstName"] + " " + ele["SellerName"]["LastName"]);
-                    } else {
-                        arrParts.push(ele["BusinessEntityName"]);
-                    }
-                    arrParts.push(ele["PhoneNumber"]);
-                    arrParts.push(ele["Email"]);
-                    arrParts = arrParts.filter(function (ele) {
-                        return ele != "" && ele != null && typeof (ele) != "undefined";
+                if (isArray(rawData["ArrayOfSeller"]["Seller"])) {
+                    $.each(rawData["ArrayOfSeller"]["Seller"], function (ind, ele) {
+                        var seller = getSeller(ele);
+                        if (seller != null) {
+                            sellers.push(seller);
+                        }
                     });
-                    if (arrParts.length > 0) {
-                        sellers.push({ seller: arrParts });
+                } else {
+                    var seller = getSeller(rawData["ArrayOfSeller"]["Seller"]);
+                    if (seller != null) {
+                        sellers.push(seller);
                     }
-                });
+                }
+                
                 return sellers;
 
             }
         } catch (ex) {
-            //console.log(ex);
+            console.log(ex);
 
         }
         return null;

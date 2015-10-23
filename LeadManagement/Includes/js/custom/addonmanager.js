@@ -67,8 +67,10 @@ define(["config", "api"], function (config, api) {
             },
             getListingSeller: function () {
                 return null;
+            },
+            displayListingDetailCREST: function () {
+                return null;
             }
-           
         }
     };
 
