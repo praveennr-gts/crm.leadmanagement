@@ -522,10 +522,10 @@ namespace Gabriels.CRM.LeadCore.Utilities
                 erecSearchList.Add(1, new ERecSearch(Term, SearchId ));
 
             }
-            DateTime twoDaysAgo = DateTime.Now.AddDays(-2);
-            double twoDaysAgoLoaded = twoDaysAgo.ToUniversalTime().Subtract(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
-
-            eneQuery.NavRangeFilters.Add(0,new RangeFilter(String.Format("DateLastLoaded|LTEQ {0}", Math.Round(twoDaysAgoLoaded).ToString())));
+            
+            DateTime sevenDaysAgo = DateTime.Now.AddDays(-7);
+            double sevenDaysAgoLoaded = sevenDaysAgo.ToUniversalTime().Subtract(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
+            eneQuery.NavRangeFilters.Add(0, new RangeFilter(String.Format("DateLastLoaded|LTEQ {0}", Math.Round(sevenDaysAgoLoaded).ToString())));
             
             eneQuery.NavERecSearches = erecSearchList;
             try
