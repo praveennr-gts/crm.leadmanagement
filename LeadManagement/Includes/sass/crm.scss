@@ -2321,7 +2321,37 @@ $brochure-width: 1200px;
         @include transform (rotate(0deg) !important);
     }
     overflow-x: auto;
-    $boxSize: 60px;
+    $boxSize: 60px; //for flyers
+    $smallBoxSize: 40px; //for newsletters
+    //TODO: redo this
+    .newsletter-preview {
+        .edit-text {
+            .text {
+                line-height: $smallBoxSize;
+                border-radius: $smallBoxSize;
+                width: $smallBoxSize;
+                height: $smallBoxSize;
+                i {
+                    line-height: $smallBoxSize;
+                    font-size: $smallBoxSize / 2;
+                }
+            }
+        }
+    }
+    .flyer-preview {
+        .edit-text {
+            .text {
+                line-height: $boxSize;
+                border-radius: $boxSize;
+                width: $boxSize;
+                height: $boxSize;
+                i {
+                    line-height: $boxSize;
+                    font-size: 33px;
+                }
+            }
+        }
+    }
     .edit-text {
         position: relative;
         &[position="custom"] {
@@ -2341,14 +2371,6 @@ $brochure-width: 1200px;
                 @include transition (background-color 0.5s ease);
                 color: #FFF;
                 display: inline-block;
-                line-height: $boxSize;
-                border-radius: $boxSize;
-                width: $boxSize;
-                height: $boxSize;
-                i {
-                    font-size: 33px;
-                    line-height: $boxSize;
-                }
                 &:hover {
                     background-color: rgba(66, 151, 194, 1);
                     @include transition (background-color 0.5s ease);
@@ -2409,6 +2431,17 @@ $brochure-width: 1200px;
             &[active="true"] {
                 border-left-color: #999;
             }
+        }
+    }
+    .rotate-wrap {
+        display: none;
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        z-index: 1;
+        color: rgba(66, 151, 194,1);
+        i {
+            margin-right: 5px;
         }
     }
 }

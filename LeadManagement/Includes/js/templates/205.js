@@ -132,6 +132,19 @@ var template = {
         me.companyLogo(me.agentData, ".js-header-logo", "white", "500");
         me.companyLogo(me.agentData, ".js-second-logo", "black", "500");
 
+        //this was moved from the generate-brochure file
+        el = main.find($(".js-agent-description"));
+        el.empty();
+        if (agentData.AgentProfile != '' && el != undefined && agentData.AgentProfile != null) {
+            var data = agentData.AgentProfile.replace(/<\/?[^>]+(>|$)/g, "");
+            me.flyerContent.agentDetail = data;
+            if (me.StepOne.currentDocument == 0 && me.template.layouts[3].layouts != '') {
+                el.append('<div class="js-edit-text edit-text" data-type="agent">' + me.limitWords(data, me.template.layouts[3].layouts[me.template.templayouts.agent].wordsnumber) + '</div>');
+            } else {
+                el.append(data);
+            };
+        };
+
         //add agent details
        me.addAgentData(agentData);
        // me.template.addAgentData(me, 0);

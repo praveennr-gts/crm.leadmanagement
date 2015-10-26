@@ -279,6 +279,30 @@
 				  				</figure> Listing Info (4 images)
 				  				<div class="dimensions">1 cover image, 3 thumb images</div>
 				  			</a>
+				  			<a class="newsletter-type common-type js-select-type" id="206" type="2" private="510">
+				  				<figure>
+				  					<span class="inside-object text" style="height: 15%; margin-top: 10%;"></span>
+				  					<span class="inside-object image" style="margin-top: 0; margin-bottom:0; height: 30%;"></span>
+				  					<span class="inside-object text" style="width: 23%; height: 13%; margin-top: 0;"></span>
+				  					<span class="inside-object text" style="width: 23%; height: 13%; margin-left: 2%; margin-top: 0;"></span>
+				  					<span class="inside-object text" style="width: 23%; height: 13%; margin-left: 2%; margin-top: 0;"></span>
+				  					<span class="inside-object text" style="width: 42%; display: inline-block; margin-top: 0; height: 15%;"></span>
+				  					<span class="inside-object text" style="margin-top: 0; width: 33%; height: 15%;"></span>
+				  				</figure>DE Open House (4 images)
+				  				<div class="dimensions">1 cover image, 3 thumb images</div>
+				  			</a>
+				  			<a class="newsletter-type common-type js-select-type" id="207" type="2" private="510">
+				  				<figure>
+				  					<span class="inside-object text" style="height: 15%; margin-top: 10%;"></span>
+				  					<span class="inside-object image" style="margin-top: 0; margin-bottom:0; height: 30%;"></span>
+				  					<span class="inside-object text" style="width: 23%; height: 13%; margin-top: 0;"></span>
+				  					<span class="inside-object text" style="width: 23%; height: 13%; margin-left: 2%; margin-top: 0;"></span>
+				  					<span class="inside-object text" style="width: 23%; height: 13%; margin-left: 2%; margin-top: 0;"></span>
+				  					<span class="inside-object text" style="width: 42%; display: inline-block; margin-top: 0; height: 15%;"></span>
+				  					<span class="inside-object text" style="margin-top: 0; width: 33%; height: 15%;"></span>
+				  				</figure>DE Just Listed (4 images)
+				  				<div class="dimensions">1 cover image, 3 thumb images</div>
+				  			</a>
 				  		</div>
 				  	</div>
 				  	<div class="note">* please select your option from the list above</div>
@@ -326,6 +350,7 @@
 
 	            		<!-- property flyer preview area -->
 	            		<div class="preview-area flyer-preview js-preview-area">
+	            			<a class="rotate-wrap js-rotate-image"><i class="icon-undo"></i>Rotate</a>
 	            			<div class="js-size-wrapper js-html-template keep-bounded">
 		            			<!-- content goes here -->
 	            			</div>

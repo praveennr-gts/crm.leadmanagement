@@ -146,10 +146,12 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                              $("#btn_printShowing").parent().hide();
                          }
 
-                         if (listingResult.IsBrokerListing || (listingResult.IdAgents && listingResult.IdAgents != '')) {
+                         // admin could print brochure for all properties
+                         // agents could print brochure for broker listings
+                         // for Warren Lewis etc, MLS listings might not be categorized as Broker Listings, so use IdAgents as backup
+                         if (showingPermissions == PermissionsEnum.FULL || listingResult.IsBrokerListing || (listingResult.IdAgents && listingResult.IdAgents != '')) {
                              $("#btn_generateBrochure").parent().show();
                          }
-
 
                          showingManager.render($("#dataListing"), $.extend({}, { Permissions: showingPermissions }, listingData));
 
@@ -160,7 +162,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          api.setViewCache("listingData", listingResult);
                          api.setViewCache("agentContactInfoCustom", listingResult.ContactListingAgentInfo);
                          
-                         if (listingResult.IsBrokerListing && config.enableListingImpression && showingPermissions == PermissionsEnum.FULL) {
+                         if (config.enableListingImpression && showingPermissions == PermissionsEnum.FULL) {
                              getListingImpressions(2); //initial mode...monthly impression data
                          }
 

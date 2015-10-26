@@ -4015,7 +4015,31 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   -webkit-transform: rotate(0deg) !important;
   transform: rotate(0deg) !important;
 }
-/* line 2238, ../sass/crm.scss */
+/* line 2291, ../sass/crm.scss */
+.step-two__center .newsletter-preview .edit-text .text {
+  line-height: 40px;
+  border-radius: 40px;
+  width: 40px;
+  height: 40px;
+}
+/* line 2296, ../sass/crm.scss */
+.step-two__center .newsletter-preview .edit-text .text i {
+  line-height: 40px;
+  font-size: 20px;
+}
+/* line 2305, ../sass/crm.scss */
+.step-two__center .flyer-preview .edit-text .text {
+  line-height: 60px;
+  border-radius: 60px;
+  width: 60px;
+  height: 60px;
+}
+/* line 2310, ../sass/crm.scss */
+.step-two__center .flyer-preview .edit-text .text i {
+  line-height: 60px;
+  font-size: 33px;
+}
+/* line 2317, ../sass/crm.scss */
 .step-two__center .edit-text {
   position: relative;
 }
@@ -4036,7 +4060,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   height: 100%;
   padding: 20px;
 }
-/* line 2251, ../sass/crm.scss */
+/* line 2330, ../sass/crm.scss */
 .step-two__center .edit-text .placeholder .text {
   cursor: pointer;
   background-color: rgba(66, 151, 194, 0.5);
@@ -4046,17 +4070,8 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   transition: background-color 0.5s ease;
   color: #FFF;
   display: inline-block;
-  line-height: 60px;
-  border-radius: 60px;
-  width: 60px;
-  height: 60px;
 }
-/* line 2261, ../sass/crm.scss */
-.step-two__center .edit-text .placeholder .text i {
-  font-size: 33px;
-  line-height: 60px;
-}
-/* line 2265, ../sass/crm.scss */
+/* line 2336, ../sass/crm.scss */
 .step-two__center .edit-text .placeholder .text:hover {
   background-color: #4297c2;
   -moz-transition: background-color 0.5s ease;
@@ -4131,6 +4146,19 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
 /* line 2322, ../sass/crm.scss */
 .step-two__center .arrow-navigation .right[active="true"] {
   border-left-color: #999;
+}
+/* line 2398, ../sass/crm.scss */
+.step-two__center .rotate-wrap {
+  display: none;
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  z-index: 1;
+  color: #4297c2;
+}
+/* line 2405, ../sass/crm.scss */
+.step-two__center .rotate-wrap i {
+  margin-right: 5px;
 }
 
 /* line 2329, ../sass/crm.scss */

@@ -34,6 +34,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     generateBrochure.lastKnownHeight = '';
     generateBrochure.themeIdOverride = [288];// id websites that need theme override
     generateBrochure.overrideTheme = false;
+    generateBrochure.rotation = 0;
 
     //modal parameters
     var settings = '';
@@ -122,7 +123,6 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     generateBrochure.privateTemplates = function (){
         var me = this;
         var subtype = $(".js-select-type");
-        me.agentData.IdWebsite
 
         subtype.each(function(index) {
             if ($(this).attr("private") != undefined && $(this).attr("private") != me.agentData.IdWebsite){
@@ -577,8 +577,24 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             me.drag(event)
         });
 
+        me.showRotateButton();
+
         //override default theme for certain website ids
         if (me.overrideTheme) me.useSpecificTheme(me.agentData.IdWebsite);
+    };
+
+    generateBrochure.showRotateButton = function(){
+        var me = this;
+        var button = $(".js-rotate-image");
+        var fp = $(".js-multiple-page[active='true'] .js-floor-plan");
+
+        (fp.length > 0) ? button.show() : button.hide();
+        button.off('click').on('click', function(){
+            if (fp.find('img').length > 0){
+                me.rotation = (me.rotation == 0) ? 270 : me.rotation - 90;
+                fp.attr('style', '-webkit-transform: rotate('+me.rotation+'deg); -moz-transform: rotate('+me.rotation+'deg); -ms-transform: rotate('+me.rotation+'deg); -o-transform: rotate('+me.rotation+'deg); transform: rotate('+me.rotation+'deg);');
+            }
+        });
     };
 
     generateBrochure.addEditTags = function (keep) {
@@ -646,6 +662,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                         break;
                     };
 
+                    me.showRotateButton();
                     me.lastKnownHeight = multiple[currentPage - 1].getBoundingClientRect().height;
 
                     //change the wrap size
@@ -730,7 +747,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                         }
                     });
                 }
-        //case: newsletters
+            //case: newsletters
             } else {
                 //loading the original image
                 link.empty().append('<img src="' + url + '" style="max-height:100px; max-width:' + el.width() + 'px"/>');
@@ -794,16 +811,10 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             el.append('M:' + agentData.AgentPhonePrimary);
         };
 
-        el = main.find($(".js-agent-description"));
+        el = main.find($(".js-agent-phone"));
         el.empty();
-        if (agentData.AgentProfile != '' && el != undefined && agentData.AgentProfile != null) {
-            var data = agentData.AgentProfile.replace(/<\/?[^>]+(>|$)/g, "");
-            this.flyerContent.agentDetail = data;
-            if (me.StepOne.currentDocument == 0 && me.template.layouts[3].layouts != '') {
-                el.append('<div class="js-edit-text edit-text" data-type="agent">' + this.limitWords(data, me.template.layouts[3].layouts[me.template.templayouts.agent].wordsnumber) + '</div>');
-            } else {
-                el.append(data);
-            };
+        if (agentData.AgentPhonePrimary != '' && el != undefined && agentData.AgentPhonePrimary != null) {
+            el.append(agentData.AgentPhonePrimary);
         };
     };
 
@@ -855,8 +866,9 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             var obj = me.template.layouts.filter(function (obj) {
                 return obj.name == type;
             });
-            var wordNumber = (me.template.wordsnumber != undefined) ? me.template.wordsnumber : obj[0].layouts[me.template.templayouts[type]].wordsnumber;
-
+            if (me.template.wordsnumber !== false) //wordsnumber is set to false when we don't want to limit the words number
+                var wordNumber = (me.template.wordsnumber !== undefined) ? me.template.wordsnumber : obj[0].layouts[me.template.templayouts[type]].wordsnumber;
+          
             //add br tags to the html 
             var content = $('.js-editing-textarea').val().replace(reg3, "<br/>");
             (type == "agent") ?
@@ -865,7 +877,11 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                 me.flyerContent.multipleEdits != '' ? me.flyerContent.multipleEdits[id].data = content : '';
  
             //TODO:rdumitrescu add description
-            el.empty().html(me.limitWords(content, wordNumber - (me.occurrences(content, '<br/>', false) * 6)) + me.editTextButton);
+            if (me.template.wordsnumber !== false) {
+                el.empty().html(me.limitWords(content, wordNumber - (me.occurrences(content, '<br/>', false) * 6)) + me.editTextButton);
+            } else {
+                el.empty().html(content);
+            }
             $(".js-edit-box").remove();
         });
     };
@@ -1356,9 +1372,9 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
 
         me.generateImage(width, height, me.imgTemp, flyer);
         if (me.template.imageasbackground == true){
-            $(target).append('<div originalImage="' + me.imgTemp + '" style="height: '+ height +'px; width:'+ width +'px; overflow:hidden; background-size: contain; background-size: '+ width +'px '+ height +'px; background-repeat: no-repeat; background-image: url(&#39;' + url + '&#39;);"></div>')
+            $(target).append('<div originalImage="' + me.imgTemp + '" style="height: '+ height +'px; width:'+ width +'px; overflow:hidden; background-size: contain; background-size: '+ width +'px '+ height +'px; background-repeat: no-repeat; background-image: url(&#39;' + url + '&#39;);"></div>');
         } else {
-            $(target).append('<img class="js-dropped-image" width="' + width + '" height="' + height + '" originalImage="' + me.imgTemp + '" src="' + url + '"></img>');
+            $(target).attr('bgcolor', 'transparent').append('<img class="js-dropped-image" width="' + width + '" height="' + height + '" originalImage="' + me.imgTemp + '" src="' + url + '"></img>');
         }
     };
 

@@ -7,11 +7,11 @@ var template = {
     "imageasbackground": false,
     "multipleagents": true, // for layouts with multiple agents (value: true or false)
     "pdfsettings": {
-        "page-height": "14.13in",
-        "page-width": "8.63in",
+        "page-height": "14.13in", //1124px
+        "page-width": "8.63in", // 1840px --> 130.2 Pixels/Inch
         "page-count": 1
     },
-    "wordsnumber": 150,
+    "wordsnumber": 200,
     "layouts": [{
         "name": "header",
         "layouts": [{
@@ -258,28 +258,15 @@ var template = {
             el = $(e.currentTarget),
             content = '';
 
-        content = el.find(".js-empty-this").html().replace(/<br\s*[\/]?>/gi, "\n").replace(/<\/?[^>]+(>|$)/g, "");
+        content = el.find(".js-empty-this").html()/*.replace(/<br\s*[\/]?>/gi, "\n").replace(/<\/?[^>]+(>|$)/g, "")*/;
 
         var html = '' +
             '<div class="js-edit-box edit-box small" style="min-height: 120px;"">' +
                 '<textarea class="js-editing-textarea textarea">' + content + '</textarea>' +
-                '<div style="margin:4px 0">' + 
-                    '<input class="js-radio-select" type="radio" name="option" option="0" value="In Contract"><label style="margin: 0 4px; vertical-align: text-bottom;">In Contract</label>' +
-                    '<input class="js-radio-select" type="radio" name="option" option="1" value="Active"><label style="margin: 0 4px; vertical-align: text-bottom;">Active</label>' +
-                    '<input class="js-radio-select" type="radio" name="option" option="2" value="Pending"><label style="margin: 0 4px; vertical-align: text-bottom;">Pending</label>' +
-                '</div>' +
                 '<div class="wrap-btn">' +
                     '<button type="button" class="js-cancel-editing btn btn-default">Cancel</button>' +
                     '<button type="button" class="js-done-editing btn btn-blue">Save</button>' +
                 '</div>' +
-                '<div class="js-info-overlay info-overlay">'+
-                  '<div><input name="name" type="text" placeholder="Name"></div>' +
-                  '<div><input name="value" type="text" placeholder="Value"></div>' +
-                  '<div>' +
-                    '<button style="margin-right: 4px;" type="button" class="js-cancel-adding btn btn-default">Cancel</button>' +
-                    '<button type="button" class="js-add-input btn btn-blue">Add</button>' +
-                  '</div>' +
-                '</div>'
             '</div>';
 
         //avoid having multiple boxes opened
@@ -290,9 +277,6 @@ var template = {
         //generate box content
         $(".js-preview-area:visible").append(html);
 
-        var val = $(".js-type-selector").attr("option");
-        $($(".js-radio-select")[val]).prop('checked', true);
-
         //button events
         $('.js-cancel-editing').on('click', function () {
             $(".js-edit-box").remove();
@@ -300,10 +284,7 @@ var template = {
 
         $('.js-done-editing').on('click', function () {
             var text = $(".js-editing-textarea").val().replace(/\r\n|\r|\n/g , "<br/>");
-            var input = $("input[type=radio]:checked").val();
-            var inputNo = $("input[type=radio]:checked").attr("option");
             $('.js-empty-this').empty().append(text);
-            $('.js-type-selector').empty().attr("option", inputNo).text(input);
             $(".js-edit-box").remove();
         });
     },
@@ -348,102 +329,104 @@ var template = {
 
                         //agent details
                         '<tr>' +
-                            '<td style="padding:60px 2%;"> ' +
+                            '<td style="padding:60px 0;"> ' +
                                 '<table width="100%" border="0" cellpadding="0" cellspacing="0"> ' +
-                                    '<tr> ' +
-                                    '<td width="22%" style="padding:10px 20px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;text-align: right; border-right:4px solid" valign="top">' +
-                                    '<table width="100%" border="0" cellpadding="0" cellspacing="0"> ' +
-                                    '<tr> ' +
-                                    '<td align="right" style="font-size: 20px; color: #000;">' +
-                                    '<br><br><br>'+
-        //edit zone #1
-        '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; text-align: right; font-size: 22px;">'+
-            '<tr>' +
-                '<td class="js-edit-text edit-text" type="custom">' +
-                    '<div class="js-empty-this" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; text-align: right; font-size: 22px; color: #000;">' +
-                    //the values such as "Prospect heights" and "Close to prospect park" should be available from listing data and not hardcoded
-                       
-                    '<div class="js-text-box js-property-city" style="text-align: right; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 23px; color: #1D1B25; padding:7px 0px; "></div><br><br>' +
-                    '<div class="js-text-box js-property-addressdisp" style="text-align: right; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 23px; color: #1D1B25;padding:7px 0px; "></div><br><br>' +
-                     '<div class="js-text-box js-property-bedbath" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; text-align: right; font-size: 23px;color: #1D1B25;padding:7px 0px; "></div>' +
-                    '</div>' +
-                    '<br><br><div class="js-type-selector" option="0" style="color: #D12B41; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 40px; text-align:right;padding:10px 0px; ">In Contract</div>' +
+                                    '<tr><td width="100%" class="js-property-address" style="padding-bottom: 20px; font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 40px; color: #000; text-align: center;"></td></tr>' +
+                                    '<tr>' +
+                                        '<td>' +
+                                            '<table width="100%" border="0" cellpadding="0" cellspacing="0"> ' +
+                                                '<tr>' +
+                                                    '<td width="22%" style="padding:10px 20px 10px 0; font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; text-align: right; border-right:2px solid #000" valign="top">' +
+                                                        '<table width="100%" border="0" cellpadding="0" cellspacing="0"> ' +
+                                                            '<tr> ' +
+                                                                '<td align="right" style="font-size: 20px; color: #000;">' +
+                                                                    //edit zone #1
+                                                                    '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; text-align: right; font-size: 22px;">'+
+                                                                        '<tr>' +
+                                                                            '<td class="js-edit-text edit-text" type="custom">' +
+                                                                                '<div class="js-empty-this" style="text-align: right;">' +
+                                                                                    '<div class="js-text-box js-property-city" style="text-align: right; font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 26px; color: #000; padding:7px 0px; "></div>' +
+                                                                                    '<br><br>' +
+                                                                                    '<div class="js-text-box js-property-addressdisp" style="text-align: right; font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 26px; color: #000;padding:7px 0px; "></div>' +
+                                                                                    '<br><br>' +
+                                                                                    '<div class="js-text-box js-property-bedbath" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; text-align: right; font-size: 26px;color: #000;padding:7px 0px; "></div>' +
+                                                                                    '<br><br>' +
+                                                                                    '<div class="js-text-box" style="color: #FF0000; font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 40px; text-align:right;padding:10px 0px;">ACTIVE</div>' +
+                                                                                    '<br><br>' +
+                                                                                    '<div class="js-text-box js-property-price" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 45px; color: #000; padding:7px 0px;"></div>'+
+                                                                                    '<br>' +
+                                                                                    '<div class="js-text-box" style="text-align: right; font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 17px; font-weight: 600; font-style: italic;color: #1D1B25; padding:7px 0px; ">Local Expertise. Global Exposure.</div>' +
+                                                                                 '</div>' +
+                                                                            '</td>' +
+                                                                        '</tr>' +
+                                                                    '</table> ' +
+                                                                '</td> ' +
+                                                            '</tr>' +
+                                                        '</table> ' +
+                                                    '</td> ' +
+                                                    '<td width="64%" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 23px; color: #000;" valign="top"> ' +
+                                                        '<table valign="top" width="100%" border="0" cellpadding="0" cellspacing="0" style="color: #000;"> ' +
+                                                            '<tr> ' +
+                                                                '<td valign="top" style="padding:0 0 0 10px;">' +
+                                                                    '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
+                                                                        '<tr><br></tr>' +
+                                                                        '<tr><td class="js-property-description" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; text-align:left; font-size: 22px; line-height: 1.1; color: #000; padding:10px 0;"></td></tr>' +
+                                                                    '</table>' +
+                                                                '</td> ' +
+                                                            '</tr>' +
+                                                            //agent details
+                                                            '<tr>' +
+                                                                '<td width="100%" style="padding:20px 0px 20px 15px; word-break: break-all;">' +
+                                                                    '<table class="js-left-agent" align="left" width="50%" border="0" cellpadding="0" cellspacing="0">' +
+                                                                        '<tr>' +
+                                                                            '<td align="left" valign="middle">' +
+                                                                                '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
+                                                                                    '<tr>' +
+                                                                                        '<td class="photo" align="left" valign="middle" style="padding:0;"></td>' +
+                                                                                    '</tr>' +
+                                                                                '</table>' +
+                                                                            '</td>' +
+                                                                            '<td class="js-font" align="left" style="text-align:left;" valign="middle">' +
+                                                                                '<div class="js-agent-name" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-weight:bold; font-size: 18px; color:#000;"></div>' +
+                                                                                '<div class="js-agent-phoneM" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 18px; color: #000;"></div>' +
+                                                                                '<div class="js-agent-email" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 16px; color: #000; word-break: break-word;"></div>' +
+                                                                            '</td>' +
+                                                                        '</tr>' +
+                                                                    '</table>' +
+
+                                                                    '<table class="js-right-agent" style="padding-left:5px;" align="left" width="50%" border="0" cellpadding="0" cellspacing="0">' +
+                                                                        '<tr>' +
+                                                                            '<td align="left" valign="middle">' +
+                                                                                '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
+                                                                                    '<tr>' +
+                                                                                        '<td class="photo" align="left" valign="middle" style="padding:0;"></td>' +
+                                                                                    '</tr>' +
+                                                                                '</table>' +
+                                                                            '</td>' +
+                                                                            '<td class="js-font" align="left" style="text-align:left;" valign="middle">' +
+                                                                                '<div class="js-agent-name" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-weight:bold; font-size: 18px; color:#000;"></div>' +
+                                                                                '<div class="js-agent-phoneM" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 18px; color: #000;"></div>' +
+                                                                                '<div class="js-agent-email" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 16px; color: #000; word-break: break-word;"></div>' +
+                                                                             '</td>' +
+                                                                        '</tr>' +
+                                                                    '</table>' +
+                                                                '</td>' +
+                                                            '</tr>' +
+                                                        '</table> ' +
+                                                    '</td>' +
+                                                '</tr>' +
+                                            '</table>' +
+                                        '</td>' +
+                                    '</tr> ' +
+                                '</table>' +
+                            '</td> ' +
+                        '</tr> ' +
+                    '</table>' +
                 '</td>' +
-            '</tr>' +
-        '</table> ' +
 
-        '<table>'+
-            '<br><br><tr><td class="js-property-price" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight: bold;font-size: 36px; color: #1D1B25;padding:7px 0px; "></td></tr>'+
-        '</table>' +
-        '<br><br><br>' +
-       '</td> ' +
-        '</tr>' +
-        '</table> ' +
-        '</td> ' +
-        '<td width="64%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 23px; color: #000;" valign="top"> ' +
-        '  <table valign="top" width="100%" border="0" cellpadding="0" cellspacing="0" style="color: #000;"> ' +
-        '<tr> ' +
-            '<td valign="top" style="padding:0 20px;">' +
-                '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
-                    '<tr><td class="js-property-address" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 40px; font-weight: bold; color: #000; text-align: center;"></td></tr>' +
-                    '<tr><td class="js-property-description" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; text-align:justify; font-size: 26px; color: #000; padding:10px 0;"></td></tr>' +
-                '</table>' +
-            '</td> ' +
-        '</tr>' +
-        //agent details
-        '<tr>' +
-            '<td width="100%" style="padding:20px 0px 20px 15px;">' +
-                '<table class="js-left-agent" align="left" width="50%" border="0" cellpadding="0" cellspacing="0">' +
-                    '<tr>' +
-                        '<td align="left" valign="middle">' +
-                            '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
-                                '<tr>' +
-                                    '<td class="photo" align="left" valign="middle" style="padding:0;"></td>' +
-                                '</tr>' +
-                            '</table>' +
-                        '</td>' +
-                        '<td class="js-font" align="left" style="text-align:left;" valign="middle">' +
-                            '<div class="js-agent-name" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 18px; color:#000;"></div>' +
-                            '<div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;"></div>' +
-                            '<div class="js-agent-email" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 17px; color: #000; word-break: break-word;"></div>' +
-                        '</td>' +
-                    '</tr>' +
-                '</table>' +
-
-                 '<table class="js-right-agent" style="padding-left:5px;" align="left" width="50%" border="0" cellpadding="0" cellspacing="0">' +
-                    '<tr>' +
-                        '<td align="left" valign="middle">' +
-                            '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
-                                '<tr>' +
-                                    '<td class="photo" align="left" valign="middle" style="padding:0;"></td>' +
-                                '</tr>' +
-                            '</table>' +
-                        '</td>' +
-                        '<td class="js-font" align="left" style="text-align:left;" valign="middle">' +
-                            '<div class="js-agent-name" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 18px; color:#000;"></div>' +
-                            '<div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;"></div>' +
-                            '<div class="js-agent-email" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 17px; color: #000; word-break: break-word;"></div>' +
-                        '</td>' +
-                    '</tr>' +
-                '</table>' +
-            '</td>' +
-        '</tr>' +
-
-        '</table> ' +
+                '</tr>' +
+            '</table>' +
         '</td>' +
-        '</tr> ' +
-        '</table>' +
-        ' </td> ' +
-        ' </tr> ' +
-        '</table>' +
-        '</td>' +
-
-
-        '</tr>' +
-
-
-        '</table>' +
-        '</td>' +
-        '</tr>' +
-        '</table>'
+    '</tr>' +
+'</table>'
 }
