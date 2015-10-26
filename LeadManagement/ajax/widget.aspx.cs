@@ -9,7 +9,6 @@ namespace LeadManagement.ajax
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            /*
             String returnValue = "";
             bool result = false;
             ProcessActionResult actionResult;
@@ -50,7 +49,6 @@ namespace LeadManagement.ajax
             if (!Response.IsClientConnected) return;
             returnValue = returnValue.Trim();
             Response.Write(returnValue);
-          */
         }
     }
 }
