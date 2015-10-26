@@ -710,7 +710,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         };
     };
 
-    generateBrochure.companyLogo = function (agentData, el, color, maxWidth) {
+    generateBrochure.companyLogo = function (agentData, el, color, maxWidth, height) {
         //logo handling
         var me = this;
         var el = $(".js-main-table:visible").find($(el)).empty();
@@ -759,6 +759,8 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
                     }).removeAttr("style");
                 });
             }
+            //if we have a specific logo height
+            if (typeof height !== "undefined") el.find('img').removeAttr("width").attr("height", height);
         } 
     };
 

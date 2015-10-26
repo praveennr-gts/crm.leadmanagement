@@ -9,6 +9,7 @@ namespace LeadManagement.ajax
     {
         protected void Page_Load(object sender, EventArgs e)
         {
+            /*
             String returnValue = "";
             bool result = false;
             ProcessActionResult actionResult;
@@ -47,10 +48,9 @@ namespace LeadManagement.ajax
             }
 
             if (!Response.IsClientConnected) return;
-            // TODO: enable for loader testing and then remove it!
-            // Thread.Sleep((int)TimeSpan.FromSeconds(3).TotalMilliseconds);
             returnValue = returnValue.Trim();
             Response.Write(returnValue);
+          */
         }
     }
 }

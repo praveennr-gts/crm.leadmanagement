@@ -2331,6 +2331,7 @@ $brochure-width: 1200px;
                 border-radius: $smallBoxSize;
                 width: $smallBoxSize;
                 height: $smallBoxSize;
+                top: calc(50% - 20px);
                 i {
                     line-height: $smallBoxSize;
                     font-size: $smallBoxSize / 2;
@@ -2345,6 +2346,7 @@ $brochure-width: 1200px;
                 border-radius: $boxSize;
                 width: $boxSize;
                 height: $boxSize;
+                top: calc(50% - 30px);
                 i {
                     line-height: $boxSize;
                     font-size: 33px;
@@ -2366,6 +2368,7 @@ $brochure-width: 1200px;
             height: 100%;
             padding: 20px;
             .text {
+                position: absolute;
                 cursor: pointer;
                 background-color: rgba(66, 151, 194, 0.5);
                 @include transition (background-color 0.5s ease);

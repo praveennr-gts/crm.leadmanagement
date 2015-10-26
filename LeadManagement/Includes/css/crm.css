@@ -4021,36 +4021,38 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   border-radius: 40px;
   width: 40px;
   height: 40px;
+  top: calc(50% - 20px);
 }
-/* line 2296, ../sass/crm.scss */
+/* line 2297, ../sass/crm.scss */
 .step-two__center .newsletter-preview .edit-text .text i {
   line-height: 40px;
   font-size: 20px;
 }
-/* line 2305, ../sass/crm.scss */
+/* line 2306, ../sass/crm.scss */
 .step-two__center .flyer-preview .edit-text .text {
   line-height: 60px;
   border-radius: 60px;
   width: 60px;
   height: 60px;
+  top: calc(50% - 30px);
 }
-/* line 2310, ../sass/crm.scss */
+/* line 2312, ../sass/crm.scss */
 .step-two__center .flyer-preview .edit-text .text i {
   line-height: 60px;
   font-size: 33px;
 }
-/* line 2317, ../sass/crm.scss */
+/* line 2319, ../sass/crm.scss */
 .step-two__center .edit-text {
   position: relative;
 }
-/* line 2241, ../sass/crm.scss */
+/* line 2322, ../sass/crm.scss */
 .step-two__center .edit-text[position="custom"] .placeholder .text {
   -moz-transform: translate(0, -33px);
   -ms-transform: translate(0, -33px);
   -webkit-transform: translate(0, -33px);
   transform: translate(0, -33px);
 }
-/* line 2243, ../sass/crm.scss */
+/* line 2324, ../sass/crm.scss */
 .step-two__center .edit-text .placeholder {
   position: absolute;
   top: 0;
@@ -4060,8 +4062,9 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   height: 100%;
   padding: 20px;
 }
-/* line 2330, ../sass/crm.scss */
+/* line 2332, ../sass/crm.scss */
 .step-two__center .edit-text .placeholder .text {
+  position: absolute;
   cursor: pointer;
   background-color: rgba(66, 151, 194, 0.5);
   -moz-transition: background-color 0.5s ease;

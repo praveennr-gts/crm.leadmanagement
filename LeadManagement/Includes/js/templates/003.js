@@ -7,8 +7,8 @@ var template = {
     "imageasbackground": false,
     "multipleagents": true, // for layouts with multiple agents (value: true or false)
     "pdfsettings": {
-        "page-height": "14.13in", //1124px
-        "page-width": "8.63in", // 1840px --> 130.2 Pixels/Inch
+        "page-height": "14.13in", // 1840px --> 130.2 Pixels/Inch
+        "page-width": "8.63in",  //1124px
         "page-count": 1
     },
     "wordsnumber": 200,
@@ -135,22 +135,26 @@ var template = {
         me.companyLogo(me.agentData, ".js-header-logo", "black", "550px");
         
         //add title
-        
-        el = main.find(".js-property-addressdisp");
-        if (listingData.AddrDisplay != '' && listingData.AddrDisplay != null) el.text(listingData.AddrDisplay);
+        el = main.find(".js-empty-this");
+        var html = '';
+        var br = '<br><br><br>';
+        var x = [listingData.AddrCity, listingData.AddrDisplay, listingData.Bedroom, listingData.BathsCombined];
+        for (i=0; i<x.length; i++){
+            if (x[i]!= '' && x[i]!= null){
+                if (i < 2) html += x[i] + br;
+                if (i == 2) html += x[i] + ' Bath / ' + x[i+1] + ' Bed';
+            }
+        }
+        el.append(html);
+ 
         el = main.find(".js-property-address");
         if (listingData.Address != '' && listingData.Address != null) el.text(listingData.Address);
-        el = main.find(".js-property-city");
-        if (listingData.AddrCity != '' && listingData.AddrCity != null) el.text(listingData.AddrCity);
         el = main.find(".js-property-price");
         if (listingData.Price != '' && listingData.Price != null) el.text(listingData.Price);
         el = main.find(".js-property-bath");
         if (listingData.BathsCombined != '' && listingData.BathsCombined != null) el.text(listingData.BathsCombined + ' Bath');
         el = main.find(".js-property-bed");
         if (listingData.Bedroom != '' && listingData.Bedroom != null) el.text(listingData.Bedroom + ' Bed');
-        el = main.find(".js-property-bedbath");
-        if (listingData.Bedroom != '' || listingData.Bedroom != null || listingData.BathsCombined != '' || listingData.BathsCombined != null) el.text(listingData.BathsCombined + ' Bath / ' + listingData.Bedroom + ' Bed');
-
 
         //add property description
         if (listingData.CommentsLong != '' && listingData.CommentsLong != null) {
@@ -258,11 +262,16 @@ var template = {
             el = $(e.currentTarget),
             content = '';
 
-        content = el.find(".js-empty-this").html()/*.replace(/<br\s*[\/]?>/gi, "\n").replace(/<\/?[^>]+(>|$)/g, "")*/;
+        content = el.find(".js-empty-this").html().replace(/<br\s*[\/]?>/gi, "\n");
 
         var html = '' +
             '<div class="js-edit-box edit-box small" style="min-height: 120px;"">' +
                 '<textarea class="js-editing-textarea textarea">' + content + '</textarea>' +
+                '<div style="margin:4px 0">' + 
+                    '<input class="js-radio-select" type="radio" name="option" option="0" value="In Contract"><label style="margin: 0 4px; vertical-align: text-bottom;">In Contract</label>' +
+                    '<input class="js-radio-select" type="radio" name="option" option="1" value="Active"><label style="margin: 0 4px; vertical-align: text-bottom;">Active</label>' +
+                    '<input class="js-radio-select" type="radio" name="option" option="2" value="Pending"><label style="margin: 0 4px; vertical-align: text-bottom;">Pending</label>' +
+                '</div>' +
                 '<div class="wrap-btn">' +
                     '<button type="button" class="js-cancel-editing btn btn-default">Cancel</button>' +
                     '<button type="button" class="js-done-editing btn btn-blue">Save</button>' +
@@ -277,14 +286,20 @@ var template = {
         //generate box content
         $(".js-preview-area:visible").append(html);
 
+        var val = $(".js-type-selector").attr("option");
+        $($(".js-radio-select")[val]).prop('checked', true);
+
         //button events
         $('.js-cancel-editing').on('click', function () {
             $(".js-edit-box").remove();
         });
 
         $('.js-done-editing').on('click', function () {
-            var text = $(".js-editing-textarea").val().replace(/\r\n|\r|\n/g , "<br/>");
+            var text = $(".js-editing-textarea").val().replace(/\r\n|\r|\n/g , "<br>");
+            var input = $("input[type=radio]:checked").val();
+            var inputNo = $("input[type=radio]:checked").attr("option");
             $('.js-empty-this').empty().append(text);
+            $('.js-type-selector').empty().attr("option", inputNo).text(input);
             $(".js-edit-box").remove();
         });
     },
@@ -303,7 +318,7 @@ var template = {
     "html": '<table class="main-table js-main-table" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' +
         '<tr>' +
          '<td>' +
-            '<table bgcolor="#FFF" class="js-main-container" width="1124" align="center" border="0" cellpadding="0" cellspacing="0">' +
+            '<table bgcolor="#FFF" class="js-main-container" width="1124" height="1840" align="center" border="0" cellpadding="0" cellspacing="0">' +
 
                 '<tr class="js-content-section js-theme-modifier" height="135" modifier-type="background">' +
                     '<td valign="middle" style="padding: 30px 55px 5px;">' +
@@ -315,7 +330,7 @@ var template = {
                     '</td>' +
                 '</tr>' +
 
-        '<tr class="js-content-section js-content-body" height="1205">' +
+        '<tr class="js-content-section js-content-body">' +
             '<td style="padding: 20px 1%; vertical-align: top;">' +
                 '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
                  '<tr>' +
@@ -341,22 +356,20 @@ var template = {
                                                             '<tr> ' +
                                                                 '<td align="right" style="font-size: 20px; color: #000;">' +
                                                                     //edit zone #1
-                                                                    '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; text-align: right; font-size: 22px;">'+
+                                                                    '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; text-align: right; font-size: 26px; color: #000;">'+
                                                                         '<tr>' +
                                                                             '<td class="js-edit-text edit-text" type="custom">' +
-                                                                                '<div class="js-empty-this" style="text-align: right;">' +
-                                                                                    '<div class="js-text-box js-property-city" style="text-align: right; font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 26px; color: #000; padding:7px 0px; "></div>' +
-                                                                                    '<br><br>' +
-                                                                                    '<div class="js-text-box js-property-addressdisp" style="text-align: right; font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 26px; color: #000;padding:7px 0px; "></div>' +
-                                                                                    '<br><br>' +
-                                                                                    '<div class="js-text-box js-property-bedbath" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; text-align: right; font-size: 26px;color: #000;padding:7px 0px; "></div>' +
-                                                                                    '<br><br>' +
-                                                                                    '<div class="js-text-box" style="color: #FF0000; font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 40px; text-align:right;padding:10px 0px;">ACTIVE</div>' +
-                                                                                    '<br><br>' +
-                                                                                    '<div class="js-text-box js-property-price" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 45px; color: #000; padding:7px 0px;"></div>'+
-                                                                                    '<br>' +
-                                                                                    '<div class="js-text-box" style="text-align: right; font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 17px; font-weight: 600; font-style: italic;color: #1D1B25; padding:7px 0px; ">Local Expertise. Global Exposure.</div>' +
-                                                                                 '</div>' +
+                                                                                '<div class="js-empty-this" style="text-align: right;"></div>' +
+                                                                            '</td>' +
+                                                                        '</tr>' +
+                                                                        '<tr>' +
+                                                                            '<td>' +
+                                                                                '<br><br>' +
+                                                                                '<div class="js-type-selector" option="0" style="color: #FF0000; font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 40px; text-align:right;">In Contract</div>' +
+                                                                                '<br><br>' +
+                                                                                '<div class="js-property-price" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 45px; color: #000; "></div>'+
+                                                                                '<br>' +
+                                                                                '<div style="text-align: right; font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 17px; font-weight: 600; font-style: italic;color: #1D1B25;">Local Expertise. Global Exposure.</div>' +
                                                                             '</td>' +
                                                                         '</tr>' +
                                                                     '</table> ' +
@@ -367,7 +380,7 @@ var template = {
                                                     '<td width="64%" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 23px; color: #000;" valign="top"> ' +
                                                         '<table valign="top" width="100%" border="0" cellpadding="0" cellspacing="0" style="color: #000;"> ' +
                                                             '<tr> ' +
-                                                                '<td valign="top" style="padding:0 0 0 10px;">' +
+                                                                '<td valign="top" height="520" style="padding:0 0 0 10px;">' +
                                                                     '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
                                                                         '<tr><br></tr>' +
                                                                         '<tr><td class="js-property-description" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; text-align:left; font-size: 22px; line-height: 1.1; color: #000; padding:10px 0;"></td></tr>' +
@@ -376,7 +389,7 @@ var template = {
                                                             '</tr>' +
                                                             //agent details
                                                             '<tr>' +
-                                                                '<td width="100%" style="padding:20px 0px 20px 15px; word-break: break-all;">' +
+                                                                '<td width="100%" style="padding:20px 0px 0 15px; word-break: break-all;">' +
                                                                     '<table class="js-left-agent" align="left" width="50%" border="0" cellpadding="0" cellspacing="0">' +
                                                                         '<tr>' +
                                                                             '<td align="left" valign="middle">' +
@@ -386,10 +399,10 @@ var template = {
                                                                                     '</tr>' +
                                                                                 '</table>' +
                                                                             '</td>' +
-                                                                            '<td class="js-font" align="left" style="text-align:left;" valign="middle">' +
-                                                                                '<div class="js-agent-name" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-weight:bold; font-size: 18px; color:#000;"></div>' +
-                                                                                '<div class="js-agent-phoneM" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 18px; color: #000;"></div>' +
-                                                                                '<div class="js-agent-email" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 16px; color: #000; word-break: break-word;"></div>' +
+                                                                            '<td class="js-font" align="left" style="text-align:left; padding:0 15px;" valign="middle">' +
+                                                                                '<div class="js-agent-name" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color:#000;"></div>' +
+                                                                                '<div class="js-agent-phoneM" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color: #000;"></div>' +
+                                                                                '<div class="js-agent-email" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color: #000; word-break: break-word;"></div>' +
                                                                             '</td>' +
                                                                         '</tr>' +
                                                                     '</table>' +
@@ -403,11 +416,11 @@ var template = {
                                                                                     '</tr>' +
                                                                                 '</table>' +
                                                                             '</td>' +
-                                                                            '<td class="js-font" align="left" style="text-align:left;" valign="middle">' +
-                                                                                '<div class="js-agent-name" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-weight:bold; font-size: 18px; color:#000;"></div>' +
-                                                                                '<div class="js-agent-phoneM" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 18px; color: #000;"></div>' +
-                                                                                '<div class="js-agent-email" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 16px; color: #000; word-break: break-word;"></div>' +
-                                                                             '</td>' +
+                                                                            '<td class="js-font" align="left" style="text-align:left; padding:0 15px;" valign="middle">' +
+                                                                                '<div class="js-agent-name" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color:#000;"></div>' +
+                                                                                '<div class="js-agent-phoneM" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color: #000;"></div>' +
+                                                                                '<div class="js-agent-email" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color: #000; word-break: break-word;"></div>' +
+                                                                            '</td>' +
                                                                         '</tr>' +
                                                                     '</table>' +
                                                                 '</td>' +

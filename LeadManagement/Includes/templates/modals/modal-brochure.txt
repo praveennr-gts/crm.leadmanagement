@@ -88,7 +88,7 @@
 				  				<div class="dimensions">8.5" × 11"</div>
 				  			</a>
 							
-							<a class="flyer-type common-type js-select-type" id="003" type="0">
+							<a class="flyer-type common-type js-select-type" id="003" type="0" private="328">
 				  				<figure>
 				  					<span class="inside-object text" style="height: 7%; margin-top: 10%;"></span>
 				  					<div style="height: 33%; margin-left: 11.5%; margin-right: 11.5%; margin-bottom: 2%;margin-top: 4%;">
