@@ -480,7 +480,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             });
         },
         filterCallback: function (selectedFilters) {
-
+        
             var formDataFilters = {};
             var displayFilters = {};
 
@@ -491,16 +491,17 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             if (overlay.length == 0) {
                 $("<div class='overlay'><i class='icon-spinner icon-spin'></i></div>").css({ height: height, top: top }).appendTo($("#myListings table"));
             }
-
+            api.saveSessionData("selectedFilters", selectedFilters);
             for (var key in selectedFilters) {
 
                 var arrKeyValues = [];
                 var arrKeyNames = [];
-
+                
                 if (key == "location") {
                     try {
                         selectedFilters["location"] = JSON.parse(selectedFilters["location"]);
                     } catch (ex) {
+                       
                         selectedFilters["location"] = [];
                     }
                 }
@@ -551,7 +552,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             var display = [];
             for (key in displayFilters) {
                 if (displayFilters[key] !== "" &&
-                    displayFilters[key] !== (api.getViewCache("curSymbol") + "0") && 
+                    displayFilters[key] !== (api.getViewCache("curSymbol") + "0") &&
                     displayFilters[key] !== (api.getViewCache("curSymbol") + "Max") &&
                     displayFilters[key] !== "0+" &&
                     displayFilters[key] !== "0 sq.ft." &&
@@ -590,7 +591,8 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                 $("#btn_saveCampaign").show(); //show campaign button only if other than custom filters selected as well
             }
 
-            api.saveSessionData("selectedFilters", selectedFilters);
+            
+            //api.saveSessionData("selectedFilters", selectedFilters);
             api.setViewCache("selectedFilters", selectedFilters);
 
             var oTable = $("#myListings table").DataTable();
@@ -739,7 +741,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             if (!this.wizardDripEmail) this.wizardDripEmail = new dripEmail(defaults);
             //do we need to pass callback?
             console.log(selectedListings);
-            
+
             this.wizardDripEmail.showWizard({ selectedListings: selectedListings }, $("#btn_drip > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
         },
 
