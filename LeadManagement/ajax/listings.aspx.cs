@@ -162,6 +162,8 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+
+                 
                 #region Detail
                 case PageAction.Detail:
                     {
@@ -178,8 +180,8 @@ namespace LeadManagement.Includes.ajax
                             {
                                 listing = curLoginUser.GetListing(ActionParameters.GetString("idlisting"));
                             }
-
-
+                            listing.DripMarketingCampaigns = CampaignController.GetDripMarketingCampaignsByIdListing(
+                                    ActionParameters.GetString("idlisting"), curLoginUser.Token);
                             listing.ContactListingAgentInfo =  curLoginUser.GetContactListingAgentInfo(listing.IdAgents);
                             result = new ProcessActionResult {Status = (listing != null), Data = new {listing=listing}};
                             returnValue = LeadManagementHelper.Serialize(result);
@@ -187,6 +189,20 @@ namespace LeadManagement.Includes.ajax
 
                         break;
                     }
+                #endregion
+                #region GetListingCalendarEvents
+                case PageAction.GetListingCalendarEvents:
+                    {
+                        if (!String.IsNullOrEmpty(ActionParameters.GetString("idlisting")))
+                        {
+                            List<CalendarEvent> dripCalendarEvents =
+                                curLoginUser.GetCalendarEvents(ActionParameters.GetString("idlisting"));
+                            result = new ProcessActionResult { Status = true, Data = new {DripCalendarEvents = dripCalendarEvents } };
+                            returnValue = LeadManagementHelper.Serialize(result);
+                        }
+                        break;
+                    }
+
                 #endregion
                 #region GetListingByMLSId
                 case PageAction.GetListingByMLSId:

@@ -34,6 +34,7 @@ namespace Gabriels.CRM.LeadManagement
         public string  DripMarketingWorkflowName { get; set; }
         public string Description { get; set; }
         public int IdLead { get; set; }
+        public string IdListing { get; set; }
         public string LeadName { get; set; }
         public List<int> IdContacts { get; set; }
         public string StartDate { get; set; }
@@ -49,11 +50,14 @@ namespace Gabriels.CRM.LeadManagement
             IdDripMarketingWorkflow = (Record.Table.Columns.Contains("IdDripMarketingWorkflow")) ?Convert.ToInt32(Record["IdDripMarketingWorkflow"]):0;
             DripMarketingWorkflowName = Convert.ToString(Record["DripMarketingWorkflowName"]);
             Description = (Record.Table.Columns.Contains("DripMarketingWorkflowDescription")) ? Convert.ToString(Record["DripMarketingWorkflowDescription"]) : "";
-            IdContacts = new List<int> { Convert.ToInt32(Record["IdContact"]) };
-            IdLead = Convert.ToInt32(Record["IdLead"]);
+            IdContacts = (Record.Table.Columns.Contains("IdContact"))
+                             ? new List<int> {Convert.ToInt32(Record["IdContact"])}
+                             : new List<int>();
+            IdLead = (Record.Table.Columns.Contains("IdLead")) ? Convert.ToInt32(Record["IdLead"]) : 0;
+            IdListing = (Record.Table.Columns.Contains("IdListing")) ? Convert.ToString(Record["IdListing"]) : null;
             MaxSequence = (Record.Table.Columns.Contains("MaxSequence")) ? Convert.ToInt32(Record["MaxSequence"]) : -1;
             Sequence = (Record.Table.Columns.Contains("Sequence")) ? Convert.ToInt32(Record["Sequence"]) : -1;
-            LeadName = Convert.ToString(Record["LeadName"]);
+            LeadName = (Record.Table.Columns.Contains("LeadName")) ? Convert.ToString(Record["LeadName"]):"";
             StartDate = (Record.Table.Columns.Contains("StartDate")) ? Convert.ToString(Record["StartDate"]) : "";
         }
         

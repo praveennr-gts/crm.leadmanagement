@@ -1,4 +1,4 @@
-﻿define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart", "modals/drip-email-new", "modals/upload-protected-manager", "modals/calendar-manager", "modals/contact-manager", "backbone", "ckeditor-jquery"], function (Mustache, UIManager, api, mobile, config, leadchart, dripEmail, protectedUpload, calendarManager, contactManager) {
+﻿define(["mustache", "uimanager", "api", "mobile", "config", "modals/workflow-manager", "modals/lead-chart", "modals/drip-email-new", "modals/upload-protected-manager", "modals/calendar-manager", "modals/contact-manager", "backbone", "ckeditor-jquery"], function (Mustache, UIManager, api, mobile, config, workflowManager,leadchart, dripEmail, protectedUpload, calendarManager, contactManager) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -7,7 +7,7 @@
             api.setViewCache("leadContext", null);
             api.setViewCache("idLead", options.id);
             api.setViewCache("colorArr", [{ Key: "Contract Received", Value: "#E8EEF1" }, { Key: "Beta Site Delivered", Value: "#6BAED6" }, { Key: "Site Implementation Deliverables Received", Value: "#5198CB" }, { Key: "Soft Launch Delivered", Value: "#A1D99B" }, { Key: "Site Launched", Value: "#4da944"}]);
-
+	
             this.render(options);
         },
 
@@ -114,6 +114,14 @@
             "click #btn_drip_campaign": "addDripCampaign"
         },
         addDripCampaign: function () {
+                var loadLeadData = $.proxy(this.loadLeadData, this);
+                if (!this.myWofkflowManager) this.myWofkflowManager = new workflowManager({ idlead: api.getViewCache("idLead"),
+                    type: 50,
+                    dripCampaigns: api.getViewCache("leadContext").DripMarketingCampaigns
+                });
+                this.myWofkflowManager.addDripCampaign(loadLeadData);
+            },
+        addDripCampaign_: function () {
 
             var loadLeadData = $.proxy(this.loadLeadData, this);
             api.getWorkflows({}, function (response) {

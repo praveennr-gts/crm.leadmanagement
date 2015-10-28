@@ -1,5 +1,5 @@
-define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings", "modals/xcelerateconnect-manager", "mobile", "config", "modals/lead-chart", "modals/calendar-manager", "modals/deal-manager", "modals/contact-manager", "modals/upload-protected-manager", "backbone"],
-    function (Mustache, UIManager, AddonManager, api, filter, xcelerateConnect, mobile, config, leadchart, calendarManager, dealManager, contactManager, protectedUpload) {
+define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager", "modals/filter-listings", "modals/xcelerateconnect-manager", "mobile", "config", "modals/lead-chart", "modals/calendar-manager", "modals/deal-manager", "modals/contact-manager", "modals/upload-protected-manager", "backbone"],
+    function (Mustache, UIManager, AddonManager, api, workflowManager, filter, xcelerateConnect, mobile, config, leadchart, calendarManager, dealManager, contactManager, protectedUpload) {
         return Backbone.View.extend({
             el: "#mainContentView",
 
@@ -237,7 +237,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                 var params = $.extend({}, formDataFilters, { "filters": JSON.stringify(filtersNoCustom), name: campaignName, idlead: api.getViewCache("idLead"), "status": false });
 
                 api.addLeadCampaign(params, function (data) {
-
                     if (data.Status) {
                         Growl.success({ title: "Add Listing Alert", text: "Add Listing Alert succeeded" });
                         loadLeadData();
@@ -246,13 +245,20 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                     }
                 });
             },
-
             showFilterListingsWizard: function () {
                 if (!this.filter) this.filter = new filter("Filter Listings", {}, $("#spinner_filter"), $("<i class='icon-spinner icon-spin'></i>"));
                 this.filter.showModal($.proxy(this.filterCallback, this), {});
             },
-
             addDripCampaign: function () {
+                var loadLeadData = $.proxy(this.loadLeadData, this);
+                if (!this.myWofkflowManager) this.myWofkflowManager = new workflowManager({ idlead: api.getViewCache("idLead"),
+                    type: 50,
+                    dripCampaigns: api.getViewCache("leadContext").DripMarketingCampaigns
+                });
+                this.myWofkflowManager.addDripCampaign(loadLeadData);
+            },
+            
+            addDripCampaign_: function () {
 
                 var loadLeadData = $.proxy(this.loadLeadData, this);
                 api.getWorkflows({}, function (response) {
@@ -509,7 +515,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/filter-listings"
                                     $.each(result.ListingSearchCampaigns, function (ind, ele) {
 
                                         //ele.SerializedFilters = JSON.parse(ele.SerializedFilters);
-                                        ele.Active = (ele.Active) ? 'Active' : 'Inactive';
+                                        ele.Active = (ele.Active=='Y') ? 'Active' : 'Inactive';
                                         ele.Ratio = ((ele.EmailOpened / ele.EmailSent) * 100).toFixed();
                                         ele.Frequency = getValueByKey([{ Key: 0, Value: "Daily" }, { Key: 1, Value: "Weekly" }, { Key: 2, Value: "Monthly"}], ele.Frequency);
                                         camp.push(ele);

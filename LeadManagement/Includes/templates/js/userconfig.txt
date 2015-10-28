@@ -21,6 +21,7 @@
 'enableListingImpression':false,
 'enableLocalCurrency':false,
 'enableShowings' : true,
+'enableListingWorkflow':false,
 		templates:{}
 };
     config = $.extend({ }, config, {{{options}}});

@@ -470,7 +470,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/widget.aspx", "Detail", params, callback);
     };
-    api.updateCustomWidgetConfigurationById = function(formData, callback) {
+    api.updateCustomWidgetConfigurationById = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/widget.aspx", "UpdateWidget", params, callback);
     };
@@ -481,6 +481,16 @@ define(['config'], function (config) {
 
 
     //------------------------------LISTINGS details showings and instructions-------------------
+    api.getListingCalendarEvents = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listings.aspx", "GetListingCalendarEvents", params, callback);
+
+    };
+    api.GetListingWorkflows = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listings.aspx", "GetListingWorkflows", params, callback);
+
+    };
     api.getListingRawDataById = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "GetListingRawDataById", params, callback);
@@ -1170,8 +1180,7 @@ define(['config'], function (config) {
 
     //--------------------------------SESSION STORAGE--------------------------------------
     api.saveSessionData = function (k, v) {
-
-        try {
+              try {
             if (window.sessionStorage) {
                 v = JSON.stringify(v);
                 if (v)
@@ -1191,7 +1200,7 @@ define(['config'], function (config) {
         var data = JSON.parse(window.sessionStorage.getItem(k));
         if (data) {
             try {
-                return apiDeserialize(data);
+               return apiDeserialize(data);
             } catch (ex) {
                 console.log(ex);
             }

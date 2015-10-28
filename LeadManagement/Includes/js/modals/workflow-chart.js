@@ -265,7 +265,7 @@
 		// End of filterCir definition
 	};
 
-	//Wrapping long text: http://bl.ocks.org/mbostock/7555321#index.html
+    //Wrapping long text: http://bl.ocks.org/mbostock/7555321#index.html
 	function wrap(text, width) {
 		text.each(function() {
 			var text = d3.select(this),

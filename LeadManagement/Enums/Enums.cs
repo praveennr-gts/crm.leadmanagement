@@ -4,6 +4,7 @@
     {
         ListingSearch = 10, 
         DripMarketing = 50,
+        ListingDripWorkflow = 60,
         MassEmail = 1000
     }
 
@@ -227,7 +228,9 @@
         GetRecurringEventById,
         GetMassEmailReciepientGroups,
         ConvertToImageAndUpload,
-        UpdateWidget
+        UpdateWidget,
+        GetListingWorkflows,
+        GetListingCalendarEvents
     }
 
     

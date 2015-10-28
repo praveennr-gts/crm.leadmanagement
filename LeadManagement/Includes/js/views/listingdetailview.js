@@ -1,5 +1,5 @@
-define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "modals/showing-manager", "modals/generate-brochure", "modals/upload-protected-manager", "modals/deal-manager", "backbone", "sapling"],
- function (Mustache, UIManager, AddonManager, api, mobile, config, showingManager, generateBrochure, protectedUpload, dealManager) {
+define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "modals/workflow-manager", "modals/showing-manager", "modals/generate-brochure", "modals/upload-protected-manager", "modals/deal-manager", "backbone", "sapling", "zabuto-calendar"],
+ function (Mustache, UIManager, AddonManager, api, mobile, config, workflowManager, showingManager, generateBrochure, protectedUpload, dealManager) {
      return Backbone.View.extend({
          el: "#mainContentView",
 
@@ -79,8 +79,10 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              }));
              $("#btn_propertyWebsite").parent().hide();
              $("#btn_generateBrochure").parent().hide();
+             $("#btn_workflow").parent().hide();
              var getListingImpressions = $.proxy(this.getListingImpressions, this);
              var getListingImpressionsChart = $.proxy(this.getListingImpressionsChart, this);
+             var getListingCalendarEvents = $.proxy(this.getListingCalendarEvents, this);
              UIManager.formatView(this);
              api.getListing({ "idlisting": api.getViewCache("idListing"), type: api.getViewCache("listingType") }, function (response) {
                  if (response.Status) {
@@ -90,6 +92,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          api.setViewCache("rawData", rawDataResponse.Data);
 
                          var showingPermissions;
+                         var enableListingWorkflow = false;
                          var adminOrListingAgent = false;
 
                          if (listingResult.IdAgents && listingResult.IdAgents != '') {
@@ -104,6 +107,12 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                              showingPermissions = PermissionsEnum.READONLY;
                          }
 
+                         if (options.enableListingWorkflow && (api.getUserType() == "Broker" ||
+                            (listingResult.IdAgents != "" && listingResult.IdAgents.indexOf(api.getIdUser()) > -1))) {
+                             enableListingWorkflow = true;
+                             $("#btn_workflow").parent().show();
+                         }
+
                          if (api.getViewCache("listingType") == ListingTypeEnum.POCKET ||
                              api.getViewCache("listingType") == ListingTypeEnum.OFFLINE) {
                              showingPermissions = PermissionsEnum.NONE;
@@ -113,15 +122,17 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          }
 
                          var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: $.extend({}, {
-                                    enableShowings: (showingPermissions == PermissionsEnum.FULL), 
-                                    enablePropertyWebsite: adminOrListingAgent && config.enablePropertyWebsite,
-                                    sellers: api.getViewCache("addon").getListingSeller()
-                                }, listingResult) });
+                             enableShowings: (showingPermissions == PermissionsEnum.FULL),
+                             enableListingWorkflow: enableListingWorkflow,
+                             enablePropertyWebsite: adminOrListingAgent && config.enablePropertyWebsite,
+                             sellers: api.getViewCache("addon").getListingSeller()
+                         }, listingResult)
+                         });
 
-                            $("#dataListing").html(listinghtml);
-                         
+                         $("#dataListing").html(listinghtml);
+
                          api.getViewCache("addon").displayListingDetailCREST();
-                         
+
                          var file = new protectedUpload({ IdSource: api.getViewCache("idListing"),
                              IdFileType: FileTypeEnum.LISTING,
                              "displayFilesEle": $("#dataListing").find("#Docs")
@@ -161,7 +172,10 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          api.setViewCache("listingPrice", listingResult.PriceUnformatted);
                          api.setViewCache("listingData", listingResult);
                          api.setViewCache("agentContactInfoCustom", listingResult.ContactListingAgentInfo);
-                         
+
+
+                         getListingCalendarEvents();
+
                          if (config.enableListingImpression && showingPermissions == PermissionsEnum.FULL) {
                              getListingImpressions(2); //initial mode...monthly impression data
                          }
@@ -229,8 +243,67 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              "click #btn_printImpressions": "printImpressions",
              "click #btn_generateBrochure": "generateBrochure",
              "click #btn_propertyWebsite": "getPropertyWebsite",
-             "click #btn_printSellerReport": "printSellerReport"
+             "click #btn_printSellerReport": "printSellerReport",
+             "click #btn_workflow": "addDripCampaign"
 
+         },
+         getListingCalendarEvents: function () {
+             $("#ListingCalendar").empty();
+             $("#ListingCalendarEvents").empty();
+             api.getListingCalendarEvents({ idlisting: api.getViewCache("idListing") }, function (response) {
+                 var dripCalendarEvents = response.Data.DripCalendarEvents || [];
+
+                 var eventDataMapped = $.map(dripCalendarEvents, function (ele, ind) {
+                     return { "badge": true,
+                         "title": ele.Title,
+                         "date": getShortDateString(new Date(ele.StartDate), "yyyy-mm-dd"),
+                         "eventData": ele
+                     };
+                 });
+
+                 $("#ListingCalendar").zabuto_calendar({
+                     show_previous: true,
+                     show_next: true,
+                     cell_border: true,
+                     today: true,
+                     show_days: true,
+                     weekstartson: 0,
+                     nav_icon: {
+                         prev: '<i class="icon-chevron-left"></i>',
+                         next: '<i class="icon-chevron-right"></i>'
+                     },
+                     data: eventDataMapped,
+                     action: function () {
+                         var date = $("#" + this.id).data("date");
+                         //var title = $("#" + this.id).data("title");
+                         var hasevent = $("#" + this.id).data("hasEvent");
+                         if (hasevent) {
+                             var allevents = eventDataMapped.filter(function (e) {
+                                 return e.date == date;
+                             });
+                             //TODO: fancy display, what else we might want....
+                             var html = Mustache.render($("#tpl_events").html(), { date: date, events: allevents });
+                             $("#ListingCalendarEvents").html(html);
+                         } else {
+                             $("#ListingCalendarEvents").html('');
+                         }
+                         return true;
+                     }
+                 });
+
+             });
+
+         },
+         addDripCampaign: function () {
+             // callback - what do we do after workflow is added
+             if (!this.wofkflow_manager) {
+                 this.wofkflow_manager = new workflowManager({ idlisting: api.getViewCache("idListing"),
+                     type: 60,
+                     dripCampaigns: api.getViewCache("listingData").DripMarketingCampaigns
+                 });  
+             }
+             var getListingCalendarEvents = $.proxy(this.getListingCalendarEvents, this);
+             this.wofkflow_manager.addDripCampaign(getListingCalendarEvents, true);
          },
          getListingImpressionReportData: function (mode, template, callback) {
              api.setViewCache("chartModeOption", mode);

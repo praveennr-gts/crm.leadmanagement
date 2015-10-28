@@ -56,20 +56,27 @@
 		{{/enableShowings}}
     </div>   
 
-     <!--Showing Info -->
-
-	<div class="col-md-8">
-		<div id="Impressions"></div>
-		<div id="Instructs"></div>
-	    <div id="Showings"></div>
-		{{^enableShowings}}
-			<div id="Docs"></div>
-		{{/enableShowings}}
-	    
-	</div>
+         <!--Showing Info -->
+   {{#enableListingWorkflow}}
+    <div class="col-md-8">
+        <div class="row">
+            <div class="col-md-8"><div id="ListingCalendar"></div></div>
+            <div class="col-md-4"><div id="ListingCalendarEvents"   style="overflow: auto;height: 264px;"></div>
+            </div>
+        </div>   
+    </div>
+    {{/enableListingWorkflow}}
+    <div class="col-md-8">
+        <div id="Impressions"></div>
+        <div id="Instructs"></div>
+        <div id="Showings"></div>
+        {{^enableShowings}}
+        <div id="Docs"></div>
+        {{/enableShowings}}
+    </div>
 
   
-</div>
+	</div>
 
 
 

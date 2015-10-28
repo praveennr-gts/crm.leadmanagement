@@ -156,6 +156,7 @@
     <Content Include="Billing\js\vendor\modernizr.js" />
     <Content Include="Billing\js\vendor\placeholder.js" />
     <Content Include="Impersonate.aspx" />
+    <!--Content Include="Includes\css\accordion.css" /-->
     <Content Include="Includes\css\application.css" />
     <Content Include="Includes\css\crm.css" />
     <Content Include="Includes\css\fonts.css" />
@@ -165,6 +166,7 @@
     <Content Include="Includes\css\print.css" />
     <Content Include="Includes\css\screen.css" />
     <Content Include="Includes\css\star-rating.css" />
+    <Content Include="Includes\css\zabuto_calendar.min.css" />
     <Content Include="Includes\data\realplusdata.txt" />
     <Content Include="Includes\fonts\glyphicons-halflings-regular.svg">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
@@ -513,6 +515,7 @@
     <Content Include="Includes\js\libs\propertyParser.js" />
     <Content Include="Includes\js\libs\require.js" />
     <Content Include="Includes\js\libs\star-rating.min.js" />
+    <Content Include="Includes\js\libs\zabuto_calendar.min.js" />
     <Content Include="Includes\js\modals\calendar-manager.js" />
     <Content Include="Includes\js\modals\chartwidget-manager.js" />
     <Content Include="Includes\js\modals\contact-manager.js" />
@@ -526,7 +529,8 @@
     <Content Include="Includes\js\modals\team-manager.js" />
     <Content Include="Includes\js\modals\upload-manager.js" />
     <Content Include="Includes\js\modals\upload-protected-manager.js" />
-    <Content Include="Includes\js\modals\work-flow.js" />
+    <Content Include="Includes\js\modals\workflow-chart.js" />
+    <Content Include="Includes\js\modals\workflow-manager.js" />
     <Content Include="Includes\js\modals\xcelerateconnect-manager.js" />
     <Content Include="Includes\js\remote\api.js" />
     <Content Include="Includes\js\remote\browser.js" />
@@ -627,6 +631,7 @@
     <Content Include="Includes\templates\custom\modals\modal-filter-listings\328.txt" />
     <Content Include="Includes\templates\custom\modals\modal-filter-listings\352.txt" />
     <Content Include="Includes\templates\custom\modals\modal-filter-listings\483.txt" />
+    <!--Content Include="Includes\templates\custom\pocketlistingdetail\258.txt" /-->
     <Content Include="Includes\templates\expiredlistingmanager.txt" />
     <Content Include="Includes\templates\media.txt" />
     <Content Include="Includes\templates\misc\chartwidget.txt" />

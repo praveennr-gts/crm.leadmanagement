@@ -59,7 +59,7 @@ namespace Gabriels.CRM.LeadManagement
         List<string> GetPredefinedTagValues();
         List<KeyValuePair<int, string>> GetContactGroups();
         List<KeyValuePair<int, string>> GetServiceProviderCategories();
-        List<DripMarketingWorkflow> GetDripMarketingWorkflows();
+        List<DripMarketingWorkflow> GetDripMarketingWorkflows(int IdCampaignType = 50);
 
         List<WorkflowTask> GetDripMarketingCampaignById(int IdCampaign);
         List<ListingSearchCampaign> GetListingSearches();
@@ -99,7 +99,7 @@ namespace Gabriels.CRM.LeadManagement
         List<KeyValuePair<string, int>> GetCustomerAllStatus();
         List<GTSCustomerLaunchStatus> GetCustomerStatusById(int IdLead);
         List<Listing> GetListingsByIds(string Ids);
-        List<CalendarEvent> GetCalendarEvents();
+        List<CalendarEvent> GetCalendarEvents(string IdListing = null);
         List<RecurringEvent> GetRecurringEvents();
         RecurringEvent GetRecurringEventById(int Id);
         List<FollowUpLead> GetFollowUpLeads();

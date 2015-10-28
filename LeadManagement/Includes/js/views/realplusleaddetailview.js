@@ -1,4 +1,4 @@
-define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart", "modals/calendar-manager", "modals/deal-manager", "modals/contact-manager", "backbone"], function (Mustache, UIManager, api, mobile, config, leadchart, calendarManager, dealManager, contactManager) {
+define(["mustache", "uimanager", "api", "mobile", "config",  "modals/workflow-manager","modals/lead-chart", "modals/calendar-manager", "modals/deal-manager", "modals/contact-manager", "backbone"], function (Mustache, UIManager, api, mobile, config, workflowManager,leadchart, calendarManager, dealManager, contactManager) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -66,6 +66,14 @@ define(["mustache", "uimanager", "api", "mobile", "config", "modals/lead-chart",
             "click #btn_drip_campaign": "addDripCampaign"
         },
         addDripCampaign: function () {
+            var loadLeadData = $.proxy(this.loadLeadData, this);
+            if (!this.myWofkflowManager) this.myWofkflowManager = new workflowManager({ idlead: api.getViewCache("idLead"),
+                type: 50,
+                dripCampaigns: api.getViewCache("leadContext").DripMarketingCampaigns
+            });
+            this.myWofkflowManager.addDripCampaign(loadLeadData);
+        },
+        addDripCampaign_: function () {
 
             var loadLeadData = $.proxy(this.loadLeadData, this);
 

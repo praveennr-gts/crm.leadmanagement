@@ -106,14 +106,15 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Get Events
-        public static List<CalendarEvent> GetEvents(int IdAccountGroup, int IdAccount, string IdAgent)
+        public static List<CalendarEvent> GetEvents(int IdAccountGroup, int IdAccount, string IdAgent, string IdListing)
         {
             List<CalendarEvent> events = new List<CalendarEvent>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                 new SqlParameter("@IdAccount", IdAccount),
-                                                new SqlParameter("@IdAgent", IdAgent)
+                                                new SqlParameter("@IdAgent", IdAgent),
+                                                new SqlParameter("@IdListing", IdListing)
                                             };
             try
             {

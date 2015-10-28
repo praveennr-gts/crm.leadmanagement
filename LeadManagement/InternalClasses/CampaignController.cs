@@ -242,14 +242,16 @@ namespace Gabriels.CRM.LeadManagement
         /// </summary>
         /// <param name="IdAccount"></param>
         /// <param name="IdAccountGroup"></param>
+        /// <param name="IdCampaignType"></param>
         /// <returns></returns>
-        public static List<DripMarketingWorkflow> GetDripMarketingWorkflows(int IdAccount, int IdAccountGroup)
+        public static List<DripMarketingWorkflow> GetDripMarketingWorkflows(int IdAccount, int IdAccountGroup, int IdCampaignType)
         {
             List<DripMarketingWorkflow> lstWorkflows = new List<DripMarketingWorkflow>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdAccount", IdAccount),
-                                               new SqlParameter("@IdAccountGroup", IdAccountGroup)
+                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                               new SqlParameter("@IdCampaignType", IdCampaignType)
                                            };
 
             try
@@ -358,6 +360,7 @@ namespace Gabriels.CRM.LeadManagement
 
             return lstCampaigns;
         }
+
         public static List<DripMarketingCampaign> GetDripMarketingCampaignsByIdLead(int IdLead, string AuthenticationToken)
         {
             List<DripMarketingCampaign> lstCampaigns = new List<DripMarketingCampaign>();
@@ -380,6 +383,32 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException(String.Format("Retrieving Lead Campaigns for {0} Error ", IdLead), ex));
+
+            }
+
+            return lstCampaigns;
+        }
+        public static List<DripMarketingCampaign> GetDripMarketingCampaignsByIdListing(string IdListing, string AuthenticationToken)
+        {
+            List<DripMarketingCampaign> lstCampaigns = new List<DripMarketingCampaign>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdListing", IdListing),
+                                               new SqlParameter("@AuthenticationToken", AuthenticationToken)
+                                           };
+
+            try
+            {
+                DataSet leadCampaigns = DbHelperSQL.RunProcedure("usp_CRM_GetCampaignsByIdListing", parameters, "ListingCampaigns");
+                if (leadCampaigns != null)
+                {
+                    lstCampaigns.AddRange(from DataRow record in leadCampaigns.Tables[0].Rows select new DripMarketingCampaign(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving Listing Campaigns for {0} Error ", IdListing), ex));
 
             }
 
@@ -577,14 +606,21 @@ namespace Gabriels.CRM.LeadManagement
         }
 
 
-        public static bool AddDripMarketingCompaign (int IdLead, int IdDripMarketingWorkflow, string CreatedBy, string StartDate)
+        public static bool AddDripMarketingCompaign(int IdLead, int IdDripMarketingWorkflow, string CreatedBy, string StartDate, string IdListing, 
+            int IdAccount, int IdAccountGroup, string IdAgent, int IdCampaignType)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdLead", IdLead),
                                                 new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow),
                                                 new SqlParameter("@CreatedBy ", CreatedBy),
-                                                new SqlParameter("@StartDate ", StartDate)
+                                                new SqlParameter("@StartDate ", StartDate),
+
+                                                new SqlParameter("@IdListing", IdListing),
+                                                new SqlParameter("@IdAccount", IdAccount),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@IdAgent", String.IsNullOrEmpty(IdAgent)? "":IdAgent),
+                                                new SqlParameter("@IdCampaignType", IdCampaignType)
                                             };
             try
             {
@@ -598,6 +634,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
+        
         #endregion
 
         #region Helper Methods

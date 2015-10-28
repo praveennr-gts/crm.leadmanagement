@@ -726,9 +726,9 @@ namespace Gabriels.CRM.LeadManagement
         //{
         //    return ListingController.GetFitleredAgents(Website, Filters);
         //}
-        public List<CalendarEvent> GetCalendarEvents()
+        public List<CalendarEvent> GetCalendarEvents(string IdListing = null)
         {
-            return CalendarController.GetEvents(IdAccountGroup, IdAccount, (UserType == UserType.Agent) ? IdUser : null);
+            return CalendarController.GetEvents(IdAccountGroup, IdAccount, (UserType == UserType.Agent) ? IdUser : null, IdListing);
         }
 
         public List<RecurringEvent> GetRecurringEvents()
@@ -908,9 +908,9 @@ namespace Gabriels.CRM.LeadManagement
             ListingSearchCampaign lSearch = CampaignController.GetListingSearchById(ID, Token);
             return lSearch;
         }
-        public List<DripMarketingWorkflow> GetDripMarketingWorkflows()
+        public List<DripMarketingWorkflow> GetDripMarketingWorkflows(int IdCampaignType = (int)CampaignType.DripMarketing)
         {
-            return CampaignController.GetDripMarketingWorkflows(IdAccount, IdAccountGroup);
+            return CampaignController.GetDripMarketingWorkflows(IdAccount, IdAccountGroup, IdCampaignType);
         }
         public List<EventTemplateAssociation> GetEventTemplateAssociations()
         {
@@ -1452,21 +1452,43 @@ namespace Gabriels.CRM.LeadManagement
 
                         #endregion
 
-                        #region Case AddDripMarketingCampaign
+                   #region Case AddDripMarketingCampaign
 
                     case PageAction.AddDripMarketingCampaign:
-
-
+                        int driptype = (Parameters.Exists("type")
+                                        ? Parameters.GetInt("type")
+                                        : (int) CampaignType.DripMarketing);
                         status = CampaignController.AddDripMarketingCompaign(Parameters.GetInt("idlead"), 
                                                                              Parameters.GetInt("dripmarketingworkflow"), 
                                                                              IdUser,
-                                                                             Parameters.GetString("StartDate"));
+                                                                             Parameters.GetString("StartDate"),
+                                                                             Parameters.GetString("IdListing"),
+                                                                             IdAccount, 
+                                                                             IdAccountGroup,
+                                                                            (UserType==UserType.Broker)?"":IdUser,
+                                                                     driptype);
+                        List<DripMarketingCampaign> dripMarketing = null;
+                        if(status)
+                        {
+                            if (driptype == (int)CampaignType.DripMarketing)
+                            {
+                                dripMarketing = CampaignController.GetDripMarketingCampaignsByIdLead(Parameters.GetInt("idlead"), this.Token);
+                            }
+                            else if (driptype == (int)CampaignType.ListingDripWorkflow)
+                            {
+                                dripMarketing =
+                                CampaignController.GetDripMarketingCampaignsByIdListing(
+                                    Parameters.GetString("IdListing"), this.Token);
+                            }
+                        }
+                        
 
                         return new ProcessActionResult
                         {
                             Status = status,
                             Message =
-                                (status) ? "" : "Error Adding Campaign"
+                                (status) ? "" : "Error Adding Campaign",
+                            Data = new { DripCampaigns = (status) ? dripMarketing : null }
                         };
 
                     #endregion

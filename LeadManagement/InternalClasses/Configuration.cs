@@ -49,7 +49,8 @@ namespace Gabriels.CRM.LeadManagement
                     enableServiceProvider=false,
                     enableListingImpression = false,
                     enableShowings = true,
-                    enableLocalCurrency = false
+                    enableLocalCurrency = false,
+                    enableListingWorkflow = false
                 };
         #endregion
 

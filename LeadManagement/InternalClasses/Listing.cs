@@ -14,6 +14,7 @@ namespace Gabriels.CRM.LeadManagement
         private Dictionary<string, string> _Source = new Dictionary<string, string>();
         private bool _UsePriceLocal = false;
         
+        
         //"AgentDirectoryNames",
         //"AgentDirectoryEmails",
         //"AgentDirectoryPhonePrimaries",
@@ -510,6 +511,7 @@ namespace Gabriels.CRM.LeadManagement
         
 
         private int _NumberOfPhotos = 6;
+        public List<DripMarketingCampaign> DripMarketingCampaigns = new List<DripMarketingCampaign>();
         public Listing(Dictionary<string, string> EneListingRecord, Website Website = null, int NOfPhotos = 6, bool UsePriceLocal = false)
         {
             this._EneListing = EneListingRecord;
@@ -518,6 +520,7 @@ namespace Gabriels.CRM.LeadManagement
             this.IdWebsite = Website != null ? Website.IdWebsite : -1;
             this._UsePriceLocal = UsePriceLocal;
             _NumberOfPhotos = NOfPhotos;
+           
         }
 
         public Listing(string JsonListingInfo, string IdPocketListing, string Type, int NOfPhotos = 6)
@@ -599,15 +602,13 @@ namespace Gabriels.CRM.LeadManagement
         }
         private string FormatCurrency(string CurrencyCode,double Amount)
         {
-            var culture = (from c in CultureInfo.GetCultures(CultureTypes.SpecificCultures)
+           var culture = (from c in CultureInfo.GetCultures(CultureTypes.SpecificCultures)
                            let r = new RegionInfo(c.LCID)
-                           where r != null
-                           && r.ISOCurrencySymbol.ToUpper() == CurrencyCode.ToUpper()
+                           where r != null && r.ISOCurrencySymbol.ToUpper() == CurrencyCode.ToUpper()
                            select c).FirstOrDefault();
-
             if (culture == null)
                 return Amount.ToString("0.00");
-
+            culture.NumberFormat.CurrencyGroupSeparator = ".";
             return string.Format(culture, "{0:C0}", Amount);
         }
         #endregion

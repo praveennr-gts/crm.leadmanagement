@@ -65,8 +65,11 @@ namespace LeadManagement.Includes.ajax
                 #region GetWorkflows
                 case PageAction.GetWorkflows:
                     {
-                        
-                        List<DripMarketingWorkflow> workflows = curLoginUser.GetDripMarketingWorkflows();
+
+                        int idCampaignType = ActionParameters.GetInt("type") > 0
+                                                              ? ActionParameters.GetInt("type")
+                                                              : (int)CampaignType.DripMarketing;
+                        List<DripMarketingWorkflow> workflows = curLoginUser.GetDripMarketingWorkflows(idCampaignType);
 
                         actionResult = new ProcessActionResult {Status = true, Data = new {workflows = workflows}};
                         returnValue = LeadManagementHelper.Serialize(actionResult);
