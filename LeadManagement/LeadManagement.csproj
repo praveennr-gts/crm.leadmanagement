@@ -636,6 +636,7 @@
     <Content Include="Includes\templates\media.txt" />
     <Content Include="Includes\templates\misc\chartwidget.txt" />
     <Content Include="Includes\templates\misc\impressions.txt" />
+    <Content Include="Includes\templates\misc\listingevents.txt" />
     <Content Include="Includes\templates\misc\printimpressions.txt" />
     <Content Include="Includes\templates\misc\printshowings.txt" />
     <Content Include="Includes\templates\misc\renderwidget.txt" />

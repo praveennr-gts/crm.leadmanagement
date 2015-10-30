@@ -116,13 +116,4 @@
     </li>
 </script>
 <%={{ }}=%>
-{{=<% %>=}}
-<script type="text/mustache-template" id="tpl_events">   
-        <h4>{{date}}</h4>
-        <ol>
-        {{#events}}
-            <li>{{title}}</li>
-        {{/events}}
-        </ol>   
-</script>
-<%={{ }}=%>
+

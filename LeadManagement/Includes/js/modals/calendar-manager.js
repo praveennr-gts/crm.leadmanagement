@@ -21,11 +21,11 @@
 
         var modalCallback = function (formData, modalComplete) {
             if (!formData.isAllDay) formData.isAllDay = "N";
-            if (formData.isRepeating == "Y"){
+            if (formData.isRepeating == "Y") {
                 var days = repeatDays(formData.days);
-                formData = $.extend({}, formData, { 
-                    "title": formData.eventTitle, 
-                    "startDate": formData.startDate + " " + formData.startTime, 
+                formData = $.extend({}, formData, {
+                    "title": formData.eventTitle,
+                    "startDate": formData.startDate + " " + formData.startTime,
                     "endDate": formData.endDate + " " + formData.endTime,
                     "repeatDays": (days != '') ? days : days
                 });
@@ -36,10 +36,10 @@
                     }
                 });
             } else {
-                formData = $.extend({}, formData, { 
-                    "title": formData.eventTitle, 
-                    "startDate": formData.date + " " + formData.startTime, 
-                    "endDate": formData.date + " " + formData.endTime 
+                formData = $.extend({}, formData, {
+                    "title": formData.eventTitle,
+                    "startDate": formData.date + " " + formData.startTime,
+                    "endDate": formData.date + " " + formData.endTime
                 });
 
                 api.addCalendarEvent(formData, function (result) {
@@ -66,7 +66,7 @@
 
         var modalInit = function (modal) {
             //STATE 1: add event
-            modal.attr({'state': 1, 'allday': false, 'repeat': false});
+            modal.attr({ 'state': 1, 'allday': false, 'repeat': false });
             //uncheck both "all day" and "repeat" inputs when modal is initialized
             modal.find(".js-uncheck").iCheck("uncheck");
         };
@@ -90,6 +90,8 @@
             "endTime": "9:30 AM"
         }, modalOptions);
 
+
+
         var modalCallback;
         if (!modalOptions.allowUpdate) {
             modalOptions.title = "View Event";
@@ -100,19 +102,19 @@
             modalCallback = function (formData, modalComplete) {
                 var checked = $("input[name='isRepeating']").is(':checked');
                 if (!formData.isAllDay) formData.isAllDay = "N";
-                if (formData.isRepeating == "Y" && checked){
+                if (formData.isRepeating == "Y" && checked) {
                     var days = repeatDays(formData.days);
-                    formData = $.extend({}, formData, { 
+                    formData = $.extend({}, formData, {
                         "idrecurringevent": modalOptions.idRecurringEvent,
-                        "title": formData.eventTitle, 
-                        "startDate": formData.startDate + " " + formData.startTime, 
+                        "title": formData.eventTitle,
+                        "startDate": formData.startDate + " " + formData.startTime,
                         "endDate": formData.endDate + " " + formData.endTime,
                         "repeatDays": (days != '') ? days : days,
                         "idevent": modalOptions.idevent,
                         "IdEventStatus": modalOptions.status
                     });
                 } else {
-                    formData = $.extend({}, formData, { 
+                    formData = $.extend({}, formData, {
                         "title": formData.eventTitle,
                         "startDate": formData.date + " " + formData.startTime,
                         "endDate": formData.date + " " + formData.endTime,
@@ -121,15 +123,15 @@
                     });
                 };
 
-                var complete = function(result, repeat){
+                var complete = function (result, repeat) {
                     modalComplete(result);
                     if (result.Status)
-                    if (callback) callback(formData, event, repeat);
+                        if (callback) callback(formData, event, repeat);
                 };
 
-                switch (formData.submittype){
-                    case "delete": 
-                        if (formData.isRepeating == "Y"){
+                switch (formData.submittype) {
+                    case "delete":
+                        if (formData.isRepeating == "Y") {
                             api.deleteRecurringCalendarEvent({ "idrecurringevent": modalOptions.idRecurringEvent }, function (result) {
                                 complete(result, true);
                             });
@@ -146,7 +148,7 @@
                         });
                         break;
                     default: //edit
-                        if (formData.isRepeating == "Y"){
+                        if (formData.isRepeating == "Y") {
                             api.editRecurringCalendarEvent(formData, function (result) {
                                 complete(result, true);
                             });
@@ -164,19 +166,19 @@
             var repeat = (modalOptions.idRecurringEvent !== 0 && modalOptions.idRecurringEvent !== undefined) ? true : false;
 
             //STATE 2: edit occurrence
-            modal.attr({'state': 2, 'allday': allDay, 'repeat': repeat});
+            modal.attr({ 'state': 2, 'allday': allDay, 'repeat': repeat });
 
             (modalOptions.status == 100) ? modal.attr('completed', true) : modal.removeAttr('completed');
-            (!modalOptions.allowUpdate)  ? modal.attr('update', false)   : modal.removeAttr('update');
+            (!modalOptions.allowUpdate) ? modal.attr('update', false) : modal.removeAttr('update');
 
             if (allDay) modal.find(".js-check-all").iCheck("check");
             modal.find(".js-event-date").removeAttr("disabled");
 
-            modal.find(".js-edit-series").on('click', function(){
+            modal.find(".js-edit-series").on('click', function () {
                 calendarManager.updateRecurringEvent(modal, idRecurringEvent);
             });
 
-            modal.find(".js-edit-occurrence").on('click', function(){
+            modal.find(".js-edit-occurrence").on('click', function () {
                 calendarManager.updateEvent(modal, allDay, repeat);
             });
         };
@@ -185,7 +187,7 @@
         return modal;
     };
 
-    calendarManager.updateRecurringEvent = function(modal, id){
+    calendarManager.updateRecurringEvent = function (modal, id) {
         //STATE 3: edit series
         modal.attr('state', 3);
 
@@ -193,33 +195,33 @@
             if (result.Status) {
                 var event = result.Data.recurringEvent;
 
-                modal.find(".js-event-date").attr("disabled","disabled");
+                modal.find(".js-event-date").attr("disabled", "disabled");
                 modal.find(".js-check-repeat").iCheck("check");
 
                 modal.find(".js-repeat-type").val(event.RepeatType).trigger('change');
                 if (event.RepeatType == "Weekly") {
                     var d = event.RepeatDays.split(', ');
-                    for (i=0; i<d.length; i++){
-                        modal.find("input[name='days'][value='"+ d[i] +"']").iCheck("check");
+                    for (i = 0; i < d.length; i++) {
+                        modal.find("input[name='days'][value='" + d[i] + "']").iCheck("check");
                     }
                 };
 
                 //set start & end day
-                modal.find(".js-start-date").val(event.StartDate.substr(0,event.StartDate.indexOf(' ')));
-                modal.find(".js-end-date").val(event.EndDate.substr(0,event.EndDate.indexOf(' ')));
+                modal.find(".js-start-date").val(event.StartDate.substr(0, event.StartDate.indexOf(' ')));
+                modal.find(".js-end-date").val(event.EndDate.substr(0, event.EndDate.indexOf(' ')));
             }
-          });
+        });
     };
 
-    calendarManager.updateEvent = function(modal, allDay, repeat){
+    calendarManager.updateEvent = function (modal, allDay, repeat) {
         //STATE 2: edit occurrence
-        modal.attr({'state': 2, 'allday': allDay, 'repeat': repeat });
+        modal.attr({ 'state': 2, 'allday': allDay, 'repeat': repeat });
         //we enable the date input
         modal.find(".js-event-date").removeAttr("disabled");
         modal.find(".js-check-repeat").iCheck("uncheck");
     };
 
-    calendarManager.reloadEvents = function(){
+    calendarManager.reloadEvents = function () {
         var setAllDay = { "N": false, "Y": true };
         var c = $('#myCalendar')
         api.getCalendarEvents({}, function (response) {
@@ -273,10 +275,10 @@
         return time[0] + ":" + time[1] + " " + arr[2];
     };
 
-    function repeatDays(d){
+    function repeatDays(d) {
         var days = '';
         if (d) {
-            for (i=0; i<d.length; i++){
+            for (i = 0; i < d.length; i++) {
                 days += (i > 0) ? ', ' + d[i] : d[i]; //For Weekly RepeatType it Requires selected weekday separated by comma
             }
         };
@@ -298,23 +300,22 @@
             "startTime": "9:00 AM",
             "endTime": "9:30 AM"
         }, modalOptions);
-
         var loadModal = function (leads) {
-            var modal = UIManager.loadModal('modal-add-event', { "leads": leads, "isMobile": config.isMobile }, modalOptions, modalCallback);
+            var modal = UIManager.loadModal('modal-add-event', { "leads": leads, "isMobile": config.isMobile, "listingAddress": modalOptions.listingAddress }, modalOptions, modalCallback);
             if (!modal.loaded) {
                 var showAll = true,
                     showRepeat = true;
 
-                var showDays = function(x){
+                var showDays = function (x) {
                     var el = modal.find(".js-days");
                     (x && modal.find(".js-repeat-type").val() === 'Weekly') ? el.show() : el.hide();
                 };
 
-                var repeat = function(x,y){//y is true when we have a repeating event 
+                var repeat = function (x, y) {//y is true when we have a repeating event 
                     var d = "disabled";
 
-                    modal.find("input[repeat='"+ x +"']").removeAttr(d);
-                    modal.find("input[repeat='"+ y +"']").attr(d, d);
+                    modal.find("input[repeat='" + x + "']").removeAttr(d);
+                    modal.find("input[repeat='" + y + "']").attr(d, d);
                     $.uniform.update(".uniform");
                     showDays(x);
                     showRepeat = y;
@@ -357,11 +358,11 @@
                     calendarManager.validateTime(this.value);
                 });
 
-                modal.on("change", ".js-repeat-type", function(){
+                modal.on("change", ".js-repeat-type", function () {
                     showDays(true);
                 });
 
-                modal.on("change", ".js-start-date" ,function(){
+                modal.on("change", ".js-start-date", function () {
                     var minDate = $(this).val();
                     $(".js-end-date").datetimepicker('setStartDate', $.fullCalendar.formatDate(new Date(minDate), "M/d/yyyy"));
                 });
@@ -374,7 +375,10 @@
 
         if (modalOptions.idLead && modalOptions.leadName) {
             loadModal([{ IdLead: modalOptions.idLead, Name: modalOptions.leadName}]);
-        } else {
+        } else if (modalOptions.listingAddress != "") {
+            loadModal([]);
+        }
+        else {
             api.getLeads({ "mode": 0 }, function (result) {
                 loadModal(result.Data.leads);
             });

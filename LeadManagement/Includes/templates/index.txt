@@ -13,6 +13,7 @@
   <link href="/includes/css/fonts.css" media="screen" rel="stylesheet" type="text/css" />
   <link href="/includes/css/star-rating.css" media="screen" rel="stylesheet" type="text/css" />
   <link rel="stylesheet" href="/includes/css/jquery.sapling.css">
+  <link rel="stylesheet" href="/includes/css/zabuto_calendar.min.css">
 
 </head>
 
@@ -43,6 +44,7 @@
         'goog': 'libs/goog',
         'propertyParser': 'libs/propertyParser',
         'star-rating': 'libs/star-rating.min',
+        'zabuto-calendar': 'libs/zabuto_calendar.min',
         'sapling': 'libs/sapling.min'
         },
 

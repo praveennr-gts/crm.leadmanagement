@@ -1,5 +1,5 @@
-define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "modals/workflow-manager", "modals/showing-manager", "modals/generate-brochure", "modals/upload-protected-manager", "modals/deal-manager", "backbone", "sapling", "zabuto-calendar"],
- function (Mustache, UIManager, AddonManager, api, mobile, config, workflowManager, showingManager, generateBrochure, protectedUpload, dealManager) {
+define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "modals/calendar-manager", "modals/workflow-manager", "modals/showing-manager", "modals/generate-brochure", "modals/upload-protected-manager", "modals/deal-manager", "backbone", "sapling", "zabuto-calendar"],
+ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManager, workflowManager, showingManager, generateBrochure, protectedUpload, dealManager) {
      return Backbone.View.extend({
          el: "#mainContentView",
 
@@ -244,15 +244,56 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              "click #btn_generateBrochure": "generateBrochure",
              "click #btn_propertyWebsite": "getPropertyWebsite",
              "click #btn_printSellerReport": "printSellerReport",
-             "click #btn_workflow": "addDripCampaign"
+             "click #btn_workflow": "addDripCampaign",
+             "click .edit-event": "editEvent"
 
+         },
+         editEvent: function (e) {
+
+             var idCalendarEvent = $(e.currentTarget).closest("tr").data("id");
+             var event = api.getViewCache("dripCalendarEvents").filter(function (ele) {
+                 return ele.IdCalendarEvent == idCalendarEvent;
+             });
+             if (event.length > 0) {
+                 var title = event[0].Title;
+                 var status = event[0].IdEventStatus;
+                 var description = event[0].Description;
+                 var idlead = event[0].IdLead;
+                 var isprivate = event[0].IsPrivate;
+                 var allowUpdate = event[0].AllowUpdate;
+                 var isallday = event[0].IsAllDay;
+                 var date = event[0].StartDate.split(" ")[0];
+                 var starttime = calendarManager.formatTime(event[0].StartDate);
+                 var endtime = calendarManager.formatTime(event[0].EndDate);
+
+
+                 var getListingCalendarEvents = $.proxy(this.getListingCalendarEvents, this);
+
+                 var modalOptions = {
+                     "title": "Edit/Delete Event",
+                     "eventTitle": title,
+                     "description": description,
+                     "date": date,
+                     "idLead": idlead,
+                     "isPrivate": isprivate,
+                     "startTime": starttime,
+                     "endTime": endtime,
+                     "status": status,
+                     "isallday": isallday,
+                     "allowUpdate": allowUpdate == "N" ? false : true,
+                     "idevent": idCalendarEvent,
+                     "listingAddress": api.getViewCache("addressDisplay")
+                 };
+                 var modal = calendarManager.editEvent(event, modalOptions, getListingCalendarEvents);
+             }
          },
          getListingCalendarEvents: function () {
              $("#ListingCalendar").empty();
              $("#ListingCalendarEvents").empty();
+             $("#ListingCalendarEvents").find(".tip").tooltip("destroy");
              api.getListingCalendarEvents({ idlisting: api.getViewCache("idListing") }, function (response) {
                  var dripCalendarEvents = response.Data.DripCalendarEvents || [];
-
+                 api.setViewCache("dripCalendarEvents", dripCalendarEvents);
                  var eventDataMapped = $.map(dripCalendarEvents, function (ele, ind) {
                      return { "badge": true,
                          "title": ele.Title,
@@ -260,6 +301,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          "eventData": ele
                      };
                  });
+                 var year = api.getViewCache("lastDateClickedYear") || (new Date()).getFullYear();
+                 var month = api.getViewCache("lastDateClickedMonth") || (new Date()).getMonth()+1;
 
                  $("#ListingCalendar").zabuto_calendar({
                      show_previous: true,
@@ -268,28 +311,70 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                      today: true,
                      show_days: true,
                      weekstartson: 0,
+                     year: year,
+                     month: month,
                      nav_icon: {
                          prev: '<i class="icon-chevron-left"></i>',
                          next: '<i class="icon-chevron-right"></i>'
                      },
                      data: eventDataMapped,
+                     action_nav: function () {
+                         var nav = $("#" + this.id).data("navigation");
+                         var to = $("#" + this.id).data("to");
+                         console.log(nav);
+                         console.log(to);
+                         api.setViewCache("lastDateClickedYear", to.year);
+                         api.setViewCache("lastDateClickedMonth", to.month);
+                     },
                      action: function () {
                          var date = $("#" + this.id).data("date");
+                         api.setViewCache("lastDateClickedDay", date);
                          //var title = $("#" + this.id).data("title");
                          var hasevent = $("#" + this.id).data("hasEvent");
+                         var allevents = null;
                          if (hasevent) {
-                             var allevents = eventDataMapped.filter(function (e) {
+                             allevents = eventDataMapped.filter(function (e) {
                                  return e.date == date;
                              });
-                             //TODO: fancy display, what else we might want....
-                             var html = Mustache.render($("#tpl_events").html(), { date: date, events: allevents });
-                             $("#ListingCalendarEvents").html(html);
                          } else {
                              $("#ListingCalendarEvents").html('');
                          }
+                         var html = UIManager.getTemplate({ path: "misc/", template: "listingevents", data: $.extend({}, { date: date, events: allevents,
+                             "wrappedTitle": function () {
+                                 return function (text, render) {
+                                     if (render(text).length > 50) {
+                                         return render(text).substring(0, 50) + "...";
+                                     } else return render(text);
+                                 };
+                             },
+                             "wrappedDate": function () {
+                                 return function (text, render) {
+                                     //add the lond date and time...
+                                     var fullDate = new Date(render(text));
+                                     var monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+                                     return monthNames[fullDate.getMonth()] + ' ' + fullDate.getDate() + ', ' + fullDate.getFullYear();
+                                 };
+                             },
+                             "wrappedCompleted": function () {
+                                 return function (text, render) {
+                                     if (render(text) != "10") {
+                                         return "line-through;";
+                                     } else return "none;";
+                                 };
+                             }
+                         })
+                         });
+                         $("#ListingCalendarEvents").html(html);
+                         $("#ListingCalendarEvents").find(".tip").tooltip();
+                         $("#ListingCalendarEvents").find('.icheck').iCheck({
+                             checkboxClass: 'icheckbox_flat-aero'
+                         });
                          return true;
                      }
                  });
+                 var lastDateClickedDay = api.getViewCache("lastDateClickedDay") || getShortDateString(new Date(), "yyyy-mm-dd");
+                 var eleLastDateClickedDay = $("#ListingCalendar_" + lastDateClickedDay);
+                 eleLastDateClickedDay.trigger("click");
 
              });
 
@@ -300,7 +385,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                  this.wofkflow_manager = new workflowManager({ idlisting: api.getViewCache("idListing"),
                      type: 60,
                      dripCampaigns: api.getViewCache("listingData").DripMarketingCampaigns
-                 });  
+                 });
              }
              var getListingCalendarEvents = $.proxy(this.getListingCalendarEvents, this);
              this.wofkflow_manager.addDripCampaign(getListingCalendarEvents, true);

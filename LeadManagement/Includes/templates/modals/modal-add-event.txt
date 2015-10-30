@@ -209,6 +209,7 @@
                        </div>
                    </div>
                    <div class ="row">
+                       {{#leads.0}}
                        <div class="col-lg-6">
                            <div class="form-group">
                                <label>Leads:</label>
@@ -222,6 +223,14 @@
                                </select>
                            </div>
                        </div>
+                       {{/leads.0}}
+                       {{#listingAddress}}
+                       <div class="col-lg-6">
+                           <div class="form-group">
+                               <label class="text-info">{{.}}</label>
+                           </div>
+                       </div>
+                       {{/listingAddress}}
                        <div class="col-lg-6">
                            <div class="form-group">
                                <label>Privacy:</label>

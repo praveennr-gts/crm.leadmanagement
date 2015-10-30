@@ -12,7 +12,6 @@
                     </li>
                 </ul>
             </div>
-
             <div class="box-content">
                 <div id="detailLead" class="padded">
                     <div class="thumbnail">                                 
@@ -60,8 +59,8 @@
    {{#enableListingWorkflow}}
     <div class="col-md-8">
         <div class="row">
-            <div class="col-md-8"><div id="ListingCalendar"></div></div>
-            <div class="col-md-4"><div id="ListingCalendarEvents"   style="overflow: auto;height: 264px;"></div>
+            <div class="col-md-6"><div id="ListingCalendar"></div></div>
+            <div class="col-md-6"><div id="ListingCalendarEvents"></div>
             </div>
         </div>   
     </div>
