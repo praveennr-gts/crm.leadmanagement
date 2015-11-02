@@ -45,7 +45,9 @@
                         </li>
                         <li class="site-list">            
                             {{#SitesResultPageImpressions}}	
+                            {{#Value}}
                             <div>{{#Key}}{{WebsiteName}}{{/Key}} <span>: {{Value}}</span></div>
+                            {{/Value}}
                             {{/SitesResultPageImpressions}}	
                         </li>
                     </ul>					
@@ -71,7 +73,9 @@
                         </li>
                         <li class="site-list">            
                             {{#SitesDetailPageImpressions}} 
+                            {{#Value}}
                             <div>{{#Key}}{{WebsiteName}}{{/Key}} <span>:{{Value}}</span></div>
+                            {{/Value}}
                             {{/SitesDetailPageImpressions}}
                         </li>
                     </ul>           
@@ -97,7 +101,9 @@
                         </li>
                         <li class="site-list">            
                             {{#SitesClickTroughs}}  
-                            <div>{{#Key}}{{WebsiteName}}{{/Key}} <span>:{{Value}} %</span></div>
+                                {{#Value}}
+                                    <div>{{#Key}}{{WebsiteName}}{{/Key}} <span>:{{Value}} %</span></div>
+                                {{/Value}}
                             {{/SitesClickTroughs}}
                         </li>
                     </ul>           
