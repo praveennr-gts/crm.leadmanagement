@@ -22,6 +22,7 @@
         events: {
             "click .btn-update": "updateTemplate",
             "click .btn-preview": "previewTemplate",
+            "click .btn-upload": "convertToImageAndUploadTemplate",
             "click .btn-clone": "cloneTemplate",
             "click .btn-delete": "deleteTemplate",
             "click #btn_drip": "dripEmailWizard",
@@ -199,7 +200,13 @@
                 });
             }
         },
-
+        convertToImageAndUploadTemplate: function () {
+            api.convertToImageAndUpload({ "data": api.getViewCache("ckeditor").getData() }, $(".btn-upload > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (result) {
+                if (result.Status && result.Data) {
+                    var previewWindow = window.open(result.Data, 'Previwer', "width=800, height=900, scrollbars=yes");
+                }
+            });
+        },
         previewTemplate: function () {
             // Initialize new window before ajax in order to fix the bug "window.open(...) is null" in firefox
 

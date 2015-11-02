@@ -639,7 +639,6 @@
     <Content Include="Includes\templates\misc\listingevents.txt" />
     <Content Include="Includes\templates\misc\printimpressions.txt" />
     <Content Include="Includes\templates\misc\printshowings.txt" />
-    <Content Include="Includes\templates\misc\renderwidget.txt" />
     <Content Include="Includes\templates\misc\serviceprovider.txt" />
     <Content Include="Includes\templates\modals\modal-activity.txt" />
     <Content Include="Includes\templates\modals\modal-add-commission.txt" />
@@ -729,6 +728,7 @@
     <Content Include="Includes\templates\misc\leadstatuscount.txt" />
     <Content Include="Includes\templates\misc\confirmselected.txt" />
     <Content Include="Includes\templates\contactmanager.txt" />
+    <Content Include="Includes\templates\renderwidget\1000.txt" />
     <Content Include="Includes\templates\reportmanager.txt" />
     <Content Include="Includes\templates\serviceproviderdetail.txt" />
     <Content Include="Includes\templates\serviceprovidermanager.txt" />
@@ -737,6 +737,7 @@
     <Content Include="Includes\templates\templatedetail.txt" />
     <Content Include="Includes\templates\templatemanager.txt" />
     <Content Include="Includes\templates\widgetmanager.txt" />
+    <Content Include="sso.aspx" />
     <Content Include="Web.config">
       <SubType>Designer</SubType>
     </Content>
@@ -906,6 +907,10 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="RequestHandler.ashx.cs">
       <DependentUpon>RequestHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="sso.aspx.cs">
+      <DependentUpon>sso.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Utilities\AuthenticationManager.cs" />
     <Compile Include="Utilities\LeadManagementHelper.cs" />
