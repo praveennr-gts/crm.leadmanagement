@@ -79,8 +79,7 @@ namespace Gabriels.CRM.LeadManagement
                     if( column.ColumnName.StartsWith("TOTAL_")||
                         column.ColumnName.StartsWith("AVERAGE_"))
                     {
-                        tempColumns.Add(column.ColumnName.Split('_')[1]);
-                        
+                        tempColumns.Add(column.ColumnName.Split('_')[1]);                        
                     }
                     else if (column.ColumnName.EndsWith("_SUBTOTAL") ||
                         column.ColumnName.EndsWith("_SUBTOTALKEY"))
@@ -213,7 +212,7 @@ namespace Gabriels.CRM.LeadManagement
 
             bool createSummaryRecord =
                      (from DataColumn column in DataTable.Columns
-                      where (column.ColumnName.StartsWith("TOTAL_") || column.ColumnName.StartsWith("AVERAGE_"))
+                      where (column.ColumnName.StartsWith("TOTAL_") || column.ColumnName.StartsWith("AVERAGE_") || column.ColumnName.EndsWith("_SUBTOTAL"))
                       select (column)).ToArray().Length > 0;
             if (createSummaryRecord)
             {
@@ -233,8 +232,8 @@ namespace Gabriels.CRM.LeadManagement
                 
                 foreach (DataColumn c in (from DataColumn column in DataTableColumns where (!column.ColumnName.EndsWith("_PRIVATE")) select column))
                 {
-                    
-                        if (c.ColumnName.StartsWith("TOTAL_") || c.ColumnName.StartsWith("AVERAGE_"))
+
+                    if (c.ColumnName.StartsWith("TOTAL_") || c.ColumnName.StartsWith("AVERAGE_") || c.ColumnName.EndsWith("_SUBTOTAL"))
                         {
                             double result;
                             if (Double.TryParse(dr[c.ColumnName].ToString(), out result))
@@ -260,8 +259,9 @@ namespace Gabriels.CRM.LeadManagement
             }
 
             Dictionary<string, string> summaryRow = temp.Keys.ToDictionary(Key => 
-                (Key.StartsWith("AVERAGE_") || Key.StartsWith("TOTAL_")) ?  Key.Split('_')[1] : Key, 
-                                                                            Key => temp[Key] == -1 ? "" :  String.Format("{0}|{1}", Key.StartsWith("TOTAL_") ? "TOTAL" : "AVG", temp[Key]));
+                (Key.StartsWith("AVERAGE_") || Key.StartsWith("TOTAL_") ) ?  Key.Split('_')[1] :
+                                                                            (Key.EndsWith("_SUBTOTALKEY") || Key.EndsWith("_SUBTOTAL")) ? Key.Split('_')[0] : Key,
+                                                                            Key => temp[Key] == -1 ? "" : String.Format("{0}|{1}", Key.StartsWith("TOTAL_") || Key.EndsWith("_SUBTOTAL") ? "TOTAL" : "AVG", temp[Key]));
             summaryRow.Add("DataRowType", "SUMMARY");
             return summaryRow;
         }

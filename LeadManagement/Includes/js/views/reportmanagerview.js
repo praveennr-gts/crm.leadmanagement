@@ -50,10 +50,10 @@
                 /*var unique = {};
                 var distinct = [];
                 for (var i = 0; i < reports.length; i++) {
-                    if (typeof (unique[reports[i].ReportGroupName]) == "undefined") {
-                        distinct.push(reports[i].ReportGroupName);
-                    }
-                    unique[reports[i].ReportGroupName] = 0;
+                if (typeof (unique[reports[i].ReportGroupName]) == "undefined") {
+                distinct.push(reports[i].ReportGroupName);
+                }
+                unique[reports[i].ReportGroupName] = 0;
                 }
                 console.log(distinct);*/
 
@@ -66,7 +66,7 @@
                 for (var groupName in temp) {
                     groups.push({ "groupName": groupName, "reports": temp[groupName] });
                 }
-                
+
                 console.log(groups);
 
                 api.setViewCache("reports", reports);
@@ -191,10 +191,9 @@
                         }
 
                     }
-
-
-
+                    var isSummaryRow = false;
                     datarows.forEach(function (ele, ind) {
+
                         if (showSubtotal) {
                             if (currentDate == "") {
                                 currentDate = ele[subtotalKey]; // ele["Date Closed"];
@@ -224,10 +223,7 @@
                             }
                         }
 
-
-
-                        var isSummaryRow = (ele["DataRowType"] == "SUMMARY");
-
+                        isSummaryRow = (ele["DataRowType"] == "SUMMARY");
                         var tablerow = "<tr>";
                         if (isSummaryRow) {
                             tablerow = "<tr class='report-summary'>";
@@ -260,10 +256,11 @@
                             }
                         }
                         rows += "</tr>";
+
                     });
 
                     //var subtotalRow = "<tr><td></td><td></td><th>" + currentDate + "</th><th>" + subtotal["Affinity Revenue"] + "</th><th>" + subtotal["Xcelerate Revenue"] + "</th></tr>";
-                    if (showSubtotal) {
+                    if (showSubtotal && !isSummaryRow) {
                         var subtotalRow = "<tr><td></td><td></td><th>" + currentDate + "</th>";
                         for (var i = 0; i < subtotalcolumns.length; i++) {
                             subtotalRow += "<th>Subtotal: " + subtotal[subtotalcolumns[i]] + "</th>";
