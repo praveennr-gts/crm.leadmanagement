@@ -155,9 +155,9 @@
         },
         runReport: function (e) {
             $("#reportConfig").find(".col-sm-11").append('<i class="icon-spinner icon-spin"></i>');
-            var data = $.extend({}, { IdReport: api.getViewCache("IdReport") }, $("#reportConfig > form").serializeObject());
+            var reportConfig = $.extend({}, { IdReport: api.getViewCache("IdReport") }, $("#reportConfig > form").serializeObject());
 
-            api.runReport(data, function (result) {
+            api.runReport(reportConfig, function (result) {
                 if (result.Data == null || result.Data.reportData == null) {
                     $("#reportData").html(result.Message);
                     $("#reportConfig").find('.icon-spin').remove();
@@ -205,7 +205,7 @@
                                 var subtotalRow = "<tr><td></td><td></td><th>" + currentDate + "</th>";
                                 for (var i = 0; i < subtotalcolumns.length; i++) {
 
-                                    subtotalRow += "<th>Subtotal: " + subtotal[subtotalcolumns[i]] + "</th>";
+                                    subtotalRow += "<th>Subtotal: " + formatMoney(subtotal[subtotalcolumns[i]], 0) + "</th>";
                                 }
                                 subtotalRow += "</tr>";
                                 rows += subtotalRow;
@@ -245,7 +245,7 @@
                                         var arrParts = tabledata.split("|");
 
                                         rows += "<td><span class='report-summary-label'>" + arrParts[0] + "</span>";
-                                        rows += "<span class='report-summary-data'>" + arrParts[1] + "</span></td>";
+                                        rows += "<span class='report-summary-data'>" + formatMoney(arrParts[1],0) + "</span></td>";
                                     }
                                     else {
                                         rows += "<td></td>";
@@ -263,7 +263,7 @@
                     if (showSubtotal && !isSummaryRow) {
                         var subtotalRow = "<tr><td></td><td></td><th>" + currentDate + "</th>";
                         for (var i = 0; i < subtotalcolumns.length; i++) {
-                            subtotalRow += "<th>Subtotal: " + subtotal[subtotalcolumns[i]] + "</th>";
+                            subtotalRow += "<th>Subtotal: " + formatMoney(subtotal[subtotalcolumns[i]],0) + "</th>";
                         }
                         subtotalRow += "</tr>";
 
