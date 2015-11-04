@@ -230,7 +230,10 @@
         ConvertToImageAndUpload,
         UpdateWidget,
         GetListingWorkflows,
-        GetListingCalendarEvents
+        GetListingCalendarEvents,
+        GetListingExpense,
+        AddListingExpense,
+        DeleteListingExpense
     }
 
     

@@ -117,3 +117,44 @@
 </script>
 <%={{ }}=%>
 
+{{=<% %>=}}
+<script type="text/mustache-template" id="tpl_expenses">
+   
+    <div class="box">
+        <div class="box-header">
+            <span class="title">Listing expenses</span>
+            <ul class="box-toolbar">
+              <li class="toolbar-link">
+                <a href="#" data-toggle="dropdown"><i class="icon-edit" ></i></a>                
+              </li>
+            </ul>
+        </div>
+        <div class="box-content padded clearfix">
+            <table class="color-legend_table js-color-table" state="preview">
+                <tbody><tr>
+                            <td class="color-legend_left">
+                                <span id="countDown"></span> 
+                            </td>
+                            <td class="color-legend_right" style="vertical-align:top">
+                                <ul class="color-legend" >
+                                    <li class="color-legend__header">
+                                        <span class="status">Category</span>
+                                        <span class="date">Total</span>
+                                    </li>
+                                    {{#categories}}
+                                    <li>
+                                        <span class="palette" style="background-color:{{color}}"></span>
+                                        <span class="color-legend__status">{{category}}</span>
+                                        <span class="color-legend__date">{{subtotalFormatted}}</span>
+                                    </li>
+                                    {{/categories}}
+                                </ul>
+                            </td>
+                        </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+   
+</script>
+<%={{ }}=%>

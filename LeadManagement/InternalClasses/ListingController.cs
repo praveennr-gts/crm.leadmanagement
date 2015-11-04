@@ -14,6 +14,36 @@ using Newtonsoft.Json;
 
 namespace Gabriels.CRM.LeadManagement
 {
+    public class ListingExpense
+    {
+        #region fields and properties
+
+            public string Category { get; set; }
+            public double Amount { get; set; }
+            public string Date { get; set; }
+            public string Comments { get; set; }
+            public string IdListing { get; set; }
+            public int IdListingExpense { get; set; }
+
+
+        #endregion
+        #region constructors
+            public ListingExpense()
+            {
+            }
+            public ListingExpense(DataRow Record)
+            {
+                IdListingExpense = (Record.Table.Columns.Contains("IdListingExpense")) ? Convert.ToInt32(Record["IdListingExpense"]) : -1;
+                IdListing = (Record.Table.Columns.Contains("IdListing")) ? Convert.ToString(Record["IdListing"]) : null;
+                Category = (Record.Table.Columns.Contains("Category")) ? Convert.ToString(Record["Category"]) : null;
+                Comments = (Record.Table.Columns.Contains("Comments")) ? Convert.ToString(Record["Comments"]) : null;
+                Date = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToDateTime(Record["DateCreated"]).ToShortDateString() : null;
+                Amount = (Record.Table.Columns.Contains("Amount")) ? Convert.ToDouble(Record["Amount"]) : 0;
+            }
+
+        #endregion
+    }
+
     public static class ListingController
     {
         #region GetListingImperssions
@@ -995,7 +1025,87 @@ namespace Gabriels.CRM.LeadManagement
             return pw;
         }
         #endregion
+        public static bool DeleteListingExpense(int IdListingExpense)
+        {
+            try
+            {
+                SqlParameter[] parameters = new SqlParameter[]
+                                                {
+                                                    new SqlParameter("@IdListingExpense", IdListingExpense)
+                                                };
 
+                int RowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_Listing_DeleteExpense", parameters, out RowsAffected);
+                return (RowsAffected > 0);
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("ListingController DeleteListingExpense {0}", IdListingExpense), ex));
+            }
+            return false;
+        }
+        public static ListingExpense AddListingExpense(string IdListing, string Date, string Category, double Amount, string Comments)
+        {
+            
+            try
+            {
+                SqlParameter amount = new SqlParameter();
+                amount.ParameterName = "@Amount";
+                amount.SqlDbType = SqlDbType.Money;
+                amount.Value = Amount;
+               
+               SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdListing", IdListing ),
+                                                new SqlParameter("@DateCreated", Date ),
+                                                new SqlParameter("@Comments", Comments ),
+                                                new SqlParameter("@Category", Category ),
+                                                amount
+                                            };
+               
+               DataSet listingexpenses = DbHelperSQL.RunProcedure("usp_Listing_CreateExpense", parameters, "listingexpenses");
+
+                if (listingexpenses != null && listingexpenses.Tables.Count > 0 && listingexpenses.Tables[0].Rows.Count > 0)
+                {
+                   return new ListingExpense(listingexpenses.Tables[0].Rows[0]);
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("ListingController AddListingExpense {0}", IdListing), ex));
+            }
+            return null;
+        }
+        public static List<ListingExpense> GetListingExpenses(string IdListing)
+        {
+            List<ListingExpense> result = new List<ListingExpense>();
+            try
+            {
+               SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdListing", IdListing )
+                                            };
+
+               DataSet listingexpenses = DbHelperSQL.RunProcedure("usp_Listing_GetExpense", parameters, "listingexpenses");
+
+                if (listingexpenses != null && listingexpenses.Tables.Count > 0)
+                {
+                    result.AddRange(from DataRow record in listingexpenses.Tables[0].Rows select new ListingExpense(record));
+                }
+               
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("ListingController GetListingExpense {0}", IdListing), ex));
+                return null;
+            }
+            return result;
+        }
+        
         public static string GetListingRawDataById(string IdListing)
         {
             if(String.IsNullOrEmpty( IdListing))

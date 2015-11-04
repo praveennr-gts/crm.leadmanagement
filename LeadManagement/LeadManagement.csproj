@@ -673,6 +673,7 @@
     <Content Include="Includes\templates\modals\modal-lead-alert.txt" />
     <Content Include="Includes\templates\modals\modal-lead-routing.txt" />
     <Content Include="Includes\templates\modals\modal-lead.txt" />
+    <Content Include="Includes\templates\modals\modal-listing-expense.txt" />
     <Content Include="Includes\templates\modals\modal-portfolio-users.txt" />
     <Content Include="Includes\templates\modals\modal-profile.txt" />
     <Content Include="Includes\templates\modals\modal-property-website.txt" />

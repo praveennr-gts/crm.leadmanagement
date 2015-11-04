@@ -6,6 +6,7 @@
     };
     function initWidgets(parentContainer) {
         var id = parentContainer.data("idwidget");
+        
         console.log(id);
 
         //we should add here page? 
@@ -44,7 +45,8 @@
                 })[0];
 
                 console.log({ bannerLeft: bannerLeft, bannerCenter: bannerCenter, bannerRight: bannerRight });
-                parentContainer.html(UIManager.getTemplate({ path: "misc/", template: "renderwidget", data: { widgetConfig: { bannerLeft: bannerLeft, bannerCenter: bannerCenter, bannerRight: bannerRight}} })).carousel({ interval: false });
+                
+                parentContainer.html(UIManager.getTemplate({ path: "renderwidget/", template: id, data: { widgetConfig: { bannerLeft: bannerLeft, bannerCenter: bannerCenter, bannerRight: bannerRight}} })).carousel({ interval: false });
 
             }
         });

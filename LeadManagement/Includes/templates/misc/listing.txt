@@ -50,9 +50,14 @@
                 </div>
             </div>
         </div>
-		{{#enableShowings}}
+		
+        
+        <div  id="statusDocs">
+        </div>
+
+        {{#enableShowings}}
 			<div id="Docs"></div>
-		{{/enableShowings}}
+        {{/enableShowings}}
     </div>   
 
          <!--Showing Info -->

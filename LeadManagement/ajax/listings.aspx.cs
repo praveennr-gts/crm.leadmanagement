@@ -128,7 +128,6 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-                    
                 #region PocketListingDetail
                 case PageAction.PocketListingDetail:
                     {
@@ -163,7 +162,45 @@ namespace LeadManagement.Includes.ajax
                     }
                 #endregion
 
-                 
+                #region ListingExpense
+                case PageAction.DeleteListingExpense:
+                    {
+                        if (ActionParameters.GetInt("idlistingexpense")!=0)
+                        {
+
+                            bool status = ListingController.DeleteListingExpense(ActionParameters.GetInt("idlistingexpense"));
+
+                            result = new ProcessActionResult { Status = status, Data = null  };
+                            returnValue = LeadManagementHelper.Serialize(result);
+                        }
+                        break;
+                    }
+                case PageAction.AddListingExpense:
+                    {
+                        ListingExpense listingExpense =
+                            ListingController.AddListingExpense(ActionParameters.GetString("idlisting"),
+                                                           ActionParameters.GetString("Date"),
+                                                           ActionParameters.GetString("Category"),
+                                                           ActionParameters.GetDouble("Amount"),
+                                                           ActionParameters.GetString("Comments"));
+                        result = new ProcessActionResult { Status = (listingExpense!=null), Data = new { listingExpense = listingExpense } };
+                        returnValue = LeadManagementHelper.Serialize(result);
+                        break;
+                    }
+                case PageAction.GetListingExpense:
+                    {
+                        if (!String.IsNullOrEmpty(ActionParameters.GetString("idlisting")))
+                        {
+
+                            List<ListingExpense> expenses =
+                                ListingController.GetListingExpenses(ActionParameters.GetString("idlisting"));
+
+                            result = new ProcessActionResult { Status = (expenses != null), Data = new { listingExpense = expenses, categories = expenses != null ? expenses.Select(X => X.Category).Distinct() : null } };
+                             returnValue = LeadManagementHelper.Serialize(result);
+                        }
+                        break;
+                    }
+                #endregion
                 #region Detail
                 case PageAction.Detail:
                     {

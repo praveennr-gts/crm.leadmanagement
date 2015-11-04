@@ -16,6 +16,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                  api.setViewCache("agentContactInfo", null);
                  api.setViewCache("agentContactInfoCustom", null);
                  me.render(options);
+                 api.setViewCache("colorArr", [{ Key: "Direct Mail", Value: "#E8EEF1" }, { Key: "Website", Value: "#6BAED6" }, { Key: "Advertisement", Value: "#5198CB" }, { Key: "Property Flyer / Brochure", Value: "#A1D99B" }, { Key: "Open House", Value: "#4da944" }, { Key: "Miscellaneous", Value: "#d8efd6"}]);
+
              });
          },
 
@@ -83,6 +85,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              var getListingImpressions = $.proxy(this.getListingImpressions, this);
              var getListingImpressionsChart = $.proxy(this.getListingImpressionsChart, this);
              var getListingCalendarEvents = $.proxy(this.getListingCalendarEvents, this);
+             var showListingExpenses = $.proxy(this.showListingExpenses, this);
              UIManager.formatView(this);
              api.getListing({ "idlisting": api.getViewCache("idListing"), type: api.getViewCache("listingType") }, function (response) {
                  if (response.Status) {
@@ -130,7 +133,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          });
 
                          $("#dataListing").html(listinghtml);
-
+                         showListingExpenses();
                          api.getViewCache("addon").displayListingDetailCREST();
 
                          var file = new protectedUpload({ IdSource: api.getViewCache("idListing"),
@@ -246,7 +249,122 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              "click #btn_printSellerReport": "printSellerReport",
              "click #btn_workflow": "addDripCampaign",
              "click .edit-event": "editEvent"
+         },
 
+         editListingExpenses: function () {
+             var showListingExpenses = $.proxy(this.showListingExpenses, this);
+             var data = api.getViewCache("listingExpenseData");
+             var listingExpense = data.listingExpense;
+             $.each(listingExpense, function (ind, ele) {
+                 ele["DisplayAmount"] = nFormatter(ele["Amount"], 0, '.', ',', '$');
+             });
+             var colorArr = api.getViewCache("colorArr");
+             var allCategories = colorArr.map(function (ele) {
+                 return ele.Key;
+             });
+
+             var modal = UIManager.loadModal("modal-listing-expense", { listingExpense: listingExpense, categories: allCategories }, {}, null, true);
+             $(".form_datetime[name='date']").datetimepicker("setDate", new Date());
+             modal.modal("show");
+
+
+             modal.on("click", ".btn-add", function () {
+                 var form = modal.find("form:first");
+                 var formdata = $.extend({}, { idlisting: api.getViewCache("idListing") }, form.serializeObject());
+                 api.addListingExpense(formdata, function (response) {
+                     var callback = (response.Status) ? showListingExpenses : null;
+                     UIManager.promptResult(response, "Add Listing Expense", callback);
+                     if (response.Status) {
+                         var recordData = response.Data.listingExpense;
+                         recordData["DisplayAmount"] = nFormatter(recordData["Amount"], 0, '.', ',', '$');
+                         var newRowContent = "<tr>" +
+                                        "<td>" + recordData.Date + "</td>" +
+                                        "<td>" + recordData.Category + "</td>" +
+                                        "<td>" + recordData.DisplayAmount + "</td>" +
+                                        "<td>" + recordData.Comments + "</td>" +
+                                    "</tr>";
+                         var table = modal.find(".dataTable tbody");
+                         table.append($(newRowContent));
+                     }
+                 });
+             });
+             /*
+             //http://stackoverflow.com/questions/12319171/how-to-handle-the-modal-closing-event-in-twitter-bootstrap
+             modal.on('hidden.bs.modal', function () {
+             showListingExpenses();
+             });*/
+         },
+         showListingExpenses: function () {
+             var colorArr = api.getViewCache("colorArr");
+             var editListingExpenses = $.proxy(this.editListingExpenses, this);
+             api.getListingExpense({ "idlisting": api.getViewCache("idListing") }, function (response) {
+                 if (response.Status) {
+                     api.setViewCache("listingExpenseData", response.Data);
+                     var result = response.Data.listingExpense;
+                     var categories = response.Data.categories;
+                     if (result != null && result.length>0) {
+                         var categoryGroups = [];
+                         var values = result.map(function (ele) {
+                             return ele.Amount;
+                         });
+                         var total = values.reduce(function (a, b) {
+                             return a + b;
+                         });
+
+                         for (var i = 0; i < categories.length; i++) {
+                             var catData = result.filter(function (ele) {
+                                 return ele.Category == categories[i];
+                             });
+                             if (catData.length > 0) {
+                                 var v = catData.map(function (ele) {
+                                     return ele.Amount;
+                                 });
+                                 var subtotal = v.reduce(function (a, b) {
+                                     return a + b;
+                                 });
+
+                                 categoryGroups.push({ subtotal: subtotal, subtotalFormatted: formatMoney(subtotal, 0, '.', ',', '$'), category: categories[i], color: getValueByKey(colorArr, categories[i]) });
+                             }
+                         }
+                         console.log(categoryGroups);
+
+                         var tooltipLookup = {};
+                         categoryGroups.forEach(function (ele) {
+                             tooltipLookup[ele.subtotal] = ele.category + " - " + formatMoney(ele.subtotal, 0, '.', ',', '$');
+                         });
+                         var categoryGroupsTotal = categoryGroups.map(function (ele) {
+                             return ele.subtotal;
+                         });
+
+                         var colors = categoryGroups.map(function (ele) {
+                             for (var i = 0; i < colorArr.length; i++) {
+                                 if ($.trim(ele.category) == $.trim(colorArr[i].Key)) return colorArr[i].Value;
+                             }
+                         });
+
+
+                         $("#statusDocs").html(Mustache.render($("#tpl_expenses").html(), { total: total, categories: categoryGroups }));
+
+                     }else {
+                         $("#statusDocs").html(Mustache.render($("#tpl_expenses").html(), { total: 0, categories: [] }));
+                     }
+
+                     $("#countDown").sparkline(categoryGroupsTotal, {
+                         type: 'pie',
+                         offset: -90,
+                         width: 150,
+                         height: 150,
+                         sliceColors: colors,
+                         tooltipFormat: '<span style="color: {{color}}">&#9679;</span>{{value:names}} ({{percent.0}}%)',
+                         tooltipValueLookups: { names: tooltipLookup }
+                     });
+
+                     $("#countDown").append('<a class="js-edit-chart edit-chart" style="font-weight:bold;">' + formatMoney(total, 0, '.', ',', '$') + '</a>');
+
+                     //add Edit button - admin login only
+                     $(".toolbar-link").on("click", editListingExpenses);
+                 };
+             });
          },
          editEvent: function (e) {
 
@@ -302,7 +420,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                      };
                  });
                  var year = api.getViewCache("lastDateClickedYear") || (new Date()).getFullYear();
-                 var month = api.getViewCache("lastDateClickedMonth") || (new Date()).getMonth()+1;
+                 var month = api.getViewCache("lastDateClickedMonth") || (new Date()).getMonth() + 1;
 
                  $("#ListingCalendar").zabuto_calendar({
                      show_previous: true,

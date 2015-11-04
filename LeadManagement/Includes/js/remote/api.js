@@ -481,6 +481,20 @@ define(['config'], function (config) {
 
 
     //------------------------------LISTINGS details showings and instructions-------------------
+    
+    api.getListingExpense = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listings.aspx", "GetListingExpense", params, callback);
+    };
+    api.deleteListingExpense = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listings.aspx", "DeleteListingExpense", params, callback);
+    };
+    api.addListingExpense = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listings.aspx", "AddListingExpense", params, callback);
+    };
+    
     api.getListingCalendarEvents = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "GetListingCalendarEvents", params, callback);
@@ -1180,7 +1194,7 @@ define(['config'], function (config) {
 
     //--------------------------------SESSION STORAGE--------------------------------------
     api.saveSessionData = function (k, v) {
-              try {
+        try {
             if (window.sessionStorage) {
                 v = JSON.stringify(v);
                 if (v)
@@ -1200,7 +1214,7 @@ define(['config'], function (config) {
         var data = JSON.parse(window.sessionStorage.getItem(k));
         if (data) {
             try {
-               return apiDeserialize(data);
+                return apiDeserialize(data);
             } catch (ex) {
                 console.log(ex);
             }

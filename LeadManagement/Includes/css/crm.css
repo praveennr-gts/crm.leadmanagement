@@ -10,6 +10,44 @@
     display: none;
   }
 }
+
+.flip {
+  -webkit-perspective: 800;
+    perspective: 800;
+    position: relative;
+}
+.flip .card.flipped {
+  -webkit-transform: rotatey(-180deg);
+    transform: rotatey(-180deg);
+}
+.flip .card {
+
+  height: 100%;
+  -webkit-transform-style: preserve-3d;
+  -webkit-transition: 0.5s;
+    transform-style: preserve-3d;
+    transition: 0.5s;
+}
+.flip .card .face {
+
+  -webkit-backface-visibility: hidden ;
+    backface-visibility: hidden ;
+  z-index: 2;
+   
+}
+.flip .card .front {
+  position: absolute;
+   width: 100%;
+  z-index: 1;
+
+}
+.flip .card .back {
+  -webkit-transform: rotatey(-180deg);
+    transform: rotatey(-180deg);
+}
+  .inner{margin:0px !important;}
+
+
 /* line 63, ../sass/crm.scss */
 .xcelerate-title .first {
   font-size: 11px;
@@ -3384,6 +3422,13 @@
   /* line 1748, ../sass/crm.scss */
   .modal[data-title="Convert to Lead"] .modal-dialog {
     width: 700px;
+  }
+}
+
+@media (min-width: 750px) {
+  /* line 1748, ../sass/crm.scss */
+  .modal[data-title="Add Expense"] .modal-dialog {
+    width: 750px;
   }
 }
 
