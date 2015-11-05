@@ -133,7 +133,12 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          });
 
                          $("#dataListing").html(listinghtml);
-                         showListingExpenses();
+
+                         if (options.enableListingExpense && (api.getUserType() == "Broker" ||
+                                (listingResult.IdAgents != "" && listingResult.IdAgents.indexOf(api.getIdUser()) > -1))) {
+                             showListingExpenses();
+                         }
+                         console.log(options.enableListingExpense);
                          api.getViewCache("addon").displayListingDetailCREST();
 
                          var file = new protectedUpload({ IdSource: api.getViewCache("idListing"),
@@ -278,7 +283,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              });
 
              var modal = UIManager.loadModal("modal-listing-expense", { listingExpense: listingExpense, categories: allCategories }, {}, null, true);
-             $(".form_datetime[name='date']").datetimepicker("setDate", new Date());
+             modal.find(".form_datetime[name='date']").datetimepicker("setStartDate", null);
+             modal.find(".form_datetime[name='date']").datetimepicker("setDate", new Date());
+
              var table = modal.find(".dataTable tbody");
              console.log(listingExpense.length);
              if (listingExpense.length == 0) {
@@ -309,7 +316,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          modal.find("input[name=amount]").val("");
                          modal.find("input[name=comments]").val("");
                          $.uniform.update(".uniform");
-                         
+
 
                      }
                  });

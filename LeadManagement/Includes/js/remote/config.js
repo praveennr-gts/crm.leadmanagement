@@ -19,7 +19,8 @@
         'enableListingImpression': false,
         'enableShowings': true,
         'enableLocalCurrency': false,
-        'enableListingWorkflow':false,
+        'enableListingWorkflow': false,
+        'enableListingExpense':false,
         'templates' : []
     };
     return config;

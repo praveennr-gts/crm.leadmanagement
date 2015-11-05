@@ -80,8 +80,6 @@ namespace Gabriels.CRM.LeadManagement
             }
         }
 
-        
-
         #endregion
 
         #region Access Methods
