@@ -250,14 +250,28 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              "click #btn_workflow": "addDripCampaign",
              "click .edit-event": "editEvent"
          },
-
+         deleteListingExpence: function (e) {
+             console.log($(e.currentTarget).closest(tr).data(id));
+         },
          editListingExpenses: function () {
              var showListingExpenses = $.proxy(this.showListingExpenses, this);
+             var deleteListingExpence = $.proxy(this.deleteListingExpence, this);
+
              var data = api.getViewCache("listingExpenseData");
              var listingExpense = data.listingExpense;
+
+             var placeHolderRowContent = "<tr data-id=0 style='font-style:italic'>" +
+                                        "<td>" + getTodayDate() + "</td>" +
+                                        "<td>Miscellaneous</td>" +
+                                        "<td>$0.01</td>" +
+                                        "<td>placeholder</td>" +
+                                        "<td> </td>" +
+                                    "</tr>";
+
              $.each(listingExpense, function (ind, ele) {
                  ele["DisplayAmount"] = nFormatter(ele["Amount"], 0, '.', ',', '$');
              });
+
              var colorArr = api.getViewCache("colorArr");
              var allCategories = colorArr.map(function (ele) {
                  return ele.Key;
@@ -265,8 +279,12 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
 
              var modal = UIManager.loadModal("modal-listing-expense", { listingExpense: listingExpense, categories: allCategories }, {}, null, true);
              $(".form_datetime[name='date']").datetimepicker("setDate", new Date());
+             var table = modal.find(".dataTable tbody");
+             console.log(listingExpense.length);
+             if (listingExpense.length == 0) {
+                 table.append($(placeHolderRowContent));
+             }
              modal.modal("show");
-
 
              modal.on("click", ".btn-add", function () {
                  var form = modal.find("form:first");
@@ -277,14 +295,37 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                      if (response.Status) {
                          var recordData = response.Data.listingExpense;
                          recordData["DisplayAmount"] = nFormatter(recordData["Amount"], 0, '.', ',', '$');
-                         var newRowContent = "<tr>" +
+                         var newRowContent = "<tr data-id=" + recordData.IdListingExpense + ">" +
                                         "<td>" + recordData.Date + "</td>" +
                                         "<td>" + recordData.Category + "</td>" +
                                         "<td>" + recordData.DisplayAmount + "</td>" +
                                         "<td>" + recordData.Comments + "</td>" +
+                                        "<td><span class='btn btn-delete label label-red'>DELETE</span></i>" +
                                     "</tr>";
-                         var table = modal.find(".dataTable tbody");
+
                          table.append($(newRowContent));
+                         modal.find(".dataTable tbody > tr[data-id=0]").remove();
+                         modal.find(".uniform").val("");
+                         modal.find("input[name=amount]").val("");
+                         modal.find("input[name=comments]").val("");
+                         $.uniform.update(".uniform");
+                         
+
+                     }
+                 });
+             });
+             modal.on("click", ".btn-delete", function () {
+                 var removeRow = $(this).closest("tr");
+                 var idListingExpense = removeRow.data("id");
+
+                 api.deleteListingExpense({ idListingExpense: idListingExpense }, function (response) {
+                     var callback = (response.Status) ? showListingExpenses : null;
+                     UIManager.promptResult(response, "Delete Listing Expense", callback);
+                     if (response.Status) {
+                         removeRow.remove();
+                         if (modal.find(".dataTable tbody>tr").length == 0) {
+                             table.append($(placeHolderRowContent));
+                         }
                      }
                  });
              });
@@ -296,36 +337,47 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
          },
          showListingExpenses: function () {
              var colorArr = api.getViewCache("colorArr");
+             var allCategories = colorArr.map(function (ele) {
+                 return ele.Key;
+             });
              var editListingExpenses = $.proxy(this.editListingExpenses, this);
              api.getListingExpense({ "idlisting": api.getViewCache("idListing") }, function (response) {
                  if (response.Status) {
                      api.setViewCache("listingExpenseData", response.Data);
                      var result = response.Data.listingExpense;
                      var categories = response.Data.categories;
-                     if (result != null && result.length>0) {
+
+                     if (result != null) {
                          var categoryGroups = [];
                          var values = result.map(function (ele) {
                              return ele.Amount;
                          });
-                         var total = values.reduce(function (a, b) {
-                             return a + b;
-                         });
-
-                         for (var i = 0; i < categories.length; i++) {
-                             var catData = result.filter(function (ele) {
-                                 return ele.Category == categories[i];
+                         var total = 0.01;
+                         if (result.length > 0) {
+                             total = values.reduce(function (a, b) {
+                                 return a + b;
                              });
+                         }
+                         for (var i = 0; i < allCategories.length; i++) {
+                             var catData = result.filter(function (ele) {
+                                 return ele.Category == allCategories[i];
+                             });
+
+                             var v = [0];
+
                              if (catData.length > 0) {
-                                 var v = catData.map(function (ele) {
+                                 v = catData.map(function (ele) {
                                      return ele.Amount;
                                  });
-                                 var subtotal = v.reduce(function (a, b) {
-                                     return a + b;
-                                 });
-
-                                 categoryGroups.push({ subtotal: subtotal, subtotalFormatted: formatMoney(subtotal, 0, '.', ',', '$'), category: categories[i], color: getValueByKey(colorArr, categories[i]) });
+                             } else if (catData.length == 0 && allCategories[i] == "Miscellaneous") {
+                                 v = [0.01];
                              }
+                             var subtotal = v.reduce(function (a, b) {
+                                 return a + b;
+                             });
+                             categoryGroups.push({ subtotal: subtotal, subtotalFormatted: formatMoney(subtotal, 0, '.', ',', '$'), category: allCategories[i], color: getValueByKey(colorArr, allCategories[i]) });
                          }
+
                          console.log(categoryGroups);
 
                          var tooltipLookup = {};
@@ -345,8 +397,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
 
                          $("#statusDocs").html(Mustache.render($("#tpl_expenses").html(), { total: total, categories: categoryGroups }));
 
-                     }else {
-                         $("#statusDocs").html(Mustache.render($("#tpl_expenses").html(), { total: 0, categories: [] }));
+                     } else {
+
                      }
 
                      $("#countDown").sparkline(categoryGroupsTotal, {
