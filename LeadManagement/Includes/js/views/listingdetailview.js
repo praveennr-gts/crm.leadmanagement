@@ -255,23 +255,19 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              "click #btn_workflow": "addDripCampaign",
              "click .edit-event": "editEvent"
          },
-         deleteListingExpence: function (e) {
-             console.log($(e.currentTarget).closest(tr).data(id));
-         },
+         
          editListingExpenses: function () {
              var showListingExpenses = $.proxy(this.showListingExpenses, this);
-             var deleteListingExpence = $.proxy(this.deleteListingExpence, this);
-
              var data = api.getViewCache("listingExpenseData");
              var listingExpense = data.listingExpense;
 
-             var placeHolderRowContent = "<tr data-id=0 style='font-style:italic'>" +
-                                        "<td>" + getTodayDate() + "</td>" +
-                                        "<td>Miscellaneous</td>" +
-                                        "<td>$0.01</td>" +
-                                        "<td>placeholder</td>" +
-                                        "<td> </td>" +
-                                    "</tr>";
+//             var placeHolderRowContent = "<tr data-id=0 style='font-style:italic'>" +
+//                                        "<td>" + getTodayDate() + "</td>" +
+//                                        "<td>Miscellaneous</td>" +
+//                                        "<td>$0.01</td>" +
+//                                        "<td>placeholder</td>" +
+//                                        "<td> </td>" +
+//                                    "</tr>";
 
              $.each(listingExpense, function (ind, ele) {
                  ele["DisplayAmount"] = nFormatter(ele["Amount"], 0, '.', ',', '$');
@@ -288,9 +284,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
 
              var table = modal.find(".dataTable tbody");
              console.log(listingExpense.length);
-             if (listingExpense.length == 0) {
-                 table.append($(placeHolderRowContent));
-             }
+//             if (listingExpense.length == 0) {
+//                 table.append($(placeHolderRowContent));
+//             }
              modal.modal("show");
 
              modal.on("click", ".btn-add", function () {
@@ -330,9 +326,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                      UIManager.promptResult(response, "Delete Listing Expense", callback);
                      if (response.Status) {
                          removeRow.remove();
-                         if (modal.find(".dataTable tbody>tr").length == 0) {
-                             table.append($(placeHolderRowContent));
-                         }
+//                         if (modal.find(".dataTable tbody>tr").length == 0) {
+//                             table.append($(placeHolderRowContent));
+//                         }
                      }
                  });
              });
