@@ -233,7 +233,8 @@
         GetListingCalendarEvents,
         GetListingExpense,
         AddListingExpense,
-        DeleteListingExpense
+        DeleteListingExpense,
+        LeadLookup
     }
 
     

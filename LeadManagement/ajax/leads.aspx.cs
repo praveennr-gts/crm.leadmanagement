@@ -24,7 +24,27 @@ namespace LeadManagement.Includes.ajax
             {
                 
                 #region ViewAll, ToCSV
-
+                case PageAction.LeadLookup:
+                    {
+                        var match = ActionParameters.GetString("match");
+                        int mode = ActionParameters.GetInt("mode");
+                        ProcessActionResult leadResult = curLoginUser.GetLeads(mode);
+                        ProcessActionResult lookupresult = new ProcessActionResult
+                                                               {
+                                                                   Status = true,
+                                                                   Data =
+                                                                       new
+                                                                           {
+                                                                               leads =
+                                                                       ((List<Lead>) leadResult.Data).Where(
+                                                                           L => L.Name.ToLower().Contains(match.ToLower())).Select(L => L).
+                                                                       ToList()
+                                                                           }
+                                                               };
+                        returnValue =
+                            LeadManagementHelper.Serialize(lookupresult);
+                        break;
+                    }
                 case PageAction.ViewAll:
                     {
                         int mode = ActionParameters.GetInt("mode");

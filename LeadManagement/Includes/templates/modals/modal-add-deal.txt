@@ -71,14 +71,17 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Lead:</label>
-                                <select class="uniform validate[required]" name="idlead" data-prompt-position="topLeft">
+                                <!--select class="uniform validate[required]" name="idlead" data-prompt-position="topLeft">
                                     <option value="">--Select Lead--</option>
                                     {{#leads}}
                                     <option value="{{IdLead}}">
                                         {{Name}}
                                     </option>
                                     {{/leads}}
-                                </select>
+                                </select-->
+                                <input type="hidden" name="idlead"/>
+                                <input type="text" class="autocomplete-lead" value="" name="leadName" allowdefault="false" placeholder = "Type at least 3 letters to lookup lead"></input>
+                                <div id="suggestBox"></div>
                             </div>
                         </div>
 						<div class="col-lg-6">

@@ -3,7 +3,12 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
     var leaddetailview = {};
     var reportmanagerview = {};
 
+    var dealmanagerview = {};
+    dealmanagerview.init = function () {
+        initDealManager();
+        initDealDisplay();
 
+    };
     reportmanagerview.initDates = function () {
 
         if (api.getUserType() == "Broker") {
@@ -93,7 +98,34 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
 
         }
     };
+    function initDealDisplay() {
+        api.setViewCache("dealDisplayColumns", [
+            { "data": "DisplayAddress" },
+            { "data": "LeadName", "width": "180px" },
+            { "data": null },
+            { "data": "ClosingDate" },
+            { "data": "ContractPrice" },
+            { "data": "IdDealStatus" },
+            { "data": "IdDeal", "width": "70px" }
+        ]);
+    }
 
+    function initDealManager() {
+        api.setViewCache("dealDefaults", {
+            Channel: "Sales",
+            DisplayAddress: "",
+            address: "",
+            IdListing: "",
+            PropertyThumbnail: "",
+            ListingPrice: "",
+            MLSId: "",
+            idlead: "",
+            leadName: "",
+            leadmode: 2,
+            ContractPrice: "",
+            ClosingDate: ""
+        });
+    };
     function initWidgets(parentContainer) {
         api.getWidgetsConfigurations({}, function (response) {
             if (response.Status) {
@@ -329,6 +361,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
     return {
         dashboardview: dashboardview,
         leaddetailview: leaddetailview,
-        reportmanagerview: reportmanagerview
+        reportmanagerview: reportmanagerview,
+        dealmanagerview: dealmanagerview
     };
 });

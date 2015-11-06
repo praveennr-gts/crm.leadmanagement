@@ -1,20 +1,25 @@
-﻿define(["mustache", "uimanager", "api", "mobile", "config", "modals/upload-protected-manager", "modals/deal-manager", "backbone"], function (Mustache, UIManager, api, mobile, config, protectedUpload, dealManager) {
+﻿define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "modals/upload-protected-manager", "modals/deal-manager", "backbone"], function (Mustache, UIManager,AddonManager, api, mobile, config, protectedUpload, dealManager) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
-            api.setViewCache("idDeal", options["id"]);
-            //global values for Edit Commission Modal
-            api.setViewCache("contractPrice", null);
-            api.setViewCache("commissionPrice", null);
-            api.setViewCache("commissionRate", null);
-            api.setViewCache("sliderValue", null);
-            api.setViewCache("commissionSign", "currency");
+           var me = this;
+            AddonManager.getAddon(options.view, options, function (addon) {
+                api.setViewCache("addon", addon);
+                api.setViewCache("idDeal", options["id"]);
+                //global values for Edit Commission Modal
+                api.setViewCache("contractPrice", null);
+                api.setViewCache("commissionPrice", null);
+                api.setViewCache("commissionRate", null);
+                api.setViewCache("sliderValue", null);
+                api.setViewCache("commissionSign", "currency");
+                me.render(options);
+            });
 
-            this.render(options);
         },
 
         render: function (options) {
+            api.getViewCache("addon").init();
             var data = $.extend(options, { showEdit: api.getUserType() == "Broker" });
             this.$el.html(UIManager.getTemplate({ template: "dealdetail", data: data }));
             UIManager.formatView(this);
@@ -426,6 +431,7 @@
                             PropertyThumbnail: dealInfo.PropertyThumbnail,
                             ListingPrice: formatMoney(dealInfo.ListingPrice, 0, ""),
                             MLSId: dealInfo.MLSId,
+                            leadName:dealInfo.LeadName,
                             idlead: dealInfo.IdLead,
                             ContractPrice: formatMoney(dealInfo.ContractPrice, 0, ""),
                             ClosingDate: getShortDateString(new Date(dealInfo.ClosingDate)),

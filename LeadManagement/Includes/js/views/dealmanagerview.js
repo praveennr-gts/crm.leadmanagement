@@ -1,9 +1,17 @@
-﻿define(["uimanager", "api", "mobile", "config", "modals/deal-manager", "backbone"], function (UIManager, api, mobile, config, dealManager) {
+﻿define(["uimanager", "addonmanager", "api", "mobile", "config", "modals/deal-manager", "backbone"], function (UIManager, AddonManager, api, mobile, config, dealManager) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
-            this.render(options);
+
+            var me = this;
+            AddonManager.getAddon(options.view, options, function (addon) {
+                api.setViewCache("addon", addon);
+                me.render(options);
+            });
+
+
+            
         },
 
         render: function (options) {
@@ -30,7 +38,16 @@
         renderBrowser: function (options) {
 
             var startDate = getTodayDate("yyyy-mm-dd");
-
+            api.getViewCache("addon").init();
+            var columns = api.getViewCache("dealDisplayColumns") || [
+                { "data": "DisplayAddress" },
+                { "data": "DealSide", "width": "80px" },
+                { "data": null },
+                { "data": "ClosingDate" },
+                { "data": "ContractPrice" },
+                { "data": "IdDealStatus" },
+                { "data": "IdDeal", "width": "70px" }
+            ];
             this.$el.html(UIManager.getTemplate({ template: "dealmanager", data: options }));
             UIManager.formatView(this);
 
@@ -52,15 +69,7 @@
                        
                     });
                 },
-                "columns": [
-                    { "data": "DisplayAddress" },
-                    { "data": "DealSide", "width": "80px" },
-                    { "data": null },
-                    { "data": "ClosingDate" },
-                    { "data": "ContractPrice" },
-                    { "data": "IdDealStatus" },
-                    { "data": "IdDeal", "width": "70px" }
-                ],
+                "columns": columns,
                 "columnDefs": [
                     { "orderable": false, "targets": [6] },
                     { "className": "center", "targets": [6] }

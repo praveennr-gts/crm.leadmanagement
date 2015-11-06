@@ -12,65 +12,71 @@
                 if (callback) callback(data);
             });
         };
-        var modalDefaults = {
-            Channel:"Sales",
-            DisplayAddress: "",
-            address: "",
-            IdListing: "",
-            PropertyThumbnail: "",
-            ListingPrice: "",
-            MLSId: "",
-            idlead: "",
-            ContractPrice: "",
-            ClosingDate: ""
-        };
+
+        var modalDefaults = api.getViewCache("dealDefaults") || {   Channel: "Sales",
+                                                                    DisplayAddress: "",
+                                                                    address: "",
+                                                                    IdListing: "",
+                                                                    PropertyThumbnail: "",
+                                                                    ListingPrice: "",
+                                                                    MLSId: "",
+                                                                    idlead: "",
+                                                                    leadName:"",
+                                                                    leadmode: 0,
+                                                                    ContractPrice: "",
+                                                                    ClosingDate: ""
+                                                                   };
         modalDefaults = $.extend({ title: "Edit Deal" }, modalDefaults, settings);
 
-        if (modalDefaults.idlead && modalDefaults.leadName) {
-            loadModal([{ IdLead: modalDefaults.idlead, Name: modalDefaults.leadName}], settings, modalDefaults, modalCallback);
+        loadModal(settings, modalDefaults, modalCallback);
+        
+        /*if (modalDefaults.idlead && modalDefaults.leadName) {
+        loadModal([{ IdLead: modalDefaults.idlead, Name: modalDefaults.leadName}], settings, modalDefaults, modalCallback);
         } else {
-            api.getLeads({ "mode": 0 }, function (result) {
-                loadModal(result.Data.leads, settings, modalDefaults, modalCallback);
-            });
-        }
+        api.getLeads({ "mode": 0 }, function (result) {
+        loadModal(result.Data.leads, settings, modalDefaults, modalCallback);
+        });
+        }*/
 
     };
 
     dealManager.addDeal = function (settings, callback) {
 
         var modalCallback = function (formData, modalComplete) {
-            api.addDeal(formData, function (data) {
+            api.addDeal($.extend({}, formData), function (data) {
                 modalComplete(data);
                 if (callback) callback(data);
             });
         };
-        var modalDefaults = {
-            Channel:"Sales",
-            DisplayAddress: "",
-            address: "",
-            IdListing: "",
-            PropertyThumbnail: "",
-            ListingPrice: "",
-            MLSId: "",
-            idlead: "",
-            ContractPrice: "",
-            ClosingDate: ""
-        };
+        var modalDefaults = api.getViewCache("dealDefaults") || {  
+                                                                    Channel: "Sales",
+                                                                    DisplayAddress: "",
+                                                                    address: "",
+                                                                    IdListing: "",
+                                                                    PropertyThumbnail: "",
+                                                                    ListingPrice: "",
+                                                                    MLSId: "",
+                                                                    idlead: "",
+                                                                    leadName: "",
+                                                                    leadmode: 0,
+                                                                    ContractPrice: "",
+                                                                    ClosingDate: ""
+                                                                };
         modalDefaults = $.extend({ title: "Add Deal" }, modalDefaults, settings);
-
-        if (modalDefaults.idlead && modalDefaults.leadName) {
+        loadModal(settings, modalDefaults, modalCallback);
+        /*if (modalDefaults.idlead && modalDefaults.leadName) {
             loadModal([{ IdLead: modalDefaults.idlead, Name: modalDefaults.leadName}], settings, modalDefaults, modalCallback);
         } else {
             api.getLeads({ "mode": 0 }, function (result) {
                 loadModal(result.Data.leads, settings, modalDefaults, modalCallback);
             });
-        }
+        }*/
 
 
     };
 
-    function loadModal(leads, settings, modalDefaults, modalCallback) {
-        var modal = UIManager.loadModal('modal-add-deal', { leads: leads, status: dealStatus }, modalDefaults, modalCallback);
+    function loadModal(settings, modalDefaults, modalCallback) {
+        var modal = UIManager.loadModal('modal-add-deal', { status: dealStatus }, modalDefaults, modalCallback);
         modal.find(".uniform").uniform();
         if (!modal.loaded) {
             $('.form_datetime').datetimepicker('setStartDate', null);
@@ -95,7 +101,7 @@
                                 }
                             }
                         }
-                        
+
                     });
                 }
             });
@@ -146,6 +152,45 @@
             });
 
 
+
+            var ajaxSource = function (request, response) {
+
+                api.lookupLeadService({ match: request.term, mode: modalDefaults.leadmode }, function (returndata) {
+                    if (returndata.Status) {
+                        response($.map(returndata.Data.leads, function (item) {
+                            return {
+                                label: item.Name,
+                                value: item.Name,
+                                id: item.IdLead
+                            };
+                        }));
+                    }
+
+                });
+            };
+           
+            //$('.autocomplete-lead').val();
+            $(".autocomplete-lead").one("keydown", function () {
+
+                $(".autocomplete-lead").autocomplete({
+                    source: ajaxSource,
+                    minLength: 3,
+                    select: function (e, ui) {
+                        $(this).val(ui.item.value);
+                        api.setViewCache("IdLead", ui.item.id);
+                        $("input[name=idlead]").val(ui.item.id);
+                        return false;
+                    },
+                    appendTo: "#suggestBox"
+                });
+
+                $(".autocomplete-lead").one("autocompletesearch", function () {
+                    $(".autocomplete-lead").autocomplete("option", "source", ajaxSource);
+                });
+
+
+            });
+
         }
 
         if (settings.source == "listingdetailview") {
@@ -155,7 +200,7 @@
         } else if (settings.source == "dealdetailview") {
 
             modal.find(".add-listing").show();
-            
+
             $("select[name=Channel]").attr('disabled', 'disabled');
             $("input[name=IdListing]").attr('disabled', 'disabled');
             $("input[name=DisplayAddress]").attr('disabled', 'disabled');

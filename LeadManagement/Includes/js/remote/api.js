@@ -240,7 +240,10 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/email.aspx", "SaveCustomerAccountHealthSurvey", params, callback);
     };
-
+    api.lookupLeadService = function(formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/leads.aspx", "LeadLookup", params, callback);
+    }
     //---------------------------END LEADS---------------------------------------------------
 
     //---------------------------CONTACTS----------------------------------------------------
@@ -689,6 +692,10 @@ define(['config'], function (config) {
     api.getTemplate = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/templates.aspx", "Detail", params, callback);
+    };
+    api.addTemplate = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/templates.aspx", "AddTemplate", params, callback);
     };
     api.addTemplate = function (formData, callback) {
         var params = $.extend({}, formData);
