@@ -170,10 +170,16 @@
             <div class="col-lg-6">    
                 <div class="form-group">
                     <label id="validatetemplate">Choose a template:</label>
-                    <select class="uniform" name="idtemplate">        	
-                        {{#templates}}
-                        <option value="{{id}}">{{name}}</option>
-                        {{/templates}}
+
+                    <select class="uniform" name="idtemplate">
+                        <option value="0">[Blank]</option>
+                        {{#tempgroups}}
+                        <optgroup label="{{groupname}}">
+                            {{#templates}}
+                            <option value="{{id}}">{{name}}</option>
+                            {{/templates}}
+                        </optgroup>
+                        {{/tempgroups}}
                     </select>
                     <input type="hidden" name="DefaultFrom" />
                 </div>

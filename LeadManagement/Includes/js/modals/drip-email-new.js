@@ -27,7 +27,7 @@
                 childcontacts: [],
                 groups: [],
                 statusgroups: [],
-                templates: [{ id: 0, name: "Default"}],
+                templates: [{ id: 0, name: "Default", groupname: ""}],
                 template: null,
                 selectedListings: null,
                 listingType: 'Listing',
@@ -74,6 +74,7 @@
                         wizardContext.taggroups = result.Data.taggroups;
                         wizardContext.predefinedtaggroups = result.Data.predefinedtaggroups;
                         wizardContext.leadtypegroups = result.Data.leadtypegroups;
+                        wizardContext.tempgroups = result.Data.tempgroups;
                         wizardContext.templates = result.Data.templates;
                         wizardContext = $.extend({}, wizardDefaults, wizardContext);
                         wizard = initDripEmailWizard(options ? options.callback : null);
@@ -558,7 +559,7 @@
                 return valid;
             });
             wizardModal.cards["confirm"].on("loaded", function (card) {
-                
+
                 card.el.find(" input[name='calendardate'], select[name='calendartime']").val("");
                 //card.el.find("input[name='campaignname'], input[name='calendardate'], select[name='calendartime']").val("");
                 card.el.find("#campaign .col-sm-6, #calendar .col-sm-4").hide();
@@ -589,7 +590,7 @@
             });
 
             wizardModal.cards["preview"].on("selected", function (card) {
-                
+
                 var data = wizardModal.getWizardFormData();
                 document.getElementById('previewer').contentWindow.document.body.innerHTML = "";
                 wizard.disableNextButton();

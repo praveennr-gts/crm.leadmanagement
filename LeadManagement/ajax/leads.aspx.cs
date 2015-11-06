@@ -107,11 +107,27 @@ namespace LeadManagement.Includes.ajax
                             var gr = groups.Select(G => new {IdGroup=G.Key, Name=G.Value}).ToArray();
                             List<KeyValuePair<string, int>> leadStatus = curLoginUser.GetLeadStatus();
                         var statusgroup = leadStatus.Select(S => new {Name = S.Key, IdStatusGroup = S.Value}).ToArray();
-                            List<Template> templates = curLoginUser.GetTemplates(ActionParameters.GetInt("type"));
-                            
-                            var temps = templates.Select(T => new {id = T.IdEmailTemplate, name = T.Name}).ToList();
-                            temps.Insert(0, new {id = 0, name = "[Blank]"});
 
+                            List<KeyValuePair<string, int>> templategroups = curLoginUser.GetEmailTemplateGroups();
+                            
+                            List<Template> templates = curLoginUser.GetTemplates(ActionParameters.GetInt("type"));
+                            var temps = templates.Select(T => new { id = T.IdEmailTemplate, name = T.Name }).ToList();
+                            temps.Insert(0, new { id = 0, name = "[Blank]"});
+                            
+                            var grouppedTemplates = templategroups.Select(
+                                G =>
+                                new
+                                    {
+                                        groupname = G.Key,
+                                        templates =
+                                            templates.Where(T => T.IdEmailTemplateGroup == G.Value).Select(
+                                                T => new {id = T.IdEmailTemplate, name = T.Name})
+                                    });
+
+                             grouppedTemplates = grouppedTemplates.Where(G => G.templates.Any()).Select(G => G);
+                           
+                            
+                           
                             //gets the enum values for lead type
                             List<KeyValuePair<string, int>> leadType = curLoginUser.GetLeadType();
                             var lt = leadType.Select(L => new {IdLeadType = L.Value, Name = L.Key});
@@ -127,6 +143,7 @@ namespace LeadManagement.Includes.ajax
                                         groups = gr,
                                         statusgroups = statusgroup,
                                         templates = temps.ToArray(),
+                                        tempgroups  = grouppedTemplates.ToArray(),
                                         taggroups = allTags.Select(T=> new {IdTag=T, Name=T}).ToArray(),
                                         predefinedtaggroups = predefinedTags.Select(T => new { IdTag = T, Name = T }).ToArray().ToArray(),
                                         leadtypegroups = lt,
