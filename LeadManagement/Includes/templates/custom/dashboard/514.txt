@@ -35,7 +35,7 @@
 
 <div class="container">
 
-<div class="row" id="widgets" data-idwidget="1000" style="margin-bottom:10px;"></div>
+<div class="row padded" id="widgets" data-idwidget="1000"></div>
 
 <div class="row">
     <div class="col-md-12">
@@ -85,16 +85,13 @@
                             <div class="col-md-4 col-xs-5">
                                 <ul class="dashboard-list">
                                     <li>
-                                        <a href="http://onlineoffice.bhhsnj.com/ListHubPassThroughHandler.c" target="_blank">ListHub </a> -  Audrey Whittington; 
-										<a href="mailto:Audrey.whittington@listhub.com" style="color:#599cc7;">Audrey.whittington@listhub.com</a>
+                                        <a href="http://onlineoffice.bhhsnj.com/ListHubPassThroughHandler.c" target="_blank">ListHub</a> 										
                                     </li>
                                     <li>
-                                        <a href="http://onlineoffice.bhhsnj.com/Pass-Through/Xpressdocs.aspx" target="_blank">Xpressdocs</a> Mark Swindell; 
-										<a href="mailto:mswindell@xpressdocs.com" style="color:#599cc7;"  target="_blank">mswindell@xpressdocs.com</a>
+                                        <a href="http://onlineoffice.bhhsnj.com/Pass-Through/Xpressdocs.aspx" target="_blank">Xpressdocs</a>
                                     </li>
                                     <li>
-                                        <a href="http://onlineoffice.bhhsnj.com/Pass-Through/ToolkitCMA.aspx" target="_blank">Toolkit CMA</a>SSO: Wes Schaeffer; 
-                                        <a href="mailto:wes@realtytools.com" style="color:#599cc7;"  target="_blank">wes@realtytools.com</a>
+                                        <a href="http://onlineoffice.bhhsnj.com/Pass-Through/ToolkitCMA.aspx" target="_blank">Toolkit CMA</a>
                                     </li>
 									<li>&nbsp;</li>
                                     <li>

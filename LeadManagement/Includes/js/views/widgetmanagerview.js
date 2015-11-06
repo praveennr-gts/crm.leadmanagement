@@ -42,8 +42,9 @@
                         var message = JSON.parse(xmlHttpRequest.responseText);
                         if (message.status) {
                             Growl.success({ title: message.title, text: message.text });
-                            container.find("input[type='hidden']").val(message.url);
+                            container.find("input[type='hidden']").last().val(message.url);
                             container.find("input[type='file']").remove();
+                            container.append('<input type="file" class="uploader"/>');
                         }
                         else {
                             console.log(message.error);
@@ -83,8 +84,11 @@
 
             var reader = new FileReader();
             reader.onload = function (val) {
-                console.log("reader on load...")
-                container.prepend('<i class="icon-remove-sign" style="display: inline;color: red;"></i><img class="thumb" src="' + val.target.result + '"/><input type="hidden" data-sid="imageUrl" value="" />');
+                console.log("reader on load...");
+                html = Mustache.render($("#tpl_section").html(), { 
+                    url: val.target.result
+                });
+                container.parent().find(".last").before(html);
             };
 
             reader.readAsDataURL(file);
@@ -100,15 +104,11 @@
                 var data = $.extend({}, options, { widgets: widgets });
                 console.log(widgets);
                 $el.html(UIManager.getTemplate({ template: "widgetmanager", data: data }));
-
             });
 
             UIManager.formatView(this);
             $("body").on('click', '.icon-remove-sign', function (e) {
-                var control = '<input type="file" class="uploader" />' +
-                              '<input type="hidden" data-sid="imageUrl" value="" />' +
-                              '<input type="text" placeholder="Banner Url" data-sid="url" value="" />';
-                $(this).parent().html(control);
+                $(this).parent().parent().remove();
             });
             $("body").on('click', '.btn', function () {
                 var configs = [];
@@ -196,9 +196,7 @@
                                 form.append(Mustache.render($(template).html(), section)).find(".uniform").uniform();
 
                             });
-                            form.after("<button class='btn btn-blue'>Save Configuration</button>");
-
-
+                            form.after("<div class='save-wrapper'><button class='btn btn-blue'>Save Configuration</button></div>");
                         } else {
                             $("#widgetConfig").html("");
                             api.setViewCache("widget", null);

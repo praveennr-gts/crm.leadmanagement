@@ -36,63 +36,86 @@
 
 <div class="container">
 </div>
-<div class="container">
+<div class="container widget-wrapper">
     <div class="box-content">
         <div id="myWidgets" class="row">
-            <div class="col-md-2">
-                <div id="widgetList">
-                    <ul>
-                        {{#widgets}}
-                        <li class="widget-name" style="list-style-type: none;"><a class="label label-blue" data-value="{{Key}}">{{Value}}</a></li>
-                        {{/widgets}}
-                    </ul>
+            <div class="col-lg-12">
+                <div class="box">
+                    <div id="widgetList" class="clearfix">
+                        <ul>
+                            {{#widgets}}
+                            <li class="widget-name"><a class="label label-blue" data-value="{{Key}}">{{Value}}</a></li>
+                            {{/widgets}}
+                        </ul>
+                    </div>
+            
+                    <form class="clearfix" id="widgetConfig"></form>
                 </div>
             </div>
-        
-            <div class="col-md-9">
-                <form id="widgetConfig">
-                </form>
-            </div>
         </div>
-       
     </div>
-	</div>
+</div>
 
 {{=<% %>=}}
 <script type="text/mustache-template" id="tpl_video">
-    <div class="video box">
-		<div class="box-header padded">
-			<h4>{{section}}</h4>
-		</div>
-        <div class="box-content padded">         
-			<input type="text" placeholder="Video Link Address" value="{{url}}" data-sid="url" />           
+    <div class="col-lg-4">
+        <div class="video box">
+    		<div class="box-header">
+    			<h5>{{section}}</h5>
+    		</div>
+            <div class="box-content padded">         
+    			<input type="text" placeholder="Video Link Address" value="{{url}}" data-sid="url" />           
+            </div>
+        </div>	
+    </div>
+</script>
+<%={{ }}=%>
+
+{{=<% %>=}}
+<script type="text/mustache-template" id="tpl_banner">
+    <div class="col-lg-4">
+        <div class="banner box" data-position="{{position}}">
+    		<div class="box-header">
+    			<h5>{{section}}</h5>
+    		</div>
+            <ul class="box-content padded">           
+                {{#links}}
+                    {{#imageUrl}}
+                        <li class="control clearfix">
+                            <div class="image-container">
+                                <div class="image-wrapper">
+                                    <img src="{{imageUrl}}"/>				
+                                </div>
+                            </div>
+                            <div class="image-details">
+                                <i class="icon-remove-sign"></i>
+                                <input type="hidden" data-sid="imageUrl" value="{{imageUrl}}" />
+                                <input type="text" placeholder="Banner Url" data-sid="url" value="{{url}}" />
+                            </div>
+                        </li>
+                    {{/imageUrl}}
+                {{/links}} 
+                <li class="last"><input type="file" class="uploader" /></li>     
+            </ul>
         </div>
     </div>	
 </script>
 <%={{ }}=%>
 
 {{=<% %>=}}
-<script type="text/mustache-template" id="tpl_banner">
-    <div class="banner  box" data-position="{{position}}">
-		<div class="box-header padded">
-			<h4>{{section}}</h4>
-		</div>
-        <div class="box-content padded">           
-		   {{#links}}
-			   <div class="control">
-			   {{#imageUrl}}
-				<i class="icon-remove-sign" style="display: inline;color: red;"></i>
-				<img src="{{imageUrl}}" class="thumb" />				
-			   {{/imageUrl}}
-			   {{^imageUrl}}
-				<input type="file" class="uploader" />				
-			   {{/imageUrl}}
-			   <input type="hidden" data-sid="imageUrl" value="{{imageUrl}}" />
-			   <input type="text" placeholder="Banner Url" data-sid="url" value="{{url}}" />
-			   </div>
-		   {{/links}}      
+<script type="text/mustache-template" id="tpl_section">
+    <li class="control clearfix">
+        <div class="image-container">
+            <div class="image-wrapper">
+                <img src="{{url}}"/>               
+            </div>
         </div>
-    </div>	
+        <div class="image-details">
+            <i class="icon-remove-sign"></i>
+            <input type="hidden" data-sid="imageUrl" value="{{url}}" />
+            <input type="text" placeholder="Banner Url" data-sid="url" value="" />
+        </div>
+    </li>
 </script>
 <%={{ }}=%>
 
