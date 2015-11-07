@@ -492,6 +492,132 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             });
         });
 
+
+
+
+    //check agentname and currentuser name match //GaneshKumar
+    generateBrochure.checkAgentData = function(multipleagents){
+
+        var me = this;
+        var main = $(".js-main-table:visible");
+
+        var len = (me.agentDataCustom).length;
+        //len = (len > 2)?2:len;
+        var _left=false,_right=false,_agent=false;
+        console.log(len+"..."+multipleagents );
+
+        //check agentname and currentuser name match
+           for(var i = 0; i < len; i++ ){
+                console.log(me.agentData.AgentName +"=="+ me.agentDataCustom[i].AgentName);
+                if(me.agentData.AgentName == me.agentDataCustom[i].AgentName)
+                {
+                    _agent = true;
+                     break;
+                }
+            }
+        
+        console.log("._agent"+_agent );
+        //check if multiple agent is set true
+         for(var j = 0; j < len; j++ ){
+
+          if(multipleagents){ //multipleagent true
+
+            if(_agent){ //compare agent false
+
+                if(me.agentData.AgentName == me.agentDataCustom[j].AgentName)
+                {
+
+                    if(!_left){
+
+                    _left=true;
+                   if(main.find(".js-left-agent"))
+                     me.generateAgentValue(main.find(".js-left-agent") , me.agentDataCustom[j]);
+                   else
+                     me.generateAgentValue("undefined" , me.agentDataCustom[j]);
+
+                 }
+
+                }else{
+
+                    if(!_right){
+
+                    _right=true;
+                   if(main.find(".js-right-agent"))
+                     me.generateAgentValue(main.find(".js-right-agent") , me.agentDataCustom[j]);
+                   else
+                     me.generateAgentValue("undefined" , me.agentDataCustom[j]);
+
+                 }
+
+                }
+
+
+            }else{ //compare agent false
+
+                 if(!_left){
+
+                    _left=true;
+                   if(main.find(".js-left-agent"))
+                     me.generateAgentValue(main.find(".js-left-agent") , me.agentDataCustom[j]);
+                   else
+                     me.generateAgentValue("undefined" , me.agentDataCustom[j]);
+
+                 }else if(!_right){
+
+                    _right=true;
+                   if(main.find(".js-right-agent"))
+                     me.generateAgentValue(main.find(".js-right-agent") , me.agentDataCustom[j]);
+                   else
+                     me.generateAgentValue("undefined" , me.agentDataCustom[j]);
+
+                 }
+
+           } 
+
+          }else{//multipleagent false
+
+             if(_agent){ //compare agent false
+
+                if(me.agentData.AgentName == me.agentDataCustom[j].AgentName)
+                {
+
+                 me.generateAgentValue("undefined" , me.agentDataCustom[j]);
+                 break;
+
+                }
+             }
+             else{
+
+                me.generateAgentValue("undefined" , me.agentDataCustom[0]);
+                 break;
+
+             }
+          }
+
+        }
+    };
+
+     generateBrochure.generateAgentValue = function(mainEl, data){
+        var me = this;
+        console.log("generateAgentValue >>"+mainEl);
+        mainEl = (mainEl == "undefined") ? $(".js-main-table:visible") : mainEl;
+
+        el = mainEl.find($(".js-agent-photo"));
+         (data.AgentPhoto != '') ? el.empty().attr("width", 90).html("<img src='" + me.generateImage(80, 102, data.AgentPhoto) + "'/>") : el.empty().attr("width", 0);
+        el = mainEl.find(".photo");
+        (data.AgentPhoto != '') ? el.empty().attr("width", 90).html("<img src='" + me.generateImage(80, 102, data.AgentPhoto) + "'/>") : el.empty().attr("width", 0);
+        el = mainEl.find(".js-agent-name");
+        (data.AgentName != '' && data.AgentName != null) ? el.text(data.AgentName) : el.empty();
+        el = mainEl.find(".js-agent-email");
+        (data.AgentEmail != '' && data.AgentEmail != null) ? el.text(data.AgentEmail) : el.empty();
+        el = mainEl.find(".js-agent-phoneM");
+        (data.AgentPhonePrimary != '' && data.AgentPhonePrimary != null) ? el.text(data.AgentPhonePrimary) : el.empty();
+        el = mainEl.find(".js-agent-title");
+        (data.AgentTitle != '' && data.AgentTitle != null) ? el.text(data.AgentTitle) : el.empty();
+      };
+
+
+
         $(".js-agent-content").on('click', function () {
             var layout = $(this).attr("layout");
             var main = $(".js-main-table:visible");
@@ -502,13 +628,13 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             switch (layout) {
                 case "0": 
                     title.hide().addClass("js-hidden-empty");
-                    $(email[0]).insertBefore($(phone[0]));
-                    if ($(phone[1]) != undefined && $(email[1]) != undefined) $(email[1]).insertBefore($(phone[1]));
+                   /* $(email[0]).insertBefore($(phone[0]));
+                    if ($(phone[1]) != undefined && $(email[1]) != undefined) $(email[1]).insertBefore($(phone[1]));*/
                     break;
                 case "1":
                     title.show().removeClass("js-hidden-empty");
-                    $(phone[0]).insertBefore($(email[0]));
-                    if ( $(phone[1]) != undefined && $(email[1]) != undefined) $(phone[1]).insertBefore($(email[1]));
+                    /*$(phone[0]).insertBefore($(email[0]));
+                    if ( $(phone[1]) != undefined && $(email[1]) != undefined) $(phone[1]).insertBefore($(email[1]));*/
                     break;
                 };
 

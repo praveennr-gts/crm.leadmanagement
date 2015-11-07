@@ -135,6 +135,10 @@ var template = {
         el.replaceWith(html);
     };
 
+        //compare and check the agent to make the logged user 
+        //add it last in the adddata
+        me.checkAgentData(me.template.multipleagents);
+        
     },
    "html": '<table class="js-main-table main-table" bgcolor="#FFFFFF" style="background-color:#FFF" border="0" cellpadding="0" cellspacing="0" width="100%">' + 
      '<tr>'+
@@ -216,8 +220,9 @@ var template = {
                          '<span style="font-size:9.0pt; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;; color:#195D93">'+
                             '<span>' +
                               '<div class="js-agent-title js-hidden-empty" style="font-family:&#39;Arial&#39;,&#39;sans-serif&#39;; display:none;"></div>' + 
+                               '<div class="js-agent-phoneM" style="font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;"></div>'+
                               '<a class="js-agent-email" href="" style="text-decoration:none; color:#195D93; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;"></a>'+
-                              '<div class="js-agent-phoneM" style="font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;"></div>'+
+                             
                             '</span>' +
                          '</span>' + 
                      

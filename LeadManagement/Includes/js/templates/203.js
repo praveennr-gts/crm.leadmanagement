@@ -119,6 +119,10 @@ var template = {
         el.replaceWith(html);
    };
 
+        //compare and check the agent to make the logged user 
+        //add it last in the adddata
+        me.checkAgentData(me.template.multipleagents);
+        
    },
    addAgentData : function (generateBrochure, layout) {
       var me = generateBrochure;
@@ -269,8 +273,9 @@ var template = {
                                 '<td class="left" align="left" valign="bottom" width="auto" style="padding-left:6px">' +
                                     '<div class="js-agent-name" style="color: #000; font-size: 17px; font-weight: 600; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
                                     '<div class="js-agent-title js-hidden-empty" style="display:none; color: #000; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
-                                    '<div class="js-agent-email" style="color: #000; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
                                     '<div class="js-agent-phoneM" style="color: #000; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                    '<div class="js-agent-email" style="color: #000; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                    
                                 '</td>' +
                               '</tr>' +
                             '</table>' + 
@@ -281,8 +286,9 @@ var template = {
                                 '<td align="right" valign="bottom" width="auto" style="padding-right:6px">' +
                                     '<div class="js-agent-name" style="color: #000; font-size: 17px; font-weight: 600; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
                                     '<div class="js-agent-title js-hidden-empty" style="display:none; color: #000; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
-                                    '<div class="js-agent-email" style="color: #000; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
                                     '<div class="js-agent-phoneM" style="color: #000; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                    '<div class="js-agent-email" style="color: #000; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                    
                                 '</td>' +
                                 '<td align="right" class="photo" valign="bottom" width="100" style="padding-top:10px"></td>' +
                               '</tr>' +

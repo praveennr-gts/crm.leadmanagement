@@ -19,7 +19,17 @@ var template = {
          "layouts":''
       },{
          "name":"agent",
-         "layouts":''
+         "layouts":'',
+         "content":[
+            {
+               "id":0,
+               "name":"standard a"
+            },
+            {
+               "id":1,
+               "name":"standard b"
+            }
+         ]
       },{
          "name":"footer",
          "layouts":''
@@ -70,6 +80,11 @@ var template = {
 
         //adding footer logo
         me.companyLogo(me.agentData, ".js-footer-logo", "black");
+
+        //compare and check the agent to make the logged user 
+        //add it last in the adddata
+        me.checkAgentData(me.template.multipleagents);
+        
     },
  
    "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
@@ -81,10 +96,7 @@ var template = {
                     '<td valign="top" style="padding:20px 10px;">'+
                         '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
                           '<tr>' +
-                            '<td>' + 
-                              '<span style="color:#6F6F71; font-size: 95px; font-weight: bold; font-family: Arial, &#39;sans-serif&#39;; letter-spacing: -7px;">OPEN</span>' +
-                              '<span style="color:#4DB9D5; font-size: 95px; font-weight: bold; font-family: Arial, &#39;sans-serif&#39;; letter-spacing: -7px;">HOUSE</span>' + 
-                            '</td>' +
+                           '<td><img src="https://s3.amazonaws.com/gtsmedia/[a6f1bcf6-a3ab-4ee2-b618-7ab03fb88b61]openhouse_logo.png" width="100%" /></td>'+
                           '</tr>' +  
                           '<tr>' +
                             '<td class="js-property-address" style="font-family:&#39;Segoe UI&#39;, Arial, &#39;sans-serif&#39;; color:#4DB9D5; text-transform: uppercase; font-size: 18px;"></td>' +
@@ -152,6 +164,9 @@ var template = {
                                     '<td class="js-agent-photo" width="80" height="102" style="font-family:&#39;Segoe UI&#39;, Arial, &#39;sans-serif&#39;; padding:0 5px 0 0" valign="top"></td>' +
                                     '<td valign="top" style="padding-top:10px;">' +
                                       '<div class="js-agent-name" style="font-size: 14px; font-weight: bold; color:#6F6F71; font-family:&#39;Segoe UI&#39;, Arial, &#39;sans-serif&#39;; text-transform: uppercase; padding-bottom: 5px;"></div>' +
+
+                                       '<div class="js-agent-title js-hidden-empty" style="font-size:12px; color:#6F6F71; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; display: none;"></div>' +
+
                                       '<div class="js-agent-phone" style="font-size: 12px; color:#6F6F71; font-family:&#39;Segoe UI&#39;, Arial, &#39;sans-serif&#39;;"></div>' +
                                       '<div class="js-agent-email" style="font-size: 12px; color:#6F6F71; font-family:&#39;Segoe UI&#39;, Arial, &#39;sans-serif&#39;;"></div>' +
                                     '</td>' +

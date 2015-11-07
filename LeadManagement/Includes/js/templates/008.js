@@ -64,6 +64,16 @@ var template = {
                "name":"custom",
                "wordsnumber":50
             }
+         ],
+         "content":[
+            {
+               "id":0,
+               "name":"standard a"
+            },
+            {
+               "id":1,
+               "name":"standard b"
+            }
          ]
       },{
          "name":"footer",
@@ -156,6 +166,11 @@ var template = {
 
         // $('.js-header-logo img').attr('width','180');
         $('.js-header-logo img').css('margin','0 10px');
+
+        //compare and check the agent to make the logged user 
+        //add it last in the adddata
+        me.checkAgentData(me.template.multipleagents);
+        
    },
     textEditor : function (e, generateBrochure) {
         var me = generateBrochure,
@@ -262,6 +277,9 @@ var template = {
                        
                         ' <td valign="top" align="right" width="20%" style=" color:#A0A0A0; padding-right:25px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">'+
                             ' <b><div class="js-agent-name" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 23px; color: #57585A;"> </div></b>'+ 
+
+                             '<div class="js-agent-title js-hidden-empty" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px;  color: #57585A;display: none;"></div>' +
+
                             ' <div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px;  color: #57585A;"> </div>'+ 
                             ' <div class="js-agent-phoneO" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px;  color: #57585A;"> </div>'+ 
                         ' </td>'+
@@ -387,6 +405,7 @@ var template = {
                                 '<tr>'+
                                   ' <td valign="middle" class="js-font" style= color: #000;text-align:left;  padding:2px 2px 2px 10px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;font-size:16px;word-break: break-word;">'+ 
                                       ' <div class="js-agent-name" style="font-weight:bold;"></div>'+
+                                      '<div class="js-agent-title js-hidden-empty" style="display: none;"></div>' +
                                       ' <div class="js-agent-phoneM"></div>'+ 
                                       ' <div class="js-agent-phoneO"></div>'+ 
                                       ' <div class="js-agent-email"> </div>'+ 

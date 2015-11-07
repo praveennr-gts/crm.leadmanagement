@@ -33,7 +33,17 @@ var template = {
          "layouts":''
       },{
          "name":"agent",
-         "layouts":''
+         "layouts":'',
+         "content":[
+            {
+               "id":0,
+               "name":"standard a"
+            },
+            {
+               "id":1,
+               "name":"standard b"
+            }
+         ]
       },{
          "name":"footer",
          "layouts":''
@@ -82,6 +92,12 @@ var template = {
 
         me.companyLogo(me.agentData, ".js-header-logo", "white");
         me.companyLogo(me.agentData, ".js-second-logo", "black");
+
+        //compare and check the agent to make the logged user 
+        //add it last in the adddata
+        me.checkAgentData(me.template.multipleagents);
+        
+        
    },
 
    generateTemplateContent : function(me){
@@ -157,6 +173,11 @@ var template = {
               '<tr> <td style="padding:10px 20px; color: #002B5E; font-size: 16px;"> <table width="100%" border="0" cellspacing="0" cellpadding="0">' +
                 '<tr> <td class="js-agent-photo"></td></tr>' +
                 '<tr> <td class="js-agent-name" style="color: #002B5E; font-size: 16px; padding-top:5px;"></td></tr>' + 
+               
+                 '<tr>'+
+                    '<td class="js-agent-title js-hidden-empty" style="color:#002B5E; font-size: 16px; display: none;"></td>' +
+                '</tr>'+
+
                 '<tr> <td class="js-agent-phoneM" style="color: #002B5E; font-size: 16px;"></td></tr>' + 
                 '<tr> <td class="js-agent-phoneO" style="color: #002B5E; font-size: 16px;"></td></tr>' + 
                 '<tr> <td class="js-agent-email" style="color: #002B5E; font-size: 16px;"></td></tr>' +

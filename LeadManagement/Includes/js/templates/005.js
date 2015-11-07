@@ -25,7 +25,17 @@ var template = {
          "layouts":''
       },{
          "name":"agent",
-         "layouts":''
+         "layouts":'',
+         "content":[
+            {
+               "id":0,
+               "name":"standard a"
+            },
+            {
+               "id":1,
+               "name":"standard b"
+            }
+         ]
       },{
          "name":"footer",
          "layouts":''
@@ -83,6 +93,11 @@ var template = {
       };
 
       me.template.addAgentData(me, 0);
+
+        //compare and check the agent to make the logged user 
+        //add it last in the adddata
+        me.checkAgentData(me.template.multipleagents);
+        
     },
 
    addAgentData : function (generateBrochure, layout) {
@@ -229,6 +244,9 @@ var template = {
                                                       '</td>' +
                                                       '<td class="js-font" align="left" style="text-align:left;" valign="middle">' +
                                                           '<div class="js-agent-name" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 17px; color:#002B5F;"></div>' +
+
+                                                           '<div class="js-agent-title js-hidden-empty" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 15px; color: #002B5F;display: none;"></div>' +
+
                                                           '<div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 15px; color: #002B5F;"></div>' +
                                                           '<div class="js-agent-email" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:14px; color: #002B5F; word-break: break-word;"></div>' +
                                                       '</td>' +
@@ -239,6 +257,9 @@ var template = {
                                                   '<tr>' +                                      
                                                   '<td class="js-font" align="right" style="padding-right: 10px;text-align:right;" valign="middle" >' +
                                                           '<div class="js-agent-name" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 17px; color:#002B5F;"></div>' +
+
+                                                          '<div class="js-agent-title js-hidden-empty" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 15px; color: #002B5F;display: none;"></div>' +
+                                                          
                                                           '<div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 15px; color: #002B5F;"></div>' +
                                                           '<div class="js-agent-email" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 14px; color: #002B5F; word-break: break-word;"></div>' +
                                                       '</td>' +

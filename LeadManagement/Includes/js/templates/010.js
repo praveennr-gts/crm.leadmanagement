@@ -24,7 +24,17 @@ var template = {
          "layouts":''
       },{
          "name":"agent",
-         "layouts":''
+         "layouts":'',
+         "content":[
+            {
+               "id":0,
+               "name":"standard a"
+            },
+            {
+               "id":1,
+               "name":"standard b"
+            }
+         ]
       },{
          "name":"footer",
          "layouts":''
@@ -56,7 +66,10 @@ var template = {
       me.addAgentData(agentData);
       me.addCustomDetails(listingData);
 
-       el = main.find(".js-property-address");
+       el = main.find(".js-property-addrdisplay");
+        (listingData.AddrDisplay != '' && listingData.AddrDisplay != null) ? el.html(listingData.AddrDisplay): el.remove();
+
+      el = main.find(".js-property-address");
         if (listingData.Address != '' && listingData.Address != null) el.text(listingData.Address+" ");
 
       el = main.find(".js-property-addresszip");
@@ -68,17 +81,29 @@ var template = {
       el = main.find($(".js-agent-phoneM"));
         el.empty();
         if (agentData.AgentPhonePrimary != '' && el != undefined && agentData.AgentPhonePrimary != null) {
-           el.append('M:' +(agentData.AgentPhonePrimary).replace(/\([^>]*\)|\+1/g,""));
+           el.append((agentData.AgentPhonePrimary).replace(/\([^>]*\)|\+1/g,""));
         };
 
-
-      me.companyLogo(me.agentData, ".js-header-logo", "white",'400px');
+        //95px - 20% = 76
+      me.companyLogo(me.agentData, ".js-header-logo", "white","400","76px");
       me.companyLogo(me.agentData, ".js-second-logo", "white",'250px');
+
+       if (agentData.IdWebsite == 288) {
+      
+         main.find(".js-agent-title").show().removeClass("js-hidden-empty");
+           $(".js-agent-content").empty();
+
+       }
+
+        //compare and check the agent to make the logged user 
+        //add it last in the adddata
+        me.checkAgentData(me.template.multipleagents);
+        
    },
    textEditor : function (e, generateBrochure) {
         var me = generateBrochure,
             el = $(e.currentTarget),
-            content = '';
+            content = el.html();
 
         content = el.html().replace(/<br\s*[\/]?>/gi, "\n").replace(/<\/?[^>]+(>|$)/g, "");
 
@@ -105,13 +130,14 @@ var template = {
         $('.js-done-editing').on('click', function () {
           var content = $(".js-editing-textarea").val().replace(/\r\n|\r|\n/g , "<br/>");
 
-        if(main.find(".js-message"))
-          content = me.limitWords(content, me.template.wordsnumber);
+       // if(main.find(".js-message"))
+       //   content = me.limitWords(content, me.template.wordsnumber);
 
-          el.empty().html(content + me.editTextButton);
+        el.empty().html(content + me.editTextButton);
           $(".js-edit-box").remove();
         });
    },
+  
    "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
    '<tr>' +
     '<td>' +
@@ -121,9 +147,25 @@ var template = {
           <!--1st page-->
            '<table class="js-multiple-page multiple-page" page-number="0" active="true" width="1124" height="733" border="0" cellpadding="0" cellspacing="0" style="background-color: #4CB9D4;">' + 
                 '<tr class="js-theme-modifier" modifier-type="background" bgcolor="#002B5E">'+
-                    '<td valign="middle" style="padding:10px;">'+
-                        '<table width="99%" border="0" cellpadding="0" cellspacing="0">'+
+                    '<td valign="middle">'+
+                        '<table width="99%" border="0" cellpadding="0" cellspacing="0" style="height:110px;">'+
                             '<tr>'+
+                               '<td align="left" width="70%">' +                                                 
+                                  '<table class="js-property-details" width="100%" border="0" cellspacing="0" cellpadding="0">' +  
+                                      '<tr>'+ 
+                                        '<td  class="js-edit-text edit-text" data-type="custom" width="100%" style="font-size: 20px;padding:0px 20px 10px; font-family: &#39;News Gothic&#39;; color: #FFF; text-align:left;">'+
+                                          '<div class="js-property-addrdisplay">'+
+                                          '</div>'+
+                                        '</td>'+ 
+                                     '</tr>' + 
+                                     '<tr>'+ 
+                                        '<td class="js-edit-text edit-text" data-type="custom" width="100%" style="font-size: 14px;padding:0px 20px 10px; font-family: &#39;News Gothic&#39;; color: #FFF; text-align:left;">'+
+                                          '<div class="js-header-address">'+
+                                          '</div>'+
+                                        '</td>'+ 
+                                     '</tr>' + 
+                                  '</table>' +
+                                '</td>' +
                                 '<td class="js-header-logo" valign="middle" align="right" style="border:none;color:#FFFFFF;">'+
                                 '</td>'+
                             '</tr>'+
@@ -132,7 +174,7 @@ var template = {
                 '</tr>'+
 
                 '<tr>' +
-                   '<td class="js-big-image js-drop-zone" valign="top" align="center" width="100%" height="100%" style="color:#FFFFFF; font-size:15px;" bgcolor="#DDD">Drop Images Here'+
+                   '<td class="js-big-image js-drop-zone" valign="middle" align="center" width="100%" height="100%" style="color:#FFFFFF; font-size:15px;" bgcolor="#DDD">Drop Images Here'+
                    '</td>'+
                 '</tr>' +
 
@@ -152,9 +194,9 @@ var template = {
                                                  
                               '<table width="100%" border="0" cellspacing="0" cellpadding="0" >' +  
                                   '<tr>'+ 
-                                    '<td width="100%" style="padding:5px 0 10px; font-family: &#39;Open Sans Condensed&#39;; font-weight:lighter 300; color: #002B5E; font-size: 17px; text-align:left;word-spacing: 0;">'+
+                                    '<td width="100%" style="padding:5px 0 10px; font-family: &#39;News Gothic&#39;;font-weight:lighter 300; color: #002B5E; font-size: 17px; text-align:left;word-spacing: 0;">'+
                                       '<div class="js-message js-edit-text edit-text" data-type="custom">'+
-                                      '<span>Click to edit Text</span>'+
+                                      '<span>Click here to Edit-Text</span>'+
                                       '</div>'+
                                     '</td>'+ 
                                  '</tr>' + 
@@ -173,12 +215,13 @@ var template = {
                                        '<tr>' +
                                             '<td class="js-agent-photo" align="left" valign="top" style="width:90px;">' +
                                             '</td>' +
-                                            '<td valign="middle" class="js-font" style="float:left;font-family: &#39;Open Sans Condensed&#39;; color: #002B5E; font-size: 16px; text-align:left; padding-left:1%; padding-top: 10px;">' +
-                                                '<div class="js-agent-name" style="font-size:18px; font-family:&#39;signika&#39;; font-weight:700;"></div>' +
+                                            '<td valign="middle" class="js-font" style="float:left;font-family: &#39;News Gothic&#39;;color: #002B5E; font-size: 16px; text-align:left; padding-left:1%; padding-top: 10px;">' +
+                                                '<div class="js-agent-name" style="font-size:18px; font-family:&#39;News Gothic&#39;; font-weight:700;"></div>' +
+                                                '<div class="js-agent-title js-hidden-empty" style="display: none;"></div>' +
                                                 '<div class="js-agent-phoneM"></div>' +
                                                 '<div class="js-agent-phoneO"></div>' +
                                                 '<div class="js-agent-email"></div>' +
-                                                '<div class="js-agent-title"></div>' +
+          
                                             '</td>' +
                                         '</tr>' +
                                     '</table>' +                              
@@ -186,7 +229,7 @@ var template = {
                                 '</tr>' +
 
                                 '<tr>'+
-                                  '<td width="100%" align="left" style="font-family: &#39;Open Sans Condensed&#39;; font-weight:lighter 300; color: #002B5E; font-size: 9px; text-align:justify;">This material is based upon information which we consider reliable, but because it has been supplied by third parties, we cannot ¬represent that it is accurate or complete, and it should not be relied upon as such. This offering is subject to errors, omissions and changes including price or ¬withdrawal without notice. ©MMXVI Sotheby’s International Realty Affiliates LLC. All Rights Reserved. Sotheby’s International Realty is a licensed trademark to Sotheby’s International Realty Affiliates LLC. An Equal Opportunity Company.  Equal Housing ¬Opportunity. Each Office is Independently Owned and Operated. If your property is listed with a real estate broker, please disregard. It is not our intention to solicit the offerings of other real estate brokers. We are happy to work with them and cooperate fully. If your home is currently listed with another agent this is not intended as a solicitation.'+
+                                  '<td width="100%" align="left" style="font-family: &#39;News Gothic&#39;;color: #002B5E; font-size: 10px; letter-spacing: 0.9px;text-align:justify;">This material is based upon information which we consider reliable, but because it has been supplied by third parties, we cannot represent that it is accurate or complete, and it should not be relied upon as such. This offering is subject to errors, omissions and changes including price or withdrawal without notice. ©MMXVI Sotheby\'s International Realty Affiliates LLC. All Rights Reserved. Sotheby\'s International Realty is a licensed trademark to Sotheby\'s International Realty Affiliates LLC. An Equal Opportunity Company.  Equal Housing Opportunity. Each Office is Independently Owned and Operated. If your property is listed with a real estate broker, please disregard. It is not our intention to solicit the offerings of other real estate brokers. We are happy to work with them and cooperate fully. If your home is currently listed with another agent this is not intended as a solicitation.'+
                                   '</td>'+
                               '</tr>'+
 
@@ -201,7 +244,7 @@ var template = {
                       '<table border="0" cellpadding="0" cellspacing="0" width="50%" height="100%" style="float:left;padding-left:10px;"> ' +
                          
                          '<tr>' +
-                            '<td valign="middle" align="left" style="height:85px;">' +
+                            '<td valign="middle" align="left" style="height:85px;padding-left:5px;">' +
                                '<table border="0" cellpadding="0" cellspacing="0">'+
                                   '<tr>'+
                                       '<td class="js-second-logo" valign="middle" style="padding:15px;background-color: #002B5E;">'+
@@ -212,7 +255,7 @@ var template = {
                          '</tr>'+ 
 
                          '<tr>'+
-                           '<td valign="top" class="js-edit-text edit-text" type="custom" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: #002B5E; font-size: 20px; text-align: left; padding:5px 5px 5px 30px;" >'+
+                           '<td valign="top" class="js-edit-text edit-text" type="custom" style="font-family:&#39;News Gothic&#39;; color: #002B5E; font-size: 20px; text-align: left; padding:5px 5px 5px 30px;" >'+
                              '<div width="100%" class="js-property-address" ></div>'+
                              '<div width="100%" class="js-property-addresszip" ></div>'+
                            '</td>'+

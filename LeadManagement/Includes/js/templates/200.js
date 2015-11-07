@@ -111,11 +111,7 @@ var template = {
         el = main.find(".js-advertiser-name");
         (listingData.AdvertiserName != '' && listingData.AdvertiserName != null) ? el.text(listingData.AdvertiserName): el.remove();
 
-       
-      
-
         //adding agent data
-
         el = main.find(".js-website");
         (agentData.WebsiteURL != '' && agentData.WebsiteURL != null) ? el.find('a').attr("href", 'http://' + agentData.WebsiteURL).text(agentData.WebsiteURL): el.empty();
 
@@ -133,7 +129,6 @@ var template = {
         //adding footer logo
         me.companyLogo(me.agentData, ".js-footer-logo", "white");
 
-
     if (agentData.IdWebsite == 479) {
         html =  '<td class="js-font-bottom" valign="top" style="padding: 0; font-size:15px; text-align:center;">' +
                 '<div style="padding: 10px 5px; background-color:#002349; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 11px;  width:100%; color:#FFF;">KAHALA OFFICE: 4211 Waialae Avenue, Suite 100 | Honolulu, HI 96816 | t 808.735.2411 | f 808.739.4411 | www.listsothebysrealty.com</div>' +
@@ -143,6 +138,10 @@ var template = {
         el.replaceWith(html);
     };
 
+        //compare and check the agent to make the logged user 
+        //add it last in the adddata
+        me.checkAgentData(me.template.multipleagents);
+        
     },
    "html": '<table class="js-main-table main-table" bgcolor="#FFFFFF" style="background-color:#FFF" border="0" cellpadding="0" cellspacing="0" width="100%">' + 
     '<tr>' + 
@@ -235,8 +234,9 @@ var template = {
                                                     '<a style="color:#333; text-decoration:none;" class="js-agent-name" target="_blank"></a>' +
                                                 '</div>' +
                                                 '<div class="js-agent-title js-hidden-empty" style="padding-top:5px; padding-left:3px; font-size:13px; color:#333; display: none;"></div>' +
-                                                '<div class="js-agent-email" style="padding-top:2px; padding-left:3px; font-size:13px; color:#333;"></div>' +
                                                 '<div class="js-agent-phoneM" style="padding-top:2px; padding-left:3px; font-size:13px; color:#333;"></div>' +
+                                                '<div class="js-agent-email" style="padding-top:2px; padding-left:3px; font-size:13px; color:#333;"></div>' +
+                                                
                                             '</td>' +
                                         '</tr>' +
                                     '</table>' +

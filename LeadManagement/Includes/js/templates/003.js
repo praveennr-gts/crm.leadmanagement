@@ -170,7 +170,12 @@ var template = {
        // me.addAgentData(agentData);
        me.template.addAgentData(me, 0);
        
-   
+
+        //compare and check the agent to make the logged user 
+        //add it last in the adddata
+        me.checkAgentData(me.template.multipleagents);
+        
+
     },
     changeAgentLayout : function (layout, documentType) {
         var photo = $(".js-agent-photo:visible");
@@ -401,6 +406,9 @@ var template = {
                                                                             '</td>' +
                                                                             '<td class="js-font" align="left" style="text-align:left; padding:0 15px;" valign="middle">' +
                                                                                 '<div class="js-agent-name" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color:#000;"></div>' +
+
+                                                                                 '<div class="js-agent-title js-hidden-empty" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color:#000; display: none;"></div>' +
+
                                                                                 '<div class="js-agent-phoneM" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color: #000;"></div>' +
                                                                                 '<div class="js-agent-email" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color: #000; word-break: break-word;"></div>' +
                                                                             '</td>' +
@@ -418,6 +426,9 @@ var template = {
                                                                             '</td>' +
                                                                             '<td class="js-font" align="left" style="text-align:left; padding:0 15px;" valign="middle">' +
                                                                                 '<div class="js-agent-name" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color:#000;"></div>' +
+
+                                                                                 '<div class="js-agent-title js-hidden-empty" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color:#000; display: none;"></div>' +
+                                                                                 
                                                                                 '<div class="js-agent-phoneM" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color: #000;"></div>' +
                                                                                 '<div class="js-agent-email" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color: #000; word-break: break-word;"></div>' +
                                                                             '</td>' +

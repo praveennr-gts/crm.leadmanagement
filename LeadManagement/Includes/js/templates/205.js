@@ -45,6 +45,16 @@ var template = {
                "id":1,
                "name":"custom",
             }
+         ],
+         "content":[
+            {
+               "id":0,
+               "name":"standard a"
+            },
+            {
+               "id":1,
+               "name":"standard b"
+            }
          ]
       },{
          "name":"footer",
@@ -161,9 +171,11 @@ var template = {
         el.replaceWith(html);
     };
 
-    },
-
- 
+        //compare and check the agent to make the logged user 
+        //add it last in the adddata
+        me.checkAgentData(me.template.multipleagents);
+        
+    }, 
    "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
       '<tr>'+
         '<td>'+
@@ -260,8 +272,13 @@ var template = {
                                                         '<td style="padding-top:5px; padding-left:3px; color:#333;">' +
                                                           '<a style="color:#002B5E; font-weight:bold; text-decoration:none;" class="js-agent-name" target="_blank"></a></td>' +
                                                       '</tr>' +
+                                                      
                                                       '<tr>'+
-                                                          '<td style="padding-top:5px; padding-left:3px; color:#333;" class="js-agent-email"></td>' +
+                                                          '<td class="js-agent-title js-hidden-empty" style="padding-top:3px; padding-left:3px; color:#333; display: none;"></td>' +
+                                                      '</tr>'+
+
+                                                      '<tr>'+
+                                                          '<td style="padding-top:3px; padding-left:3px; color:#333;" class="js-agent-email"></td>' +
                                                       '</tr>'+
                                                       '<tr>'+
                                                           '<td style="padding-top:2px; padding-left:3px; color:#333;" class="js-agent-phoneM"></td>' +
@@ -319,15 +336,24 @@ var template = {
                                                         '<td style="padding-top:5px; padding-left:3px; color:#333;">' +
                                                           '<a style="color:#002B5E; font-weight:bold; text-decoration:none;" class="js-agent-name" target="_blank"></a></td>' +
                                                       '</tr>' +
-                                                      '<tr>'+
-                                                          '<td style="padding-top:5px; padding-left:3px; color:#333;" class="js-agent-email"></td>' +
+
+                                                       '<tr>'+
+                                                          '<td class="js-agent-title js-hidden-empty" style="padding-top:3px; padding-left:3px; color:#333; display: none;"></td>' +
                                                       '</tr>'+
+
+
+                                                      
                                                       '<tr>'+
                                                           '<td style="padding-top:2px; padding-left:3px; color:#333;" class="js-agent-phoneM"></td>' +
                                                       '</tr>'+
                                                       '<tr>'+
                                                           '<td style="padding-top:2px; padding-left:3px;color:#333;" class="js-agent-phoneO"></td>' +
                                                       '</tr>'+
+
+                                                      '<tr>'+
+                                                          '<td style="padding-top:3px; padding-left:3px; color:#333;" class="js-agent-email"></td>' +
+                                                      '</tr>'+
+                                                      
                                                       '<tr>'+
                                                         '<td style="padding-top:2px; padding-left:3px; font-size:12px; color:#333;" class="js-agent-description"></td>' +
                                                       '</tr>'+

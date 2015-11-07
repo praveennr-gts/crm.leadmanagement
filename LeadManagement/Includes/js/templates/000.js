@@ -53,7 +53,17 @@ var template = {
                "id":1,
                "name":"one agent"
             }
-         ],
+         ], 
+	 "content":[
+            {
+               "id":0,
+               "name":"standard a"
+            },
+            {
+               "id":1,
+               "name":"standard b"
+            }
+         ]
       },{
          "name":"footer",
          "layouts":''
@@ -82,17 +92,31 @@ var template = {
         case "0":
           oneColumn.css("display", "block");
           towColumn.css("display", "none");
+         
+          main.replace("<!--[if !mso]><!-->","");
+          main.replace("<!--<![endif]-->","");
+
+          towColumn.before("<!--[if !mso]><!-->");
+          towColumn.after("<!--<![endif]-->");
+
           this.informer(type, layout);
           break;
         case "1":
           oneColumn.css("display", "none");
           towColumn.css("display", "block");
+
+          main.replace("<!--[if !mso]><!-->","");
+          main.replace("<!--<![endif]-->","");
+
+          oneColumn.before("<!--[if !mso]><!-->");
+          oneColumn.after("<!--<![endif]-->");
+
            $(".edit-text").append('<div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>');
           this.informer(type, layout);
           break;
       }
     },
-    addData: function(generateBrochure, data) {
+    /*addData: function(generateBrochure, data) {
         var me = generateBrochure;
         var listingData = me.listingData;
         var agentData = (data != undefined) ? data : me.agentData;
@@ -103,6 +127,9 @@ var template = {
         if (listingData.Address != '' && listingData.Address != null) el.text(listingData.Address);
         el = main.find(".js-property-address2");
         if (listingData.AddrCity != '' && listingData.AddrCity != null) el.text(listingData.AddrCity+", "+listingData.AddrStateAbbr+", "+listingData.AddrZip);
+
+        $(".two-column").before("<!--[if !mso]><!-->");
+        $(".two-column").after("<!--<![endif]-->");
 
         //add property description
         var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, "");
@@ -130,7 +157,12 @@ var template = {
         //add agent details
        me.addAgentData(agentData);
        me.template.addAgentData(me, 0);
-    },
+
+        //compare and check the agent to make the logged user 
+        //add it last in the adddata
+        me.checkAgentData(me.template.multipleagents);
+        
+    },*/
     addAgentData : function (generateBrochure, layout) {
       var me = generateBrochure;
       var main = $(".js-main-table:visible");

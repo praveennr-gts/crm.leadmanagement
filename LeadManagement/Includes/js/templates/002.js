@@ -33,7 +33,17 @@ var template = {
          "layouts":''
       },{
          "name":"agent",
-         "layouts":''
+         "layouts":'',
+         "content":[
+            {
+               "id":0,
+               "name":"standard a"
+            },
+            {
+               "id":1,
+               "name":"standard b"
+            }
+         ]
       },{
          "name":"footer",
          "layouts":[
@@ -151,6 +161,11 @@ var template = {
         main.find(".js-content-body").attr("height", "1173px");
         el.replaceWith(html);
       };
+
+        //compare and check the agent to make the logged user 
+        //add it last in the adddata
+        me.checkAgentData(me.template.multipleagents);
+        
    },
    generateTemplateContent : function(me){
       //for "Save as template" case
@@ -347,6 +362,9 @@ var template = {
                                     '<td class="js-font" width="48%" style="text-align:left; padding-left:2%;">' +
                                       '<div style="font-weight:bold; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 17px; color:#000;">LISTED BY</div>' +
                                       '<div class="js-agent-name" style="font-weight:bold; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color:#000;"></div>' +
+
+                                       '<div class="js-agent-title js-hidden-empty" style="font-size: 18px; color: #000; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; display: none;"></div>' +
+                                       
                                       '<div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;"></div>' +
                                       '<div class="js-agent-email" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000; word-break: break-word;"></div>' +
                                     '</td>' +

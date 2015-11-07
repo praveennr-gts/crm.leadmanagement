@@ -121,6 +121,10 @@ var template = {
         el.replaceWith(html);
     };
 
+        //compare and check the agent to make the logged user 
+        //add it last in the adddata
+        me.checkAgentData(me.template.multipleagents);
+        
    },
    changeAgentLayout : function (layout, documentType) {
         var photo = $(".js-agent-photo:visible");
@@ -191,9 +195,9 @@ var template = {
                                                 '<a style="color:#001F50; text-decoration:none;" class="js-agent-name" target="_blank"></a>' +
                                             '</div>' +
                                             '<div style="padding-top:2px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:13px; color:#001F50; display:none;" class="js-agent-title js-hidden-empty"></div>' +
-                                            '<div style="padding-top:2px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:13px; color:#001F50; text-decoration:none;" class="js-agent-email"></div>' +
                                             '<div style="padding-top:2px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:13px; color:#001F50;" class="js-agent-phoneM"></div>' +
                                             '<div style="padding-top:2px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:13px; color:#001F50;" class="js-website"><a target="_blank" style="color:#001F50; text-decoration:none;" href=""></a></div>' +
+                                             '<div style="padding-top:2px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:13px; color:#001F50; text-decoration:none;" class="js-agent-email"></div>' +
                                         '</tr>' +
                                     '</table>' +
                                 '</td>' +

@@ -33,7 +33,17 @@ var template = {
          ]
       },{
          "name":"agent",
-         "layouts":''
+         "layouts":'',
+         "content":[
+            {
+               "id":0,
+               "name":"standard a"
+            },
+            {
+               "id":1,
+               "name":"standard b"
+            }
+         ]
       },{
          "name":"footer",
          "layouts":''
@@ -137,6 +147,12 @@ var template = {
 
          main.find($(".js-header-logo img").attr("height", "120px"));
        // main.find($(".js-second-logo img").attr("height", "120px"));
+
+
+        //compare and check the agent to make the logged user 
+        //add it last in the adddata
+        me.checkAgentData(me.template.multipleagents);
+        
    },
    changeThemeLayout: function (layout,me) {
        
@@ -368,6 +384,9 @@ var template = {
                                       '</td>' +
                                       '<td valign="middle" class="js-font" style=" color: #000;text-align:left; padding-left:1%;">' +
                                           '<div class="js-agent-name" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 16px; color: #000;"></div>' +
+
+                                           '<div class="js-agent-title js-hidden-empty" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 16px;  color: #000; display: none;"></div>' +
+                                           
                                           '<div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 16px;  color: #000;"></div>' +
                                           '<div class="js-agent-phoneO" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 16px;  color: #000;"></div>' +
                                           '<div class="js-agent-email" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 16px; color: #000; word-break: break-word;"></div>' +

@@ -24,7 +24,17 @@ var template = {
          "layouts":''
       },{
          "name":"agent",
-         "layouts":''
+         "layouts":'',
+         "content":[
+            {
+               "id":0,
+               "name":"standard a"
+            },
+            {
+               "id":1,
+               "name":"standard b"
+            }
+         ]
       },{
          "name":"footer",
          "layouts":''
@@ -51,6 +61,11 @@ var template = {
 
     me.companyLogo(me.agentData, ".js-header-logo", "white",'400px');
    //me.companyLogo(me.agentData, ".js-second-logo", "black");
+
+        //compare and check the agent to make the logged user 
+        //add it last in the adddata
+        me.checkAgentData(me.template.multipleagents);
+        
 
    },
    textEditor : function (e, generateBrochure) {
@@ -179,6 +194,7 @@ var template = {
                             '</td>' +
                             '<td valign="middle" class="js-font" style="float:left;font-family: &#39;Open Sans Condensed&#39; font-weight:lighter 300; color: #000; font-size: 16px; text-align:left; padding-left:1%;">' +
                                 '<div class="js-agent-name" style="font-size:18px; font-family:&#39;signika&#39;; font-weight:700;"></div>' +
+                                '<div class="js-agent-title js-hidden-empty" style="display: none;"></div>' +
                                 '<div class="js-agent-phoneM"></div>' +
                                 '<div class="js-agent-phoneO"></div>' +
                                 '<div class="js-agent-email"></div>' +
