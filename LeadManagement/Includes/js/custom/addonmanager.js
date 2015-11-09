@@ -2,6 +2,10 @@ define(["config", "api"], function (config, api) {
     var AddonManager = {};
 
     var defaultAddon = {
+        dealdetailview: {
+            init: function () {
+            }
+        },
         dealmanagerview: {
             init: function () {
             }
