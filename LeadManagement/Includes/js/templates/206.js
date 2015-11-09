@@ -96,7 +96,7 @@ var template = {
                     '<td valign="top" style="padding:20px 10px;">'+
                         '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
                           '<tr>' +
-                           '<td><img src="https://s3.amazonaws.com/gtsmedia/[a6f1bcf6-a3ab-4ee2-b618-7ab03fb88b61]openhouse_logo.png" width="100%" /></td>'+
+                           '<td><img src="https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/openhouse_header.png" width="100%" /></td>'+
                           '</tr>' +  
                           '<tr>' +
                             '<td class="js-property-address" style="font-family:&#39;Segoe UI&#39;, Arial, &#39;sans-serif&#39;; color:#4DB9D5; text-transform: uppercase; font-size: 18px;"></td>' +
