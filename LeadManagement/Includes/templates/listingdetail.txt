@@ -134,8 +134,10 @@
                 <tbody><tr>
                             <td class="color-legend_left">
                                 <span id="countDown"></span> 
-                            </td>
-                            <td class="color-legend_right" style="vertical-align:top">
+                            </td>                            
+                        </tr>
+                        <tr>
+                        <td class="color-legend_right" style="vertical-align:top">
                                 <ul class="color-legend" >
                                     <li class="color-legend__header">
                                         <span class="status">Category</span>
