@@ -379,6 +379,17 @@ namespace Gabriels.CRM.LeadManagement
             }
             set { }
         }
+
+      
+        public string Neighborhood { get
+        {
+            if (!_EneListing.ContainsKey("AddrNeighborhood")) return "";
+            String[] neighborhoods  = Convert.ToString(_EneListing["AddrNeighborhood"]).Split('^');
+            return String.Join(",", neighborhoods.Select(N => N.Split(':')[0]).ToArray());
+        }set { }
+        
+        }
+        
         public string DecodePropertyType { get { return !_EneListing.ContainsKey("DecodePropertyType") ?"" : Convert.ToString(_EneListing["DecodePropertyType"]); }set { }
         }
         
