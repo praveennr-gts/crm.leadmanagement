@@ -240,9 +240,9 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/email.aspx", "SaveCustomerAccountHealthSurvey", params, callback);
     };
-    api.lookupLeadService = function(formData, callback) {
+    api.lookupLeadService = function (formData, callback, spinnerTarget, spinnerEle) {
         var params = $.extend({}, formData);
-        apiRequest("/ajax/leads.aspx", "LeadLookup", params, callback);
+        apiRequest("/ajax/leads.aspx", "LeadLookup", params, callback, false, spinnerTarget, spinnerEle);
     }
     //---------------------------END LEADS---------------------------------------------------
 

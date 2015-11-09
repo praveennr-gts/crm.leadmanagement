@@ -4,6 +4,10 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
     var reportmanagerview = {};
 
     var dealmanagerview = {};
+    var dealdetailview = {};
+    dealdetailview.init = function () {
+        initDealManager();
+    };
     dealmanagerview.init = function () {
         initDealManager();
         initDealDisplay();
@@ -362,6 +366,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
         dashboardview: dashboardview,
         leaddetailview: leaddetailview,
         reportmanagerview: reportmanagerview,
-        dealmanagerview: dealmanagerview
+        dealmanagerview: dealmanagerview,
+        dealdetailview:dealdetailview
     };
 });

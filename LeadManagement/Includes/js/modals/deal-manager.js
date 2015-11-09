@@ -13,23 +13,23 @@
             });
         };
 
-        var modalDefaults = api.getViewCache("dealDefaults") || {   Channel: "Sales",
-                                                                    DisplayAddress: "",
-                                                                    address: "",
-                                                                    IdListing: "",
-                                                                    PropertyThumbnail: "",
-                                                                    ListingPrice: "",
-                                                                    MLSId: "",
-                                                                    idlead: "",
-                                                                    leadName:"",
-                                                                    leadmode: 0,
-                                                                    ContractPrice: "",
-                                                                    ClosingDate: ""
-                                                                   };
+        var modalDefaults = api.getViewCache("dealDefaults") || { Channel: "Sales",
+            DisplayAddress: "",
+            address: "",
+            IdListing: "",
+            PropertyThumbnail: "",
+            ListingPrice: "",
+            MLSId: "",
+            idlead: "",
+            leadName: "",
+            leadmode: 0,
+            ContractPrice: "",
+            ClosingDate: ""
+        };
         modalDefaults = $.extend({ title: "Edit Deal" }, modalDefaults, settings);
 
         loadModal(settings, modalDefaults, modalCallback);
-        
+
         /*if (modalDefaults.idlead && modalDefaults.leadName) {
         loadModal([{ IdLead: modalDefaults.idlead, Name: modalDefaults.leadName}], settings, modalDefaults, modalCallback);
         } else {
@@ -48,28 +48,28 @@
                 if (callback) callback(data);
             });
         };
-        var modalDefaults = api.getViewCache("dealDefaults") || {  
-                                                                    Channel: "Sales",
-                                                                    DisplayAddress: "",
-                                                                    address: "",
-                                                                    IdListing: "",
-                                                                    PropertyThumbnail: "",
-                                                                    ListingPrice: "",
-                                                                    MLSId: "",
-                                                                    idlead: "",
-                                                                    leadName: "",
-                                                                    leadmode: 0,
-                                                                    ContractPrice: "",
-                                                                    ClosingDate: ""
-                                                                };
+        var modalDefaults = api.getViewCache("dealDefaults") || {
+            Channel: "Sales",
+            DisplayAddress: "",
+            address: "",
+            IdListing: "",
+            PropertyThumbnail: "",
+            ListingPrice: "",
+            MLSId: "",
+            idlead: "",
+            leadName: "",
+            leadmode: 0,
+            ContractPrice: "",
+            ClosingDate: ""
+        };
         modalDefaults = $.extend({ title: "Add Deal" }, modalDefaults, settings);
         loadModal(settings, modalDefaults, modalCallback);
         /*if (modalDefaults.idlead && modalDefaults.leadName) {
-            loadModal([{ IdLead: modalDefaults.idlead, Name: modalDefaults.leadName}], settings, modalDefaults, modalCallback);
+        loadModal([{ IdLead: modalDefaults.idlead, Name: modalDefaults.leadName}], settings, modalDefaults, modalCallback);
         } else {
-            api.getLeads({ "mode": 0 }, function (result) {
-                loadModal(result.Data.leads, settings, modalDefaults, modalCallback);
-            });
+        api.getLeads({ "mode": 0 }, function (result) {
+        loadModal(result.Data.leads, settings, modalDefaults, modalCallback);
+        });
         }*/
 
 
@@ -152,7 +152,7 @@
             });
 
 
-
+            
             var ajaxSource = function (request, response) {
 
                 api.lookupLeadService({ match: request.term, mode: modalDefaults.leadmode }, function (returndata) {
@@ -166,9 +166,9 @@
                         }));
                     }
 
-                });
+                },$("#loader"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
             };
-           
+
             //$('.autocomplete-lead').val();
             $(".autocomplete-lead").one("keydown", function () {
 
@@ -181,11 +181,19 @@
                         $("input[name=idlead]").val(ui.item.id);
                         return false;
                     },
-                    appendTo: "#suggestBox"
+                    appendTo: "#suggestBox", 
+                    response: function (event, ui) {
+                        // ui.content is the array that's about to be sent to the response callback.
+                        if (ui.content.length === 0) {
+                            $("#empty-message").text("No results found");
+                        } else {
+                            $("#empty-message").empty();
+                        }
+                    }
                 });
 
                 $(".autocomplete-lead").one("autocompletesearch", function () {
-                    $(".autocomplete-lead").autocomplete("option", "source", ajaxSource);
+                   $(".autocomplete-lead").autocomplete("option", "source", ajaxSource);
                 });
 
 
@@ -193,6 +201,7 @@
 
         }
 
+       $("#empty-message").empty();
         if (settings.source == "listingdetailview") {
             modal.find(".current-listing").hide();
             modal.find(".add-listing").addClass("for-listing").show().find(".col-lg-6").hide();
