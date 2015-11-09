@@ -189,6 +189,7 @@
     <Content Include="Includes\js\custom\addons\483.js" />
     <Content Include="Includes\js\custom\addons\487.js" />
     <Content Include="Includes\js\custom\addons\503.js" />
+    <Content Include="Includes\js\custom\addons\513.js" />
     <Content Include="Includes\js\custom\addons\514.js" />
     <Content Include="Includes\js\custom\extension.js" />
     <Content Include="Includes\js\custom\uimanager.js" />
@@ -616,6 +617,7 @@
     <Content Include="Includes\templates\custom\dashboard\483.txt" />
     <Content Include="Includes\templates\custom\dashboard\514.txt" />
     <Content Include="Includes\templates\custom\dealmanager\434.txt" />
+    <Content Include="Includes\templates\custom\dealmanager\513.txt" />
     <Content Include="Includes\templates\custom\leaddetail\434.txt" />
     <Content Include="Includes\templates\custom\leaddetail\487.txt" />
     <Content Include="Includes\templates\custom\master\288.txt" />
