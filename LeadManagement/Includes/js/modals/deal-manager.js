@@ -185,7 +185,7 @@
                     response: function (event, ui) {
                         // ui.content is the array that's about to be sent to the response callback.
                         if (ui.content.length === 0) {
-                            $("#empty-message").text("No results found");
+                            $("#empty-message").text("No leads found");
                         } else {
                             $("#empty-message").empty();
                         }
