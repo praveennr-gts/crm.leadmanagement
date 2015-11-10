@@ -6,6 +6,14 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
          initialize: function (options) {
              console.log(options);
              var me = this;
+             
+             this.once("googleInitComplete", this.renderListingDetail);
+             
+             require(["goog!visualization,1.1,{packages:[bar]"], function () {
+                 api.setViewCache("google", google);
+                 me.trigger("googleInitComplete", options);
+             });
+             
              AddonManager.getAddon(options.view, options, function (addon) {
                  api.setViewCache("addon", addon);
                  api.setViewCache("idListing", options["id"]);
@@ -21,228 +29,230 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              });
          },
 
+         renderListingDetail: function (options) {
+             var getListingCalendarEvents = $.proxy(this.getListingCalendarEvents, this);
+             var getListingImpressions = $.proxy(this.getListingImpressions, this);
+             var showListingExpenses = $.proxy(this.showListingExpenses, this);
+             
+             api.getListing({ "idlisting": api.getViewCache("idListing"), type: api.getViewCache("listingType") }, function (response) {
+                 if (response.Status) {
+                     var listingResult = response.Data.listing;
+                     console.log(listingResult);
+                     api.getListingRawDataById({ "idlisting": api.getViewCache("idListing") }, function (rawDataResponse) {
+                         api.setViewCache("rawData", rawDataResponse.Data);
+
+                         var showingPermissions;
+                         var enableListingWorkflow = false;
+                         var adminOrListingAgent = false;
+
+                         if (listingResult.IdAgents && listingResult.IdAgents != '') {
+                             adminOrListingAgent = (api.getUserType() == "Broker" || listingResult.IdAgents.indexOf(api.getIdUser()) > -1);
+                         }
+                         if (adminOrListingAgent) $("#btn_propertyWebsite").parent().show();
+
+                         if (options.enableShowings && (api.getUserType() == "Broker" ||
+                            (listingResult.IdAgents != "" && listingResult.IdAgents.indexOf(api.getIdUser()) > -1))) {
+                             showingPermissions = PermissionsEnum.FULL;
+                         } else {
+                             showingPermissions = PermissionsEnum.READONLY;
+                         }
+
+                         if (options.enableListingWorkflow && (api.getUserType() == "Broker" ||
+                            (listingResult.IdAgents != "" && listingResult.IdAgents.indexOf(api.getIdUser()) > -1))) {
+                             enableListingWorkflow = true;
+                             $("#btn_workflow").parent().show();
+                         }
+
+                         if (api.getViewCache("listingType") == ListingTypeEnum.POCKET ||
+                             api.getViewCache("listingType") == ListingTypeEnum.OFFLINE) {
+                             showingPermissions = PermissionsEnum.NONE;
+                         }
+                         if (listingResult.AgentDirectoryNames) {
+                             listingResult.AgentDirectoryNames = listingResult.AgentDirectoryNames.join(", ");
+                         }
+
+                         var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: $.extend({}, {
+                             enableShowings: (showingPermissions == PermissionsEnum.FULL),
+                             enableListingWorkflow: enableListingWorkflow,
+                             enablePropertyWebsite: adminOrListingAgent && config.enablePropertyWebsite,
+                             sellers: api.getViewCache("addon").getListingSeller()
+                         }, listingResult)
+                         });
+
+                         $("#dataListing").html(listinghtml);
+
+                         if (options.enableListingExpense && (api.getUserType() == "Broker" ||
+                                (listingResult.IdAgents != "" && listingResult.IdAgents.indexOf(api.getIdUser()) > -1))) {
+                             showListingExpenses();
+                         }
+                         console.log(options.enableListingExpense);
+                         api.getViewCache("addon").displayListingDetailCREST();
+
+                         var file = new protectedUpload({ IdSource: api.getViewCache("idListing"),
+                             IdFileType: FileTypeEnum.LISTING,
+                             "displayFilesEle": $("#dataListing").find("#Docs")
+                         });
+                         api.setViewCache("file", file);
+                         api.getViewCache("file").getFiles();
+
+                         var listingData = { Channel: listingResult.Channel,
+                             IdListing: api.getViewCache("idListing"),
+                             Thumbnail: listingResult.PropertyThumbnail,
+                             Title: listingResult.AddressDisplay,
+                             IdAgents: listingResult.IdAgents,
+                             ListingAgentEmail: listingResult.AgentDirectoryEmails
+                         };
+
+                         listingResult = $.extend({}, api.getViewCache("addon").parseRawData(), listingResult);
+
+                         if (showingPermissions != PermissionsEnum.FULL) {
+                             $("#btn_addShowing").parent().hide();
+                         }
+                         if (showingPermissions == PermissionsEnum.NONE) {
+                             $("#btn_printShowing").parent().hide();
+                         }
+
+                         // admin could print brochure for all properties
+                         // agents could print brochure for broker listings
+                         // for Warren Lewis etc, MLS listings might not be categorized as Broker Listings, so use IdAgents as backup
+                         if (showingPermissions == PermissionsEnum.FULL || listingResult.IsBrokerListing || (listingResult.IdAgents && listingResult.IdAgents != '')) {
+                             $("#btn_generateBrochure").parent().show();
+                         }
+
+                         showingManager.render($("#dataListing"), $.extend({}, { Permissions: showingPermissions }, listingData));
+
+                         api.setViewCache("channel", listingResult.Channel);
+                         api.setViewCache("addressDisplay", listingResult.AddressDisplay);
+                         api.setViewCache("propertyThumbnail", listingResult.PropertyThumbnail);
+                         api.setViewCache("listingPrice", listingResult.PriceUnformatted);
+                         api.setViewCache("listingData", listingResult);
+                         api.setViewCache("agentContactInfoCustom", listingResult.ContactListingAgentInfo);
+
+
+                         getListingCalendarEvents();
+
+                         if (config.enableListingImpression && showingPermissions == PermissionsEnum.FULL) {
+                             getListingImpressions(2); //initial mode...monthly impression data
+                         }
+
+                         //preload images for "generate brochure"
+                         for (i = 0; i < listingResult.Photos.length; i++) {
+                             $('<img src="' + 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl=' + encodeURIComponent(listingResult.Photos[i].Value) + '"/>');
+                         };
+
+
+                     });
+
+                 }
+             });
+         },
+
          render: function (options) {
-             var me = this;
              var getListingImpressions = $.proxy(this.getListingImpressions, this);
              var getListingImpressionsChart = $.proxy(this.getListingImpressionsChart, this);
-             var getListingCalendarEvents = $.proxy(this.getListingCalendarEvents, this);
-             var showListingExpenses = $.proxy(this.showListingExpenses, this);
-             require(["goog!visualization,1.1,{packages:[bar]"], function () {
-                 api.setViewCache("google", google);
 
-                 api.getAgentContactInfo({}, function (response) {
-                     if (response.Status) {
-                         api.setViewCache("agentContactInfo", response.Data.agentContactInfo);
-                     }
-                 });
-                 var timeArr = ["12:00 AM", "12:30 AM", "1:00 AM", "1:30 AM", "2:00 AM", "2:30 AM", "3:00 AM", "3:30 AM", "4:00 AM", "4:30 AM", "5:00 AM", "5:30 AM", "6:00 AM", "6:30 AM", "7:00 AM", "7:30 AM", "8:00 AM", "8:30 AM", "9:00 AM", "9:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM", "12:00 PM", "12:30 PM", "1:00 PM", "1:30 PM", "2:00 PM", "2:30 PM", "3:00 PM", "3:30 PM", "4:00 PM", "4:30 PM", "5:00 PM", "5:30 PM", "6:00 PM", "6:30 PM", "7:00 PM", "7:30 PM", "8:00 PM", "8:30 PM", "9:00 PM", "9:30 PM", "10:00 PM", "10:30 PM", "11:00 PM", "11:30 PM"];
-
-                 var listingType = ListingTypeEnum.ACTIVE;
-                 if (options["id"].indexOf("expired") > -1) {
-                     listingType = ListingTypeEnum.EXPIRED;
-                 } else if (options["id"].indexOf("pocket") > -1) {
-                     listingType = ListingTypeEnum.POCKET;
-                     api.setViewCache("idListing", options["id"].split("-pocket")[0]);
+             api.getAgentContactInfo({}, function (response) {
+                 if (response.Status) {
+                     api.setViewCache("agentContactInfo", response.Data.agentContactInfo);
                  }
-                 else if (options["id"].indexOf("offline") > -1) {
-                     listingType = ListingTypeEnum.OFFLINE;
-                     api.setViewCache("idListing", options["id"].split("-offline")[0]);
-                 } else {
-                     listingType = ListingTypeEnum.ACTIVE;
-                 }
+             });
+             var timeArr = ["12:00 AM", "12:30 AM", "1:00 AM", "1:30 AM", "2:00 AM", "2:30 AM", "3:00 AM", "3:30 AM", "4:00 AM", "4:30 AM", "5:00 AM", "5:30 AM", "6:00 AM", "6:30 AM", "7:00 AM", "7:30 AM", "8:00 AM", "8:30 AM", "9:00 AM", "9:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM", "12:00 PM", "12:30 PM", "1:00 PM", "1:30 PM", "2:00 PM", "2:30 PM", "3:00 PM", "3:30 PM", "4:00 PM", "4:30 PM", "5:00 PM", "5:30 PM", "6:00 PM", "6:30 PM", "7:00 PM", "7:30 PM", "8:00 PM", "8:30 PM", "9:00 PM", "9:30 PM", "10:00 PM", "10:30 PM", "11:00 PM", "11:30 PM"];
 
-                 api.setViewCache("listingType", listingType);
+             var listingType = ListingTypeEnum.ACTIVE;
+             if (options["id"].indexOf("expired") > -1) {
+                 listingType = ListingTypeEnum.EXPIRED;
+             } else if (options["id"].indexOf("pocket") > -1) {
+                 listingType = ListingTypeEnum.POCKET;
+                 api.setViewCache("idListing", options["id"].split("-pocket")[0]);
+             }
+             else if (options["id"].indexOf("offline") > -1) {
+                 listingType = ListingTypeEnum.OFFLINE;
+                 api.setViewCache("idListing", options["id"].split("-offline")[0]);
+             } else {
+                 listingType = ListingTypeEnum.ACTIVE;
+             }
 
-                 me.$el.html(UIManager.getTemplate({ template: "listingdetail",
-                     data: $.extend({}, { enableShowings: options.enableShowings, listingType: listingType, wrappedTypeDisplay: function () {
+             api.setViewCache("listingType", listingType);
+
+             this.$el.html(UIManager.getTemplate({ template: "listingdetail",
+                 data: $.extend({}, { enableShowings: options.enableShowings, listingType: listingType, wrappedTypeDisplay: function () {
+                     return function (text, render) {
+                         var type = render(text);
+                         if (type == 1) {
+                             return "Listings";
+                         } else if (type == 2) {
+                             return "Expired Listings";
+                         } else if (type == 3 || type == 4) {
+                             return "Pocket Listings";
+                         }
+                     };
+                 },
+                     wrappedDataRef: function () {
                          return function (text, render) {
                              var type = render(text);
                              if (type == 1) {
-                                 return "Listings";
+                                 return "listingmanager";
                              } else if (type == 2) {
-                                 return "Expired Listings";
-                             } else if (type == 3 || type == 4) {
-                                 return "Pocket Listings";
+                                 return "expiredlistingmanager";
+                             } else if (type == 3) {
+                                 return "pocketlistingmanager";
+                             } else if (type == 4) {
+                                 return "offlinelistingmanager";
                              }
                          };
-                     },
-                         wrappedDataRef: function () {
-                             return function (text, render) {
-                                 var type = render(text);
-                                 if (type == 1) {
-                                     return "listingmanager";
-                                 } else if (type == 2) {
-                                     return "expiredlistingmanager";
-                                 } else if (type == 3) {
-                                     return "pocketlistingmanager";
-                                 } else if (type == 4) {
-                                     return "offlinelistingmanager";
-                                 }
-                             };
-                         }
+                     }
 
-                     },
+                 },
                 options)
-                 }));
-                 $("#btn_propertyWebsite").parent().hide();
-                 $("#btn_generateBrochure").parent().hide();
-                 $("#btn_workflow").parent().hide();
-                 
-                 UIManager.formatView(me);
-                 api.getListing({ "idlisting": api.getViewCache("idListing"), type: api.getViewCache("listingType") }, function (response) {
-                     if (response.Status) {
-                         var listingResult = response.Data.listing;
-                         console.log(listingResult);
-                         api.getListingRawDataById({ "idlisting": api.getViewCache("idListing") }, function (rawDataResponse) {
-                             api.setViewCache("rawData", rawDataResponse.Data);
+             }));
+             $("#btn_propertyWebsite").parent().hide();
+             $("#btn_generateBrochure").parent().hide();
+             $("#btn_workflow").parent().hide();
 
-                             var showingPermissions;
-                             var enableListingWorkflow = false;
-                             var adminOrListingAgent = false;
+             UIManager.formatView(this);
 
-                             if (listingResult.IdAgents && listingResult.IdAgents != '') {
-                                 adminOrListingAgent = (api.getUserType() == "Broker" || listingResult.IdAgents.indexOf(api.getIdUser()) > -1);
-                             }
-                             if (adminOrListingAgent) $("#btn_propertyWebsite").parent().show();
+             $("body").on("change", "#Start", function () {
+                 var value = $(this).val();
+                 var index = timeArr.indexOf(value);
 
-                             if (options.enableShowings && (api.getUserType() == "Broker" ||
-                            (listingResult.IdAgents != "" && listingResult.IdAgents.indexOf(api.getIdUser()) > -1))) {
-                                 showingPermissions = PermissionsEnum.FULL;
-                             } else {
-                                 showingPermissions = PermissionsEnum.READONLY;
-                             }
+                 $("#End option").removeAttr("disabled").removeAttr("selected");
+                 for (var i = 0; i < index + 1; i++) {
+                     $("#End option").eq(i).attr("disabled", "disabled");
+                 }
+                 if (index == ($("#End option").length - 1)) $("#End option").eq(0).removeAttr('disabled').attr('selected', 'selected');
+                 else $("#End option").eq(index + 1).attr('selected', 'selected');
 
-                             if (options.enableListingWorkflow && (api.getUserType() == "Broker" ||
-                            (listingResult.IdAgents != "" && listingResult.IdAgents.indexOf(api.getIdUser()) > -1))) {
-                                 enableListingWorkflow = true;
-                                 $("#btn_workflow").parent().show();
-                             }
-
-                             if (api.getViewCache("listingType") == ListingTypeEnum.POCKET ||
-                             api.getViewCache("listingType") == ListingTypeEnum.OFFLINE) {
-                                 showingPermissions = PermissionsEnum.NONE;
-                             }
-                             if (listingResult.AgentDirectoryNames) {
-                                 listingResult.AgentDirectoryNames = listingResult.AgentDirectoryNames.join(", ");
-                             }
-
-                             var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: $.extend({}, {
-                                 enableShowings: (showingPermissions == PermissionsEnum.FULL),
-                                 enableListingWorkflow: enableListingWorkflow,
-                                 enablePropertyWebsite: adminOrListingAgent && config.enablePropertyWebsite,
-                                 sellers: api.getViewCache("addon").getListingSeller()
-                             }, listingResult)
-                             });
-
-                             $("#dataListing").html(listinghtml);
-
-                             if (options.enableListingExpense && (api.getUserType() == "Broker" ||
-                                (listingResult.IdAgents != "" && listingResult.IdAgents.indexOf(api.getIdUser()) > -1))) {
-                                 showListingExpenses();
-                             }
-                             console.log(options.enableListingExpense);
-                             api.getViewCache("addon").displayListingDetailCREST();
-
-                             var file = new protectedUpload({ IdSource: api.getViewCache("idListing"),
-                                 IdFileType: FileTypeEnum.LISTING,
-                                 "displayFilesEle": $("#dataListing").find("#Docs")
-                             });
-                             api.setViewCache("file", file);
-                             api.getViewCache("file").getFiles();
-
-                             var listingData = { Channel: listingResult.Channel,
-                                 IdListing: api.getViewCache("idListing"),
-                                 Thumbnail: listingResult.PropertyThumbnail,
-                                 Title: listingResult.AddressDisplay,
-                                 IdAgents: listingResult.IdAgents,
-                                 ListingAgentEmail: listingResult.AgentDirectoryEmails
-                             };
-
-                             listingResult = $.extend({}, api.getViewCache("addon").parseRawData(), listingResult);
-
-                             if (showingPermissions != PermissionsEnum.FULL) {
-                                 $("#btn_addShowing").parent().hide();
-                             }
-                             if (showingPermissions == PermissionsEnum.NONE) {
-                                 $("#btn_printShowing").parent().hide();
-                             }
-
-                             // admin could print brochure for all properties
-                             // agents could print brochure for broker listings
-                             // for Warren Lewis etc, MLS listings might not be categorized as Broker Listings, so use IdAgents as backup
-                             if (showingPermissions == PermissionsEnum.FULL || listingResult.IsBrokerListing || (listingResult.IdAgents && listingResult.IdAgents != '')) {
-                                 $("#btn_generateBrochure").parent().show();
-                             }
-
-                             showingManager.render($("#dataListing"), $.extend({}, { Permissions: showingPermissions }, listingData));
-
-                             api.setViewCache("channel", listingResult.Channel);
-                             api.setViewCache("addressDisplay", listingResult.AddressDisplay);
-                             api.setViewCache("propertyThumbnail", listingResult.PropertyThumbnail);
-                             api.setViewCache("listingPrice", listingResult.PriceUnformatted);
-                             api.setViewCache("listingData", listingResult);
-                             api.setViewCache("agentContactInfoCustom", listingResult.ContactListingAgentInfo);
-
-
-                             getListingCalendarEvents();
-
-                             if (config.enableListingImpression && showingPermissions == PermissionsEnum.FULL) {
-                                 getListingImpressions(2); //initial mode...monthly impression data
-                             }
-
-                             //preload images for "generate brochure"
-                             for (i = 0; i < listingResult.Photos.length; i++) {
-                                 $('<img src="' + 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl=' + encodeURIComponent(listingResult.Photos[i].Value) + '"/>');
-                             };
-
-
-                         });
-
-                     }
-                 });
-                 $("body").on("change", "#Start", function () {
-                     var value = $(this).val();
-                     var index = timeArr.indexOf(value);
-
-                     $("#End option").removeAttr("disabled").removeAttr("selected");
-                     for (var i = 0; i < index + 1; i++) {
-                         $("#End option").eq(i).attr("disabled", "disabled");
-                     }
-                     if (index == ($("#End option").length - 1)) $("#End option").eq(0).removeAttr('disabled').attr('selected', 'selected');
-                     else $("#End option").eq(index + 1).attr('selected', 'selected');
-
-                     $.uniform.update(".uniform");
-                 });
-
-
-                 $("body").on("mouseover", ".doc", function () {
-                     $(this).find(".download").show();
-                 }).on("mouseout", ".doc", function () {
-                     $(this).find(".download").hide();
-                 }).on("click", ".doc", function () {
-                     var idlistingfile = $(this).data("id");
-                     var isPasswordProtected = $(this).data("protected");
-                     api.getViewCache("file").getFile(idlistingfile, isPasswordProtected);
-                 });
-
-                 $("body").on("click", ".btn-addDoc", function () {
-                     api.getViewCache("file").showFileUpload();
-                 });
-
-                 $("body").on("refresh.protectedUpload", function () {
-                     api.getViewCache("file").getFiles();
-                 });
-                 $("body").on("click", ".chart-mode-option", function (e) {
-                     var mode = $(this).data("value");
-                     getListingImpressions(mode);
-                 });
-
-                 $("body").on("change", "#chartType", function () {
-                     getListingImpressionsChart(document.getElementById('ImpressionsChart'));
-                 });
-
-                 return me;
+                 $.uniform.update(".uniform");
              });
+
+
+             $("body").on("mouseover", ".doc", function () {
+                 $(this).find(".download").show();
+             }).on("mouseout", ".doc", function () {
+                 $(this).find(".download").hide();
+             }).on("click", ".doc", function () {
+                 var idlistingfile = $(this).data("id");
+                 var isPasswordProtected = $(this).data("protected");
+                 api.getViewCache("file").getFile(idlistingfile, isPasswordProtected);
+             });
+
+             $("body").on("click", ".btn-addDoc", function () {
+                 api.getViewCache("file").showFileUpload();
+             });
+
+             $("body").on("refresh.protectedUpload", function () {
+                 api.getViewCache("file").getFiles();
+             });
+             $("body").on("click", ".chart-mode-option", function (e) {
+                 var mode = $(this).data("value");
+                 getListingImpressions(mode);
+             });
+
+             $("body").on("change", "#chartType", function () {
+                 getListingImpressionsChart(document.getElementById('ImpressionsChart'));
+             });
+
+             return this;
          },
 
          events: {
@@ -568,7 +578,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
          },
          getListingImpressionReportData: function (mode, template, callback) {
              api.setViewCache("chartModeOption", mode);
-             api.getlistingImpressionsReportData({ IdListing: api.getViewCache("idListing"), Mode: mode }, function (response) {
+             var idlisting = api.getViewCache("idListing").indexOf("-expired") > 0 ? api.getViewCache("idListing").split("-expired")[0] : api.getViewCache("idListing");
+
+             api.getlistingImpressionsReportData({ IdListing: idlisting, Mode: mode }, function (response) {
                  if (response.Status) {
                      var listingImpressionsData = response.Data.listingImpressionsReportData.Impressions;
 
