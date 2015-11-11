@@ -140,12 +140,32 @@
                 </li>
             </ul>
         </li>
-        <li>
+     <li>
+         <span class="glow"></span>
+         <a data-ref="templatemanager">
+             <i class="icon-file-alt icon-2x"></i>
+             <span>Templates</span>
+         </a>
+     </li>
+     <li class="dark-nav">
             <span class="glow"></span>
-            <a data-ref="templatemanager">
-                <i class="icon-file-alt icon-2x"></i>
-                <span>Templates</span>
+            <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Campaigns">
+                <i class="icon-bullhorn icon-2x"></i>
+                <span>Campaigns<i class="icon-caret-down"></i></span>
             </a>
+            <ul id="Campaigns" class="collapse">
+               <li>
+                    <a data-ref="dripmarketingmanager">
+                        Workflow
+                    </a>
+                </li>
+                 <li>
+                    <a data-ref="massemailmanager">
+                        Mass Email
+                    </a>
+                </li>
+               
+            </ul>
         </li>
         <li class="dark-nav">
             <span class="glow"></span>
@@ -183,7 +203,13 @@
              <span>Documents</span>
          </a>
      </li>
-	 
+	  <li>
+         <span class="glow"></span>
+	      <a data-ref="serviceprovidermanager">
+	          <i class="icon-truck icon-2x"></i>
+	          <span>Service Providers</span>
+	      </a>
+	  </li>
 	 <li>
          <span class="glow"></span>
          <a data-ref="reportmanager">
