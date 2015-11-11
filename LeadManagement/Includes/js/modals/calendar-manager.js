@@ -301,7 +301,7 @@
             "endTime": "9:30 AM"
         }, modalOptions);
         var loadModal = function (leads) {
-            var modal = UIManager.loadModal('modal-add-event', { "leads": leads, "isMobile": config.isMobile, "listingAddress": modalOptions.listingAddress }, modalOptions, modalCallback);
+            var modal = UIManager.loadModal('modal-add-event', { "leads": leads, "isMobile": config.isMobile, "listingAddress": modalOptions.listingAddress }, modalOptions, modalCallback, true);
             if (!modal.loaded) {
                 var showAll = true,
                     showRepeat = true;
