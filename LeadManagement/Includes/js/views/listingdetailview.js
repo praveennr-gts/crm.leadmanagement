@@ -6,14 +6,14 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
          initialize: function (options) {
              console.log(options);
              var me = this;
-             
+
              this.once("googleInitComplete", this.renderListingDetail);
-             
+
              require(["goog!visualization,1.1,{packages:[bar]"], function () {
                  api.setViewCache("google", google);
                  me.trigger("googleInitComplete", options);
              });
-             
+
              AddonManager.getAddon(options.view, options, function (addon) {
                  api.setViewCache("addon", addon);
                  api.setViewCache("idListing", options["id"]);
@@ -33,12 +33,13 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              var getListingCalendarEvents = $.proxy(this.getListingCalendarEvents, this);
              var getListingImpressions = $.proxy(this.getListingImpressions, this);
              var showListingExpenses = $.proxy(this.showListingExpenses, this);
-             
+
              api.getListing({ "idlisting": api.getViewCache("idListing"), type: api.getViewCache("listingType") }, function (response) {
                  if (response.Status) {
                      var listingResult = response.Data.listing;
                      console.log(listingResult);
-                     api.getListingRawDataById({ "idlisting": api.getViewCache("idListing") }, function (rawDataResponse) {
+                     api.getListingRawDataById({ "idlisting": api.getViewCache("idListing").indexOf("-expired") > 0 ? api.getViewCache("idListing").split("-expired")[0] : api.getViewCache("idListing") }, function (rawDataResponse) {
+                         console.log(rawDataResponse.Data);
                          api.setViewCache("rawData", rawDataResponse.Data);
 
                          var showingPermissions;
@@ -601,6 +602,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                      if (dates.length > 0) {
                          var reportFirstDate = new Date(dates[0]);
                          var reportLastDate = new Date(dates[dates.length - 1]);
+                         var reportLastMonth = reportLastDate.getMonth();
+                         var reportPreviousMonth = reportLastDate.getMonth() == 0 ? 11 : reportLastDate.getMonth();
                          var dayFirstDate = "";
                          var dayLastDate = "";
 
@@ -682,13 +685,19 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          date = new Date(impressions[0]["Date"]);
                          impressions[0]["DisplayDate"] = " the Week of " + shortMonthNames[date.getMonth()] + " " + ordinal_suffix_of(date.getDate()) + ", " + date.getFullYear();
                      } else {
+
                          impressions = listingImpressionsData.filter(function (ele) {
-                             if (dates.length > 1) {
-                                 return (new Date(ele.Date)).getMonth() == (new Date()).getMonth() - 1;
+
+                             if (reportLastMonth == (new Date()).getMonth() && dates.length > 1) {
+                                 //for active listings report that have more than one month of data we will take the completed (previous) month data
+                                 return (new Date(ele.Date)).getMonth() == reportPreviousMonth;
                              } else {
-                                 return (new Date(ele.Date)).getMonth() == (new Date()).getMonth();
+                                 //for active listings report that have one month of data or for expired listings with report data in past (all completed) we will always take the last report...
+                                 return (new Date(ele.Date)).getMonth() == reportLastMonth;
                              }
+
                          });
+
                          date = new Date(impressions[0]["Date"]);
                          impressions[0]["DisplayDate"] = monthNames[date.getMonth()] + ", " + date.getFullYear();
                      }
