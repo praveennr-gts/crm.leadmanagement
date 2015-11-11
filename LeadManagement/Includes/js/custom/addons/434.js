@@ -8,6 +8,9 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
     dealdetailview.init = function () {
         initDealManager();
     };
+    dealmanagerview.getCustomContent = function (aData) {
+        return "<a href='/CustomerDetail/" + aData.IdLead + "' class='btn-lead-detail' data-id='"+ aData.IdLead + "'>" + aData.LeadName + "</a>";
+    };
     dealmanagerview.init = function () {
         initDealManager();
         initDealDisplay();
@@ -111,6 +114,12 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             { "data": "ContractPrice" },
             { "data": "IdDealStatus" },
             { "data": "IdDeal", "width": "70px" }
+        ]);
+
+        api.setViewCache("dealDisplayColumnsDefs", [
+            { "orderable": false, "targets": [6] },
+            { "className": "center", "targets": [6] },
+            { "searchable": false, "targets": [2, 3, 4, 5, 6] }
         ]);
     }
 
@@ -346,20 +355,18 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
 
                     }
                 });
-
             });
 
         if (!modal.loaded) {
             modal.on("change", "select[name='LeadStatus']", function (e) {
                 var status = getKeyByValue(api.getLeadStatus(), $(this).val());
+                console.log(status);
                 modal.find(".more-details").hide();
                 modal.find(".more-details[data-status='" + status + "']").show();
             });
         }
         modal.find(".more-details").hide();
         modal.modal("show");
-
-
     }
     //ENDLEADDETAIL
     return {
@@ -367,6 +374,6 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
         leaddetailview: leaddetailview,
         reportmanagerview: reportmanagerview,
         dealmanagerview: dealmanagerview,
-        dealdetailview:dealdetailview
+        dealdetailview: dealdetailview
     };
 });

@@ -8,6 +8,9 @@ define(["config", "api"], function (config, api) {
         },
         dealmanagerview: {
             init: function () {
+            },
+            getCustomContent: function (aData) {
+                return aData.DealSide;
             }
         },
         dashboardview: {

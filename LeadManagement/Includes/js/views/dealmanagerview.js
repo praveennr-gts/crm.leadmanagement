@@ -11,7 +11,7 @@
             });
 
 
-            
+
         },
 
         render: function (options) {
@@ -25,9 +25,14 @@
 
         events: {
             "click .commission": "navigateToDetail",
-            "click #btnAdd": "addDeal"
+            "click #btnAdd": "addDeal",
+            "click .btn-lead-detail": "navigateToCustomerDetail"
         },
-
+        navigateToCustomerDetail: function (e) {
+            var id = $(e.currentTarget).data("id");
+            if (e.ctrlKey && !config.isMobile) return false;
+            UIManager.navigateTo("CustomerDetail", { id: id }, e.ctrlKey);
+        },
         renderMobile: function (options) {
             //we will not have mobile section for deal manager 
         },
@@ -48,6 +53,12 @@
                 { "data": "IdDealStatus" },
                 { "data": "IdDeal", "width": "70px" }
             ];
+            var columnsDefs = api.getViewCache("dealDisplayColumnsDefs") || [
+                 { "orderable": false, "targets": [6] },
+                 { "className": "center", "targets": [6] },
+                 { "searchable": false, "targets": [1, 2, 3, 4, 5, 6] }
+            ];
+
             this.$el.html(UIManager.getTemplate({ template: "dealmanager", data: options }));
             UIManager.formatView(this);
 
@@ -62,19 +73,17 @@
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
                     api.getDeals({}, function (result) {
-                        if(result.Status) {
+                        if (result.Status) {
                             api.setViewCache("dealsLookup", result.Data.deals);
                             callback({ "data": result.Data.deals });
                         }
-                       
+
                     });
                 },
                 "columns": columns,
-                "columnDefs": [
-                    { "orderable": false, "targets": [6] },
-                    { "className": "center", "targets": [6] }
-                ],
+                "columnDefs": columnsDefs,
                 "rowCallback": function (nRow, aData) {
+                    $('td:eq(1)', nRow).html(api.getViewCache("addon").getCustomContent(aData));
                     var agents = [];
                     if (aData.NameAgentList !== "") agents.push(aData.NameAgentList);
                     if (aData.NameAgentBuy !== "") agents.push(aData.NameAgentBuy);
@@ -96,15 +105,16 @@
             $("#myDeals .table-header").addClass("clearfix").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
 
 
+
             $("#tableFilter").on('keyup change', 'input', function () {
-                oTable.column(0).search(this.value).draw();
+                oTable.search(this.value).draw();
             });
 
             /*console.log(api.getUserType());
             if (api.getUserType() == "Agent") {
 
-                //hide action column
-                oTable.column(6).visible(false);
+            //hide action column
+            oTable.column(6).visible(false);
             }*/
         },
         addDeal: function () {
