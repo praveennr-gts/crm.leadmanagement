@@ -629,7 +629,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 //TODO: switch back to private - temp solution
                 IEnumerable<Dictionary<string, string>> eneResult =
-                EndecaUtility.GetExpiredListingsBySearchTerm(Website.IdWebsite, AddressDisplay, "AddrDisplay");
+                EndecaUtility.GetExpiredListingsBySearchTerm(Website.IdWebsite, AddressDisplay, "Address");
                 //listings.AddRange(eneResult.Where(ENERecord => Convert.ToDouble(ENERecord["DateLastLoaded"]) <= twoDaysAgoLoaded).Select(ENERecord => new Listing(ENERecord, Website.WebsiteUrl)));
                 listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website)));
 
