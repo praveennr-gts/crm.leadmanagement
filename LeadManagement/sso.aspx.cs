@@ -22,7 +22,6 @@ namespace LeadManagement
             {
                 case "toolkitcma"  :
                     {
-                        
                         break;
                     }
                 case "xpressdocs":
@@ -32,7 +31,6 @@ namespace LeadManagement
             }
         }
     }
-
     public class SsoCredentials
     {
         public string Login { get; set; } //toolkitcma loging - seems the same as email address

@@ -7,6 +7,7 @@ using System.Linq;
 using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
+using LeadManagement;
 using LeadManagement.Includes.ajax;
 
 namespace Gabriels.CRM.LeadManagement
@@ -676,6 +677,28 @@ namespace Gabriels.CRM.LeadManagement
         public CampaignReciepientGroups GetMassEmailReciepientGroups(int IdCampaign)
         {
             return CampaignController.GetMassEmailReciepientGroups(IdCampaign);
+        }
+
+        public SsoCredentials GetSSOLoginCredentials()
+        {
+            return new SsoCredentials();
+            //SqlParameter[] parameters = new SqlParameter[] { new SqlParameter("@AuthenticationToken", this.Token) };
+            //try
+            //{
+            //    DataSet loginData = DbHelperSQL.RunProcedure("", parameters, "toolkitcmacredentials");
+            //    if (loginData != null && loginData.Tables.Count > 0 && loginData.Tables[0].Rows.Count > 0)
+            //    {
+            //        return new SsoCredentials(loginData.Tables[0].Rows[0]);
+            //    }
+
+            //}
+            //catch (Exception ex)
+            //{
+            //    ExceptionLogger.LogException(
+            //        new CRMException(String.Format("GetToolkitCmaLoginCredentials  {0} Error ", Token), ex));
+
+            //}
+            //return null;
         }
 
         public List<MassEmailCampaign> GetMassEmails()

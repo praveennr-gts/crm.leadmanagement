@@ -4,6 +4,7 @@ using System.Data.SqlClient;
 using System.IO;
 using System.Net;
 using System.Text;
+using System.Threading;
 using System.Web;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadManagement;
@@ -165,6 +166,24 @@ namespace LeadManagement.Includes.ajax
                         postData += "&idlistings=" + idlistings;
                         postData += "&body=" + body;
 
+                        returnValue = GetUtilityActionResultString(url, postData);
+                        break;
+                    }
+                #endregion
+                #region ConvertToImageAndUpload - temp test remove after testing...
+                case PageAction.ConvertToImageAndUpload:
+                    {
+                        Thread.Sleep(200000);
+                        url = LeadManagementHelper.FileServiceUrl + "/htmlToImage";
+
+                        
+                        string data = !String.IsNullOrEmpty(ActionParameters.GetString("data")) ? HttpUtility.UrlEncode(ActionParameters.GetString("data")) : "";
+                        string width = !String.IsNullOrEmpty(ActionParameters.GetString("width"))
+                                           ? ActionParameters.GetString("width")
+                                           : "600";
+
+                        postData = "width=" + width;
+                        postData += "&data=" + data;
                         returnValue = GetUtilityActionResultString(url, postData);
                         break;
                     }

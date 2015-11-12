@@ -592,6 +592,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                      });
 
                      var sites = response.Data.listingImpressionsReportData.Sites;
+
                      var dates = response.Data.listingImpressionsReportData.reportDates;
 
                      var monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -603,7 +604,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          var reportFirstDate = new Date(dates[0]);
                          var reportLastDate = new Date(dates[dates.length - 1]);
                          var reportLastMonth = reportLastDate.getMonth();
-                         var reportPreviousMonth = reportLastDate.getMonth() == 0 ? 11 : reportLastDate.getMonth();
+                         var reportPreviousMonth = reportLastDate.getMonth() == 0 ? 11 : reportLastDate.getMonth() - 1;
                          var dayFirstDate = "";
                          var dayLastDate = "";
 
@@ -622,6 +623,12 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                      var detailChartData = [];
                      sites.unshift('Report Date');
 
+                     var sitesLookup = {};
+                     $.each(sites, function (ind, ele) {
+                         sitesLookup[ele] = ind;
+                     });
+
+                     
                      var columnNumber = sites.length;
 
                      resultChartData.push(sites);
@@ -641,20 +648,26 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
 
                          var tempDetail = new Array(columnNumber);
                          var tempResult = new Array(columnNumber);
-
+                         
                          tempResult[0] = ele["DisplayDate"];
 
                          $.each(ele["SitesResultPageImpressions"], function (ind, ele) {
-                             tempResult[ind + 1] = ele.Value;
+                             
+                             tempResult[sitesLookup[ele.Key.WebsiteName]] = ele.Value;
                          });
+
                          resultChartData.push(tempResult);
+                         
                          tempDetail[0] = ele["DisplayDate"];
                          $.each(ele["SitesDetailPageImpressions"], function (ind, ele) {
-                             tempDetail[ind + 1] = ele.Value;
+                             tempDetail[sitesLookup[ele.Key.WebsiteName]] = ele.Value;
                          });
+
                          detailChartData.push(tempDetail);
 
                      });
+
+
                      api.setViewCache("resultChart", {
                          data: resultChartData,
                          options: {
@@ -685,9 +698,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          date = new Date(impressions[0]["Date"]);
                          impressions[0]["DisplayDate"] = " the Week of " + shortMonthNames[date.getMonth()] + " " + ordinal_suffix_of(date.getDate()) + ", " + date.getFullYear();
                      } else {
-
                          impressions = listingImpressionsData.filter(function (ele) {
-
                              if (reportLastMonth == (new Date()).getMonth() && dates.length > 1) {
                                  //for active listings report that have more than one month of data we will take the completed (previous) month data
                                  return (new Date(ele.Date)).getMonth() == reportPreviousMonth;

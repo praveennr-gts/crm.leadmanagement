@@ -619,7 +619,7 @@ namespace Gabriels.CRM.LeadManagement
                            select c).FirstOrDefault();
             if (culture == null)
                 return Amount.ToString("0.00");
-            if (CurrencyCode.ToUpper()=="EURO") culture.NumberFormat.CurrencyGroupSeparator = ".";
+            if (CurrencyCode.ToUpper()=="EUR") culture.NumberFormat.CurrencyGroupSeparator = ".";
             return string.Format(culture, "{0:C0}", Amount);
         }
         #endregion

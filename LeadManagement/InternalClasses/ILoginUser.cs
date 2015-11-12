@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Data;
 using Gabriels.CRM.LeadCore.Utilities;
+using LeadManagement;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -152,6 +153,8 @@ namespace Gabriels.CRM.LeadManagement
 
        CustomWidgetConfig GetCustomWidgetById(int IdCustomWidget);
         CampaignReciepientGroups GetMassEmailReciepientGroups(int GetInt);
+
+        SsoCredentials GetSSOLoginCredentials();
     }
 
     
