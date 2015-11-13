@@ -1,4 +1,4 @@
-﻿define(["uimanager", "api", "modals/drip-email-new", "config", "backbone", "ckeditor-jquery"], function (UIManager, api, dripEmail, config) {
+﻿define(["uimanager", "api", "modals/drip-email-new", "modals/generate-template", "config", "backbone", "ckeditor-jquery"], function (UIManager, api, dripEmail, generateTemplate, config) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -6,6 +6,8 @@
             this.render(options);
             this.id = options.id;
             api.setViewCache("ckeditor", null);
+            api.setViewCache("iframe", null);
+            api.setViewCache("IdEmailTemplateType", null);
 
             this.wizardDripEmail = null;
         },
@@ -26,8 +28,9 @@
             "click .btn-clone": "cloneTemplate",
             "click .btn-delete": "deleteTemplate",
             "click #btn_drip": "dripEmailWizard",
-            "click #btn_email_settings": "editTemplate",
-            "click .js-test-email": "sendTestEmail"
+            "click #btn_email_settings": "emailSettings",
+            "click .js-test-email": "sendTestEmail",
+            "click .js-edit-template": "editTemplate"
         },
 
         renderBrowser: function (options) {
@@ -43,23 +46,31 @@
                     if (!config.enableGTS) {
                         result.DefaultFromName = result.DefaultFromName.replace(" <crm@gabriels.net>", "");
                     }
-                    console.log(result);
-                    options = $.extend(options, { "update": (result.AllowUpdate != "N") });
+                    api.setViewCache("IdEmailTemplateType", result.IdEmailTemplateType);
+                    var templateStudio = (api.getViewCache("IdEmailTemplateType") == 500) ? true : false;
+                    options = $.extend(options, { "update": (result.AllowUpdate != "N"), "studio": templateStudio });
 
                     this.$el.html(UIManager.getTemplate({ template: "templatedetail", data: options }));
 
                     $("#templateDetails").deserializeJSON(result);
                     $("#templateDetails").find(".btn-group .btn input[type='radio']:checked").closest('.btn').addClass("active");
                     $("#templateName").html(result.Name);
-                    api.setViewCache("ckeditor", CKEDITOR.replace("myEditor", {
-                        customConfig: '../ckeditor/config_full.js'
-                    }));
-                    //for some reason if you call setReadOnly not all objects are set (for example editable...)
-                    CKEDITOR.on('instanceReady', function (ev) {
-                        ev.editor.setReadOnly(result.AllowUpdate == "N");
-                    });
-                    console.log(result);
-                    api.getViewCache("ckeditor").setData(result.Body);
+                    //500 is for templates created with template studio
+                    if (result.IdEmailTemplateType !== 500){
+                        this.$el.find('.js-template-details').attr('studio', false);
+                        api.setViewCache("ckeditor", CKEDITOR.replace("myEditor", {
+                            customConfig: '../ckeditor/config_full.js'
+                        }));
+                        //for some reason if you call setReadOnly not all objects are set (for example editable...)
+                        CKEDITOR.on('instanceReady', function (ev) {
+                            ev.editor.setReadOnly(result.AllowUpdate == "N");
+                        });
+                        api.getViewCache("ckeditor").setData(result.Body);
+                    } else {
+                        api.setViewCache("iframe", result.Body);
+                        this.$el.find('.js-template-details').attr('studio', true);
+                        this.$el.find('.js-iframe').contents().find('html').html(result.Body);
+                    };
                     api.setViewCache("defaultFrom", result.DefaultFrom);
                     return this;
                 }
@@ -72,14 +83,14 @@
             //TODO
         },
 
-        editTemplate: function (e) {
+        emailSettings: function (e) {
             var id = this.id;
             api.getTemplate({ IdEmailTemplate: id }, function (response) {
                 if (!config.enableGTS) {
                     var template = response.Data.template;
                     template.DefaultFromName = template.DefaultFromName.replace(" <crm@gabriels.net>", "");
                 }
-                var modal = UIManager.loadModal('modal-template', { templateGroups: api.getViewCache("templateGroups") }, $.extend({ title: "Edit Template" }, response.Data.template),
+                var modal = UIManager.loadModal('modal-template-edit', { templateGroups: api.getViewCache("templateGroups") }, $.extend({ title: "Edit Template" }, response.Data.template),
                         function (formData, modalComplete) {
                             var params = $.extend({ IdEmailTemplate: id, IsShared: $('.isShared').prop('checked') ? "Y" : "N" }, formData);
                             //validation on defaultfromname field
@@ -120,6 +131,21 @@
             });
         },
 
+        editTemplate: function(){
+            var d = this.$el.find(".js-template-details");
+            var params = { 
+                "title": "",
+                "Name": d.find("input[name='Name']").val(),
+                "IdEmailTemplateGroup": (d.find("#IdEmailTemplateGroup").val() == undefined ? 0 : d.find("#IdEmailTemplateGroup").val()), 
+                "DefaultCC": d.find("input[name='DefaultCC']").val(), 
+                "DefaultBCC": d.find("input[name='DefaultBCC']").val(), 
+                "Subject": d.find("input[name='Subject']").val(), 
+                IsShared: d.find("input[name='IsShared']").val()
+            };
+            var html = d.find('iframe').contents().find('html body').html();
+            generateTemplate.render(true, params, html);
+        },
+
         dripEmailWizard: function () {
             //if button doesnt exists the trigger event will not fire...
             $(".btn-update").trigger("click");
@@ -145,7 +171,7 @@
                             "subject": $("#templateDetails").find("input[name='Subject']").val(),
                             "to": modal.find('input[name="Name"]').val(),
                             "defaultFrom": api.getViewCache("defaultFrom"),
-                            "body": api.getViewCache("ckeditor").getData()
+                            "body": (api.getViewCache("IdEmailTemplateType") == 500) ? api.getViewCache("iframe") : api.getViewCache("ckeditor").getData() 
                         },
                         $(".btn-preview > span"),
                         $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), 
@@ -164,7 +190,8 @@
             var templateDetails = $("#templateDetails");
 
             if (templateDetails.validationEngine("validate")) {
-                var params = $.extend({}, templateDetails.serializeObject(), { IdEmailTemplate: this.id, Body: api.getViewCache("ckeditor").getData() });
+                var body = (api.getViewCache("IdEmailTemplateType") == 500) ? api.getViewCache("iframe") : api.getViewCache("ckeditor").getData(); 
+                var params = $.extend({}, templateDetails.serializeObject(), { IdEmailTemplate: this.id, Body: body });
 
                 api.updateTemplate(params, function (response) {
                     if (response.Status) {

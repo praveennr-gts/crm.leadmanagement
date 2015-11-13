@@ -50,6 +50,12 @@
                     </a>
 					<span class="triangle-button green"><i class="icon-edit"></i></span>
                 </div>{{/update}}
+                {{#studio}}<div class="col-sm-3 action-nav-button ">
+                    <a href="javascript:void(0);" class="js-edit-template">                      
+                        <span>Edit Template</span>                     
+                    </a>
+                    <span class="triangle-button red"><i class="icon-edit"></i></span>
+                </div>{{/studio}}
                 <div class="col-sm-3 action-nav-button ">
                     <a href="javascript:void(0);" id="btn_drip">                      
                         <span>Drip Email</span>						
@@ -67,7 +73,7 @@
     </div>
     <div class="row">        
         <div class="col-lg-12">
-            <form id="templateDetails">
+            <form id="templateDetails" class="js-template-details template-details">
                 <div class="hidden" id="templateEmailSettings">
                     <div class="row">
                         <div class="col-lg-6">
@@ -104,7 +110,7 @@
                     <div class="divider"><span></span></div>     
                 </div>
 
-                <div class="row">
+                <div class="row no-studio">
                     <div class="col-lg-12">
                         <div class="form-group">
                             <textarea name="myEditor" id="myEditor"></textarea>
@@ -112,14 +118,22 @@
                     </div>
                 </div>  
 
+                <div class="row studio">
+                    <div class="col-lg-12">
+                        <div class="iframe-wrapper box">
+                            <iframe frameborder="0" class="js-iframe" style="height: 600px; width: 100%;"></iframe>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="divider"><span></span></div>     
 
                 <div class="row">
                     <div class="col-lg-12">
                         <div class="form-group">
-                            <button type="button" class="btn btn-default btn-preview">Preview<span/></button>
+                            <button type="button" class="btn btn-default btn-preview no-studio">Preview<span/></button>
                             {{#update}}<button type="button" class="btn btn-blue btn-submit btn-update">Update</button>{{/update}}
-                            <button type="button" class="btn btn-gold btn-submit btn-clone">Clone</button>
+                            <button type="button" class="btn btn-gold btn-submit btn-clone no-studio">Clone</button>
                             <input type="hidden" name="IsShared" />
 							<input type="hidden" name="IdEmailTemplateGroup" />
                             {{#update}}<button type="button" class="btn btn-red btn-submit btn-delete">Delete</button>{{/update}}

@@ -1,0 +1,80 @@
+﻿<div class="modal fade" data-title="{{title}}" data-type="template">
+    <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+            <h6 class="modal-title">{{title}}</h6>
+          </div>
+
+            <div class="modal-body">
+                <form id="templateDetails" class="fill-up">
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Name:</label>
+                                <input type="text" placeholder="Template Name" name="Name" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Name is required!" />
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Subject:</label>
+                                <input type="text" placeholder="Subject" name="Subject" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Subject is required!" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="divider"><span></span></div>
+
+                    <div class="row">
+                        
+						<div class="col-lg-6">
+                            <div class="form-group">
+                                <label id="defaultFrmName">DefaultFromName:</label>
+                                <input type="text" placeholder="DefaultFromName" name="DefaultFromName" />
+                            </div>
+                        </div>
+						<div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Template Group:</label>
+                                <select class="uniform" name="IdEmailTemplateGroup">
+                                    {{#templateGroups}}
+                                    <option value="{{Value}}">{{Key}}</option>
+                                    {{/templateGroups}}
+                                </select> 
+                            </div>
+                        </div>
+                       
+                    </div>
+                    <div class="divider"><span></span></div>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>DefaultCC:</label>
+                                <input type="text" placeholder="DefaultCC" name="DefaultCC" />
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>DefaultBCC:</label>
+                                <input type="text" placeholder="DefaultBCC" name="DefaultBCC" />
+                            </div>
+                        </div>
+						
+                    </div>
+					
+                    <div class="divider"><span></span></div>
+					
+                </form>
+            </div>
+          
+            <div class="modal-footer">
+                <span style="float:left;">
+                    <input type="checkbox" name="IsShared" class="icheck isShared" />
+                    <label>Shared</label>
+                </span>
+				<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-blue btn-submit">Save</button>
+            </div>
+        </div>
+    </div>
+</div>

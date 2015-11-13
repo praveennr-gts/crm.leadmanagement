@@ -35,6 +35,7 @@
 .drag {
     background-position: 0 0;
     float: left;
+    cursor: move;
 }
 
 .edit {
@@ -43,4 +44,17 @@
 
 .delete {
     background-position: -48px 0;
+}
+
+.placeholder {
+    text-align: center;
+    font-family: helvetica,arial,sans-serif;
+    font-size: 12px;
+    background-color: #00adee;
+    font-weight: bold;
+    color: #FFF;
+}
+
+.placeholder td {
+    padding: 10px 0;
 }

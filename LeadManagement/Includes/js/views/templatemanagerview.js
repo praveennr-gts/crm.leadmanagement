@@ -1,4 +1,4 @@
-﻿define(["mustache", "uimanager", "addonmanager", "config", "api", "modals/drip-email-new", "modals/upload-manager", "backbone"], function (Mustache, UIManager, AddonManager, config, api, dripEmail, publicUpload) {
+﻿define(["mustache", "uimanager", "addonmanager", "config", "api", "modals/drip-email-new", "modals/upload-manager", "modals/generate-template", "backbone"], function (Mustache, UIManager, AddonManager, config, api, dripEmail, publicUpload, generateTemplate) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -10,11 +10,11 @@
                 me.render(options);
                 api.setViewCache("upload", new publicUpload({ IdFileType: FileTypeEnum.MEDIA }));
             });
-
+           
         },
 
         render: function (options) {
-
+            
             if (options.isMobile) {
                 this.renderMobile(options);
             } else {
@@ -43,13 +43,13 @@
             api.getTemplates({}, function (response) {
                 if (response.Status) {
                     var result = response.Data.templates;
+                    var i = 0;
                     if (!config.enableGTS) {
                         $.each(result, function (ind, template) {
                             template.DefaultFromName = template.DefaultFromName.replace("<crm@gabriels.net>", "");
                         });
                     }
                     api.setViewCache("tempatesLookup", result);
-
 
                     el.html(UIManager.getTemplate({
                         template: "templatemanager",
@@ -72,12 +72,19 @@
                                     if (render(text) == "Y") return '<button class="btn-edit-template btn btn-blue">Quick Edit</button>';
                                     else return "";
                                 };
+                            },
+                            "studio": function(){
+                                if (result[i].IdEmailTemplateType == 500) {
+                                    i += 1; return true 
+                                } else {
+                                    i += 1; return false 
+                                }
                             }
                         }
                     }));
                     initGroups();
-
-
+                   
+                    
                     UIManager.formatView(this);
                     //trigger change event on the real input
                     $(".js-template-thumb .iCheck-helper").on('click', function () {
@@ -96,22 +103,23 @@
                     initGroups();
                     api.getViewCache("addon").setDefaultTemplateGroup();
                     UIManager.formatView(this);
-                    var modal = UIManager.loadModal('modal-template', { templateGroups: api.getViewCache("templateGroups") });
+                    var modal = UIManager.loadModal('modal-template-edit', { templateGroups: api.getViewCache("templateGroups") });
                     if (!modal.loaded) {
                         modal.find(".uniform").uniform();
                     };
+                    var modal = UIManager.loadModal('modal-template', { templateGroups: api.getViewCache("templateGroups") });
                     //trigger change event on the real input
                     $(".js-template-thumb .iCheck-helper").on('click', function () {
                         $(this).prev().trigger("change");
                     });
-
+                   
                 }
             });
-
+            
             $("body").on("refresh.publicUpload", function (e) {
                 api.getViewCache("upload").getFiles();
             });
-
+            
 
         },
 
@@ -123,7 +131,7 @@
             var getTemplates = $.proxy(this.getTemplates, this);
 
             api.moveEmailTemplateGroup(params, function (result) {
-
+                
                 if (result.Status) {
                     api.setViewCache("selectedTemplates", []);
                     updateCount();
@@ -163,24 +171,7 @@
         },
 
         addTemplate: function () {
-            var modal = UIManager.getModal(
-                'modal-template',
-                { "title": "Add Template", "Name": "", "IdEmailTemplateGroup": 0, "DefaultCC": "", "DefaultBCC": "", "Subject": "", IsShared: api.getUserType() == "Broker" ? "Y" : "N" },
-                function (formData, modalComplete) {
-                    var params = $.extend({ "Body": "", IsShared: $('.isShared').prop('checked') ? "Y" : "N", idEmailTemplateType: 20 }, formData);
-
-
-                    api.addTemplate(params, function (result) {
-                        modalComplete(result);
-                        if (result.Status) {
-                            setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: result.Data.IdEmailTemplate }); }, 500);
-                        }
-                    });
-                });
-
-            modal.find('.icheck').prop('checked', (api.getUserType() == "Broker"));
-            modal.find('.icheck').iCheck('update');
-            modal.modal("show");
+            generateTemplate.render(false);
         },
 
         editTemplate: function (e) {
@@ -189,11 +180,11 @@
             var editTemplate = $.grep(api.getViewCache("tempatesLookup"), function (template) {
                 return template.IdEmailTemplate == id;
             });
-
+           
             var getTemplates = $.proxy(this.getTemplates, this);
 
             var modal = UIManager.getModal(
-                'modal-template',
+                'modal-template-edit',
                 $.extend({ title: "Edit Template" }, editTemplate[0]),
                 function (formData, modalComplete) {
                     var params = $.extend({ IdEmailTemplate: id, IsShared: $('.isShared').prop('checked') ? "Y" : "N" }, formData);

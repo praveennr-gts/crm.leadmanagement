@@ -9,45 +9,111 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
     generateTemplate.imageFitWidth = false;
     generateTemplate.currentImage = { oldHeight: 0, oldWidth: 0, currentHeight: '', currentWidth: '', padding: '30'};
     generateTemplate.CKEeditor = '';
+    generateTemplate.dragType = '';
+    generateTemplate.dragEl = undefined;
+    generateTemplate.preview = false;
+    generateTemplate.access = true;
+    generateTemplate.ln = 0; //listings number per section
+    generateTemplate.lastListing = '';
 
-
-    generateTemplate.render = function () {
+    generateTemplate.render = function (edit, param, html) {
         var me = this;
+        var modal;
 
-        var modal = UIManager.getModal(
-            'modal-template',
-            { "title": "Add Template", "Name": "", "IdEmailTemplateGroup": 0, "DefaultCC": "", "DefaultBCC": "", "Subject": "", IsShared: api.getUserType() == "Broker" ? "Y" : "N" },
-            function (formData, modalComplete) {
+        if (edit){
+            me.settings.name = param.Name;
+            modal = UIManager.loadModal('modal-template', param);
+            if (!modal.loaded) {
+                modal.find('.js-update-template').bind('click', function(){
+                    var iframe = modal.find('iframe').contents();
+                    iframe.find('.js-placeholder').remove();
+                    api.setViewCache("iframe", iframe.find('.js-main').html());
+                    //replace previous html
+                    $('.js-iframe').contents().find('html').html(api.getViewCache("iframe"));
+                    //update template
+                    $(".btn-update").trigger('click');
+                })
+            }
+            api.setViewCache("generateTemplate", modal);
+            api.setViewCache("tag", "generate-template");
+            //jump to step 3
+            me.jumpToStep(html);
+        } else {
+            modal = UIManager.getModal(
+                'modal-template',
+                { "title": "Add Template", "Name": "", "IdEmailTemplateGroup": 0, "DefaultCC": "", "DefaultBCC": "", "Subject": "", IsShared: api.getUserType() == "Broker" ? "Y" : "N" },
+                function (formData, modalComplete) {
 
-                var params = $.extend({ "Body": "", IsShared: $('.isShared').prop('checked') ? "Y" : "N" }, formData);
-                params.Subject = modal.find("input[name='Name']").val();
+                    var params = $.extend({ "Body": "", IsShared: $('.isShared').prop('checked') ? "Y" : "N" }, formData);
+                        params.Subject = name.val();
 
-                if (modal.find('.js-write').prop('checked')){
-                    api.addTemplate(params, function (result) {
-                        modalComplete(result);
-                        if (result.Status) {
-                            setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: result.Data.IdEmailTemplate }); }, 500);
+                    if (modal.find('.js-write').prop('checked')){
+                        api.addTemplate(params, function (result) {
+                            modalComplete(result);
+                            if (result.Status) {
+                                setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: result.Data.IdEmailTemplate }); }, 500);
+                            }
+                        });
+                    } else {
+                        var iframe = modal.find(".js-edit-zone").contents();   
+                            iframe.find('.js-placeholder').remove();
+                        $.extend(params, { "Body": iframe.find('.js-main').html(), IdEmailTemplateType: 500 });
+                        api.addTemplate(params, function (result) {
+                            modalComplete(result);
+                            if (result.Status) {
+                                setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: result.Data.IdEmailTemplate }); }, 500);
                         }
                     });
-                } else {
-                    me.chooseTheme();
-                    me.settings.name = formData.Name;
                 }
             });
 
-        modal.find('.icheck').prop('checked', (api.getUserType() == "Broker"));
-        modal.find(".js-write").prop('checked', true);
-        modal.find('.icheck').iCheck('update');
-        modal.modal("show");
+            api.setViewCache("generateTemplate", modal);
+            api.setViewCache("tag", "generate-template");
 
-        api.setViewCache("generateTemplate", modal);
-        api.setViewCache("tag", "generate-template");
+            modal.find('.icheck').prop('checked', (api.getUserType() == "Broker"));
+            modal.find(".js-write").prop('checked', true);
+            modal.find('.icheck').iCheck('update');
+            
+            var b =  modal.find(".js-create-button");
+            var g = modal.find(".js-generate");
+            modal.find(".js-write").on('ifChecked',function(){
+                b.addClass("btn-submit");
+            });
+            g.on('ifChecked', function(){
+                b.removeClass("btn-submit");
+            });
+
+            var name = modal.find('input[name="Name"]');
+            b.on('click', function(){
+                if (g.prop('checked')){
+                    if (name.val()== ''){
+                        name.validationEngine('showPrompt', 'Name is required!', 'load');
+                    } else {
+                        me.settings.name = name.val();
+                        me.chooseTheme();
+                    }
+                }
+            });
+        };
+
+        //limit access to the template studio
+        if (me.access) modal.find(".js-not-show").removeClass("hide");
+        modal.modal("show");
+    };
+
+    generateTemplate.jumpToStep = function(html){
+        //jump to 3rd step
+        var me = this;
+
+        me.customizeTemplate(true, html);
+        me.bindSectionEvents();
     };
 
     // 2nd Step
     generateTemplate.chooseTheme = function (){
         var me = this;
         var modal = api.getViewCache("generateTemplate");
+        var iframe = modal.find(".js-edit-zone").contents();
 
         //move first step out of the user view
         modal.find(".js-step-one").attr("position", "right");
@@ -62,7 +128,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
         }, 500);
 
         //select theme
-        modal.find(".js-select-theme").on('click', function(){
+        modal.find(".js-select-theme").off('click').on('click', function(){
             modal.find(".js-select-theme[disabled]").removeAttr('disabled').text("Select");
             $(this).prop('disabled', true).text("Selected");
             modal.find(".js-theme").removeAttr("active");
@@ -80,7 +146,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
         });
 
         //search themes
-        modal.find(".js-search-themes").on('keyup', function(){
+        modal.find(".js-search-themes").off('keyup').on('keyup', function(){
             var name = modal.find(".js-search-themes").val().toLowerCase();
             modal.find(".js-theme h5").each(function(){ 
                 var id = $(this).data("id");
@@ -89,57 +155,237 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
         });
 
         //collapse panel when we don't have enough space to display the information
-        modal.find(".js-collapse").on('click', function(){
+        modal.find(".js-collapse").off('click').on('click', function(){
             ($(this).parent().hasClass("open")) ? $(this).parent().removeClass("open") : $(this).parent().addClass("open");
         });
 
         //go to 3rd step
-        modal.find(".js-next").on('click', function(){
-            me.customizeTemplate();
+        modal.find(".js-next").off('click').on('click', function(){
+            me.customizeTemplate(false);
+            me.bindSectionEvents();
         });
-     };
+    };
 
-    generateTemplate.customizeTemplate = function(){
+    generateTemplate.bindSectionEvents = function (dropzone){
+        var me = this;
         var modal = api.getViewCache("generateTemplate");
+        var el = modal.find(".js-drag-add");                  //this element will be dragged from outside the template and dropped inside - new content
+        var iframe = modal.find(".js-edit-zone").contents();
+        var dropZone = (dropzone === undefined) ? iframe.find(".js-drop-item") : iframe.find(dropzone); // this is used as a target/reference for the newly created content
+        var movedEl, placeholder = iframe.find(".js-placeholder");
+        
+        //the drag events from jquery UI didn't have the proper behavior so we need to use native drag and drop events
+        el.on('dragstart', function (event) {
+            me.dragType = $(event.currentTarget).attr("type"); //type is used for the drop event where we need to know what type of content to add
+        });
+
+        dropZone.on('dragenter', function (event) {
+            placeholder.hide();
+            me.dragEvent(event);
+            event.preventDefault();
+        });
+
+        dropZone.on('dragover', function (event) {
+            event.preventDefault();
+        });
+
+        dropZone.on('dragleave', function (event) {
+            event.preventDefault();
+        });
+
+        dropZone.on('drop', function (event) {
+            me.dropEvent(event, me.dragType, me.dragEl);
+            event.preventDefault();
+        });
+
+        el.on('dragend', function (event) {
+            placeholder.hide();
+            event.preventDefault();
+        })
+
+        //iframe section move events
+        dropZone.on('dragstart', function (event) {
+            if (me.preview === false){
+                me.dragEl = $(event.currentTarget).addClass('js-new-dropped');
+                me.dragType = 'reposition';
+            }
+        });
+
+        dropZone.on('dragend', function (event) {
+            if (me.preview === false){
+                placeholder.hide();
+                event.preventDefault();
+            }
+        }); 
+    };
+
+    generateTemplate.dragEvent = function(ev){
         var me = this;
 
-        modal.find(".js-step-two").hide();
+        var currentPos = ev.originalEvent.clientY; //the position of the dragged element
+        var referencePos = ev.currentTarget.offsetTop; //the position of the reference element where the dragged element will be dropped (above or under)
+        var referenceHeight = ev.currentTarget.clientHeight;
+
+        var middle = referenceHeight / 2 + referencePos;
+        (currentPos < middle) ?
+            me.placeholderHandle(ev, true): //position = true (above)
+            me.placeholderHandle(ev, false); //position = false (under)
+    };
+
+    generateTemplate.placeholderHandle = function (ev, position){
+        var modal = api.getViewCache("generateTemplate");
+        var iframe = modal.find(".js-edit-zone").contents();
+        var placeholder = iframe.find(".js-placeholder").show();
+
+        if (position) { 
+            $(ev.currentTarget).before(placeholder);
+        } else { 
+            $(ev.currentTarget).after(placeholder);
+        }
+    };
+
+    generateTemplate.dropEvent = function(ev, type, movedEl){
+        var me = this;
+        var modal = api.getViewCache("generateTemplate");
+        var iframe = modal.find(".js-edit-zone").contents();
+        var placeholder = iframe.find(".js-placeholder");
+        var html = '', d;
+
+        var template = "#"+type;
+        switch (type){
+            case "multiple-listings-new":
+                html = Mustache.render($(template).html(), { 
+                    // we add three images as default
+                    images : [{container: 183, width: 173, number: 1}, {container: 183, width: 173, number: 2}, {container: 183, width: 173, number: 3}] 
+                });
+            break;
+            case "reposition":
+                html = (movedEl !== undefined) ? movedEl : html;
+            break;
+            default:
+                html = Mustache.render($(template).html(), {});
+        }
+        
+        //add new section and hide placeholder
+        placeholder.after(html);
+        placeholder.hide();
+
+        //each new dropped element should have js-new-dropped class and this class should be removed after each edit process
+        //we have two cases: new drop and move 
+        d = iframe.find(".js-new-dropped");
+        me.bindEditableEvents(d.find(".js-editable-section"));
+        if (type !== "reposition") me.blueEditWrapper(d.find(".js-editable-section"));
+        d.removeClass('js-new-dropped');
+        if (type !== "reposition") d.find(".js-edit-section").attr("add", true).trigger("click");  
+    };
+
+    generateTemplate.blueEditWrapper = function(el){
+        el.append('<div class="edit-container js-edit-container">' +
+                            '<div class="icon-wrap">' +
+                                '<a class="drag icon js-drag-section"></a>' +
+                                '<a class="edit icon js-edit-section"></a>' +
+                                '<a class="delete icon js-delete-section"></a>' +
+                            '</div>' +
+                    '</div>');
+    };
+
+    generateTemplate.fillEmpty = function(){
+        var modal = api.getViewCache("generateTemplate");
+        var me = this;
+        var el = modal.find("iframe").contents().find(".js-drop-item");
+
+        if (el.length == 1) el.show();
+    };
+
+    generateTemplate.customizeTemplate = function(edit, currentHtml){
+        //3rd step main actions
+        var modal = api.getViewCache("generateTemplate");
+        var me = this, html;
+
+        //TODO: rdumitrescu remove all this logic and do all the changes based on 1 class
+        modal.find(".js-step-two, .js-step-one").hide();
+        modal.find(".js-modal-body").addClass("no-overflow");
+        modal.find(".preview-overflow").addClass("smaller");
+        modal.find(".js-toolbar").attr('visible', true);
         modal.find(".js-modal-content").addClass("step-3");
         modal.find(".js-modal-title").text(me.settings.name);
 
         modal.find(".js-template-state").on('click', function(){
             $(this).attr("active", true);
             modal.find(".js-template-state").not(this).removeAttr("active");
+            me.previewTemplate($(this).attr("state"));
         })
 
         //adding template content to an iframe
-        var html = me.getTemplate(modal.find(".js-theme[active='true']").data("id"));
+        if (edit) {
+            html = me.getTemplate("000");
+            modal.find(".js-back").hide();
+        } else {
+            html = me.getTemplate(modal.find(".js-theme[active='true']").data("id"))
+        }
         modal.find(".js-edit-zone").contents().find('html').html(html);
+        if (edit == true) modal.find(".js-edit-zone").contents().find('.js-main').html(currentHtml);
 
+        var placeholder = '<tr style="display:none" class="js-placeholder js-drop-item placeholder" name="self"><td>Drop content here</td></tr>';
+        modal.find(".js-edit-zone").contents().find('.js-drop-zone').append(placeholder);
+        me.fillEmpty();
+
+        //bind events
         var iframe = modal.find(".js-edit-zone").contents();
-        var editable = iframe.find(".js-editable-section");
+        me.bindEditableEvents(iframe.find(".js-editable-section"));
 
-        editable.on("mouseenter", function(){
-            if (me.editSectionActive === false){
-                $(this).append('<div class="edit-container js-edit-container">' +
-                                    '<div class="icon-wrap">' +
-                                        '<a class="drag icon"></a>' +
-                                        '<a class="edit icon js-edit-section"></a>' +
-                                        '<a class="delete icon"></a>' +
-                                    '</div>' +
-                            '</div>');
+        //back button event
+        modal.find(".js-back").on('click', function(){
+            modal.find(".js-step-two").show().addClass('visible');
+            modal.find(".js-modal-content").removeClass("step-3");
+             //close any edit section
+            modal.find(".js-cancel-edit").trigger('click');
+            //modal.find(".js-toolbar").attr("visible", false);
+            generateTemplate.preview = false;
+            me.chooseTheme();
+        });
+
+        //get section templates from the components folder
+        modal.find(".js-modal-content").append(me.getSectionTemplate);
+    };
+
+    generateTemplate.previewTemplate = function(state){
+        var modal = api.getViewCache("generateTemplate");
+        var me = this;
+
+        if (state == 'preview'){
+            modal.find(".js-step-three").attr("preview", true);
+            me.preview = true;
+            //close any edit section
+            modal.find(".js-cancel-edit").trigger('click');
+        } else {
+            me.preview = false;
+            modal.find(".js-step-three").removeAttr("preview");
+        }
+    };
+
+    generateTemplate.bindEditableEvents = function(mainEl){
+        var me = this;
+        var modal = api.getViewCache("generateTemplate");
+        var iframe = modal.find(".js-edit-zone").contents();
+
+        mainEl.on("mouseenter", function(){
+            if (me.editSectionActive === false && me.preview === false){
+                me.blueEditWrapper($(this));
             }
         });
 
-        editable.on("mouseleave", function(){
-            if (me.editSectionActive === false){
+        mainEl.on("mouseleave", function(){
+            if (me.editSectionActive === false && me.preview === false){
                 iframe.find(".js-edit-container").remove();
             }
         });
 
-        editable.on("click", ".js-edit-section", function() {
-            var el = $(this).closest(editable);
+        mainEl.on("click", ".js-edit-section", function() {
+            var el = $(this).closest(mainEl);
             var type = el.attr("type");
+            //new is true when we just added the section and false when we are editing an existing one
+            var add = ($(this).attr('add') == 'true') ? true : false;
 
             me.editSectionActive = true;
             //open edit section
@@ -148,17 +394,24 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
             el.addClass("active");
             switch (type){
                 case "image": 
-                    me.editImage(el);
+                    me.editImage(el, add);
                 break;
                 case "text": 
-                    me.editText(el);
+                    me.editText(el, add);
                 break;
                 case "image-text": 
-                    me.editImageText(el);
+                    me.editImageText(el, add);
                 break;
-
+                case "listing": 
+                    me.editListing(el, add);
+                break;
             }
-            //$(this).closest(editable).attr("type");
+        });
+
+        mainEl.on("click", ".js-delete-section", function() {
+            var el = $(this).closest(".js-drop-item");
+            el.remove();
+            me.fillEmpty();
         });
     };
 
@@ -178,7 +431,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
         (open == true) ? modal.find(".js-section-container").addClass("visible") : modal.find(".js-section-container").removeClass("visible");
     };
 
-    generateTemplate.editImage = function (el){
+    generateTemplate.editImage = function (el, add, avoid){
         var me = this,
             modal = api.getViewCache("generateTemplate"),
             iframe = modal.find(".js-edit-zone").contents();
@@ -252,16 +505,17 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
         modal.on('click', '.js-select-photo', function(){
             var id = $(event.currentTarget).attr("data-id");
             var el = iframe.find(".js-editable-section.active");
-            var oldImg = el.find("img");
             var newImg = $(this).closest('li').find('img');
+            var table = el.find('img').closest('table');
+            var oldImg = table.find("img");
 
             var imageWidth = me.getImageNaturalWidth(newImg);
 
             //remove padding
-            el.find("td").css("padding", 0);
+            table.find("td").css("padding", 0);
 
             //set new attributes to the image
-            var width = (imageWidth < el.width()) ? imageWidth : el.width();
+            var width = (imageWidth < table.width()) ? imageWidth : table.width();
             oldImg.attr({ 'src': newImg.attr("src"), 'name': newImg.attr("name"), 'width': width, 'height': ''});
 
             //disable inputs
@@ -309,10 +563,10 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
             me.generateImage(this, file);
         });
 
-        me.cancelSaveEvents("image", iframe.find(".js-editable-section.active"));
+        if (!avoid) me.cancelSaveEvents('image', iframe.find(".js-editable-section.active"), null, add);
     };
 
-    generateTemplate.editText = function(mainEl){
+    generateTemplate.editText = function(mainEl, add, avoid){
         var me = this,
             el = mainEl.find('td'),
             modal = api.getViewCache("generateTemplate"),
@@ -334,46 +588,225 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
         //set the CKE editor
         CKEDITOR.replace("textarea-edit", { customConfig: '../ckeditor/config_generate-template.js'});
 
-        me.cancelSaveEvents("text", el, originalHtml);
+        if (!avoid) me.cancelSaveEvents('text', el, originalHtml, add);
     };
 
-    generateTemplate.editImageText = function(mainEl){
+    generateTemplate.editImageText = function(mainEl, add){
         var me = this,
+            el = mainEl.find('td'),
             modal = api.getViewCache("generateTemplate"),
+            originalHtml = mainEl.html(),
             img = mainEl.find(".js-image-section"),
             text = mainEl.find(".js-text-section");
 
-        me.editImage(img);
-        me.editText(text);
-        modal.find(".js-accordion").accordion({
+        me.editImage(img, null, true);
+        me.editText(text, null, true);
+        /*modal.find(".js-accordion").accordion({
           heightStyle: "content"
-        });
+        });*/
+
+        me.cancelSaveEvents('image-text', mainEl, originalHtml, add);
     };
 
-    generateTemplate.cancelSaveEvents = function(type, el, html){
+    generateTemplate.editListing = function(mainEl, add){
+    //add/edit listing section
+        var me = this,
+            modal = api.getViewCache("generateTemplate"),
+            iframe = modal.find(".js-edit-zone").contents();
+
+        var template = "#listing-edit";
+        modal.find(".js-edit-placeholder").append(Mustache.render($(template).html(), {}));
+        me.handleListingLayouts(mainEl);
+
+        me.cancelSaveEvents('listing', iframe.find(".js-editable-section.active"), null, add);
+    };
+
+    generateTemplate.handleListingLayouts = function (mainEl){
+        var me = this,
+            modal = api.getViewCache("generateTemplate"),
+            iframe = modal.find(".js-edit-zone").contents(),
+            listings = mainEl.find(".js-listing"),
+            currentSelection,
+            editZone = iframe.find(".js-editable-section.active");
+
+        me.ln = listings.length; //listings number
+        me.lastListing = mainEl.find(".js-listing:last-child");
+
+        // if the desired number of listings is smaller than the available hidden and visible listings we should add a new template (see #listing-new)
+        modal.find(".js-listing-layout").on('click', function(){
+            var n = parseInt($(this).attr("number")); //x is the number of desired listings
+            if (n > me.ln){
+                var addListing = function(i, w, p){
+                    var html = '';
+                    for (j=1; j<=i; j++){
+                        html += Mustache.render($("#listing-new-predefined").html(), { 
+                            listing : { width: w, number: me.ln + j, container: w + p * 2, padding: p} 
+                        });
+                    }
+                    me.ln += i;
+                    me.lastListing.after(html);
+                }
+                //e.g when the user selects the layout with 3 listings and we have only 2 available on the template, we need do add 1 more
+                var i = n - me.ln;
+                switch (n){
+                    case 2: 
+                        addListing(i, 275, 7.5);
+                    break;
+                    case 3: 
+                        addListing(i, 183, 5);
+                    break;
+                };
+            };
+            me.active(this, '.js-listing-layout');
+            switch (n){
+                //total width 520px
+                case 1: 
+                    me.selectiveDeletion('hideShow', '.js-listing-number',                      [true , false, false], false); //hide $('.js-listing-number')[1] and [2]
+                    me.selectiveDeletion('hideShow', '.js-editable-section.active .js-listing', [true , false, false], true );
+                    me.changeListingWidth(550, 15);
+                break;
+                case 2: 
+                    me.selectiveDeletion('hideShow', '.js-listing-number',                      [true , true , false], false);
+                    me.selectiveDeletion('hideShow', '.js-editable-section.active .js-listing', [true , true , false], true );
+                    me.changeListingWidth(275, 7.5);
+                break;
+                case 3: 
+                    me.selectiveDeletion('hideShow', '.js-listing-number',                      [true , true,  true ], false);
+                    me.selectiveDeletion('hideShow', '.js-editable-section.active .js-listing', [true , true,  true ], true );
+                    me.changeListingWidth(183, 5);
+                break;
+            };
+            modal.find('.js-listing-number[number="1"]').trigger("click");
+        });
+
+        modal.find(".js-listing-number").on('click',function(){
+            me.active(this, '.js-listing-number');
+            currentSelection = parseInt(this.getAttribute("number"));
+            modal.find(".js-search-form").show();
+            modal.find(".js-search-form .uniform").uniform();
+        });
+
+        modal.find(".js-search-listing").on('click',function(){
+            var resultsContainer = modal.find(".js-listing-results");
+            var val = modal.find(".js-search-form input").val();
+            var filters = { keyword: val };
+            var listingsCallback = function (response) {
+                var html = '';
+                if (response.Status) {
+                    var result = response.Data.listings;
+                    if (result != ''){
+                        $.each(result, function (i, l) {
+                            html += Mustache.render($("#search-listing").html(), { 
+                                listing : {id: i, image:l.PropertyThumbnail , address:l.AddressDisplay ,price:l.Price ,link:l.SeoURL}
+                            });
+                        })
+                        api.setViewCache("listings", result);
+                        resultsContainer.empty().show().html(html);
+                        modal.find(".js-select-listing").on('click', function(){
+                            var selectedListing = api.getViewCache("listings")[this.id];
+                            var el = $(editZone.find('.js-listing')[currentSelection - 1]);
+                            html = Mustache.render($("#listing-new").html(), { 
+                                listing : { 
+                                    width: el.find('img').attr('width'),
+                                    number: currentSelection,
+                                    image: selectedListing.PropertyThumbnail,
+                                    address: selectedListing.AddressDisplay,
+                                    price: selectedListing.Price,
+                                    link: selectedListing.SeoURL,
+                                    container: parseInt(el.find('img').attr('width')) + parseInt(el.css('padding-left')) * 2,
+                                    padding: el.css('padding-left')
+                                } 
+                            });
+                            el.replaceWith(html);
+                        })
+                    } else {
+                        resultsContainer.empty().show().html('<p>No results</p>');
+                    }
+                }
+            };
+            api.getListings(filters, listingsCallback);
+        });
+
+        //based on the listings number returned activate the coresponding layout number
+        modal.find('.js-listing-layout[number='+ me.ln +']').trigger("click");
+    };
+
+    generateTemplate.active = function (el, ele){
+        var modal = api.getViewCache("generateTemplate");
+
+        modal.find(ele).attr("active", false);
+        $(el).attr("active", true);
+    };
+
+    generateTemplate.selectiveDeletion = function (action, el, n, x){
+        //this will handle both deletion and hidding actions
+        var me = this,
+            modal = api.getViewCache("generateTemplate"),
+            iframe = modal.find(".js-edit-zone").contents();
+
+        var mainEl = x ? iframe : modal;
+
+        for (i=0; i<n.length; i++){
+            var e = mainEl.find(el).eq(i);
+            switch(action){
+                case 'hideShow':
+                    (n[i]) ? e.show() : e.hide();
+                break;
+                case "delete":
+                    //(n[i]) ?
+                break;
+            }
+        }
+    };
+
+    generateTemplate.changeListingWidth = function (width, padding){
+        var iframe = api.getViewCache("generateTemplate").find(".js-edit-zone").contents();
+        iframe.find(".js-listing-size").attr("width", width);
+        iframe.find(".js-listing img").attr("width", width - padding*2);
+        iframe.find(".js-listing").css({
+            "padding-left": padding,
+            "padding-right": padding
+        })
+    };
+
+    generateTemplate.cancelSaveEvents = function(type, el, html, add){
+        //add==true  when we add section; add==false when we edit section
         var me = this,
             modal = api.getViewCache("generateTemplate"),
             cancel = modal.find(".js-cancel-edit"),
             table = el.find('img').closest("table"),
-            save = modal.find(".js-save-edit");
+            save = modal.find(".js-save-edit"),
+            htmlCopy = el.html();
 
         //cancel editing
         cancel.on('click', function(){
-            switch (type){
-                case "image": 
-                    table.find('img').attr({ "name": me.imageSection.name, "width": me.imageSection.width, "height": me.imageSection.height,"src": me.imageSection.src});
-                    table.find('a').attr("href", me.imageSection.href);
-                    if (me.imageSection.padding == true) { 
-                        table.find('td').css("padding", me.currentImage.padding); 
-                    } else {
-                        table.find('td').css("padding", 0); 
-                    };
-                break;
-                case "text": 
-                    el.html(html);
-                break;
-            };
+            if (add){
+                //remove new added section
+                el.closest('.js-drop-item').remove();
+            } else {
+                switch (type){
+                    case "image": 
+                        table.find('img').attr({ "name": me.imageSection.name, "width": me.imageSection.width, "height": me.imageSection.height,"src": me.imageSection.src});
+                        table.find('a').attr("href", me.imageSection.href);
+                        if (me.imageSection.padding == true) { 
+                            table.find('td').css("padding", me.currentImage.padding); 
+                        } else {
+                            table.find('td').css("padding", 0); 
+                        };
+                    break;
+                    case "text": 
+                        el.html(html);
+                    break;
+                    case "listing":
+                        el.html(htmlCopy);
+                    break;
+                    case "image-text":
+                        el.html(html);
+                    break;
+                };
+            }
             defuse();
+            me.fillEmpty();
         });
 
         //save edit
@@ -382,9 +815,15 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
                 case "image": 
                     me.imageSection = { name: table.find('img').attr("name"), width: table.find('img').width(), height: table.find('img').height(), href: table.find('a').attr("href", modal.find('.js-href-image').val()),src: table.find('img').attr("src")};
                 break;
+                case "listing":
+                    el.find(".js-listing:hidden").remove();
+                break;
             };
             defuse();
         });
+
+        //bind drag and drop events for the newly created element
+        me.bindSectionEvents(el.closest('.js-drop-item'));
 
         var defuse = function(){
             me.closeEditZone(el);
@@ -397,7 +836,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
             //remove sections
             modal.find(".js-edit-placeholder").empty();
             //destroy accordion
-            if(modal.find(".js-accordion").data("ui-accordion")) modal.find(".js-accordion").accordion("destroy");
+            //if(modal.find(".js-accordion").data("ui-accordion")) modal.find(".js-accordion").accordion("destroy");
         }
     };
 
@@ -635,6 +1074,20 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
                 async: false,
                 success: function (data) {
                     x[id] = template = data;
+                }
+            });
+
+        return Mustache.render(template);
+    };
+
+    generateTemplate.getSectionTemplate =  function (){
+        var template;
+            $.ajax({
+                url: "/includes/templates/themes/components/sections.txt?v=2.0.1",
+                dataType: "text",
+                async: false,
+                success: function (data) {
+                    template = data;
                 }
             });
 

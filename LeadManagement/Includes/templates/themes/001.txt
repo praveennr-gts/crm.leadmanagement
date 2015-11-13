@@ -1,408 +1,263 @@
-﻿<html>
+﻿<!-- upload tag theme1 -->
+<html>
 
 <head>
     <meta charset="utf-8">
     <title>001</title>
-    <link rel="stylesheet" type="text/css" href="includes/templates/themes/style.css">
+    <link rel="stylesheet" type="text/css" href="../includes/templates/themes/style.css">
 </head>
 
 <body style="padding:0; margin:0;">
-    <table align="center" bgcolor="#e3e3e3" border="0" cellpadding="0" cellspacing="0" width="100%">
-        <tr>
-            <td align="center">
-                <table align="center" bgcolor="#ffffff" border="0" cellpadding="0" cellspacing="0" width="600">
-                    <!-- logo -->
-                    <tr>
-                        <td>
-                            <div class="js-editable-section editable-section" type="image">
-                                <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                                    <tr>
-                                        <td style="padding:30px">
-                                            <a href=""><img name="logohrzc2.png" border="0" width="289" height="56" src="http://warrenlewis.rezora.com/themes/sothwarrenlewis/images/logos/logohrzc2.png" style="display:block;"> </a>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </div>
-                        </td>
-                    </tr>
-                    <!-- header subsection -->
-                    <tr>
-                        <td>
-                            <div class="js-editable-section editable-section" type="text">
-                                <table width="100%" border="0" cellpadding="0" cellspacing="0">
-                                    <tr>
-                                        <td width="100%" align="right" style="color: #555555; font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px; padding-right: 30px;">
-                                            <strong>June / July 2015</strong><br />
-                                            <em>Compliments of Warren Lewis Sothebys<br />
-                                            International Realty</em>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </div>
-                        </td>
-                    </tr>
-                    <!-- image section -->
-                    <tr>
-                        <td>
-                            <div class="js-editable-section editable-section" type="image">
-                                <table width="100%" border="0" cellpadding="0" cellspacing="0">
-                                    <tr>
-                                        <td>
-                                            <a href="">
-                                                <img alt="" border="0" src="http://s3-us-west-2.amazonaws.com/rezora-newsletters/s1418/images/hero_1.jpg" width="600">
-                                            </a>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </div>
-                        </td>
-                    </tr>
-                    <!-- content-->
-                    <tr>
-                        <td valign="top" align="center">
-                            <div class="js-editable-section editable-section" type="text">
-                                <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
-                                    <tr>
-                                        <td align="left" style="color: #555555; font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px; padding-top: 30px;">
-                                            <div><span style="color:#002349"><strong><span style="font-family:times new roman,times,serif; font-size:18px">Explore the June / July Issue</span> </strong> </span></div>
+    <div class="js-main">
+        <table style="padding:0; margin:0;" align="center" bgcolor="#e3e3e3" border="0" cellpadding="0" cellspacing="0" width="100%">
+            <tr>
+                <td align="center">
+                    <table class="js-drop-zone" align="center" bgcolor="#ffffff" border="0" cellpadding="0" cellspacing="0" width="600">
+                        <!-- logo -->
+                        <tr class="js-drop-item" draggable="true">
+                            <td>
+                                <div class="js-editable-section editable-section" type="image">
+                                    <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                        <tr>
+                                            <td style="padding:30px; text-align:center;">
+                                                <a href="" target="_blank"><img border="0" width="180" height="62" src="https://xcelerate-us.s3.amazonaws.com/logos/dark/sircorp.png"> </a>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </td>
+                        </tr>
 
-                                            <div><span style="color:#555555; font-family:arial,helvetica,sans-serif; font-size:12px">Enjoy exclusive content from our luxury magazine in <a href="http://sothebys.com/pdf/2015/Art_Home_5_2015/index.html">print</a>, <a href="http://www.sothebys.com/en/news-video/blogs/all-blogs/sotheby-s-magazine--june---july-2015.html">online</a> or on your <a href="https://itunes.apple.com/us/app/art-home/id962145331?mt=8">iPad</a> or <a href="https://play.google.com/store/apps/details?id=com.sothebysrealty.arthomeandroid">Android</a> tablet. </span></div>
+                        <!-- header subsection -->
+                        <tr class="js-drop-item" draggable="true">
+                            <td>
+                                <div class="js-editable-section editable-section" type="text">
+                                    <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                                        <tr>
+                                            <td width="100%" align="right" style="color: #555555; font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px; padding-right: 30px;">
+                                                <strong>November 2015</strong><br />
+                                                <em>Compliments of Sotheby's International Realty</em>
+                                                <br>
+                                                <br>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </td>
+                        </tr>
 
-                                            <div><span style="color:#555555; font-family:arial,helvetica,sans-serif; font-size:12px"><em>Compliments of&nbsp;Warren Lewis Sothebys International Realty</em> </span></div>
+                        <!-- image section -->
+                        <tr class="js-drop-item" draggable="true">
+                            <td>
+                                <div class="js-editable-section editable-section" type="image">
+                                    <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                                        <tr>
+                                            <td>
+                                                <a href="" target="_blank">
+                                                    <img alt="" border="0" src="https://s3.amazonaws.com/gtsmedia/[95b23ded-60a2-49bf-8b2e-824495d2c14f]art&home.jpg" width="600">
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </td>
+                        </tr>
+                        <!-- content-->
+                        <tr class="js-drop-item" draggable="true">
+                            <td valign="top" align="center">
+                                <div class="js-editable-section editable-section" type="text">
+                                    <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
+                                        <tr>
+                                            <td align="left" style="color: #555555; font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px; padding-top: 30px;">
+                                                <div><span style="color:#002349"><strong><span style="font-family:times new roman,times,serif; font-size:18px">Explore the November Issue</span> </strong> </span></div>
 
-                                        </td>
-                                    </tr>
-                                </table>
-                            </div>
-                        </td>
-                    </tr>
-                    
-                    <!-- divider -->
-                    <tr>
-                        <td>
-                            <div class="editable-section" type="divider">
-                                <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
-                                    <tr>
-                                        <td align="center" style="font-size: 0px; line-height: 0px; padding-top: 30px; padding-bottom: 30px;">
-                                            <div style="font-size: 0px; line-height: 0px;"><img alt="" border="0" src="http://s3-us-west-2.amazonaws.com/rezora-newsletters/s1418/images/divider.gif" style="display: block;" width="540"></div>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </div>
-                        </td>
-                    </tr>
+                                                <div><span style="color:#555555; font-family:arial,helvetica,sans-serif; font-size:12px">Enjoy exclusive content from our luxury magazine in <a target="_blank" href="">print</a>, <a href="">online</a> or on your <a href="" target="_blank">iPad</a> or <a target="_blank" href="">Android</a> tablet. </span></div>
 
-                    <tr>
-                        <td>
-                            <div class="js-editable-section editable-section" type="image-text" layout="vertical">
-                                <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
-                                    <!-- first image -->
-                                    <tr>
-                                        <td align="center">
-                                            <table width="100%" cellspacing="0" cellpadding="0" border="0">
-                                                <tr class="js-image-section">
-                                                    <td>
-                                                        <a href="">
-                                                            <img alt="" border="0" src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=540&H=140&ImageUrl=http://m.sothebysrealty.com/236i0/7ykfav1jy7a7mgpfxs9p1d58r3i&BestFit=true" width="540" height="140">
-                                                        </a>
-                                                    </td>
-                                                </tr>
-                                            </table>
-                                        </td>
-                                    </tr>
-                                    <!-- first article -->
-                                    <tr class="js-text-section">
-                                        <td align="left" style="color: #555555; font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px; padding-top:10px; padding-bottom: 40px;">
-                                            <div><span style="color: #002349;"><strong><span style="font-family: 'times new roman', times, serif; font-size: 18px;">Title 1</span> </strong>
-                                                </span>
-                                            </div>
-                                            <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;">Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged.</span></div>
-                                            <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;"><em><a href="#">Read Full Article &gt;&gt;</a> </em> </span></div>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </div>
-                        </td>
-                    <tr>
-
-                    <tr>
-                        <td>
-                            <div class="js-editable-section editable-section" type="image-text" layout="vertical">
-                                <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
-                                    <!-- first image -->
-                                    <tr class="js-image-section">
-                                        <td>
-                                            <table width="100%" cellspacing="0" cellpadding="0" border="0">
-                                                <tr>
-                                                    <td>
-                                                        <a href="#">
-                                                            <img alt="" border="0" src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=540&H=140&ImageUrl=http://m.sothebysrealty.com/236i0/1jz94tv1mx7zmzajj3q14xqtx7i&BestFit=true" width="540" height="140">
-                                                        </a>
-                                                    </td>
-                                                </tr>
-                                            </table>
-                                        </td>
-                                    </tr>
-                                    <!-- first article -->
-                                    <tr class="js-text-section">
-                                        <td align="left" style="color: #555555; font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px; padding-top:10px; padding-bottom: 40px;">
-                                            <div><span style="color: #002349;"><strong><span style="font-family: 'times new roman', times, serif; font-size: 18px;">Title 2</span> </strong>
-                                                </span>
-                                            </div>
-                                            <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;">Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged.</span></div>
-                                            <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;"><em><a href="#">Read Full Article &gt;&gt;</a> </em> </span></div>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </div>
-                        </td>
-                    <tr>
-
-
-                    <!-- divider -->
-                    <tr>
-                        <td>
-                            <div class="editable-section" type="divider">
-                                <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
-                                    <tr>
-                                        <td align="center" style="font-size: 0px; line-height: 0px; padding-top: 30px; padding-bottom: 30px;">
-                                            <div style="font-size: 0px; line-height: 0px;"><img alt="" border="0" src="http://s3-us-west-2.amazonaws.com/rezora-newsletters/s1418/images/divider.gif" style="display: block;" width="540"></div>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </div>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>
-                            <div class="js-editable-section editable-section" type="image-text">
-                                <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
-                                    <!-- article -->
-                                    <tr>
-                                        <td style="padding-bottom: 25px;">
-                                            <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                                                <tr>
-                                                    <td align="left" width="260">
-                                                        <table width="100%" cellspacing="0" cellpadding="0" border="0">
-                                                            <tr class="js-image-section">
-                                                                <td>
-                                                                    <a href=""><img alt="" border="0" src="http://www.lisasellsdenver.com/wp-content/uploads/2012/10/placeholder.jpg" width="260"> </a>
-                                                                </td>
-                                                            </tr>
-                                                        </table>
-                                                    </td>
-
-                                                    <td align="left" width="260" style="padding-left:20px;">
-                                                        <table width="100%" cellspacing="0" cellpadding="0" border="0">
-                                                            <tr class="js-text-section">
-                                                                <td style="color: #555555; font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px;">
-                                                                    <div><span style="color: #002349;"><strong><span style="font-family: 'times new roman', times, serif; font-size: 18px;">Title</span> </strong>
-                                                                        </span>
-                                                                    </div>
-                                                                    <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;">Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s</span></div>
-                                                                    <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;"><a href="#"><em>Read Article &gt;&gt;</em> </a> </span></div>
-                                                                </td>
-                                                            </tr>
-                                                        </table>
-                                                    </td>
-                                                </tr>
-                                            </table>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </div>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>
-                            <div class="js-editable-section editable-section" type="image-text">
-                                <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
-                                    <!-- article -->
-                                    <tr>
-                                        <td style="padding-bottom: 25px;">
-                                            <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                                                <tr>
-                                                    <td align="left" width="260">
-                                                        <table width="100%" cellspacing="0" cellpadding="0" border="0">
-                                                            <tr class="js-image-section">
-                                                                <td>
-                                                                    <a href=""><img alt="" border="0" src="http://www.lisasellsdenver.com/wp-content/uploads/2012/10/placeholder.jpg" width="260"> </a>
-                                                                </td>
-                                                            </tr>
-                                                        </table>
-                                                    </td>
-
-                                                    <td align="left" width="260" style="padding-left:20px;">
-                                                        <table width="100%" cellspacing="0" cellpadding="0" border="0">
-                                                            <tr class="js-text-section">
-                                                                <td style="color: #555555; font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px;">
-                                                                    <div><span style="color: #002349;"><strong><span style="font-family: 'times new roman', times, serif; font-size: 18px;">Title</span> </strong>
-                                                                        </span>
-                                                                    </div>
-                                                                    <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;">Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s</span></div>
-                                                                    <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;"><a href="#"><em>Read Article &gt;&gt;</em> </a> </span></div>
-                                                                </td>
-                                                            </tr>
-                                                        </table>
-                                                    </td>
-                                                </tr>
-                                            </table>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </div>
-                        </td>
-                    </tr>
-
-                    <!-- divider -->
-                    <tr>
-                        <td>
-                            <div class="editable-section" type="divider">
-                                <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
-                                    <tr>
-                                        <td align="center" style="font-size: 0px; line-height: 0px; padding-top: 30px; padding-bottom: 30px;">
-                                            <div style="font-size: 0px; line-height: 0px;"><img alt="" border="0" src="http://s3-us-west-2.amazonaws.com/rezora-newsletters/s1418/images/divider.gif" style="display: block;" width="540"></div>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </div>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>
-                            <div class="js-editable-section editable-section" type="image-text">
-                                <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
-                                    <tr>
-                                        <td style="padding-bottom:15px">
-                                            <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                                                <tr>
-                                                    <td align="left" valign="top">
-                                                        <table width="410" cellspacing="0" cellpadding="0" border="0">
-                                                            <tr class="js-text-section">
-                                                                <td style="color:#555555; font-family:helvetica,arial,sans-serif; font-size:12px; line-height:22px; margin:0; padding:0; word-wrap: break-word; word-break: break-word;"><strong style="font-family:'times new roman',serif; font-size: 18px; line-height:1.3; color:#002349;">Warren Lewis Sothebys International Realty</strong>
-                                                                    <br>
-                                                                <a href="mailto:info@warrenlewis.com" style="color:#555555; text-decoration:none;">info@warrenlewis.com</a></td>
-                                                            </tr>
-                                                        </table>
-                                                    </td>
-                                                    <td align="left" valign="top">
-                                                        <table width="110" cellspacing="0" cellpadding="0" border="0">
-                                                            <tr class="js-image-section">
-                                                                <td><img src="http://warrenlewis.rezora.com/userfiles/18826_photo.jpg" style="display:block;"></td>
-                                                            </tr>
-                                                        </table>
-                                                    </td>
-                                                </tr>
-                                            </table>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </div>
-                        </td>
-                    </tr>
-
-                    <!-- footer -->
-                    <tr>
-                        <td>
-                            <table border="0" cellpadding="0" cellspacing="0" width="100%" bgcolor="#f0f0f0">
-                                <tr>
-                                    <td>
-                                        <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
-                                            <tr>
-                                                <td valign="top" width="266" style="padding-bottom:10px;">
-                                                    <div class="js-editable-section editable-section" type="text">
-                                                        <table width="100%" cellspacing="0" cellpadding="0" border="0">
-                                                            <tr>
-                                                                <td style="color:#555555; font-family:helvetica,arial,sans-serif; font-size:12px; line-height:22px; margin:0; padding:0; word-wrap: break-word; word-break: break-word;">
-                                                                    <br> 123A Seventh Avenue
-                                                                    <br> 299 Bedford Avenue
-                                                                    <br> Brooklyn, NY
-                                                                    <br> +1 718-638-6500</td>
-                                                            </tr>
-                                                        </table>
-                                                    </div>
-                                                </td>
-                                                <td valign="top" width="259" style="padding-bottom:10px;">
-                                                    <div class=" editable-section" type="social">
-                                                        <table width="100%" cellspacing="0" cellpadding="0" border="0">
-                                                            <tr>
-                                                                <td style="color:#555555; font-family:helvetica,arial,sans-serif; font-size:12px; line-height:22px; margin:0; padding:0; word-wrap: break-word; word-break: break-word;">
-                                                                    <br>
-                                                                    Connect with us:
-                                                                    <br>
-                                                                    <div>
-                                                                        <a href="http://www.warrenlewis.com/blog/"><img width="16" border="0" height="16" src="http://warrenlewis.rezora.com/themes/default/images/icon_rss.png" alt="Blog"></a><img width="5" border="0" height="1" src="http://warrenlewis.rezora.com/themes/default/images/spacer.gif">
-                                                                        <a href="http://www.facebook.com/warrenlewissothebysinternationalrealty"><img width="16" border="0" height="16" src="http://warrenlewis.rezora.com/themes/default/images/icon_facebook.png" alt="Facebook"></a><img width="5" border="0" height="1" src="http://warrenlewis.rezora.com/themes/default/images/spacer.gif">
-                                                                        <a href="http://www.pinterest.com/WarrenLewisSIR/"><img width="16" border="0" height="16" src="http://warrenlewis.rezora.com/themes/default/images/icon_pinterest.png" alt="Pinterest"></a><img width="5" border="0" height="1" src="http://warrenlewis.rezora.com/themes/default/images/spacer.gif">
-                                                                        <a href="http://www.linkedin.com/company/319320?goback=.fcs_GLHD_Warren+Lewis_false_*2_*2_*2_*2_*2_*2_*2_*2_*2_*2_*2"><img width="16" border="0" height="16" src="http://warrenlewis.rezora.com/themes/default/images/icon_linkedin.png" alt="LinkedIn"></a><img width="5" border="0" height="1" src="http://warrenlewis.rezora.com/themes/default/images/spacer.gif">
-                                                                        <a href="http://twitter.com/WarrenLewisSIR"><img width="16" border="0" height="16" src="http://warrenlewis.rezora.com/themes/default/images/icon_twitter.png" alt="Twitter"></a><img width="5" border="0" height="1" src="http://warrenlewis.rezora.com/themes/default/images/spacer.gif">
-                                                                        <a href="http://www.youtube.com/user/WarrenLewisSIR?feature=mhee"><img width="16" border="0" height="16" src="http://warrenlewis.rezora.com/themes/default/images/icon_youtube.png" alt="YouTube"></a><img width="5" border="0" height="1" src="http://warrenlewis.rezora.com/themes/default/images/spacer.gif"></div>
-                                                                </td>
-                                                            </tr>
-                                                        </table>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        </table>
-
-                                        <!-- divider -->
-                                        <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
-                                            <tr>
-                                                <td>
-                                                    <div class="js-editable-section editable-section" type="divider">
-                                                        <table width="100%" cellspacing="0" cellpadding="0" border="0">
-                                                            <tr>
-                                                                <td bgcolor="#d6d6d6" align="left" height="1" style="font-size:0px; line-height:0px;"></td>
-                                                            </tr>
-                                                        </table>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        </table>
-
-                                        <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
-                                            <tr>
-                                                <td>
-                                                    <div class="js-editable-section editable-section" type="text">
-                                                        <table width="100%" cellspacing="0" cellpadding="0" border="0">
-                                                            <tr>
-                                                                 <td style="color:#555555; font-family:helvetica,arial,sans-serif; font-size:12px; line-height:22px; margin:0; padding:10px 0; word-wrap: break-word; word-break: break-word;">@2015 Sotheby's International Realty, Inc. All rights reserved. If your property is listed with a real estate broker, please disregard. It is not our intention to solicit the offerings of other real estate brokers. We are happy to work with them and cooperate fully. This material is based upon information which we consider reliable but because it has been supplied by third parties, we cannot represent that it is accurate or complete and it should not be relied upon as such. This offering is subject to errors, omissions, changes including price or withdrawal without notice. Sotheby's International Realty and the Sotheby's International Realty logo are registered (or unregistered) service marks used with permission. Operated by Sotheby's International Realty, Inc. Real estate agents affiliated with Sotheby's International Realty, Inc. are independent contractors and are not employees of Sotheby's International Realty, Inc.</td>
-                                                            </tr>
+                                                <div><span style="color:#555555; font-family:arial,helvetica,sans-serif; font-size:12px"><em>Compliments of&nbsp;Sotheby's International Realty</em> </span></div>
+                                                <br>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr class="js-drop-item" draggable="true">
+                            <td>
+                                <div class="js-editable-section editable-section" type="image-text" layout="vertical">
+                                    <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
+                                        <!-- first image -->
+                                        <tr>
+                                            <td align="center">
+                                                <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                                    <tr class="js-image-section">
+                                                        <td>
+                                                            <a target="_blank" href="">
+                                                                <img alt="" border="0" src="https://s3.amazonaws.com/gtsmedia/[42586320-28a3-4da6-9f97-7731263dfccc]1.jpg" width="540" height="140">
+                                                            </a>
                                                         </td>
-                                                    </div>
+                                                    </tr>
                                                 </table>
-                                            </tr>
-                                        </table>
+                                            </td>
+                                        </tr>
+                                        <!-- first article -->
+                                        <tr class="js-text-section">
+                                            <td align="left" style="color: #555555; font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px; padding-top:10px; padding-bottom: 40px;">
+                                                <div><span style="color: #002349;"><strong><span style="font-family: 'times new roman', times, serif; font-size: 18px;">Arbiter of style</span> </strong>
+                                                    </span>
+                                                </div>
+                                                <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;">Jeffrey Bilhuber is not quite American design’s best-kept secret. His career is entering its third decade; hundreds of his interiors have appeared in publications such as Architectural Digest and Elle Decor; he’s published three top-selling design books and just released a fourth, American Master: Notes on Style and Substance (Rizzoli). With such clients as taste ...</span></div>
+                                                <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;"><em><a target="_blank" href="http://www.sothebys.com/en/news-video/blogs/all-blogs/sotheby-s-magazine--november-2015/2015/11/arbiter-of-style-jeffrey-bilhuber.html">Read Full Article &gt;&gt;</a> </em> </span></div>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </td>
+                        <tr>
 
-                                        <!-- divider -->
-                                        <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
-                                            <tr>
-                                                <td>
-                                                    <div class="js-editable-section editable-section" type="divider">
-                                                        <table width="100%" cellspacing="0" cellpadding="0" border="0">
-                                                            <tr>
-                                                                <td bgcolor="#d6d6d6" align="left" height="1" style="font-size:0px; line-height:0px;"></td>
-                                                            </tr>
-                                                        </table>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td height="40"></td>
-                                            </tr>
-                                        </table>
-                                    </td>
-                                </tr>
-                            </table>
-                        </td>
-                    </tr>
-                </table>
-            </td>
-        </tr>
-    </table>
+                        <tr class="js-drop-item" draggable="true">
+                            <td>
+                                <div class="js-editable-section editable-section" type="image-text" layout="vertical">
+                                    <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
+                                        <!-- first image -->
+                                        <tr class="js-image-section">
+                                            <td>
+                                                <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                                    <tr>
+                                                        <td>
+                                                            <a target="_blank" href="#">
+                                                                <img alt="" border="0" src="https://s3.amazonaws.com/gtsmedia/[0f435a26-faf3-444f-a46e-d17e9853b349]2.jpg" width="540" height="140">
+                                                            </a>
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                        <!-- first article -->
+                                        <tr class="js-text-section">
+                                            <td align="left" style="color: #555555; font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px; padding-top:10px; padding-bottom: 40px;">
+                                                <div><span style="color: #002349;"><strong><span style="font-family: 'times new roman', times, serif; font-size: 18px;">A Home for Art</span> </strong>
+                                                    </span>
+                                                </div>
+                                                <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;">Garages as showrooms. Museum-calibre sculpture gardens. Personal libraries with Dewey Decimal swagger. For some homeowners, a passion for cars, fine art or rare books extends beyond their treasures to the environments that showcase them. J Kuper, principal broker at Kuper Sotheby’s International Realty in Austin and San Antonio, Texas, sees it all the time ...</span></div>
+                                                <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;"><em><a target="_blank" href="http://www.sothebys.com/en/news-video/blogs/all-blogs/sotheby-s-magazine--november-2015/2015/11/extraordinary-properties-a-home-for-art.html">Read Full Article &gt;&gt;</a> </em> </span></div>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </td>
+                        <tr>
+
+                        <tr class="js-drop-item" draggable="true">
+                            <td>
+                                <div class="js-editable-section editable-section" type="image-text">
+                                    <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
+                                        <!-- article -->
+                                        <tr>
+                                            <td style="padding-bottom: 25px;">
+                                                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                    <tr>
+                                                        <td align="left" width="260">
+                                                            <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                                                <tr class="js-image-section">
+                                                                    <td>
+                                                                        <a target="_blank" href=""><img alt="" border="0" src="http://www.lisasellsdenver.com/wp-content/uploads/2012/10/placeholder.jpg" width="260"> </a>
+                                                                    </td>
+                                                                </tr>
+                                                            </table>
+                                                        </td>
+
+                                                        <td valign="top" align="left" width="260" style="padding-left:20px;">
+                                                            <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                                                <tr class="js-text-section">
+                                                                    <td valign="top" style="color: #555555; font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px;">
+                                                                        <div><span style="color: #002349;"><strong><span style="font-family: 'times new roman', times, serif; font-size: 18px;">Title</span> </strong>
+                                                                            </span>
+                                                                        </div>
+                                                                        <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;">Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s</span></div>
+                                                                        <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;"><a target="_blank" href="#"><em>Read Article &gt;&gt;</em> </a> </span></div>
+                                                                    </td>
+                                                                </tr>
+                                                            </table>
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="js-drop-item" draggable="true">
+                            <td>
+                                <div class="js-editable-section editable-section" type="image-text">
+                                    <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
+                                        <!-- article -->
+                                        <tr>
+                                            <td style="padding-bottom: 25px;">
+                                                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                    <tr>
+                                                        <td align="left" width="260">
+                                                            <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                                                <tr class="js-image-section">
+                                                                    <td>
+                                                                        <a target="_blank" href=""><img alt="" border="0" src="http://www.lisasellsdenver.com/wp-content/uploads/2012/10/placeholder.jpg" width="260"> </a>
+                                                                    </td>
+                                                                </tr>
+                                                            </table>
+                                                        </td>
+
+                                                        <td valign="top" align="left" width="260" style="padding-left:20px;">
+                                                            <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                                                <tr class="js-text-section">
+                                                                    <td valign="top" style="color: #555555; font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px;">
+                                                                        <div><span style="color: #002349;"><strong><span style="font-family: 'times new roman', times, serif; font-size: 18px;">Title</span> </strong>
+                                                                            </span>
+                                                                        </div>
+                                                                        <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;">Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s</span></div>
+                                                                        <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;"><a target="_blank" href="#"><em>Read Article &gt;&gt;</em> </a> </span></div>
+                                                                    </td>
+                                                                </tr>
+                                                            </table>
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- footer -->
+                        <tr class="js-drop-item" draggable="true">
+                            <td>
+                                <table border="0" cellpadding="0" cellspacing="0" width="100%" bgcolor="#f0f0f0">
+                                    <tr>
+                                        <td>
+                                            <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
+                                                <tr>
+                                                    <td>
+                                                        <div class="js-editable-section editable-section" type="text">
+                                                            <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                                                <tr>
+                                                                     <td style="color:#555555; font-family:helvetica,arial,sans-serif; font-size:12px; line-height:22px; margin:0; padding:10px 0; word-wrap: break-word; word-break: break-word;">@2015 Sotheby's International Realty, Inc. All rights reserved. If your property is listed with a real estate broker, please disregard. It is not our intention to solicit the offerings of other real estate brokers. We are happy to work with them and cooperate fully.</td>
+                                                                </tr>
+                                                            </td>
+                                                        </div>
+                                                    </table>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </div>
 </body>
 
 </html>
