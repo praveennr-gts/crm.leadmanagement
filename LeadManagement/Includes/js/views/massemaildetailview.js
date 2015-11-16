@@ -15,25 +15,25 @@
                 api.getMassEmailStats({ IdCampaign: api.getViewCache("id") }, function (response) {
                     //TODO: Question to Brian how do I map them and what is subscribed? i changed to unsubscribed ... 
                     if (response.Status) {
-                        api.getMassEmailReciepientGroups({ idcampaign: api.getViewCache("id") }, function(responseData) {
+                        api.getMassEmailReciepientGroups({ idcampaign: api.getViewCache("id") }, function (responseData) {
                             var result = response.Data.massEmailStats;
-                            var statsdata = { };
-                            $.each(result, function(ind, ele) {
+                            var statsdata = {};
+                            $.each(result, function (ind, ele) {
                                 ele["Detail"] = (ele.IdLead != 0) ? "LeadDetail" : "ContactDetail";
                                 ele["IdLeadOrContact"] = (ele.IdLead != 0) ? ele.IdLead : ele.IdContact;
                             });
                             statsdata["EmailSent"] = result; //all users
-                            statsdata["EmailOpened"] = result.filter(function(item) {
+                            statsdata["EmailOpened"] = result.filter(function (item) {
                                 return (item.ValidationStatus == 1 || item.ValidationStatus == 10);
                             });
-                            statsdata["EmailClicked"] = result.filter(function(item) {
+                            statsdata["EmailClicked"] = result.filter(function (item) {
                                 return item.ValidationStatus == 10;
                             });
-                            statsdata["EmailUnsubscribed"] = result.filter(function(item) {
+                            statsdata["EmailUnsubscribed"] = result.filter(function (item) {
                                 return item.ValidationStatus == -1;
                             });
                             statsdata["EmailBounced"] = [];
-                            statsdata["EmailBounced"] = result.filter(function(item) {
+                            statsdata["EmailBounced"] = result.filter(function (item) {
                                 return item.ValidationStatus == -100;
                             });
 
@@ -53,8 +53,8 @@
                                 if (idstatusgroups) {
                                     temp = idstatusgroups.split(",");
                                     var statusGroups = api.getLeadStatus();
-                                    $.each(temp, function(ind, ele) {
-                                        var lg = statusGroups.filter(function(g) {
+                                    $.each(temp, function (ind, ele) {
+                                        var lg = statusGroups.filter(function (g) {
                                             return g.Value == ele;
                                         });
                                         if (lg.length > 0) {
@@ -70,8 +70,8 @@
                                 if (idleadtypegroups) {
                                     temp = idleadtypegroups.split(",");
                                     var leadTypeGroups = api.getLeadType();
-                                    $.each(temp, function(ind, ele) {
-                                        var lg = leadTypeGroups.filter(function(g) {
+                                    $.each(temp, function (ind, ele) {
+                                        var lg = leadTypeGroups.filter(function (g) {
                                             return g.Value == ele;
                                         });
                                         if (lg.length > 0) {
@@ -92,8 +92,8 @@
                                 if (idcontactgroups) {
                                     temp = idcontactgroups.split(",");
 
-                                    $.each(temp, function(ind, ele) {
-                                        var cg = contactGroups.filter(function(g) {
+                                    $.each(temp, function (ind, ele) {
+                                        var cg = contactGroups.filter(function (g) {
                                             return g.Key == ele;
                                         });
                                         if (cg.length > 0) {
@@ -106,7 +106,7 @@
 
 
                                 // end getting reciepient groups
-                                var data = $.extend({ }, options, statsdata,
+                                var data = $.extend({}, options, statsdata,
                                     {
                                         total: total,
                                         opened: opened,
@@ -114,8 +114,8 @@
                                         bounced: bounced,
                                         unsubscribed: unsubscribed,
                                         groups: displayGroups,
-                                        wrapped: function() {
-                                            return function(text, render) {
+                                        wrapped: function () {
+                                            return function (text, render) {
                                                 var text = render(text);
                                                 text = Math.round(text / total * 100) + "%";
                                                 return text;
@@ -151,7 +151,7 @@
             "click .action-nav-button": "emailDetail",
             "click #btnToCSV": "downloadCSV"
         },
-       
+
         downloadCSV: function (e) {
             var $target = $(e.currentTarget);
             var verifiedStatus = $target.data("verifiedstatus");
@@ -173,17 +173,19 @@
             });
         },
         emailDetail: function (e) {
+
             var $target = $(e.currentTarget);
             var name = $target.find("a").attr("class");
-            console.log(name);
+
             $("#emailDetail").find("#btnToCSV").data("verifiedstatus", name);
-
-            var html = $target.closest("a").data("email");
-            var value = parseFloat($target.closest("a").text());
-
+            
+            var html = $target.find("a").data("email");
+            var value = parseFloat($target.find("a").data("value"));
 
             if (api.getViewCache("activeEmail") == name) return false;
+            
             else {
+                
                 $(".easy-pie-chart").data('easyPieChart').update(Math.round(value / api.getViewCache("totalEmail") * 100));
                 $(".easy-pie-chart").find("span").html(html);
 
