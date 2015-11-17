@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Globalization;
 using System.Linq;
 using Gabriels.CRM.LeadCore.Exceptions;
@@ -21,6 +22,23 @@ namespace Gabriels.CRM.LeadManagement
         //"AgentDirectoryPhoneSecondaries",
         //"AgentDirectorySubDomains",
         //"AgentDirectoryTitles",
+
+        public bool Expired
+        {
+            get
+            {
+                DateTime sevenDaysAgo = DateTime.Now.AddDays(-7);
+                double sevenDaysAgoLoaded =
+                    sevenDaysAgo.ToUniversalTime().Subtract(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).
+                        TotalMilliseconds;
+                if (_EneListing.ContainsKey("DateLastLoaded"))
+                {
+                   return Convert.ToDouble(_EneListing["DateLastLoaded"]) >= sevenDaysAgoLoaded;
+                }
+                return false;
+            }
+        }
+
         public string PropertyThumbnail { get { return !_EneListing.ContainsKey("PropertyThumbnail") ? "" : Convert.ToString(_EneListing["PropertyThumbnail"]); } set { }
         }
         
@@ -44,6 +62,8 @@ namespace Gabriels.CRM.LeadManagement
                 
             }
         }
+
+
         public string AddressFormatted
         {
             get
@@ -530,6 +550,7 @@ namespace Gabriels.CRM.LeadManagement
             this.WebsiteUrl  = Website != null ? Website.WebsiteUrl : "";
             this.IdWebsite = Website != null ? Website.IdWebsite : -1;
             this._UsePriceLocal = UsePriceLocal;
+            
             _NumberOfPhotos = NOfPhotos;
            
         }
@@ -613,15 +634,51 @@ namespace Gabriels.CRM.LeadManagement
         }
         private string FormatCurrency(string CurrencyCode,double Amount)
         {
-           var culture = (from c in CultureInfo.GetCultures(CultureTypes.SpecificCultures)
+            var culture = (from c in CultureInfo.GetCultures(CultureTypes.SpecificCultures)
                            let r = new RegionInfo(c.LCID)
                            where r != null && r.ISOCurrencySymbol.ToUpper() == CurrencyCode.ToUpper()
                            select c).FirstOrDefault();
             if (culture == null)
                 return Amount.ToString("0.00");
-            if (CurrencyCode.ToUpper()=="EUR") culture.NumberFormat.CurrencyGroupSeparator = ".";
+            //var culture = new CultureInfo("mt");
+           
+            if (CurrencyCode.ToUpper()=="EUR")
+            {
+                culture.NumberFormat.CurrencyGroupSeparator = ".";
+            }
+            //CLM-1591 - https://msdn.microsoft.com/en-us/library/system.globalization.numberformatinfo.currencypositivepattern.aspx
+            // 0-- /$n/, 1 -- /n$/, 2 -- /$ n/, 3 -- /n $/
+            culture.NumberFormat.CurrencyPositivePattern = 2;
             return string.Format(culture, "{0:C0}", Amount);
+
         }
         #endregion
+    }
+
+    public class RecommendedListing
+    {
+        public string ListingAddress { get; set; }
+        public string PropertyThumbnail { get; set; }
+        public string IdListing { get; set; }
+        public int IdLead { get; set; }
+        public int IdRecommendedListing { get; set; }
+        public int IdRecommendedStatus { get; set; }
+        public string RecommendedStatusName { get; set; }
+        public string DateCreated { get; set; }
+        public bool Expired { get; set; }
+        
+        public RecommendedListing(DataRow Record)
+        {
+            //DateCreated = Convert.ToDateTime(Record["DateCreated"]).ToShortDateString() + " " + Convert.ToDateTime(Record["DateCreated"]).ToShortTimeString();
+            DateCreated = Convert.ToDateTime(Record["DateCreated"]).ToShortDateString();
+            IdListing = Record["IdListing"].ToString();
+            IdLead = Convert.ToInt32(Record["IdLead"]);
+            IdRecommendedListing = Convert.ToInt32(Record["IdRecommendedListing"]);
+            IdRecommendedStatus = Convert.ToInt32(Record["IdRecommendedStatus"]);
+            RecommendedStatusName = Convert.ToString(Record["RecommendedStatusName"]);
+            ListingAddress = "";
+            PropertyThumbnail = "";
+            Expired = false;
+        }
     }
 }
