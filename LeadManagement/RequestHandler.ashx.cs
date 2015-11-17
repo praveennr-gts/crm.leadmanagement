@@ -43,6 +43,9 @@ namespace LeadManagement
                         }else if(redirectUrl == "LeadManager/Transaction")
                         {
                             redirectUrl = "TransactionManager";
+                        }else if (redirectUrl =="CustomerManager/Vendor")
+                        {
+                            redirectUrl = "VendorManager";
                         }
                         context.Response.Redirect(DEFAULT_LOGIN_PAGE + "?redirectUrl=" + redirectUrl, true);
                         return;

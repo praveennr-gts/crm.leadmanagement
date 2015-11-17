@@ -234,7 +234,8 @@
         GetListingExpense,
         AddListingExpense,
         DeleteListingExpense,
-        LeadLookup
+        LeadLookup,
+        GetRecommendedListings
     }
 
     

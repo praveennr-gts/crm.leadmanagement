@@ -484,7 +484,10 @@ define(['config'], function (config) {
 
 
     //------------------------------LISTINGS details showings and instructions-------------------
-    
+    api.getRecommendedListings = function(formData, callback, spinnerTarget, spinnerEle) {
+        var params = $.extend({ }, formData);
+        apiRequest("/ajax/listings.aspx", "GetRecommendedListings", params, callback, false, spinnerTarget, spinnerEle);
+    };
     api.getListingExpense = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "GetListingExpense", params, callback);
@@ -497,7 +500,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "AddListingExpense", params, callback);
     };
-    
+
     api.getListingCalendarEvents = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "GetListingCalendarEvents", params, callback);

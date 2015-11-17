@@ -345,6 +345,22 @@ namespace LeadManagement.Includes.ajax
                     }
 
                     #endregion
+
+                #region GetRecommendedListings
+                case PageAction.GetRecommendedListings:
+                    {
+                        if (!String.IsNullOrEmpty(ActionParameters.GetString("RecommendedLeadToken")))
+                        {
+                            List<RecommendedListing> recommendedListings =
+                                curLoginUser.GetRecommendedListings(ActionParameters.GetString("RecommendedLeadToken"));
+
+                            result = new ProcessActionResult { Status = (recommendedListings!=null), Data = new { recommendedListings = recommendedListings } };
+                            returnValue = LeadManagementHelper.Serialize(result);
+                        }
+
+                        break;
+                    }
+                #endregion
             }
             if (!Response.IsClientConnected) return;
             //Thread.Sleep((int)TimeSpan.FromSeconds(5).TotalMilliseconds);

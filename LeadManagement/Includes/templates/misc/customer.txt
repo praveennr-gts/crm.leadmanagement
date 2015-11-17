@@ -1,7 +1,7 @@
 ﻿<!--User Info -->
 <div class="box">
     <div class="box-header">
-        <span class="title">Customer Details</span>
+        <span class="title">{{#isVendor}}Vendor{{/isVendor}}{{^isVendor}}Customer{{/isVendor}} Details</span>
 		
     </div>
     <div class="box-content">
@@ -202,7 +202,7 @@
         </div>
     </div>  
 </div>
-
+{{^isVendor}}
 <div class="box">
     <div class="box-header">
         <ul class="nav nav-tabs nav-tabs-left">
@@ -345,5 +345,5 @@
     </div>
 
   </div>
-
+  {{/isVendor}}
 </div>

@@ -1,20 +1,34 @@
-﻿define(["mustache", "uimanager", "api", "mobile", "config", "modals/workflow-manager", "modals/lead-chart", "modals/drip-email-new", "modals/upload-protected-manager", "modals/calendar-manager", "modals/contact-manager", "backbone", "ckeditor-jquery"], function (Mustache, UIManager, api, mobile, config, workflowManager,leadchart, dripEmail, protectedUpload, calendarManager, contactManager) {
+﻿define(["mustache", "uimanager", "api", "mobile", "config", "modals/workflow-manager", "modals/lead-chart", "modals/drip-email-new", "modals/upload-protected-manager", "modals/calendar-manager", "modals/contact-manager", "backbone", "ckeditor-jquery"], function (Mustache, UIManager, api, mobile, config, workflowManager, leadchart, dripEmail, protectedUpload, calendarManager, contactManager) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
             api.setViewCache("contactContext", null);
             api.setViewCache("leadContext", null);
-            api.setViewCache("idLead", options.id);
+
+            if (options.id.indexOf("-vendor") > 0) {
+                api.setViewCache("type", "Vendor");
+                api.setViewCache("idLead", options.id.split("-vendor")[0]);
+            } else {
+                api.setViewCache("type", "Customer");
+                api.setViewCache("idLead", options.id);
+            }
+            
             api.setViewCache("colorArr", [{ Key: "Contract Received", Value: "#E8EEF1" }, { Key: "Beta Site Delivered", Value: "#6BAED6" }, { Key: "Site Implementation Deliverables Received", Value: "#5198CB" }, { Key: "Soft Launch Delivered", Value: "#A1D99B" }, { Key: "Site Launched", Value: "#4da944"}]);
-	
+
             this.render(options);
         },
 
         render: function (options) {
 
             var callback = $.proxy(function (allowSiteSetup) {
-                this.$el.html(UIManager.getTemplate({ template: "customerdetail", data: $.extend({}, options, { allowSiteSetup: allowSiteSetup }) }));
+                if(api.getViewCache("Customer")) {
+                   this.$el.html(UIManager.getTemplate({ template: "customerdetail", data: $.extend({}, options, { allowSiteSetup: allowSiteSetup }) }));
+
+                } else {
+                    this.$el.html(UIManager.getTemplate({ template: "vendordetail", data: $.extend({}, options) }));
+                }
+                 
                 UIManager.formatView(this);
                 this.showLaunchStatus();
 
@@ -32,8 +46,7 @@
                     api.getViewCache("file").getFiles();
 
                 });
-
-
+                
                 this.loadLeadData();
             }, this);
 
@@ -114,13 +127,13 @@
             "click #btn_drip_campaign": "addDripCampaign"
         },
         addDripCampaign: function () {
-                var loadLeadData = $.proxy(this.loadLeadData, this);
-                if (!this.myWofkflowManager) this.myWofkflowManager = new workflowManager({ idlead: api.getViewCache("idLead"),
-                    type: 50,
-                    dripCampaigns: api.getViewCache("leadContext").DripMarketingCampaigns
-                });
-                this.myWofkflowManager.addDripCampaign(loadLeadData);
-            },
+            var loadLeadData = $.proxy(this.loadLeadData, this);
+            if (!this.myWofkflowManager) this.myWofkflowManager = new workflowManager({ idlead: api.getViewCache("idLead"),
+                type: 50,
+                dripCampaigns: api.getViewCache("leadContext").DripMarketingCampaigns
+            });
+            this.myWofkflowManager.addDripCampaign(loadLeadData);
+        },
         addDripCampaign_: function () {
 
             var loadLeadData = $.proxy(this.loadLeadData, this);
@@ -670,14 +683,14 @@
                                 "idContractTerm": info["IdContractTerm"], //question what is the values?
                                 "idWebsite": info["IdWebsite"],
                                 "ImplementationCycle": info["ImplementationCycle"],
-                                "ImplementationType":info["ImplementationType"],
+                                "ImplementationType": info["ImplementationType"],
                                 "Powering_Xcelerate": info["Powering_Xcelerate"],
                                 "Powering_Affinity": info["Powering_Affinity"],
                                 "Implementation_Xcelerate": info["Implementation_Xcelerate"],
                                 "Implementation_Affinity": info["Implementation_Affinity"],
                                 "BetaSiteUrl": info["BetaSiteUrl"],
                                 "ProductionLaunchUrl": info["ProductionLaunchUrl"],
-                                "CustomerTier" : info["CustomerTier"]
+                                "CustomerTier": info["CustomerTier"]
                             }, function (formData, modalComplete) {
                                 var params = $.extend(formData, { IdLead: api.getViewCache("idLead") });
                                 api.updateCustomerInfo(formData, function (data) {
@@ -1231,7 +1244,7 @@
                                     console.log(extraInfo);
                                 }
 
-                                var leadhtml = UIManager.getTemplate({ path: "misc/", template: "customer", data: $.extend(result, { enableGTS: config.enableGTS }) });
+                                var leadhtml = UIManager.getTemplate({ path: "misc/", template: "customer", data: $.extend(result, { enableGTS: config.enableGTS, isVendor:api.getViewCache("type")=="Vendor" }) });
                                 $("#dataLead").html(leadhtml).find(".tip").tooltip();
 
                                 if ($("#leadChart").length > 0) {

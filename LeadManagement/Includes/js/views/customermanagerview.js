@@ -1,51 +1,5 @@
 ﻿define(["mustache", "uimanager", "api", "modals/contact-manager", , "config", "mobile", "backbone"], function (Mustache, UIManager, api, contactManager, config, mobile) {
 
-    function loadRowData(nRow, aData) {
-        //TODO: Refactor Into NavigateManager
-        var displayFlags = [];
-        var flag = "";
-        var flags = aData.Flag ? aData.Flag.split(",").filter(function (v) { return v !== '' }) : [];
-        if (flags.length) {
-            var allFlags = api.getLeadFlag(); //if we will need to use achronyms someplace else we should move the logic of building achronyms to api.getLeadFlag call...
-            $.each(flags, function (ind, ele) {
-                var found = allFlags.filter(function (f) {
-                    return f.Value == ele;
-                });
-                if (found.length > 0) {
-                    var matches = found[0].Value.match(/\b(\w)/g);
-                    var acronym = matches.join('');
-                    displayFlags.push({ Key: found[0].Key, ShortValue: acronym.toUpperCase(), Value: found[0].Value });
-                }
-            });
-            $.each(displayFlags, function (ind, ele) {
-                flag += " <label class='tip label " + ele.Key + "' title='" + ele.Value + "'>" + ele.ShortValue + "</label> ";
-            });
-        }
-        var displayPredefinedTags = [];
-        var tag = "";
-        if (aData.Tag) {
-            var tags = aData.Tag.split(",").filter(function (t) {
-                return t != "" && api.getPredefinedTagValues().indexOf(t) > -1;
-            });
-            $.each(tags, function (ind, t) {
-                var m = t.match(/\b(\w)/g);
-                var tagacronym = m.join('');
-                displayPredefinedTags.push({ Value: t, ShortValue: tagacronym.toUpperCase() });
-            });
-            $.each(displayPredefinedTags, function (i, pt) {
-                tag += " <label class='tip label label-default' title='" + pt.Value + "'>" + pt.ShortValue + "</label> ";
-            });
-        }
-        $('td:eq(0)', nRow).html('<a href="/CustomerDetail/' + aData.IdLead + '" class="btn-lead-detail" data-id="' + aData.IdLead + '">' + aData.Name + flag + tag + '</a>' + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
-        $('td:eq(1)', nRow).html(displayPhoneFormatter(aData.Phone));
-
-
-
-        var actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.IdAgent, isMobile: false}] };
-        var actionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: actionContext });
-        $('td:eq(5)', nRow).html(actionhtml);
-    }
-
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -55,11 +9,9 @@
 
         render: function (options) {
             if (options.isMobile) {
-
                 this.renderMobile(options);
             }
             else {
-
                 this.renderBrowser(options);
             }
 
@@ -75,8 +27,16 @@
         },
 
         renderBrowser: function (options) {
+            var type = options.id || "Customer";
 
-            this.$el.html(UIManager.getTemplate({ template: "customermanager", data: options }));
+            console.log(type);
+
+            if (type == "Vendor") {
+                this.$el.html(UIManager.getTemplate({ template: "vendormanager", data: options }));
+            } else {
+                this.$el.html(UIManager.getTemplate({ template: "customermanager", data: options }));
+            }
+
             UIManager.formatView(this);
 
             var oTable = this.$("#myLeads table").DataTable({
@@ -113,9 +73,48 @@
                     { "className": "center", "targets": [2, 5] }
                 ],
                 "rowCallback": function (nRow, aData) {
-                    //We are referencing module not a view function here as we are reusing it when the row is updated
-                    //for browser only
-                    loadRowData(nRow, aData);
+                    var displayFlags = [];
+                    var flag = "";
+                    var flags = aData.Flag ? aData.Flag.split(",").filter(function (v) { return v !== '' }) : [];
+                    if (flags.length) {
+                        var allFlags = api.getLeadFlag(); //if we will need to use achronyms someplace else we should move the logic of building achronyms to api.getLeadFlag call...
+                        $.each(flags, function (ind, ele) {
+                            var found = allFlags.filter(function (f) {
+                                return f.Value == ele;
+                            });
+                            if (found.length > 0) {
+                                var matches = found[0].Value.match(/\b(\w)/g);
+                                var acronym = matches.join('');
+                                displayFlags.push({ Key: found[0].Key, ShortValue: acronym.toUpperCase(), Value: found[0].Value });
+                            }
+                        });
+                        $.each(displayFlags, function (ind, ele) {
+                            flag += " <label class='tip label " + ele.Key + "' title='" + ele.Value + "'>" + ele.ShortValue + "</label> ";
+                        });
+                    }
+                    var displayPredefinedTags = [];
+                    var tag = "";
+                    if (aData.Tag) {
+                        var tags = aData.Tag.split(",").filter(function (t) {
+                            return t != "" && api.getPredefinedTagValues().indexOf(t) > -1;
+                        });
+                        $.each(tags, function (ind, t) {
+                            var m = t.match(/\b(\w)/g);
+                            var tagacronym = m.join('');
+                            displayPredefinedTags.push({ Value: t, ShortValue: tagacronym.toUpperCase() });
+                        });
+                        $.each(displayPredefinedTags, function (i, pt) {
+                            tag += " <label class='tip label label-default' title='" + pt.Value + "'>" + pt.ShortValue + "</label> ";
+                        });
+                    }
+                    var detailurl = "/" + type + 'Detail/' + aData.IdLead + (type=="Vendor"?"-vendor":"");
+                    $('td:eq(0)', nRow).html('<a href="' + detailurl + '" class="btn-lead-detail" data-type="' + type + '" data-id="' + aData.IdLead + '">' + aData.Name + flag + tag + '</a>' + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
+
+                    $('td:eq(1)', nRow).html(displayPhoneFormatter(aData.Phone));
+
+                    var actionContext = { row: [{ idlead: aData.IdLead, type : type, idagent: aData.IdAgent, isMobile: false}] };
+                    var actionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: actionContext });
+                    $('td:eq(5)', nRow).html(actionhtml);
                 },
                 "footerCallback": function (thead, data, start, end, display) {
                     $("#lbl_count").html(display.length);
@@ -129,13 +128,20 @@
 
             $("#myLeads .table-header").addClass("clearfix");
             $("#myLeads .dataTables_length").before('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
-            $("#myLeads .dataTables_length").before('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
-            $("#leadStatus").append(this.loadSelect()).find(".title").hide();
-            $("#myLeads .dataTables_length").before('<div id="agents" class="clearfix"><label>Agent:</label></div>');
-            this.loadAgentSelect();
 
-            $("#myLeads .table-header").append('<div id="Advanced"><button class="btn btn-sm btn-blue">Advanced</button></div><div id="Reset"><button class="btn btn-sm btn-blue">Reset</button></div>');
-            this.loadAdvancedSearch();
+            if (type == "Customer") {
+                $("#myLeads .dataTables_length").before('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
+                $("#leadStatus").append(this.loadSelect()).find(".title").hide();
+                $("#myLeads .dataTables_length").before('<div id="agents" class="clearfix"><label>Agent:</label></div>');
+                this.loadAgentSelect();
+
+                $("#myLeads .table-header").append('<div id="Advanced"><button class="btn btn-sm btn-blue">Advanced</button></div><div id="Reset"><button class="btn btn-sm btn-blue">Reset</button></div>');
+                this.loadAdvancedSearch();
+            }
+            if (type == "Vendor") {
+                oTable.column(2).search("Vendor").draw();
+            }
+
 
             var status = window.location.hash.substr(1);
             if (status) {
@@ -170,9 +176,11 @@
                         $("#leadStatus").find(".icon-magic").show();
                         $("#leadStatus").find(".title").hide();
                     }
+                    console.log(status);
                     oTable.column(2).search(status).draw();
                 }
             });
+
 
             $("#agents").on('change.toggleAgents', 'select', function () {
                 oTable.column(4).search(this.value).draw();
@@ -235,6 +243,9 @@
                 }
                 oTable.columns().search("").draw();
             });
+
+
+
             var onResize = function () { UIManager.resizeTables(oTable, [3, 4, 5]); };
             $(window).bind("resize", onResize);
 
@@ -383,10 +394,13 @@
 
         navigateToDetail: function (e) {
             var id = $(e.currentTarget).data("id");
+            var type = $(e.currentTarget).data("type");
             if (e.ctrlKey && !config.isMobile) return false;
-            
-            UIManager.navigateTo("CustomerDetail", { id: id }, e.ctrlKey);
-           
+            if (type == "Customer") {
+                UIManager.navigateTo("CustomerDetail", { id: id }, e.ctrlKey);
+            } else {
+                UIManager.navigateTo("VendorDetail", { id: id + "-vendor" }, e.ctrlKey);
+            }
         },
 
         makeCall: function (e) {
