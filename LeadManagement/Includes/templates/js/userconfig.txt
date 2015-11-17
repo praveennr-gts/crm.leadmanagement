@@ -18,13 +18,13 @@
 		'enableLeadListingAlert':false,
 		'enableXcelerateConnect':false,
 		'enableLeadCalendar':false,
-'enableListingImpression':false,
-'enableLocalCurrency':false,
-'enableShowings' : true,
-'enableListingWorkflow':false,
-'enableListingExpense':false,
+		'enableListingImpression':false,
+		'enableLocalCurrency':false,
+		'enableShowings' : true,
+		'enableListingWorkflow':false,
+		'enableListingExpense':false,
 		templates:{}
-};
+	};
     config = $.extend({ }, config, {{{options}}});
 	return config;
 });

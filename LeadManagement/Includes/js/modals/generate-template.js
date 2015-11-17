@@ -12,7 +12,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
     generateTemplate.dragType = '';
     generateTemplate.dragEl = undefined;
     generateTemplate.preview = false;
-    generateTemplate.access = true;
+    generateTemplate.access = config.enableTemplateStudio;
     generateTemplate.ln = 0; //listings number per section
     generateTemplate.lastListing = '';
 

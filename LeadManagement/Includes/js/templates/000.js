@@ -285,11 +285,11 @@ var template = {
                     '</tr>'+
 
                     '<tr>'+ 
-                        '<td width="100%" style="vertical-align:top">'+
+                        '<td width="100%" style="vertical-align:top; padding:0 30px;">'+
                           '<table width="100%" border="0" cellspacing="0" cellpadding="0" >' +  
                             '<tr>'+ 
-                              '<td class="js-property-addressdisp" valign="top" style="width:80%;  float: left; color: #002B5E; font-weight:500; font-size: 30px;padding: 10px 0 0 30px;" valign="right"></td>'+ 
-                              '<td class="js-property-price" valign="top" style="float: right; width: 20%; color: #002B5E;  font-weight:500; font-size: 30px;padding: 10px 30px 0 0;" valign="right" align="right"></td>'+
+                              '<td class="js-property-addressdisp" valign="top" style="width:70%;  float: left; color: #002B5E; font-weight:500; font-size: 30px;padding: 10px 0 0 0;" valign="right"></td>'+ 
+                              '<td class="js-property-price" valign="top" style="float: right; width: 30%; color: #002B5E;  font-weight:500; font-size: 30px;padding: 10px 0 0 0;" valign="right" align="right"></td>'+
                             '</tr>'+
                           '</table>' +
                         '</td>'+ 

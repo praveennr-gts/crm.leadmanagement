@@ -819,7 +819,11 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
         //CLM-1226 since we don't have any logo available for me.agentDataCustom we will use me.agentData logo as default
         me.companyLogo(me.agentData, ".js-header-logo", "white");
         me.companyLogo(me.agentData, ".js-second-logo", "black");
-        me.addAgentData(agentData);
+        if (me.template.addAgentData != undefined && me.agentDataCustom[0] != '') {
+            me.template.addAgentData(me, 0);
+        } else {
+            me.addAgentData(agentData);
+        };
         me.addCustomDetails(listingData);
 
         //add property description
