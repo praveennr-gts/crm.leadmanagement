@@ -107,12 +107,11 @@
                             tag += " <label class='tip label label-default' title='" + pt.Value + "'>" + pt.ShortValue + "</label> ";
                         });
                     }
-                    var detailurl = "/" + type + 'Detail/' + aData.IdLead + (type=="Vendor"?"-vendor":"");
+                    var detailurl = (type=="Vendor" ? "/VendorDetail":"/CustomerDetail") + "/" +  aData.IdLead;
                     $('td:eq(0)', nRow).html('<a href="' + detailurl + '" class="btn-lead-detail" data-type="' + type + '" data-id="' + aData.IdLead + '">' + aData.Name + flag + tag + '</a>' + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
-
                     $('td:eq(1)', nRow).html(displayPhoneFormatter(aData.Phone));
 
-                    var actionContext = { row: [{ idlead: aData.IdLead, type : type, idagent: aData.IdAgent, isMobile: false}] };
+                    var actionContext = { row: [{ idlead: aData.IdLead, type: type, idagent: aData.IdAgent, isMobile: false}] };
                     var actionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: actionContext });
                     $('td:eq(5)', nRow).html(actionhtml);
                 },
@@ -396,13 +395,9 @@
             var id = $(e.currentTarget).data("id");
             var type = $(e.currentTarget).data("type");
             if (e.ctrlKey && !config.isMobile) return false;
-            if (type == "Customer") {
-                UIManager.navigateTo("CustomerDetail", { id: id }, e.ctrlKey);
-            } else {
-                UIManager.navigateTo("VendorDetail", { id: id + "-vendor" }, e.ctrlKey);
-            }
+            var detailView = (type == "Vendor") ? "VendorDetail" : "CustomerDetail" ;
+            UIManager.navigateTo(detailView, { id: id }, e.ctrlKey);
         },
-
         makeCall: function (e) {
             var phone = $(e.currentTarget).data("phone");
             var idlead = $(e.currentTarget).data("id");

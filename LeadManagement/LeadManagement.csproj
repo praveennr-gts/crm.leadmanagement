@@ -742,6 +742,7 @@
     <Content Include="Includes\templates\teammanager.txt" />
     <Content Include="Includes\templates\templatedetail.txt" />
     <Content Include="Includes\templates\templatemanager.txt" />
+    <Content Include="Includes\templates\vendordetail.txt" />
     <Content Include="Includes\templates\vendormanager.txt" />
     <Content Include="Includes\templates\widgetmanager.txt" />
     <Content Include="sso.aspx" />

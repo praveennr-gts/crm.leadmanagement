@@ -82,11 +82,15 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
 
                          $("#dataListing").html(listinghtml);
 
+                         if (config.enableListingImpression && showingPermissions == PermissionsEnum.FULL) {
+                             getListingImpressions(2); //initial mode...monthly impression data
+                         }
+
                          if (options.enableListingExpense && (api.getUserType() == "Broker" ||
                                 (listingResult.IdAgents != "" && listingResult.IdAgents.indexOf(api.getIdUser()) > -1))) {
                              showListingExpenses();
                          }
-                         console.log(options.enableListingExpense);
+
                          api.getViewCache("addon").displayListingDetailCREST();
 
                          var file = new protectedUpload({ IdSource: api.getViewCache("idListing"),
@@ -131,11 +135,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
 
 
                          getListingCalendarEvents();
-
-                         if (config.enableListingImpression && showingPermissions == PermissionsEnum.FULL) {
-                             getListingImpressions(2); //initial mode...monthly impression data
-                         }
-
                          //preload images for "generate brochure"
                          for (i = 0; i < listingResult.Photos.length; i++) {
                              $('<img src="' + 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl=' + encodeURIComponent(listingResult.Photos[i].Value) + '"/>');
@@ -628,7 +627,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          sitesLookup[ele] = ind;
                      });
 
-                     
+
                      var columnNumber = sites.length;
 
                      resultChartData.push(sites);
@@ -648,16 +647,16 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
 
                          var tempDetail = new Array(columnNumber);
                          var tempResult = new Array(columnNumber);
-                         
+
                          tempResult[0] = ele["DisplayDate"];
 
                          $.each(ele["SitesResultPageImpressions"], function (ind, ele) {
-                             
+
                              tempResult[sitesLookup[ele.Key.WebsiteName]] = ele.Value;
                          });
 
                          resultChartData.push(tempResult);
-                         
+
                          tempDetail[0] = ele["DisplayDate"];
                          $.each(ele["SitesDetailPageImpressions"], function (ind, ele) {
                              tempDetail[sitesLookup[ele.Key.WebsiteName]] = ele.Value;
@@ -741,15 +740,18 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                      });
                      callback(html);
                  }
-             }, $("#Impressions"), $("<i class='icon-spinner icon-spin'></i>Loading Listing Impressions..."));
+             }, $("#Impressions"), $("<div class='overlay'/>").append("<i class='icon-spinner icon-spin'></i> Loading Listing Impressions..."));
          },
          getListingImpressions: function (mode) {
              var getListingImpressionsChart = $.proxy(this.getListingImpressionsChart, this);
+             
              this.getListingImpressionReportData(mode, "impressions", function (html) {
                  $("#Impressions").html(html);
                  $(".uniform").uniform();
                  getListingImpressionsChart(document.getElementById('ImpressionsChart'));
              });
+             
+
          },
          printImpressions: function () {
              var getListingImpressionsChart = $.proxy(this.getListingImpressionsChart, this);

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Web;
 using Gabriels.CRM.LeadManagement;
 using System.Web.SessionState;
@@ -36,7 +37,7 @@ namespace LeadManagement
                 {
                     if (config["view"].ToString() != "homeview" && config["view"].ToString() != "signupview")
                     {
-                        var redirectUrl = context.Request["view"] + (!String.IsNullOrEmpty(context.Request["id"]) ? "/" + context.Request["id"]:"");
+                        string redirectUrl = context.Request["view"] + (!String.IsNullOrEmpty(context.Request["id"]) ? "/" + context.Request["id"]:"");
                         if(redirectUrl=="ListingManager/AgentListings")
                         {
                             redirectUrl = "MyListingManager";
@@ -46,6 +47,10 @@ namespace LeadManagement
                         }else if (redirectUrl =="CustomerManager/Vendor")
                         {
                             redirectUrl = "VendorManager";
+                        }
+                        else if (Regex.IsMatch(redirectUrl, @"CustomerDetail/([0-9]+)-vendor"))
+                        {
+                            redirectUrl = redirectUrl.Split('-')[0].Replace("CustomerDetail", "VendorDetail");
                         }
                         context.Response.Redirect(DEFAULT_LOGIN_PAGE + "?redirectUrl=" + redirectUrl, true);
                         return;
