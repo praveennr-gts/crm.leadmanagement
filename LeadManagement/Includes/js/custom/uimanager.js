@@ -209,8 +209,8 @@
     UIManager.navigateTo = function (view, params, newWindow) {
 
         params = params || {};
-        //first make sure to remove all temp values cashed for view
-        api.resetViewCache();
+        //first make sure to remove all temp values cached for view
+        if(!newWindow) api.resetViewCache();
         if (isMobile) {
             view = view + "view";
             // required for mobile, as it is case sensitive.
