@@ -106,7 +106,13 @@
                 <span>Customers</span>
             </a>
         </li>
-       
+        <li>
+            <span class="glow"></span>
+            <a data-ref="vendormanager">
+                <i class="icon-truck icon-2x"></i>
+                <span>Vendors</span>
+            </a>
+        </li>
         <li class="dark-nav">
             <span class="glow"></span>
             <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Campaigns">
