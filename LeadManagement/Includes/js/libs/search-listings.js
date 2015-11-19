@@ -5,7 +5,7 @@
         var $element = $(element);
         var defaults = {
             submitText: "Submit",
-            multitselect: false,
+            multiselect: false,
             listingSelectCallback: function (listings) { },
             validateListingRenderStatusCallback: function (listing) { return false; }
         };
@@ -22,10 +22,10 @@
             var html = '<div class="search-form js-search-form" style="display: block;">' +
                 '<div>' +
                     '<input type="text" name="keyword" id="keyword" placeholder="Search by address or MLS Id">' +
-                    /*'<div class="uniform-wrapper"><select class="uniform" name="searchin"  id="searchin">' +
-                    '<option value="address">Address</option>' +
-                    '<option value="idmls">MLS Id</option>' +
-                    '</select></div>' +*/
+            /*'<div class="uniform-wrapper"><select class="uniform" name="searchin"  id="searchin">' +
+            '<option value="address">Address</option>' +
+            '<option value="idmls">MLS Id</option>' +
+            '</select></div>' +*/
                     '<button type="button" class="btn btn-blue js-search-listing">Search</button>' +
                 '</div>' +
                 '<ul class="js-listing-results listing-results" style="display: block;"></ul>' +
@@ -41,10 +41,12 @@
                 var selectedListings = plugin.getSelectedListings();
                 if (typeof plugin.settings.listingSelectCallback == "function" && plugin.settings.multiselect) {
                     plugin.settings.listingSelectCallback.call(this, selectedListings);
+                    plugin.clearSearch();
                 }
             });
             $element.on("click", ".js-btn-add", function (e) {
                 $(this).text("ADDED");
+                $element.find(".js-submit-listings").removeClass("disabled");
                 var ele = $(this).closest(".js-select-listing");
                 ele.addClass("active").addClass("disabled");
                 if (typeof plugin.settings.listingSelectCallback == "function" && !plugin.settings.multiselect) {
@@ -74,7 +76,7 @@
                                 sourcelistings.push(ele);
                                 var renderClass = disabled ? "js-select-listing select-listing clearfix active disabled" : "js-select-listing select-listing clearfix";
                                 var renderLabelText = disabled ? "ADDED" : "ADD LISTING";
-                                
+
                                 listingsHtml += '<li data-id="' + ele.IdListing + '" data-ind="' + ind + '" class="' + renderClass + '">' +
                                                 '<img class="thumb" src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=120&H=86&Option=P&ImageUrl=' + ele.PropertyThumbnail + '" ></img>' +
                                                 '<div class="listing-details">' +
@@ -87,6 +89,7 @@
                             });
                             $element.find('.js-listing-results').empty().show().html(listingsHtml);
                             $element.find(".js-submit-listings").show();
+                            $element.find(".js-submit-listings").addClass("disabled");
                         } else {
                             sourcelistings = [];
                             $element.find('.js-listing-results').empty().show().html('<p>No results</p>');
@@ -122,6 +125,7 @@
         plugin.clearSearch = function () {
             $element.find('.js-listing-results').empty().hide();
             $element.find('#keyword').val('');
+            $element.find(".js-submit-listings").hide();
         };
         plugin.destroy = function () {
             $element.removeData();

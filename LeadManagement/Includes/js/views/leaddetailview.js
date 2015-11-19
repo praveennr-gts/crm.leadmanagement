@@ -123,7 +123,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                 "click #btn_add_contact": "addContact",
                 "click #btn_addDeal": "addDeal",
                 "click #btn_filter": "showFilterListingsWizard",
-                "click #btn_xcelerate": "xcelerateConnect",
+                "click #btn_xcelerate": "xcelerateConnectShow",
                 "click #btn_associateListings": "associateListings"
             },
             getCampaignEmailById: function (e) {
@@ -149,7 +149,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
             associateListings: function () {
                 api.getViewCache("addon").addLeadListingAssociation();
             },
-            xcelerateConnect: function () {
+            xcelerateConnectShow: function () {
                 console.log(api.getViewCache("leadContext"));
                 xcelerateConnect.Show({ lead: api.getViewCache("leadContext") });
             },

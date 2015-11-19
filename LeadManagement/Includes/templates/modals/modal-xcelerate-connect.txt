@@ -6,30 +6,7 @@
                 <h6 class="modal-title">Xcelerate Connect</h6>
                
             </div>
-            <!--
-                <div class="modal-body" >
-                  <div class="row">
-                    <div class="col-sm-12">
-                        <div class="flip">
-                            <div class="card clearfix" >
-                                <div class="face front" > 
-                                    <div class="well well-sm inner" style="border:none;">
-                                        <div id="listings">
-                                    
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="face back" > 
-                                    <div class="well well-sm inner" style="border:none;">
-                                        <div id="recommendedListings"></div>
-                                    </div>
-                                </div>                                   
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
--->
+          
             <div class="modal-body" >
                 
                 <div class="row">
@@ -62,9 +39,6 @@ To add recommended listing to the portal, <br>- Use listing search tool (on the 
                     <a  target="_blank" class="btn btn-blue view-website disabled" >View Site</a>
                     <button class="btn btn-blue btn-submit view-website disabled" data-submittype="sendlink" > Send Link</button>   
                     {{/xcelerateConnectAdminUrl}}
-                    <!--
-                        <button class="btn btn-gold flipover" style="float:right">View All</button> 
-                    -->   
-                   
+                    
             </div>
 </div>

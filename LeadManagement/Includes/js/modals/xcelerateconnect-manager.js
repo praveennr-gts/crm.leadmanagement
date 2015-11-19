@@ -23,9 +23,12 @@
             var token = modalDefaults.lead["RecommendedLeadToken"];
             if (token) {
                 api.getUtilityServiceContext({}, function (context) {
+
                     var url = context.XcelerateConnectUrl + "?token=" + token + "&ref=" + context.Token;
                     modalDefaults = $.extend({}, modalDefaults, { xcelerateConnectAdminUrl: url, idlead: idlead });
+
                     getRecommendedListings(token, function (listings) {
+
                         recommendedListings = $.extend(true, [],
                         listings.map(function (l) {
                             return l.IdListing;
@@ -34,34 +37,36 @@
                     });
                 });
             } else {
-                loadModal($.extend({}, modalDefaults, { idlead: idlead }), modalCallback, []);
+                loadModal($.extend({}, modalDefaults, { idlead: idlead }), modalCallback);
             }
 
         }
 
     };
 
-    /*recommendedListings = $.extend(true, {},
-    response.Data.recommendedListings.map(function (l) {
-    return l.IdListing;
-    }));*/
     function getRecommendedListings(token, callback) {
         var spinnerTarget = $("#recommendedListings");
         var spinnerEle = $("<i class='icon-spinner icon-spin'></i>");
         api.getRecommendedListings({ RecommendedLeadToken: token }, function (response) {
-            if (response.Status && response.Data.recommendedListings.length > 0) {
+            if (response.Status) {
                 if (callback) callback(response.Data.recommendedListings);
-                $("#recommendedListings").html(UIManager.getTemplate({ path: "misc/", template: "recommendedlistings",
-                    data: { listings: response.Data.recommendedListings,
-                        count: response.Data.recommendedListings.length,
-                        wrappedExpired: function () {
-                            return function (text, render) {
-                                if (render(text) === "true") return "<span class='label label-gray'>Expired</span>";
-                                else return '';
-                            };
+                if (response.Data.recommendedListings) {
+                    
+                    $("#recommendedListings").html(UIManager.getTemplate({
+                        path: "misc/",
+                        template: "recommendedlistings",
+                        data: {
+                            listings: response.Data.recommendedListings,
+                            count: response.Data.recommendedListings.length,
+                            wrappedExpired: function() {
+                                return function(text, render) {
+                                    if (render(text) === "true") return "<span class='label label-gray'>Expired</span>";
+                                    else return '';
+                                };
+                            }
                         }
-                    }
-                }));
+                    }));
+                }
             }
         }, spinnerTarget, spinnerEle);
     }
