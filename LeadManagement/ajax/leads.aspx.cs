@@ -320,7 +320,15 @@ namespace LeadManagement.Includes.ajax
                         }
                         else
                         {
+                            string recommendedLeadToken = lead.RecommendedLeadToken;
                             actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                            if (string.IsNullOrEmpty(recommendedLeadToken))
+                            {
+                                lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
+                                recommendedLeadToken = lead.RecommendedLeadToken;
+
+                            }
+                            actionResult.Data = new {RecommendedLeadToken = recommendedLeadToken};
                             returnValue = LeadManagementHelper.Serialize(actionResult);
                         
                         }

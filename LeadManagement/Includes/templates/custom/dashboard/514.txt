@@ -88,10 +88,10 @@
                                         <a href="http://onlineoffice.bhhsnj.com/ListHubPassThroughHandler.c" target="_blank">ListHub</a> 										
                                     </li>
                                     <li>
-                                        <a href="http://onlineoffice.bhhsnj.com/Pass-Through/Xpressdocs.aspx" target="_blank">Xpressdocs</a>
+                                        <a href="/Xpressdocs" target="_blank">Xpressdocs</a>
                                     </li>
                                     <li>
-                                        <a href="http://onlineoffice.bhhsnj.com/Pass-Through/ToolkitCMA.aspx" target="_blank">Toolkit CMA</a>
+                                        <a href="/ToolkitCMA" target="_blank">Toolkit CMA</a>
                                     </li>
 									<li>&nbsp;</li>
                                     <li>

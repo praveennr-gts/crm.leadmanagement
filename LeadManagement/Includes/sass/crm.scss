@@ -3592,7 +3592,7 @@ $brochure-width: 1200px;
             margin-top: 10px;
             display:none;
             overflow: auto;
-            max-height: 400px;
+            max-height: 560px;
             border: 1px solid #EEE;
             text-align: center;
             padding: 8px;
@@ -3605,7 +3605,7 @@ $brochure-width: 1200px;
                 cursor:pointer;
 
                 &:hover, &.disabled {                     
-                    opacity:0.8;
+                    opacity:0.8;                
                     .btn-wrapper
                     {   
                         display:block;

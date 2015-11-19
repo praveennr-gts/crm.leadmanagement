@@ -34,8 +34,8 @@
         <form name="Xpressdocslink" action="https://www.Xpressdocs.com/next/default_link.php" method="post">
             <input type="hidden" name="company" value="105XPRESSDOCSDEMO742">
             <input type="hidden" name="officeid" value="<%=LoginSSO.OfficeID %>">
-            <input type="hidden" name="userid" value="<%=LoginSSO.UId) %>">
-            <input type="hidden" name="usertype" value="<%=LoginSSO.UserType) %>">
+            <input type="hidden" name="userid" value="<%=LoginSSO.UId%>">
+            <input type="hidden" name="usertype" value="<%=LoginSSO.UserType %>">
             <!--input type="hidden" name="region" value="">
             <input type="hidden" name="division" value=""-->
             <input type="hidden" name="firstname" value="<%=LoginSSO.FirstName %>">

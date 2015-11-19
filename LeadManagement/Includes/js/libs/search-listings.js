@@ -6,8 +6,8 @@
         var defaults = {
             submitText: "Submit",
             multitselect: false,
-            ajaxsource: function (data, callback) { },
-            listingSelectCallback: function (eleListing, listing) { }
+            listingSelectCallback: function (listings) { },
+            validateListingRenderStatusCallback: function (listing) { return false; }
         };
 
         var sourcelistings = [];
@@ -23,9 +23,9 @@
                 '<div>' +
                     '<input type="text" name="keyword" id="keyword" placeholder="Search by address or MLS Id">' +
                     /*'<div class="uniform-wrapper"><select class="uniform" name="searchin"  id="searchin">' +
-                                            '<option value="address">Address</option>' +
-                                            '<option value="idmls">MLS Id</option>' +
-                                        '</select></div>' +*/
+                    '<option value="address">Address</option>' +
+                    '<option value="idmls">MLS Id</option>' +
+                    '</select></div>' +*/
                     '<button type="button" class="btn btn-blue js-search-listing">Search</button>' +
                 '</div>' +
                 '<ul class="js-listing-results listing-results" style="display: block;"></ul>' +
@@ -53,8 +53,6 @@
             });
             $element.on("click", ".js-search-listing", function () {
                 var value = $element.find("[name='keyword']").val();
-                var searchin = "address"; //$element.find("#searchin").val();
-
                 sourcelistings = [];
 
                 require(["api"], function (api) {
@@ -64,17 +62,28 @@
                         var listingsHtml = '';
 
                         if (data.Status && data.listings.length > 0) {
-
                             $.each(data.listings, function (ind, ele) {
+                                var disabled = false;
+                                if (typeof plugin.settings.validateListingRenderStatusCallback == "function") {
+                                    disabled = plugin.settings.validateListingRenderStatusCallback.call(this, ele);
+                                    if (typeof disabled !== "boolean") {
+                                        disabled = false;
+                                    }
+                                }
+
                                 sourcelistings.push(ele);
-                                listingsHtml += '<li data-id="' + ele.IdListing + '" data-ind="' + ind + '" + class="js-select-listing select-listing clearfix" >' +
+                                var renderClass = disabled ? "js-select-listing select-listing clearfix active disabled" : "js-select-listing select-listing clearfix";
+                                var renderLabelText = disabled ? "ADDED" : "ADD LISTING";
+                                
+                                listingsHtml += '<li data-id="' + ele.IdListing + '" data-ind="' + ind + '" class="' + renderClass + '">' +
                                                 '<img class="thumb" src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=120&H=86&Option=P&ImageUrl=' + ele.PropertyThumbnail + '" ></img>' +
                                                 '<div class="listing-details">' +
                                                     '<div>' + ele.AddressDisplay + '</div>' +
                                                     '<div>Price: ' + ele.Price + '</div>' +
                                                 '</div>' +
-                                                '<div class="btn-wrapper"><span class="label label-green js-btn-add">ADD LISTING</span></div>' +
+                                                '<div class="btn-wrapper"><span class="label label-green js-btn-add">' + renderLabelText + '</span></div>' +
                                             '</li>';
+
                             });
                             $element.find('.js-listing-results').empty().show().html(listingsHtml);
                             $element.find(".js-submit-listings").show();
@@ -115,7 +124,6 @@
             $element.find('#keyword').val('');
         };
         plugin.destroy = function () {
-
             $element.removeData();
         };
         plugin.init();

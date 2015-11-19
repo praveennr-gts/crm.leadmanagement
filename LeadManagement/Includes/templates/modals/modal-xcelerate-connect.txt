@@ -1,78 +1,70 @@
 ﻿<div class="modal fade" data-title="Xcelerate Connect">
-    <div class="modal-dialog">
+    <div class="modal-dialog" style="width:900px;">
         <div class="modal-content xcelerate-connect">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
                 <h6 class="modal-title">Xcelerate Connect</h6>
+               
             </div>
-
-            <div class="modal-body">
-                <form id="frmConnect" class="fill-up">
-                    <div class="row">
-                        <div class="col-lg-12">
-                            <div class="form-group">
-                                <label id="lblLead">Lead:</label>
-                                <select class="uniform " name="idlead" >
-                                    <option value="">--Select Lead--</option>
-                                    {{#leads}}
-                                    <option value="{{IdLead}}">
-                                        {{Name}}
-                                    </option>
-                                    {{/leads}}
-                                </select>
-                            </div>
-                        </div> 
-                    </div>
-
-                    <div><label class="text">Search listing:</label></div>
-                    <div class="row">
-                        <div class="col-lg-7 col-md-7 col-sm-7">
-                            <div class="form-group">
-                                <input type="text" name="searchlisting"  />
-                            </div>
-                        </div> 
-                        <div class="col-lg-3 col-md-3 col-sm-3 no-padding">
-                            <div class="form-group">
-                                <select class="uniform" name="searchin" id="searchin">
-                                    <option value="address">Address</option>
-                                    <option value="idmls">MLS Id</option>
-                                </select>
+            <!--
+                <div class="modal-body" >
+                  <div class="row">
+                    <div class="col-sm-12">
+                        <div class="flip">
+                            <div class="card clearfix" >
+                                <div class="face front" > 
+                                    <div class="well well-sm inner" style="border:none;">
+                                        <div id="listings">
+                                    
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="face back" > 
+                                    <div class="well well-sm inner" style="border:none;">
+                                        <div id="recommendedListings"></div>
+                                    </div>
+                                </div>                                   
                             </div>
                         </div>
-                        <div class="col-lg-2 col-md-2 col-sm-2">
-                            <button class="btn btn-lightblue btn-search">Search </button>
-                        </div>
                     </div>
-
-                    <div class="row search-listing">
-					    <div class="col-lg-6" data-section="suggestedlistings">
-                            <label class="spacing">listing results:</label>
-					        <div class="tagsinput ui-sortable"></div>
-					    </div>
-						<div class="col-lg-6" data-section="connectedlistings">
-                            <label class="spacing" id="lblConnectedListings">recommended listings:</label>
-                            <div class="tagsinput ui-sortable"></div>
-                        </div>
-                    </div>
-
-                    <div class="row js-nolisting no-listing" visible="false">
-                        <div class="col-lg-12">
-                            <p>No matching listings found.</p>
-                        </div>
-                    </div>
-                    
-                </form>
+                </div>
             </div>
-
+-->
+            <div class="modal-body" >
+                
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="flip row">
+                            <div class="col-sm-7" > 
+                                <div class="well well-sm inner" style="border:none;">
+<span style="text-align:justify;font-weight:600">Xcelerate Connect generates personalized listing portal for your leads. The leads will be able to view, rate and comment on the recommended listings. <br><br>
+To add recommended listing to the portal, <br>- Use listing search tool (on the right) to find the target listings<br>- Click 'Add' button over individiual listings to recommend. <br>- Click 'Send Link' button to send portal access information to the lead.<br><br></span>
+                                    <div id="recommendedListings"></div>
+                                </div>
+                            </div>
+                            <div class="col-sm-5" >
+                                <div class="well well-sm inner" style="border:none;">
+                                    <div id="listings">                                
+                                    </div>
+                                </div>
+                            </div>                                                   
+                        </div>
+                    </div>
+                </div>
+            </div>            
+            
             <div class="modal-footer">
-                {{#xcelerateConnectAdminUrl}}
-					<a href="{{xcelerateConnectAdminUrl}}" target="_blank" class="btn btn-green view-website">View Site</a>
-					<button class="btn btn-green btn-submit view-website" data-submittype="sendlink">Send Link</button>	
-                {{/xcelerateConnectAdminUrl}}
-
-                <button class="btn btn-default" data-dismiss="modal">Cancel</button>
-                <button class="btn btn-blue btn-submit">Submit</button>
+                    {{#xcelerateConnectAdminUrl}}
+                    <a href="{{xcelerateConnectAdminUrl}}" target="_blank" class="btn btn-blue view-website " >View Site</a>
+                    <button class="btn btn-blue btn-submit view-website " data-submittype="sendlink" > Send Link</button>	
+                    {{/xcelerateConnectAdminUrl}}
+                    {{^xcelerateConnectAdminUrl}}
+                    <a  target="_blank" class="btn btn-blue view-website disabled" >View Site</a>
+                    <button class="btn btn-blue btn-submit view-website disabled" data-submittype="sendlink" > Send Link</button>   
+                    {{/xcelerateConnectAdminUrl}}
+                    <!--
+                        <button class="btn btn-gold flipover" style="float:right">View All</button> 
+                    -->   
+                   
             </div>
-        </div>
-    </div>
 </div>
