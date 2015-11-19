@@ -45,7 +45,8 @@
         'propertyParser': 'libs/propertyParser',
         'star-rating': 'libs/star-rating.min',
         'zabuto-calendar': 'libs/zabuto_calendar.min',
-        'sapling': 'libs/sapling.min'
+        'sapling': 'libs/sapling.min',
+        'moment': 'libs/moment'
         },
 
         shim: {

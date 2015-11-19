@@ -1,6 +1,8 @@
-﻿define(["uimanager", "api", "config"], function (UIManager, api, config) {
+﻿define(["uimanager", "api", "config", "moment"], function (UIManager, api, config, moment) {
     var calendarManager = {};
     var timeArr = ["12:00 AM", "12:30 AM", "1:00 AM", "1:30 AM", "2:00 AM", "2:30 AM", "3:00 AM", "3:30 AM", "4:00 AM", "4:30 AM", "5:00 AM", "5:30 AM", "6:00 AM", "6:30 AM", "7:00 AM", "7:30 AM", "8:00 AM", "8:30 AM", "9:00 AM", "9:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM", "12:00 PM", "12:30 PM", "1:00 PM", "1:30 PM", "2:00 PM", "2:30 PM", "3:00 PM", "3:30 PM", "4:00 PM", "4:30 PM", "5:00 PM", "5:30 PM", "6:00 PM", "6:30 PM", "7:00 PM", "7:30 PM", "8:00 PM", "8:30 PM", "9:00 PM", "9:30 PM", "10:00 PM", "10:30 PM", "11:00 PM", "11:30 PM"];
+
+    api.setViewCache("add", null);
 
     calendarManager.addEvent = function (callback, options) {
         var setAllDay = { "N": false, "Y": true };
@@ -18,6 +20,7 @@
             "endTime": "9:30 AM"
         }, options);
 
+        api.setViewCache("add", true);
 
         var modalCallback = function (formData, modalComplete) {
             if (!formData.isAllDay) formData.isAllDay = "N";
@@ -90,7 +93,7 @@
             "endTime": "9:30 AM"
         }, modalOptions);
 
-
+        api.setViewCache("add", false);
 
         var modalCallback;
         if (!modalOptions.allowUpdate) {
@@ -301,7 +304,7 @@
             "endTime": "9:30 AM"
         }, modalOptions);
         var loadModal = function (leads) {
-            var modal = UIManager.loadModal('modal-add-event', { "leads": leads, "isMobile": config.isMobile, "listingAddress": modalOptions.listingAddress }, modalOptions, modalCallback, true);
+            var modal = UIManager.loadModal('modal-add-event', { "leads": leads, "isMobile": config.isMobile, "listingAddress": modalOptions.listingAddress }, modalOptions, modalCallback);
             if (!modal.loaded) {
                 var showAll = true,
                     showRepeat = true;
@@ -319,6 +322,28 @@
                     $.uniform.update(".uniform");
                     showDays(x);
                     showRepeat = y;
+                };
+
+                var interval = function (){                    
+                    //we set default start/end dates based on repeat type
+                    var type = modal.find(".js-repeat-type").val(),
+                        endDate = modal.find(".js-end-date"),
+                        startDate = $.fullCalendar.formatDate(new Date(), "M/d/yyyy");
+                    modal.find(".js-start-date").val(startDate);
+                    switch (type){
+                        case "Daily":
+                            endDate.val($.fullCalendar.formatDate(new Date(moment(startDate).add(7, 'd')), "M/d/yyyy"));
+                        break;
+                        case "Weekly":
+                            endDate.val($.fullCalendar.formatDate(new Date(moment(startDate).add(8, 'w')), "M/d/yyyy"));
+                        break;
+                        case "Monthly":
+                            endDate.val($.fullCalendar.formatDate(new Date(moment(startDate).add(6, 'M')), "M/d/yyyy"));
+                        break;
+                        case "Yearly":
+                            endDate.val($.fullCalendar.formatDate(new Date(moment(startDate).add(5, 'y')), "M/d/yyyy"));
+                        break;
+                    }
                 };
 
                 modal.on("ifChanged", ".js-check-all", function () {
@@ -339,6 +364,7 @@
                         $(this).iCheck("check");
                         repeat(true, false);
                         modal.find(".ev-repeat").show();
+                        if (api.getViewCache("add")) interval();
                     } else {
                         $(this).iCheck("uncheck");
                         repeat(false, true);
@@ -360,11 +386,12 @@
 
                 modal.on("change", ".js-repeat-type", function () {
                     showDays(true);
+                    if (api.getViewCache("add")) interval();
                 });
 
                 modal.on("change", ".js-start-date", function () {
                     var minDate = $(this).val();
-                    $(".js-end-date").datetimepicker('setStartDate', $.fullCalendar.formatDate(new Date(minDate), "M/d/yyyy"));
+                    modal.find(".js-end-date").datetimepicker('setStartDate', $.fullCalendar.formatDate(new Date(minDate), "M/d/yyyy"));
                 });
             }
 

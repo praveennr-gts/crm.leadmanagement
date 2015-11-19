@@ -10,7 +10,53 @@ var template = {
     "layouts":[
       {
          "name":"header",
-         "layouts":''
+         "layouts":'',
+         "contentheader":[
+            {
+               "id":0,
+               "name":"Default Image"
+            },
+            {
+               "id":1,
+               "name":"Using Shape - #1"
+            },
+            {
+               "id":2,
+               "name":"Using Shape - #2"
+            },
+            {
+               "id":3,
+               "name":"Using Shape - #3"
+            },
+            {
+               "id":4,
+               "name":"Ultra Clean - #1"
+            },
+            {
+               "id":5,
+               "name":"Ultra Clean - #2"
+            },
+            {
+               "id":6,
+               "name":"Solid Color - Gray"
+            },
+            {
+               "id":7,
+               "name":"Solid Color - Cyan"
+            },
+            {
+               "id":8,
+               "name":"Solid Color - Magenta"
+            },
+            {
+               "id":9,
+               "name":"Cutouts - Cyan"
+            },
+            {
+               "id":10,
+               "name":"Cutouts - Gray"
+            }                                                                                                
+         ],
       },{
          "name":"image",
          "layouts":''
@@ -86,6 +132,35 @@ var template = {
         me.checkAgentData(me.template.multipleagents);
         
     },
+    changeHeaderLayout: function(layout, documentType){
+        var img = $(".js-header-logo:visible img");
+
+        var headerImgs = [
+          "https://s3.amazonaws.com/gtsmedia/[6a4cfc66-6992-4a9e-9c43-c43e0050bc6d]justlisted.png",
+          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-Shape-1.jpg",
+          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-Shape-2.jpg",
+          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-Shape-3.jpg",
+          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-UltraClean-1.jpg",
+          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-UltraClean-2.jpg",
+          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-Color-Gray.jpg",
+          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-Color-Cyan.jpg",
+          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-Color-Magenta.jpg",
+          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-Solid-Cutout-1.jpg",
+          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-Solid-Cutout-2.jpg"
+        ];
+
+        var src = headerImgs[0];
+
+        try
+        {
+          src = headerImgs[parseInt(layout)];
+        }catch(ex)
+        {
+          console.log("headerImgs index - out of bound");
+        }
+
+        img.attr("src", src);        
+    },
  
    "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
       '<tr>'+
@@ -100,7 +175,7 @@ var template = {
                               '<table border="0" cellpadding="0" cellspacing="0" width="100%">'+
                                 '<tbody>'+
                                   '<tr>'+
-                                    '<td><img src="https://s3.amazonaws.com/gtsmedia/[6a4cfc66-6992-4a9e-9c43-c43e0050bc6d]justlisted.png" width="100%" /></td>'+
+                                    '<td class="js-header-logo"><img src="https://s3.amazonaws.com/gtsmedia/[6a4cfc66-6992-4a9e-9c43-c43e0050bc6d]justlisted.png" width="100%" /></td>'+
                                   '</tr>'+
                                 '</tbody>'+
                               '</table>'+

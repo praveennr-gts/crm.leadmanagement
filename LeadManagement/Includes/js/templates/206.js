@@ -79,7 +79,7 @@ var template = {
         me.addAgentData(agentData);
 
         //adding footer logo
-        me.companyLogo(me.agentData, ".js-footer-logo", "black");
+        me.companyLogo(me.agentData, ".js-footer-logo", "white");
 
         //compare and check the agent to make the logged user 
         //add it last in the adddata

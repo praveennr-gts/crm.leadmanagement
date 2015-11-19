@@ -35,6 +35,7 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
     generateBrochure.themeIdOverride = [288];// id websites that need theme override
     generateBrochure.overrideTheme = false;
     generateBrochure.rotation = 0;
+    generateBrochure.menuOptions = '';
 
     //modal parameters
     var settings = '';
@@ -355,6 +356,13 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             } else {
                 html += '<li style="text-transform:lowercase">not available</li>';
             };
+            if (layouts[i].contentheader != '' && layouts[i].contentheader != undefined){
+                html += '<li class="title">Content:</li>';
+                for (j = 0; j < layouts[i].contentheader.length; j++) {
+                    var active = (j == 0) ? 'active="true"' : '';
+                    html += '<li><a class="js-activate-suboption" layout="' + j + '" element="' + layouts[i].name + '"' + active + '>' + layouts[i].contentheader[j].name + '</a></li>';
+                };       
+            };
             html += (layouts[i].name == "agent" && layouts[i].content != undefined) ?
             '<li class="title">Content:</li>' +
             '<li><a class="js-agent-content" layout="0" active="true">'+ layouts[i].content[0].name +'</a></li>' +
@@ -401,15 +409,15 @@ define(["uimanager", "api", "config"], function (UIManager, api, config) {
             me.navigationCreated = true;
         };
 
+        var el = me.menuOptions = $(".js-document-option:visible");
         //activate first visible options
-        var el = $(".js-document-option:visible");
         me.modifySource($(el[0]), el, "active");
         me.modifyTarget($(".js-document-suboption"), "active", 0);
 
         //bind to events
         el.on('click', function () {
-            me.modifySource($(this), el, "active");
-            me.modifyTarget($(".js-document-suboption"), "active", el.index($(this)));
+            me.modifySource($(this), me.menuOptions, "active");
+            me.modifyTarget($(".js-document-suboption"), "active", me.menuOptions.index($(this)));
         });
 
         //change layout of each configurable option
