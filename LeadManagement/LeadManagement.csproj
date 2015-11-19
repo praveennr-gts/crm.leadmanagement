@@ -177,8 +177,13 @@
     <Content Include="Includes\images\clock-icon.png" />
     <Content Include="Includes\images\controls.png" />
     <Content Include="Includes\images\crm-logo.png" />
+    <Content Include="Includes\images\edit-template-icons.png" />
     <Content Include="Includes\images\event-icons.png" />
+    <Content Include="Includes\images\template-studio-logo.png" />
+    <Content Include="Includes\images\template-studio.png" />
     <Content Include="Includes\images\templatescreen-sample.png" />
+    <Content Include="Includes\images\themes\000.png" />
+    <Content Include="Includes\images\themes\001.jpg" />
     <Content Include="Includes\images\throbber.gif" />
     <Content Include="Includes\images\xcellerate.png" />
     <Content Include="Includes\index.html" />
@@ -200,6 +205,7 @@
     <Content Include="Includes\js\libs\ckeditor\build-config.js" />
     <Content Include="Includes\js\libs\ckeditor\ckeditor.js" />
     <Content Include="Includes\js\libs\ckeditor\config.js" />
+    <Content Include="Includes\js\libs\ckeditor\config_generate-template.js" />
     <Content Include="Includes\js\libs\ckeditor\contents.css" />
     <Content Include="Includes\js\libs\ckeditor\config_simple.js" />
     <Content Include="Includes\js\libs\ckeditor\config_full.js" />
@@ -511,6 +517,7 @@
     <Content Include="Includes\js\libs\ckeditor\skins\moono\images\refresh.png" />
     <Content Include="Includes\js\libs\ckeditor\styles.js" />
     <Content Include="Includes\js\libs\goog.js" />
+    <Content Include="Includes\js\libs\moment.js" />
     <Content Include="Includes\js\libs\sapling.min.js" />
     <Content Include="Includes\js\libs\mustache.js" />
     <Content Include="Includes\js\libs\propertyParser.js" />
@@ -523,6 +530,7 @@
     <Content Include="Includes\js\modals\contact-manager.js" />
     <Content Include="Includes\js\modals\deal-manager.js" />
     <Content Include="Includes\js\modals\generate-brochure.js" />
+    <Content Include="Includes\js\modals\generate-template.js" />
     <Content Include="Includes\js\modals\serviceprovider-manager.js" />
     <Content Include="Includes\js\modals\showing-manager.js" />
     <Content Include="Includes\js\modals\drip-email-new.js" />
@@ -543,10 +551,21 @@
     <Content Include="Includes\js\templates\002.js">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="Includes\js\templates\003.js" />
+    <Content Include="Includes\js\templates\004.js" />
+    <Content Include="Includes\js\templates\005.js" />
+    <Content Include="Includes\js\templates\006.js" />
+    <Content Include="Includes\js\templates\008.js" />
+    <Content Include="Includes\js\templates\009.js" />
+    <Content Include="Includes\js\templates\010.js" />
     <Content Include="Includes\js\templates\200.js" />
     <Content Include="Includes\js\templates\201.js" />
     <Content Include="Includes\js\templates\202.js" />
     <Content Include="Includes\js\templates\203.js" />
+    <Content Include="Includes\js\templates\204.js" />
+    <Content Include="Includes\js\templates\205.js" />
+    <Content Include="Includes\js\templates\206.js" />
+    <Content Include="Includes\js\templates\207.js" />
     <Content Include="Includes\js\views\calendarmanagerview.js" />
     <Content Include="Includes\js\views\campaigndetailview.js" />
     <Content Include="Includes\js\views\campaignmanagerview.js" />
@@ -687,6 +706,7 @@
     <Content Include="Includes\templates\modals\modal-seller-report.txt" />
     <Content Include="Includes\templates\modals\modal-site-setup.txt" />
     <Content Include="Includes\templates\modals\modal-survey.txt" />
+    <Content Include="Includes\templates\modals\modal-template-edit.txt" />
     <Content Include="Includes\templates\modals\modal-test-email.txt" />
     <Content Include="Includes\templates\modals\modal-xcelerate-connect.txt" />
     <Content Include="Includes\templates\modals\modal-review.txt" />
@@ -743,6 +763,10 @@
     <Content Include="Includes\templates\teammanager.txt" />
     <Content Include="Includes\templates\templatedetail.txt" />
     <Content Include="Includes\templates\templatemanager.txt" />
+    <Content Include="Includes\templates\themes\000.txt" />
+    <Content Include="Includes\templates\themes\001.txt" />
+    <Content Include="Includes\templates\themes\components\sections.txt" />
+    <Content Include="Includes\templates\themes\style.css" />
     <Content Include="Includes\templates\vendordetail.txt" />
     <Content Include="Includes\templates\vendormanager.txt" />
     <Content Include="Includes\templates\widgetmanager.txt" />
