@@ -1,49 +1,26 @@
-﻿define(["uimanager", "api", "config"], function (UIManager, api, config) {
+﻿define(["uimanager", "api", "config", "search-listings"], function (UIManager, api, config) {
     var xcelerateConnectManager = {};
 
-    xcelerateConnectManager.Show = function (settings, callback) {
+
+    xcelerateConnectManager.Show = function (settings) {
         var modalDefaults = $.extend({}, {
             idlistings: [],
             lead: null,
             searchin: "address",
-            xcelerateConnectAdminUrl: "",
-            idlead: ""
+            xcelerateConnectAdminUrl: ""
         },
         settings);
 
-
-
         var modalCallback = function (formData, modalComplete) {
-            console.log(formData.submittype);
             if (formData.submittype == "sendlink") {
                 console.log(formData);
                 api.xcelerateConnectSendLink(formData, function (result) {
                     console.log(result);
                     UIManager.promptResult(result, "Send lead XcelerateConnect link ", null);
                 });
-            } else {
-                $("#lblLead").validationEngine('hide');
-                $("#lblConnectedListings").validationEngine('hide');
-                var ids = [];
-                var connectedListings = $("[data-section='connectedlistings'] ");
-                $.each(connectedListings.find(".tagsinput > span"), function (i, listing) {
-                    var idListing = $(listing).data("id");
-                    ids.push($(listing).data("id"));
-                });
-
-                if (ids.length == 0) {
-                    $("#lblConnectedListings").validationEngine('showPrompt', 'Please select listings to recommend to selected lead', 'load');
-                    return;
-                }
-                var params = $.extend({}, formData, { IdListings: ids.join(",") });
-
-                api.xcelerateConnect(params, function (data) {
-                    modalComplete(data);
-                    if (callback) callback(data);
-                });
             }
-
         };
+
         if (modalDefaults.lead) {
             var idlead = modalDefaults.lead.IdLead;
             var token = modalDefaults.lead["RecommendedLeadToken"];
@@ -52,8 +29,6 @@
                 api.getUtilityServiceContext({}, function (context) {
                     var url = context.XcelerateConnectUrl + "?token=" + token + "&ref=" + context.Token;
                     modalDefaults = $.extend({}, modalDefaults, { xcelerateConnectAdminUrl: url, idlead: idlead });
-                    console.log("modaldefaults");
-                    console.log(modalDefaults);
                     loadModal([modalDefaults.lead], modalDefaults, modalCallback);
                 });
             } else {
@@ -67,66 +42,58 @@
         }
 
     };
-
+    function getRecommendedListings(token) {
+        var spinnerTarget = $("#recommendedListings");
+        var spinnerEle = $("<i class='icon-spinner icon-spin'></i>");
+        api.getRecommendedListings({ RecommendedLeadToken: token }, function (response) {
+            if (response.Status && response.Data.recommendedListings.length > 0) {
+                $("#recommendedListings").html(UIManager.getTemplate({ path: "misc/", template: "recommendedlistings",
+                    data: { listings: response.Data.recommendedListings,
+                            wrappedExpired: function () {
+                                    return function (text, render) {
+                                        if (render(text) === "true") return "<span class='label label-gray'>Expired</span>";
+                                        else return '';
+                                    };
+                                }    } 
+                }));
+            }
+        }, spinnerTarget, spinnerEle);
+    }
 
     function loadModal(leads, modalDefaults, modalCallback) {
 
         var modal = UIManager.loadModal('modal-xcelerate-connect', { leads: leads, xcelerateConnectAdminUrl: modalDefaults.xcelerateConnectAdminUrl }, modalDefaults, modalCallback);
         modal.find(".uniform").uniform();
+
         if (!modal.loaded) {
-            modal.find(".tagsinput").html("").sortable({ forcePlaceholderSize: true }).disableSelection();
-            modal.on("click", ".btn-search", function () {
-                $(".search-listing").find(".form-group").html('');
-                var value = $("[name='searchlisting']").val();
 
-                var searchin = $("#searchin").val();
-                if (searchin == "") {
-                    searchin = "address";
-                }
-                var suggestedListings = modal.find("[data-section='suggestedlistings'] .tagsinput");
-                if (value) {
-                    if (searchin == "address") {
-                        api.getListings({ keyword: value }, function (response) {
-                            var listings = response.Data.listings;
+            if (modalDefaults.lead && modalDefaults.lead.RecommendedLeadToken != "") {
+                getRecommendedListings(modalDefaults.lead.RecommendedLeadToken);
+            }
 
-
-                            if (listings.length == 0) {
-                                $(".js-nolisting").attr("visible", true);
-                            } else {
-                                $(".js-nolisting").attr("visible", false);
-                                var listingdata = "";
-                                $.each(listings, function (ind, listing) {
-                                    //listingdata += ("<li class='listing' data-idlisting='" + listing.IdListing + "'  data-mlsid='" + listing.IdMLS + "'><a>" + listing.AddressDisplay + "</a></li>");
-                                    suggestedListings.append(listingEle(listing));
-                                });
-                                if (listingdata.length > 0) {
-                                    $(".search-listing").find(".form-group").html("<ul>" + listingdata + "</ul>").end().show();
-                                };
-                            }
-
-                        });
-                    } else {
-                        api.getListingByMLSId({ idmls: value, pipeline: "1" }, function (data) {
-                            if (data.Status) {
-                                var listing = data.Data.listing;
-                                if (listing) {
-                                    //var listingdata = ("<li class='listing' data-idlisting='" + listing.IdListing + "'  data-mlsid='" + listing.IdMLS + "'><a>" + listing.AddressDisplay + "</a></li>");
-                                    //$(".search-listing").find(".form-group").html("<ul>" + listingdata + "</ul>").end().show();
-                                    suggestedListings.append(listingEle(listing));
-                                    $(".js-nolisting").attr("visible", false);
-                                }
-                                else {
-                                    $(".js-nolisting").attr("visible", true);
-                                }
-                            } else {
-                                $(".js-nolisting").attr("visible", true);
-                            }
-                        });
+            $('.flipover').on("click", function (e) {
+                $(".flip").find('.card').toggleClass('flipped');
+                if ($(this).html() == "View All") {
+                    $(this).html("Add Listing");
+                    if (modalDefaults.lead && modalDefaults.lead.RecommendedLeadToken) {
+                        getRecommendedListings(modalDefaults.lead.RecommendedLeadToken);
                     }
-
+                } else {
+                    $(this).html("View All");
                 }
             });
 
+            $("#listings").searchListings({ listingSelectCallback: function (selectedListings) {
+                var ids = selectedListings.map(function (ele) {
+                    return ele.IdListing;
+                });
+                var params = $.extend({}, { IdListings: ids.join(","), idlead: modalDefaults.lead.IdLead });
+                console.log(params);
+                api.xcelerateConnect(params, function (data) {
+                    UIManager.promptResult(data, "Xcelerate Connect");
+                });
+            }
+            });
             modal.on("click", ".add", function (e) {
                 $("#lblConnectedListings").validationEngine('hide');
                 var ele = $(this);
@@ -138,6 +105,8 @@
                 ele.remove();
             });
 
+        } else {
+            $("#listings").data('searchListings').clearSearch();
         }
         //initializing
         modal.find(".tagsinput").html("");

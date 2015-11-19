@@ -643,7 +643,7 @@ namespace Gabriels.CRM.LeadManagement
             return listings;
 
         }
-        public static List<Listing> GetListingsByIds(string IDs, Website Website)
+        public static List<Listing> GetListingsByIds(string IDs, Website Website, Pipeline PipelineType = Pipeline.ActiveListings)
         {
             List<Listing> listingsByIds = new List<Listing>();
             List<Dictionary<string, string>> eneRecords =  EndecaUtility.GetRecords(Website.IdWebsite, IDs.Replace(",", " "));
@@ -1196,6 +1196,54 @@ namespace Gabriels.CRM.LeadManagement
 
             }
             return listings;
+        }
+
+        public static List<RecommendedListing> GetRecommendedListings(string RecommendedLeadToken, Website Website)
+        {
+            List<Listing> result = new List<Listing>();
+            List<string> Ids = new List<string>();
+            List<RecommendedListing> recommendedListings = new List<RecommendedListing>();
+            try
+            {
+                SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@RecommendedLeadToken", RecommendedLeadToken )
+                                            };
+
+                DataSet listings = DbHelperSQL.RunProcedure("usp_CRM_GetRecommendedListings", parameters, "recommendedlistings");
+
+                if (listings != null && listings.Tables.Count > 0 && listings.Tables[0].Rows.Count > 0)
+                {
+                    recommendedListings.AddRange(from DataRow record in listings.Tables[0].Rows
+                                                 select new RecommendedListing(record));
+                    Ids.AddRange(from DataRow record in listings.Tables[0].Rows select Convert.ToString(record["IdListing"]));
+                    result = GetListingsByIds(String.Join(",", Ids), Website, Pipeline.ExpiredListings);
+                    foreach(RecommendedListing L in recommendedListings)
+                    {
+                        Listing listingdata = result.FirstOrDefault(R => R.IdListing == L.IdListing);
+                        
+                        if(listingdata!=null)
+                        {
+                            L.ListingAddress = listingdata.AddressDisplay;
+                            L.PropertyThumbnail = listingdata.PropertyThumbnail;
+                            L.Expired = listingdata.Expired;
+                        }
+                        else
+                        {
+                            L.IdListing = null;
+                        }
+                    }
+                    recommendedListings.RemoveAll(X => X.IdListing == null);
+                }
+                return recommendedListings;
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("ListingController GetRecommendedListings {0}", RecommendedLeadToken), ex));
+               
+            }
+            return null;
         }
     }
 

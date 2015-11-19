@@ -740,7 +740,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                      });
                      callback(html);
                  }
-             }, $("#Impressions"), $("<div class='overlay'/>").append("<i class='icon-spinner icon-spin'></i> Loading Listing Impressions..."));
+             }, $("#Impressions"), $("<div class='overlay'/>").append("<div><i class='icon-spinner icon-spin'></i> Loading Listing Impressions...</div>"));
          },
          getListingImpressions: function (mode) {
              var getListingImpressionsChart = $.proxy(this.getListingImpressionsChart, this);

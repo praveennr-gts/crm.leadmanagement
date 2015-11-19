@@ -701,6 +701,11 @@ namespace Gabriels.CRM.LeadManagement
             //return null;
         }
 
+        public List<RecommendedListing> GetRecommendedListings(string RecommendedLeadToken)
+        {
+            return ListingController.GetRecommendedListings(RecommendedLeadToken, this.Website);
+        }
+
         public List<MassEmailCampaign> GetMassEmails()
         {
             return CampaignController.GetMassEmailCampaign(IdAccountGroup, IdAccount, this.UserType == UserType.Broker? null : this.IdUser);

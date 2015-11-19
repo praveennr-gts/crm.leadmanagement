@@ -155,6 +155,8 @@ namespace Gabriels.CRM.LeadManagement
         CampaignReciepientGroups GetMassEmailReciepientGroups(int GetInt);
 
         SsoCredentials GetSSOLoginCredentials();
+
+        List<RecommendedListing> GetRecommendedListings(string RecommendedLeadToken);
     }
 
     
