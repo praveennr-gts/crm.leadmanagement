@@ -46,7 +46,8 @@
         'star-rating': 'libs/star-rating.min',
         'zabuto-calendar': 'libs/zabuto_calendar.min',
         'sapling': 'libs/sapling.min',
-        'moment': 'libs/moment'
+        'moment': 'libs/moment',
+        'search-listings': 'libs/search-listings'
         },
 
         shim: {
