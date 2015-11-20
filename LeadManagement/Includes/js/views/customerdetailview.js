@@ -13,7 +13,7 @@
                 api.setViewCache("type", "Customer");
                 api.setViewCache("idLead", options.id);
             }
-            
+
             api.setViewCache("colorArr", [{ Key: "Contract Received", Value: "#E8EEF1" }, { Key: "Beta Site Delivered", Value: "#6BAED6" }, { Key: "Site Implementation Deliverables Received", Value: "#5198CB" }, { Key: "Soft Launch Delivered", Value: "#A1D99B" }, { Key: "Site Launched", Value: "#4da944"}]);
 
             this.render(options);
@@ -22,13 +22,13 @@
         render: function (options) {
 
             var callback = $.proxy(function (allowSiteSetup) {
-                if(api.getViewCache("Customer")) {
-                   this.$el.html(UIManager.getTemplate({ template: "customerdetail", data: $.extend({}, options, { allowSiteSetup: allowSiteSetup }) }));
+                if (api.getViewCache("type") == "Customer") {
+                    this.$el.html(UIManager.getTemplate({ template: "customerdetail", data: $.extend({}, options, { allowSiteSetup: allowSiteSetup }) }));
 
                 } else {
                     this.$el.html(UIManager.getTemplate({ template: "vendordetail", data: $.extend({}, options) }));
                 }
-                 
+
                 UIManager.formatView(this);
                 this.showLaunchStatus();
 
@@ -46,7 +46,7 @@
                     api.getViewCache("file").getFiles();
 
                 });
-                
+
                 this.loadLeadData();
             }, this);
 
@@ -1244,7 +1244,8 @@
                                     console.log(extraInfo);
                                 }
 
-                                var leadhtml = UIManager.getTemplate({ path: "misc/", template: "customer", data: $.extend(result, { enableGTS: config.enableGTS, isVendor:api.getViewCache("type")=="Vendor" }) });
+                                var leadhtml = UIManager.getTemplate({ path: "misc/", template: "customer", data: $.extend({}, result, { enableGTS: config.enableGTS, isVendor: api.getViewCache("type") == "Vendor" }) });
+                              
                                 $("#dataLead").html(leadhtml).find(".tip").tooltip();
 
                                 if ($("#leadChart").length > 0) {
