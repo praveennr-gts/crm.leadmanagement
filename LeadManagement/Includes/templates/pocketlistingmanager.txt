@@ -46,7 +46,7 @@
                 </div>
 				 <div class="col-sm-3 action-nav-button ">
                     <a href="javascript:void(0);" id="btn_drip">                      
-                        <span>Drip Email</span>
+                        <span>Send Email</span>
                     </a>
                     <span class="label label-default sel-counter">0</span>
                 </div>

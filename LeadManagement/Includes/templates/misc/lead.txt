@@ -290,7 +290,7 @@
 		<li>
             <a href="#myCampaigns" data-toggle="tab">
                 <i class="icon-bullhorn"></i>
-                <span>Listing Searches</span>
+                <span>Listing Alerts</span>
                 <span class="label label-green">{{LeadListingSearchCampaignCount}}</span>   
             </a>
         </li>

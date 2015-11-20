@@ -1,5 +1,5 @@
 ﻿<div class="wizard" id="wizard-listing-picker">
-    <h1>Drip Email</h1>
+    <h1>Send Email</h1>
 
     <div class="wizard-card" data-cardname="type" >
         <div class="row">

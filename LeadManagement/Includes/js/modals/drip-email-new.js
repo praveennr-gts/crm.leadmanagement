@@ -34,7 +34,7 @@
                 recipientType: null,
                 recipient: null,
                 body: null,
-                title: "Drip Email",
+                title: "Send Email",
                 type: 0,
                 childContactsOnly: false,
                 enableGTS: config.enableGTS
@@ -771,7 +771,7 @@
                             w.submitFailure();
                             w.hideButtons();
                         }
-                        UIManager.promptResult(oResult, "drip email");
+                        UIManager.promptResult(oResult, "send email");
                         w.reset();
                         w.hide();
                         wizard.el.remove();

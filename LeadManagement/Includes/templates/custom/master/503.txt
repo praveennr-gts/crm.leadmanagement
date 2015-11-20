@@ -141,7 +141,7 @@
             <ul id="Campaigns" class="collapse">
                 <li>
                     <a data-ref="campaignmanager">
-                        Listing Search
+                        Listing Alert
                     </a>
                 </li>
                 <li>
