@@ -270,9 +270,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                                 api.setViewCache("isVisible", true);
                             };
 
-                            //if (count == 0) {
-                            //   setPopover("No Data", title, me, "#popover_" + idlead);
-                            //} else {
+                            if (count == 0) {
+                               setPopover("No Data", title, me, "#popover_" + idlead);
+                            } else {
                             api.getLeadDetail(idlead, function (responsedata) {
                                 if (responsedata.Status) {
 
@@ -282,7 +282,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                                     var listingSearches = responsedata.Data.lead.ListingSearchCampaigns.map(function (ele) {
                                         return { SEOUrl: "/CampaignDetail/" + ele.Id, DisplayTitle: ele.Name , Active: ele.Active };
                                     });
-                                    console.log(listingSearches);
+                                    
                                     var data = {};
                                     if (savedType.indexOf("contact-listings") > 0) {
                                         data["Listings"] = contactListings;
