@@ -246,7 +246,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                 });
             },
             showFilterListingsWizard: function () {
-                if (!this.filter) this.filter = new filter("Filter Listings", {}, $("#spinner_filter"), $("<i class='icon-spinner icon-spin'></i>"));
+                if (!this.filter) this.filter = new filter("Add Alert", {}, $("#spinner_filter"), $("<i class='icon-spinner icon-spin'></i>"));
                 this.filter.showModal($.proxy(this.filterCallback, this), {});
             },
             addDripCampaign: function () {

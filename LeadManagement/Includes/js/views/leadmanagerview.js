@@ -305,7 +305,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                             });
                             }
 
-
                         });
 
                     },

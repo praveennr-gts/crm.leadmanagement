@@ -120,6 +120,8 @@
                     if (result.Status) {
                         wizardContext = {
                             "title": title,
+                            "submitText": "Apply",
+                            "showPreview":false,
                             "wrapped": function () {
                                 return function (text, render) {
                                     if (render(text) == "Local MLS Listings") {
@@ -128,6 +130,11 @@
                                 };
                             }
                         };
+                        if (title.indexOf("Alert") > -1) {
+                            wizardContext["showPreview"] = true;
+                            wizardContext["submitText"] = "Add Listing Alert";
+                        }
+                        
                         for (var key in result.Data.filters) {
                             if (result.Data.filters.hasOwnProperty(key)) {
                                 wizardContext[key.replace(" ", "").toLowerCase()] = result.Data.filters[key];
@@ -137,9 +144,8 @@
 
                         if (wizardContext["customfilters"] && title.indexOf("Listings") > -1) {
                             wizardContext["showCustomFilters"] = true;
-
                         }
-
+                        
 
                         initializeModal(callback);
                     }
@@ -179,16 +185,17 @@
 
             if (defaults["dateavailableto"])
                 $(".form_datetime[name='dateavailableto']").datetimepicker("setDate", new Date(defaults["dateavailableto"]));
-            
+
 
         };
         function initializeModal(callback, options) {
-
+            var previewWindow = null;
             var modal = UIManager.loadModal(
                 name,
                 wizardContext,
                 wizardDefaults,
                 function (formData, modalComplete) {
+                    if (previewWindow) previewWindow.close();
                     modalComplete(formData, false);
                     selectedFilters = getSelectedFilters(formData);
                     callback(selectedFilters);
@@ -196,6 +203,15 @@
 
 
             if (!modal.loaded) {
+
+                modal.on("click", ".btn-preview", function (e) {
+                    var formData = $("#filterListings").serializeObject();
+                    selectedFilters = getSelectedFilters(formData);
+                    api.saveSessionData("selectedFilters", selectedFilters);
+                    previewWindow = window.open('/ListingManager', 'Previwer', "width=900, height=900, scrollbars=yes");
+                    
+                });
+
                 modal.on("click", ".remove", function (e) {
                     var ele = $(e.currentTarget).parent();
                     ele.remove();

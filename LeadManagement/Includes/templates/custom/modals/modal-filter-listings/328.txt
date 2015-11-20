@@ -239,8 +239,9 @@
                  </form>
             </div>
             <div class="modal-footer">
+                {{#showPreview}}<button type="button" class="btn btn-blue btn-preview" style="float:left;">Preview</button>{{/showPreview}}
                 <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-blue btn-submit">Apply</button>
+                <button type="button" class="btn btn-blue btn-submit">{{submitText}}</button>
             </div>
         </div>
     </div>
