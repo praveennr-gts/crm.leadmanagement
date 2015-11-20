@@ -110,6 +110,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                 "columns": [
                     { "data": null, "width": "40px" },
                     { "data": "PropertyThumbnail", "width": "84px" },
+                    { "data": "IdMLS", "width": "84px" },
                     { "data": "AddressDisplay" },
                     { "data": "DecodePropertyType", "width": "150px" },
                     { "data": "Price", "width": "150px" },
@@ -118,9 +119,9 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                     { "data": null, "width": "70px" }
                 ],
                 "columnDefs": [
-                    { "type": "currency", "targets": [4] },
-                    { "orderable": false, "targets": [7] },
-                    { "className": "center", "targets": [7] }
+                    { "type": "currency", "targets": [5] },
+                    { "orderable": false, "targets": [2,8] },
+                    { "className": "center", "targets": [8] }
                 ],
                 "rowCallback": function (nRow, aData) {
                     loadRowData(nRow, aData, options.isMobile);
@@ -171,7 +172,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             $("#myListings .table-header").append("<span id='filters'/>");
             $("#myListings .table-footer").prepend("<div class='dataTables_info' style='padding: 5px'></div>");
 
-            var onResize = function () { UIManager.resizeTables(myListings, [1, 3, 4, 5, 6]); };
+            var onResize = function () { UIManager.resizeTables(myListings, [1, 4, 5, 6, 7]); };
             $(window).bind("resize", onResize);
 
 
@@ -218,6 +219,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                 "columns": [
                     { "data": null, "width": "40px" },
                     { "data": "AddressDisplay" },
+                    { "data": "IdMLS" },
                     { "data": null, "width": "70px" }
                 ],
                 "rowCallback": function (nRow, aData) {
@@ -248,34 +250,34 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
 
             if (isMobile) {
                 $(nRow).addClass("checkRow");
-                $('td:eq(1)', nRow).html(aData.AddressDisplay);
+                $('td:eq(2)', nRow).html(aData.AddressDisplay);
                 var actionhtml = "<button class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + aData.IdListing + "'><i class='icon-book'></i></button>";
-                $('td:eq(2)', nRow).html(actionhtml);
+                $('td:eq(3)', nRow).html(actionhtml);
                 $(nRow).find(".tip").tooltip("destroy").tooltip();
             } else {
 
-                if ($('td', nRow).length == 2) {
-                    $('td:eq(1)', nRow).html(aData.AddressDisplay);
+                if ($('td', nRow).length == 3) {
+                    $('td:eq(1)', nRow).html(aData.IdMLS);
+                    $('td:eq(2)', nRow).html(aData.AddressDisplay);
                     //$('td:eq(1)', nRow).html('<a style="text-decoration:underline" class="text-info" href="' + aData.SeoURL + '" target="_blank">' + aData.AddressDisplay + '</a>');
                 }
                 else {
 
                     if (aData.PropertyThumbnail === "") {
-
                         $('td:eq(1)', nRow).html('<div class="no-image"><i class="icon-picture icon-4x"></i></div>');
                     } else {
-
                         $('td:eq(1)', nRow).html('<img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=160&H=120&Option=P&ImageUrl=' + aData.PropertyThumbnail + '" class="thumb">');
                     }
                     //$('td:eq(2)', nRow).html('<a style="text-decoration:underline" class="text-info" href="' + aData.SeoURL + '" target="_blank">' + aData.AddressDisplay + '</a>');
-                    $('td:eq(2)', nRow).html(aData.AddressDisplay);
-                    $('td:eq(3)', nRow).html(aData.DecodePropertyType);
-                    $('td:eq(4)', nRow).html(aData.Price);
-                    $('td:eq(5)', nRow).html(aData.Bedroom);
-                    $('td:eq(6)', nRow).html(aData.BathsFull);
+                    $('td:eq(2)', nRow).html(aData.IdMLS);
+                    $('td:eq(3)', nRow).html(aData.AddressDisplay);
+                    $('td:eq(4)', nRow).html(aData.DecodePropertyType);
+                    $('td:eq(5)', nRow).html(aData.Price);
+                    $('td:eq(6)', nRow).html(aData.Bedroom);
+                    $('td:eq(7)', nRow).html(aData.BathsFull);
 
                     var actionhtml = "<a href='/ListingDetail/" + aData.IdListing + "' class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + aData.IdListing + "'><i class='icon-book'></i></a>";
-                    $('td:eq(7)', nRow).html(actionhtml);
+                    $('td:eq(8)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
                 }
 
