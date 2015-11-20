@@ -303,7 +303,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                                     setPopover(html, title, me, "#popover_" + idlead);
                                 }
                             });
-                            //}
+                            }
 
 
                         });
