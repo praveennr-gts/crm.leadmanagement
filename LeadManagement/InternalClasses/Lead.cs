@@ -25,6 +25,7 @@ namespace Gabriels.CRM.LeadManagement
         public int ContactListingsCount { get; set; }
         public int SavedListingsCount { get; set; }
         public int SavedSearchesCount { get; set; }
+        public int ListingSearchesCount { get; set; }
         public bool IsRegistered { get; set; }
         public int IdUser { get; set; }
         public string LeadTypeName { get; set; }
@@ -60,6 +61,7 @@ namespace Gabriels.CRM.LeadManagement
         public int ContactListingsCount { get; set; }
         public int SavedListingsCount { get; set; }
         public int SavedSearchesCount { get; set; }
+        public int ListingSearchesCount { get; set; }
         public SavedEntry[] SavedSearches { get; set; }
         public SavedEntry[] SavedListings { get; set; }
         public Activity[] Activities { get; set; }
@@ -94,6 +96,7 @@ namespace Gabriels.CRM.LeadManagement
             lw.LeadTypeName = LeadTypeName;
             lw.SavedListingsCount = SavedListingsCount;
             lw.SavedSearchesCount = SavedSearchesCount;
+            lw.ListingSearchesCount = ListingSearchesCount;
             lw.Flag = Flag;
             lw.ExtraInfo = ExtraInfo;
             return lw;
@@ -132,6 +135,7 @@ namespace Gabriels.CRM.LeadManagement
                 }
 
                 ContactListingsCount = (!Record.Table.Columns.Contains("ContactListingsCount") || Record["ContactListingsCount"] is DBNull) ? 0 : Convert.ToInt32(Record["ContactListingsCount"]);
+                ListingSearchesCount = (!Record.Table.Columns.Contains("ListingSearchesCount") || Record["ListingSearchesCount"] is DBNull) ? 0 : Convert.ToInt32(Record["ListingSearchesCount"]); 
                 Flag = (Record.Table.Columns.Contains("LeadFlag")) ? Convert.ToString(Record["LeadFlag"]) : "";
 
                 if (!String.IsNullOrEmpty(Flag))

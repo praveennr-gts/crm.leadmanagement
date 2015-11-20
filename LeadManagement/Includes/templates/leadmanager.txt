@@ -140,7 +140,7 @@
                             {{/enableGTS}}
                             {{^enableGTS}}
                             <th>
-                                <div>My Portfolio</div>
+                                <div>Client Listing Portfolio</div>
                             </th>
                             {{/enableGTS}}
                             <th><div>Action</div></th>
@@ -203,7 +203,7 @@
 		    <tr>
 			    <td>Name</td>                                           
 			    <td>Date Registered</td>
-			    <td>My Portfolio</td>
+			    <td>Client Listing Portfolio</td>
 			    <td width="65">Action</td>
 		    </tr>
 	    </thead>
@@ -285,7 +285,7 @@
    {{#Listings.0}}
 		<table>
 		{{#Listings}}
-			<tr>				
+			<tr class="{{#WrapperActive}}{{Active}}{{/WrapperActive}}">				
 				{{#SEOUrl}}
 				<td><div><a href="{{SEOUrl}}" target="_blank">{{DisplayTitle}}</a></div></td>
 				{{/SEOUrl}}
@@ -296,6 +296,7 @@
 		{{/Listings}}
 		</table>
 	{{/Listings.0}}	
+
 </script>
 <%={{ }}=%>
 

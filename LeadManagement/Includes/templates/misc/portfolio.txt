@@ -18,5 +18,11 @@
         </a>
         <span class="label">{{SavedSearchesCount}}</span>
     </li>
+     <li class="action-nav-button listing-searches" data-lead="{{IdLead}}" data-count="{{ListingSearchesCount}}" >
+        <a>
+            <i class="icon-bullhorn green"></i>
+        </a>
+        <span class="label">{{ListingSearchesCount}}</span>
+    </li>
 </ul>
 
