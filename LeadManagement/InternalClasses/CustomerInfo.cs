@@ -27,6 +27,7 @@ namespace Gabriels.CRM.LeadManagement
         public int BetaSiteStatus { get; set; }
         public int ImplementationType { get; set; }
         public int CustomerTier { get; set; }
+        public string EstimatedLaunchDate { get; set; }
 
         #endregion
 
@@ -56,6 +57,7 @@ namespace Gabriels.CRM.LeadManagement
             BetaSiteStatus = Convert.ToInt32(Record["BetaSiteStatus"]);
             AdminGroupId = Convert.ToInt32(Record["AdminGroupId"]);
             CustomerTier = Convert.ToInt32(Record["CustomerTier"]);
+            EstimatedLaunchDate = Convert.ToDateTime(Record["EstimatedLaunchDate"]).ToShortDateString();
         }
 
 

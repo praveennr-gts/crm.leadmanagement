@@ -149,18 +149,24 @@
                         
                     </div>
 					<div class="row">
+					    <div class="col-lg-6">
+					        <div class="form-group">
+					            <label>Customer Tier:</label>
+                                
+					            <select class="uniform" name="CustomerTier" >
+					                <option value="">
+					                    -- Select Customer Tier --
+					                </option>
+					                {{#customerTier}}
+					                <option value="{{.}}">{{.}}</option>
+					                {{/customerTier}}
+					            </select>
+					        </div>
+					    </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label>Customer Tier:</label>
-                                
-								 <select class="uniform" name="CustomerTier" >
-								     <option value="">
-								         -- Select Customer Tier --
-								     </option>
-									 {{#customerTier}}
-								     <option value="{{.}}">{{.}}</option>
-									 {{/customerTier}}
-                                </select>
+                                <label>Estimated Launch Date:</label>
+                                <input type="text"  name="EstimatedLaunchDate" id="EstimatedLaunchDate"></input>
                             </div>
                         </div>
                     </div>

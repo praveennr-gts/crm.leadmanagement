@@ -2535,7 +2535,8 @@ namespace Gabriels.CRM.LeadManagement
                             Parameters.GetIntOrNull("Implementation_Xcelerate"),
                             Parameters.GetIntOrNull("CustomerTier"),
                             Parameters.GetString("BetaSiteUrl"),
-                            Parameters.GetString("ProductionLaunchUrl"));
+                            Parameters.GetString("ProductionLaunchUrl"),
+                            Parameters.GetString("EstimatedLaunchDate"));
                         return new ProcessActionResult { Status = status, Message = (status) ? "" : "Error saving customer info", Data = null };
                         #endregion
 

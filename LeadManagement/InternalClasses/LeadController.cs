@@ -977,7 +977,8 @@ namespace Gabriels.CRM.LeadManagement
                                             int? Implementation_Xcelerate = null,
                                             int? CustomerTier = null, 
                                             string BetaSiteUrl = null,
-                                            string ProductionLaunchUrl = null)
+                                            string ProductionLaunchUrl = null,
+                                            string EstimatedLaunchDate = null)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                         {
@@ -994,7 +995,8 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@Implementation_Xcelerate", Implementation_Xcelerate),
                                             new SqlParameter("@CustomerTier", CustomerTier),
                                             new SqlParameter("@BetaSiteUrl", BetaSiteUrl),
-                                            new SqlParameter("@ProductionLaunchUrl", ProductionLaunchUrl)
+                                            new SqlParameter("@ProductionLaunchUrl", ProductionLaunchUrl),
+                                            new SqlParameter("@EstimatedLaunchDate", EstimatedLaunchDate),
                                         };
             try
             {

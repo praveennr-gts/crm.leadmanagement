@@ -690,13 +690,29 @@
                                 "Implementation_Affinity": info["Implementation_Affinity"],
                                 "BetaSiteUrl": info["BetaSiteUrl"],
                                 "ProductionLaunchUrl": info["ProductionLaunchUrl"],
-                                "CustomerTier": info["CustomerTier"]
+                                "CustomerTier": info["CustomerTier"],
+                                "EstimatedLaunchDate": info["EstimatedLaunchDate"]
                             }, function (formData, modalComplete) {
                                 var params = $.extend(formData, { IdLead: api.getViewCache("idLead") });
                                 api.updateCustomerInfo(formData, function (data) {
                                     modalComplete(data);
                                 });
                             }, true);
+
+                    if (!modal.loaded) {
+                        modal.find("input[name='EstimatedLaunchDate']").datetimepicker({
+                            format: "m/d/yyyy",
+                            autoclose: true,
+                            startView: "month",
+                            minView: "month",
+                            maxView: "month",
+                            todayBtn: true,
+                            minuteStep: 15,
+                            startDate: getTodayDate("yyyy-mm-dd"),
+                            pickerPosition: "bottom-right"
+                        });
+
+                    }
                     modal.modal("show");
                 });
             });
@@ -729,7 +745,7 @@
                 });
 
                 //set date picker
-                var dateTime = $('.form_datetime')
+                var dateTime = $('.form_datetime');
                 dateTime.datetimepicker('setEndDate', $.fullCalendar.formatDate(new Date(), "M/d/yyyy"));
                 dateTime.datetimepicker('setStartDate', null);
 
@@ -1245,7 +1261,7 @@
                                 }
 
                                 var leadhtml = UIManager.getTemplate({ path: "misc/", template: "customer", data: $.extend({}, result, { enableGTS: config.enableGTS, isVendor: api.getViewCache("type") == "Vendor" }) });
-                              
+
                                 $("#dataLead").html(leadhtml).find(".tip").tooltip();
 
                                 if ($("#leadChart").length > 0) {
