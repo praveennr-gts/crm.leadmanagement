@@ -130,6 +130,9 @@ var template = {
             main.find($(".js-property-description")).html(data);
         };
 
+        el = main.find(".js-AgentAddressHTML");
+        (agentData.AgentAddressHTML != '' && agentData.AgentAddressHTML != null) ? el.html(agentData.AgentAddressHTML) : el.empty();
+
          el = main.find(".js-header-title");
         (agentData.AgentTitle != '' && agentData.AgentTitle != null) ? el.text(agentData.AgentTitle) : el.empty();
 
@@ -372,7 +375,7 @@ var template = {
                                 ' </tr>'+
                                 ' <tr>'+
                                   ' <td >'+
-                                      ' <p style="margin-left:25px;color:#57585A;font-size:14px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">4211 Waialae Avenue <br /> Kahala Mall Office Tower Suite 100 <br /> Honolulu, Hawaii 96816  </p>'+
+                                      ' <p class="js-AgentAddressHTML" style="margin-left:25px;color:#57585A;font-size:14px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></p>'+
                                   ' </td>'+
                                 ' </tr>'+
                             ' </tbody>'+

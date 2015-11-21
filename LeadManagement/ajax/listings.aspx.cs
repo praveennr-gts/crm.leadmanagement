@@ -330,7 +330,8 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetlistingImpressionsReportData:
                     {
                         ListingImpressionsReportData listingImpressions = curLoginUser.GetListingImpressions(ActionParameters.GetString("idlisting"), ActionParameters.GetInt("Mode"));
-                        result = new ProcessActionResult { Status = true, Data = new { listingImpressionsReportData = listingImpressions } };
+                        //only when listing impression data is available.
+                        result = new ProcessActionResult { Status = (listingImpressions.Impressions.Count > 0), Data = new { listingImpressionsReportData = listingImpressions } };
                         returnValue = LeadManagementHelper.Serialize(result);
                         break;
                     }

@@ -101,11 +101,21 @@ var template = {
       el = main.find(".js-property-address");
       if (listingData.Address != '' && listingData.Address != null) el.text(listingData.Address);
    
-      el = main.find(".js-property-addresscity");
-       (listingData.AddrCity != '' && listingData.AddrCity != null) ? el.text(listingData.AddrCity): el.remove();  
-    
+      el = main.find(".js-property-addressTitle");
+       (listingData.AddrDisplay != '' && listingData.AddrDisplay != null) ? el.text(listingData.AddrDisplay): el.remove();  
+      //listingData.AddrCountry+' '+
       el = main.find(".js-property-addresszip");
-        (listingData.AddrZip != '' && listingData.AddrZip != null) ? el.text(listingData.AddrCountry+' '+listingData.AddrZip) : el.remove();  
+         var AddrCity = "",AddrStateAbbr="";
+        if(listingData.AddrZip != '' && listingData.AddrZip != null){
+          if(listingData.AddrCity != '' && listingData.AddrCity != null)
+            AddrCity = listingData.AddrCity ;
+          if(listingData.AddrStateAbbr != '' && listingData.AddrStateAbbr != null)
+            AddrStateAbbr = listingData.AddrStateAbbr ;
+           el.text( AddrCity +","+AddrStateAbbr+", "+listingData.AddrZip);
+        }
+
+      el = main.find(".js-property-neighborhood");
+         (listingData.Neighborhood != '' && listingData.Neighborhood != null) ? el.text(listingData.Neighborhood) : el.remove();
 
       el = main.find(".js-property-taxes");
        (listingData.RealEstateTaxAnnual != '' && listingData.RealEstateTaxAnnual != null) ? el.text('Taxes : ' + listingData.RealEstateTaxAnnual) : el.remove();
@@ -304,9 +314,9 @@ var template = {
                   '</table>' +
                  '<table valign="middle" align="center" border="0" cellpadding="0" cellspacing="0" width="100%" style="padding:0;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: #142EA2; font-size: 28px;">' +
                    '<tr>'+
-                     '<td><div width="100%" class="js-property-addresscity" modifier-type="text" style="padding:0; color: #000000; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 33px;line-height:35px; font-weight:400;" valign="middle" align="center"></div>'+
-                     '<div width="100%" class="js-property-address" modifier-type="text" style="padding:0;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: #002B5E; font-size: 24px;line-height:25px;" valign="middle" align="center"></div>'+
-                     '<div width="100%" class="js-property-addresszip" modifier-type="text" style="padding:0;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: #002B5E; font-size: 22px;line-height:23px;" valign="middle" align="center"></div></td>'+
+                     '<td><div width="100%" class="js-property-addressTitle" modifier-type="text" style="padding:0; color: #000000; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 33px;line-height:35px; font-weight:400;" valign="middle" align="center"></div>'+
+                     '<div width="100%" class="js-property-address" modifier-type="text" style="padding-top: 3px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: #002B5E; font-size: 24px;line-height:25px;" valign="middle" align="center"></div>'+
+                     '<div width="100%" class="js-property-addresszip" modifier-type="text" style="padding-top: 3px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: #002B5E; font-size: 22px;line-height:23px;" valign="middle" align="center"></div></td>'+
                    '</tr>' +
                '</table>' +
             '</td>' +
