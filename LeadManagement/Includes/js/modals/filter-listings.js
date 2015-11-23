@@ -189,13 +189,11 @@
 
         };
         function initializeModal(callback, options) {
-            var previewWindow = null;
             var modal = UIManager.loadModal(
                 name,
                 wizardContext,
                 wizardDefaults,
                 function (formData, modalComplete) {
-                    if (previewWindow) previewWindow.close();
                     modalComplete(formData, false);
                     selectedFilters = getSelectedFilters(formData);
                     callback(selectedFilters);
@@ -208,7 +206,7 @@
                     var formData = $("#filterListings").serializeObject();
                     selectedFilters = getSelectedFilters(formData);
                     api.saveSessionData("selectedFilters", selectedFilters);
-                    previewWindow = window.open('/ListingManager', 'Previwer', "width=900, height=900, scrollbars=yes");
+                    window.open('/ListingManager', "_blank");
                     
                 });
 

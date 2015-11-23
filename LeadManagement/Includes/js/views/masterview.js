@@ -15,16 +15,16 @@
             var template = "master";
             if (options.isMobile)
                 template += "_" + options.platform;
-            else
-            {
+            else {
                 if (options["UserDetail"])
-                    options = $.extend({}, options, { "AdminMode": (options.UserDetail.UserType == "Broker"), "TemplateHeaderLogo":options.UserDetail.TemplateHeaderLogo });
+                    options = $.extend({}, options, { "AdminMode": (options.UserDetail.UserType == "Broker"), "TemplateHeaderLogo": options.UserDetail.TemplateHeaderLogo });
             }
 
             this.$el.html(UIManager.getTemplate({ template: template, data: options }));
             var myview = "views/" + options.view;
 
             require([myview], function (View) {
+                
                 UIManager.setupNavbar(new View(options), options.view, options.RestrictedViews);
             });
 

@@ -195,8 +195,11 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                                     return f.Value == ele;
                                 });
                                 if (found.length > 0) {
-                                    var matches = found[0].Value.match(/\b(\w)/g);
-                                    var acronym = matches.join('');
+                                    var acronym = found[0];
+                                    if (found[0].toUpperCase() != found[0]) {
+                                        var matches = found[0].Value.match(/\b(\w)/g);
+                                        acronym = matches.join('');
+                                    }
                                     displayFlags.push({ Key: found[0].Key, ShortValue: acronym.toUpperCase(), Value: found[0].Value });
                                 }
                             });

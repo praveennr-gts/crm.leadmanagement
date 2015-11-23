@@ -28,11 +28,13 @@
                 rawdata = rawdata["ResidentialSaleListingDetail"] || rawdata["ResidentialRentalListingDetail"];
                 rawdata = $.extend({},
                     { "Custom Attributes": rawdata["CoreListingDetail"]["CustomAttributes"] },
-                    { "Property Remarks" : rawdata["CoreListingDetail"]["ListingRemarks"] },
+                    { "Property Remarks": rawdata["CoreListingDetail"]["ListingRemarks"] },
                     { "Property Features": rawdata["Property"]["PropertyFeatures"] },
                     { "Property Location": rawdata["Property"]["PropertyLocation"] });
-                buildRawXmlList(rawdata, $("#listingDetailsCrest").find(".box-content"), "list", true);
-                $('#list').data('sapling').expand();
+                var list = buildRawXmlList(rawdata, null, 0);
+                $("#listingDetailsCrest").find(".box-content").append(list);
+                //list.sapling({ multiexpand: true });
+                //list.data('sapling').expand();
             }
         } catch (ex) {
             //console.log(ex);
@@ -131,26 +133,62 @@
             "rentalterms": ""
         });
     };
+    /*
     function buildRawXmlList(jsonObj, container, id, isRootNode) {
+    //var buildRawXmlList = $.proxy(this.buildRawXmlList, this);
+
+    var cont = $('<ul/>');
+    if (isRootNode) {
+    cont.attr("id", id);
+    }
+    $.each(jsonObj, function (key, value) {
+    var el = $('<li/>');
+    if (jsonObj[key] !== null && typeof (jsonObj[key]) == "object") {
+    el.html(key);
+    el.append(buildRawXmlList(value, el, false));
+    } else if (jsonObj[key] !== null) {
+    if (key.indexOf("RichText") >= 0) {
+    var o = $("<div/>").html(value).text();
+    el.html("<span class='label label-blue'>" + key + "</span>" + "  " + o);
+    } else {
+    el.html("<span class='label label-blue'>" + key + "</span>" + "  " + value);
+    }
+    }
+    cont.append(el);
+    });
+    container.append(cont);
+    $('#' + id).sapling({ multiexpand: true });
+    };
+    */
+    function buildRawXmlList(jsonObj, container, level) {
         //var buildRawXmlList = $.proxy(this.buildRawXmlList, this);
 
-        var cont = $('<ul/>');
-        if (isRootNode) {
-            cont.attr("id", id);
-        }
+        var cont = container || $('<div class="padded"/>');
+        cont.data("level", level);
+
         $.each(jsonObj, function (key, value) {
-            var el = $('<li/>');
+            var el;
+
             if (jsonObj[key] !== null && typeof (jsonObj[key]) == "object") {
-                el.html(key);
-                el.append(buildRawXmlList(value, el, false));
+                el = container;
+                if (level == 0) {
+                    el = $("<div class='row'/>");
+                    el.html("<div class='col-md-12'><h6>" + key + "</h6></div>");
+                    cont.append(el);
+                }
+                buildRawXmlList(value, el, level + 1);
             } else if (jsonObj[key] !== null) {
-                el.html("<span class='label label-blue' style='font-size:0.7em;width:95px;display:inline-block'>" + key + "</span>" + "  " +  value );
+                el = $("<div class='col-md-12'/>");
+                var o = (key.indexOf("RichText") >= 0) ? $("<div/>").html(value).text() : value;
+                
+                el.html("<div class='col-md-3'>" + key + "</div><div class='col-md-9'>" + o + "</div>");
+                cont.append(el);
             }
-            cont.append(el);
         });
-        container.append(cont);
-        $('#' + id).sapling({ multiexpand: true });
+
+        return cont;
     };
+
     //END LISTINGMANAGER
     return {
         listingmanagerview: listingmanagerview,

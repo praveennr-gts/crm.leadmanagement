@@ -34,7 +34,55 @@
             $("#Leads").addClass("new-alert");
         } else { $("#Leads").removeClass("new-alert"); }
     };
+    UIManager.setPageTitle = function (viewname, id) {
+        console.log("in setpagetitle " + id + viewname);
+        var displayViewName = "Xcelerate";
+        var titleLookup = {
+            "calendarmanagerview": "Calendar Manager",
+            "campaigndetailview": "Listing Alert",
+            "campaignmanagerview": "Listing Alert Manager",
+            "contactdetailview": "Contact",
+            "contactmanagerview": "Contact Manager",
+            "customerdetailview": "Customer Detail",
+            "customermanagerview": "Customer Manager",
+            "dashboardview": "Dashboard",
+            "dealdetailview": "Deal Detail",
+            "dealmanagerview": "Deal Manager",
+            "documentmanagerview": "Document Manager",
+            "dripmarketingmanagerview": "Workflow Manager",
+            "expiredlistingmanagerview": "Expired Listing Manager",
+            "homeview": "Home",
+            "leaddetailview": "Lead Detail",
+            "leadmanagerview": "Lead Manager",
+            "listingdetailview": "Listing Detail",
+            "listingmanagerview": "Listing Manager",
+            "massemaildetailview": "Mass Email Detail",
+            "massemailmanagerview": "Mass Email Manager",
+            "mediaview": "Media Manager",
+            "offlinelistingmanagerview": "Offline Listing Manager",
+            "pocketlistingdetailview": "Pocket Listing Detail",
+            "reportmanagerview": "Report Manager",
+            "serviceproviderdetailview": "Service Provider Detail",
+            "serviceprovidermanagerview": "Service Provider Manager",
+            "signupview": "Sign Up",
+            "teammanagerview": "Team Manager",
+            "templatedetailview": "Team Detail",
+            "templatemanagerview": "Template Manager",
+            "widgetmanagerview": "Widget Manager"
+        };
+       
+        if (viewname.toLowerCase().indexOf("customer") > -1 && id.toLowerCase().indexOf("vendor") > -1) {
+            displayViewName = titleLookup[viewname.toLowerCase()].replace("Customer", "Vendor") + " - Xcelerate";
+        } else if (viewname.toLowerCase().indexOf("lead") > -1 && id.toLowerCase().indexOf("transaction") > -1) {
+            displayViewName = titleLookup[viewname.toLowerCase()].replace("Lead", "Transaction") + " - Xcelerate";
+        }
+        else {
+            displayViewName = titleLookup[viewname.toLowerCase()] + " - Xcelerate";
+        }
+        
+        return displayViewName;
 
+    };
     UIManager.setupNavbar = function (view, name, restrictedViews) {
 
         if (restrictedViews && restrictedViews.length > 0) {
@@ -210,7 +258,7 @@
 
         params = params || {};
         //first make sure to remove all temp values cached for view
-        if(!newWindow) api.resetViewCache();
+        if (!newWindow) api.resetViewCache();
         if (isMobile) {
             view = view + "view";
             // required for mobile, as it is case sensitive.
@@ -331,7 +379,7 @@
             startDate: getTodayDate("yyyy-mm-dd"),
             pickerPosition: "bottom-right"
         });
-        
+
 
 
         modal.find("form").on("submit", function () {
