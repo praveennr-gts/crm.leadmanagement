@@ -37,7 +37,8 @@
                 title: "Send Email",
                 type: 0,
                 childContactsOnly: false,
-                enableGTS: config.enableGTS
+                enableGTS: config.enableGTS,
+                listingtype: ListingTypeEnum.ACTIVE
             }, defaults);
         var templateType = wizardDefaults.type;
 
@@ -151,7 +152,7 @@
             wizardModal.leadtypegroups = wizardContext.leadtypegroups;
             wizardModal.templates = wizardContext.templates;
             wizardModal.selectedListings = wizardContext.selectedListings;
-            wizardModal.listingType = wizardContext.listingType;
+            
 
             /* returns form data for submission or for preview template */
             wizardModal.getWizardFormData = function () {
@@ -215,8 +216,6 @@
                 data = $.extend(data, { "body": api.getViewCache("body") });
                 data = $.extend(data, { "bodyNoContactRender": api.getViewCache("bodyNoContactRender") });
                 data = $.extend(data, { "idRecords": api.getViewCache("idRecords") });
-
-                data = $.extend(data, { "listingType": wizardModal.listingType });
                 return data;
             };
 
@@ -596,7 +595,7 @@
                 wizard.disableNextButton();
                 $("#preview-loader").html("<h3>Generating Preview <i class='icon-spinner icon-spin icon-large'></i></h3>");
                 $("#preview-loader").show();
-                api.previewTemplate($.extend({ "type": wizardDefaults.type,
+                api.previewTemplate($.extend({ "listingtype": wizardDefaults.listingtype, "type": wizardDefaults.type,
                     "childContactsOnly": wizardDefaults.childContactsOnly
                 }, data, { "body": myEditor.getData() }), null, null, function (result) {
 

@@ -142,6 +142,7 @@ namespace LeadManagement.Includes.ajax
                         url = LeadManagementHelper.FileServiceUrl + "/previewDripTemplate";
 
                         int idtemplate = ActionParameters.GetInt("idtemplate");
+                        int listingtype = ActionParameters.GetInt("listingtype") == 0 ? 1 : ActionParameters.GetInt("listingtype");
                         int type = ActionParameters.GetInt("type");
                         string bcc = ActionParameters.GetString("DefaultBCC");
                         string cc = ActionParameters.GetString("DefaultCC");
@@ -164,6 +165,7 @@ namespace LeadManagement.Includes.ajax
                         postData += "&DefaultFrom=" + from;
                         postData += "&Subject=" + subject;
                         postData += "&idlistings=" + idlistings;
+                        postData += "&listingtype=" + listingtype;
                         postData += "&body=" + body;
 
                         returnValue = GetUtilityActionResultString(url, postData);

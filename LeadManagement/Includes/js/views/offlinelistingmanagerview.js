@@ -635,6 +635,7 @@
             var selectedListings = $.grep(listingsLookup, function (listing) { return ($.inArray(listing.IdListing, selectedListingIds) > -1); });
 
             var defaults = {
+                listingtype: ListingTypeEnum.OFFLINE,
                 selectedListings: selectedListings,
                 type: EmailTemplateTypeEnum.LISTINGS
             };
