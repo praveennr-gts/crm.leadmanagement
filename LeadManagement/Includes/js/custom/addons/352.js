@@ -22,8 +22,15 @@
         try {
 
             if (rawData) {
+
                 $("#listingDetailsCrest").show();
                 var rawdata = rawData["ArrayOfResidentialSaleListingDetail"] || rawData["ArrayOfResidentialRentalListingDetail"];
+                rawdata = rawdata["ResidentialSaleListingDetail"] || rawdata["ResidentialRentalListingDetail"];
+                rawdata = $.extend({},
+                    { "Custom Attributes": rawdata["CoreListingDetail"]["CustomAttributes"] },
+                    { "Property Remarks" : rawdata["CoreListingDetail"]["ListingRemarks"] },
+                    { "Property Features": rawdata["Property"]["PropertyFeatures"] },
+                    { "Property Location": rawdata["Property"]["PropertyLocation"] });
                 buildRawXmlList(rawdata, $("#listingDetailsCrest").find(".box-content"), "list", true);
                 $('#list').data('sapling').expand();
             }
@@ -86,7 +93,7 @@
                         sellers.push(seller);
                     }
                 }
-                
+
                 return sellers;
 
             }
@@ -133,12 +140,11 @@
         }
         $.each(jsonObj, function (key, value) {
             var el = $('<li/>');
-
             if (jsonObj[key] !== null && typeof (jsonObj[key]) == "object") {
                 el.html(key);
                 el.append(buildRawXmlList(value, el, false));
-            } else {
-                el.html(key + " = " + value);
+            } else if (jsonObj[key] !== null) {
+                el.html("<span class='label label-blue' style='font-size:0.7em;width:95px;display:inline-block'>" + key + "</span>" + "  " +  value );
             }
             cont.append(el);
         });

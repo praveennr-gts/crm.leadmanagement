@@ -1144,7 +1144,6 @@ namespace Gabriels.CRM.LeadManagement
         private static string SerilizeXmlNode(string Xml)
         {
             
-                //removing xml attributes - no use...
                 System.Xml.Linq.XDocument d = XDocument.Parse(Xml);
                 foreach (var des in d.Descendants())
                     des.RemoveAttributes();
@@ -1152,8 +1151,7 @@ namespace Gabriels.CRM.LeadManagement
                 using (var xmlReader = d.CreateReader())
                 {
                     doc.Load(xmlReader);
-                }   
-            
+                }
                 return JsonConvert.SerializeXmlNode(doc); 
             
         }
