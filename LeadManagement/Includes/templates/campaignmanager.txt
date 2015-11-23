@@ -73,6 +73,9 @@
                                 <div>Campaign Name</div>
                             </th>
                             <th>
+                                <div>Date Created</div>
+                            </th>
+                            <th>
                                 <div>Lead</div>
                             </th>
                             <th>
@@ -87,6 +90,9 @@
                         <th>
                             <div>Campaign Name</div>
                         </th>
+                        <th>
+                                <div>Date Created</div>
+                            </th>
                         <th>
                             <div>Lead</div>
                         </th>

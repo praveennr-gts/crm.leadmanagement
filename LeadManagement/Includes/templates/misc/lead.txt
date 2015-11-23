@@ -506,6 +506,7 @@
                     <thead>
                         <tr>
                             <th ><div>Campaign Name</div></th>
+                            <th ><div>Date</div></th>
                             <th ><div>Filters</div></th>
 							<th style="width: 70px;"><div>Status</div></th>
                             <th style="width: 100px;"><div>Emails Sent</div></th>
@@ -515,7 +516,8 @@
                     <tbody>
                         {{#ListingSearchCampaigns}}
                         <tr class="datarow" data-filters="{{SerializedFilters}}">
-                            <td><div>{{Name}}</div></td>                                   
+                            <td><div>{{Name}}</div></td>  
+                             <td><div>{{DateCreated}}</div></td>                                             
                             <td><div class="display-filters" style="line-height:2.4"></div></td>
 							<td ><div>{{Active}}</div></td>               
                             <td >    

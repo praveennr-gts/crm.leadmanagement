@@ -257,7 +257,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                 });
                 this.myWofkflowManager.addDripCampaign(loadLeadData);
             },
-            
+
             addDripCampaign_: function () {
 
                 var loadLeadData = $.proxy(this.loadLeadData, this);
@@ -513,9 +513,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                                 var camp = [];
                                 if (result.ListingSearchCampaigns.length > 0) {
                                     $.each(result.ListingSearchCampaigns, function (ind, ele) {
-
-                                        //ele.SerializedFilters = JSON.parse(ele.SerializedFilters);
-                                        ele.Active = (ele.Active=='Y') ? 'Active' : 'Inactive';
+                                        ele.DateCreated = getShortDateString(new Date(ele.DateCreated));
+                                        ele.Active = (ele.Active == 'Y') ? 'Active' : 'Inactive';
                                         ele.Ratio = ((ele.EmailOpened / ele.EmailSent) * 100).toFixed();
                                         ele.Frequency = getValueByKey([{ Key: 0, Value: "Daily" }, { Key: 1, Value: "Weekly" }, { Key: 2, Value: "Monthly"}], ele.Frequency);
                                         camp.push(ele);

@@ -47,6 +47,7 @@
                 },
                 "columns": [
                     { "data": "Name" },
+                    { "data": "DateCreated", "width": "145px" },
                     { "data": "LeadName" },
                     { "data": null, "width": "105px" },
                     { "data": "Active", "width": "65px" },
@@ -54,8 +55,8 @@
 
                 ],
                 "columnDefs": [
-                    { "orderable": false, "targets": [2, 3, 4] },
-                    { "className": "center", "targets": [4] }
+                    { "orderable": false, "targets": [3,4, 5] },
+                    { "className": "center", "targets": [5] }
 
                 ],
                 "rowCallback": function (nRow, aData) {
@@ -70,12 +71,12 @@
 
                     var openedratio = ((aData.EmailOpened / aData.EmailSent) * 100).toFixed();
                     var clickedratio = ((aData.EmailClicked / aData.EmailSent) * 100).toFixed();
-                    $('td:eq(2)', nRow).html('<div class="progress tip" title="' + aData.EmailOpened + ' Opened, ' + aData.EmailClicked + ' Clicked"><div class="progress-bar progress-blue" data-percent="' + openedratio + '" style="width: ' + openedratio + '%"></div><div class="progress-bar progress-orange" data-percent="' + clickedratio + '" style="width: ' + clickedratio + '%"></div></div><div class="stats-label">' + aData.EmailSent + ' Sent</div>');
+                    $('td:eq(3)', nRow).html('<div class="progress tip" title="' + aData.EmailOpened + ' Opened, ' + aData.EmailClicked + ' Clicked"><div class="progress-bar progress-blue" data-percent="' + openedratio + '" style="width: ' + openedratio + '%"></div><div class="progress-bar progress-orange" data-percent="' + clickedratio + '" style="width: ' + clickedratio + '%"></div></div><div class="stats-label">' + aData.EmailSent + ' Sent</div>');
 
 
 
                     var status = aData.Active == "Y" ? "Active" : "Inactive";
-                    $('td:eq(3)', nRow).html(status);
+                    $('td:eq(4)', nRow).html(status);
 
                     var color = aData.Active == "Y" ? "green" : "default";
                     var actionhtml = (aData.DateUnsubscribed !== null) ?
@@ -84,7 +85,7 @@
 
                     actionhtml += "<button class='tip btn btn-gold btn-campaign-filters' title='Change Campaign'><i class='icon-filter'></i></button><span id='spinner_" + aData.Id + "'/>";
                     actionhtml += "<button class='tip btn-campaign-detail btn btn-blue' data-type='campaign' title='Details'><i class='icon-book'></i></button>";
-                    $('td:eq(4)', nRow).html(actionhtml);
+                    $('td:eq(5)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
                 },
 
@@ -194,13 +195,14 @@
                 },
                 "columns": [
                     { "data": "Name" },
+                    { "data": "DateCreated" },
                     { "data": "LeadName" },
                     { "data": null, "width": "70px" }
 
                 ],
                 "columnDefs": [
-                    { "orderable": false, "targets": [2] },
-                    { "className": "center", "targets": [2] }
+                    { "orderable": false, "targets": [3] },
+                    { "className": "center", "targets": [3] }
 
                 ],
                 "rowCallback": function (nRow, aData) {
@@ -220,7 +222,7 @@
                             "<button class='" + "tip btn-campaign-toggle btn btn-" + color + "' title='Change Status'><i class='icon-off'></i></button>";
 
                         actionhtml += "<button class='tip btn-campaign-detail btn btn-blue' data-type='campaign' title='Details'><i class='icon-book'></i></button>";
-                        $('td:eq(2)', nRow).html(actionhtml);
+                        $('td:eq(3)', nRow).html(actionhtml);
                         $(nRow).find(".tip").tooltip("destroy").tooltip();
                     } catch (ex) {
                         console.log("error parsing: " + aData.Id);
@@ -314,128 +316,6 @@
             "click .btn-campaign-filters": "editCampaignFilters",
             "click #btn_addCampaign": "addCampaign"
         },
-
-        //        setupiButton: function (table) {
-        //            $(".iButton-icons").iButton({
-        //                labelOn: "<i class='icon-ok'></i>",
-        //                labelOff: "<i class='icon-remove'></i>",
-        //                handleWidth: 30,
-        //                change: function ($input) {
-        //                    var checked = $input.is(":checked") ? "true" : "false";
-        //                    table.DataTable().column(3).search(checked).draw();
-        //                }
-        //            });
-        //        },
-
-        //        setupEditable: function (table) {
-        //            var campaigntype = table.data("campaigntype");
-
-        //            table.editable({
-        //                selector: "a.btn-campaign-name",
-        //                url: api.getEditableURL("campaigns", "UpdateCampaignName"),
-        //                params: { "campaigntype": campaigntype },
-        //                type: "text",
-        //                name: "UpdateCampaignName",
-        //                pk: function () {
-        //                    return $(this).closest("tr").data("id");
-        //                },
-        //                send: 'always',
-        //                validate: function (value) {
-        //                    if ($.trim(value) === '')
-        //                        return 'This field is required';
-        //                },
-        //                success: function () {
-        //                    UIManager.promptResult({ Status: true }, "Success Updating  Name");
-        //                    if (campaigntype == CampaignTypeEnum.LISTINGSEARCH) {
-        //                        //table.dataTable().fnReloadAjax();
-        //                        table.DataTable().ajax.reload();
-        //                    }
-        //                },
-        //                error: function () {
-        //                    UIManager.promptResult({ Status: false }, "Error Updating  Name");
-        //                }
-        //            });
-
-        //            table.editable(
-        //                    {
-        //                        selector: "a.btn-campaign-frequency",
-        //                        url: api.getEditableURL("campaigns", "UpdateCampaignFrequency"),
-        //                        params: { "campaigntype": campaigntype },
-        //                        name: "UpdateCampaignFrequency",
-        //                        type: "select",
-        //                        source: { 0: "Daily", 1: "Weekly", 2: "Monthly" },
-        //                        value: function () {
-        //                            return $(this).closest("tr").data("frequency");
-        //                        },
-        //                        pk: function () {
-        //                            return $(this).closest("tr").data("id");
-        //                        },
-        //                        send: 'always',
-        //                        success: function () {
-        //                            UIManager.promptResult({ Status: true }, "Success Updating Campaign Frequency");
-        //                            //table.dataTable().fnReloadAjax();
-        //                            table.DataTable().ajax.reload();
-        //                        },
-        //                        error: function () {
-        //                            UIManager.promptResult({ Status: false }, "Error Updating Campaign Frequency");
-        //                        }
-        //                    });
-
-        //            table.on("click.toggleStatus", ".btn-campaign-toggle", function () {
-        //                var ele = $(this);
-        //                var id = ele.closest("tr").data("id");
-        //                var active = ele.closest("tr").data("active");
-        //                var params = $.extend({}, { idcampaign: id, status: (!active), campaigntype: campaigntype });
-
-        //                api.updateCampaignStatus(params, function (response) {
-        //                    if (response.Status) {
-        //                        UIManager.promptResult({ Status: true }, "Success Updating Campaign Status");
-        //                        if (ele.hasClass("btn-green")) {
-        //                            ele.removeClass("btn-green").addClass("btn-default");
-        //                        } else {
-        //                            ele.removeClass("btn-default").addClass("btn-green");
-        //                        }
-        //                        ele.closest("tr").data("active", !active);
-        //                        var statusText = (active) ? "Inactive" : "Active";
-        //                        ele.closest("tr").find("td:nth-last-child(2)").text(statusText);
-        //                        ele.tooltip("destroy").tooltip();
-        //                    } else {
-        //                        UIManager.promptResult({ Status: false }, "Error Updating Campaign Status");
-        //                    }
-        //                });
-        //            });
-
-        //            table.on("click.toggleStatus", ".btn-campaign-reset-toggle", function () {
-        //                var ele = $(this);
-        //                var id = ele.closest("tr").data("id");
-        //                var active = ele.closest("tr").data("active");
-        //                var dateUnsubscribed = ele.closest("tr").data("dateunsubscribed");
-        //                var params = $.extend({}, { idcampaign: id, status: (!active), campaigntype: campaigntype, reset: true });
-
-        //                var modal = UIManager.loadModal(
-        //                'modal-confirm-reset',
-        //                { 'DateUnsubscribed': dateUnsubscribed },
-        //                {},
-        //                function (formData, modalComplete) {
-        //                    formData = $.extend(formData, params);
-        //                    api.updateCampaignStatus(formData, function (response) {
-        //                        if (response.Status) {
-        //                            modalComplete(response);
-        //                            ele.closest("tr").data("dateunsubscribed", null);
-        //                            ele.find(".icon-warning-sign").remove();
-        //                            ele.removeClass("btn-campaign-reset-toggle btn-default").addClass("btn-campaign-toggle btn-green");
-        //                            ele.attr('title', 'Change Status');
-        //                            ele.closest("tr").data("active", true);
-        //                            ele.closest("tr").find("td:nth-last-child(2)").text("Active");
-        //                            ele.closest("tr").find("td:nth-last-child(3)").html('<div class="progress tip" title="0 Checked"><div class="progress-bar progress-blue" data-percent="0" style="width: 0%"></div></div><div class="stats-label">0 Total</div>');
-        //                            ele.tooltip("destroy").tooltip();
-        //                        }
-        //                    });
-        //                });
-        //                modal.modal("show");
-
-        //            });
-        //        },
 
         navigateToDetail: function (e) {
             var id, view;

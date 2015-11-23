@@ -184,7 +184,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                        { "className": "center", "targets": [2, 5, 6] }
                     ],
                     "rowCallback": function (nRow, aData) {
-
                         var displayFlags = [];
                         var flag = "";
                         var flags = aData.Flag ? aData.Flag.split(",").filter(function (v) { return v !== '' }) : [];
@@ -195,8 +194,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                                     return f.Value == ele;
                                 });
                                 if (found.length > 0) {
-                                    var acronym = found[0];
-                                    if (found[0].toUpperCase() != found[0]) {
+                                    var acronym = found[0].Value;
+                                    if (found[0].Value.toUpperCase() != found[0].Value) {
                                         var matches = found[0].Value.match(/\b(\w)/g);
                                         acronym = matches.join('');
                                     }
@@ -207,7 +206,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                                 flag += " <label class='tip label " + ele.Key + "' title='" + ele.Value + "'>" + ele.ShortValue + "</label> ";
                             });
                         }
-
                         var displayPredefinedTags = [];
                         var tag = "";
                         if (aData.Tag) {
