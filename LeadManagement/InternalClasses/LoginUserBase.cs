@@ -1643,7 +1643,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                   Parameters.GetString("comments"),
                                                                   String.IsNullOrEmpty(Parameters.GetString("ShouldNotifyAgentByEmail")) ? "Y" : Parameters.GetString("ShouldNotifyAgentByEmail"));
                         return new ProcessActionResult
-                                   {Status = status, Message = "", Data = new {lead=GetLead(Parameters.GetInt("idlead"))}};
+                                   {Status = status, Message = "", Data = new {lead = GetLead(Parameters.GetInt("idlead"))}};
 
                         #endregion
 

@@ -271,38 +271,38 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                             };
 
                             if (count == 0) {
-                               setPopover("No Data", title, me, "#popover_" + idlead);
+                                setPopover("No Data", title, me, "#popover_" + idlead);
                             } else {
-                            api.getLeadDetail(idlead, function (responsedata) {
-                                if (responsedata.Status) {
+                                api.getLeadDetail(idlead, function (responsedata) {
+                                    if (responsedata.Status) {
 
-                                    var contactListings = responsedata.Data.lead.ContactListings;
-                                    var savedListings = responsedata.Data.lead.SavedListings;
-                                    var savedSearches = responsedata.Data.lead.SavedSearches;
-                                    var listingSearches = responsedata.Data.lead.ListingSearchCampaigns.map(function (ele) {
-                                        return { SEOUrl: "/CampaignDetail/" + ele.Id, DisplayTitle: ele.Name , Active: ele.Active };
-                                    });
-                                    
-                                    var data = {};
-                                    if (savedType.indexOf("contact-listings") > 0) {
-                                        data["Listings"] = contactListings;
-                                    } else if (savedType.indexOf("saved-listings") > 0) {
-                                        data["Listings"] = savedListings;
-                                    } else if (savedType.indexOf("saved-searches") > 0) {
-                                        data["Listings"] = savedSearches;
-                                    } else if (savedType.indexOf("listing-searches") > 0) {
-                                        data["Listings"] = listingSearches;
+                                        var contactListings = responsedata.Data.lead.ContactListings;
+                                        var savedListings = responsedata.Data.lead.SavedListings;
+                                        var savedSearches = responsedata.Data.lead.SavedSearches;
+                                        var listingSearches = responsedata.Data.lead.ListingSearchCampaigns.map(function (ele) {
+                                            return { SEOUrl: "/CampaignDetail/" + ele.Id, DisplayTitle: ele.Name, Active: ele.Active };
+                                        });
+
+                                        var data = {};
+                                        if (savedType.indexOf("contact-listings") > 0) {
+                                            data["Listings"] = contactListings;
+                                        } else if (savedType.indexOf("saved-listings") > 0) {
+                                            data["Listings"] = savedListings;
+                                        } else if (savedType.indexOf("saved-searches") > 0) {
+                                            data["Listings"] = savedSearches;
+                                        } else if (savedType.indexOf("listing-searches") > 0) {
+                                            data["Listings"] = listingSearches;
+                                        }
+                                        //                                    data["WrapperActive"] = function () {
+                                        //                                        return function (text, render) {
+                                        //                                            if (render(text) == "N") return "  ";
+                                        //                                            else return "";
+                                        //                                        };
+                                        //                                    };
+                                        var html = Mustache.render($("#tpl_portfolio").html(), data);
+                                        setPopover(html, title, me, "#popover_" + idlead);
                                     }
-//                                    data["WrapperActive"] = function () {
-//                                        return function (text, render) {
-//                                            if (render(text) == "N") return "  ";
-//                                            else return "";
-//                                        };
-//                                    };
-                                    var html = Mustache.render($("#tpl_portfolio").html(), data);
-                                    setPopover(html, title, me, "#popover_" + idlead);
-                                }
-                            });
+                                });
                             }
 
                         });
@@ -1176,6 +1176,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                                     modalComplete(result);
                                     if (result.Status) {
                                         var aData = result.Data.lead;
+                                        //console.log(aData);
                                         aData["LeadType"] = paddingWithZeros(aData["LeadType"]);
                                         if (config.enableGTS) {
                                             aData["AgentCount"] = 0;

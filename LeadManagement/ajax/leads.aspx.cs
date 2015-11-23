@@ -310,6 +310,20 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.Update:
                 case PageAction.DeleteLead:
                 case PageAction.UpdateLeadStatus:
+                    {Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
+                    if (lead == null)
+                    {
+                        //set error 500
+                        HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
+                    }
+                    else
+                    {
+                        actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                    }
+                    break;
+
+                    }
                 case PageAction.XcelerateConnect:
                 {
                         Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
