@@ -90,7 +90,8 @@
             "isPrivate": "N",
             "allowUpdate": false,
             "startTime": "9:00 AM",
-            "endTime": "9:30 AM"
+            "endTime": "9:30 AM",
+            ListingTitle: ""
         }, modalOptions);
 
         api.setViewCache("add", false);
@@ -226,7 +227,7 @@
 
     calendarManager.reloadEvents = function () {
         var setAllDay = { "N": false, "Y": true };
-        var c = $('#myCalendar')
+        var c = $('#myCalendar');
         api.getCalendarEvents({}, function (response) {
             if (response.Status) {
                 var data = response.Data.calendarEvents;
@@ -247,7 +248,8 @@
                         className: (l.AllowUpdate == "Y") ? "" : "disabled",
                         editable: (l.AllowUpdate == "Y"),
                         backgroundColor: (l.AllowUpdate == "Y") ? "" : "olive",
-                        idrecurringevent: l.IdRecurringEvent
+                        idrecurringevent: l.IdRecurringEvent,
+                        ListingTitle: l.ListingTitle
                     });
                 });
                 c.fullCalendar('removeEvents');
@@ -303,8 +305,9 @@
             "startTime": "9:00 AM",
             "endTime": "9:30 AM"
         }, modalOptions);
+        console.log(modalOptions);
         var loadModal = function (leads) {
-            var modal = UIManager.loadModal('modal-add-event', { "leads": leads, "isMobile": config.isMobile, "listingAddress": modalOptions.listingAddress }, modalOptions, modalCallback);
+            var modal = UIManager.loadModal('modal-add-event', { "leads": leads, "isMobile": config.isMobile, "ListingTitle": modalOptions.ListingTitle }, modalOptions, modalCallback);
             if (!modal.loaded) {
                 var showAll = true,
                     showRepeat = true;
@@ -324,25 +327,25 @@
                     showRepeat = y;
                 };
 
-                var interval = function (){                    
+                var interval = function () {
                     //we set default start/end dates based on repeat type
                     var type = modal.find(".js-repeat-type").val(),
                         endDate = modal.find(".js-end-date"),
                         startDate = $.fullCalendar.formatDate(new Date(), "M/d/yyyy");
                     modal.find(".js-start-date").val(startDate);
-                    switch (type){
+                    switch (type) {
                         case "Daily":
                             endDate.val($.fullCalendar.formatDate(new Date(moment(startDate).add(7, 'd')), "M/d/yyyy"));
-                        break;
+                            break;
                         case "Weekly":
                             endDate.val($.fullCalendar.formatDate(new Date(moment(startDate).add(8, 'w')), "M/d/yyyy"));
-                        break;
+                            break;
                         case "Monthly":
                             endDate.val($.fullCalendar.formatDate(new Date(moment(startDate).add(6, 'M')), "M/d/yyyy"));
-                        break;
+                            break;
                         case "Yearly":
                             endDate.val($.fullCalendar.formatDate(new Date(moment(startDate).add(5, 'y')), "M/d/yyyy"));
-                        break;
+                            break;
                     }
                 };
 
@@ -402,7 +405,7 @@
 
         if (modalOptions.idLead && modalOptions.leadName) {
             loadModal([{ IdLead: modalOptions.idLead, Name: modalOptions.leadName}]);
-        } else if (modalOptions.listingAddress != "") {
+        } else if (modalOptions.ListingTitle != "") {
             loadModal([]);
         }
         else {

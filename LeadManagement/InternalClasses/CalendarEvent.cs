@@ -24,6 +24,7 @@ namespace Gabriels.CRM.LeadManagement
         public int IdEventType { get; set; }
         public int IdContact { get; set; }
         public int IdEventStatus { get; set; }
+        public string ListingTitle { get; set;  }
 
 
         #endregion
@@ -52,6 +53,7 @@ namespace Gabriels.CRM.LeadManagement
             IdEventStatus = Convert.ToInt32(Record["IdEventStatus"]);
             AllowUpdate = Convert.ToChar(Record["AllowUpdate"]);
             IdRecurringEvent = Convert.ToInt32(Record["IdRecurringEvent"]);
+            ListingTitle = Convert.ToString(Record["ListingTitle"]);
         }
 
 

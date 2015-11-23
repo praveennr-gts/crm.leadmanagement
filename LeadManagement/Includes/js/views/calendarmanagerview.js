@@ -35,7 +35,8 @@
                             className: (l.AllowUpdate == "Y") ? "" : "disabled",
                             editable: (l.AllowUpdate == "Y"),
                             backgroundColor: (l.AllowUpdate == "Y") ? "" : "olive",
-                            idrecurringevent: l.IdRecurringEvent
+                            idrecurringevent: l.IdRecurringEvent,
+                            ListingTitle: l.ListingTitle
                         });
                     });
 
@@ -65,7 +66,7 @@
                                 updateEvent(event);
                         },
                         eventDrop: function (event) {
-                            
+
                             if (event.eventstatus == 10)
                                 updateEvent(event);
                         }
@@ -119,7 +120,8 @@
             var setAllDay = { "N": false, "Y": true };
             var setRepeat = { "N": false, "Y": true };
             var allowUpdate = event.allowUpdate;
-            var idrecurringevent =  event.idrecurringevent;
+            var idrecurringevent = event.idrecurringevent;
+            var ListingTitle = event.ListingTitle || "";
 
             if (!enddate) endtime = date + " 11:30:00 PM";
             else endtime = calendarManager.formatTime(enddate);
@@ -137,9 +139,10 @@
                 "status": status,
                 "allowUpdate": allowUpdate == "N" ? false : true,
                 "isallday": (isallday) ? "Y" : "N",
-                "idRecurringEvent": idrecurringevent
+                "idRecurringEvent": idrecurringevent,
+                "ListingTitle": ListingTitle
             };
-
+            console.log(modalOptions);
             var callback;
             var calendar = $("#myCalendar");
             if (allowUpdate == "N") {
@@ -156,7 +159,7 @@
                             calendar.fullCalendar('removeEvents', event._id);
                             break;
                         default:
-                            if (repeat){
+                            if (repeat) {
                                 calendarManager.reloadEvents();
                             } else {
                                 //edit itself

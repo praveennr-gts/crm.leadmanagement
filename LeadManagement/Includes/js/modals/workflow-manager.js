@@ -9,6 +9,9 @@
             var defaultWorkflowSettings = {
                 idlead: null,
                 idlisting: null,
+                PropertyThumbnail: null,
+                Channel: null,
+                DisplayAddress:null,
                 type: 50,
                 dripCampaigns: []
             };
@@ -44,6 +47,9 @@
                         function (formData, modalComplete) {
                             var params = $.extend({}, { idlead: workflowDefaults.idlead,
                                 idlisting: workflowDefaults.idlisting,
+                                PropertyThumbnail: workflowDefaults.PropertyThumbnail,
+                                Channel: workflowDefaults.Channel,
+                                DisplayAddress: workflowDefaults.DisplayAddress,
                                 type: workflowDefaults.type
                             }, formData);
 

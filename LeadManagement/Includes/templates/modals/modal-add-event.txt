@@ -224,13 +224,13 @@
                            </div>
                        </div>
                        {{/leads.0}}
-                       {{#listingAddress}}
+                       {{#ListingTitle}}
                        <div class="col-lg-6">
                            <div class="form-group">
                                <label class="text-info">{{.}}</label>
                            </div>
                        </div>
-                       {{/listingAddress}}
+                       {{/ListingTitle}}
                        <div class="col-lg-6">
                            <div class="form-group">
                                <label>Privacy:</label>

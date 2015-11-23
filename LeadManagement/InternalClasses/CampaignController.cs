@@ -606,10 +606,34 @@ namespace Gabriels.CRM.LeadManagement
         }
 
 
-        public static bool AddDripMarketingCompaign(int IdLead, int IdDripMarketingWorkflow, string CreatedBy, string StartDate, string IdListing, 
+        public static bool AddDripMarketingCompaign(int IdLead, 
+            int IdDripMarketingWorkflow, 
+            string CreatedBy, 
+            string StartDate, 
+            string IdListing, 
+            string PropertyThumbnail,
+            string Channel, 
+            string DisplayAddress,
             int IdAccount, int IdAccountGroup, string IdAgent, int IdCampaignType)
         {
-            SqlParameter[] parameters = new SqlParameter[]
+            try
+            {
+                SqlParameter[] parameters;
+                int rowsAffected = 0;
+                if(IdListing!=null)
+                {
+                    parameters = new SqlParameter[]
+                                                {
+                                                    new SqlParameter("@IdRecord", IdListing),
+                                                    new SqlParameter("@PropertyThumbnail", PropertyThumbnail),
+                                                    new SqlParameter("@Channel", Channel),
+                                                    new SqlParameter("@Title", DisplayAddress )
+                                                };
+
+                    DbHelperSQL.RunProcedure("usp_Utility_AppendRecordLookup", parameters, out rowsAffected);
+                }
+               
+                parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdLead", IdLead),
                                                 new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow),
@@ -622,9 +646,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdAgent", String.IsNullOrEmpty(IdAgent)? "":IdAgent),
                                                 new SqlParameter("@IdCampaignType", IdCampaignType)
                                             };
-            try
-            {
-                int rowsAffected = 0;
+            
                 DbHelperSQL.RunProcedure("usp_CRM_CreateCampaign_DripMarketing", parameters, out rowsAffected);
                 return (rowsAffected > 0);
             }

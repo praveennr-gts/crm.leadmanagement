@@ -451,7 +451,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                  var date = event[0].StartDate.split(" ")[0];
                  var starttime = calendarManager.formatTime(event[0].StartDate);
                  var endtime = calendarManager.formatTime(event[0].EndDate);
-
+                 var ListingTitle = event[0].ListingTitle;
 
                  var getListingCalendarEvents = $.proxy(this.getListingCalendarEvents, this);
 
@@ -468,7 +468,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                      "isallday": isallday,
                      "allowUpdate": allowUpdate == "N" ? false : true,
                      "idevent": idCalendarEvent,
-                     "listingAddress": api.getViewCache("addressDisplay")
+                     "ListingTitle": ListingTitle || api.getViewCache("addressDisplay") //for the previously saved events we may not have the listing lookup entry for listing address....
                  };
                  var modal = calendarManager.editEvent(event, modalOptions, getListingCalendarEvents);
              }
@@ -507,8 +507,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                      action_nav: function () {
                          var nav = $("#" + this.id).data("navigation");
                          var to = $("#" + this.id).data("to");
-                         console.log(nav);
-                         console.log(to);
                          api.setViewCache("lastDateClickedYear", to.year);
                          api.setViewCache("lastDateClickedMonth", to.month);
                      },
@@ -568,7 +566,11 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
          addDripCampaign: function () {
              // callback - what do we do after workflow is added
              if (!this.wofkflow_manager) {
-                 this.wofkflow_manager = new workflowManager({ idlisting: api.getViewCache("idListing"),
+                 this.wofkflow_manager = new workflowManager({
+                     idlisting: api.getViewCache("idListing"),
+                     Channel: api.getViewCache("channel"),
+                     DisplayAddress: api.getViewCache("addressDisplay"),
+                     PropertyThumbnail: api.getViewCache("propertyThumbnail"),
                      type: 60,
                      dripCampaigns: api.getViewCache("listingData").DripMarketingCampaigns
                  });
@@ -744,13 +746,13 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
          },
          getListingImpressions: function (mode) {
              var getListingImpressionsChart = $.proxy(this.getListingImpressionsChart, this);
-             
+
              this.getListingImpressionReportData(mode, "impressions", function (html) {
                  $("#Impressions").html(html);
                  $(".uniform").uniform();
                  getListingImpressionsChart(document.getElementById('ImpressionsChart'));
              });
-             
+
 
          },
          printImpressions: function () {
