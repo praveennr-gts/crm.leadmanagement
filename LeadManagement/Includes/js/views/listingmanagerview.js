@@ -559,14 +559,15 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
 
             for (key in displayFilters) {
 
-                if (displayFilters[key] !== "" &&
-                    ((displayFilters[key] !== (api.getViewCache("curSymbol") + "0") && key.toUpperCase() == "PRICEMIN") ||
-                    (displayFilters[key] !== (api.getViewCache("curSymbol") + "Max") && key.toUpperCase() == "PRICEMAX") ) &&
+                if ((displayFilters[key] !== "" &&
+                    displayFilters[key] !== (api.getViewCache("curSymbol") + "0") &&
+                    displayFilters[key] !== (api.getViewCache("curSymbol") + "Max") &&
                     displayFilters[key] !== "0+" &&
                     displayFilters[key] !== "0 sq.ft." &&
                     displayFilters[key] !== "Max sq.ft." &&
                     displayFilters[key] !== "0 sq.m." &&
-                    displayFilters[key] !== "Max sq.m.") {
+                    displayFilters[key] !== "Max sq.m.") || 
+                    (displayFilters[key] == (api.getViewCache("curSymbol") + "0") && key.toUpperCase()=="PRICEMAX") ) {
 
                     var ele = $("<a/>").data("filter", key).addClass("filter label label-blue").attr("href", "javascript:void(0)").html("<i class='icon-remove'></i>");
 

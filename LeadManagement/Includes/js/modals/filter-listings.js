@@ -436,6 +436,7 @@
             $.each($("#multilocation .location"), function (ind, ele) {
                 locations.push($(ele).data("id"));
             });
+            
             //pricemin, pricemax
 
             //            var priceRangeArr = $(".ranged-slider-ui.normal.price").slider("values");
@@ -448,16 +449,12 @@
 
             var min = parseInt($("[name=pricemin]").val().split('|')[0]);
             var max = parseInt($("[name=pricemax]").val().split('|')[0]);
-            var pricemin = $("[name=pricemin]").val();
-            var pricemax = $("[name=pricemax]").val();
             var temp;
             if (min > max) {
                 temp = $("[name=pricemin]").val();
                 formData["pricemin"] = $("[name=pricemax]").val();
                 formData["pricemax"] = temp;
             }
-            console.log(pricemin);
-            console.log(pricemax);
             //sqfeetmin, sqfeetmax
             var sqfeetmin = wizardDefaults["sizemin"];
             var sqfeetmax = wizardDefaults["sizemax"];
@@ -481,8 +478,7 @@
                 formData["si"] = "";
             }
             console.log(formData);
-            var sel = $.extend({}, wizardDefaults,
-                { sizemin: sqfeetmin, sizemax: sqfeetmax, location: JSON.stringify(locations) }, formData);
+            var sel = $.extend({}, wizardDefaults,{ sizemin: sqfeetmin, sizemax: sqfeetmax, location: JSON.stringify(locations) }, formData);
 
             return sel;
         };
