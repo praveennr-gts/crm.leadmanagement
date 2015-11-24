@@ -46,7 +46,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 var showLeadRouting = !config.enableGTS && api.getUserType() == "Broker";
                 var showAllPortfolioUsers = !config.enableGTS && api.getUserType() == "Broker";
                 //setting leads to agent's filtered leads by default for agent login
-
+                var hideAgentColumn = (!config.allowAgentAccessBrokerContacts && api.getUserType() == "Agent");
                 var typingFlag = false;
                 if (config.allowAgentAccessBrokerContacts) {
                     api.getUserDetail(function (user) {
@@ -228,12 +228,13 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                         var actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.IdAgent, isMobile: false}] };
                         var actionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: actionContext });
 
+                        var ind = hideAgentColumn ? 4 : 5;
                         if (!config.enableGTS) {
                             var infoContext = { IdLead: aData.IdLead, ContactListingsCount: aData.ContactListingsCount, SavedListingsCount: aData.SavedListingsCount, SavedSearchesCount: aData.SavedSearchesCount, ListingSearchesCount: aData.ListingSearchesCount };
                             var infohtml = UIManager.getTemplate({ path: "misc/", template: "portfolio", data: infoContext });
-                            $('td:eq(5)', nRow).html(infohtml);
+                            $('td:eq('+ind+')', nRow).html(infohtml);
                         }
-                        $('td:eq(6)', nRow).html(actionhtml);
+                        $('td:eq('+(ind+1)+')', nRow).html(actionhtml);
 
 
                         //popover
@@ -315,10 +316,12 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 });
 
                 api.getViewCache("addon").sortDefaultByLeadStatus();
+                if (hideAgentColumn) oTable.column(4).visible(false); // hide agent column for agent login
                 oTable.column(7).visible(false); //Tag
                 oTable.column(8).visible(false); //LeadType
                 oTable.column(9).visible(false); //Flag
                 oTable.column(10).visible(false); //LeadStatus
+
 
                 $.each($(".show-browser th"), function (ind, oTh) {
                     $(oTh).html($("<div/>").html($(oTh).html()));
@@ -326,7 +329,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
 
                 $(".dataTables_length select").uniform();
 
-                $("#myLeads .table-header").append('<div id="tableFilter" class="clearfix"><input type="text" placeholder="Search" /></div>');
+                $("#myLeads .table-header").append('<div id="tableFilter" class="clearfix"><input type="text" placeholder="Search Name" /></div>');
                 $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
                 $("#leadStatus").append(this.loadSelect()).find(".title").hide();
 
