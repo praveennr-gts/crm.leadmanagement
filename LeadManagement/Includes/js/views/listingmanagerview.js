@@ -16,7 +16,6 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                 api.setViewCache("agentListings", (options["id"] == "AgentListings"));
                 me.filter = null;
                 me.wizardDripEmail = null;
-
                 me.render(options);
             });
 
@@ -35,6 +34,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             $("#btn_saveCampaign").hide();
             $("#btn_showAgentList").hide();
             api.getViewCache("addon").init();
+            api.getViewCache("addon").loadDefaultFilter();
             this.loadLastFilter();
 
             return this;
@@ -120,7 +120,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                 ],
                 "columnDefs": [
                     { "type": "currency", "targets": [5] },
-                    { "orderable": false, "targets": [2,8] },
+                    { "orderable": false, "targets": [2, 8] },
                     { "className": "center", "targets": [8] }
                 ],
                 "rowCallback": function (nRow, aData) {
@@ -177,6 +177,9 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
 
 
             UIManager.formatView(this);
+
+
+
         },
 
         renderMobile: function (options) {
@@ -482,7 +485,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             });
         },
         filterCallback: function (selectedFilters) {
-        
+
             var formDataFilters = {};
             var displayFilters = {};
 
@@ -493,20 +496,21 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             if (overlay.length == 0) {
                 $("<div class='overlay'><i class='icon-spinner icon-spin'></i></div>").css({ height: height, top: top }).appendTo($("#myListings table"));
             }
+
+            if (selectedFilters["location"]) {
+                try {
+                    selectedFilters["location"] = JSON.parse(selectedFilters["location"]);
+                } catch (ex) {
+                    selectedFilters["location"] = "";
+                }
+            }
+
             api.saveSessionData("selectedFilters", selectedFilters);
             for (var key in selectedFilters) {
 
                 var arrKeyValues = [];
                 var arrKeyNames = [];
-                
-                if (key == "location") {
-                    try {
-                        selectedFilters["location"] = JSON.parse(selectedFilters["location"]);
-                    } catch (ex) {
-                       
-                        selectedFilters["location"] = [];
-                    }
-                }
+
 
                 if (typeof selectedFilters[key] == "object") {
                     //for multiselect 
@@ -552,10 +556,12 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
 
             $("#saveCampaignFilters").html("");
             var display = [];
+
             for (key in displayFilters) {
+
                 if (displayFilters[key] !== "" &&
-                    displayFilters[key] !== (api.getViewCache("curSymbol") + "0") &&
-                    displayFilters[key] !== (api.getViewCache("curSymbol") + "Max") &&
+                    ((displayFilters[key] !== (api.getViewCache("curSymbol") + "0") && key.toUpperCase() == "PRICEMIN") ||
+                    (displayFilters[key] !== (api.getViewCache("curSymbol") + "Max") && key.toUpperCase() == "PRICEMAX") ) &&
                     displayFilters[key] !== "0+" &&
                     displayFilters[key] !== "0 sq.ft." &&
                     displayFilters[key] !== "Max sq.ft." &&
@@ -593,7 +599,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                 $("#btn_saveCampaign").show(); //show campaign button only if other than custom filters selected as well
             }
 
-            
+
             //api.saveSessionData("selectedFilters", selectedFilters);
             api.setViewCache("selectedFilters", selectedFilters);
 
@@ -605,9 +611,10 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
 
         },
         loadLastFilter: function () {
+            console.log("here");
             var recentFilters = api.loadSessionData("selectedFilters");
             if (recentFilters != null) {
-                console.log("setting filter");
+                console.log(JSON.stringify(recentFilters));
                 this.filter = new filter("Filter Listings", recentFilters, $("#filters"), $("<div/>").append("<i class='icon-spinner icon-spin'></i><span> Loading Filters...</span>"));
                 this.filterCallback(recentFilters);
             }

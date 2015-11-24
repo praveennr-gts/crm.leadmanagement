@@ -31,6 +31,10 @@ define(["config", "api"], function (config, api) {
                 api.setViewCache("curSymbol", "$");
             }
         },
+        offlinelistingmanagerview: {
+            init: function () {
+            }
+        },
         leadmanagerview: {
 
             init: function (options) {
@@ -66,6 +70,9 @@ define(["config", "api"], function (config, api) {
         listingmanagerview: {
             init: function () {
                 api.setViewCache("curSymbol", "$");
+            },
+            loadDefaultFilter: function () {
+                return;
             }
         },
         listingdetailview: {

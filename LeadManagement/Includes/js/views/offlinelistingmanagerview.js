@@ -1,17 +1,21 @@
-﻿define(["uimanager", "mustache", "api", "modals/filter-listings", "modals/drip-email-new", "modals/xcelerateconnect-manager", "backbone", "ckeditor-jquery"], function (UIManager, Mustache, api, filter, dripEmail, xcelerateConnect) {
+﻿define(["uimanager","addonmanager", "mustache", "api", "modals/filter-listings", "modals/drip-email-new", "modals/xcelerateconnect-manager", "backbone", "ckeditor-jquery"], function (UIManager, AddonManager,Mustache, api, filter, dripEmail, xcelerateConnect) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
-            api.setViewCache("selectedListingIds", []);
-            api.setViewCache("leads", null);
-            api.setViewCache("listingsLookup", []);
-            api.setViewCache("filter", null);
-            api.setViewCache("totalListingCount", 0);
-            api.setViewCache("selectedMLSListings", []);
-            this.filter = null;
-            this.wizardDripEmail = null;
-            this.render(options);
+             var me = this;
+            AddonManager.getAddon(options.view, options, function(addon) {
+                api.setViewCache("addon", addon);
+                api.setViewCache("selectedListingIds", []);
+                api.setViewCache("leads", null);
+                api.setViewCache("listingsLookup", []);
+                api.setViewCache("filter", null);
+                api.setViewCache("totalListingCount", 0);
+                api.setViewCache("selectedMLSListings", []);
+                me.filter = null;
+                me.wizardDripEmail = null;
+                me.render(options);
+            });
         },
 
         render: function (options) {
@@ -25,6 +29,7 @@
             }
             $("#btn_saveCampaign").hide();
             $("#btn_showAgentList").hide();
+            api.getViewCache("addon").init();
             return this;
         },
 
@@ -493,8 +498,8 @@
             var display = [];
             for (key in displayFilters) {
                 if (displayFilters[key] !== "" &&
-                    displayFilters[key] !== "$0" &&
-                    displayFilters[key] !== "$Max" &&
+                    ((displayFilters[key] !== (api.getViewCache("curSymbol") + "0") && key.toUpperCase() == "PRICEMIN") ||
+                    (displayFilters[key] !== (api.getViewCache("curSymbol") + "Max") && key.toUpperCase() == "PRICEMAX")) &&
                     displayFilters[key] !== "0+" &&
                     displayFilters[key] !== "0 sq.ft." &&
                     displayFilters[key] !== "Max sq.ft." &&

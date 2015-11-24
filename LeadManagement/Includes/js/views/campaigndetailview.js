@@ -294,8 +294,8 @@
             var ele = "";
             for (key in displayFilters) {
                 if (displayFilters[key] !== "" &&
-                    displayFilters[key] !== (api.getViewCache("curSymbol") + "0") &&
-                    displayFilters[key] !== (api.getViewCache("curSymbol") + "Max") &&
+                    ((displayFilters[key] !== (api.getViewCache("curSymbol") + "0") && key.toUpperCase() == "PRICEMIN") ||
+                    (displayFilters[key] !== (api.getViewCache("curSymbol") + "Max") && key.toUpperCase() == "PRICEMAX")) &&
                     displayFilters[key] !== "0+" &&
                     displayFilters[key] !== "0 sq.ft." &&
                     displayFilters[key] !== "Max sq.ft." &&

@@ -162,7 +162,8 @@ function nFormatter(num, curSymbol) {
     curSymbol = curSymbol || "$";
     if (Number(num) == NaN) return num;
     if (num == 0) return curSymbol + "0";
-    if (num == 999000000) return curSymbol + "Max";
+    //console.log(num);
+    if (num >= 999000000) return curSymbol + "Max";
     if (num >= 1000000) return curSymbol + (num / 1000000).toFixed(1) + 'M';
     if (num >= 1000) return curSymbol + (num / 1000).toFixed(1) + 'K';
     return curSymbol + num;

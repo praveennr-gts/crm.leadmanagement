@@ -19,7 +19,9 @@
         this.removeAll = function (callback) {
             setWizardDefaults({});
             selectedFilters = {};
-            callback(selectedFilters);
+            console.log(selectedFilters);
+            callback({});
+
         };
 
         this.remove = function (filterkey, callback) {
@@ -29,7 +31,7 @@
                 $("#si").val("address").change();
                 $.uniform.update();
             }
-            selectedFilters.location = JSON.stringify((filterkey == "location") ? [] : selectedFilters.location);
+            selectedFilters.location = (filterkey == "location") ? "" : JSON.stringify(selectedFilters.location);
             callback(selectedFilters);
         };
         this.showModal = function (callback, defaults) {
@@ -56,23 +58,27 @@
                     $("#multilocation").append(locationEle(loc, loc.split("|")[1]));
                 });
 
-                var pricemin = selectedFilters["pricemin"];
-                var pricemax = selectedFilters["pricemax"];
+                var min = parseInt(selectedFilters["pricemin"].split("|")[0]);
+                var max = parseInt(selectedFilters["pricemax"].split("|")[0]);
 
+                $(".formatMoney-min").val(formatMoney(Number(min), 0, "") == "0" ? "" : formatMoney(Number(min), 0, ""));
+                $(".formatMoney-max").val(formatMoney(Number(max), 0, "") == "999,000,000" ? "" : formatMoney(Number(max), 0, ""));
 
-                $(".ranged-slider-label.price").html(pricemin.split("|")[1] + "-" + pricemax.split("|")[1]);
+                updatePrice(min, max);
 
-                var min = 0;
-                var max = priceLookup.length - 1;
-                $.each(priceLookup, function (ind, value) {
-                    if (value == pricemin.split("|")[0]) {
-                        min = ind;
-                    }
-                    if (value == pricemax.split("|")[0]) {
-                        max = ind;
-                    }
-                });
-                $(".ranged-slider-ui.normal.price").slider('option', 'values', [min, max]);
+                //                $(".ranged-slider-label.price").html(pricemin.split("|")[1] + "-" + pricemax.split("|")[1]);
+
+                //                var min = 0;
+                //                var max = priceLookup.length - 1;
+                //                $.each(priceLookup, function (ind, value) {
+                //                    if (value == pricemin.split("|")[0]) {
+                //                        min = ind;
+                //                    }
+                //                    if (value == pricemax.split("|")[0]) {
+                //                        max = ind;
+                //                    }
+                //                });
+                //                $(".ranged-slider-ui.normal.price").slider('option', 'values', [min, max]);
 
                 var minparts = selectedFilters["sizemin"].split("|");
                 var maxparts = selectedFilters["sizemax"].split("|");
@@ -121,7 +127,7 @@
                         wizardContext = {
                             "title": title,
                             "submitText": "Apply",
-                            "showPreview":false,
+                            "showPreview": false,
                             "wrapped": function () {
                                 return function (text, render) {
                                     if (render(text) == "Local MLS Listings") {
@@ -134,7 +140,7 @@
                             wizardContext["showPreview"] = true;
                             wizardContext["submitText"] = "Add Listing Alert";
                         }
-                        
+
                         for (var key in result.Data.filters) {
                             if (result.Data.filters.hasOwnProperty(key)) {
                                 wizardContext[key.replace(" ", "").toLowerCase()] = result.Data.filters[key];
@@ -145,7 +151,7 @@
                         if (wizardContext["customfilters"] && title.indexOf("Listings") > -1) {
                             wizardContext["showCustomFilters"] = true;
                         }
-                        
+
 
                         initializeModal(callback);
                     }
@@ -196,6 +202,7 @@
                 function (formData, modalComplete) {
                     modalComplete(formData, false);
                     selectedFilters = getSelectedFilters(formData);
+                    console.log(selectedFilters);
                     callback(selectedFilters);
                 }, true);
 
@@ -207,7 +214,7 @@
                     selectedFilters = getSelectedFilters(formData);
                     api.saveSessionData("selectedFilters", selectedFilters);
                     window.open('/ListingManager', "_blank");
-                    
+
                 });
 
                 modal.on("click", ".remove", function (e) {
@@ -268,9 +275,8 @@
             //this is to make sure that old (single location) filter will open - multilocation saves the filter as array
             //single saved it as flat string value
 
-            var locations = wizardDefaults["location"] || [];
+            var locations = wizardDefaults["location"] || "";
             if (typeof locations == "string" && locations != "") {
-                //single location
                 $("#multilocation").append(locationEle(locations, locations.split("|")[1]));
             } else {
                 $.each(locations, function (ind, loc) {
@@ -300,20 +306,51 @@
 
             var defaultPriceMin = parseInt(wizardDefaults["pricemin"].split("|")[0]);
             var defaultPriceMax = parseInt(wizardDefaults["pricemax"].split("|")[0]);
-            var min = $.inArray(defaultPriceMin, priceLookup);
-            var max = $.inArray(defaultPriceMax, priceLookup);
 
-            $(".ranged-slider-ui.normal.price").slider({
-                range: true,
-                min: 0,
-                max: priceLookup.length - 1,
-                step: 1,
-                values: [min, max],
-                slide: function (event, ui) {
-                    updatePriceSliderLabel(ui.values[0], ui.values[1]);
+            $(".formatMoney-min").val(formatMoney(Number(defaultPriceMin), 0, "") == "0" ? "" : formatMoney(Number(defaultPriceMin), 0, ""));
+            $(".formatMoney-max").val(formatMoney(Number(defaultPriceMax), 0, "") == "999,000,000" ? "" : formatMoney(Number(defaultPriceMax), 0, ""));
+
+            $(".formatMoney-min").on("keyup", function () {
+                if ($(this).val() == '') {
+                    updatePrice(0, parseInt($("[name=pricemax]").val().split("|")[0]));
+                    return;
+                }
+                var val = $(this).val().replace(/\D/g, '');
+                if (Number(val) != NaN) {
+                    $(this).val(formatMoney(Number(val), 0, ""));
+                    updatePrice(parseInt(val), parseInt($("[name=pricemax]").val().split("|")[0]));
+                }
+
+            });
+
+            $(".formatMoney-max").on("keyup", function () {
+                if ($(this).val() == '') {
+                    updatePrice(parseInt($("[name=pricemin]").val().split("|")[0]), 999000000);
+                    return;
+                }
+                var val = $(this).val().replace(/\D/g, '');
+                if (Number(val) != NaN) {
+                    $(this).val(formatMoney(Number(val), 0, ""));
+                    updatePrice(parseInt($("[name=pricemin]").val().split("|")[0]), parseInt(val));
                 }
             });
 
+            //            var defaultPriceMin = parseInt(wizardDefaults["pricemin"].split("|")[0]);
+            //            var defaultPriceMax = parseInt(wizardDefaults["pricemax"].split("|")[0]);
+            //            var min = $.inArray(defaultPriceMin, priceLookup);
+            //            var max = $.inArray(defaultPriceMax, priceLookup);
+
+            /*            $(".ranged-slider-ui.normal.price").slider({
+            range: true,
+            min: 0,
+            max: priceLookup.length - 1,
+            step: 1,
+            values: [min, max],
+            slide: function (event, ui) {
+            updatePriceSliderLabel(ui.values[0], ui.values[1]);
+            }
+            });
+            */
             var defaulSqFeetMin = parseInt(wizardDefaults["sizemin"].split("|")[0]);
             var defaulSqFeetMax = parseInt(wizardDefaults["sizemax"].split("|")[0]);
             var smin = $.inArray(defaulSqFeetMin, sqfeetLookup);
@@ -348,17 +385,25 @@
             });
 
 
-            updatePriceSliderLabel(min, max);
+            // updatePriceSliderLabel(min, max);
+            updatePrice(defaultPriceMin, defaultPriceMax);
             updateSqFeetSliderLabel(smin, smax);
             updateSqMeterSliderLabel(mmin, mmax);
 
             modal.modal("show");
 
         };
+        function updatePrice(min, max) {
+            var sliderLabel = $(".ranged-slider-label.price");
+            sliderLabel.html(nFormatter(min, api.getViewCache("curSymbol")) + "-" + nFormatter(max, api.getViewCache("curSymbol")));
+            $("[name=pricemin]").val(min + "|" + nFormatter(min, api.getViewCache("curSymbol")));
+            $("[name=pricemax]").val(max + "|" + nFormatter(max, api.getViewCache("curSymbol")));
 
+        };
         function updatePriceSliderLabel(min, max) {
             var sliderLabel = $(".ranged-slider-label.price");
             sliderLabel.html(nFormatter(priceLookup[min], api.getViewCache("curSymbol")) + "-" + nFormatter(priceLookup[max], api.getViewCache("curSymbol")));
+
         };
         function updateSqFeetSliderLabel(min, max) {
             var sliderLabel = $(".ranged-slider-label.sqfeetinterior");
@@ -393,12 +438,26 @@
             });
             //pricemin, pricemax
 
-            var priceRangeArr = $(".ranged-slider-ui.normal.price").slider("values");
-            var pricemin = priceLookup[priceRangeArr[0]];
-            pricemin = pricemin + "|" + nFormatter(pricemin, api.getViewCache("curSymbol"));
-            var pricemax = priceLookup[priceRangeArr[1]];
-            pricemax = pricemax + "|" + nFormatter(pricemax, api.getViewCache("curSymbol"));
+            //            var priceRangeArr = $(".ranged-slider-ui.normal.price").slider("values");
+            //            var pricemin = priceLookup[priceRangeArr[0]];
+            //            pricemin = pricemin + "|" + nFormatter(pricemin, api.getViewCache("curSymbol"));
+            //            var pricemax = priceLookup[priceRangeArr[1]];
+            //            pricemax = pricemax + "|" + nFormatter(pricemax, api.getViewCache("curSymbol"));
 
+
+
+            var min = parseInt($("[name=pricemin]").val().split('|')[0]);
+            var max = parseInt($("[name=pricemax]").val().split('|')[0]);
+            var pricemin = $("[name=pricemin]").val();
+            var pricemax = $("[name=pricemax]").val();
+            var temp;
+            if (min > max) {
+                temp = $("[name=pricemin]").val();
+                formData["pricemin"] = $("[name=pricemax]").val();
+                formData["pricemax"] = temp;
+            }
+            console.log(pricemin);
+            console.log(pricemax);
             //sqfeetmin, sqfeetmax
             var sqfeetmin = wizardDefaults["sizemin"];
             var sqfeetmax = wizardDefaults["sizemax"];
@@ -421,7 +480,10 @@
             if (formData["keyword"] == "") {
                 formData["si"] = "";
             }
-            var sel = $.extend({}, wizardDefaults, { pricemin: pricemin, pricemax: pricemax, sizemin: sqfeetmin, sizemax: sqfeetmax, location: JSON.stringify(locations) }, formData);
+            console.log(formData);
+            var sel = $.extend({}, wizardDefaults,
+                { sizemin: sqfeetmin, sizemax: sqfeetmax, location: JSON.stringify(locations) }, formData);
+
             return sel;
         };
 

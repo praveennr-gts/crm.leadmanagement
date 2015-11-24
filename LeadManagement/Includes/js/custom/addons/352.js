@@ -16,6 +16,10 @@
     campaignmanagerview.init = function () {
         initListingFilter();
     };
+    var offlinelistingmanagerview = {};
+    offlinelistingmanagerview.init = function () {
+        initListingFilter();
+    };
     var listingdetailview = {};
     listingdetailview.displayListingDetailCREST = function () {
         var rawData = api.getViewCache("rawData");
@@ -108,7 +112,6 @@
 
     function initListingFilter() {
         api.setViewCache("curSymbol", "€");
-        console.log("here");
         api.setViewCache("filterDefaults", {
             "lifestyle": "",
             "propertytype": "",
@@ -180,7 +183,7 @@
             } else if (jsonObj[key] !== null) {
                 el = $("<div class='col-md-12'/>");
                 var o = (key.indexOf("RichText") >= 0) ? $("<div/>").html(value).text() : value;
-                
+
                 el.html("<div class='col-md-3'>" + key + "</div><div class='col-md-9'>" + o + "</div>");
                 cont.append(el);
             }
@@ -195,6 +198,7 @@
         leaddetailview: leaddetailview,
         campaigndetailview: campaigndetailview,
         campaignmanagerview: campaignmanagerview,
-        listingdetailview: listingdetailview
+        listingdetailview: listingdetailview,
+        offlinelistingmanagerview: offlinelistingmanagerview
     };
 });
