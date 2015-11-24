@@ -300,7 +300,7 @@
                     displayFilters[key] !== "0 sq.ft." &&
                     displayFilters[key] !== "Max sq.ft." &&
                     displayFilters[key] !== "0 sq.m." &&
-                    displayFilters[key] !== "Max sq.m.")||(displayFilters[key] == (api.getViewCache("curSymbol") + "0") && key.toUpperCase()=="PRICEMAX") )) {
+                    displayFilters[key] !== "Max sq.m.") ||(displayFilters[key] == (api.getViewCache("curSymbol") + "0") && key.toUpperCase()=="PRICEMAX") ) {
                     var dKey = key.toUpperCase();
                     if (dKey == "DATASOURCETYPE") {
                         dKey = "LISTINGS";
