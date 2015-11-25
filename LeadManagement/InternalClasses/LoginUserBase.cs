@@ -706,6 +706,54 @@ namespace Gabriels.CRM.LeadManagement
             return ListingController.GetRecommendedListings(RecommendedLeadToken, this.Website);
         }
 
+        public List<AppUserInfo> GetAppUsers()
+        {
+            List<AppUserInfo> users = new List<AppUserInfo>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@IdAccount", IdAccount)
+                                            };
+            try
+            {
+                DataSet userslist = DbHelperSQL.RunProcedure("usp_Admin_GetUsers", parameters, "agents");
+                if (userslist != null)
+                {
+                    users.AddRange(from DataRow record in userslist.Tables[0].Rows select new AppUserInfo(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM usp_Admin_GetUsers  {0} Error ", IdAccount), ex));
+
+            }
+            return users;
+        }
+
+        public List<KeyValuePair<int, string>> GetPermissionGroupsLookup()
+        {
+            List<KeyValuePair<int, string>> groups = new List<KeyValuePair<int, string>>();
+            SqlParameter[] parameters = new SqlParameter[]{};
+            try
+            {
+                DataSet grouplist = DbHelperSQL.RunProcedure("usp_Admin_GetUserPermissionGroups", parameters, "agents");
+                if (grouplist != null)
+                {
+                    groups.AddRange(from DataRow record in grouplist.Tables[0].Rows select new KeyValuePair<int, string>(Convert.ToInt32(record["IdPermissionGroup"]), Convert.ToString(record["GroupName"])));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException("CRM usp_Admin_GetUserPermissionGroups Error ", ex));
+
+            }
+            return groups;
+        }
+
         public List<MassEmailCampaign> GetMassEmails()
         {
             return CampaignController.GetMassEmailCampaign(IdAccountGroup, IdAccount, this.UserType == UserType.Broker? null : this.IdUser);
@@ -2625,6 +2673,43 @@ namespace Gabriels.CRM.LeadManagement
                             Parameters.GetString("WidgetConfiguration"));
                         return new ProcessActionResult { Status = status, Message = (status) ? "" : "Success updating widget configuration", Data = null };
 
+                        #endregion
+
+                        #region UpdateAppUser
+                        case PageAction.UpdateAppUser:
+                        {
+
+                            string password = Parameters.GetString("password") == null ? null : Parameters.GetString("password").Trim();
+                            string hashedPwd = password == null ? null : AuthenticationManager.GenerateMD5Hash(password);
+                            SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@IdAppUser", Parameters.GetInt("IdAppUser")),
+                                            new SqlParameter("@Password", hashedPwd),
+                                            new SqlParameter("@IdPermissionGroup",  Parameters.GetInt("IdPermissionGroup")),
+                                            new SqlParameter("@Active",  Parameters.GetBool("Active")==true ? "Y" : "N")
+                                        };
+                            try
+                            {
+                                DataSet aUser = DbHelperSQL.RunProcedure("usp_Admin_UpdateUser", parameters, "AppUser");
+                                if (aUser.Tables.Count > 0)
+                                {
+                                    DataRowCollection rows = aUser.Tables[0].Rows;
+                                    //the id is unique identifier we should have one contact
+                                    if (rows.Count > 0)
+                                    {
+                                        DataRow record = rows[0];
+                                        return new ProcessActionResult { Status = true, Message = "Success updating appuser", Data = new {appUser= new AppUserInfo(record)} };
+                                        
+                                    }
+                                }
+                            }
+                            catch (Exception ex)
+                            {
+                                ExceptionLogger.LogException(new CRMException(String.Format("usp_Admin_UpdateUser {0}", IdUser), ex));
+                            }
+                            return new ProcessActionResult { Status = false, Message = "Error", Data = null };
+                        }
+                        
                         #endregion
                         
                 }

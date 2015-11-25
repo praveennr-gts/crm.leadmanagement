@@ -16,7 +16,39 @@ namespace LeadManagement.Includes.ajax
             String returnValue = "";
             ProcessActionResult actionResult;
             switch (Action)
-            {
+            { 
+                #region Users
+                case PageAction.UpdateAppUser:
+                    {
+                        actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                case PageAction.GetPermissionGroupsLookup:
+                    {
+                        //gets permission groups lookup
+                        actionResult = new ProcessActionResult { Status = true, Data = new { permissionGroupsLookup = curLoginUser.GetPermissionGroupsLookup().ToArray() } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+
+                    }
+                case PageAction.ViewAllUsers:
+                    {
+                        //gets the app users
+                        List<AppUserInfo> users = users = curLoginUser.GetAppUsers();
+                        List<KeyValuePair<int, string>> groupLookup = curLoginUser.GetPermissionGroupsLookup();
+                        foreach(AppUserInfo u in users)
+                        {
+                            KeyValuePair<int, string> group =
+                                groupLookup.FirstOrDefault(G => G.Key == u.IdPermissionGroup);
+                            u.PermissionGroupName = group.Value;
+                            u.RecordTypeDisplay = (u.RecordType == 3) ? "Administrator" : "Agent";
+                        }
+                            actionResult = new ProcessActionResult { Status = true, Data = new { users = users.ToArray() } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                #endregion
                 #region Agents
                 case PageAction.GetAgentContactInfo:
                     {
@@ -24,9 +56,9 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
-                case PageAction.ViewAll:
+                case PageAction.ViewAll: 
                     {
-                        
+                        //gets the agent registred...
                         actionResult = new ProcessActionResult {Status = true, Data = new {agents = curLoginUser.Agents.Select(A => new {Key=A.AgentId, Value=A.AgentName, IdTeam=A.IdTeam}).ToArray()}};
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;

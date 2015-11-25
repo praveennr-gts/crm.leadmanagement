@@ -1,1 +1,155 @@
-﻿
+﻿define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "backbone"], function (Mustache, UIManager, AddonManager, api, mobile, config) {
+    return Backbone.View.extend({
+        el: "#mainContentView",
+        initialize: function (options) {
+            var me = this;
+            AddonManager.getAddon(options.view, options, function (addon) {
+                api.setViewCache("addon", addon);
+                me.render(options);
+            });
+
+        },
+
+        render: function (options) {
+            if (options.isMobile) {
+                this.renderMobile(options);
+            } else {
+                this.renderBrowser(options);
+            }
+            return this;
+        },
+
+        events: {
+            "click #btnAdd": "addUser",
+            "click .action": "processAction"
+        },
+        renderMobile: function (options) {
+            //we will not have mobile section for deal manager 
+        },
+        renderBrowser: function (options) {
+            api.setViewCache("groups", api.getPermissionGroupsLookup());
+            this.$el.html(UIManager.getTemplate({ template: "usermanager", data: options }));
+            UIManager.formatView(this);
+
+            var oTable = this.$("#myUsers table").DataTable({
+                "autoWidth": false,
+                "lengthChange": false,
+                "language": {
+                    "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                    "emptyTable": "<span> No records found ...</span>"
+                },
+                "pagingType": "full_numbers",
+                "dom": "<\"table-header\">t<\"table-footer\"ip>",
+                "ajax": function (data, callback) {
+                    api.getAppUsers({}, function (result) {
+                        if (result.Status) {
+                            api.setViewCache("appusers", result.Data.users);
+                            callback({ "data": result.Data.users });
+                        }
+
+                    });
+                },
+                "columns": [
+                { "data": "FirstName" },
+                { "data": "LastName" },
+                { "data": "Email" },
+                { "data": "RecordType" },
+                { "data": "Active" },
+                { "data": null }
+            ],
+                "columnDefs": [
+
+            ],
+                "rowCallback": function (nRow, aData) {
+
+                    var permissions = api.getPermissionGroupsLookup().filter(function (ele) {
+                        return ele.Key == aData.IdPermissionGroup;
+                    });
+                    $('td:eq(3)', nRow).html(aData.RecordType == 3 ? "Administrator - " + permissions[0].Value : "Agent");
+                    $('td:eq(4)', nRow).html(aData.Active ? "Active" : "Inactive");
+                    var actionContext = { row: [{ iduser: aData.IdAppUser, active: aData.Active, isAdmin: (aData.RecordType == 3)}] };
+                    var actionhtml = Mustache.render($("#tpl_action").html(), actionContext);
+                    $('td:eq(5)', nRow).html(actionhtml);
+                    $(nRow).find(".tip").tooltip("destroy").tooltip();
+                },
+                "footerCallback": function (thead, data, start, end, display) {
+                    $("#lbl_count").html(display.length);
+                }
+            });
+
+            $("#myUsers .table-header").addClass("clearfix").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
+
+
+
+            $("#tableFilter").on('keyup change', 'input', function () {
+                oTable.search(this.value).draw();
+            });
+
+
+
+        },
+        processAction: function (e) {
+            var actionType = $(e.currentTarget).data("action");
+            var idAppUser = $(e.currentTarget).closest("ul").data("id");
+            console.log(idAppUser);
+            //get table row...
+            var myTable = $("#myUsers table").DataTable();
+            var nRow = $(e.currentTarget).closest("tr")[0];
+
+            var user = api.getViewCache("appusers").filter(function (ele) {
+                return ele.IdAppUser == idAppUser;
+            });
+            console.log(user[0]);
+
+            switch (actionType) {
+                case "login":
+                    {
+                        break;
+                    }
+                case "register":
+                    {
+                        break;
+                    }
+                case "update":
+                    {
+                        var type = $(e.currentTarget).data("type");
+                        var context = $.extend({}, { title: "Update User",
+                            groups: api.getPermissionGroupsLookup(),
+                            changestatus: (type == "changestatus"),
+                            changepermission: (type == "changepermission"),
+                            resetpassword: (type == "resetpassword"),
+                            isAdmin: (user[0].RecordType == 3), action: type
+                        }, user[0]);
+
+                        var modal = UIManager.loadModal('modal-appuser', context, user[0],
+                        function (formData, modalComplete) {
+                            var params = $.extend({}, { IdAppUser: idAppUser, Active: user[0].Active, IdPermissionGroup:user[0].IdPermissionGroup }, formData);
+                            
+                            if ( modal.find("#txtPassword").length > 0 && $("#txtPassword").val().length > 0 && $("#txtPassword").val().length < 7) {
+                                $("#txtPassword").validationEngine('showPrompt', '* Min 7 characters', 'load');
+                                return;
+                            }
+                            if (formData.submittype == "deactivate") {
+                                params = $.extend({ }, { IdAppUser: idAppUser, Active: !user[0].Active }, formData);
+                            }
+                            api.updateAppUser(params, function (result) {
+                                modalComplete(result);
+                                var aData = result.Data.appUser;
+                                myTable.row(nRow).data(aData).draw();
+                            });
+                        }, true);
+                        modal.find(".uniform").uniform();
+                        $.uniform.update();
+                        modal.modal("show");
+                        break;
+                    }
+
+            }
+        },
+        addUser: function () {
+            //
+        }
+
+
+    });
+});

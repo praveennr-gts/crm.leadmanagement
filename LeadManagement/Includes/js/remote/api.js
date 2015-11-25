@@ -484,8 +484,8 @@ define(['config'], function (config) {
 
 
     //------------------------------LISTINGS details showings and instructions-------------------
-    api.getRecommendedListings = function(formData, callback, spinnerTarget, spinnerEle) {
-        var params = $.extend({ }, formData);
+    api.getRecommendedListings = function (formData, callback, spinnerTarget, spinnerEle) {
+        var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "GetRecommendedListings", params, callback, false, spinnerTarget, spinnerEle);
     };
     api.getListingExpense = function (formData, callback) {
@@ -938,6 +938,14 @@ define(['config'], function (config) {
     //--------------------------------END STATISTICS----------------------------------------
 
     //--------------------------------USER-FILES, CONTEXT, USERDATA-------------------------
+    api.updateAppUser = function(formData, callback) {
+        var params = $.extend({ }, formData);
+        apiRequest("/ajax/user.aspx", "UpdateAppUser", params, callback);
+    };
+    api.getAppUsers = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/user.aspx", "ViewAllUsers", params, callback);
+    };
     api.getAgentContactInfo = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/user.aspx", "GetAgentContactInfo", params, callback);
@@ -1105,6 +1113,18 @@ define(['config'], function (config) {
     };
     api.getPermissionGroup = function () {
         return (userDetail) ? userDetail.IdPermissionGroup : null;
+    };
+    api.getPermissionGroupsLookup = function () {
+        if (!cache.PermissionGroups) {
+            apiRequest("/ajax/user.aspx", "GetPermissionGroupsLookup", {}, function (result) {
+                if (result.Status) {
+                    cache.PermissionGroups = result.Data.permissionGroupsLookup;
+                    return result.Data.permissionGroupsLookup;
+                }
+            }, true);
+        } else {
+            return cache.PermissionGroups;
+        }
     };
     //--------------------------------END USER---------------------------------------------
 

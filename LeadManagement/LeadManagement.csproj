@@ -645,6 +645,7 @@
     <Content Include="Includes\js\views\masterview.js" />
     <Content Include="Includes\js\views\signupview.js" />
     <Content Include="Includes\js\views\templatemanagerview.js" />
+    <Content Include="Includes\js\views\usermanagerview.js" />
     <Content Include="Includes\js\views\widgetmanagerview.js" />
     <Content Include="Includes\splash\Default%402x~iphone.png" />
     <Content Include="Includes\splash\Default-568h%402x~iphone.png" />
@@ -699,6 +700,7 @@
     <Content Include="Includes\templates\modals\modal-add-drip.txt" />
     <Content Include="Includes\templates\modals\modal-add-event.txt" />
     <Content Include="Includes\templates\modals\modal-agents.txt" />
+    <Content Include="Includes\templates\modals\modal-appuser.txt" />
     <Content Include="Includes\templates\modals\modal-associate-listings.txt" />
     <Content Include="Includes\templates\modals\modal-association.txt" />
     <Content Include="Includes\templates\modals\modal-brochure.txt" />
@@ -794,6 +796,7 @@
     <Content Include="Includes\templates\themes\001.txt" />
     <Content Include="Includes\templates\themes\components\sections.txt" />
     <Content Include="Includes\templates\themes\style.css" />
+    <Content Include="Includes\templates\usermanager.txt" />
     <Content Include="Includes\templates\vendordetail.txt" />
     <Content Include="Includes\templates\vendormanager.txt" />
     <Content Include="Includes\templates\widgetmanager.txt" />
@@ -890,6 +893,7 @@
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="InternalClasses\AgentInfo.cs" />
+    <Compile Include="InternalClasses\AppUserInfo.cs" />
     <Compile Include="InternalClasses\CalendarController.cs" />
     <Compile Include="InternalClasses\CalendarEvent.cs" />
     <Compile Include="InternalClasses\Configuration.cs" />

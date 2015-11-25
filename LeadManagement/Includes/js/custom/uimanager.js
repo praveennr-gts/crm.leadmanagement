@@ -69,7 +69,8 @@
             "teammanagerview": "Team Manager",
             "templatedetailview": "Team Detail",
             "templatemanagerview": "Template Manager",
-            "widgetmanagerview": "Widget Manager"
+            "widgetmanagerview": "Widget Manager",
+            "usermanagerview": "User Manager"
         };
        
         if (viewname.toLowerCase().indexOf("customer") > -1 && id.toLowerCase().indexOf("vendor") > -1) {

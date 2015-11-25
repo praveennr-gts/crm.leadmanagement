@@ -157,6 +157,10 @@ namespace Gabriels.CRM.LeadManagement
         SsoCredentials GetSSOLoginCredentials();
 
         List<RecommendedListing> GetRecommendedListings(string RecommendedLeadToken);
+
+        List<AppUserInfo> GetAppUsers();
+
+        List< KeyValuePair<int, string>> GetPermissionGroupsLookup();
     }
 
     

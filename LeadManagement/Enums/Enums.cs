@@ -235,7 +235,10 @@
         AddListingExpense,
         DeleteListingExpense,
         LeadLookup,
-        GetRecommendedListings
+        GetRecommendedListings,
+        ViewAllUsers,
+        GetPermissionGroupsLookup,
+        UpdateAppUser
     }
 
     
