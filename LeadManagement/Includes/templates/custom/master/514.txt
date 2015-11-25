@@ -226,7 +226,11 @@
                         Widgets 
                     </a>
                 </li>
-                
+                <li>
+                    <a data-ref="usermanager">
+                        Widgets 
+                    </a>
+                </li>
             </ul>
         </li>
         {{/AdminMode}}
