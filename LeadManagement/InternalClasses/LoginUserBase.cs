@@ -1543,19 +1543,20 @@ namespace Gabriels.CRM.LeadManagement
                         List<string> regions = new List<string> {idregion, idregioncounty};
                         idregion = String.Join(",", regions.Where(S => !string.IsNullOrWhiteSpace(S)).Distinct().ToArray());
                         
-                        status = CampaignController.AddLeadCompaign(Parameters.GetInt("idlead"), IdUser,
+                        int IdCampaign = CampaignController.AddLeadCompaign(Parameters.GetInt("idlead"), IdUser,
                                                                     Parameters.GetString("name"),
                                                                     Parameters.GetInt("mode"), propertyTypes, lifeStyles,
                                                                     channel, oHouse, datasourcetype,
                                                                     idregion, priceMax, priceMin, beds, baths, sAddress,
                                                                     sKeyword,
                                                                     serializedFilters);
-
+                        status = (IdCampaign > 0);
                         return new ProcessActionResult
                                    {
                                        Status = status,
                                        Message =
-                                           (status) ? "" : "Error Adding Campaign"
+                                           (status) ? "" : "Error Adding Campaign",
+                                           Data = new {IdCampaign = IdCampaign}
                                    };
 
                         #endregion

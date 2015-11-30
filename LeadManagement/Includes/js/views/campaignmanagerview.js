@@ -4,7 +4,7 @@
 
         initialize: function (options) {
             var me = this;
-            AddonManager.getAddon(options.view, options, function(addon) {
+            AddonManager.getAddon(options.view, options, function (addon) {
                 api.setViewCache("addon", addon);
                 me.render(options);
             });
@@ -55,7 +55,7 @@
 
                 ],
                 "columnDefs": [
-                    { "orderable": false, "targets": [3,4, 5] },
+                    { "orderable": false, "targets": [3, 4, 5] },
                     { "className": "center", "targets": [5] }
 
                 ],
@@ -389,20 +389,20 @@
                 });
             }, defaults);
         },
-
         addCampaign: function () {
             api.getLeads({ "mode": 0 }, function (response) {
-
                 var modal = UIManager.loadModal(
                     'modal-save-campaign',
-                     { "leads": response.Data.leads, "title": "Add Campaign", showFilters: false },
-                    { "idlead": "", "mode": "", "name": "" },
+                     { "leads": response.Data.leads, "title": "Add Listing Alert", showFilters: false },
+                     { "idlead": "", "mode": "", "name": "" },
                     function (formData, modalComplete) {
                         api.addLeadCampaign($.extend({}, formData), function (result) {
+                            console.log(result);
                             modalComplete(result);
-
-                            this.$("#myListingSearch table").DataTable().ajax.reload();
-
+                            if (result.Status) {
+                                UIManager.navigateTo("CampaignDetail", { id: result.Data.IdCampaign });
+                            }
+                            //this.$("#myListingSearch table").DataTable().ajax.reload();
                         });
                     }
                 );

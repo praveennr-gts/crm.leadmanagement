@@ -547,7 +547,7 @@ namespace Gabriels.CRM.LeadManagement
         /// <param name="SearchAddress"></param>
         /// <param name="SerializedFilters"></param>
         /// <returns></returns>
-        public static bool AddLeadCompaign(int IdLead, 
+        public static int AddLeadCompaign(int IdLead, 
                                             string Id, 
                                             string Name, 
                                             int Mode, 
@@ -590,19 +590,24 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@SearchPriceMin", priceMin),
                                                 new SqlParameter("@SearchPriceMax", priceMax),
                                                 new SqlParameter("@SerializedFilters", SerializedFilters),
-                                                new SqlParameter("@CreatedBy", Id ),
+                                                new SqlParameter("@CreatedBy", Id )
                                             };
             try
             {
-                int rowsAffected = 0;
-                DbHelperSQL.RunProcedure("usp_CRM_CreateCampaign_ListingSearch", parameters, out rowsAffected);
-                return (rowsAffected > 0);
+
+                DataSet campaign = DbHelperSQL.RunProcedure("usp_CRM_CreateCampaign_ListingSearch", parameters, "campaign");
+
+                if (campaign != null && campaign.Tables.Count > 0 && campaign.Tables[0].Rows.Count>0)
+                {
+                    return Convert.ToInt32(campaign.Tables[0].Rows[0]["IdCampaign"]);
+                }
+                
             }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException(String.Format("AddLeadCompaign Lead {0}-{1}", Id, SerializedFilters), ex));
             }
-            return false;
+            return 0;
         }
 
 

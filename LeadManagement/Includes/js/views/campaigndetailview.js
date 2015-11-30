@@ -177,7 +177,7 @@
 
         initTools: function () {
             api.getLeads({ "mode": 0 }, function (result) {
-                UIManager.loadModal('modal-save-campaign', { "leads": result.Data.leads, "title": "Edit Campaign", showFilters: false });
+                UIManager.loadModal('modal-save-campaign', { "leads": result.Data.leads, "title": "Edit Listing Alert", showFilters: false });
             });
         },
 

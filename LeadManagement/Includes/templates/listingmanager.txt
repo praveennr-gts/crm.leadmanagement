@@ -65,7 +65,7 @@
 				{{^agentListings}}
                 <div class="col-sm-3 action-nav-button ">
                     <a href="javascript:void(0);" id="btn_saveCampaign">                      
-                        <span>Save Campaign</span>
+                        <span>Save Listing Alert</span>
                     </a>
                 </div>
 				{{/agentListings}}

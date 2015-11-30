@@ -11,7 +11,7 @@
                     <h5>Filters</h5>
 					{{/showFilters}}
                     <div id="saveCampaignFilters"></div>
-                    <h5>Campaign Name</h5>
+                    <h5>Listing Alert Name</h5>
                     <div>
                         <input type="text" placeholder="enter campaign name" name="name" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Name is required!" />
                     </div>
