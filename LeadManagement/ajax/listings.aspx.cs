@@ -77,7 +77,7 @@ namespace LeadManagement.Includes.ajax
                         }
                         else if(type==4)
                         {
-                            KeyValuePair<Int64, List<Listing>> offlinelistingsResult = curLoginUser.GetOfflineListings();
+                            KeyValuePair<Int64, List<Listing>> offlinelistingsResult = curLoginUser.GetFilteredListings(ActionParameters, Pipeline:Pipeline.OfflineListings);
                             totalListingCount = offlinelistingsResult.Key;
                             mylistings = offlinelistingsResult.Value;
                         }

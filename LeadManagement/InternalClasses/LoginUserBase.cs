@@ -863,21 +863,29 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ListingController.GetOfflineListings(this.Website);
         }
-        public KeyValuePair<Int64, List<Listing>> GetFilteredListings(ActionParams Parameters,
+        public KeyValuePair<Int64, List<Listing>> GetFilteredListings(ActionParams Parameters, 
             bool ShowLoginUserListingsOnly = false, 
-            bool ShowCompanyListingsOnly = false)
+            bool ShowCompanyListingsOnly = false, 
+            Pipeline Pipeline = Pipeline.ActiveListings)
         {
             bool usePriceLocal = Configuration.GetBool("enableLocalCurrency");
             if(ShowLoginUserListingsOnly)
             {
-                return ListingController.GetFilteredListings(this.IdAccount, this.IdAccountGroup, this.Website, Parameters, UserType==UserType.Agent? IdUser : null, (UserType==UserType.Broker), UsePriceLocal:usePriceLocal);
+                return ListingController.GetFilteredListings(this.IdAccount, 
+                    this.IdAccountGroup, 
+                    this.Website, 
+                    Parameters, 
+                    UserType == UserType.Agent ? IdUser : null, 
+                    (UserType == UserType.Broker), 
+                    UsePriceLocal: usePriceLocal, 
+                    Pipeline: Pipeline);
             }
             if (ShowCompanyListingsOnly)
             {
-                return ListingController.GetFilteredListings(this.IdAccount, this.IdAccountGroup, this.Website, Parameters, null, true, UsePriceLocal: usePriceLocal);
+                return ListingController.GetFilteredListings(this.IdAccount, this.IdAccountGroup, this.Website, Parameters, null, true, UsePriceLocal: usePriceLocal, Pipeline: Pipeline);
             }
-            
-            return ListingController.GetFilteredListings(this.IdAccount, this.IdAccountGroup, this.Website, Parameters, UsePriceLocal: usePriceLocal);
+
+            return ListingController.GetFilteredListings(this.IdAccount, this.IdAccountGroup, this.Website, Parameters, UsePriceLocal: usePriceLocal, Pipeline: Pipeline);
           
         }
 

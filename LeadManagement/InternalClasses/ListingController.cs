@@ -369,7 +369,8 @@ namespace Gabriels.CRM.LeadManagement
             ActionParams Parameters, 
             string IdAgent = null, 
             bool BrokerListingsOnly = false,
-            bool UsePriceLocal = false)
+            bool UsePriceLocal = false,
+            Pipeline Pipeline = Pipeline.OfflineListings)
         {
             List<Listing> listings = new List<Listing>();
             Int64 totalRecords = 0;
@@ -524,7 +525,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "OpenHouse3Time",
                                                                      "RealEstateTaxAnnual",
                                                                      "MonthlyCCMaintainence"
-                                                                 }, customFilters, 
+                                                                 }, customFilters,
+                                                                 PipelineType:Pipeline,
                                                                  SearchInterface: Parameters.GetString("si"), 
                                                                  IdAgent: IdAgent, 
                                                                  ShowBrokerListingsOnly: BrokerListingsOnly,

@@ -71,7 +71,10 @@ namespace Gabriels.CRM.LeadManagement
 
         List<KeyValuePair<string, int>> GetEmailTemplateGroups();
         Template GetTemplate(int ID);
-        KeyValuePair<Int64, List<Listing>> GetFilteredListings(ActionParams Parameters, bool ShowLoginUserListingsOnly = false, bool ShowCompanyListingsOnly = false);
+        KeyValuePair<Int64, List<Listing>> GetFilteredListings(ActionParams Parameters, 
+            bool ShowLoginUserListingsOnly = false, 
+            bool ShowCompanyListingsOnly = false, 
+            Pipeline Pipeline = Pipeline.ActiveListings);
         List<Listing> GetPocketListings();
         KeyValuePair<Int64, List<Listing>> GetOfflineListings();
         List<Listing> GetExpiredListings(ActionParams Parameters);
