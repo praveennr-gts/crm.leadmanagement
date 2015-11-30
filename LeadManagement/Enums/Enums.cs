@@ -238,7 +238,8 @@
         GetRecommendedListings,
         ViewAllUsers,
         GetPermissionGroupsLookup,
-        UpdateAppUser
+        UpdateAppUser,
+        GetTempAuthenticationToken
     }
 
     

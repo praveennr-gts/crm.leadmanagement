@@ -938,8 +938,12 @@ define(['config'], function (config) {
     //--------------------------------END STATISTICS----------------------------------------
 
     //--------------------------------USER-FILES, CONTEXT, USERDATA-------------------------
-    api.updateAppUser = function(formData, callback) {
+    api.getTempAuthenticationToken = function(formData, callback) {
         var params = $.extend({ }, formData);
+        apiRequest("/ajax/user.aspx", "GetTempAuthenticationToken", params, callback);
+    };
+    api.updateAppUser = function (formData, callback) {
+        var params = $.extend({}, formData);
         apiRequest("/ajax/user.aspx", "UpdateAppUser", params, callback);
     };
     api.getAppUsers = function (formData, callback) {

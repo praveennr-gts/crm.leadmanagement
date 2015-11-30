@@ -88,10 +88,42 @@
 
 
         },
+
+        addUser: function (e) {
+            var myTable = $("#myUsers table").DataTable();
+            var context = $.extend({}, { title: "Add User",
+                groups: api.getPermissionGroupsLookup(),
+                changestatus: false,
+                changepermission: true,
+                resetpassword: true,
+                isAdmin: true, action: "Add"
+            });
+
+            var modal = UIManager.loadModal('modal-appuser', context, {},
+                        function (formData, modalComplete) {
+                            var params = $.extend({}, formData);
+
+                            if (modal.find("#txtPassword").length > 0 && $("#txtPassword").val().length > 0 && $("#txtPassword").val().length < 7) {
+                                $("#txtPassword").validationEngine('showPrompt', '* Min 7 characters', 'load');
+                                return;
+                            }
+                            if (modal.find("#txtPassword").length > 0 && $("#txtPassword").val().length > 0 && $("#txtPassword").val().length < 7) {
+                                $("#txtPassword").validationEngine('showPrompt', '* Min 7 characters', 'load');
+                                return;
+                            }
+                            //                            api.addAppUser(params, function (result) {
+                            //                                modalComplete(result);
+                            //                                myTable.ajax.reload();
+                            //                            });
+                        }, true);
+
+            modal.find(".uniform").uniform();
+            $.uniform.update();
+            modal.modal("show");
+        },
         processAction: function (e) {
             var actionType = $(e.currentTarget).data("action");
             var idAppUser = $(e.currentTarget).closest("ul").data("id");
-            console.log(idAppUser);
             //get table row...
             var myTable = $("#myUsers table").DataTable();
             var nRow = $(e.currentTarget).closest("tr")[0];
@@ -104,6 +136,18 @@
             switch (actionType) {
                 case "login":
                     {
+                        api.getTempAuthenticationToken({ idAppUser: idAppUser }, function (result) {
+                            if (result.Status) {
+                                UIManager.navigateTo(result.Data.url);
+                            }else {
+                                //problem show the error message
+                                Growl.error({
+                                    title: "Login AS Error",
+                                    text: "Login AS user failed. Please retry."
+                                });
+                            }
+
+                        });
                         break;
                     }
                 case "register":
@@ -118,19 +162,19 @@
                             changestatus: (type == "changestatus"),
                             changepermission: (type == "changepermission"),
                             resetpassword: (type == "resetpassword"),
-                            isAdmin: (user[0].RecordType == 3), action: type
+                            isAdmin: (user[0].RecordType == 3), action: "Update"
                         }, user[0]);
 
                         var modal = UIManager.loadModal('modal-appuser', context, user[0],
                         function (formData, modalComplete) {
-                            var params = $.extend({}, { IdAppUser: idAppUser, Active: user[0].Active, IdPermissionGroup:user[0].IdPermissionGroup }, formData);
-                            
-                            if ( modal.find("#txtPassword").length > 0 && $("#txtPassword").val().length > 0 && $("#txtPassword").val().length < 7) {
+                            var params = $.extend({}, { IdAppUser: idAppUser, Active: user[0].Active, IdPermissionGroup: user[0].IdPermissionGroup }, formData);
+
+                            if (modal.find("#txtPassword").length > 0 && $("#txtPassword").val().length > 0 && $("#txtPassword").val().length < 7) {
                                 $("#txtPassword").validationEngine('showPrompt', '* Min 7 characters', 'load');
                                 return;
                             }
                             if (formData.submittype == "deactivate") {
-                                params = $.extend({ }, { IdAppUser: idAppUser, Active: !user[0].Active }, formData);
+                                params = $.extend({}, { IdAppUser: idAppUser, Active: !user[0].Active }, formData);
                             }
                             api.updateAppUser(params, function (result) {
                                 modalComplete(result);
@@ -145,9 +189,6 @@
                     }
 
             }
-        },
-        addUser: function () {
-            //
         }
 
 

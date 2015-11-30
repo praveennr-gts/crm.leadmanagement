@@ -18,6 +18,16 @@ namespace LeadManagement.Includes.ajax
             switch (Action)
             { 
                 #region Users
+                case PageAction.GetTempAuthenticationToken:
+                    {
+                        int idAppUser = ActionParameters.GetInt("idAppUser");
+                        string tempAuthToken = curLoginUser.GetTempAuthenticationToken(idAppUser);
+                        actionResult = !String.IsNullOrEmpty(tempAuthToken ) ? 
+                            new ProcessActionResult { Status = true, Data = new { url = "Impersonate.aspx?token=" + tempAuthToken } } :
+                            new ProcessActionResult { Status = false, Data = null, Message="Error" };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
                 case PageAction.UpdateAppUser:
                     {
                         actionResult = curLoginUser.ProcessAction(Action, ActionParameters);

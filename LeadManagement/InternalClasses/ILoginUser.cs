@@ -161,6 +161,8 @@ namespace Gabriels.CRM.LeadManagement
         List<AppUserInfo> GetAppUsers();
 
         List< KeyValuePair<int, string>> GetPermissionGroupsLookup();
+
+        string GetTempAuthenticationToken(int IdAppUser);
     }
 
     

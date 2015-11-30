@@ -754,6 +754,32 @@ namespace Gabriels.CRM.LeadManagement
             return groups;
         }
 
+        public string GetTempAuthenticationToken(int IdAppUser)
+        {
+           
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAppUser", IdAppUser),
+                                                new SqlParameter("@AuthenticationToken", Token)
+                                            };
+            try
+            {
+                DataSet token = DbHelperSQL.RunProcedure("usp_Admin_GetTempAuthenticationToken", parameters, "token");
+                if (token != null && token.Tables.Count > 0 && token.Tables[0].Rows.Count > 0)
+                {
+                    return Convert.ToString(token.Tables[0].Rows[0]["TempAuthenticationToken"]);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM GetTempAuthenticationToken  {0} Error ", IdAppUser), ex));
+
+            }
+            return null;
+        }
+
         public List<MassEmailCampaign> GetMassEmails()
         {
             return CampaignController.GetMassEmailCampaign(IdAccountGroup, IdAccount, this.UserType == UserType.Broker? null : this.IdUser);

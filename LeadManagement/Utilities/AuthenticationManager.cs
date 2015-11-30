@@ -37,7 +37,7 @@ namespace Gabriels.CRM.LeadManagement
                                            {
                                                new SqlParameter("@Email", emailUser),
                                                new SqlParameter("@Password", hashedPwd),
-                                               new SqlParameter("@AuthenticationToken", AuthenticationToken),                   
+                                               new SqlParameter("@AuthenticationToken", AuthenticationToken)
                                            }; 
             
             try

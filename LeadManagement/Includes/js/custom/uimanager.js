@@ -117,7 +117,7 @@
                     navHistory = [];
                 } else {
                     Growl.error({
-                        title: "Logot Error",
+                        title: "Logout Error",
                         text: "User Logout failed. Please retry."
                     });
                 }
