@@ -2,7 +2,7 @@
     <div class="row">
         <div class="area-top clearfix">
             <div class="pull-left header">
-                <h3 class="title"><i class="icon-home"></i>Pocket Listings</h3>                
+                <h3 class="title customtitle"><i class="icon-home"></i>Offline Listings</h3>                
             </div>
         </div>
     </div>
@@ -23,8 +23,8 @@
 
 
             <div class="breadcrumb-button">
-                <span class="breadcrumb-label">
-                <i class="icon-home"></i> Pocket Listings
+                <span class="breadcrumb-label customtitle">
+                <i class="icon-home"></i> Offline Listings
                 </span>
                 <span class="breadcrumb-arrow"><span></span></span>
             </div>
@@ -55,7 +55,7 @@
     <div class="box">
         <!--<input type="text" id="location" value="" allowdefault="false"></input>-->
         <div class="box-header">
-            <span class="title">Pocker Listings</span>
+            <span class="title customtitle">Offline Listings</span>
             <ul class="box-toolbar">
                 <li><span class="label label-default sel-counter">0</span> / <span id="lbl_count" class="label label-green">-</span></li> 
             </ul>

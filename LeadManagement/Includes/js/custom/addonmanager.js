@@ -33,6 +33,10 @@ define(["config", "api"], function (config, api) {
         },
         offlinelistingmanagerview: {
             init: function () {
+                return;
+            },
+            customTitle: function () {
+                return;
             }
         },
         leadmanagerview: {
@@ -75,6 +79,7 @@ define(["config", "api"], function (config, api) {
                 return;
             }
         },
+
         listingdetailview: {
             init: function () {
                 api.setViewCache("curSymbol", "$");
@@ -87,6 +92,9 @@ define(["config", "api"], function (config, api) {
             },
             displayListingDetailCREST: function () {
                 return null;
+            },
+            customTitle: function () {
+                return;
             }
         }
     };

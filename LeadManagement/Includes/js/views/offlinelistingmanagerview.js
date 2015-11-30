@@ -1,10 +1,10 @@
-﻿define(["uimanager","addonmanager", "mustache", "api", "modals/filter-listings", "modals/drip-email-new", "modals/xcelerateconnect-manager", "backbone", "ckeditor-jquery"], function (UIManager, AddonManager,Mustache, api, filter, dripEmail, xcelerateConnect) {
+﻿define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings", "modals/drip-email-new", "modals/xcelerateconnect-manager", "backbone", "ckeditor-jquery"], function (UIManager, AddonManager, Mustache, api, filter, dripEmail, xcelerateConnect) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
-             var me = this;
-            AddonManager.getAddon(options.view, options, function(addon) {
+            var me = this;
+            AddonManager.getAddon(options.view, options, function (addon) {
                 api.setViewCache("addon", addon);
                 api.setViewCache("selectedListingIds", []);
                 api.setViewCache("leads", null);
@@ -27,6 +27,7 @@
             else {
                 this.renderBrowser(options);
             }
+            
             $("#btn_saveCampaign").hide();
             $("#btn_showAgentList").hide();
             api.getViewCache("addon").init();
@@ -37,15 +38,15 @@
             "click .icheck": "toggleCheck",
             "click .checkRow": "toggleCheckRow",
             "click #btn_drip": "dripEmailWizard",
-           
+
             "click #btn_checkAll": "toggleCheckAll",
-            
+
             "click .btn-listing-detail": "navigateToDetail",
             "click .listingDetail": "navigateToDetail",
             "click #btn_filter": "showFilterListingsWizard",
             "click .filter": "removeFilter",
             "click #btn_clearLastSearchFilter": "removeAllFilters"
-           
+
         },
 
         renderBrowser: function (options) {
@@ -53,7 +54,7 @@
             var enableXcelerateConnect = options.enableXcelerateConnect && !adminMode;
             options = $.extend({}, options, { agentListings: (options["id"] == "AgentListings"), enableXcelerateConnect: enableXcelerateConnect });
             this.$el.html(UIManager.getTemplate({ template: "offlinelistingmanager", data: options }));
-
+            api.getViewCache("addon").customTitle();
             UIManager.formatView(this);
             $('#myListings tr').click(function () {
                 $(this).toggleClass('row_selected');
@@ -166,7 +167,7 @@
         renderMobile: function (options) {
 
             this.$el.html(UIManager.getTemplate({ template: "listingmanager", data: options }));
-
+            api.getViewCache("addon").customTitle();
             UIManager.formatView(this);
             $('#myListings tr').click(function () {
                 $(this).toggleClass('row_selected');
@@ -189,9 +190,9 @@
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\"fl>t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
-                    
+
                     var overlay = $("#myListings").find(".overlay");
-                    api.getOfflineListings({ }, function(response) {
+                    api.getOfflineListings({}, function (response) {
                         if (response.Status) {
                             var result = response.Data.listings;
                             api.setViewCache("totalListingCount", response.Data.totalListingCount);
@@ -219,7 +220,7 @@
         },
 
         loadRowData: function (nRow, aData, isMobile) {
-            
+
             var checked = "";
 
             var match = $.grep(api.getViewCache("selectedListingIds"), function (e) { return e == aData.IdListing; });
@@ -244,7 +245,7 @@
                 else {
 
                     if (aData.PropertyThumbnail === "") {
-                        
+
                         $('td:eq(1)', nRow).html('<div class="no-image"><i class="icon-picture icon-4x"></i></div>');
                     } else {
 
@@ -361,12 +362,12 @@
                 }
             }
             $("#filters").data("display", display);
-            
+
             api.setViewCache("selectedFilters", selectedFilters);
 
             var oTable = $("#myListings table").DataTable();
             setTimeout(function () {
-               
+
                 oTable.ajax.reload();
             }, 500);
 
@@ -667,13 +668,13 @@
             var display = [];
             for (key in displayFilters) {
                 if ((displayFilters[key] !== "" &&
-                    displayFilters[key] !== (api.getViewCache("curSymbol") + "0")&&
+                    displayFilters[key] !== (api.getViewCache("curSymbol") + "0") &&
                     displayFilters[key] !== (api.getViewCache("curSymbol") + "Max") &&
                     displayFilters[key] !== "0+" &&
                     displayFilters[key] !== "0 sq.ft." &&
                     displayFilters[key] !== "Max sq.ft." &&
                     displayFilters[key] !== "0 sq.m." &&
-                    displayFilters[key] !== "Max sq.m.") || (displayFilters[key] == (api.getViewCache("curSymbol") + "0") && key.toUpperCase()=="PRICEMAX") ) {
+                    displayFilters[key] !== "Max sq.m.") || (displayFilters[key] == (api.getViewCache("curSymbol") + "0") && key.toUpperCase() == "PRICEMAX")) {
 
                     var ele = $("<a/>").data("filter", key).addClass("filter label label-blue").attr("href", "javascript:void(0)").html("<i class='icon-remove'></i>");
 

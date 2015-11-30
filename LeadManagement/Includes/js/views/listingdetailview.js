@@ -173,7 +173,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              }
 
              api.setViewCache("listingType", listingType);
-
+             console.log(listingType);
              this.$el.html(UIManager.getTemplate({ template: "listingdetail",
                  data: $.extend({}, { enableShowings: options.enableShowings, listingType: listingType, wrappedTypeDisplay: function () {
                      return function (text, render) {
@@ -182,8 +182,10 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                              return "Listings";
                          } else if (type == 2) {
                              return "Expired Listings";
-                         } else if (type == 3 || type == 4) {
+                         } else if (type == 3) {
                              return "Pocket Listings";
+                         } else if (type == 4) {
+                             return "Offline Listings";
                          }
                      };
                  },
@@ -208,7 +210,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              $("#btn_propertyWebsite").parent().hide();
              $("#btn_generateBrochure").parent().hide();
              $("#btn_workflow").parent().hide();
-
+             api.getViewCache("addon").customTitle();
              UIManager.formatView(this);
 
              $("body").on("change", "#Start", function () {
