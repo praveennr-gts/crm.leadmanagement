@@ -2377,7 +2377,7 @@ $brochure-width: 1200px;
         .edit-text {
             .text {
                 line-height: $smallBoxSize;
-                border-radius: $smallBoxSize;
+                border-radius: 5px;
                 width: $smallBoxSize;
                 height: $smallBoxSize;
                 top: calc(50% - 20px);
@@ -2392,7 +2392,7 @@ $brochure-width: 1200px;
         .edit-text {
             .text {
                 line-height: $boxSize;
-                border-radius: $boxSize;
+                border-radius: 10px;
                 width: $boxSize;
                 height: $boxSize;
                 top: calc(50% - 30px);
@@ -2401,6 +2401,12 @@ $brochure-width: 1200px;
                     font-size: 33px;
                 }
             }
+        }
+        div[edit-align="right"]{
+            .text { right: 0}
+        }
+        div[edit-align="left"]{
+            .text { left: 0}
         }
     }
     .edit-text {
@@ -4002,7 +4008,7 @@ $brochure-width: 1200px;
             }
         }
         section {
-            padding: 15px;
+            padding: 15px; overflow:hidden;
         }
         .theme-preview {
             background-size: 100%;

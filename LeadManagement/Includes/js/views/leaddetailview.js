@@ -37,60 +37,15 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
 
                 api.getViewCache("addon").init();
                 UIManager.formatView(this);
-                this.loadLeadData();
-
-                //                loadLeadData = $.proxy(this.loadLeadData, this);
-                //                $("body").on("loadLeadData.addon", loadLeadData);
-
-                //                if (config.enableLeadDocuments) {
-                //                    $("body").on("mouseover", ".doc", function () {
-                //                        $(this).find(".download").show();
-                //                    }).on("mouseout", ".doc", function () {
-                //                        $(this).find(".download").hide();
-                //                    }).on("click", ".doc", function () {
-                //                        var idlistingfile = $(this).data("id");
-                //                        var passwordProtected = $(this).data("protected");
-                //                        api.getViewCache("file").getFile(idlistingfile, passwordProtected);
-                //                    });
-
-                //                    $("body").on("click", ".btn-addDoc", function () {
-                //                        api.getViewCache("file").showFileUpload();
-                //                    });
-
-                //                    $("body").on("click", ".deletemode", function () {
-
-                //                        if ($(this).find("i").hasClass("icon-trash")) {
-                //                            $(this).find("i").removeClass("icon-trash").addClass("icon-remove");
-                //                            $.each($(".delete"), function (ind, ele) {
-                //                                $(ele).show();
-                //                            });
-
-                //                        } else {
-                //                            $(this).find("i").removeClass("icon-remove").addClass("icon-trash");
-                //                            $.each($("body").find(".delete"), function (ind, ele) {
-                //                                $(ele).hide();
-                //                            });
-                //                        }
-                //                    });
-                //                    $("body").on("click", ".delete", function () {
-                //                        var idlistingfile = $(this).data("id");
-                //                        api.getViewCache("file").deleteFile(idlistingfile, $(this).parent());
-
-                //                    });
-                //                    $("body").on("refresh.protectedUpload", function (e) {
-                //                        api.getViewCache("file").getFiles();
-                //                    });
-                //                }
-
-
-
+                this.loadLeadData();            
             },
 
             renderMobile: function (options) {
                 this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: options }));
-                //if (options.UserDetail.UserType == "Agent") $("#btn_delete").hide();
+
                 UIManager.formatView(this);
                 this.loadLeadData();
+
                 $("body").on("click", ".arrow", function () {
                     if ($(this).hasClass("arrow-down")) {
                         $(this).removeClass("arrow-down").addClass("arrow-up");
@@ -258,106 +213,11 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                 this.myWofkflowManager.addDripCampaign(loadLeadData);
             },
 
-            addDripCampaign_: function () {
-
-                var loadLeadData = $.proxy(this.loadLeadData, this);
-                api.getWorkflows({}, function (response) {
-                    if (response.Status) {
-                        var data = response.Data.workflows;
-                        var workflows = [];
-
-                        $.each(data, function (ind, ele) {
-                            var assignedWorkflow = api.getViewCache("leadContext").DripMarketingCampaigns.filter(function (campaign) {
-                                return ele.IdDripMarketingWorkflow == campaign.IdDripMarketingWorkflow && campaign.Active == "Active";
-                            });
-
-                            if (!assignedWorkflow.length) {
-                                workflows.push(ele);
-                            }
-
-                        });
-                        var modal = UIManager.loadModal('modal-add-drip', { workflows: workflows }, {},
-                            function (formData, modalComplete) {
-                                var params = $.extend({}, { idlead: api.getViewCache("idLead") }, formData);
-                                api.addDripMarketingCampaign(params, function (result) {
-                                    modalComplete(result);
-                                    if (result.Status) {
-                                        loadLeadData();
-                                    }
-                                });
-                            }, true);
-
-                        modal.find(".form_datetime").datetimepicker({
-                            format: "m/d/yyyy",
-                            autoclose: true,
-                            startView: "month",
-                            minView: "month",
-                            maxView: "month",
-                            todayBtn: true,
-                            minuteStep: 15,
-                            startDate: getTodayDate("mm/dd/yyyy"),
-                            pickerPosition: "bottom-left"
-                        });
-
-                        $(".form_datetime[name='StartDate']").datetimepicker("setDate", new Date());
-                        $(".form_datetime[name='EndDate']").datetimepicker("setDate", new Date());
-
-                        modal.find(".uniform").uniform();
-
-                        modal.find("#dripMarketingConfig").hide();
-                        var setEndDate = function (startDate, duration) {
-                            var endDate = new Date(startDate);
-                            var minDate = new Date();
-                            endDate.setDate(endDate.getDate() + duration);
-                            minDate.setDate(minDate.getDate() + duration);
-                            $(".form_datetime[name='EndDate']").datetimepicker("setDate", endDate);
-                            $(".form_datetime[name='EndDate']").datetimepicker("setStartDate", minDate);
-                        };
-                        var setStartDate = function (endDate, duration) {
-                            var startDate = new Date(endDate);
-                            startDate.setDate(startDate.getDate() - duration);
-                            $(".form_datetime[name='StartDate']").datetimepicker("setDate", new Date(startDate));
-                        };
-                        if (!modal.loaded) {
-
-                            modal.on("change", "#dripMarketingWorkflow", function (e) {
-                                $(".form_datetime[name='StartDate']").datetimepicker("setDate", new Date());
-                                var id = $("#dripMarketingWorkflow").val();
-                                if (id == "") {
-                                    api.setViewCache("duration", 0);
-                                    $(".form_datetime[name='StartDate']").datetimepicker("setDate", new Date());
-                                    setEndDate($(".form_datetime[name='StartDate']").val(), 0);
-                                    modal.find("#dripMarketingConfig").hide();
-                                } else {
-                                    modal.find("#dripMarketingConfig").show();
-
-                                    var wData = workflows.filter(function (w) { return w.IdDripMarketingWorkflow == id; });
-                                    if (wData.length > 0) {
-                                        console.log(wData[0]);
-                                        api.setViewCache("duration", wData[0].Duration);
-                                        setEndDate($(".form_datetime[name='StartDate']").val(), wData[0].Duration);
-                                    }
-                                }
-                                console.log(api.getViewCache("duration"));
-                            });
-                            modal.on("change", ".form_datetime[name='StartDate']", function (e) {
-                                console.log(api.getViewCache("duration"));
-                                setEndDate($(".form_datetime[name='StartDate']").val(), api.getViewCache("duration"));
-                            });
-                            modal.on("change", ".form_datetime[name='EndDate']", function (e) {
-                                console.log(api.getViewCache("duration"));
-                                setStartDate($(".form_datetime[name='EndDate']").val(), api.getViewCache("duration"));
-                            });
-                            modal.modal("show");
-                        }
-                    }
-                });
-            },
-
             addContact: function (e) {
                 var loadLeadData = $.proxy(this.loadLeadData, this);
                 contactManager.showAddContactEditor({ idParentContact: $(e.currentTarget).data("id"), enableGTS: config.enableGTS }, loadLeadData);
             },
+
             editChildContact: function (e) {
                 var elem = $(e.currentTarget);
                 var loadLeadData = $.proxy(this.loadLeadData, this);
@@ -368,6 +228,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                 contactManager.showEditContactEditor($(e.currentTarget).data("id"), callback);
 
             },
+
             editLeadContact: function () {
                 var loadLeadData = $.proxy(this.loadLeadData, this);
                 var callback = function () {
@@ -377,7 +238,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                 var adminMode = (api.getUserType() == "Broker");
                 contactManager.showEditLeadEditor(api.getViewCache("leadContext").IdLead, adminMode, config.enableGTS, callback);
             },
-
 
             dripEmailWizzard: function () {
                 var view = this;
@@ -758,6 +618,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                                 } else {
                                     $("#dataLead").html("Invalid Lead");
                                 }
+
                                 var verificationcode = api.getViewCache("leadContext")["LeadRoutingVerificationCode"];
 
                                 if (verificationcode != "") {
@@ -775,9 +636,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                     }
 
                 });
-
-
             },
+            
             displayCampaingsFilters: function () {
                 var tableCampaigns = $("#myCampaigns");
                 var dataRows = tableCampaigns.find(".datarow");

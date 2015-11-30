@@ -4073,7 +4073,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
 /* line 2378, ../sass/crm.scss */
 .step-two__center .newsletter-preview .edit-text .text {
   line-height: 40px;
-  border-radius: 40px;
+  border-radius: 5px;
   width: 40px;
   height: 40px;
   top: calc(50% - 20px);
@@ -4086,7 +4086,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
 /* line 2393, ../sass/crm.scss */
 .step-two__center .flyer-preview .edit-text .text {
   line-height: 60px;
-  border-radius: 60px;
+  border-radius: 10px;
   width: 60px;
   height: 60px;
   top: calc(50% - 30px);
@@ -4096,7 +4096,15 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   line-height: 60px;
   font-size: 33px;
 }
-/* line 2406, ../sass/crm.scss */
+/* line 2335, ../sass/crm.scss */
+.step-two__center .flyer-preview div[edit-align="right"] .text {
+  right: 0;
+}
+/* line 2338, ../sass/crm.scss */
+.step-two__center .flyer-preview div[edit-align="left"] .text {
+  left: 0;
+}
+/* line 2341, ../sass/crm.scss */
 .step-two__center .edit-text {
   position: relative;
 }
@@ -6146,6 +6154,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
 /* line 4004, ../sass/crm.scss */
 .fullscreen .aside section {
   padding: 15px;
+  overflow: hidden;
 }
 /* line 4007, ../sass/crm.scss */
 .fullscreen .aside .theme-preview {

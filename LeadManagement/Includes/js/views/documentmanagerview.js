@@ -25,69 +25,6 @@
             this.$el.html(UIManager.getTemplate({ template: "documentmanager", data: options }));
             UIManager.formatView(this);
 
-            //            var icons = { "image": "icon-picture", "folder": "icon-folder-close" };
-            //            var oTable = this.$("#myDocuments table").DataTable({
-            //                "autoWidth": false,
-            //                "lengthChange": false,
-            //                "language": {
-            //                    "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
-            //                    "emptyTable": "<span> No records found ...</span>"
-            //                },
-            //                "pagingType": "full_numbers",
-            //                "dom": "t<\"table-footer\"ip>",
-            //                "sAjaxSource": "",
-            //                //                "ajax": function (data, callback) {
-            //                //                    api.getPublicFiles({ IdFileType: FileTypeEnum.DOCUMENT }, function (result) {
-            //                //                        //api.setViewCache("documents", result);
-            //                //                        callback({ "data": result });
-            //                //                    });
-            //                //                },
-            //                "data": [{ "IdFile": 115, "FileName": "2014-09-22_1708.png", "Url": "https://s3.amazonaws.com/gtsmedia/[fee581d0-3017-4028-ae9f-0af964bbcbb7]2014-09-22_1708.png", "DateCreated": "11/26/2014 11:41:25 AM", "FileType": "image" }, { "IdFile": 125, "FileName": "contract template", "Url": "https://s3.amazonaws.com/gtsmedia/[fee581d0-3017-4028-ae9f-0af964bbcbb7]2014-09-22_1708.png", "DateCreated": "12/04/2014 11:41:25 AM", "FileType": "folder"}],
-            //                "columns": [
-            //                    { "data": "FileName" },
-            //                    { "data": "DateCreated", "width": "220px" },
-            //                    { "data": null, "width": "90px" }
-            //                ],
-            //                "columnDefs": [
-            //                    { "orderable": false, "targets": [2] },
-            //                    { "className": "center", "targets": [2] }
-            //                ],
-            //                "rowCallback": function (nRow, aData) {
-            //                    $(nRow).data("id", aData.IdFile);
-            //                    for (var prop in icons) {
-            //                        if (prop == aData.FileType) {
-            //                            var icon = icons[prop];
-            //                        }
-            //                    }
-            //                    $('td:eq(0)', nRow).html('<a href="' + aData.Url + '" target="_blank"><i class="' + icon + '"></i> ' + aData.FileName + '</a>');
-
-            //                    if (options.UserDetail.UserType !== "Agent") {
-            //                        var actionhtml = "<button class='tip btn btn-red delete' title='Delete' data-id='" + aData.IdFile + "'><i class='icon-remove'></i></button>";
-            //                        $('td:eq(2)', nRow).html(actionhtml);
-            //                        $(nRow).find(".tip").tooltip("destroy").tooltip();
-            //                    } else {
-            //                        $('td:eq(2)', nRow).html("");
-            //                    }
-            //                },
-            //                "footerCallback": function (thead, data, start, end, display) {
-            //                    $("#lbl_count").html(display.length);
-            //                }
-            //            });
-
-            //            $("body").on("refresh.publicUpload", function (e) {
-            //                oTable.ajax.reload();
-            //            });
-
-            var dummydata = [
-                        { "id": "0", "parent": "#", "text": "Root", "type": "folder", "IdFile": "", "FileName": "", "Url": "", "DateCreated": "", "FileType": "folder", "state": { "opened": true} },
-                        { "id": "file115", "parent": "0", "text": "2014-11-03_0600.png", "type": "image", "IdFile": 115, "FileName": "2014-11-03_0600.png", "Url": "https://s3.amazonaws.com/gtsmedia/[fee581d0-3017-4028-ae9f-0af964bbcbb7]2014-09-22_1708.png", "DateCreated": "11/26/2014 11:41:25 AM", "FileType": "image" },
-                        { "id": "file125", "parent": "0", "text": "Contract Template", "type": "folder", "IdFile": 125, "FileName": "Contract Template", "Url": "", "DateCreated": "12/04/2014 11:41:25 AM", "FileType": "folder" },
-                        { "id": "file135", "parent": "file125", "text": "2013-02-19_8888.png", "type": "image", "IdFile": 135, "FileName": "2013-02-19_8888.png", "Url": "https://s3.amazonaws.com/gtsmedia/[fee581d0-3017-4028-ae9f-0af964bbcbb7]2014-09-22_1708.png", "DateCreated": "11/26/2013 11:41:25 AM", "FileType": "image" },
-                        { "id": "file145", "parent": "0", "text": "Greeting Template", "type": "folder", "IdFile": 145, "FileName": "Greeting Template", "Url": "", "DateCreated": "12/04/2014 11:41:25 AM", "FileType": "folder" },
-                        { "id": "file155", "parent": "file145", "text": "2015-09-22_1708.png", "type": "image", "IdFile": 155, "FileName": "2015-09-22_1708.png", "Url": "https://s3.amazonaws.com/gtsmedia/[fee581d0-3017-4028-ae9f-0af964bbcbb7]2014-09-22_1708.png", "DateCreated": "11/26/2015 11:41:25 AM", "FileType": "image" },
-                        { "id": "file165", "parent": "file145", "text": "2014-03-27_9999.png", "type": "document", "IdFile": 165, "FileName": "2014-03-27_9999.png", "Url": "https://s3.amazonaws.com/gtsmedia/[fee581d0-3017-4028-ae9f-0af964bbcbb7]2014-09-22_1708.png", "DateCreated": "07/26/2014 11:41:25 AM", "FileType": "image" }
-                        ];
-
             var customMenu = $.proxy(this.customMenu, this);
 
             $('#fileBrowser').jstree({
@@ -121,7 +58,6 @@
 
 
                         });
-                        //cb.call(this, dummydata);
                     },
                     "multiple": false //disable multi select
                 },

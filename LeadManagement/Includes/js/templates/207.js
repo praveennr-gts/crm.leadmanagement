@@ -5,7 +5,7 @@ var template = {
       "text": 0                     // this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
     },
     "imageasbackground": false,
-    "multipleagents": false,         // for layouts with multiple agents (value: true or false)
+    "multipleagents": true,         // for layouts with multiple agents (value: true or false)
     "wordsnumber": false,            // when set to false we do not limit the words number; this can be false or a number
     "layouts":[
       {
@@ -129,7 +129,7 @@ var template = {
 
         //compare and check the agent to make the logged user 
         //add it last in the adddata
-        me.checkAgentData(me.template.multipleagents);
+       me.checkAgentData(me.template.multipleagents);
         
     },
     changeHeaderLayout: function(layout, documentType){
@@ -242,9 +242,12 @@ var template = {
                           '<td valign="top" width="47%" style="padding-left:3%;">' +
                             '<table width="100%" border="0" cellspacing="0" cellpadding="0" >' +  
                               '<tr><td>' +
-                                '<table height="102" bgcolor="#D4D6D5" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color:#D4D6D5;">' +  
+                                '<table bgcolor="#D4D6D5" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color:#D4D6D5;">' +  
                                   '<tr>'+ 
-                                    '<td class="js-agent-photo" width="80" height="102" style="font-family:&#39;Segoe UI&#39;, Arial, &#39;sans-serif&#39;; padding:0 5px 0 0" valign="top"></td>' +
+                                  '<td>' +
+                                '<table class="js-left-agent" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color:#D4D6D5;">' +  
+                                  '<tr>'+ 
+                                   '<td class="js-agent-photo" width="80" height="102" style="font-family:&#39;Segoe UI&#39;, Arial, &#39;sans-serif&#39;; padding:0 5px 0 0" valign="top"></td>' +
                                     '<td valign="top" style="padding-top:10px;padding-left:5px;">' +
                                       '<div class="js-agent-name" style="font-size: 14px; font-weight: bold; color:#6F6F71; font-family:&#39;Segoe UI&#39;, Arial, &#39;sans-serif&#39;; text-transform: uppercase; padding-bottom: 5px;"></div>' +
                                       
@@ -252,6 +255,26 @@ var template = {
 
                                       '<div class="js-agent-phone" style="font-size: 12px; color:#6F6F71; font-family:&#39;Segoe UI&#39;, Arial, &#39;sans-serif&#39;;"></div>' +
                                       '<div class="js-agent-email" style="font-size: 12px; color:#6F6F71; font-family:&#39;Segoe UI&#39;, Arial, &#39;sans-serif&#39;;"></div>' +
+                                        '</td>' +
+                                      '</tr>' +
+                                    '</table>' +
+                                    '</td>' +
+                                  '</tr>' +
+                                  '<tr>'+ 
+                                  '<td>' +
+                                '<table class="js-right-agent" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color:#D4D6D5;">' +  
+                                  '<tr>'+ 
+                                   '<td class="js-agent-photo" width="80" height="102" style="font-family:&#39;Segoe UI&#39;, Arial, &#39;sans-serif&#39;; padding:0 5px 0 0" valign="top"></td>' +
+                                    '<td valign="top" style="padding-top:10px;padding-left:5px;">' +
+                                      '<div class="js-agent-name" style="font-size: 14px; font-weight: bold; color:#6F6F71; font-family:&#39;Segoe UI&#39;, Arial, &#39;sans-serif&#39;; text-transform: uppercase; padding-bottom: 5px;"></div>' +
+                                      
+                                      '<div class="js-agent-title js-hidden-empty" style="font-size:12px; color:#6F6F71; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; display: none;"></div>' +
+
+                                      '<div class="js-agent-phone" style="font-size: 12px; color:#6F6F71; font-family:&#39;Segoe UI&#39;, Arial, &#39;sans-serif&#39;;"></div>' +
+                                      '<div class="js-agent-email" style="font-size: 12px; color:#6F6F71; font-family:&#39;Segoe UI&#39;, Arial, &#39;sans-serif&#39;;"></div>' +
+                                        '</td>' +
+                                      '</tr>' +
+                                    '</table>' +
                                     '</td>' +
                                   '</tr>' +
                                 '</table>' +

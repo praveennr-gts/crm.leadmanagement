@@ -38,19 +38,6 @@ define(['api', 'uimanager'], function (api, UIManager) {
     };
 
     mobile.makeCall = function (number) {
-        /*
-        var regexUsaPhone = /^\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})$/;
-        var regexIntPhone = /^\+(?:[0-9] ?){6,14}[0-9]$/;
-        if (regexUsaPhone.test(number) || regexIntPhone.test(number)) {
-        valid = true;
-        }
-
-        if (regexIntPhone.test("+" + number)) {
-        valid = true;
-        number = "+" + number;
-        }
-        */
-
         var reg = /^[\d+\-\+]+$/;
 
         console.log("phone validation: " + reg.test(number));

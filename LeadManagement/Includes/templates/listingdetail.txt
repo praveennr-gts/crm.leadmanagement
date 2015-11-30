@@ -160,3 +160,21 @@
    
 </script>
 <%={{ }}=%>
+
+{{=<% %>=}}
+<script type="text/mustache-template" id="brochure-menu">
+    {{#sections}}
+        <ul class="document-suboption js-document-suboption" active="{{active}}">
+            {{#subsections}}
+                <li class="title">{{title}}</li>
+                {{#layouts}}
+                    <li><a class="{{class}}" layout="{{id}}" element="{{type}}" active="{{active}}">{{name}}</a></li>
+                {{/layouts}}
+                {{^layouts}}
+                    <li style="text-transform:lowercase">not available</li>
+                {{/layouts}}
+            {{/subsections}}
+        </ul>
+    {{/sections}}
+</script>
+<%={{ }}=%>
