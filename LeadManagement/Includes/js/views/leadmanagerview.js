@@ -122,7 +122,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                         { "data": "LeadStatusName", "width": "78px", "title": "Status", "orderable": true },
                         { "data": "LastActive", "width": "103px", "title": "Last Active", "orderable": true },
                         { "data": "AgentName", "title": "Agent Name", "orderable": true },
-                        { "data": null, "title": "Client Listing Portfolio", "orderable": false },
+                        { "data": null, "width": "245px", "title": "Client Listing Portfolio", "orderable": false },
                         { "data": null, "width": "70px", "title": "Action", "orderable": false },
                         { "data": "Tag", "orderable": true },
                         { "data": "LeadType", "orderable": true },
