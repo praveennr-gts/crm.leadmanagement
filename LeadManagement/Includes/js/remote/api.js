@@ -576,6 +576,17 @@ define(['config'], function (config) {
             callback(data);
         }));
     };
+    api.getCompanyListings = function (formData, callback) {
+        var params = $.extend({}, { type: ListingTypeEnum.ACTIVE }, formData);
+        if (api.getViewCache("getCompanyListingsRequest")) {
+            api.getViewCache("getCompanyListingsRequest").abort();
+        }
+        api.setViewCache("getCompanyListingsRequest", apiRequest("/ajax/listings.aspx", "ViewCompanyListings", params,
+        function _callback(data) {
+            api.setViewCache("getCompanyListingsRequest", null);
+            callback(data);
+        }));
+    };
     api.getExpiredListings = function (formData, callback) {
         var params = $.extend({}, { type: ListingTypeEnum.EXPIRED }, formData);
         apiRequest("/ajax/listings.aspx", "ViewAll", params, callback);

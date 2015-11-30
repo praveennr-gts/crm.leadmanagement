@@ -39,7 +39,7 @@
         Broker = 1, 
         Agent = 2
     }
-
+    
     public enum PageAction
     {
         Undefined ,
@@ -239,7 +239,8 @@
         ViewAllUsers,
         GetPermissionGroupsLookup,
         UpdateAppUser,
-        GetTempAuthenticationToken
+        GetTempAuthenticationToken,
+        ViewCompanyListings
     }
 
     

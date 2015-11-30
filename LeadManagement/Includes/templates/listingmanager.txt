@@ -2,8 +2,11 @@
     <div class="row">
         <div class="area-top clearfix">
             <div class="pull-left header">
-                <h3 class="title"><i class="icon-home"></i>{{#agentListings}}My Listings{{/agentListings}}
-				{{^agentListings}}Listings{{/agentListings}}</h3>                
+                <h3 class="title"><i class="icon-home"></i>
+                {{#agentListings}}My Listings{{/agentListings}}
+                    {{^agentListings}}
+                    {{#companyListings}}Company Listings{{/companyListings}}
+                    {{^companyListings}}All Active Listings{{/companyListings}}{{/agentListings}}</h3>                
             </div>
         </div>
     </div>

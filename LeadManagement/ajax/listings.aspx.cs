@@ -109,17 +109,6 @@ namespace LeadManagement.Includes.ajax
                                 listing.CommentsLong = "";
                             }  
                         }
-                        /*else if(type == 2) //expired listings
-                        {
-                            mylistings = curLoginUser.GetExpiredListings(ActionParameters);
-                            
-                        }
-                        else if(type==3) //pocket listings
-                        {
-                            mylistings = curLoginUser.GetPocketListings();
-                            totalListingCount = mylistings.Count;
-                        }*/
-
                         if (ActionParameters.GetInt("count") > 0)
                             mylistings = mylistings.Take(ActionParameters.GetInt("count")).ToList();
 
@@ -128,6 +117,35 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+                #region ViewCompanyListings
+                case PageAction.ViewCompanyListings:
+                    {
+                        int type = ActionParameters.GetInt("type");
+                        List<Listing> mylistings = new List<Listing>();
+                        Int64 totalListingCount = 0;
+                        if (type == 1) //active listing
+                        {
+                            KeyValuePair<Int64, List<Listing>> listingWithCount = curLoginUser.GetFilteredListings(ActionParameters, false, true);
+                            
+                            mylistings = listingWithCount.Value;
+                            totalListingCount = listingWithCount.Key;
+                            //reset comments long - we dont need them on frontend 
+
+                            foreach (Listing listing in mylistings)
+                            {
+                                listing.CommentsLong = "";
+                            }  
+                        }
+                        
+                        if (ActionParameters.GetInt("count") > 0)
+                            mylistings = mylistings.Take(ActionParameters.GetInt("count")).ToList();
+
+                        result = new ProcessActionResult { Status = true, Data = new { totalListingCount = totalListingCount, listings = mylistings.ToArray() } };
+                        returnValue = LeadManagementHelper.Serialize(result);
+                        break;
+                    }
+                #endregion
+                    
                 #region PocketListingDetail
                 case PageAction.PocketListingDetail:
                     {

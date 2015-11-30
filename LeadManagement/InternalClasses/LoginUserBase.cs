@@ -863,14 +863,22 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ListingController.GetOfflineListings(this.Website);
         }
-        public KeyValuePair<Int64, List<Listing>> GetFilteredListings(ActionParams Parameters, bool ShowLoginUserListingsOnly = false)
+        public KeyValuePair<Int64, List<Listing>> GetFilteredListings(ActionParams Parameters,
+            bool ShowLoginUserListingsOnly = false, 
+            bool ShowCompanyListingsOnly = false)
         {
             bool usePriceLocal = Configuration.GetBool("enableLocalCurrency");
             if(ShowLoginUserListingsOnly)
             {
                 return ListingController.GetFilteredListings(this.IdAccount, this.IdAccountGroup, this.Website, Parameters, UserType==UserType.Agent? IdUser : null, (UserType==UserType.Broker), UsePriceLocal:usePriceLocal);
             }
+            if (ShowCompanyListingsOnly)
+            {
+                return ListingController.GetFilteredListings(this.IdAccount, this.IdAccountGroup, this.Website, Parameters, null, true, UsePriceLocal: usePriceLocal);
+            }
+            
             return ListingController.GetFilteredListings(this.IdAccount, this.IdAccountGroup, this.Website, Parameters, UsePriceLocal: usePriceLocal);
+          
         }
 
         public List<Listing> GetExpiredListings(ActionParams Parameters)

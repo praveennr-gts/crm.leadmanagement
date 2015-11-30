@@ -41,10 +41,15 @@ namespace LeadManagement
                         if(redirectUrl=="ListingManager/AgentListings")
                         {
                             redirectUrl = "MyListingManager";
-                        }else if(redirectUrl == "LeadManager/Transaction")
+                        }else if (redirectUrl == "ListingManager/CompanyListings")
+                        {
+                            redirectUrl = "CompanyListingManager";
+                        }
+                        else if (redirectUrl == "LeadManager/Transaction")
                         {
                             redirectUrl = "TransactionManager";
-                        }else if (redirectUrl =="CustomerManager/Vendor")
+                        }
+                        else if (redirectUrl == "CustomerManager/Vendor")
                         {
                             redirectUrl = "VendorManager";
                         }
