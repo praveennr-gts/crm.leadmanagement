@@ -585,6 +585,8 @@
     <Content Include="Includes\js\templates\008.js" />
     <Content Include="Includes\js\templates\009.js" />
     <Content Include="Includes\js\templates\010.js" />
+    <Content Include="Includes\js\templates\011.js" />
+    <Content Include="Includes\js\templates\013.js" />
     <Content Include="Includes\js\templates\200.js" />
     <Content Include="Includes\js\templates\201.js" />
     <Content Include="Includes\js\templates\202.js" />
@@ -593,6 +595,7 @@
     <Content Include="Includes\js\templates\205.js" />
     <Content Include="Includes\js\templates\206.js" />
     <Content Include="Includes\js\templates\207.js" />
+    <Content Include="Includes\js\templates\components\013.txt" />
     <Content Include="Includes\js\views\calendarmanagerview.js" />
     <Content Include="Includes\js\views\campaigndetailview.js" />
     <Content Include="Includes\js\views\campaignmanagerview.js" />
@@ -1064,6 +1067,10 @@
     <None Include="Includes\js\libs\ckeditor\plugins\wsc\README.md" />
     <None Include="Includes\js\libs\ckeditor\skins\minimalist\readme.md" />
     <None Include="Includes\js\libs\ckeditor\skins\moono\readme.md" />
+    <None Include="Includes\js\templates\components\fonts\BentonSans\BentonSans-Book.ttf" />
+    <None Include="Includes\js\templates\components\fonts\BentonSans\BentonSans-Book.woff" />
+    <None Include="Includes\js\templates\components\fonts\BentonSans\BentonSans-Medium.ttf" />
+    <None Include="Includes\js\templates\components\fonts\BentonSans\BentonSans-Medium.woff" />
     <None Include="Includes\sass\crm.scss" />
     <None Include="Includes\sass\ie.scss" />
     <None Include="Includes\sass\print.scss" />

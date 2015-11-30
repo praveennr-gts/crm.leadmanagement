@@ -326,8 +326,6 @@ namespace Gabriels.CRM.LeadManagement
                 arrIds = arrIds.Select(A => A.Split(new string[] { "-a-" }, StringSplitOptions.None)[1]).ToList();
                 contactListingAgents =
                     agents.Where(C => arrIds.Contains(C.AgentId.ToString())).ToList();
-
-
             }
             catch (Exception ex)
             {
