@@ -35,7 +35,6 @@
         } else { $("#Leads").removeClass("new-alert"); }
     };
     UIManager.setPageTitle = function (viewname, id) {
-        console.log("in setpagetitle " + id + viewname);
         var displayViewName = "Xcelerate";
         var titleLookup = {
             "calendarmanagerview": "Calendar Manager",
@@ -72,16 +71,17 @@
             "widgetmanagerview": "Widget Manager",
             "usermanagerview": "User Manager"
         };
-       
-        if (viewname.toLowerCase().indexOf("customer") > -1 && id.toLowerCase().indexOf("vendor") > -1) {
+
+        if (viewname.toLowerCase().indexOf("customer") > -1 && id && id.toLowerCase().indexOf("vendor") > -1) {
             displayViewName = titleLookup[viewname.toLowerCase()].replace("Customer", "Vendor") + " - Xcelerate";
-        } else if (viewname.toLowerCase().indexOf("lead") > -1 && id.toLowerCase().indexOf("transaction") > -1) {
+        } else if (viewname.toLowerCase().indexOf("lead") > -1 && id && id.toLowerCase().indexOf("transaction") > -1) {
             displayViewName = titleLookup[viewname.toLowerCase()].replace("Lead", "Transaction") + " - Xcelerate";
         }
         else {
+            
             displayViewName = titleLookup[viewname.toLowerCase()] + " - Xcelerate";
         }
-        
+
         return displayViewName;
 
     };
