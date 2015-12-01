@@ -61,10 +61,11 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             var adminMode = (options.UserDetail.UserType == "Broker");
             var enableXcelerateConnect = options.enableXcelerateConnect && !adminMode;
 
-            options = $.extend({}, options, { 
+            options = $.extend({}, options, {
                 agentListings: api.getViewCache("agentListings"),
-                companyListings: api.getViewCache("companyListings"), 
-                enableXcelerateConnect: enableXcelerateConnect });
+                companyListings: api.getViewCache("companyListings"),
+                enableXcelerateConnect: enableXcelerateConnect
+            });
             this.$el.html(UIManager.getTemplate({ template: "listingmanager", data: options }));
 
             UIManager.formatView(this);
@@ -105,8 +106,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                     if (options["id"] == "AgentListings") {
                         api.getMyListings(filters, listingsCallback);
                     }
-                    else if (options["id"] == "CompanyListings")
-                    {
+                    else if (options["id"] == "CompanyListings") {
                         api.getCompanyListings(filters, listingsCallback);
                     } else {
                         api.getListings(filters, listingsCallback);
@@ -492,7 +492,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             });
         },
         filterCallback: function (selectedFilters) {
-
+            //console.log($.extend({}, { sourcecode: 'in filter callback 1' }, selectedFilters));
             var formDataFilters = {};
             var displayFilters = {};
 
@@ -506,13 +506,15 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
 
             if (selectedFilters["location"]) {
                 try {
-                    selectedFilters["location"] = JSON.parse(selectedFilters["location"]);
+                    selectedFilters["location"] = typeof (selectedFilters["location"]) == "string" ? JSON.parse(selectedFilters["location"]) : selectedFilters["location"];
                 } catch (ex) {
                     selectedFilters["location"] = "";
                 }
-            }
+            } 
 
-            api.saveSessionData("selectedFilters", selectedFilters);
+            //console.log($.extend({}, { sourcecode: 'in filter callback 2' }, selectedFilters));
+
+            api.saveSessionData("selectedFilters", $.extend({}, selectedFilters));
             for (var key in selectedFilters) {
 
                 var arrKeyValues = [];
@@ -556,6 +558,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                     }
                 }
             }
+            //console.log($.extend({}, { sourcecode: 'in filter callback 3' }, selectedFilters));
             $("#filters").data("filters", formDataFilters); //preserve in span
             $("#filters").data("selectedfilters", selectedFilters);
             $("#filters").data("displayfilters", displayFilters);
@@ -573,8 +576,8 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                     displayFilters[key] !== "0 sq.ft." &&
                     displayFilters[key] !== "Max sq.ft." &&
                     displayFilters[key] !== "0 sq.m." &&
-                    displayFilters[key] !== "Max sq.m.") || 
-                    (displayFilters[key] == (api.getViewCache("curSymbol") + "0") && key.toUpperCase()=="PRICEMAX") ) {
+                    displayFilters[key] !== "Max sq.m.") ||
+                    (displayFilters[key] == (api.getViewCache("curSymbol") + "0") && key.toUpperCase() == "PRICEMAX")) {
 
                     var ele = $("<a/>").data("filter", key).addClass("filter label label-blue").attr("href", "javascript:void(0)").html("<i class='icon-remove'></i>");
 
@@ -600,7 +603,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                               ele.indexOf("RENTALTERMS") == -1;
             });
 
-            console.log(nonCustom);
+            //console.log(nonCustom);
             if (nonCustom.length == 0) {
                 $("#btn_saveCampaign").hide();
             } else {
@@ -619,10 +622,11 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
 
         },
         loadLastFilter: function () {
-            console.log("here");
+            //console.log("loading last saved filters");
             var recentFilters = api.loadSessionData("selectedFilters");
+            //console.log($.extend({}, { sourcecode: 'loading last filters' }, recentFilters));
             if (recentFilters != null) {
-                console.log(JSON.stringify(recentFilters));
+                
                 this.filter = new filter("Filter Listings", recentFilters, $("#filters"), $("<div/>").append("<i class='icon-spinner icon-spin'></i><span> Loading Filters...</span>"));
                 this.filterCallback(recentFilters);
             }
@@ -642,7 +646,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
 
         removeFilter: function (e) {
             var filterkey = $(e.currentTarget).closest(".filter").data("filter");
-            console.log(filterkey);
+            //console.log(filterkey);
             this.filter.remove(filterkey, this.filterCallback);
         },
 
@@ -725,6 +729,12 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                             api.addLeadCampaign($.extend({}, formData, params, { "filters": JSON.stringify(filtersNoCustom) }), function (data) {
                                 modalComplete(data);
                             });
+                            
+//                            api.addLeadCampaign($.extend({}, formData, params, { "filters": JSON.stringify($.extend({}, filters)) }), function (data) {
+//                                modalComplete(data);
+//                            });
+
+
                         }
                     );
                 modal.modal("show");
@@ -758,7 +768,6 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             if (!this.wizardDripEmail) this.wizardDripEmail = new dripEmail(defaults);
             //do we need to pass callback?
             console.log(selectedListings);
-
             this.wizardDripEmail.showWizard({ selectedListings: selectedListings }, $("#btn_drip > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
         },
 

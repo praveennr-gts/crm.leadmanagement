@@ -7,19 +7,19 @@
         var wizardContext = null; //contains ajax filters to load initialy into dropdowns
         //defaults = JSON.parse('{ "location": "31844:2000310000463|ATLANTA,MS,USA", "pricemin": "0|$0", "pricemax": "800000|$800.0K", "keyword": "drive", "propertytype": ["114612|Single Family Home", "114587|Townhouse"], "channel": "119603|Sales", "beds": "2|2+", "baths": "3|3+" }');
         var wizardDefaults = {};
-
+        //console.log($.extend({}, { source: 'filter module initialization 1' }, defaults));
         setWizardDefaults(defaults);
 
         // fix to remove last loaded filters bug ..
         // var selectedFilters = {}; the only change made for loading last saved search...
         var selectedFilters = $.extend({}, defaults);
+        //console.log($.extend({}, { source: 'filter module in initialization 2' }, selectedFilters));
 
         var name = "modal-filter-listings";
 
         this.removeAll = function (callback) {
             setWizardDefaults({});
             selectedFilters = {};
-            console.log(selectedFilters);
             callback({});
 
         };
@@ -32,6 +32,7 @@
                 $.uniform.update();
             }
             selectedFilters.location = (filterkey == "location") ? "" : JSON.stringify(selectedFilters.location);
+            //console.log($.extend({}, { source: "filter module remove" }, selectedFilters));
             callback(selectedFilters);
         };
         this.showModal = function (callback, defaults) {
@@ -185,7 +186,7 @@
             };
 
             wizardDefaults = $.extend({}, defaultFilterSettings, defaults);
-
+            //console.log($.extend({}, { source: 'filter module - in set default wizzard ' }, wizardDefaults));
             if (defaults["dateavailablefrom"])
                 $(".form_datetime[name='dateavailablefrom']").datetimepicker("setDate", new Date(defaults["dateavailablefrom"]));
 
@@ -202,7 +203,6 @@
                 function (formData, modalComplete) {
                     modalComplete(formData, false);
                     selectedFilters = getSelectedFilters(formData);
-                    console.log(selectedFilters);
                     callback(selectedFilters);
                 }, true);
 
@@ -372,7 +372,7 @@
             var mmin = $.inArray(defaulSqMeterMin, sqmeterLookup);
             var mmax = $.inArray(defaulSqMeterMax, sqmeterLookup);
 
-            console.log(mmin, mmax);
+            //console.log(mmin, mmax);
             $(".ranged-slider-ui.normal.sqmeterinterior").slider({
                 range: true,
                 min: 0,
@@ -477,9 +477,9 @@
             if (formData["keyword"] == "") {
                 formData["si"] = "";
             }
-            console.log(formData);
-            var sel = $.extend({}, wizardDefaults,{ sizemin: sqfeetmin, sizemax: sqfeetmax, location: JSON.stringify(locations) }, formData);
 
+            var sel = $.extend({}, wizardDefaults, { sizemin: sqfeetmin, sizemax: sqfeetmax, location: (locations.length == 0) ? "": JSON.stringify(locations) }, formData);
+            console.log($.extend({}, { 'source': 'filter module - getSelectedFilters' }, sel));
             return sel;
         };
 
