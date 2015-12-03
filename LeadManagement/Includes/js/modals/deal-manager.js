@@ -93,7 +93,12 @@
                             else {
                                 var listingdata = "";
                                 $.each(listings, function (ind, listing) {
-                                    listingdata += ("<li class='listing' data-idlisting='" + listing.IdListing + "' data-channel='" + listing.Channel + "'  data-mlsid='" + listing.IdMLS + "' data-listingprice='" + listing.PriceUnformatted + "'><a>" + listing.AddressDisplay + "</a></li>");
+                                    var displayDealListing = listing.AddressDisplay;
+                                    console.log(config.enableGTS);
+                                    if (config.enableGTS) {
+                                        displayDealListing = listing.Address;
+                                    }
+                                    listingdata += ("<li class='listing' data-idlisting='" + listing.IdListing + "' data-channel='" + listing.Channel + "'  data-mlsid='" + listing.IdMLS + "' data-listingprice='" + listing.PriceUnformatted + "'><a>" + displayDealListing + "</a></li>");
                                 });
                                 if (listingdata.length > 0) {
                                     $(".add-listing").find("input").val("").end().hide();
@@ -152,7 +157,7 @@
             });
 
 
-            
+
             var ajaxSource = function (request, response) {
 
                 api.lookupLeadService({ match: request.term, mode: modalDefaults.leadmode }, function (returndata) {
@@ -166,7 +171,7 @@
                         }));
                     }
 
-                },$("#loader"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
+                }, $("#loader"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
             };
 
             //$('.autocomplete-lead').val();
@@ -181,7 +186,7 @@
                         $("input[name=idlead]").val(ui.item.id);
                         return false;
                     },
-                    appendTo: "#suggestBox", 
+                    appendTo: "#suggestBox",
                     response: function (event, ui) {
                         // ui.content is the array that's about to be sent to the response callback.
                         if (ui.content.length === 0) {
@@ -193,7 +198,7 @@
                 });
 
                 $(".autocomplete-lead").one("autocompletesearch", function () {
-                   $(".autocomplete-lead").autocomplete("option", "source", ajaxSource);
+                    $(".autocomplete-lead").autocomplete("option", "source", ajaxSource);
                 });
 
 
@@ -201,7 +206,7 @@
 
         }
 
-       $("#empty-message").empty();
+        $("#empty-message").empty();
         if (settings.source == "listingdetailview") {
             modal.find(".current-listing").hide();
             modal.find(".add-listing").addClass("for-listing").show().find(".col-lg-6").hide();
