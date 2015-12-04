@@ -66,7 +66,7 @@
             "serviceprovidermanagerview": "Service Provider Manager",
             "signupview": "Sign Up",
             "teammanagerview": "Team Manager",
-            "templatedetailview": "Team Detail",
+            "templatedetailview": "Template Detail",
             "templatemanagerview": "Template Manager",
             "widgetmanagerview": "Widget Manager",
             "usermanagerview": "User Manager"
