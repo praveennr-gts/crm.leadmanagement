@@ -1,4 +1,4 @@
-﻿define(["mustache", "uimanager", "api", "modals/contact-manager", , "config", "mobile", "backbone"], function (Mustache, UIManager, api, contactManager, config, mobile) {
+﻿define(["mustache", "uimanager", "api", "modals/contact-manager",  "config", "mobile", "backbone"], function (Mustache, UIManager, api, contactManager, config, mobile) {
 
     return Backbone.View.extend({
         el: "#mainContentView",
@@ -23,13 +23,13 @@
             "click #myLeads .activity": "processActivity",
             "click .btn-lead-detail": "navigateToDetail",
             "click .btn-call-mobile": "makeCall",
-            "click #myLeads .edit": "editContact"
+            "click #myLeads .edit": "editContact",
+            "click #btn_addVendor": "addVendor"
         },
 
         renderBrowser: function (options) {
             var type = options.id || "Customer";
-
-            console.log(type);
+            api.setViewCache("type", type);
 
             if (type == "Vendor") {
                 this.$el.html(UIManager.getTemplate({ template: "vendormanager", data: options }));
@@ -107,7 +107,7 @@
                             tag += " <label class='tip label label-default' title='" + pt.Value + "'>" + pt.ShortValue + "</label> ";
                         });
                     }
-                    var detailurl = (type=="Vendor" ? "/VendorDetail":"/CustomerDetail") + "/" +  aData.IdLead;
+                    var detailurl = (type == "Vendor" ? "/VendorDetail" : "/CustomerDetail") + "/" + aData.IdLead;
                     $('td:eq(0)', nRow).html('<a href="' + detailurl + '" class="btn-lead-detail" data-type="' + type + '" data-id="' + aData.IdLead + '">' + aData.Name + flag + tag + '</a>' + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
                     $('td:eq(1)', nRow).html(displayPhoneFormatter(aData.Phone));
 
@@ -356,21 +356,27 @@
                         ind++;
                     }
                 });
-
                 api.getTags(function (data) {
-
                     $("#contactTags").select2({ data: data });
                 });
-
                 aData["LeadType"] = paddingWithZeros(aData["LeadType"]);
                 $("#myLeads table").DataTable().row(nRow).data(aData).draw();
             };
             var adminMode = (api.getUserType() == "Broker");
-
             contactManager.showEditLeadEditor(lead["IdLead"], adminMode, true, callback);
         },
-
-
+        addVendor: function () {
+            if (api.getViewCache("type") == "Vendor") {
+                console.log(config);
+                console.log('adding vendor');
+                var callback = function (formData, response) {
+                    if (response.Status) {
+                        setTimeout(function () { UIManager.navigateTo("VendorDetail", { id: response.Data.lead.IdLead }); }, 500);
+                    }
+                };
+                contactManager.showAddContactEditor({ "idParentContact": 0, "Vendor": true, "LeadMode": true, "adminMode": api.getUserType() == "Broker", "enableGTS": config.enableGTS }, callback);
+            }
+        },
         loadSelect: function () {
             var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span><i class="icon-magic"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
             $.each(api.getLeadStatus(2), function (ind, ele) {
@@ -395,7 +401,7 @@
             var id = $(e.currentTarget).data("id");
             var type = $(e.currentTarget).data("type");
             if (e.ctrlKey && !config.isMobile) return false;
-            var detailView = (type == "Vendor") ? "VendorDetail" : "CustomerDetail" ;
+            var detailView = (type == "Vendor") ? "VendorDetail" : "CustomerDetail";
             UIManager.navigateTo(detailView, { id: id }, e.ctrlKey);
         },
         makeCall: function (e) {

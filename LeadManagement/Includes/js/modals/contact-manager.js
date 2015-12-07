@@ -6,6 +6,7 @@
     contactManager.showAddContactEditor = function (modalOptions, callback) {
         loadExtraInfoTemplates();
         var leadMode = modalOptions["LeadMode"] || false;
+        var vendor = modalOptions["Vendor"] || false;
         var adminMode = modalOptions["adminMode"] || false;
 
         var modalCallback = function (formData, modalComplete) {
@@ -23,10 +24,10 @@
         if (leadMode) {
             api.getAgents(function (result) {
                 modalOptions = $.extend({}, modalOptions, {
-                    "title": "Add Lead",
+                    "title": vendor ? "Add Vendor" : "Add Lead",
                     "showAgents": { agents: result },
                     "LastActive": getTodayDate(),
-                    "LeadStatus": api.getLeadStatus()[0].Value,
+                    "LeadStatus": vendor ? 2000 : api.getLeadStatus()[0].Value,
                     "LeadType": api.getLeadType()[0].Value,
                     "Flag": "",
                     "idagent": "",
@@ -57,6 +58,7 @@
             if (response.Status) {
                 var lead = response.Data.lead;
                 console.log(lead);
+                var vendor = (lead.LeadStatus >= 2000);
                 var extraInfo = [];
                 try {
                     if (lead.ExtraInfo)
@@ -79,7 +81,7 @@
                     });
                 };
                 var modalOptions = $.extend({}, {
-                    "title": "Edit Lead",
+                    "title": vendor? "Edit Vendor":"Edit Lead",
                     "Name": lead.Name,
                     "Tag": lead.Tag,
                     "Email": lead.Email,
