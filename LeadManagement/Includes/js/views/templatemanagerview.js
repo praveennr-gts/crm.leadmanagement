@@ -33,8 +33,8 @@
             //"click .btn-template-detail, .btn-edit-template": "navigateToDetail",
             "click .btn-template-detail": "navigateToDetail",
             "click #btn_drip": "dripEmailWizard",
-            "keyup .search-temp": "searchTemplate",
-            "click #btn_associate": "setAssociation"
+            "keyup .search-temp": "searchTemplate"
+            //"click #btn_associate": "setAssociation"
         },
 
         getTemplates: function () {
@@ -291,35 +291,35 @@
             });
         },
 
-        setAssociation: function () {
-            api.getEventTemplateAssociations({}, function (response) {
-                if (response.Status) {
-                    var associations = response.Data.associations;
-                    var defaults = {};
-                    $.each(associations, function (ind, ele) {
-                        defaults["association-" + ele.IdEventType] = ele.IdEmailTemplate;
-                    });
+//        setAssociation: function () {
+//            api.getEventTemplateAssociations({}, function (response) {
+//                if (response.Status) {
+//                    var associations = response.Data.associations;
+//                    var defaults = {};
+//                    $.each(associations, function (ind, ele) {
+//                        defaults["association-" + ele.IdEventType] = ele.IdEmailTemplate;
+//                    });
 
-                    var modal = UIManager.loadModal(
-                    'modal-association',
-                    { "associations": associations, templates: api.getViewCache("tempatesLookup") },
-                    defaults,
-                    function (formData, modalComplete) {
-                        var selectedTemplates = modal.find(".template");
-                        var params = [];
-                        $.each(selectedTemplates, function (ind, ele) {
-                            params.push({ IdEventType: $(ele).data("ideventtype"), IdEmailTemplate: $(ele).val(), Name: "", Description: "" });
-                            //params.push($(ele).data("ideventtype") + "|" + $(ele).val());
-                        });
-                        api.addEventTemplateAssociation({ associations: JSON.stringify(params) }, function (result) {
-                            modalComplete(result);
-                        });
-                    }, true);
-                    modal.modal("show");
-                }
+//                    var modal = UIManager.loadModal(
+//                    'modal-association',
+//                    { "associations": associations, templates: api.getViewCache("tempatesLookup") },
+//                    defaults,
+//                    function (formData, modalComplete) {
+//                        var selectedTemplates = modal.find(".template");
+//                        var params = [];
+//                        $.each(selectedTemplates, function (ind, ele) {
+//                            params.push({ IdEventType: $(ele).data("ideventtype"), IdEmailTemplate: $(ele).val(), Name: "", Description: "" });
+//                            //params.push($(ele).data("ideventtype") + "|" + $(ele).val());
+//                        });
+//                        api.addEventTemplateAssociation({ associations: JSON.stringify(params) }, function (result) {
+//                            modalComplete(result);
+//                        });
+//                    }, true);
+//                    modal.modal("show");
+//                }
 
-            });
-        },
+//            });
+//        },
 
         inputCheck: function (e) {
             var eleCheck = e.currentTarget;

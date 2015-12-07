@@ -55,12 +55,12 @@
                     </a>
                     <span class="triangle-button gold"><i class="icon-envelope"></i></span>
                 </div>
-				<div class="col-sm-3 action-nav-button ">
+				<!--div class="col-sm-3 action-nav-button ">
                     <a href="javascript:void(0);" id="btn_associate">                      
                         <span>Association</span>
                     </a>
                     <span class="triangle-button green"><i class="icon-retweet"></i></span>
-                </div>
+                </div-->
             </div>
         </div>
     </div>
