@@ -998,12 +998,13 @@
         },
 
         deleteLead: function () {
+            var viewpath = (api.getViewCache("type")=="Vendor") ? "vendormanager" : "customermanager";
             modal = UIManager.loadModal('modal-delete-lead', { "title": "Delete Lead", idcontact: api.getViewCache("leadContext").IdContact }, {},
                 function (formData, modalComplete) {
                     api.deleteLead($.extend({}, formData, { idlead: api.getViewCache("idLead") }), function (result) {
                         modalComplete(result);
                         if (result.Status) {
-                            setTimeout(function () { UIManager.navigateTo("customermanager"); }, 500);
+                            setTimeout(function () { UIManager.navigateTo(viewpath); }, 500);
                         }
                     });
                 });
