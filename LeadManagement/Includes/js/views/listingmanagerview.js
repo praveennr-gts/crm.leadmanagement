@@ -276,7 +276,8 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                     if (aData.PropertyThumbnail === "") {
                         $('td:eq(1)', nRow).html('<div class="no-image"><i class="icon-picture icon-4x"></i></div>');
                     } else {
-                        $('td:eq(1)', nRow).html('<img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=160&H=120&Option=P&ImageUrl=' + aData.PropertyThumbnail + '" class="thumb">');
+
+                        $('td:eq(1)', nRow).html('<img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=160&H=120&Option=P&ImageUrl=' + encodeURIComponent(aData.PropertyThumbnail) + '" class="thumb">');
                     }
                     //$('td:eq(2)', nRow).html('<a style="text-decoration:underline" class="text-info" href="' + aData.SeoURL + '" target="_blank">' + aData.AddressDisplay + '</a>');
                     $('td:eq(2)', nRow).html(aData.IdMLS);
@@ -510,7 +511,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                 } catch (ex) {
                     selectedFilters["location"] = "";
                 }
-            } 
+            }
 
             //console.log($.extend({}, { sourcecode: 'in filter callback 2' }, selectedFilters));
 
@@ -626,7 +627,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             var recentFilters = api.loadSessionData("selectedFilters");
             //console.log($.extend({}, { sourcecode: 'loading last filters' }, recentFilters));
             if (recentFilters != null) {
-                
+
                 this.filter = new filter("Filter Listings", recentFilters, $("#filters"), $("<div/>").append("<i class='icon-spinner icon-spin'></i><span> Loading Filters...</span>"));
                 this.filterCallback(recentFilters);
             }
@@ -696,9 +697,9 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             var display = $("#filters").data("display");
 
             var arrCampaignNameParts = [];
-            if (displayFilters.keyword !== "")
+            if (typeof (displayFilters.keyword) != "undefined" && displayFilters.keyword != "")
                 arrCampaignNameParts.push("Keyword:" + displayFilters.keyword.toUpperCase());
-            if (typeof displayFilters["tcounty"] != undefined && displayFilters["tcounty"] !== "")
+            if (typeof (displayFilters["tcounty"]) != "undefined" && displayFilters["tcounty"] !== "")
                 arrCampaignNameParts.push(displayFilters.tcounty);
             if (displayFilters.location.length != 0)
                 arrCampaignNameParts.push(displayFilters.location);
@@ -726,13 +727,20 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                             delete filtersNoCustom["dateavailablefrom"];
                             delete filtersNoCustom["dateavailableto"];
                             delete filtersNoCustom["rentalterms"];
-                            api.addLeadCampaign($.extend({}, formData, params, { "filters": JSON.stringify(filtersNoCustom) }), function (data) {
-                                modalComplete(data);
-                            });
-                            
-//                            api.addLeadCampaign($.extend({}, formData, params, { "filters": JSON.stringify($.extend({}, filters)) }), function (data) {
-//                                modalComplete(data);
+
+                                                        api.addLeadCampaign($.extend({}, formData, params, { "filters": JSON.stringify(filtersNoCustom) }), function (data) {
+                                                            modalComplete(data);
+                                                        });
+//                            var data = $.extend({}, formData, params, { "filters": JSON.stringify($.extend({}, filters)) });
+
+//                            api.previewListingAlertResults(data, $("#btn_saveCampaign > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (previewResponse) {
+//                                console.log(previewResponse);
+//                                if (previewResponse.Status) {
+//                                    var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
+//                                    previewWindow.document.body.innerHTML = previewResponse.Data.html;
+//                                }
 //                            });
+
 
 
                         }
