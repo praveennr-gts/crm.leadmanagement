@@ -528,6 +528,10 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "UpdateInstructions", params, callback);
     };
+    api.getAllShowings = function (formData, callback, spinnerTarget, spinnerEle) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listings.aspx", "GetAllShowings", params, callback, false, spinnerTarget, spinnerEle);
+    };
     api.getShowings = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "GetShowings", params, callback);
@@ -830,6 +834,7 @@ define(['config'], function (config) {
         mode = mode || 1;
         //1 - lead status
         //2 - customer status
+        //
         if (!cache.LeadStatusLookup) {
             apiRequest("/ajax/stats.aspx", "GetLeadStatus", {}, function (response) {
                 if (response.Status) {
@@ -1406,6 +1411,13 @@ define(['config'], function (config) {
     api.getCampaignEmailById = function (formData, callback, spinnerTarget, spinnerEl) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/utility.aspx", "GetCampaignEmailById", params, callback, false, spinnerTarget, spinnerEl);
+    };
+
+    //testing listing alerts
+
+    api.previewListingAlertResults = function (formData, spinnerTarget, spinnerEl, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/utility.aspx", "PreviewListingAlertResults", params, callback, false, spinnerTarget, spinnerEl);
     };
 
     //-----------------------END UTILITY-----------------------------------------------

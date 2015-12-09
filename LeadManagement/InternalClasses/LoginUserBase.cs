@@ -802,6 +802,10 @@ namespace Gabriels.CRM.LeadManagement
         {
             return LeadController.GetCustomerInfo(IdLead);
         }
+        public List<Showing> GetAllShowings()
+        {
+            return ListingController.GetAllShowings(this.IdAccount, this.IdAccountGroup);
+        }
         public List<Showing> GetShowings(string IdListing)
         {
             return ListingController.GetShowings(IdListing);

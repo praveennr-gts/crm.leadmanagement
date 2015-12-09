@@ -209,25 +209,29 @@
                        </div>
                    </div>
                    <div class ="row">
-                       {{#leads.0}}
+                      {{^ListingTitle}}
                        <div class="col-lg-6">
                            <div class="form-group">
                                <label>Leads:</label>
-                               <select class="uniform" name="idLead">
-                                   <option value="">--Select Lead--</option>
+                               <!--select class="uniform" name="idLead">
+                                   <option value=""> Select Lead </option>
                                    {{#leads}}
                                    <option value="{{IdLead}}">
                                        {{Name}}
                                    </option>
                                    {{/leads}}
-                               </select>
+                               </select-->
+                                <input type="hidden" name="idLead"/>
+                                <input type="text" class="autocomplete-lead" value="" name="leadName" allowdefault="false" placeholder = "Type at least 3 letters to lookup lead" style="width: 87%;"></input><span id="loader" />
+                                <div id="suggestBox"></div>
+                                <div id="empty-message"></div>
                            </div>
                        </div>
-                       {{/leads.0}}
+                       {{/ListingTitle}}
                        {{#ListingTitle}}
                        <div class="col-lg-6">
                            <div class="form-group">
-                               <label class="text-info">{{.}}</label>
+                               <label class="text-info"><a href="/ListingDetail/{{IdListing}}">{{.}}</a></label>
                            </div>
                        </div>
                        {{/ListingTitle}}

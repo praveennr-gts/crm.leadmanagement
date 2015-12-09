@@ -447,6 +447,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                  var status = event[0].IdEventStatus;
                  var description = event[0].Description;
                  var idlead = event[0].IdLead;
+                 var leadname = event[0].LeadName || "";
                  var isprivate = event[0].IsPrivate;
                  var allowUpdate = event[0].AllowUpdate;
                  var isallday = event[0].IsAllDay;
@@ -454,7 +455,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                  var starttime = calendarManager.formatTime(event[0].StartDate);
                  var endtime = calendarManager.formatTime(event[0].EndDate);
                  var ListingTitle = event[0].ListingTitle;
-
+                 var IdListing = event[0].IdListing;
                  var getListingCalendarEvents = $.proxy(this.getListingCalendarEvents, this);
 
                  var modalOptions = {
@@ -463,6 +464,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                      "description": description,
                      "date": date,
                      "idLead": idlead,
+                     "leadname": leadname,
                      "isPrivate": isprivate,
                      "startTime": starttime,
                      "endTime": endtime,

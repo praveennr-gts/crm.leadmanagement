@@ -36,7 +36,8 @@
                             editable: (l.AllowUpdate == "Y"),
                             backgroundColor: (l.AllowUpdate == "Y") ? "" : "olive",
                             idrecurringevent: l.IdRecurringEvent,
-                            ListingTitle: l.ListingTitle
+                            ListingTitle: l.ListingTitle,
+                            IdListing: l.IdListing
                         });
                     });
 
@@ -59,6 +60,7 @@
                             if ($(".iButton-icons").is(":checked")) element.css("visibility", "visible");
                         },
                         eventClick: function (event) {
+                            console.log(event);
                             editEvent(event);
                         },
                         eventResize: function (event) {
@@ -113,6 +115,7 @@
             var startdate = $.fullCalendar.formatDate(event.start, "M/d/yyyy h:mm:ss TT");
             var enddate = $.fullCalendar.formatDate(event.end, "M/d/yyyy h:mm:ss TT");
             var idlead = event.idlead || "";
+            var leadname = event.leadname || "";
             var isprivate = event.isprivate;
             var isallday = event.allDay;
             var starttime = calendarManager.formatTime(startdate);
@@ -122,7 +125,7 @@
             var allowUpdate = event.allowUpdate;
             var idrecurringevent = event.idrecurringevent;
             var ListingTitle = event.ListingTitle || "";
-
+            var IdListing = event.IdListing || "";
             if (!enddate) endtime = date + " 11:30:00 PM";
             else endtime = calendarManager.formatTime(enddate);
 
@@ -132,6 +135,7 @@
                 "description": description,
                 "date": date,
                 "idLead": idlead,
+                "leadName": leadname,
                 "isPrivate": isprivate,
                 "startTime": starttime,
                 "endTime": endtime,
@@ -140,7 +144,8 @@
                 "allowUpdate": allowUpdate == "N" ? false : true,
                 "isallday": (isallday) ? "Y" : "N",
                 "idRecurringEvent": idrecurringevent,
-                "ListingTitle": ListingTitle
+                "ListingTitle": ListingTitle,
+                "IdListing": IdListing
             };
             console.log(modalOptions);
             var callback;
@@ -169,6 +174,7 @@
                                 event.allDay = setAllDay[formData.isAllDay];
                                 event.description = formData.description;
                                 event.idlead = formData.idLead;
+                                event.leadname = formData.leadName;
                                 event.isprivate = formData.isPrivate;
                                 event.idevent = formData.idevent;
                                 calendar.fullCalendar('updateEvent', event);

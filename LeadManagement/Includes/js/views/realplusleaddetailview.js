@@ -608,6 +608,7 @@ define(["mustache", "uimanager", "api", "mobile", "config",  "modals/workflow-ma
             var status = event[0].IdEventStatus;
             var description = event[0].Description;
             var idlead = event[0].IdLead;
+            var leadname = event[0].LeadName;
             var isprivate = event[0].IsPrivate;
             var isallday = event[0].IsAllDay;
             var allowUpdate = event[0].AllowUpdate;
@@ -631,7 +632,7 @@ define(["mustache", "uimanager", "api", "mobile", "config",  "modals/workflow-ma
                 "isallday": isallday,
                 "allowUpdate": allowUpdate == "N" ? false : true,
                 "idevent": idevent,
-                "leadName": api.getViewCache("leadContext").Name
+                "leadName": leadname
             };
 
             var modal = calendarManager.editEvent(event, modalOptions, loadLeadData);

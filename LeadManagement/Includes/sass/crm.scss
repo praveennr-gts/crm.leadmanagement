@@ -382,7 +382,7 @@ $backgroundcolor: #002c61;
     }
 }
 
-#upcomingEvents, #pastdueEvents {
+#upcomingEvents, #pastdueEvents, #upcomingShowings {
     @extend #latestMessages;
     .box-section { padding: 10px 18px; }
     .avatar { 
@@ -400,6 +400,8 @@ $backgroundcolor: #002c61;
         height: auto;
         i { margin-right: 5px; }
         .btn-lead-detail { text-decoration: underline; }
+        .btn-listing-detail { text-decoration: underline; }
+        .btn-contact-detail { text-decoration: underline; }
     }
 }
 

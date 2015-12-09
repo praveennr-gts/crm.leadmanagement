@@ -333,6 +333,7 @@
             <div class="box-header">
                 <ul class="nav nav-tabs nav-tabs-left">
                     <li class="active">
+                        
                         <a href="#upcomingEvents" data-toggle="tab" class="tab events">
                             <div>Upcoming Events</div>
                         </a>

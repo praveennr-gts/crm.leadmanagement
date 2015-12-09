@@ -15,6 +15,7 @@
             "description": "",
             "date": "",
             "idLead": "",
+            "leadName":"",
             "isPrivate": "N",
             "startTime": "9:00 AM",
             "endTime": "9:30 AM"
@@ -32,6 +33,7 @@
                     "endDate": formData.endDate + " " + formData.endTime,
                     "repeatDays": (days != '') ? days : days
                 });
+                
                 api.addRecurringCalendarEvent(formData, function (result) {
                     modalComplete(result);
                     if (result.Status) {
@@ -44,7 +46,7 @@
                     "startDate": formData.date + " " + formData.startTime,
                     "endDate": formData.date + " " + formData.endTime
                 });
-
+                console.log(formData);
                 api.addCalendarEvent(formData, function (result) {
                     modalComplete(result);
                     if (result.Status) {
@@ -56,6 +58,7 @@
                         event.allDay = setAllDay[formData.isAllDay];
                         event.description = formData.description;
                         event.idlead = formData.idLead;
+                        event.leadname = formData.leadName;
                         event.isprivate = formData.isPrivate;
                         event.idevent = result.Data.IdCalendarEvent;
                         event.eventstatus = 10; //default status - Scheduled
@@ -87,11 +90,13 @@
             "description": "",
             "date": "",
             "idLead": "",
+            "leadName": "",
             "isPrivate": "N",
             "allowUpdate": false,
             "startTime": "9:00 AM",
             "endTime": "9:30 AM",
-            ListingTitle: ""
+            ListingTitle: "",
+            "IdListing":""
         }, modalOptions);
 
         api.setViewCache("add", false);
@@ -249,7 +254,8 @@
                         editable: (l.AllowUpdate == "Y"),
                         backgroundColor: (l.AllowUpdate == "Y") ? "" : "olive",
                         idrecurringevent: l.IdRecurringEvent,
-                        ListingTitle: l.ListingTitle
+                        ListingTitle: l.ListingTitle,
+                        ListingId: l.IdListing
                     });
                 });
                 c.fullCalendar('removeEvents');
@@ -306,8 +312,8 @@
             "endTime": "9:30 AM"
         }, modalOptions);
         console.log(modalOptions);
-        var loadModal = function (leads) {
-            var modal = UIManager.loadModal('modal-add-event', { "leads": leads, "isMobile": config.isMobile, "ListingTitle": modalOptions.ListingTitle }, modalOptions, modalCallback);
+        var loadModal = function () {
+            var modal = UIManager.loadModal('modal-add-event', {  "isMobile": config.isMobile, "ListingTitle": modalOptions.ListingTitle, IdListing:modalOptions.IdListing }, modalOptions, modalCallback, true);
             if (!modal.loaded) {
                 var showAll = true,
                     showRepeat = true;
@@ -396,23 +402,62 @@
                     var minDate = $(this).val();
                     modal.find(".js-end-date").datetimepicker('setStartDate', $.fullCalendar.formatDate(new Date(minDate), "M/d/yyyy"));
                 });
-            }
 
+
+                var ajaxSource = function (request, response) {
+
+                    api.lookupLeadService({ match: request.term, mode: 0 }, function (returndata) {
+                        if (returndata.Status) {
+                            response($.map(returndata.Data.leads, function (item) {
+                                return {
+                                    label: item.Name,
+                                    value: item.Name,
+                                    id: item.IdLead
+                                };
+                            }));
+                        }
+
+                    }, $("#loader"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
+                };
+
+                //$('.autocomplete-lead').val();
+                $(".autocomplete-lead").one("keydown", function () {
+
+                    $(".autocomplete-lead").autocomplete({
+                        source: ajaxSource,
+                        minLength: 3,
+                        select: function (e, ui) {
+                            $(this).val(ui.item.value);
+                            api.setViewCache("IdLead", ui.item.id);
+                            $("input[name=idLead]").val(ui.item.id);
+                            return false;
+                        },
+                        appendTo: "#suggestBox",
+                        response: function (event, ui) {
+                            // ui.content is the array that's about to be sent to the response callback.
+                            if (ui.content.length === 0) {
+                                $("#empty-message").text("No leads found");
+                            } else {
+                                $("#empty-message").empty();
+                            }
+                        }
+                    });
+
+                    $(".autocomplete-lead").one("autocompletesearch", function () {
+                        $(".autocomplete-lead").autocomplete("option", "source", ajaxSource);
+                    });
+
+
+                });
+            }
+            $("#empty-message").empty();
             calendarManager.validateTime(modalOptions.startTime, false);
             modalInit(modal, modalOptions.idRecurringEvent);
             modal.modal("show");
         };
 
-        if (modalOptions.idLead && modalOptions.leadName) {
-            loadModal([{ IdLead: modalOptions.idLead, Name: modalOptions.leadName}]);
-        } else if (modalOptions.ListingTitle != "") {
-            loadModal([]);
-        }
-        else {
-            api.getLeads({ "mode": 0 }, function (result) {
-                loadModal(result.Data.leads);
-            });
-        }
+        loadModal();
+       
     };
 
     return calendarManager;

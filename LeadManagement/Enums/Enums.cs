@@ -240,7 +240,9 @@
         GetPermissionGroupsLookup,
         UpdateAppUser,
         GetTempAuthenticationToken,
-        ViewCompanyListings
+        ViewCompanyListings,
+        PreviewListingAlertResults,
+        GetAllShowings
     }
 
     

@@ -299,6 +299,15 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+                #region GetAllShowings
+                case PageAction.GetAllShowings:
+                    {
+                        List<Showing> listingShowings = curLoginUser.GetAllShowings();
+                        result = new ProcessActionResult { Status = true, Data = new { showings = listingShowings } };
+                        returnValue = LeadManagementHelper.Serialize(result);
+                        break;
+                    }
+                #endregion
                 #region UpdateInstructions,UpdateShowing,AddShowing,DeleteShowing
                 case PageAction.UpdateInstructions:
                 case PageAction.UpdateShowing:

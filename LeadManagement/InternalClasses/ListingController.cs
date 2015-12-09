@@ -859,6 +859,31 @@ namespace Gabriels.CRM.LeadManagement
             
             return false;
         }
+        public static List<Showing> GetAllShowings(int IdAccount, int IdAccoungGroup)
+        {
+            List<Showing> listingShowings = new List<Showing>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                              new SqlParameter("@IdAccount", IdAccount),
+                                               new SqlParameter("@IdAccountGroup", IdAccoungGroup)
+                                            };
+            try
+            {
+                DataSet showings = DbHelperSQL.RunProcedure("usp_Listing_GetShowingEvent", parameters, "showings");
+                if (showings != null)
+                {
+                    listingShowings.AddRange(from DataRow record in showings.Tables[0].Rows select new Showing(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM Getting All Showings  for Account {0} Error ", IdAccount), ex));
+
+            }
+            return listingShowings;
+        } 
         public static List<Showing> GetShowings(string IdListing)
         {
             List<Showing> listingShowings = new List<Showing>();
@@ -868,7 +893,7 @@ namespace Gabriels.CRM.LeadManagement
                                             };
             try
             {
-                DataSet showings = DbHelperSQL.RunProcedure("usp_Listing_GetShowingEvent", parameters, "showings");
+                DataSet showings = DbHelperSQL.RunProcedure("usp_Listing_GetShowingEventById", parameters, "showings");
                 if (showings != null)
                 {
                     listingShowings.AddRange(from DataRow record in showings.Tables[0].Rows select new Showing(record));

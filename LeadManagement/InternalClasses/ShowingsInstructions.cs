@@ -14,6 +14,7 @@ namespace Gabriels.CRM.LeadManagement
             public string EntryInstruct { get; set; }
             public string InstructDetails { get; set; }
             public string Note { get; set; }
+            
         #endregion
 
         #region Constructor
@@ -50,6 +51,8 @@ namespace Gabriels.CRM.LeadManagement
         public string ShowingAgentEmail { get; set; }
         public string ShowingAgentPhone { get; set; }
         public string ShowingAgentCompany { get; set; }
+
+        public string ListingTitle { get; set; }
        #endregion
 
         #region Constructor
@@ -72,6 +75,7 @@ namespace Gabriels.CRM.LeadManagement
            ShowingAgentPhone = Convert.ToString(Record["ShowingAgentPhone"]);
            ShowingAgentCompany = Convert.ToString(Record["ShowingAgentCompany"]);
 
+           ListingTitle = Convert.ToString(Record["ListingTitle"]);
         }
 
 

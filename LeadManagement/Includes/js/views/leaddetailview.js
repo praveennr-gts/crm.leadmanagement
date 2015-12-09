@@ -820,7 +820,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                 var date = event[0].StartDate.split(" ")[0];
                 var starttime = calendarManager.formatTime(event[0].StartDate);
                 var endtime = calendarManager.formatTime(event[0].EndDate);
-
+                var leadname = event[0].LeadName;
 
                 var loadLeadData = $.proxy(this.loadLeadData, this);
 
@@ -837,7 +837,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                     "isallday": isallday,
                     "allowUpdate": allowUpdate == "N" ? false : true,
                     "idevent": idevent,
-                    "leadName": api.getViewCache("leadContext").Name
+                    "leadName": leadname
                 };
 
                 var modal = calendarManager.editEvent(event, modalOptions, loadLeadData);
