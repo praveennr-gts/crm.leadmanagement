@@ -97,7 +97,7 @@
                                     $.each(showings, function (i, l) {
                                         sourceArr.push({
                                             eventType: "showing",
-                                            title: "[showing] " + l.ListingTitle,
+                                            title: l.ListingTitle + " [SHOWING]",
                                             start: new Date(l.StartDate), 
                                             end: new Date(l.EndDate),
                                             IdListing: l.IdListing,
