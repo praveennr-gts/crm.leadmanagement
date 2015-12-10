@@ -382,7 +382,7 @@ $backgroundcolor: #002c61;
     }
 }
 
-#upcomingEvents, #pastdueEvents, #upcomingShowings {
+#upcomingEvents, #pastdueEvents{
     @extend #latestMessages;
     .box-section { padding: 10px 18px; }
     .avatar { 

@@ -13,7 +13,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
         },
 
         render: function (options) {
-            
+
             if (options.isMobile) {
                 this.renderMobile(options);
 
@@ -104,6 +104,8 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
 
         events: {
             "click .btn-lead-detail": "navigateToDetail",
+            "click .btn-contact-detail": "navigateToDetail",
+            "click .btn-listing-detail": "navigateToDetail",
             "click .listing-title": "openListingUrl",
             "click .leadstatus": "navigateToLead",
             "click #btnMore": "getLeadMessage",
@@ -112,7 +114,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
             "click .events": "loadEvents",
             "click #btnCompleted": "completeEvent"
         },
-       
+
         loadTab: function (e) {
             //TODO: change the logic the click happens before the class is changed...
             var tab = (e) ? $(e.currentTarget).attr("href") : $("#dashboardTabs li.active > a").attr("href");
@@ -127,8 +129,10 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
 
         loadEvents: function (e) {
             var tab = $(e.currentTarget).attr("href");
-            if (tab.indexOf("upcommingEvents") > -1) {
+            if (tab.indexOf("upcomingEvents") > -1) {
                 this.getUpcomingEvents();
+            } else if (tab.indexOf("upcomingShowings") > -1) {
+                this.getUpcomingShowings();
             } else {
                 this.getPastDueEvents();
             }
@@ -136,17 +140,22 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
 
         completeEvent: function (e) {
             var $this = $(e.currentTarget);
+            //only class markascomplete will containt the data-id
             var idevent = $this.closest(".news.with-icons").data("id");
-            api.markCalendarEventAsCompleted({ "idevent": idevent }, function (result) {
-                if (result.Status) {
-                    $this.removeClass("red").addClass("gray");
+            if (idevent) {
+                api.markCalendarEventAsCompleted({ "idevent": idevent }, function (result) {
+                    console.log(result);
+                    if (result.Status) {
+                        $this.removeClass("red").addClass("gray");
 
-                    setTimeout(function () {
-                        $this.find(".tip").tooltip("destroy");
-                        $this.closest(".news.with-icons").fadeOut(500);
-                    }, 200);
-                }
-            });
+                        setTimeout(function () {
+                            $this.find(".tip").tooltip("destroy");
+                            $this.closest(".news.with-icons").fadeOut(500);
+                        }, 200);
+                    }
+                });
+            }
+
         },
 
         getLeadStatusCount: function () {
@@ -235,72 +244,48 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
         navigateToCalendar: function () {
             UIManager.navigateTo("CalendarManager");
         },
-
         getPastDueEvents: function () {
             this.getEvents(0); //for past due
         },
-
         getUpcomingEvents: function () {
             this.getEvents(1); //for upcoming events
         },
+        getUpcomingShowings: function () {
 
-        getEvents: function (status) {
-
-            api.getCalendarEvents({}, function (response) {
+            api.getAllShowings({}, function (response) {
                 if (response.Status) {
-                    var result = response.Data.calendarEvents;
+                    var result = response.Data.showings;
                     var today = new Date();
                     today.setHours(0, 0, 0, 0);
 
-                    // Display only Scheduled Event;
-                    result = result.filter(function (evt) {
-                        return (evt.IdEventStatus == 10);
-                    });
-
-                    result = result.map(function (evt) {
-                        var eventdate = new Date(evt.StartDate);
-                        var allowUpdate = (evt.AllowUpdate == "Y");
-                        if (allowUpdate) {
-                            if (eventdate.getTime() < today.getTime()) {
-                                evt.Status = "past";
-                            } else {
-                                if (eventdate.getFullYear() == today.getFullYear() && eventdate.getMonth() == today.getMonth() && eventdate.getDate() == today.getDate()) {
-                                    evt.Status = "current";
-                                } else {
-                                    evt.Status = "future";
-                                }
-                            }
+                    //wrapper
+                    result = result.map(function (showing) {
+                        var showingdate = new Date(showing.StartDate);
+                        if (showingdate.getTime() < today.getTime()) {
+                            showing.Status = "showing_past";
                         } else {
-                            evt.Status = "disabled";
+                            if (showingdate.getFullYear() == today.getFullYear() && showingdate.getMonth() == today.getMonth() && showingdate.getDate() == today.getDate()) {
+                                showing.Status = "showing_current";
+                            } else {
+                                showing.Status = "showing_future";
+                            }
                         }
+                        showing.AllowMarkAsComplete = false;
+                        showing.Title = "<a class='btn-listing-detail' data-id='" + showing.IdListing + "'>" + showing.ListingTitle + "</a>";
 
-                        return evt;
+                        return showing;
                     });
-
-                    if (status == 0) {
-                        result = result.filter(function (evt) {
-                            return (new Date(evt.StartDate)).getTime() < today.getTime();
-                        });
-                    } else {
-                        result = result.filter(function (evt) {
-                            return (new Date(evt.StartDate)).getTime() >= today.getTime();
-                        });
-                    }
-
 
                     result.sort(function (a, b) {
                         var x = new Date(a.StartDate);
                         var y = new Date(b.StartDate);
-                        if (status == 0) {
-                            return (x <= y) ? 1 : -1;
-                        } else {
-                            return (x >= y) ? 1 : -1;
-                        }
+                        return (x <= y) ? 1 : -1;
 
                     });
 
-                    var eventsData = "";
+                    var showingsData = "";
                     if (result.length > 0) {
+
                         var context = {
                             event: result.length > 50 ? result.slice(0, 50) : result,
                             wrappedDate: function () {
@@ -333,50 +318,242 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                                 return function (text, render) {
                                     var status = render(text);
                                     var cls = "";
-                                    var style = "cursor:pointer";
-                                    var title = "Mark as Completed";
                                     switch (status) {
-                                        case "past":
+                                        case "showing_past":
                                             {
-                                                cls = 'avatar red tip';
+                                                cls = 'avatar gray tip';
                                                 break;
                                             }
-                                        case "current":
+                                        case "showing_current":
                                             {
-                                                cls = 'avatar yellow tip';
+                                                cls = 'avatar green tip';
                                                 break;
                                             }
-                                        case "future":
+                                        case "showing_future":
                                             {
-                                                cls = 'avatar blue tip';
-                                                break;
-                                            }
-                                        case "disabled":
-                                            {
-                                                cls = "avatar gray";
-                                                style = title = "";
+                                                cls = 'avatar green tip';
                                                 break;
                                             }
                                     }
-                                    return '<div class="' + cls + '" id="btnCompleted" style="' + style + '" title="' + title + '" ><i class="icon-volume-up"></i></div>';
+                                    return '<div class="' + cls + '"><i class="icon-home"></i></div>';
                                 };
                             },
-                            isMobile: config.isMobile
+                            wrappedPhone: function () {
+                                return function (text, render) {
+                                    var formattedPhone = displayPhoneFormatter(render(text));
+                                    return (formattedPhone != "") ? formattedPhone : render(text);
+                                };
+                            }
                         };
+                        showingsData = UIManager.getTemplate({ path: "misc/", template: "event", data: context });
+                        $("#upcomingShowings").html(showingsData);
+                    } else {
+                        $("#upcomingShowings").html('<div class="box-section news with-icons">No upcoming showings.</div> ');
+                    }
 
-                        eventsData = UIManager.getTemplate({ path: "misc/", template: "event", data: context });
-                        if (status == 0) {
-                            $("#pastdueEvents").html(eventsData).find(".tip").tooltip();
+                }
+            });
+
+        },
+
+        getEvents: function (status) {
+            var processEventsAndShowings = $.proxy(this.processEventsAndShowings, this);
+            api.getCalendarEvents({}, function (response) {
+                if (response.Status) {
+                    var result = response.Data.calendarEvents;
+                    var today = new Date();
+                    today.setHours(0, 0, 0, 0);
+
+                    // Display only Scheduled Event;
+                    result = result.filter(function (evt) {
+                        return (evt.IdEventStatus == 10);
+                    });
+
+                    result = result.map(function (evt) {
+                        var eventdate = new Date(evt.StartDate);
+                        var allowUpdate = (evt.AllowUpdate == "Y");
+                        if (allowUpdate) {
+                            if (eventdate.getTime() < today.getTime()) {
+                                evt.Status = "past";
+                            } else {
+                                if (eventdate.getFullYear() == today.getFullYear() && eventdate.getMonth() == today.getMonth() && eventdate.getDate() == today.getDate()) {
+                                    evt.Status = "current";
+                                } else {
+                                    evt.Status = "future";
+                                }
+                            }
                         } else {
-                            $("#upcomingEvents").html(eventsData).find(".tip").tooltip();
+                            evt.Status = "disabled";
                         }
+                        evt.UpcomingEventType = "calendar";
+                        evt.AdminMode = (api.getUserType() == "Broker");
+                        evt.AllowMarkAsComplete = (evt.AllowUpdate == "Y") && !config.isMobile;
+                        return evt;
+                    });
 
+
+
+                    if (config.enableShowings) {
+                        api.getAllShowings({}, function (data) {
+                            if (data.Status) {
+                                var showingsResult = data.Data.showings;
+
+                                //wrapper
+                                showingsResult = showingsResult.map(function (showing) {
+                                    var showingdate = new Date(showing.StartDate);
+                                    if (showingdate.getTime() < today.getTime()) {
+                                        showing.Status = "showing_past";
+                                    } else {
+                                        if (showingdate.getFullYear() == today.getFullYear() && showingdate.getMonth() == today.getMonth() && showingdate.getDate() == today.getDate()) {
+                                            showing.Status = "showing_current";
+                                        } else {
+                                            showing.Status = "showing_future";
+                                        }
+                                    }
+                                    showing.AllowMarkAsComplete = false;
+                                    showing.UpcomingEventType = "showing";
+                                    showing.AdminMode = (api.getUserType() == "Broker");
+                                    showing.Title = "<a class='btn-listing-detail' data-id='" + showing.IdListing + "'>" + showing.ListingTitle + "</a>";
+
+                                    return showing;
+                                });
+
+                                result = result.concat(showingsResult);
+                                processEventsAndShowings(status, result);
+                            }
+                        });
+                    } else {
+                        processEventsAndShowings(status, result);
                     }
                 }
 
             });
         },
+        processEventsAndShowings: function (status, result) {
+            var today = new Date();
+            today.setHours(0, 0, 0, 0);
+            if (status == 0) {
+                result = result.filter(function (evt) {
+                    return (new Date(evt.StartDate)).getTime() < today.getTime();
+                });
+            } else {
+                result = result.filter(function (evt) {
+                    return (new Date(evt.StartDate)).getTime() >= today.getTime();
+                });
+            }
 
+            result.sort(function (a, b) {
+                var x = new Date(a.StartDate);
+                var y = new Date(b.StartDate);
+                if (status == 0) {
+                    return (x <= y) ? 1 : -1;
+                } else {
+                    return (x >= y) ? 1 : -1;
+                }
+            });
+
+            var eventsData = "";
+            if (result.length > 0) {
+                var context = {
+                    event: result.length > 50 ? result.slice(0, 50) : result,
+                    wrappedDate: function () {
+                        return function (text, render) {
+                            var timeArr = render(text).split(" ")[0].split("/");
+
+                            var month = ["", "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+                            var day = (timeArr[1].length == 1) ? "0" + timeArr[1] : timeArr[1];
+                            month = month[timeArr[0]];
+
+                            return "<span>" + day + "</span>" + month;
+                        };
+                    },
+                    wrappedFromTo: function () {
+                        return function (text, render) {
+                            var isAllDay = render(text).split(",")[0];
+                            var startDate = render(text).split(",")[1];
+                            var endDated = render(text).split(",")[2];
+                            if (isAllDay == "Y") return "All Day";
+
+                            var fromTime = startDate.split(" ")[1];
+                            fromTime = fromTime.split(":")[0] + ":" + fromTime.split(":")[1] + " " + startDate.split(" ")[2];
+
+                            var toTime = endDated.split(" ")[1];
+                            toTime = toTime.split(":")[0] + ":" + toTime.split(":")[1] + " " + endDated.split(" ")[2];
+                            return fromTime + " - " + toTime;
+                        };
+                    },
+                    wrappedStatus: function () {
+                        return function (text, render) {
+                            var _status = render(text);
+                            var cls = "";
+                            var style = "cursor:pointer";
+                            var title = "Mark as Completed";
+                            var icon = "icon-volume-up";
+                            switch (_status) {
+                                case "showing_past":
+                                    {
+                                        cls = 'avatar gray tip';
+                                        style = title = "";
+                                        icon = "icon-home";
+                                        break;
+                                    }
+                                case "showing_current":
+                                    {
+                                        cls = 'avatar green tip';
+                                        style = title = "";
+                                        icon = "icon-home";
+                                        break;
+                                    }
+                                case "showing_future":
+                                    {
+                                        cls = 'avatar green tip';
+                                        style = title = "";
+                                        icon = "icon-home";
+                                        break;
+                                    }
+                                case "past":
+                                    {
+                                        cls = 'avatar red tip';
+                                        break;
+                                    }
+                                case "current":
+                                    {
+                                        cls = 'avatar yellow tip';
+                                        break;
+                                    }
+                                case "future":
+                                    {
+                                        cls = 'avatar blue tip';
+                                        break;
+                                    }
+                                case "disabled":
+                                    {
+                                        cls = "avatar gray";
+                                        style = title = "";
+                                        break;
+                                    }
+                            }
+                            return '<div class="' + cls + '" id="btnCompleted" style="' + style + '" title="' + title + '" ><i class="' + icon + '"></i></div>';
+
+                        };
+                    },
+                    wrappedPhone: function () {
+                        return function (text, render) {
+                            var formattedPhone = displayPhoneFormatter(render(text));
+                            return (formattedPhone != "") ? formattedPhone : render(text);
+                        };
+                    }
+                };
+
+                eventsData = UIManager.getTemplate({ path: "misc/", template: "event", data: context });
+                if (status == 0) {
+                    $("#pastdueEvents").html(eventsData).find(".tip").tooltip();
+                } else {
+                    $("#upcomingEvents").html(eventsData).find(".tip").tooltip();
+                }
+
+            }
+        },
         getLeadMessage: function () {
             //this function is called on click of btnMore as well as first time from the render
             if ($("#latestMessages").length > 0) {
@@ -415,7 +592,23 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
 
         navigateToDetail: function (e) {
             var id = $(e.currentTarget).data("id");
-            UIManager.navigateTo("leaddetail", { id: id });
+            var type = $(e.currentTarget).attr('class');
+            console.log(type);
+            if (type) {
+                if (type.indexOf("-lead-") > 0) {
+                    UIManager.navigateTo("leaddetail", { id: id });
+                } else if (type.indexOf("-listing-") > 0) {
+                    UIManager.navigateTo("listingdetail", { id: id });
+                } else if (type.indexOf("-contact-") > 0) {
+                    UIManager.navigateTo("contactdetail", { id: id });
+                } else {
+                    UIManager.navigateTo("leaddetail", { id: id });
+                }
+
+            } else {
+                UIManager.navigateTo("leaddetail", { id: id });
+            }
+
         },
 
         navigateToLead: function (e) {

@@ -194,13 +194,13 @@
                 <ul class="nav nav-tabs nav-tabs-left">
                     <li class="active">
                         <a href="#upcomingEvents" data-toggle="tab" class="tab events">
-                            <div>Upcoming Events</div>
+                            <div>Upcoming Events {{#enableShowings}}& Showings  {{/enableShowings}}</div>
                         </a>
                     </li>
-                    {{^isMobile}}
+                   {{^isMobile}}
                     <li>
                         <a href="#pastdueEvents" data-toggle="tab" class="tab events" >
-                            <div>Past Due Events</div>
+                            <div>Past Due Events {{#enableShowings}}& Showings  {{/enableShowings}}</div>
                         </a>
                     </li>
                     {{/isMobile}}
@@ -214,21 +214,18 @@
             <div class="box-content">
                 <div class="tab-content">
                     {{#isMobile}}
-                    <div class="tab-pane active box-content scrollable" id="upcomingEvents">
-                        {{/isMobile}}
-                        {{^isMobile}}
-                        <div class="tab-pane active box-content scrollable" id="upcomingEvents" style="height: 400px; overflow-y: auto">
-                            {{/isMobile}}
-
+                        <div class="tab-pane active box-content scrollable" id="upcomingEvents">
                             <div class="box-section news with-icons">No upcoming events.</div>   
-                        </div>
-
-
-                        {{^isMobile}}    
-                        <div class="tab-pane box-content scrollable " id="pastdueEvents" style="height: 400px; overflow-y: auto">
-                            <div class="box-section news with-icons">No past due events.</div>
-                        </div>
-                        {{/isMobile}}
+                        </div> 
+                    {{/isMobile}}
+                    {{^isMobile}}   
+                    <div class="tab-pane active box-content scrollable" id="upcomingEvents" style="height: 400px; overflow-y: auto">
+                        <div class="box-section news with-icons">No upcoming events {{#enableShowings}} or showings  {{/enableShowings}}.</div>   
+                    </div>
+                    <div class="tab-pane box-content scrollable " id="pastdueEvents" style="height: 400px; overflow-y: auto">
+                        <div class="box-section news with-icons">No past due events {{#enableShowings}} or showings  {{/enableShowings}}.</div>
+                    </div>
+                    {{/isMobile}}
                     </div>
                 </div>
             </div>

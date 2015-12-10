@@ -528,9 +528,9 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "UpdateInstructions", params, callback);
     };
-    api.getAllShowings = function (formData, callback, spinnerTarget, spinnerEle) {
+    api.getAllShowings = function (formData, callback) {
         var params = $.extend({}, formData);
-        apiRequest("/ajax/listings.aspx", "GetAllShowings", params, callback, false, spinnerTarget, spinnerEle);
+        apiRequest("/ajax/listings.aspx", "GetAllShowings", params, callback);
     };
     api.getShowings = function (formData, callback) {
         var params = $.extend({}, formData);

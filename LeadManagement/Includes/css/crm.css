@@ -440,33 +440,33 @@
 }
 
 /* line 350, ../sass/crm.scss */
-#latestMessages .box-section, #upcomingEvents .box-section, #pastdueEvents .box-section, #upcomingShowings .box-section {
+#latestMessages .box-section, #upcomingEvents .box-section, #pastdueEvents .box-section {
   padding: 10px;
 }
 /* line 351, ../sass/crm.scss */
-#latestMessages .news-title, #upcomingEvents .news-title, #pastdueEvents .news-title, #upcomingShowings .news-title {
+#latestMessages .news-title, #upcomingEvents .news-title, #pastdueEvents .news-title {
   font-size: 14px;
 }
 /* line 353, ../sass/crm.scss */
-#latestMessages .news-title .btn-lead-detail, #upcomingEvents .news-title .btn-lead-detail, #pastdueEvents .news-title .btn-lead-detail, #upcomingShowings .news-title .btn-lead-detail {
+#latestMessages .news-title .btn-lead-detail, #upcomingEvents .news-title .btn-lead-detail, #pastdueEvents .news-title .btn-lead-detail {
   color: #5F7D8F;
 }
 /* line 356, ../sass/crm.scss */
-#latestMessages .news-time span, #upcomingEvents .news-time span, #pastdueEvents .news-time span, #upcomingShowings .news-time span {
+#latestMessages .news-time span, #upcomingEvents .news-time span, #pastdueEvents .news-time span {
   font-size: 20px;
 }
 /* line 358, ../sass/crm.scss */
-#latestMessages .news-content, #upcomingEvents .news-content, #pastdueEvents .news-content, #upcomingShowings .news-content {
+#latestMessages .news-content, #upcomingEvents .news-content, #pastdueEvents .news-content {
   margin-left: 1px;
   margin-right: 35px;
 }
 /* line 362, ../sass/crm.scss */
-#latestMessages .news-text, #upcomingEvents .news-text, #pastdueEvents .news-text, #upcomingShowings .news-text {
+#latestMessages .news-text, #upcomingEvents .news-text, #pastdueEvents .news-text {
   margin-top: 3px;
   overflow-wrap: break-word;
 }
 /* line 363, ../sass/crm.scss */
-#latestMessages .news-list, #upcomingEvents .news-list, #pastdueEvents .news-list, #upcomingShowings .news-list {
+#latestMessages .news-list, #upcomingEvents .news-list, #pastdueEvents .news-list {
   margin-top: 12px;
   color: #949494;
   font-size: 10px;
@@ -476,49 +476,49 @@
   overflow: hidden;
 }
 /* line 371, ../sass/crm.scss */
-#latestMessages .news-list .label, #upcomingEvents .news-list .label, #pastdueEvents .news-list .label, #upcomingShowings .news-list .label {
+#latestMessages .news-list .label, #upcomingEvents .news-list .label, #pastdueEvents .news-list .label {
   margin-right: 8px;
 }
 /* line 372, ../sass/crm.scss */
-#latestMessages .news-list .listing-title, #upcomingEvents .news-list .listing-title, #pastdueEvents .news-list .listing-title, #upcomingShowings .news-list .listing-title {
+#latestMessages .news-list .listing-title, #upcomingEvents .news-list .listing-title, #pastdueEvents .news-list .listing-title {
   display: inline-block;
   text-decoration: underline;
 }
 /* line 376, ../sass/crm.scss */
-#latestMessages .mobile .news-title .btn-lead-detail, #upcomingEvents .mobile .news-title .btn-lead-detail, #pastdueEvents .mobile .news-title .btn-lead-detail, #upcomingShowings .mobile .news-title .btn-lead-detail {
+#latestMessages .mobile .news-title .btn-lead-detail, #upcomingEvents .mobile .news-title .btn-lead-detail, #pastdueEvents .mobile .news-title .btn-lead-detail {
   display: inline-block;
   width: 100%;
 }
 /* line 377, ../sass/crm.scss */
-#latestMessages .mobile .news-title .btn-gold, #upcomingEvents .mobile .news-title .btn-gold, #pastdueEvents .mobile .news-title .btn-gold, #upcomingShowings .mobile .news-title .btn-gold {
+#latestMessages .mobile .news-title .btn-gold, #upcomingEvents .mobile .news-title .btn-gold, #pastdueEvents .mobile .news-title .btn-gold {
   margin-left: 8px;
 }
 /* line 380, ../sass/crm.scss */
-#latestMessages .mobile .news-list .listing-title, #upcomingEvents .mobile .news-list .listing-title, #pastdueEvents .mobile .news-list .listing-title, #upcomingShowings .mobile .news-list .listing-title {
+#latestMessages .mobile .news-list .listing-title, #upcomingEvents .mobile .news-list .listing-title, #pastdueEvents .mobile .news-list .listing-title {
   text-decoration: none;
 }
 
 /* line 387, ../sass/crm.scss */
-#upcomingEvents .box-section, #pastdueEvents .box-section, #upcomingShowings .box-section {
+#upcomingEvents .box-section, #pastdueEvents .box-section {
   padding: 10px 18px;
 }
 /* line 388, ../sass/crm.scss */
-#upcomingEvents .avatar, #pastdueEvents .avatar, #upcomingShowings .avatar {
+#upcomingEvents .avatar, #pastdueEvents .avatar {
   width: 28px;
   height: 28px;
   line-height: 28px;
   margin-top: 15px;
 }
 /* line 393, ../sass/crm.scss */
-#upcomingEvents .avatar i, #pastdueEvents .avatar i, #upcomingShowings .avatar i {
+#upcomingEvents .avatar i, #pastdueEvents .avatar i {
   line-height: 28px;
 }
 /* line 395, ../sass/crm.scss */
-#upcomingEvents .news-content, #pastdueEvents .news-content, #upcomingShowings .news-content {
+#upcomingEvents .news-content, #pastdueEvents .news-content {
   margin-left: 46px;
 }
 /* line 396, ../sass/crm.scss */
-#upcomingEvents .news-title, #pastdueEvents .news-title, #upcomingShowings .news-title {
+#upcomingEvents .news-title, #pastdueEvents .news-title {
   color: #78808A;
   font-size: 14px;
   overflow: hidden;
@@ -526,25 +526,25 @@
   white-space: nowrap;
 }
 /* line 397, ../sass/crm.scss */
-#upcomingEvents .news-list, #pastdueEvents .news-list, #upcomingShowings .news-list {
+#upcomingEvents .news-list, #pastdueEvents .news-list {
   margin-top: 3px;
   font-size: 12px;
   height: auto;
 }
 /* line 401, ../sass/crm.scss */
-#upcomingEvents .news-list i, #pastdueEvents .news-list i, #upcomingShowings .news-list i {
+#upcomingEvents .news-list i, #pastdueEvents .news-list i {
   margin-right: 5px;
 }
 /* line 402, ../sass/crm.scss */
-#upcomingEvents .news-list .btn-lead-detail, #pastdueEvents .news-list .btn-lead-detail, #upcomingShowings .news-list .btn-lead-detail {
+#upcomingEvents .news-list .btn-lead-detail, #pastdueEvents .news-list .btn-lead-detail {
   text-decoration: underline;
 }
 /* line 403, ../sass/crm.scss */
-#upcomingEvents .news-list .btn-listing-detail, #pastdueEvents .news-list .btn-listing-detail, #upcomingShowings .news-list .btn-listing-detail {
+#upcomingEvents .news-list .btn-listing-detail, #pastdueEvents .news-list .btn-listing-detail {
   text-decoration: underline;
 }
 /* line 404, ../sass/crm.scss */
-#upcomingEvents .news-list .btn-contact-detail, #pastdueEvents .news-list .btn-contact-detail, #upcomingShowings .news-list .btn-contact-detail {
+#upcomingEvents .news-list .btn-contact-detail, #pastdueEvents .news-list .btn-contact-detail {
   text-decoration: underline;
 }
 

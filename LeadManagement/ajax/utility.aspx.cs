@@ -388,7 +388,32 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+                #region  PreviewListingAlertResults
+                case PageAction.PreviewListingAlertResults:
+                    {
 
+                        String filters = ActionParameters.GetString("filters");
+                        int idlead = ActionParameters.GetInt("idlead");
+                        Lead lead = curLoginUser.GetLead(idlead);
+                        string idcontact = (lead!=null)? lead.IdContact.ToString():"";
+                        //url = LeadManagementHelper.FileServiceUrl + "/previewListingAlertResults";
+                        url = "http://localhost:9441" + "/previewListingAlertResults";
+                       
+                        postData = "filters=" + HttpUtility.UrlEncode(filters);
+                        postData += "&idcontact=" + idcontact;
+                        postData += "&idaccount=" + curLoginUser.IdAccount.ToString();
+                        postData += "&idaccountgroup=" + curLoginUser.IdAccountGroup.ToString();
+                        postData += "&idwebsite=" + curLoginUser.Website.IdWebsite.ToString();
+                        postData += "&websiteurl=" + curLoginUser.Website.WebsiteUrl;
+                        postData += "&idagent=" + (curLoginUser.UserType == UserType.Agent
+                                        ? curLoginUser.IdUser.ToString()
+                                        : null);
+                        
+                        returnValue = GetUtilityActionResultString(url, postData);
+                        break;
+                    }
+                #endregion
+                   
             }
 
             if (!Response.IsClientConnected) return;

@@ -74,8 +74,7 @@ namespace Gabriels.CRM.LeadManagement
            ShowingAgentEmail = Convert.ToString(Record["ShowingAgentEmail"]);
            ShowingAgentPhone = Convert.ToString(Record["ShowingAgentPhone"]);
            ShowingAgentCompany = Convert.ToString(Record["ShowingAgentCompany"]);
-
-           ListingTitle = Convert.ToString(Record["ListingTitle"]);
+           ListingTitle = Record.Table.Columns.Contains("ListingTitle")? Convert.ToString(Record["ListingTitle"]):"";
         }
 
 
