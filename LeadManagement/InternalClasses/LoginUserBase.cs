@@ -865,7 +865,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         public KeyValuePair<Int64, List<Listing>> GetOfflineListings()
         {
-            return ListingController.GetOfflineListings(this.Website);
+            return ListingController.GetOfflineListings(this.Website, UsePriceLocal: Configuration.GetBool("enableLocalCurrency"));
         }
         public KeyValuePair<Int64, List<Listing>> GetFilteredListings(ActionParams Parameters, 
             bool ShowLoginUserListingsOnly = false, 
@@ -901,7 +901,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 return new List<Listing>();
             }
-            return ListingController.GetExpiredListings(this.Website, addressDisplay);            
+            return ListingController.GetExpiredListings(this.Website, addressDisplay, UsePriceLocal: Configuration.GetBool("enableLocalCurrency"));            
         }
         public List<Listing> GetPocketListings()
         {
@@ -982,7 +982,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             if (IdListing.IndexOf("expired") > -1)
             {
-                return ListingController.GetExpiredListing(IdListing, this._Website );
+                return ListingController.GetExpiredListing(IdListing, this._Website, UsePriceLocal: this.Configuration.GetBool("enableLocalCurrency"));
                 //return null;
             }
             else
@@ -993,7 +993,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         public Listing GetOfflineListing(string IdListing)
         {
-            return ListingController.GetOfflineListing(IdListing, this._Website);
+            return ListingController.GetOfflineListing(IdListing, this._Website, UsePriceLocal: this.Configuration.GetBool("enableLocalCurrency"));
         }
         public Listing GetListingByIdMLS(string IdMLS, Pipeline PipelineInfo = Pipeline.ActiveListings)
         {

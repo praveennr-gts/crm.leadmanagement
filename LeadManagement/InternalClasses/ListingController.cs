@@ -83,9 +83,9 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #region Endeca Related Methods
-        public static Listing GetOfflineListing(string IdListing, Website Website)
+        public static Listing GetOfflineListing(string IdListing, Website Website, bool UsePriceLocal = false)
         {
-            return GetListing(IdListing, Website, Pipeline.OfflineListings);
+            return GetListing(IdListing, Website, Pipeline.OfflineListings, UsePriceLocal:UsePriceLocal);
         }
         public static Listing GetListing(string IdListing, Website Website, Pipeline Pipeline = Pipeline.ActiveListings, bool UsePriceLocal = false)
         {
@@ -545,17 +545,17 @@ namespace Gabriels.CRM.LeadManagement
 
 
         }
-        public static Listing GetExpiredListing(string IdListing, Website Website)
+        public static Listing GetExpiredListing(string IdListing, Website Website, bool UsePriceLocal = false)
         {
             List<string> idListingParts = IdListing.Split('-').ToList();
             idListingParts.Remove("expired");
             IdListing = String.Join("-", idListingParts.ToArray());
 
             Dictionary<string, string> eneListing = EndecaUtility.GetRecord(Website.IdWebsite, IdListing, PipelineType:Pipeline.ExpiredListings);
-            return new Listing(eneListing, Website, int.MaxValue);
+            return new Listing(eneListing, Website, int.MaxValue,UsePriceLocal:UsePriceLocal);
         }
 
-        public static KeyValuePair<long, List<Listing>> GetOfflineListings(Website Website)
+        public static KeyValuePair<long, List<Listing>> GetOfflineListings(Website Website, bool UsePriceLocal = false)
         {
             List<Listing> listings = new List<Listing>();
             long totalRecords = 0;
@@ -608,7 +608,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "RealEstateTaxAnnual",
                                                                      "MonthlyCCMaintainence"
                                                                  });
-                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website)));
+                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website, UsePriceLocal:UsePriceLocal)));
 
             }
             catch (Exception ex)
@@ -620,7 +620,7 @@ namespace Gabriels.CRM.LeadManagement
             return new KeyValuePair<long, List<Listing>>(totalRecords, listings);
 
         }
-        public static List<Listing> GetExpiredListings(Website Website, string AddressDisplay)
+        public static List<Listing> GetExpiredListings(Website Website, string AddressDisplay, bool UsePriceLocal = false)
         {
             List<Listing> listings = new List<Listing>();
             //Basically we need to 
@@ -633,7 +633,7 @@ namespace Gabriels.CRM.LeadManagement
                 IEnumerable<Dictionary<string, string>> eneResult =
                 EndecaUtility.GetExpiredListingsBySearchTerm(Website.IdWebsite, AddressDisplay, "Address");
                 //listings.AddRange(eneResult.Where(ENERecord => Convert.ToDouble(ENERecord["DateLastLoaded"]) <= twoDaysAgoLoaded).Select(ENERecord => new Listing(ENERecord, Website.WebsiteUrl)));
-                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website)));
+                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website, UsePriceLocal:UsePriceLocal)));
 
             }
             catch (Exception ex)
