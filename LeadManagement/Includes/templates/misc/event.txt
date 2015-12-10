@@ -15,12 +15,9 @@
         {{#ShowingAgentName}}
         <div class="news-list">
             <i class="icon-user"></i> Agent: 
-             {{#AdminMode}}
+            
                 <a class="btn-contact-detail" data-id="{{IdContactShowingAgent}}">{{ShowingAgentName}} </a>
-            {{/AdminMode}}
-            {{^AdminMode}}
-                {{ShowingAgentName}}
-            {{/AdminMode}}
+           
             {{#ShowingAgentPhone}}/ {{#wrappedPhone}}{{ShowingAgentPhone}}{{/wrappedPhone}} {{/ShowingAgentPhone}}{{#ShowingAgentCompany}}/ {{ShowingAgentCompany}} {{/ShowingAgentCompany}} 
         </div>
         {{/ShowingAgentName}}

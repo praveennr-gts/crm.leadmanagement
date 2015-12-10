@@ -386,14 +386,13 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                             evt.Status = "disabled";
                         }
                         evt.UpcomingEventType = "calendar";
-                        evt.AdminMode = (api.getUserType() == "Broker");
                         evt.AllowMarkAsComplete = (evt.AllowUpdate == "Y") && !config.isMobile;
                         return evt;
                     });
 
 
 
-                    if (config.enableShowings) {
+                    if (config.enableShowings && status == 1) {
                         api.getAllShowings({}, function (data) {
                             if (data.Status) {
                                 var showingsResult = data.Data.showings;
@@ -412,7 +411,6 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                                     }
                                     showing.AllowMarkAsComplete = false;
                                     showing.UpcomingEventType = "showing";
-                                    showing.AdminMode = (api.getUserType() == "Broker");
                                     showing.Title = "<a class='btn-listing-detail' data-id='" + showing.IdListing + "'>" + showing.ListingTitle + "</a>";
 
                                     return showing;

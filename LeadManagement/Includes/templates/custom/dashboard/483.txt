@@ -95,13 +95,13 @@
                 <ul class="nav nav-tabs nav-tabs-left">
                     <li class="active">
                         <a href="#upcomingEvents" data-toggle="tab" class="tab events">
-                            <div>Upcoming Events {{#enableShowings}}& Showings  {{/enableShowings}}</div>
+                            <div>Upcoming Events </div>
                         </a>
                     </li>
                    {{^isMobile}}
                     <li>
                         <a href="#pastdueEvents" data-toggle="tab" class="tab events" >
-                            <div>Past Due Events {{#enableShowings}}& Showings  {{/enableShowings}}</div>
+                            <div>Past Due Events </div>
                         </a>
                     </li>
                     {{/isMobile}}
@@ -121,10 +121,10 @@
                     {{/isMobile}}
                     {{^isMobile}}   
                     <div class="tab-pane active box-content scrollable" id="upcomingEvents" style="height: 400px; overflow-y: auto">
-                        <div class="box-section news with-icons">No upcoming events {{#enableShowings}} or showings  {{/enableShowings}}.</div>   
+                        <div class="box-section news with-icons">No upcoming events.</div>   
                     </div>
                     <div class="tab-pane box-content scrollable " id="pastdueEvents" style="height: 400px; overflow-y: auto">
-                        <div class="box-section news with-icons">No past due events {{#enableShowings}} or showings  {{/enableShowings}}.</div>
+                        <div class="box-section news with-icons">No past due events .</div>
                     </div>
                     {{/isMobile}}
                     </div>

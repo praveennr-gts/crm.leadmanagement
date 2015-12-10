@@ -18,7 +18,7 @@ namespace Gabriels.CRM.LeadManagement
        
         public LatestLeadMessage(DataRow Record, Website Website)
         {
-            Name = Convert.ToString(Record["Name"]);
+            Name = String.IsNullOrEmpty(Convert.ToString(Record["Name"]).Trim()) ? "[no name]" : Convert.ToString(Record["Name"]).Trim();
             IdLead = Convert.ToInt32(Record["IdLead"]);
             RecordType = (RecordType) Convert.ToInt32(Record["RecordType"]);
             if(RecordType == RecordType.Listing )
