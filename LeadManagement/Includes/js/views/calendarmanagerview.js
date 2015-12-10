@@ -10,18 +10,20 @@
         render: function (options) {
             var editEvent = $.proxy(this.editEvent, this);
             var updateEvent = $.proxy(this.updateEvent, this);
+           
             var setAllDay = { "N": false, "Y": true };
 
             this.$el.html(UIManager.getTemplate({ template: "calendarmanager", data: options }));
             UIManager.formatView(this);
-
             api.getCalendarEvents({}, function (response) {
                 if (response.Status) {
                     var data = response.Data.calendarEvents;
                     var sourceArr = [];
 
                     $.each(data, function (i, l) {
-                        sourceArr.push({ title: l.Title,
+                        sourceArr.push({
+                            eventType: "calendar",
+                            title: l.Title,
                             start: l.StartDate,
                             end: l.EndDate,
                             allDay: setAllDay[l.IsAllDay],
@@ -34,46 +36,86 @@
                             eventstatus: l.IdEventStatus,
                             className: (l.AllowUpdate == "Y") ? "" : "disabled",
                             editable: (l.AllowUpdate == "Y"),
-                            backgroundColor: (l.AllowUpdate == "Y") ? "" : "olive",
+                            backgroundColor: (l.AllowUpdate == "Y") ? "" : "#d5a44c",
                             idrecurringevent: l.IdRecurringEvent,
                             ListingTitle: l.ListingTitle,
                             IdListing: l.IdListing
                         });
                     });
 
-                    $("#myCalendar").fullCalendar({
-                        header: {
-                            left: "prev,next",
-                            center: "title",
-                            right: "month,agendaWeek,agendaDay"
-                        },
-                        height: 600,
-                        editable: true,
-                        droppable: true,
-                        events: sourceArr,
-                        eventRender: function (event, element, view) {
-                            if (view.name == "month") element.find(".ui-resizable-handle").remove();
-                            if (event.eventstatus == 100) {
-                                event.editable = false;
-                                element.addClass("completed");
+                    var setUpCalendar = function (sourceArr) {
+                        $("#myCalendar").fullCalendar({
+                            header: {
+                                left: "prev,next",
+                                center: "title",
+                                right: "month,agendaWeek,agendaDay"
+                            },
+                            height: 600,
+                            editable: true,
+                            droppable: true,
+                            events: sourceArr,
+                            eventRender: function (event, element, view) {
+                                if (event.eventType == "calendar") {
+                                    if (view.name == "month") element.find(".ui-resizable-handle").remove();
+                                    if (event.eventstatus == 100) {
+                                        event.editable = false;
+                                        element.addClass("completed");
+                                    }
+                                    if ($(".iButton-icons").is(":checked")) element.css("visibility", "visible");
+                                }
+                                
+                            },
+                            eventClick: function (event) {
+                                if (event.eventType == "calendar") {
+                                    editEvent(event);
+                                } else if (event.eventType == "showing") {
+                                    UIManager.navigateTo("listingdetail", { id: event.IdListing });
+                                }
+
+                            },
+                            eventResize: function (event) {
+                                if (event.eventType == "calendar") {
+                                    if (event.eventstatus == 10)
+                                        updateEvent(event);
+                                }
+
+                            },
+                            eventDrop: function (event) {
+                                if (event.eventType == "calendar") {
+                                    if (event.eventstatus == 10)
+                                        updateEvent(event);
+                                }
                             }
-                            if ($(".iButton-icons").is(":checked")) element.css("visibility", "visible");
-                        },
-                        eventClick: function (event) {
-                            console.log(event);
-                            editEvent(event);
-                        },
-                        eventResize: function (event) {
-                            if (event.eventstatus == 10)
-                                updateEvent(event);
-                        },
-                        eventDrop: function (event) {
+                        });
+                    };
 
-                            if (event.eventstatus == 10)
-                                updateEvent(event);
-                        }
+                    if (config.enableShowings) {
+                        api.getAllShowings({}, function (shREsponse) {
+                            if (shREsponse.Status) {
+                                var showings = shREsponse.Data.showings;
+                                if (showings.length > 0) {
+                                    $.each(showings, function (i, l) {
+                                        sourceArr.push({
+                                            eventType: "showing",
+                                            title: "[showing] " + l.ListingTitle,
+                                            start: new Date(l.StartDate), 
+                                            end: new Date(l.EndDate),
+                                            IdListing: l.IdListing,
+                                            backgroundColor: "#8fae53",
+                                            id:l.IdShowing,
+                                            editable:false,
+                                            allDay: false
+                                        });
+                                    });
+                                    setUpCalendar(sourceArr);
+                                }
+                            }
+                        });
+                    } else {
+                        setUpCalendar(sourceArr);
+                    }
 
-                    });
+
                 }
 
             });
