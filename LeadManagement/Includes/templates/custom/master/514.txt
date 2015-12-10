@@ -228,7 +228,7 @@
                 </li>
                 <li>
                     <a data-ref="usermanager">
-                        Widgets 
+                        Users 
                     </a>
                 </li>
             </ul>

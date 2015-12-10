@@ -395,7 +395,7 @@
         };
         function updatePrice(min, max) {
             var sliderLabel = $(".ranged-slider-label.price");
-            sliderLabel.html(nFormatter(min, api.getViewCache("curSymbol")) + "-" + nFormatter(max, api.getViewCache("curSymbol")));
+            sliderLabel.html(nFormatter(min, api.getViewCache("curSymbol")) + " - " + nFormatter(max, api.getViewCache("curSymbol")));
             $("[name=pricemin]").val(min + "|" + nFormatter(min, api.getViewCache("curSymbol")));
             $("[name=pricemax]").val(max + "|" + nFormatter(max, api.getViewCache("curSymbol")));
 

@@ -1,6 +1,9 @@
 <div class="modal fade" data-title="{{title}}">
     <div class="modal-dialog brochure-dialog">
         <div class="modal-content">
+        	<div class="brochure-dialog__preloader js-preloader">
+        		<i class="icon-spinner icon-spin"></i>
+        	</div>
 
             <div class="modal-header brochure-dialog__header">
                 <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
