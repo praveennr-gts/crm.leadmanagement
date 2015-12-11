@@ -1317,7 +1317,10 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
     background-color: #808080; border-color: #808080; visibility: hidden;
     .fc-event-skin { background-color: #808080; border-color: #808080; }
 }
-
+#myCalendar .showing{
+    cursor:pointer;
+    
+}
 #showScheduled { 
     float: right; margin-bottom: 6px; 
     > label { float: left; margin-right: 10px; }

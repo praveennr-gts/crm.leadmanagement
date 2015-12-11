@@ -102,8 +102,8 @@
                                             end: new Date(l.EndDate),
                                             IdListing: l.IdListing,
                                             backgroundColor: "#8fae53",
-                                            id:l.IdShowing,
-                                            editable:false,
+                                            editable: false,
+                                            className:"showing",
                                             allDay: false
                                         });
                                     });
