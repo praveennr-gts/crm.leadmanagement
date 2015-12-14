@@ -168,6 +168,8 @@ namespace Gabriels.CRM.LeadManagement
         string GetTempAuthenticationToken(int IdAppUser);
 
         List<Showing> GetAllShowings();
+
+        List<Dictionary<string, object>> GetDBAgentsAllFields();
     }
 
     

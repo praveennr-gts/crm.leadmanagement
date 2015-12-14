@@ -487,7 +487,37 @@ namespace Gabriels.CRM.LeadManagement
             return agents;
 
         }
-        
+        public List<Dictionary<string, object>> GetDBAgentsAllFields()
+        {
+            List<Dictionary<string, object>> agents = new List<Dictionary<string, object>>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAgent", this.UserType==UserType.Broker ? null : this.IdUser),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@IdAccount", IdAccount)
+                                            };
+            try
+            {
+                DataSet agentslist = DbHelperSQL.RunProcedure("usp_CRM_GetAgents", parameters, "agents");
+                if (agentslist != null)
+                {
+                    DataTable dt = agentslist.Tables[0];
+                    List<string> columns = dt.Columns.Cast<DataColumn>()
+                                  .Select(X => X.ColumnName)
+                                  .ToList();
+                    agents.AddRange(from DataRow record in dt.Rows select columns.ToDictionary(C => C, C => record[C]));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM GetDBAgentsAllFields  {0} Error ", IdAccount), ex));
+
+            }
+            return agents;
+
+        }
         protected List<AgentInfo> GetAgentsByBrokerEndecaId(string BrokerEndecaId)
         {
 
@@ -2707,7 +2737,7 @@ namespace Gabriels.CRM.LeadManagement
                             Parameters.GetString("Channel")
 
                             );
-                        return new ProcessActionResult { Status = status, Message = (status) ? "" : "Success adding lead listing association", Data = null };
+                        return new ProcessActionResult { Status = status, Message = (status) ? "Success adding lead listing association": "" , Data = null };
 
                         #endregion
 

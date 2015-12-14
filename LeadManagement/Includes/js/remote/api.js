@@ -703,6 +703,9 @@ define(['config'], function (config) {
     //---------------------------------------END CAMPAINGS---------------------------------
 
     //---------------------------------------TEMPLATES-------------------------------------
+    api.getAgentsAllFields = function(callback) {
+        apiRequest("/ajax/templates.aspx", "GetAgentsAllFields", {}, callback);
+    };
     api.getTemplates = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/templates.aspx", "ViewAll", params, callback);
@@ -954,8 +957,8 @@ define(['config'], function (config) {
     //--------------------------------END STATISTICS----------------------------------------
 
     //--------------------------------USER-FILES, CONTEXT, USERDATA-------------------------
-    api.getTempAuthenticationToken = function(formData, callback) {
-        var params = $.extend({ }, formData);
+    api.getTempAuthenticationToken = function (formData, callback) {
+        var params = $.extend({}, formData);
         apiRequest("/ajax/user.aspx", "GetTempAuthenticationToken", params, callback);
     };
     api.updateAppUser = function (formData, callback) {

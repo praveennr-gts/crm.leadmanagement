@@ -242,7 +242,8 @@
         GetTempAuthenticationToken,
         ViewCompanyListings,
         PreviewListingAlertResults,
-        GetAllShowings
+        GetAllShowings,
+        GetAgentsAllFields
     }
 
     

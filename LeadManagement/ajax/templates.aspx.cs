@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Net;
 using Gabriels.CRM.LeadManagement;
 
@@ -107,6 +108,17 @@ namespace LeadManagement.Includes.ajax
                                 break;
                             }
                 #endregion
+                #region GetAgentsFull
+                case PageAction.GetAgentsAllFields:
+                    {
+
+                        List<Dictionary<string, object>> agents = curLoginUser.GetDBAgentsAllFields();
+                                returnValue = LeadManagementHelper.Serialize(agents);
+
+                                break;
+                            }
+                #endregion
+
             }
             if (!Response.IsClientConnected) return;
             // TODO: enable for loader testing and then remove it!
