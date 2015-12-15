@@ -264,47 +264,53 @@
 
 <div class="box">
   <div class="box-header">
-    <ul class="nav nav-tabs nav-tabs-left">
-        
-        <li  class="active">
-            <a href="#contactedlistings" data-toggle="tab">
-                <i class="icon-home"></i>
-                <span>Contacted Listings</span>
-                <span class="label label-green">{{ContactListingsCount}}</span> 
-            </a>
-        </li>
-        <li>
-            <a href="#savedlistings" data-toggle="tab">
-                <i class="icon-home"></i>
-                <span>Saved Listings</span>
-                <span class="label label-green">{{SavedListingsCount}}</span>
-            </a>
-        </li>
-        <li>
-            <a href="#savedsearches" data-toggle="tab">
-                <i class="icon-search"></i>
-                <span>Saved Searches</span>
-                <span class="label label-green">{{SavedSearchesCount}}</span> 
-            </a>
-        </li>
-		<li>
-            <a href="#myCampaigns" data-toggle="tab">
-                <i class="icon-bullhorn"></i>
-                <span>Listing Alerts</span>
-                <span class="label label-green">{{LeadListingSearchCampaignCount}}</span>   
-            </a>
-        </li>
-		{{#enableDripMarketing}}
-        <li>
-            <a href="#dripmarketingcampaigns" data-toggle="tab">
-                <i class="icon-cogs"></i>
-                <span>Workflows</span>
-                <span class="label label-green">{{LeadDripMarketingCampaignCount}}</span>   
-            </a>
-        </li>
-		{{/enableDripMarketing}}
+      <ul class="nav nav-tabs nav-tabs-left">
+          <li  class="active contactedlistings" >
+              <a href="#contactedlistings" data-toggle="tab">
+                  <i class="icon-home"></i>
+                  <span>Contacted Listings</span>
+                  <span class="label label-green">{{ContactListingsCount}}</span> 
+              </a>
+          </li>
+          <li>
+              <a href="#savedlistings" data-toggle="tab">
+                  <i class="icon-home"></i>
+                  <span>Saved Listings</span>
+                  <span class="label label-green">{{SavedListingsCount}}</span>
+              </a>
+          </li>
+          <li>
+              <a href="#savedsearches" data-toggle="tab">
+                  <i class="icon-search"></i>
+                  <span>Saved Searches</span>
+                  <span class="label label-green">{{SavedSearchesCount}}</span> 
+              </a>
+          </li>
+          <li>
+              <a href="#myCampaigns" data-toggle="tab">
+                  <i class="icon-bullhorn"></i>
+                  <span>Listing Alerts</span>
+                  <span class="label label-green">{{LeadListingSearchCampaignCount}}</span>   
+              </a>
+          </li>
+          {{#enableDripMarketing}}
+          <li>
+              <a href="#dripmarketingcampaigns" data-toggle="tab">
+                  <i class="icon-cogs"></i>
+                  <span>Workflows</span>
+                  <span class="label label-green">{{LeadDripMarketingCampaignCount}}</span>   
+              </a>
+          </li>
+          {{/enableDripMarketing}}
      
-    </ul>
+      </ul>
+      {{^AdminMode}}
+      <ul class="box-toolbar add-listing">
+          <li class="toolbar-link">
+              <a id="btn_associateListings" class="tip" title="Associate Listing"><i class="icon-plus-sign"></i></a>
+          </li>
+      </ul>
+      {{/AdminMode}}
   </div>
 
   <div class="box-content">

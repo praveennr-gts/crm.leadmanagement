@@ -728,18 +728,18 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                             delete filtersNoCustom["dateavailableto"];
                             delete filtersNoCustom["rentalterms"];
 
-                                                        api.addLeadCampaign($.extend({}, formData, params, { "filters": JSON.stringify(filtersNoCustom) }), function (data) {
-                                                            modalComplete(data);
-                                                        });
-//                            var data = $.extend({}, formData, params, { "filters": JSON.stringify($.extend({}, filters)) });
+//                                                        api.addLeadCampaign($.extend({}, formData, params, { "filters": JSON.stringify(filtersNoCustom) }), function (data) {
+//                                                            modalComplete(data);
+//                                                        });
+                            var data = $.extend({}, formData, params, { "filters": JSON.stringify($.extend({}, filters)) });
 
-//                            api.previewListingAlertResults(data, $("#btn_saveCampaign > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (previewResponse) {
-//                                console.log(previewResponse);
-//                                if (previewResponse.Status) {
-//                                    var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
-//                                    previewWindow.document.body.innerHTML = previewResponse.Data.html;
-//                                }
-//                            });
+                            api.previewListingAlertResults(data, $("#btn_saveCampaign > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (previewResponse) {
+                                console.log(previewResponse);
+                                if (previewResponse.Status) {
+                                    var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
+                                    previewWindow.document.body.innerHTML = previewResponse.Data.html;
+                                }
+                            });
 
 
 

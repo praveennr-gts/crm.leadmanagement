@@ -68,7 +68,8 @@
                     $('td:eq(3)', nRow).html(aData.RecordType == 3 ? "Administrator - " + permissions[0].Value : "Agent");
                     $('td:eq(4)', nRow).html(aData.Active ? "Active" : "Inactive");
                     var actionContext = { row: [{ iduser: aData.IdAppUser, active: aData.Active, isAdmin: (aData.RecordType == 3)}] };
-                    var actionhtml = Mustache.render($("#tpl_action").html(), actionContext);
+                    //var actionhtml = Mustache.render($("#tpl_action").html(), actionContext);
+                    var actionhtml = 
                     $('td:eq(5)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
                 },

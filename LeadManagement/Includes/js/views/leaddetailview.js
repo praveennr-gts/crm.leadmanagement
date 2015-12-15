@@ -1,4 +1,4 @@
-define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager", "modals/filter-listings", "modals/xcelerateconnect-manager", "mobile", "config", "modals/lead-chart", "modals/calendar-manager", "modals/deal-manager", "modals/contact-manager", "modals/upload-protected-manager", "backbone"],
+define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager", "modals/filter-listings", "modals/xcelerateconnect-manager", "mobile", "config", "modals/lead-chart", "modals/calendar-manager", "modals/deal-manager", "modals/contact-manager", "modals/upload-protected-manager", "search-listings", "backbone"],
     function (Mustache, UIManager, AddonManager, api, workflowManager, filter, xcelerateConnect, mobile, config, leadchart, calendarManager, dealManager, contactManager, protectedUpload) {
         return Backbone.View.extend({
             el: "#mainContentView",
@@ -18,13 +18,23 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
             },
 
             render: function (options) {
+                api.getViewCache("addon").init();
                 if (options.isMobile) {
                     this.renderMobile(options);
                 }
                 else {
                     this.renderBrowser(options);
                 }
-                api.getViewCache("addon").init();
+
+                $("body").on("click", ".nav-tabs > li", function (e) {
+                    console.log($(e.currentTarget));
+                    if ($(e.currentTarget).hasClass("contactedlistings")) {
+                        $(".add-listing").show();
+                    } else {
+                        $(".add-listing").hide();
+                    }
+                });
+
                 return this;
             },
 
@@ -32,12 +42,10 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
 
                 var adminMode = (options.UserDetail.UserType == "Broker");
                 var enableXcelerateConnect = options.enableXcelerateConnect && !adminMode;
+                this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: $.extend({}, options, {enableXcelerateConnect: enableXcelerateConnect, AdminMode: adminMode }) }));
 
-                this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: $.extend({}, options, { enableXcelerateConnect: enableXcelerateConnect, AdminMode: adminMode }) }));
-
-                api.getViewCache("addon").init();
                 UIManager.formatView(this);
-                this.loadLeadData();            
+                this.loadLeadData();
             },
 
             renderMobile: function (options) {
@@ -102,7 +110,68 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                     }, $("#preview-loader"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
             },
             associateListings: function () {
-                api.getViewCache("addon").addLeadListingAssociation();
+                var loadLeadData = $.proxy(this.loadLeadData, this);
+                var lead = api.getViewCache("leadContext");
+                var idlead = api.getViewCache("idLead");
+                var selectedListing = null;
+
+                var modal = UIManager.loadModal('modal-associate-listings', {}, { idlead: idlead, Message: "" },
+                function (formData, modalComplete) {
+                    var params = {};
+                    var titleparts = [];
+                    var title;
+
+                    titleparts.push(selectedListing.AddressDisplay);
+                    if (selectedListing["ListingPrice"]) {
+                        titleparts.push(formatMoney(selectedListing["ListingPrice"], 0, ".", ",", "$"));
+                    }
+                    var bedbathsparts = [];
+                    if (selectedListing["Beds"]) {
+                        bedbathsparts.push(selectedListing["Beds"] + " BD ");
+                    }
+                    if (selectedListing["Baths"]) {
+                        bedbathsparts.push(selectedListing["Baths"] + " BA ");
+                    }
+                    title = titleparts.join(" ") + bedbathsparts.join(" / ");
+
+                    params = $.extend({}, { title: title, IdListing: selectedListing.IdListing, PropertyThumbnail: selectedListing.PropertyThumbnail, Channel: selectedListing.Channel }, formData);
+                    //console.log(params);
+                    api.addLeadListingAssociation(params, function (data) {
+                        if (data.Status) {
+                            loadLeadData();
+                        }
+                        modalComplete(data);
+                    });
+                }, true);
+
+                var contactListings = api.getViewCache("leadContext").ContactListings || [];
+                contactListings = contactListings.map(function (ele) {
+                    return ele.IdRecord;
+                });
+
+
+                $("#listings").searchListings({ maxheight: 195, 
+                    renderSelectedText: "SELECTED", 
+                    renderSelectText:"SELECT LISTING",
+                    validateListingRenderStatusCallback: function (listing) {
+                        //return (contactListings.length > 0 && $.inArray(listing.IdListing, contactListings) > -1);
+                        //always return false - we can add same listing more than once here.
+                        return false;
+                    },
+                    listingSelectCallback: function (selectedListings) {
+                        selectedListing = selectedListings.filter(function (l) {
+                            return $.inArray(l.IdListing, contactListings) < 0;
+                        })[0];
+
+                        modal.find(".btn-submit").removeClass('disabled');
+                        //$(".search-listing").find(".text-info").html(selectedListing.AddressDisplay).end().show();
+                        //$("#listings").data('searchListings').clearSearch();
+                    }
+                });
+
+                modal.modal("show");
+                modal.find(".btn-submit").addClass('disabled');
+
             },
             xcelerateConnectShow: function () {
                 console.log(api.getViewCache("leadContext"));
@@ -637,7 +706,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
 
                 });
             },
-            
+
             displayCampaingsFilters: function () {
                 var tableCampaigns = $("#myCampaigns");
                 var dataRows = tableCampaigns.find(".datarow");

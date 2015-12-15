@@ -6,6 +6,9 @@
         var defaults = {
             submitText: "Submit",
             multiselect: false,
+            maxheight: 560,
+            renderSelectText: "ADD LISTING",
+            renderSelectedText: "ADDED",
             listingSelectCallback: function (listings) { },
             validateListingRenderStatusCallback: function (listing) { return false; }
         };
@@ -28,7 +31,7 @@
             '</select></div>' +*/
                     '<button type="button" class="btn btn-blue js-search-listing">Search</button>' +
                 '</div>' +
-                '<ul class="js-listing-results listing-results" style="display: block;"></ul>' +
+                '<ul class="js-listing-results listing-results" style="display: block;max-height: ' + plugin.settings.maxheight + 'px;"></ul>' +
                 buttonSubmit +
              '</div>';
 
@@ -45,7 +48,7 @@
                 }
             });
             $element.on("click", ".js-btn-add", function (e) {
-                $(this).text("ADDED");
+                $(this).text(plugin.settings.renderSelectedText);
                 $element.find(".js-submit-listings").removeClass("disabled");
                 var ele = $(this).closest(".js-select-listing");
                 ele.addClass("active").addClass("disabled");
@@ -75,7 +78,7 @@
 
                                 sourcelistings.push(ele);
                                 var renderClass = disabled ? "js-select-listing select-listing clearfix active disabled" : "js-select-listing select-listing clearfix";
-                                var renderLabelText = disabled ? "ADDED" : "ADD LISTING";
+                                var renderLabelText = disabled ? plugin.settings.renderSelectedText : plugin.settings.renderSelectText;
 
                                 listingsHtml += '<li data-id="' + ele.IdListing + '" data-ind="' + ind + '" class="' + renderClass + '">' +
                                                 '<img class="thumb" src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=120&H=86&Option=P&ImageUrl=' + ele.PropertyThumbnail + '" ></img>' +

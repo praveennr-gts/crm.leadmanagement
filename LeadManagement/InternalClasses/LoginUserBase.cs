@@ -2729,7 +2729,7 @@ namespace Gabriels.CRM.LeadManagement
                             lead.Email,
                             lead.Phone,
                             Parameters.GetString("message"),
-                            IdUser, //Ask Brian what value should we use for contactIdAgent
+                            UserType == UserType.Broker ? null : IdUser, //Ask Brian what value should we use for contactIdAgent
                             Parameters.GetString("IdListing"),
                             lead.IdUser,
                             Parameters.GetString("title"),

@@ -10,16 +10,19 @@
                 me.render(options);
                 api.setViewCache("upload", new publicUpload({ IdFileType: FileTypeEnum.MEDIA }));
             });
-           
+
         },
 
         render: function (options) {
-            
+
             if (options.isMobile) {
                 this.renderMobile(options);
             } else {
                 this.renderBrowser(options);
             }
+            api.getAgentsAllFields(function (data) {
+                console.log(data);
+            });
             return this;
         },
 
@@ -73,18 +76,18 @@
                                     else return "";
                                 };
                             },
-                            "studio": function(){
+                            "studio": function () {
                                 if (result[i].IdEmailTemplateType == 500) {
-                                    i += 1; return true 
+                                    i += 1; return true
                                 } else {
-                                    i += 1; return false 
+                                    i += 1; return false
                                 }
                             }
                         }
                     }));
                     initGroups();
-                   
-                    
+
+
                     UIManager.formatView(this);
                     //trigger change event on the real input
                     $(".js-template-thumb .iCheck-helper").on('click', function () {
@@ -112,14 +115,14 @@
                     $(".js-template-thumb .iCheck-helper").on('click', function () {
                         $(this).prev().trigger("change");
                     });
-                   
+
                 }
             });
-            
+
             $("body").on("refresh.publicUpload", function (e) {
                 api.getViewCache("upload").getFiles();
             });
-            
+
 
         },
 
@@ -131,7 +134,7 @@
             var getTemplates = $.proxy(this.getTemplates, this);
 
             api.moveEmailTemplateGroup(params, function (result) {
-                
+
                 if (result.Status) {
                     api.setViewCache("selectedTemplates", []);
                     updateCount();
@@ -180,7 +183,7 @@
             var editTemplate = $.grep(api.getViewCache("tempatesLookup"), function (template) {
                 return template.IdEmailTemplate == id;
             });
-           
+
             var getTemplates = $.proxy(this.getTemplates, this);
 
             var modal = UIManager.getModal(
@@ -291,35 +294,35 @@
             });
         },
 
-//        setAssociation: function () {
-//            api.getEventTemplateAssociations({}, function (response) {
-//                if (response.Status) {
-//                    var associations = response.Data.associations;
-//                    var defaults = {};
-//                    $.each(associations, function (ind, ele) {
-//                        defaults["association-" + ele.IdEventType] = ele.IdEmailTemplate;
-//                    });
+        //        setAssociation: function () {
+        //            api.getEventTemplateAssociations({}, function (response) {
+        //                if (response.Status) {
+        //                    var associations = response.Data.associations;
+        //                    var defaults = {};
+        //                    $.each(associations, function (ind, ele) {
+        //                        defaults["association-" + ele.IdEventType] = ele.IdEmailTemplate;
+        //                    });
 
-//                    var modal = UIManager.loadModal(
-//                    'modal-association',
-//                    { "associations": associations, templates: api.getViewCache("tempatesLookup") },
-//                    defaults,
-//                    function (formData, modalComplete) {
-//                        var selectedTemplates = modal.find(".template");
-//                        var params = [];
-//                        $.each(selectedTemplates, function (ind, ele) {
-//                            params.push({ IdEventType: $(ele).data("ideventtype"), IdEmailTemplate: $(ele).val(), Name: "", Description: "" });
-//                            //params.push($(ele).data("ideventtype") + "|" + $(ele).val());
-//                        });
-//                        api.addEventTemplateAssociation({ associations: JSON.stringify(params) }, function (result) {
-//                            modalComplete(result);
-//                        });
-//                    }, true);
-//                    modal.modal("show");
-//                }
+        //                    var modal = UIManager.loadModal(
+        //                    'modal-association',
+        //                    { "associations": associations, templates: api.getViewCache("tempatesLookup") },
+        //                    defaults,
+        //                    function (formData, modalComplete) {
+        //                        var selectedTemplates = modal.find(".template");
+        //                        var params = [];
+        //                        $.each(selectedTemplates, function (ind, ele) {
+        //                            params.push({ IdEventType: $(ele).data("ideventtype"), IdEmailTemplate: $(ele).val(), Name: "", Description: "" });
+        //                            //params.push($(ele).data("ideventtype") + "|" + $(ele).val());
+        //                        });
+        //                        api.addEventTemplateAssociation({ associations: JSON.stringify(params) }, function (result) {
+        //                            modalComplete(result);
+        //                        });
+        //                    }, true);
+        //                    modal.modal("show");
+        //                }
 
-//            });
-//        },
+        //            });
+        //        },
 
         inputCheck: function (e) {
             var eleCheck = e.currentTarget;
