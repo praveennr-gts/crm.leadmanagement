@@ -164,8 +164,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                         })[0];
 
                         modal.find(".btn-submit").removeClass('disabled');
-                        //$(".search-listing").find(".text-info").html(selectedListing.AddressDisplay).end().show();
-                        //$("#listings").data('searchListings').clearSearch();
+                        $(".search-listing").find(".text-info").html(selectedListing.AddressDisplay).end().show();
+                        $("#listings").data('searchListings').clearSearch();
                     }
                 });
 

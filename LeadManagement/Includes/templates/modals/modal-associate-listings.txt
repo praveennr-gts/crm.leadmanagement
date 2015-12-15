@@ -14,9 +14,10 @@
                             <div id="listings"></div>
                         </div> 
                         <div class="col-lg-6 form-group">
+                            <div class="search-listing"><label  class="text-info" style="padding-bottom:10px;">[Listing]</label></div>
                             <label style="padding-bottom:10px;">Comments / Lead Inquiry</label>
-                            <textarea name="Message" rows="10">&nbsp;</textarea>
-                            
+                            <textarea name="Message" rows="8">&nbsp;</textarea>
+                           
                         </div>
                     </div>
                     <input type="hidden" name="idlead" />
