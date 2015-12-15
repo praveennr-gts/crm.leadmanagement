@@ -107,9 +107,10 @@
                                             allDay: false
                                         });
                                     });
-                                    setUpCalendar(sourceArr);
-                                }
+                                    
+                                } 
                             }
+                            setUpCalendar(sourceArr);
                         });
                     } else {
                         setUpCalendar(sourceArr);
