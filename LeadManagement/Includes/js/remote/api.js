@@ -1218,7 +1218,11 @@ define(['config'], function (config) {
             callback(result);
         });
     };
-
+    api.registerUser = function (formData, callback) {
+        apiRequest("/ajax/auth.aspx", "RegisterUser", formData, function (result) {
+            callback(result);
+        });
+    };
     api.forgotPassword = function (formData, callback) {
         apiRequest("/ajax/auth.aspx", "ForgotPassword", formData, callback);
     };

@@ -15,7 +15,7 @@ namespace LeadManagement.Includes.ajax
             bool result = false;
             string token = "";
             string message = "";
-
+            string id = "";
             switch (Action){
                
                 case PageAction.Logout:
@@ -44,9 +44,16 @@ namespace LeadManagement.Includes.ajax
                 break;
 
                 case PageAction.Signup :
-                    KeyValuePair< bool, string> signupStatus = AuthenticationManager.CreateAppUser(ActionParameters);
-                    result = signupStatus.Key;
+                    KeyValuePair<int, string> signupStatus = AuthenticationManager.CreateAppUser(ActionParameters);
+
+                    result = (signupStatus.Key>-1);
                     message = signupStatus.Value;
+                    break;
+                case PageAction.RegisterUser:
+                    KeyValuePair<int, string> registerStatus = AuthenticationManager.CreateAppUser(ActionParameters);
+                    result = (registerStatus.Key > -1);
+                    id = Convert.ToString(registerStatus.Key);
+                    message = registerStatus.Value;
                     break;
 
                 case PageAction.ForgotPassword:
@@ -57,7 +64,7 @@ namespace LeadManagement.Includes.ajax
             }
 
 
-            Response.Write(string.Format("{{ \"success\" : {0}, \"token\" : \"{1}\", \"message\" : \"{2}\" }}", (result) ? "true" : "false", token, message));
+            Response.Write(string.Format("{{ \"id\" : \"{0}\", \"success\" : {1}, \"token\" : \"{2}\", \"message\" : \"{3}\" }}", id, (result) ? "true" : "false", token, message));
         }
     }
 }

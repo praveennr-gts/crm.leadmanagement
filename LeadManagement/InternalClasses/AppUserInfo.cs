@@ -36,7 +36,7 @@ namespace Gabriels.CRM.LeadManagement
             PermissionGroupName = "";
             IdPermissionGroup = (Record.Table.Columns.Contains("IdPermissionGroup")) ? Convert.ToInt32(Record["IdPermissionGroup"]) : 0;
             RecordType = (Record.Table.Columns.Contains("RecordType")) ? Convert.ToInt32(Record["RecordType"]) : 0;
-            Active = (Record.Table.Columns.Contains("Active")) && Convert.ToString(Record["Active"]) =="Y";
+            Active = (Convert.ToString(Record["Active"]) == "Y");
             LeadRoutingEnabled = (Record.Table.Columns.Contains("LeadRoutingEnabled")) && Convert.ToString(Record["LeadRoutingEnabled"]) == "Y";
             
         }

@@ -21,7 +21,8 @@
 
         events: {
             "click #btnAdd": "addUser",
-            "click .action": "processAction"
+            "click .action": "processAction",
+            "click .register": "register"
         },
         renderMobile: function (options) {
             //we will not have mobile section for deal manager 
@@ -44,6 +45,7 @@
                     api.getAppUsers({}, function (result) {
                         if (result.Status) {
                             api.setViewCache("appusers", result.Data.users);
+                            api.setViewCache("hostname", result.Data.hostname);
                             callback({ "data": result.Data.users });
                         }
 
@@ -61,15 +63,17 @@
 
             ],
                 "rowCallback": function (nRow, aData) {
-
                     var permissions = api.getPermissionGroupsLookup().filter(function (ele) {
                         return ele.Key == aData.IdPermissionGroup;
                     });
                     $('td:eq(3)', nRow).html(aData.RecordType == 3 ? "Administrator - " + permissions[0].Value : "Agent");
-                    $('td:eq(4)', nRow).html(aData.Active ? "Active" : "Inactive");
-                    var actionContext = { row: [{ iduser: aData.IdAppUser, active: aData.Active, isAdmin: (aData.RecordType == 3)}] };
-                    //var actionhtml = Mustache.render($("#tpl_action").html(), actionContext);
-                    var actionhtml = 
+                    var status = (aData.Active == true) ? "Active" : "Inactive";
+                    if (aData.IdAppUser == 0) {
+                        status = "Unregistered";
+                    }
+                    $('td:eq(4)', nRow).html(status);
+                    var actionContext = { row: [{ idrecord: aData.IdRecord, iduser: aData.IdAppUser, active: aData.Active, isAdmin: (aData.RecordType == 3)}] };
+                    var actionhtml = Mustache.render($("#tpl_action").html(), actionContext);
                     $('td:eq(5)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
                 },
@@ -122,6 +126,28 @@
             $.uniform.update();
             modal.modal("show");
         },
+        register: function (e) {
+            var idrecord = $(e.currentTarget).data("id");
+            var myTable = $("#myUsers table").DataTable();
+            var nRow = $(e.currentTarget).closest("tr")[0];
+
+            var user = api.getViewCache("appusers").filter(function (user) {
+                return user.IdRecord == idrecord;
+            })[0];
+            var params = $.extend({}, user, { hostname: api.getViewCache("hostname") });
+            console.log(params);
+            api.registerUser(params, function (result) {
+                if (result.success) {
+                    Growl.success({ title: "Success", text: "Register user succeeded!" });
+                    var aData = myTable.row(nRow).data();
+                    aData = $.extend(aData, { IdAppUser: result.id, Active: true });
+                    myTable.row(nRow).data(aData).draw(false);
+                } else {
+                    Growl.error({ title: "Error", text: result.message });
+                }
+            });
+
+        },
         processAction: function (e) {
             var actionType = $(e.currentTarget).data("action");
             var idAppUser = $(e.currentTarget).closest("ul").data("id");
@@ -137,10 +163,12 @@
             switch (actionType) {
                 case "login":
                     {
+                        console.log(idAppUser);
                         api.getTempAuthenticationToken({ idAppUser: idAppUser }, function (result) {
                             if (result.Status) {
-                                UIManager.navigateTo(result.Data.url);
-                            }else {
+                                console.log(result);
+                                 UIManager.navigateTo(result.Data.url);
+                            } else {
                                 //problem show the error message
                                 Growl.error({
                                     title: "Login AS Error",
@@ -149,10 +177,6 @@
                             }
 
                         });
-                        break;
-                    }
-                case "register":
-                    {
                         break;
                     }
                 case "update":
@@ -180,7 +204,7 @@
                             api.updateAppUser(params, function (result) {
                                 modalComplete(result);
                                 var aData = result.Data.appUser;
-                                myTable.row(nRow).data(aData).draw();
+                                myTable.row(nRow).data(aData).draw(false);
                             });
                         }, true);
                         modal.find(".uniform").uniform();

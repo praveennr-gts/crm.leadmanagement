@@ -94,44 +94,37 @@
 {{=<% %>=}}
 <script type="text/mustache-template" id="tpl_action">
 {{#row}}
-	{{#isMobile}}
-		<div>
-            <button class="btn btn-green btn-call-mobile" data-phone="{{phone}}" data-id="{{idlead}}" data-idagent="{{idagent}}" ><i class="icon-phone"></i> Call</button>
-            <button class="btn btn-black btn-lead-detail" data-id="{{idlead}}" ><i class="icon-book"></i> Detail</button>
-		</div>
-	{{/isMobile}}
-    
-	{{^isMobile}}
-    <div class="btn-group" data-idagent="{{idagent}}" data-idlead="{{idlead}}">
-        <button class="btn btn-default dropdown-toggle" data-toggle="dropdown">
-            <i class="icon-cog"></i> <span class="caret"></span>
-        </button>
-        <ul class="dropdown-menu" data-id="{{iduser}}">
-            <li>
-                <a href="javascript:void(0)" class="action" data-action="login">Login As</a>
-            </li>
-            <li class="divider"></li>
-            {{#iduser}}
-            <li>
-                <a href="javascript:void(0)" class="action" data-action="register">Register</a>
-            </li>
-            {{/iduser}}
-			<li class="divider"></li>
-            <li>
-                <a href="javascript:void(0)" class="action"  data-action="update" data-type="resetpassword">Reset Password</a>
-            </li>
+    {{^iduser}}
+        <button class="btn btn-blue tip register" data-id="{{idrecord}}" title="Register" ><i class="icon-plus"></i></button>
+    {{/iduser}}
+    {{#iduser}}
+	    
+        <div class="btn-group">
+            <button class="btn btn-default dropdown-toggle" data-toggle="dropdown">
+                <i class="icon-cog"></i> <span class="caret"></span>
+            </button>
+            <ul class="dropdown-menu" data-id="{{iduser}}">
+                <li>
+                    <a href="javascript:void(0)" class="action" data-action="login">Login As</a>
+                </li>
+                <li class="divider"></li>     
+			
+                <li>
+                    <a href="javascript:void(0)" class="action"  data-action="update" data-type="resetpassword">Reset Password</a>
+                </li>
             
-            <li>
-                <a href="javascript:void(0)" class="action" data-action="update" data-type="changestatus" data-status="{{active}}">{{#active}}Deactivate{{/active}}{{^active}}Activate{{/active}}</a>
-            </li>
-            {{#isAdmin}}
-            <li>
-                <a href="javascript:void(0)" class="action"  data-action="update" data-type="changepermission">Change Permission</a>
-            </li>          
-            {{/isAdmin}}
-        </ul>
-    </div>
-	{{/isMobile}}
+                <li>
+                    <a href="javascript:void(0)" class="action" data-action="update" data-type="changestatus" data-status="{{active}}">{{#active}}Deactivate{{/active}}{{^active}}Activate{{/active}}</a>
+                </li>
+                {{#isAdmin}}
+                <li>
+                    <a href="javascript:void(0)" class="action"  data-action="update" data-type="changepermission">Change Permission</a>
+                </li>          
+                {{/isAdmin}}
+            </ul>
+        </div>
+	  
+    {{/iduser}}
 {{/row}}
 </script>
 <%={{ }}=%>

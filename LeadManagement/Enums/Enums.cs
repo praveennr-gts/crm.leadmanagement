@@ -243,7 +243,8 @@
         ViewCompanyListings,
         PreviewListingAlertResults,
         GetAllShowings,
-        GetAgentsAllFields
+        GetAgentsAllFields,
+        RegisterUser
     }
 
     
