@@ -518,6 +518,17 @@ namespace Gabriels.CRM.LeadManagement
             return agents;
 
         }
+
+        public bool PushMessage(string IdAgents, string Body, int MessageVia)
+        {
+            return MessageCenterController.PushMessageQueue(this.Token, IdAgents, Body, MessageVia);
+        }
+
+        public List<MessageQueueItem> GetAllMessageQueueItem()
+        {
+            return MessageCenterController.GetAllMessageQueueItem(IdAccount, IdAccountGroup);
+        }
+
         protected List<AgentInfo> GetAgentsByBrokerEndecaId(string BrokerEndecaId)
         {
 

@@ -807,7 +807,7 @@ $backgroundcolor: #002c61;
     }
 } 
 
-#suggestBox { 
+#suggestBox  { 
     position: absolute; z-index: 10; 
     ul { 
         border: 1px solid #68a6ce; background-color: #fff; list-style: none inside none; max-height: 215px; overflow-y: auto; left: 0px !important;
@@ -820,6 +820,32 @@ $backgroundcolor: #002c61;
             }
         }
     }
+}
+
+#agentSuggest { 
+    position: absolute; z-index: 10; 
+    ul { 
+        border: 1px solid #68a6ce; background-color: #fff; list-style: none inside none; max-height: 215px; overflow-y: auto; left: 0px !important;
+        li {
+            font-size: 11px; padding: 3px 6px;
+            a { color: #333333; }
+            &:hover {
+                background-color: #2997C2;
+                a { color: #fff; }
+            }
+        }
+    }
+}
+
+#messageCenter {
+    .arrow-box-left {
+            margin-left: 15px; 
+
+            &:before, &:after {
+                border:none;
+                content: "";
+            }
+    }    
 }
 
 .section-listings > div { 
@@ -1889,6 +1915,11 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
 .modal[data-title="Associate Listings"] .modal-dialog {
     @include respond-to(min-width, 768px) {
         width: 760px;
+    }
+}
+.modal[data-title="Message Center"] .modal-dialog {
+    @include respond-to(min-width, 768px) {
+        width: 960px;
     }
 }
 .modal[data-title="Add Expense"] .modal-dialog {

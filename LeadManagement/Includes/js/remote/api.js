@@ -703,8 +703,17 @@ define(['config'], function (config) {
     //---------------------------------------END CAMPAINGS---------------------------------
 
     //---------------------------------------TEMPLATES-------------------------------------
-    api.getAgentsAllFields = function(callback) {
-        apiRequest("/ajax/templates.aspx", "GetAgentsAllFields", {}, callback);
+    api.getAgentsAllFields = function (callback) {
+        if (!cache.BrokerAgentsAllFields) {
+            apiRequest("/ajax/templates.aspx", "GetAgentsAllFields", {}, function (result) {
+                if (result && result.length > 0) {
+                    cache.BrokerAgentsAllFields = result;
+                    callback(result);
+                }
+            });
+        } else {
+            callback(cache.BrokerAgentsAllFields);
+        }
     };
     api.getTemplates = function (formData, callback) {
         var params = $.extend({}, formData);
@@ -957,6 +966,21 @@ define(['config'], function (config) {
     //--------------------------------END STATISTICS----------------------------------------
 
     //--------------------------------USER-FILES, CONTEXT, USERDATA-------------------------
+    api.getAllMessages = function () {
+        if (userDetail.UserType != "Broker") return;
+        apiRequest("/ajax/user.aspx", "ViewAllMessages", {}, function (result) {
+            if (result.Status) {
+                cache["refreshMessagesCallback"](result.Data);
+            } else {
+                clearInterval(cache["messageRefreshId"]);
+            }
+
+        });
+    };
+    api.pushMessage = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/user.aspx", "PushMessage", params, callback);
+    };
     api.getTempAuthenticationToken = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/user.aspx", "GetTempAuthenticationToken", params, callback);
@@ -1171,6 +1195,7 @@ define(['config'], function (config) {
             cache["refreshId"] = setInterval(api.getAllLeadNotificaton, 30000);
         }
     };
+
     api.AcknowledgeLeadRouting = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/notifications.aspx", "AcknowledgeLeadRouting", params, callback);
@@ -1180,6 +1205,8 @@ define(['config'], function (config) {
             clearInterval(cache["refreshId"]);
         }
     };
+
+
     //--------------------------------END NOTIFICATION-------------------------------------
 
     //--------------------------------MOBILE-----------------------------------------------

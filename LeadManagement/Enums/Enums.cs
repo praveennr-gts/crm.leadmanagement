@@ -244,7 +244,9 @@
         PreviewListingAlertResults,
         GetAllShowings,
         GetAgentsAllFields,
-        RegisterUser
+        RegisterUser,
+        PushMessage,
+        ViewAllMessages
     }
 
     

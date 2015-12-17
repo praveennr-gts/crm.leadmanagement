@@ -1,0 +1,70 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
+using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.LeadCore.Utilities;
+
+namespace Gabriels.CRM.LeadManagement
+{
+    public static class MessageCenterController
+    {
+        #region Push Messages 
+        public static bool PushMessageQueue(string AuthenticationToken,
+                                        string IdAgents,
+                                        string Body,
+                                        int MessageVia = 10)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@MessageVia", MessageVia),
+                                                new SqlParameter("@Body", Body ),
+                                                new SqlParameter("@IdAgents", IdAgents ),
+                                                new SqlParameter("@AuthenticationToken", AuthenticationToken)                                               
+                                            };
+
+            string parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}',", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_Utility_PushMessageQueue", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("PushMessageQueue", ex));
+            }
+            return false;
+
+        }
+        #endregion
+        
+        public static List<MessageQueueItem> GetAllMessageQueueItem(int IdAccount, int IdAccountGroup)
+        {
+            List<MessageQueueItem> messages = new List<MessageQueueItem>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAccount", IdAccount),
+                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup)
+                                            };
+            try
+            {
+                DataSet messageCenterItems = DbHelperSQL.RunProcedure("usp_CRM_GetMessageCenterLog", parameters, "messages");
+                if (messageCenterItems != null)
+                {
+                    messages.AddRange(from DataRow record in messageCenterItems.Tables[0].Rows select new MessageQueueItem(record));
+                    return messages;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM GetAllMessageQueueItem {0} Error ", IdAccount.ToString()), ex));
+
+            }
+            return null;
+        }
+    }
+}

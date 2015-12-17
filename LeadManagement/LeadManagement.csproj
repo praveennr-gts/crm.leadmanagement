@@ -691,6 +691,7 @@
     <Content Include="Includes\templates\misc\chartwidget.txt" />
     <Content Include="Includes\templates\misc\impressions.txt" />
     <Content Include="Includes\templates\misc\listingevents.txt" />
+    <Content Include="Includes\templates\misc\messagequeueitem.txt" />
     <Content Include="Includes\templates\misc\printimpressions.txt" />
     <Content Include="Includes\templates\misc\printshowings.txt" />
     <Content Include="Includes\templates\misc\recommendedlistings.txt" />
@@ -701,6 +702,7 @@
     <Content Include="Includes\templates\modals\modal-add-deal.txt" />
     <Content Include="Includes\templates\modals\modal-add-drip.txt" />
     <Content Include="Includes\templates\modals\modal-add-event.txt" />
+    <Content Include="Includes\templates\modals\modal-message-center.txt" />
     <Content Include="Includes\templates\modals\modal-agents.txt" />
     <Content Include="Includes\templates\modals\modal-appuser.txt" />
     <Content Include="Includes\templates\modals\modal-associate-listings.txt" />
@@ -909,6 +911,8 @@
     <Compile Include="InternalClasses\GTSCustomerLaunchStatus.cs" />
     <Compile Include="InternalClasses\ListingImpressionsReportData.cs" />
     <Compile Include="InternalClasses\MassEmail.cs" />
+    <Compile Include="InternalClasses\MessageCenterController.cs" />
+    <Compile Include="InternalClasses\MessageQueueItem.cs" />
     <Compile Include="InternalClasses\MyPortfolioUser.cs" />
     <Compile Include="InternalClasses\NotificationController.cs" />
     <Compile Include="InternalClasses\PropertyWebsite.cs" />

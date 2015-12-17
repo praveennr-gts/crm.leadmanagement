@@ -18,6 +18,21 @@ namespace LeadManagement.Includes.ajax
             switch (Action)
             { 
                 #region Users
+                case PageAction.ViewAllMessages:
+                    {
+                        List<MessageQueueItem> messages = curLoginUser.GetAllMessageQueueItem();
+                        actionResult = new ProcessActionResult { Status = (messages!=null), Data = new {messages = messages} };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                case PageAction.PushMessage:
+                    {
+                        bool status = curLoginUser.PushMessage(ActionParameters.GetString("IdAgents"), ActionParameters.GetString("Body"), ActionParameters.GetInt("MessageVia"));
+                        actionResult = new ProcessActionResult {Status = status};
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+           
                 case PageAction.GetTempAuthenticationToken:
                     {
                         int idAppUser = ActionParameters.GetInt("idAppUser");

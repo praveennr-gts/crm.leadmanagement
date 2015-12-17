@@ -170,6 +170,10 @@ namespace Gabriels.CRM.LeadManagement
         List<Showing> GetAllShowings();
 
         List<Dictionary<string, object>> GetDBAgentsAllFields();
+
+        bool PushMessage(string IdAgents, string Body, int MessageVia);
+
+        List<MessageQueueItem> GetAllMessageQueueItem();
     }
 
     
