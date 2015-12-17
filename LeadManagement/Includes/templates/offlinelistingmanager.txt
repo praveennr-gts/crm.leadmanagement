@@ -68,6 +68,7 @@
                     <thead class="show-mobile">
                         <tr>
                             <th></th>
+                            <th><div>MLS Id</div></th>
                             <th><div>Address</div></th>
                             <th><div>Action</div></th>
                         </tr>
@@ -77,6 +78,7 @@
                     <thead class="show-browser">
                         <th><input type="checkbox" id="btn_checkAll" /></th>
                         <th><div>Thumbnail</div></th>
+                        <th><div>MLS Id</div></th>
                         <th><div>Address</div></th>
                         <th><div>Property Type</div></th>
                         <th><div>Price</div></th>

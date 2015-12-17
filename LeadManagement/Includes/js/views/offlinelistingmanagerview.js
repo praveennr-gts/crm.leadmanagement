@@ -96,6 +96,7 @@
                 "columns": [
                     { "data": null, "width": "40px" },
                     { "data": "PropertyThumbnail", "width": "84px" },
+                    { "data": "IdMLS", "width": "84px" },
                     { "data": "AddressDisplay" },
                     { "data": "DecodePropertyType", "width": "150px" },
                     { "data": "Price", "width": "150px" },
@@ -104,9 +105,9 @@
                     { "data": null, "width": "70px" }
                 ],
                 "columnDefs": [
-                    { "type": "currency", "targets": [4] },
-                    { "orderable": false, "targets": [7] },
-                    { "className": "center", "targets": [7] }
+                    { "type": "currency", "targets": [5] },
+                    { "orderable": false, "targets": [2,8] },
+                    { "className": "center", "targets": [8] }
                 ],
                 "rowCallback": function (nRow, aData) {
                     loadRowData(nRow, aData, options.isMobile);
@@ -232,14 +233,15 @@
 
             if (isMobile) {
                 $(nRow).addClass("checkRow");
-                $('td:eq(1)', nRow).html(aData.AddressDisplay);
+                $('td:eq(2)', nRow).html(aData.AddressDisplay);
                 var actionhtml = "<button class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + aData.IdListing + "'><i class='icon-book'></i></button>";
-                $('td:eq(2)', nRow).html(actionhtml);
+                $('td:eq(3)', nRow).html(actionhtml);
                 $(nRow).find(".tip").tooltip("destroy").tooltip();
             } else {
 
-                if ($('td', nRow).length == 2) {
-                    $('td:eq(1)', nRow).html(aData.AddressDisplay);
+                if ($('td', nRow).length == 3) {
+                    $('td:eq(1)', nRow).html(aData.IdMLS);
+                    $('td:eq(2)', nRow).html(aData.AddressDisplay);
                     //$('td:eq(1)', nRow).html('<a style="text-decoration:underline" class="text-info" href="' + aData.SeoURL + '" target="_blank">' + aData.AddressDisplay + '</a>');
                 }
                 else {
@@ -252,14 +254,15 @@
                         $('td:eq(1)', nRow).html('<img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=160&H=120&Option=P&ImageUrl=' + aData.PropertyThumbnail + '" class="thumb">');
                     }
                     //$('td:eq(2)', nRow).html('<a style="text-decoration:underline" class="text-info" href="' + aData.SeoURL + '" target="_blank">' + aData.AddressDisplay + '</a>');
-                    $('td:eq(2)', nRow).html(aData.AddressDisplay);
-                    $('td:eq(3)', nRow).html(aData.DecodePropertyType);
-                    $('td:eq(4)', nRow).html(aData.Price);
-                    $('td:eq(5)', nRow).html(aData.Bedroom);
-                    $('td:eq(6)', nRow).html(aData.BathsFull);
+                    $('td:eq(2)', nRow).html(aData.IdMLS);
+                    $('td:eq(3)', nRow).html(aData.AddressDisplay);
+                    $('td:eq(4)', nRow).html(aData.DecodePropertyType);
+                    $('td:eq(5)', nRow).html(aData.Price);
+                    $('td:eq(6)', nRow).html(aData.Bedroom);
+                    $('td:eq(7)', nRow).html(aData.BathsFull);
 
                     var actionhtml = "<button class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + aData.IdListing + "'><i class='icon-book'></i></button>";
-                    $('td:eq(7)', nRow).html(actionhtml);
+                    $('td:eq(8)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
                 }
 
