@@ -57,7 +57,11 @@
 								</ul>
                             {{/sellers}}
                         </dd>
-                        {{/sellers.0}}          
+                        {{/sellers.0}}
+                        {{#dateavailable}}
+                        <dt>Date Available:</dt> 
+                        <dd>{{dateavailable}}</dd>
+                        {{/dateavailable}}        
                     </dl>
 					
 					

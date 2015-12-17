@@ -76,7 +76,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                              enableShowings: (showingPermissions == PermissionsEnum.FULL),
                              enableListingWorkflow: enableListingWorkflow,
                              enablePropertyWebsite: adminOrListingAgent && config.enablePropertyWebsite,
-                             sellers: api.getViewCache("addon").getListingSeller()
+                             sellers: api.getViewCache("addon").getListingSeller(),
+                             dateavailable: api.getViewCache("addon").getListingRawDateAvailable
                          }, listingResult)
                          });
 

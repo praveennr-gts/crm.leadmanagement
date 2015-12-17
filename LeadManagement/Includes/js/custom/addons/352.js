@@ -57,6 +57,19 @@
         }
         return false;
     };
+
+    listingdetailview.getListingRawDateAvailable = function () {
+
+        var rawData = api.getViewCache("rawData");
+        try {
+            if (rawData["DateAvailable"]) {
+                return rawData["DateAvailable"];
+            }
+        } catch (ex) {
+            //console.log(ex);
+        }
+        return null;
+    },
     listingdetailview.getListingSeller = function () {
 
         var isArray = function (a) {

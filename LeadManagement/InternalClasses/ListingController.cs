@@ -1153,9 +1153,10 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet listingRawData = DbHelperSQL.RunProcedure("usp_Listings_GetRawXMLDataById", parameters, "listingrawxml");
                 if(listingRawData!=null  && listingRawData.Tables.Count > 0 && listingRawData.Tables[0].Rows.Count > 0 )
                 {
-
+                    string date = Convert.ToString(listingRawData.Tables[0].Rows[0]["DateAvailable"])!=""?Convert.ToDateTime(listingRawData.Tables[0].Rows[0]["DateAvailable"]).ToLongDateString():"";
                     string xml = "<Data>" + Convert.ToString(listingRawData.Tables[0].Rows[0]["RawData"]) +
-                                 Convert.ToString(listingRawData.Tables[0].Rows[0]["Sellers"]) + "</Data>";
+                                 Convert.ToString(listingRawData.Tables[0].Rows[0]["Sellers"]) +
+                                 "<DateAvailable>" + date + "</DateAvailable>" + "</Data>";
                     string rawData = SerilizeXmlNode(xml);
                     return rawData;
                     //return JsonConvert.SerializeXmlNode(doc);

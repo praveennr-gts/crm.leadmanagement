@@ -85,7 +85,11 @@ define(["config", "api"], function (config, api) {
             parseRawData: function () {
                 return null;
             },
+           
             getListingSeller: function () {
+                return null;
+            },
+            getListingRawDateAvailable: function () {
                 return null;
             },
             displayListingDetailCREST: function () {
