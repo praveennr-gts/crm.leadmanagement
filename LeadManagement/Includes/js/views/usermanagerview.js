@@ -86,7 +86,7 @@
 
 
 
-            $("#tableFilter").on('keyup change', 'input', function () {
+            $("#tableFilter").on('keyup', 'input', function () {
                 oTable.search(this.value).draw();
             });
 

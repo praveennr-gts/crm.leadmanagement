@@ -78,7 +78,7 @@
             var massEmailTable = $("#myMassEmail table").DataTable(listTableConfig);
             $("#myMassEmail .table-header").addClass("clearfix").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
 
-            $("#tableFilter").on('keyup change', 'input', function () {
+            $("#tableFilter").on('keyup', 'input', function () {
                 massEmailTable.column(0).search(this.value).draw();
             });
         },
@@ -133,7 +133,7 @@
             var massEmailTable = $("#myMassEmail table").DataTable(listTableConfig);
             $("#myMassEmail .table-header").addClass("clearfix").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
 
-            $("#tableFilter").on('keyup change', 'input', function () {
+            $("#tableFilter").on('keyup', 'input', function () {
                 massEmailTable.column(0).search(this.value).draw();
             });
         },

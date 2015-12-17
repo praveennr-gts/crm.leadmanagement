@@ -74,7 +74,7 @@
                 $("#myContacts .dataTables_length").before('<div id="serviceCategory" class="clearfix"><label>Category:</label><div><input class="select2"/></div></div>');
                 $("#myContacts .dataTables_length").before('<div id="Reset"><button class="btn btn-sm btn-blue">Reset</button></div>');
 
-                $("#tableFilter").on('keyup change', 'input', function () {
+                $("#tableFilter").on('keyup', 'input', function () {
                     oTable.search(this.value).draw();
                 });
 

@@ -107,7 +107,7 @@
             //                setupiButton($(ele));
             //            });
 
-            $("#tableFilter").on('keyup change', 'input', function () {
+            $("#tableFilter").on('keyup', 'input', function () {
                 listingTable.column(0).search(this.value).draw();
             });
 
@@ -247,7 +247,7 @@
             //                setupiButton($(ele));
             //            });
 
-            $("#tableFilter").on('keyup change', 'input', function () {
+            $("#tableFilter").on('keyup', 'input', function () {
                 listingTable.column(0).search(this.value).draw();
             });
 

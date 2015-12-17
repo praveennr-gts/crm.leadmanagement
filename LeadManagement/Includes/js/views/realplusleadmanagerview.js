@@ -129,7 +129,7 @@ define(["mustache", "uimanager", "api", "mobile", "config", "backbone"], functio
                 oTable.column(2).search(status).draw();
             }
 
-            $("#tableFilter").on('keyup change', 'input', function () {
+            $("#tableFilter").on('keyup', 'input', function () {
                 oTable.column(0).search(this.value).draw();
             });
 

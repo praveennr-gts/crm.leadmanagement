@@ -155,7 +155,7 @@
                 oTable.column(2).search(status).draw();
             }
 
-            $("#tableFilter").on('keyup change', 'input', function () {
+            $("#tableFilter").on('keyup', 'input', function () {
                 oTable.column(0).search(this.value).draw();
             });
 
@@ -305,7 +305,7 @@
                 oTable.column(1).search(status).draw();
             }
 
-            $("#tableFilter").on('keyup change', 'input', function () {
+            $("#tableFilter").on('keyup', 'input', function () {
                 oTable.column(0).search(this.value).draw();
             });
 

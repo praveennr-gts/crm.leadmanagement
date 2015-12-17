@@ -69,7 +69,7 @@
             var dripMarketingTable = $("#myDripMarketing table").DataTable(listTableConfig);
             $("#myDripMarketing .table-header").addClass("clearfix").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
 
-            $("#tableFilter").on('keyup change', 'input', function () {
+            $("#tableFilter").on('keyup', 'input', function () {
                 dripMarketingTable.column(0).search(this.value).draw();
             });
         },
@@ -123,7 +123,7 @@
             var dripMarketingTable = $("#myDripMarketing table").DataTable(listTableConfig);
             $("#myDripMarketing .table-header").addClass("clearfix").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
 
-            $("#tableFilter").on('keyup change', 'input', function () {
+            $("#tableFilter").on('keyup', 'input', function () {
                 dripMarketingTable.column(0).search(this.value).draw();
             });
         },
