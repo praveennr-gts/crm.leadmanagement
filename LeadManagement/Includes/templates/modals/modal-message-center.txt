@@ -1,0 +1,66 @@
+﻿<div class="modal fade" data-title="{{title}}">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h6 class="modal-title">{{title}}</h6>
+            </div>
+            <div class="modal-body">
+                
+
+                <div class="row">
+                    
+                    <div class="col-md-4">
+                        <div class="box closable-chat-box" >
+                            <div class="input-group addon-left">
+                                <a class="input-group-addon">
+                                    <i class="icon-search"></i>
+                                </a>
+                                <input type="text" placeholder="Send a message to" class="autocomplete-agent" />
+                                <div id="agentSuggest"></div>
+                                <div id="empty-message"></div>
+                            </div>
+                            <div class="box-content padded message">
+                                <form class="fill-up">
+                                    <div class="fields">
+                                        <div class="avatar"><img class="avatar-small agent" src="../Includes/Images/spencer.jpg" /></div>
+                                        <ul style="padding-bottom:10px;">
+                                            <li class="note">Search for agent above to send a message</li>
+                                            <li id="selected_agent" style="font-weight:bold;"></li>
+                                        </ul>
+                                    </div>
+                        
+                                    <div class="chat-message-box">
+                                        <textarea name="MessageBody" id="MessageBody" rows="17" placeholder="add a comment"></textarea>
+                                    </div>
+
+                                    <div class="clearfix actions">
+                                        <div class="pull-right faded-toolbar">
+                                            <a href="#" class="btn btn-blue btn-xl sms disabled">SMS</a>
+                                            <a href="#" class="btn btn-blue btn-xl email disabled">Email</a>
+                                        </div>
+                                    </div>
+                                </form>
+
+                            </div>
+                        </div> 
+                
+                    </div>
+                    <div class="col-md-8">
+                        <div style="overflow:auto; height:560px;" id="messageCenter">
+                            <ul class="chat-box timeline"></ul>
+                        </div>             
+                    </div>
+                </div>
+            </div>
+          
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
