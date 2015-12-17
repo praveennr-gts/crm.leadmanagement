@@ -27,10 +27,10 @@
             else {
                 this.renderBrowser(options);
             }
-            
             $("#btn_saveCampaign").hide();
             $("#btn_showAgentList").hide();
             api.getViewCache("addon").init();
+            this.loadLastFilter();
             return this;
         },
 
@@ -284,13 +284,13 @@
 
             if (selectedFilters["location"]) {
                 try {
-                    selectedFilters["location"] = JSON.parse(selectedFilters["location"]);
+                    selectedFilters["location"] = typeof (selectedFilters["location"]) == "string" ? JSON.parse(selectedFilters["location"]) : selectedFilters["location"];
                 } catch (ex) {
                     selectedFilters["location"] = "";
                 }
             }
 
-            api.saveSessionData("selectedFilters", selectedFilters);
+            api.saveSessionData("selectedFiltersOffline", selectedFilters);
             for (var key in selectedFilters) {
 
                 var arrKeyValues = [];
@@ -376,15 +376,15 @@
 
         },
         loadLastFilter: function () {
-            console.log("here");
-            var recentFilters = api.loadSessionData("selectedFilters");
+            //console.log("loading last saved filters");
+            var recentFilters = api.loadSessionData("selectedFiltersOffline");
+            console.log($.extend({}, { sourcecode: 'loading last filters' }, recentFilters));
             if (recentFilters != null) {
-                console.log(JSON.stringify(recentFilters));
+
                 this.filter = new filter("Filter Listings", recentFilters, $("#filters"), $("<div/>").append("<i class='icon-spinner icon-spin'></i><span> Loading Filters...</span>"));
                 this.filterCallback(recentFilters);
             }
         },
-
         showFilterListingsWizard: function () {
             var pageFilters = api.getViewCache("selectedFilters") || {};
             if (!this.filter) this.filter = new filter("Filter Listings", pageFilters, $("#filters"), $("<div/>").append("<i class='icon-spinner icon-spin'></i><span> Loading Filters...</span>"));
@@ -599,113 +599,7 @@
 
             });
         },
-        filterCallback: function (selectedFilters) {
-
-            var formDataFilters = {};
-            var displayFilters = {};
-
-            var top = $("#myListings .table-header").outerHeight();
-            var height = $("#myListings table").outerHeight();
-            var overlay = $("#myListings").find(".overlay");
-
-            if (overlay.length == 0) {
-                $("<div class='overlay'><i class='icon-spinner icon-spin'></i></div>").css({ height: height, top: top }).appendTo($("#myListings table"));
-            }
-
-            for (var key in selectedFilters) {
-
-                var arrKeyValues = [];
-                var arrKeyNames = [];
-
-                if (key == "location") {
-                    try {
-                        selectedFilters["location"] = JSON.parse(selectedFilters["location"]);
-                    } catch (ex) {
-                        selectedFilters["location"] = [];
-                    }
-                }
-
-                if (typeof selectedFilters[key] == "object") {
-                    //for multiselect 
-                    $.each(selectedFilters[key], function (ind, o) {
-                        arrKeyValues.push(o.split("|")[0]);
-                        if (key == "tcounty") {
-                            arrKeyNames.push(o.split("|")[1].split(":")[0]);
-                        } else {
-                            arrKeyNames.push(o.split("|")[1]);
-                        }
-
-                    });
-                    formDataFilters[key] = arrKeyValues.join(",");
-                    displayFilters[key] = arrKeyNames.join(";");
-
-
-                } else {
-
-                    if (selectedFilters[key].indexOf("|") > 0) {
-                        formDataFilters[key] = selectedFilters[key].split("|")[0];
-                        if (key == "tcounty") {
-                            displayFilters[key] = selectedFilters[key].split("|")[1].split(":")[0];
-                        }
-                        else {
-                            displayFilters[key] = selectedFilters[key].split("|")[1];
-                        }
-
-                    }
-                    else {
-                        //keyword  doesnt have the value|display value 
-                        formDataFilters[key] = selectedFilters[key];
-                        if (key != "si") {
-                            displayFilters[key] = selectedFilters[key];
-                        }
-
-                    }
-                }
-            }
-            $("#filters").data("filters", formDataFilters); //preserve in span
-            $("#filters").data("selectedfilters", selectedFilters);
-            $("#filters").data("displayfilters", displayFilters);
-            $("#filters").html("");
-
-            $("#saveCampaignFilters").html("");
-            var display = [];
-            for (key in displayFilters) {
-                if ((displayFilters[key] !== "" &&
-                    displayFilters[key] !== (api.getViewCache("curSymbol") + "0") &&
-                    displayFilters[key] !== (api.getViewCache("curSymbol") + "Max") &&
-                    displayFilters[key] !== "0+" &&
-                    displayFilters[key] !== "0 sq.ft." &&
-                    displayFilters[key] !== "Max sq.ft." &&
-                    displayFilters[key] !== "0 sq.m." &&
-                    displayFilters[key] !== "Max sq.m.") || (displayFilters[key] == (api.getViewCache("curSymbol") + "0") && key.toUpperCase() == "PRICEMAX")) {
-
-                    var ele = $("<a/>").data("filter", key).addClass("filter label label-blue").attr("href", "javascript:void(0)").html("<i class='icon-remove'></i>");
-
-                    var dKey = key.toUpperCase();
-                    if (dKey == "DATASOURCETYPE") dKey = "LISTINGS";
-                    if (dKey == "TCOUNTY") dKey = "COUNTY";
-                    ele.append($('<span>' + dKey + ":" + displayFilters[key] + '</span>'));
-                    $("#filters").append(ele);
-
-                    display.push(dKey + ":" + displayFilters[key]);
-                }
-            }
-            $("#filters").data("display", display);
-
-            if (display.length == 0 || (display.length == 1 && display[0].indexOf("CUSTOMFILTERS") > -1)) {
-                $("#btn_saveCampaign").hide();
-            } else {
-                $("#btn_saveCampaign").show(); //show campaign button only if other than custom filters selected as well
-            }
-
-
-            var oTable = $("#myListings table").DataTable();
-            setTimeout(function () {
-                //$("#myListings").find(".overlay").remove();
-                oTable.ajax.reload();
-            }, 500);
-
-        },
+        
 
         showFilteredAgents: function () {
             var modal = UIManager.loadModal(
