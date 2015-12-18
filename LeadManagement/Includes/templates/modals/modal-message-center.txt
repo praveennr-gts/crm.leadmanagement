@@ -16,7 +16,7 @@
                                 <a class="input-group-addon">
                                     <i class="icon-search"></i>
                                 </a>
-                                <input type="text" placeholder="Send a message to" class="autocomplete-agent" />
+                                <input type="text" placeholder="Send a message to"  class="autocomplete-agent" />
                                 <div id="agentSuggest"></div>
                                 <div id="empty-message"></div>
                             </div>
@@ -25,7 +25,7 @@
                                     <div class="fields">
                                         <div class="avatar"><img class="avatar-small agent" src="../Includes/Images/spencer.jpg" /></div>
                                         <ul style="padding-bottom:10px;">
-                                            <li class="note">Search for agent above to send a message</li>
+                                            <li class="note">Send message to <b> [All Agents] </b>or search for an agent above</li>
                                             <li id="selected_agent" style="font-weight:bold;"></li>
                                         </ul>
                                     </div>

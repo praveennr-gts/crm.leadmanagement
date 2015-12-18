@@ -36,7 +36,7 @@
         } else { $("#Leads").removeClass("new-alert"); }
     };
 
-    
+
 
     UIManager.setPageTitle = function (viewname, id) {
         var displayViewName = "Xcelerate";
@@ -290,43 +290,49 @@
                 var source = agents.map(function (a) {
                     return { label: a.AgentNameFirst + " " + a.AgentNameLast, value: a.AgentPhoto, id: a.IdAgent, lastname: a.AgentNameLast };
                 });
+                source.unshift({ label: "ALL AGENTS", value: "../Includes/Images/spencer.jpg", id: "ALL", lastname: "Agents" });
+                $(".autocomplete-agent").val("ALL AGENTS");
+                api.setViewCache("IdAgents", "ALL");
+                
+                $(".autocomplete-agent").one("keydown", function () {
+                    $(".autocomplete-agent").autocomplete({
+                        source: function (request, response) {
+                            var data = source.filter(function (ele) {
 
-                $(".autocomplete-agent").autocomplete({
-                    source: function (request, response) {
-                        var data = source.filter(function (ele) {
-
-                            if (ele.label.toLowerCase().startsWith(request.term.toLowerCase()) || ele.lastname.toLowerCase().startsWith(request.term.toLowerCase())) {
-                                return ele;
-                            } else {
-                                return null;
+                                if (ele.label.toLowerCase().startsWith(request.term.toLowerCase()) || ele.lastname.toLowerCase().startsWith(request.term.toLowerCase())) {
+                                    return ele;
+                                } else {
+                                    return null;
+                                }
+                            });
+                            response(data);
+                        },
+                        minLength: 1,
+                        select: function (e, ui) {
+                            $(this).val(ui.item.label);
+                            api.setViewCache("IdAgents", ui.item.id);
+                            modal.find("#selected_agent").html(ui.item.label);
+                            modal.find(".note").html("Sending a message to ");
+                            modal.find(".avatar-small.agent").attr("src", ui.item.value);
+                            if (modal.find("#MessageBody").val().trim().length > 0) {
+                                modal.find(".btn.btn-blue.btn-xl.sms").removeClass("disabled");
+                                modal.find(".btn.btn-blue.btn-xl.email").removeClass("disabled");
                             }
-                        });
-                        response(data);
-                    },
-                    minLength: 1,
-                    select: function (e, ui) {
-                        $(this).val(ui.item.label);
-                        api.setViewCache("IdAgents", ui.item.id);
-                        modal.find("#selected_agent").html(ui.item.label);
-                        modal.find(".note").html("Sending a message to ");
-                        modal.find(".avatar-small.agent").attr("src", ui.item.value);
-                        if (modal.find("#MessageBody").val().trim().length > 0) {
-                            modal.find(".btn.btn-blue.btn-xl.sms").removeClass("disabled");
-                            modal.find(".btn.btn-blue.btn-xl.email").removeClass("disabled");
+                            return false;
+                        },
+                        appendTo: "#agentSuggest",
+                        response: function (event, ui) {
+                            // ui.content is the array that's about to be sent to the response callback.
+                            if (ui.content.length === 0) {
+                                $("#empty-message").text("No agent found");
+                                api.setViewCache("IdAgents", null);
+                            } else {
+                                $("#empty-message").empty();
+                            }
                         }
-                        return false;
-                    },
-                    appendTo: "#agentSuggest",
-                    response: function (event, ui) {
-                        // ui.content is the array that's about to be sent to the response callback.
-                        if (ui.content.length === 0) {
-                            $("#empty-message").text("No agent found");
-                            api.setViewCache("IdAgents", null);
-                        } else {
-                            $("#empty-message").empty();
-                        }
-                    }
+                    });
                 });
+                $(".autocomplete-agent").trigger("click");
                 modal.find("#MessageBody").on("keyup", function (e) {
                     var message = $('#MessageBody').val();
                     if (message.trim() != "" && api.getViewCache("IdAgents") != null) {
