@@ -116,7 +116,7 @@ namespace Gabriels.CRM.LeadManagement
             _loginUsers.RemoveAll(user => user.Token == Token);
         }
         
-        public static KeyValuePair< bool, string> FindAppUserByEmail(ActionParams ActionParameters)
+        public static KeyValuePair< bool, string> ResetPasswordByEmail(ActionParams ActionParameters)
         {
             string email = ActionParameters.GetString("email").Trim().ToLower();
             //try to find user - reset his password to a new one and email the same password to user
@@ -128,80 +128,21 @@ namespace Gabriels.CRM.LeadManagement
 
             DataRow record = UpdateAppUser(email, tempPwd);
 
-            if (record == null) return new KeyValuePair<bool, string>(false, "Error updating the profile.");
-
-            string name = String.Format("{0} {1}", Convert.ToString(record["FirstName"]), Convert.ToString(record["LastName"]));
-           
-            if(!string.IsNullOrEmpty(name))
+            if (record != null)
             {
-                SendUserConfirmationEmail(name, email, tempPwd, false);
+                SendUserConfirmationEmail(record["AgentName"].ToString(), email, tempPwd, false, record["TemplateHeaderLogo"].ToString());
                 return new KeyValuePair<bool, string>(true, "");
             }
 
-            return new KeyValuePair<bool, string>(false, "Error has occured while retrieving password.");
-
+            return new KeyValuePair<bool, string>(false, "Error updating the profile.");
         }
 
         //returns the success and the reason (if sign up fails)
-        public static KeyValuePair<int, string> CreateAppUser(int idWebsite, string firstname, string lastname, string email)
-        {
-            //IF ALREADY REGISTERED
-            string username = string.Format("{0} {1}", firstname, lastname);
-            if (GetUserCountByEmail(email))
-                return new KeyValuePair<int, string>(-1, "User has been already registered.");
-
-            int idAccount = 0;
-            int idAccountGroup = 0;
-            string idRecord = "";
-            string tempPwd = Guid.NewGuid().ToString("d").Substring(1, 7);
-            string tempPwdEncrypted = GenerateMD5Hash(tempPwd);
-
-
-            List<Dictionary<string, string>> foundAgents = EndecaUtility.GetRecordsBySearchTerm(idWebsite, username, "SI_AgentName", RecordType.Agent,
-                                                    new List<string>
-                                                     {
-                                                         "IdClient, IdListing, Agent1Email, Agent1Email2, Agent1Name, Agent1NameLast"
-                                                     });
-            //IF NOT FOUND IN ENDECA
-            if (foundAgents.Count == 0) return new KeyValuePair<int, string>(-1, "User not found");
-
-
-            Dictionary<string, string> eneAgent = foundAgents[0];
-
-            idAccount = Convert.ToInt32(eneAgent["IdAccount"]);
-            idAccountGroup = Convert.ToInt32(eneAgent["IdAccountGroup"]);
-            if (eneAgent.ContainsKey("Agent1Email") && email == Convert.ToString(eneAgent["Agent1Email"]).ToLower())
-            {
-                string[] parts = Convert.ToString(eneAgent["IdListing"]).Split('-');
-                idRecord = (parts.Length > 3) ? String.Format("{0}-{1}", parts[2], parts[3]) : "";
-            }
-            if (eneAgent.ContainsKey("Agent1Email2") && email == Convert.ToString(eneAgent["Agent1Email2"]).ToLower())
-            {
-                string[] parts = Convert.ToString(eneAgent["IdListing"]).Split('-');
-                idRecord = (parts.Length > 3) ? String.Format("{0}-{1}", parts[2], parts[3]) : "";
-            }
-
-            //IF PROVIDED EMAIL IS NOT MATCHING WITH THE ONE ON THE ENDECA RECORD FOUND BY A NAME
-            if (string.IsNullOrEmpty(idRecord)) return new KeyValuePair<int, string>(-1, "Email does not match");
-            KeyValuePair<int, string> appUserCreateStatus = SaveAppUser(email, firstname,
-                                                                         lastname,
-                                                                         tempPwdEncrypted, idRecord, idAccount,
-                                                                         idAccountGroup);
-            if (appUserCreateStatus.Key > -1)
-            {
-                SendUserConfirmationEmail(username, email, tempPwd);
-            }
-            return appUserCreateStatus;
-
-        }
         public static KeyValuePair<int, string> CreateAppUser(ActionParams ActionParameters)
         {
             string username = string.Format("{0} {1}", ActionParameters.GetString("firstname").Trim(), ActionParameters.GetString("lastname").Trim());
-            string firstname = ActionParameters.GetString("firstname").Trim();
-            string lastname = ActionParameters.GetString("lastname").Trim();
             string email = ActionParameters.GetString("email").Trim().ToLower();
             string websiteurl = ActionParameters.GetString("hostname");
-
             int idWebsite = -1;
             //GET IDWEBSITE for endeca connection
 
@@ -228,7 +169,54 @@ namespace Gabriels.CRM.LeadManagement
                 ExceptionLogger.LogException(new CRMException(String.Format("DB Get Website by Website URL {0}", websiteurl), ex));
             }
 
-            return CreateAppUser(idWebsite, firstname, lastname, email);
+            
+            //IF ALREADY REGISTERED
+            if (GetUserCountByEmail(email))
+                return new KeyValuePair<int, string>(-1, "User has been already registered.");
+
+            int idAccount = 0;
+            int idAccountGroup = 0;
+            string idRecord = "";
+            string tempPwd = Guid.NewGuid().ToString("d").Substring(1, 7);
+            string tempPwdEncrypted = GenerateMD5Hash(tempPwd);
+
+            
+            List<Dictionary<string, string>> foundAgents = EndecaUtility.GetRecordsBySearchTerm(idWebsite, username, "SI_AgentName", RecordType.Agent,
+                                                    new List<string>
+                                                     {
+                                                         "IdClient, IdListing, Agent1Email, Agent1Email2, Agent1Name, Agent1NameLast"
+                                                     });
+            //IF NOT FOUND IN ENDECA
+            if(foundAgents.Count == 0) return new KeyValuePair<int, string>(-1, "User not found");
+            
+            
+            Dictionary<string, string> eneAgent = foundAgents[0];
+
+            idAccount = Convert.ToInt32(eneAgent["IdAccount"]);
+            idAccountGroup = Convert.ToInt32(eneAgent["IdAccountGroup"]);
+            if (eneAgent.ContainsKey("Agent1Email") && email == Convert.ToString(eneAgent["Agent1Email"]).ToLower())
+            {
+                string[] parts = Convert.ToString(eneAgent["IdListing"]).Split('-');
+                idRecord = (parts.Length > 3) ? String.Format("{0}-{1}", parts[2], parts[3]) : "";
+            }
+            if (eneAgent.ContainsKey("Agent1Email2") && email == Convert.ToString(eneAgent["Agent1Email2"]).ToLower())
+            {
+                string[] parts = Convert.ToString(eneAgent["IdListing"]).Split('-');
+                idRecord = (parts.Length > 3) ? String.Format("{0}-{1}", parts[2], parts[3]) : "";
+            }
+
+            //IF PROVIDED EMAIL IS NOT MATCHING WITH THE ONE ON THE ENDECA RECORD FOUND BY A NAME
+            if(string.IsNullOrEmpty( idRecord)) return new KeyValuePair<int, string>(-1, "Email does not match");
+            var appUserCreateStatus = SaveAppUser(email, ActionParameters.GetString("firstname"),
+                                                                         ActionParameters.GetString("lastname"),
+                                                                         tempPwdEncrypted, idRecord, idAccount,
+                                                                         idAccountGroup);
+            if (appUserCreateStatus.Keys.Count > 0)
+            {
+                SendUserConfirmationEmail(username, email, tempPwd, true, appUserCreateStatus["TemplateHeaderLogo"].ToString());
+            }
+
+            return new KeyValuePair<int, string>((int)appUserCreateStatus["IdAppUser"], "Sign Up Succeeded.");
         }
 
         public static DataRow UpdateAppUser(
@@ -264,34 +252,20 @@ namespace Gabriels.CRM.LeadManagement
                                                 
                                             };
                                                
-	
             try
             {
-
                 DataSet appUser = DbHelperSQL.RunProcedure("usp_CRM_UpdateAppUser", parameters, "appuser");
-                if (appUser != null && appUser.Tables[0] != null)
-                {
-                    foreach (DataRow record in appUser.Tables[0].Rows)
-                    {
-                        return record; //String.Format("{0} {1}", Convert.ToString(record["FirstName"]),  Convert.ToString(record["LastName"]));
-                    }
-
-                }
-                else
-                {
-                    return null;
-                }
+                return appUser.Tables[0].Rows[0];
 
             }
             catch (Exception ex)
             {
-
                 ExceptionLogger.LogException(new CRMException(String.Format("DB Update AppUser User[{0}] AccessToken[{1}] Expires [{2}] Refresh[{3}] ", AuthenticationToken ?? "", GoogleSyncAccessToken?? "", GoogleSyncExpirationDate ?? "", GoogleSyncRefreshToken ?? ""), ex));
-                return null;
-
             }
+
             return null;
         }
+
         public static string GenerateMD5Hash(string Input)
         {
             // Create a new instance of the MD5CryptoServiceProvider object.
@@ -334,8 +308,10 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
-        private static KeyValuePair<int, string> SaveAppUser(string Email, string FirstName, string LastName, string PwdEnc, string IdRecord, int IdAccount, int IdAccountGroup)
+
+        private static Dictionary<string, object> SaveAppUser(string Email, string FirstName, string LastName, string PwdEnc, string IdRecord, int IdAccount, int IdAccountGroup)
         {
+            Dictionary<string, object> result = new Dictionary<string, object>();
 
             SqlParameter[] parameters = new SqlParameter[]
                                            {
@@ -347,27 +323,25 @@ namespace Gabriels.CRM.LeadManagement
                                                new SqlParameter("@IdAccount", IdAccount),
                                                new SqlParameter("@IdAccountGroup", IdAccountGroup)
                                            };
+
+            DataSet ds = DbHelperSQL.RunProcedure("usp_CRM_CreateAppUser", parameters, "user");
+
             try
             {
-                //IdAppUser = -1 (failed) or newly created ID (success)
-                //ErrorMessage = Error details (failed) or empty (success)
-
-                DataSet ds = DbHelperSQL.RunProcedure("usp_CRM_CreateAppUser", parameters, "user");
-                DataRow record = ds.Tables[0].Rows[0];
-                return new KeyValuePair<int, string>(Convert.ToInt32(record["IdAppUser"]),Convert.ToString(record["ErrorMessage"]));
+                result["IdAppUser"] = int.Parse(ds.Tables[0].Rows[0]["IdAppUser"].ToString());
+                result["TemplateHeaderLogo"] = ds.Tables[1].Rows[0]["TemplateHeaderLogo"].ToString();
             }
             catch (Exception ex)
             {
-
-                ExceptionLogger.LogException(new CRMException(String.Format("DB Create AppUser "), ex));
-                return new KeyValuePair<int, string>(-1,"DB Error - please contact technical support");
+                ExceptionLogger.LogException(new CRMException(String.Format("Error SaveAppUser"), ex));
 
             }
-           
+
+            return result;
         }
        
         
-        private static void SendUserConfirmationEmail(String Username, string UserEmail, string UserPassword, bool IsSignUp = true)
+        private static void SendUserConfirmationEmail(String Username, string UserEmail, string UserPassword, bool IsSignUp = true, string TemplateHeaderLogo = "")
         {
             var userSignUpData = new
             {
@@ -379,6 +353,7 @@ namespace Gabriels.CRM.LeadManagement
 
             Dictionary<string, object> renderData = new Dictionary<string, object>();
             renderData.Add("Message", userSignUpData);
+            renderData.Add("TemplateHeaderLogo", TemplateHeaderLogo);
 
             // 0 For Reassign, 1 for Sign Up, 2 for Password Reset, 3 for Support
             int idNotificationType = (IsSignUp) ? 1 : 2;
@@ -392,11 +367,8 @@ namespace Gabriels.CRM.LeadManagement
             try
             {
                 SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
-                MailMessage mailMessage = MailUtility.GetMailMessage("crm@gabriels.net", UserEmail, BaseConfiguration.SmtpSenderEmail, dbtemplate.Subject , message,
-                    Username, LocalTestEmail: BaseConfiguration.LocalTestEmail);
-
+                MailMessage mailMessage = MailUtility.GetMailMessage(UserEmail, dbtemplate.Subject, message, LocalTestEmail: BaseConfiguration.LocalTestEmail);
                 smtpClient.Send(mailMessage);
-
             }
             catch (Exception ex)
             {

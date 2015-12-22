@@ -57,7 +57,7 @@ namespace LeadManagement.Includes.ajax
                     break;
 
                 case PageAction.ForgotPassword:
-                    KeyValuePair<bool, string> found = AuthenticationManager.FindAppUserByEmail(ActionParameters);
+                    KeyValuePair<bool, string> found = AuthenticationManager.ResetPasswordByEmail(ActionParameters);
                     result = found.Key;
                     message = found.Value;
                     break;

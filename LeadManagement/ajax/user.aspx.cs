@@ -255,7 +255,7 @@ namespace LeadManagement.Includes.ajax
                                 Nustache.Core.Render.StringToString(dbtemplate.Body, renderData);
 
                                     SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
-                                    MailMessage mailMessage = MailUtility.GetMailMessage("crm@gabriels.net", BaseConfiguration.GTSSupportEmail, BaseConfiguration.SmtpSenderEmail,dbtemplate.Subject , message);
+                                    MailMessage mailMessage = MailUtility.GetMailMessage(BaseConfiguration.GTSSupportEmail, dbtemplate.Subject , message);
                                     smtpClient.Send(mailMessage);
                                 returnValue =
                                     LeadManagementHelper.Serialize(new ProcessActionResult()

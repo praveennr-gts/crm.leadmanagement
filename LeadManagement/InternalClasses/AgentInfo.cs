@@ -54,6 +54,7 @@ namespace Gabriels.CRM.LeadManagement
         public string AgentProfile { get; set; }
         public string AgentTitle { get; set; }
         public string AgentDestination { get; set; }
+        public string AgentAddressHTML { get; set; }
 
         public ListingAgent()
         {
@@ -70,7 +71,8 @@ namespace Gabriels.CRM.LeadManagement
              AgentUrl = (Record.Table.Columns.Contains("AgentUrl")) ? Convert.ToString(Record["AgentUrl"]) : "";
              AgentProfile = (Record.Table.Columns.Contains("AgentProfile")) ? Convert.ToString(Record["AgentProfile"]) : "";  
              AgentTitle = (Record.Table.Columns.Contains("AgentTitle")) ? Convert.ToString(Record["AgentTitle"]) : "";
-             AgentDestination = (Record.Table.Columns.Contains("AgentDestination")) ? Convert.ToString(Record["AgentDestination"]) : "";  
+             AgentDestination = (Record.Table.Columns.Contains("AgentDestination")) ? Convert.ToString(Record["AgentDestination"]) : "";
+             AgentAddressHTML = (Record.Table.Columns.Contains("AgentAddressHTML")) ? Convert.ToString(Record["AgentAddressHTML"]) : "";  
         }
         
 
