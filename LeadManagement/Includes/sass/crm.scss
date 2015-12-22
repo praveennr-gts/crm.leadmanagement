@@ -2244,7 +2244,16 @@ $brochure-width: 1200px;
         &[active="true"]{ 
             display:block;
         }
+        &[website-id="288"]{
+            .flyer-type {
+                display: none;
+                &[private="288"] {
+                    display:inline-block;
+                }
+            }
+        }
     }
+
 
     //brochure, flyer, newsletter
     .common-type {

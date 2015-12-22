@@ -41,6 +41,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     //similar to multipleEdits; this stores all type of text (it's not limited only to property description); structure [{id: 0, data: "data"},{id: 1, data: "data"}]
     generateBrochure.textEditorStorage = '';
     generateBrochure.currentTemplateId = '';
+    generateBrochure.keptSections = '';
 
     //modal parameters
     var settings = '';
@@ -64,7 +65,9 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         me.agentData = agentData;
         me.agentDataCustom = agentDataCustom;
         var modal = UIManager.loadModal('modal-brochure',
-            { title: 'Generate Template',
+            { 
+                id: agentData.IdWebsite,
+                title: 'Generate Template',
                 documentTypes: me.documentTypes,
                 steps: me.steps,
                 options: me.menu,
@@ -444,107 +447,54 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         });
 
 
-
-    //check agentname and currentuser name match //GaneshKumar
+ //check agentname and currentuser name match //GaneshKumar
     generateBrochure.checkAgentData = function(multipleagents){
 
         var me = this;
         var main = $(".js-main-table:visible");
 
         var len = (me.agentDataCustom).length;
-        //len = (len > 2)?2:len;
-        var _left=false,_right=false,_agent=false;
-        console.log(len+"..."+multipleagents );
-
-        //check agentname and currentuser name match
-           for(var i = 0; i < len; i++ ){
-                console.log(me.agentData.AgentName +"=="+ me.agentDataCustom[i].AgentName);
-                if(me.agentData.AgentName == me.agentDataCustom[i].AgentName)
-                {
-                    _agent = true;
-                     break;
-                }
+        len = (len > 2) ? 2 : len;
+        var _IsAgentExists = false, _agent_id = 0;
+    
+       //check agentname and currentuser name match
+       for(var i = 0; i < len; i++ ){
+            if(me.agentData.AgentName == me.agentDataCustom[i].AgentName)
+            {
+                //console.log( me.agentData.AgentName + "==" + me.agentDataCustom[i].AgentName );
+                //console.log( ">>>" + i);
+                _IsAgentExists = true;
+                _agent_id = i;
+                //break;
             }
-        
-        console.log("._agent"+_agent );
-        //check if multiple agent is set true
-         for(var j = 0; j < len; j++ ){
-
-          if(multipleagents){ //multipleagent true
-
-            if(_agent){ //compare agent false
-
-                if(me.agentData.AgentName == me.agentDataCustom[j].AgentName)
-                {
-
-                    if(!_left){
-
-                    _left=true;
-                   if(main.find(".js-left-agent"))
-                     me.generateAgentValue(main.find(".js-left-agent") , me.agentDataCustom[j]);
-                   else
-                     me.generateAgentValue("undefined" , me.agentDataCustom[j]);
-
-                 }
-
-                }else{
-
-                    if(!_right){
-
-                    _right=true;
-                   if(main.find(".js-right-agent"))
-                     me.generateAgentValue(main.find(".js-right-agent") , me.agentDataCustom[j]);
-                   else
-                     me.generateAgentValue("undefined" , me.agentDataCustom[j]);
-
-                 }
-
-                }
-
-
-            }else{ //compare agent false
-
-                 if(!_left){
-
-                    _left=true;
-                   if(main.find(".js-left-agent"))
-                     me.generateAgentValue(main.find(".js-left-agent") , me.agentDataCustom[j]);
-                   else
-                     me.generateAgentValue("undefined" , me.agentDataCustom[j]);
-
-                 }else if(!_right){
-
-                    _right=true;
-                   if(main.find(".js-right-agent"))
-                     me.generateAgentValue(main.find(".js-right-agent") , me.agentDataCustom[j]);
-                   else
-                     me.generateAgentValue("undefined" , me.agentDataCustom[j]);
-
-                 }
-
-           } 
-
-          }else{//multipleagent false
-
-             if(_agent){ //compare agent false
-
-                if(me.agentData.AgentName == me.agentDataCustom[j].AgentName)
-                {
-
-                 me.generateAgentValue("undefined" , me.agentDataCustom[j]);
-                 break;
-
-                }
-             }
-             else{
-
-                me.generateAgentValue("undefined" , me.agentDataCustom[0]);
-                 break;
-
-             }
-          }
-
         }
+        
+         if(multipleagents){ //multipleagent == true
+
+            for(var j = 0; j < len; j++ )
+            {
+
+               if(_IsAgentExists)
+                { //is Agent exists
+
+                 if(me.agentData.AgentName == me.agentDataCustom[j].AgentName)
+                   me.generateAgentValue( main.find(".js-left-agent") , me.agentDataCustom[j] );
+                 else
+                   me.generateAgentValue( main.find(".js-right-agent") , me.agentDataCustom[j] );
+
+                }
+
+            }
+
+         }else{ //multipleagent == false
+
+             if(main.find(".js-left-agent"))
+               me.generateAgentValue( main.find(".js-left-agent") , me.agentDataCustom[_agent_id] );
+             else
+               me.generateAgentValue( "undefined" , me.agentDataCustom[_agent_id] );
+
+         }
+
     };
 
 
@@ -1406,9 +1356,6 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                 target.append(source);
                 target.attr("document-type", "flyer");
                 break;
-            /*case "1":
-                target.attr("document-type", "brochure");
-                break;*/
             case "2":
                 target.append(source);
                 target.attr("document-type", "newsletter");
@@ -1634,7 +1581,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         var me = this;
 
         //this is available for template 013 for now but it can be used for other templates as well
-        if (id == "013" || id == "012"){
+        if (id == "013" || id == "012" || id == "014"){
             var template;
             $.ajax({
                 url: "/includes/js/templates/components/"+ id +".txt?v=2.0.1",
@@ -1662,8 +1609,6 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             case "text":
                 me.bindEditButtonEvent();
                 me.updateEditorParameters(options);
-
-                (id == "#textlayout3") ? me.GenerateTextLayout(1) : me.GenerateTextLayout(0);
             break;
             case "agent":
             break;
@@ -1672,23 +1617,25 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     generateBrochure.storeImages = function(){
         var me = this;
         var x = [], i = 0, j;
-        var b = me.modal.find(".js-big-image:visible");
-        var s = me.modal.find(".js-small-image:visible");
+        var multiple = me.modal.find(".js-multiple-page[active='true']:visible");
+        var b = (multiple) ? multiple.find(".js-big-image") : me.modal.find(".js-big-image:visible");
+        var s = (multiple) ? multiple.find(".js-small-image") : me.modal.find(".js-small-image:visible");
+        var type = (me.template.imageasbackground) ? 'div' : 'img';
 
         if (b.length > 0 ){
-            (b.find("img").attr('originalimage') != undefined) ? 
-                x[i] = b.find("img").attr('originalimage') :
+            (b.find(type).attr('originalimage') != undefined) ? 
+                x[i] = b.find(type).attr('originalimage') :
                 x[i] = '';
             s.each(function(){
                 i += 1;
-                ($(this).find("img").attr('originalimage') != undefined) ? 
-                    x[i] = $(this).find("img").attr('originalimage') :
+                ($(this).find(type).attr('originalimage') != undefined) ? 
+                    x[i] = $(this).find(type).attr('originalimage') :
                     x[i] = '';
             })    
         } else {
             s.each(function(){
-                ($(this).find("img").attr('originalimage') != undefined) ? 
-                    x[i] = $(this).find("img").attr('originalimage') :
+                ($(this).find(type).attr('originalimage') != undefined) ? 
+                    x[i] = $(this).find(type).attr('originalimage') :
                     x[i] = '';
                 i += 1;
             }) 
@@ -1734,7 +1681,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         me.textEditorStorage = [];
 
         var h = function(data){
-            return '<div class="js-edit-text edit-text" data-type="text">' + data + '</div>';
+            return '<div class="js-edit-text edit-text" data-type="text" style="overflow: hidden; text-overflow: ellipsis;">' + data + '</div>';
         };
 
         el.each(function(index){
@@ -1795,7 +1742,30 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             update(options.section1);
             update(options.section2);
         }
-    }
+    };
+
+    //these two methods were created with the purpose to preserve data (for example property description and agent layout) when changing image layout
+    generateBrochure.storeSectionToKeep = function(){
+        var me = this;
+        var x = [], i = 0;
+
+        var section = me.modal.find(".js-keep-section:visible")
+        section.each(function(){
+            x[i] = {id: $(this).data('id'), html: this.outerHTML};
+            i += 1;
+        });
+
+        me.keptSections = x;
+    };
+
+    generateBrochure.addSectionToKeep = function(){
+        var me= this;
+        var i;
+        for (i=0; i < me.keptSections.length; i++){
+            me.modal.find(".js-keep-section:visible[data-id="+ i +"]").replaceWith(me.keptSections[i].html);
+        };
+        me.bindEditButtonEvent();
+    };
 
     return generateBrochure;
 });

@@ -1,0 +1,316 @@
+var template = {
+   "documenttype":"newsletter",
+   "templayouts": { 
+      "agent": 0,
+      "text": 0 
+   },
+   "imageasbackground": false,
+   "multipleagents": true,
+   "layouts":[
+      {
+         "name":"header",
+         "layouts":''
+      },{
+         "name":"image",
+         "layouts":''
+      },{
+         "name":"text",
+         "layouts":''
+      },{
+         "name":"agent",
+         "layouts":'',
+         "content":[
+            {
+               "id":0,
+               "name":"standard a"
+            },
+            {
+               "id":1,
+               "name":"standard b"
+            }
+         ]
+      },{
+         "name":"footer",
+         "layouts":''
+      },{
+         "name":"theme",
+         "layouts":[
+            {
+               "id":0,
+               "name":"marine blue"
+            },
+            {
+               "id":1,
+               "name":"burgundy"
+            },
+            {
+               "id":2,
+               "name":"wine berry"
+            }
+         ]
+      }
+   ],
+   addData : function (generateBrochure, data) {
+        var listingData = generateBrochure.listingData;
+        var main = $(".js-main-table:visible");
+        var el = undefined;
+        var me = generateBrochure;
+        var agentData = (data != undefined) ? data : generateBrochure.agentData;
+
+        var reg1 = /<\/?[^>]+(>|$)/g ; //empty html tags
+        main.find($(".js-property-description")).html(listingData.CommentsLong.replace(reg1, ""));
+
+        el = main.find(".address");
+        el.empty();
+        (listingData.AddressDisplay != '' && listingData.AddressDisplay != null) ? el.text(listingData.AddressDisplay) : el.remove();
+
+        el = main.find(".price");
+        el.empty();
+        (listingData.Price != '' && listingData.Price != null) ? el.text("Price: " + listingData.Price) : el.remove();
+        
+        el = main.find(".mls");
+        el.empty();
+        (listingData.IdMLS != '' && listingData.IdMLS != null) ? el.text("MLS#: " + listingData.IdMLS) : el.remove();
+        
+        el = main.find(".bedrooms");
+        el.empty();
+        (listingData.Bedroom != '' && listingData.Bedroom != null) ? el.text("Bedrooms: " + listingData.Bedroom) : el.remove();
+        
+        el = main.find(".baths");
+        el.empty();
+        (listingData.BathsCombined != '' && listingData.BathsCombined != null) ? el.text("Bathroom: " + listingData.BathsCombined) : el.remove();
+        
+        el = main.find(".built");
+        el.empty();
+        (listingData.BuiltYear != '' && listingData.BuiltYear != null) ? el.text("Year Built: " + listingData.BuiltYear) : el.remove(); 
+        
+        el = main.find(".sqft");
+        el.empty();
+        (listingData.SqFeetInteriorDisplay != '' && listingData.SqFeetInteriorDisplay != null)? el.text(listingData.SqFeetInteriorDisplay): el.remove(); 
+        
+        el = main.find(".openhouse");
+        el.empty();
+        var date1="",date2="",time1="";
+        var monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        if(listingData.OpenHouseDate != '' && listingData.OpenHouseDate != null)
+          {
+            date1 = listingData.OpenHouseDate;
+            var date1_split = date1.split("/");
+            date1 = monthNames[parseInt(date1_split[0])-1]+" "+date1_split[1];
+          }
+        if(listingData.OpenHouseDate2 != '' && listingData.OpenHouseDate2 != null)
+          {
+            date2 = listingData.OpenHouseDate2;
+            var date2_split = date2.split("/");
+            date2 = "- "+date2_split[1];
+          }
+        if(listingData.OpenHouseTime != '' && listingData.OpenHouseTime != null)
+          {
+            time1 = ", "+listingData.OpenHouseTime;
+          }
+        if(date1 != '' || date2 != '' || time1 != '')   
+        el.text("Open House:\n"+date1+date2+time1);
+                
+        el = main.find(".website");
+        el.empty();
+        (agentData.WebsiteURL != '' && el != undefined && agentData.WebsiteURL != null)? el.append(agentData.WebsiteURL).attr("href", 'http://' + agentData.WebsiteURL): el.remove(); 
+
+        me.companyLogo(me.agentData, ".js-header-logo", "black");
+
+        me.addAgentData(agentData);
+
+        //compare and check the agent to make the logged user 
+        //add it last in the adddata
+        me.checkAgentData(me.template.multipleagents);
+        
+   },
+   "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
+      '<tr>'+
+        '<td>'+
+           '<table cellpadding="0" cellspacing="0" border="0" width="600" align="center" bgcolor="#FFFFFF" style="background:#FFFFFF;">'+
+              '<tr>'+
+                 '<td>'+
+                    '<table cellpadding="0" cellspacing="0" border="0" width="600">'+
+                       '<tr>'+
+                          '<td width="100%" height="15" bgcolor="#501e2f" style="background-color:#501e2f; line-height:15px; font-size:15px;">&nbsp;</td>'+
+                       '</tr>'+
+                       '<tr>'+
+                          '<td width="100%" height="3" style="line-height:3px; font-size:3px;">&nbsp;</td>'+
+                       '</tr>'+
+                       '<tr>'+
+                          '<td class="js-drop-zone" width="100%" height="350" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">'+
+                            '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="100%" width="100%">'+
+                              '<tr>'+
+                                  '<td class="js-big-image" align="center" bgcolor="#DDD" height="100%" width="100%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color:#FFFFFF; font-size:14px;">Drop image here</td>'+
+                             '</tr>'+
+                           '</table>'+
+                         '</td>'+
+
+                       '</tr>'+
+                       '<tr>'+
+                          '<td width="100%" height="3" style="line-height:3px; font-size:3px;">&nbsp;</td>'+
+                       '</tr>'+
+                       '<tr>'+
+                          '<td width="600" height="82" bgcolor="#fbecd6" style="background-color:#fbecd6;"><img style="display:block; color:#501e2f; font-family:  &#39;Georgia&#39;, &#39;Times New Roman &#39;, &#39;sans-serif &#39;; font-size: 30px;" src="https://s3.amazonaws.com/gtsmedia/[1cc97332-9ae4-473d-8b9a-9f6abe14e972]bhhsnj_OpenHouse.jpg" title="bhhsnj_OpenHouse.jpg" border="0" width="600" height="82" alt="Open House"></td>'+
+                       '</tr>'+
+                       '<tr>'+
+                          '<td>'+
+                             '<table width="100%" cellpadding="0" cellspacing="0" border="0">'+
+                                '<tr>'+
+                                   '<td valign="top" style="vertical-align:top;">'+
+                                      '<table width="100%" cellpadding="0" cellspacing="0" border="0">'+
+                                         '<tr>'+
+                                            '<td class="openhouse"  width="370" style="padding-left:50px; padding-right:30px; padding-top:30px; color:#333333; font-size: 13px; line-height:1.4; font-weight:bold;font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;;">'+
+                                            '</td>'+
+                                         '</tr>'+
+                                         '<tr>'+
+                                            '<td width="100%" height="4" style="line-height:4px; font-size:4px;">&nbsp;</td>'+
+                                         '</tr>'+
+                                         '<tr>'+
+                                            '<td width="370" style="padding-left:50px; padding-right:30px; padding-bottom:20px; color:#333333; font-size: 13px; line-height:1.4; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;;font-weight:bold;">'+
+                                               '<table width="100%" cellpadding="0" cellspacing="0" border="0">'+
+                                                 '<tr>'+
+                                                  '<td class="address" style="font-style:italic;font-weight:normal;font-family: &#39;Georgia &#39;, &#39;Times New Roman &#39;, &#39;serif&#39;; font-size:16px; color:#501e2f;"></td>'+
+                                                  '</tr>'+
+                                                  '<tr>'+
+                                                   '<td class="js-property-description" style="font-weight:normal;"></td>'+
+                                                  '</tr>'+
+                                                  '<tr>'+
+                                                   '<td class="bedrooms"> asd </td>'+
+                                                  '</tr>'+
+                                                  '<tr>'+
+                                                   '<td class="baths">sad</td>'+
+                                                  '</tr>'+
+                                                  '<tr>'+
+                                                   '<td class="sqft"></td>'+
+                                                  '</tr>'+
+                                                  '<tr>'+
+                                                   '<td class="built"></td>'+
+                                                  '</tr>'+
+                                                  '<tr>'+
+                                                   '<td class="price" style="font-size:18px; color:#501e2f;">$0</td>'+
+                                                  '</tr>'+
+                                                  '<tr>'+
+                                                   '<td class="mls" style="font-size:10px;font-weight:normal;"></td>'+
+                                                  '</tr>'+
+                                               '</table>'+
+                                            '</td>'+
+                                         '</tr>'+
+                                      '</table>'+
+                                   '</td>'+
+                                   '<td valign="top" style="vertical-align:top;">'+
+                                      '<table width="100%" cellpadding="0" cellspacing="0" border="0">'+
+                                         '<tr>'+
+                                            '<td class="js-header-logo" width="230" style="text-align:center; padding-top:24px; padding-right:10px; padding-bottom:30px;"></td>'+
+                                         '</tr>'+
+                                         '<tr>'+
+                                            '<td width="220" style="text-align:center; padding-bottom:20px;">'+
+                                               '<table width="200" cellpadding="0" cellspacing="0" border="0">'+
+                                                  '<tr>'+
+                                                     '<td class="js-agent-photo" height="89" align="center" style="text-align:center;"></td>'+
+                                                  '</tr>'+
+                                                  '<tr>'+
+                                                     '<td height="8"></td>'+
+                                                  '</tr>'+
+                                                  '<tr>'+
+                                                     '<td>'+
+                                                        '<table width="100%" cellpadding="0" cellspacing="0" border="0">'+
+                                                           '<tr>'+
+                                                              '<td width="5" height="5"><img style="display:block;" src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" border="0" width="5" height="5"></td>'+
+                                                              '<td width="100%">'+
+                                                                 '<table width="100%" cellpadding="0" cellspacing="0" border="0">'+
+                                                                    '<tr>'+
+                                                                       '<td style="color:#501e2f; font-size: 12px; line-height: 125%; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;; font-weight:bold; text-align:center;" class="js-agent-name"></td>'+
+                                                                    '</tr>'+
+                                                                    '<tr>'+
+                                                                       '<td height="2"></td>'+
+                                                                    '</tr>'+
+                                                                    '<tr>'+
+                                                                      '<td style="color:#000000; font-size: 10px; line-height: 125%; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;; text-align:center;">'+
+                                                                        '<table width="100%" cellpadding="0" cellspacing="0" border="0">'+
+                                                                           '<tr>'+
+                                                                            '<td class="js-agent-title"> </td>'+
+                                                                           '<tr>'+
+                                                                           '<tr>'+
+                                                                            '<td class="js-agent-email" style="color:#000000;"> </td>'+
+                                                                           '<tr>'+
+                                                                           '<tr>'+
+                                                                            '<td class="js-agent-phoneM"> </td>'+
+                                                                           '<tr>'+
+                                                                           '<tr>'+
+                                                                            '<td class="website" style="color:#000000;"> </td>'+
+                                                                           '<tr>'+ 
+                                                                          '</table>'+
+                                                                       '</td>'+
+                                                                    '</tr>'+
+                                                                    '<tr>'+
+                                                                       '<td height="16"></td>'+
+                                                                    '</tr>'+
+                                                                    '<tr>'+
+                                                                      '<td width="100%" height="24" align="center" style="text-align:center;"><a href="#" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[81d0ffb6-e809-46d4-a4dc-ee674156e996]facebook.jpg" width="20" height="20" border="0" style="border:none;color:#000000;" alt="Visit me on Facebook"  /></a><img src="https://bhhsmarketingresource.com/assets/images/shim.gif" width="6" height="1" /><a href="#" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[2b561e75-37a4-4c0f-a3b8-68ef9c268c80]twitter.jpg" width="20" height="20" border="0" style="border:none;color:#000000;" alt="Visit me on Twitter" /></a><img src="https://bhhsmarketingresource.com/assets/images/shim.gif" width="6" height="1" /><a href="#" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[728c731d-f6eb-4c6f-93aa-9b34d3856bfd]instagram.jpg" width="20" height="20" border="0" style="border:none;color:#000000;" alt="Visit me on Instagram" /></a></td>'+
+                                                                    '</tr>'+
+                                                                 '</table>'+
+                                                              '</td>'+
+                                                              '<td width="5" height="5"><img style="display:block;" src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" border="0" width="5" height="5"></td>'+
+                                                           '</tr>'+
+                                                        '</table>'+
+                                                     '</td>'+
+                                                  '</tr>'+
+                                               '</table>'+
+                                            '</td>'+
+                                         '</tr>'+
+                                      '</table>'+
+                                   '</td>'+
+                                '</tr>'+
+                             '</table>'+
+                          '</td>'+
+                       '</tr>'+
+                    '</table>'+
+                    '<table width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="background:#FFFFFF;">'+
+                       '<tr>'+
+                          '<td width="100%" height="15" style="line-height:15px; font-size:15px;">&nbsp;</td>'+
+                       '</tr>'+
+                       '<tr>'+
+                          '<td>'+
+                             '<table width="100%" cellpadding="0" cellspacing="0" border="0">'+
+                                '<tr>'+
+                                  '<td width="108" height="25"><img style="display: block;" src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" alt="" width="108" height="25" border="0" /></td>'+
+                                  '<td style="border-right: 1px solid #cdcdcd;" width="95" height="25"><a style="color: #444444;" href="#" target="_blank"><img style="display: block;" src="https://s3.amazonaws.com/gtsmedia/[71b53874-728e-42a1-927e-d5c01b8b7652]facebook (1).jpg" alt="Facebook Share" width="95" height="25" border="0" /></a></td>'+
+                                  '<td style="border-right: 1px solid #cdcdcd;" width="91" height="25"><a style="color: #444444;" href="#" target="_blank"><img style="display: block;" src="https://s3.amazonaws.com/gtsmedia/[303bb354-59b2-49cc-ab26-1c33c953918b]twitter (1).jpg" alt="Tweet" width="91" height="25" border="0" /></a></td>'+
+                                  '<td style="border-right: 1px solid #cdcdcd;" width="89" height="25"><a style="color: #444444;" href="#" target="_blank"><img style="display: block;" src="https://s3.amazonaws.com/gtsmedia/[dc9723b7-3e1e-4677-a5a1-a8c1d51245e4]linkedin.jpg" alt="Linkedin Share" width="89" height="25" border="0" /></a></td>'+
+                                  '<td width="105" height="25"><a style="color: #444444;" href="#"><img style="display: block;" src="https://s3.amazonaws.com/gtsmedia/[9eeddf12-8e85-4dde-9ca2-98ec844f1afe]mail.jpg" alt="Forward" width="105" height="25" border="0" /></a></td>'+
+                                  '<td width="109" height="25"><img style="display: block;" src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" alt="" width="109" height="25" border="0" /></td>'+
+                                '</tr>'+
+                             '</table>'+
+                          '</td>'+
+                       '</tr>'+
+                       '<tr>'+
+                          '<td width="100%" height="10" style="line-height:10px; font-size:10px;">&nbsp;</td>'+
+                       '</tr>'+
+                    '</table>'+
+                    '<table width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="background:#FFFFFF;">'+
+                       '<tr>'+
+                          '<td height="10"></td>'+
+                       '</tr>'+
+                       '<tr>'+
+                          '<td width="100%" style="color:#737373; font-size: 9px; line-height: 1.25em; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;; text-align:center;" class="address">'+
+                          '</td>'+
+                       '</tr>'+
+                       '<tr>'+
+                          '<td height="2"></td>'+
+                       '</tr>'+
+                       '<tr>'+
+                          '<td width="100%" style="color:#737373; font-size: 8px; line-height: 1.25em !important; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;;">&copy; 2015 BHH Affiliates, LLC. Real Estate Brokerage Services are offered through the network member franchisees of BHH Affiliates, LLC. Most franchisees are independently owned and operated. Berkshire Hathaway HomeServices and the Berkshire Hathaway HomeServices symbol are registered service marks of HomeServices of America, Inc.&reg; Information not verified or guaranteed. If your property is currently listed with a Broker, this is not intended as a solicitation. Equal Housing Opportunity. <img style="height:7px; vertical-align:top; display:inline;" src="https://mc.rltools.com/assets/client/bhhs/images/equalHousing.gif" height="7"></td>'+
+                       '</tr>'+
+                       '<tr>'+
+                          '<td height="15"></td>'+
+                       '</tr>'+
+                    '</table>'+
+                 '</td>'+
+              '</tr>'+
+           '</table>'+
+
+      '</td>'+
+   '</tr>'+
+'</table>'
+}

@@ -95,7 +95,7 @@
 <script type="text/mustache-template" id="tpl_action">
 {{#row}}
     {{^iduser}}
-        <button class="btn btn-blue tip register" data-id="{{idrecord}}" title="Register" ><i class="icon-plus"></i></button>
+        <button class="btn btn-blue register" data-id="{{idrecord}}" title="Register" >Create Account</button>
     {{/iduser}}
     {{#iduser}}
 	    

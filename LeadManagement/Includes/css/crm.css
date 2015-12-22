@@ -3908,6 +3908,14 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
 .document-view[active="true"] {
   display: block;
 }
+/* line 2135, ../sass/crm.scss */
+.document-view[website-id="288"] .flyer-type {
+  display: none;
+}
+/* line 2137, ../sass/crm.scss */
+.document-view[website-id="288"] .flyer-type[private="288"] {
+  display: inline-block;
+}
 
 /* line 2250, ../sass/crm.scss */
 .common-type {
