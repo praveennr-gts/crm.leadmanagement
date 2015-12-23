@@ -54,7 +54,7 @@ var template = {
                "name":"one agent"
             }
          ], 
-	 "content":[
+   "content":[
             {
                "id":0,
                "name":"standard a"
@@ -163,6 +163,7 @@ var template = {
         me.checkAgentData(me.template.multipleagents);
         
     },*/
+/*
     addAgentData : function (generateBrochure, layout) {
       var me = generateBrochure;
       var main = $(".js-main-table:visible");
@@ -197,7 +198,7 @@ var template = {
           (y[i] != '' && y[i] != null) ? el.text(y[i]) : el.empty();
         }
       };
-    },
+    },*/
     changeAgentLayout : function (layout, documentType) {
       var photo = $(".js-agent-photo:visible");
       var details = $(".js-agent-details:visible");

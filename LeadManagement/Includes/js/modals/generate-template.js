@@ -262,6 +262,34 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
             case "reposition":
                 html = (movedEl !== undefined) ? movedEl : html;
             break;
+            case "agent-new":
+                html = Mustache.render($(template).html(), {
+                    firstname: 'Jane',
+                    lastname: 'Doe',
+                    img: 'https://s3.amazonaws.com/gtsmedia/[3da48eea-fefc-4fe5-bda7-2fe3290c3a2e]Jocelyne_Monello_email.jpg',
+                    designation: 'Sales Associate, Realtor',
+                    title: 'CalBRE# 00871936',
+                    address: '793 Trancas Street, Napa, CA 95558',
+                    email: 'JohnDoe@gmail.com',
+                    phone: '707-223-8282',
+                    url: '',
+                    brokername: "Sotheby's International Realty",
+                    brokerlink: 'www.sothebys.com',
+                    brokeremail: 'sothebys@sothebysrealty.com',
+                    brokeraddress: 'Address: 10 Beach Rd, Belvedere Tiburon, United States, California, 94920',
+                    brokerphone: '707-223-8282'
+                });
+            break;
+            case "media-new":
+                html = Mustache.render($(template).html(), {
+                    item: [{img: "http://warrenlewis.rezora.com/themes/default/images/icon_rss.png", name: "Blog", link: ""},
+                           {img: "http://warrenlewis.rezora.com/themes/default/images/icon_facebook.png", name: "Facebook", link: ""},
+                           {img: "http://warrenlewis.rezora.com/themes/default/images/icon_pinterest.png", name: "Pinterest", link: ""},
+                           {img: "http://warrenlewis.rezora.com/themes/default/images/icon_linkedin.png", name: "LinkedIn", link: ""},
+                           {img: "http://warrenlewis.rezora.com/themes/default/images/icon_twitter.png", name: "Twitter", link: ""},
+                           {img: "http://warrenlewis.rezora.com/themes/default/images/icon_youtube.png", name: "YouTube", link: ""}]
+                });
+            break;
             default:
                 html = Mustache.render($(template).html(), {});
         }
@@ -404,6 +432,12 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
                 break;
                 case "listing": 
                     me.editListing(el, add);
+                break;
+                case "agent": 
+                    me.editAgent(el, add);
+                break;
+                case "media": 
+                    me.editMedia(el, add);
                 break;
             }
         });
@@ -621,6 +655,89 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
         me.cancelSaveEvents('listing', iframe.find(".js-editable-section.active"), null, add);
     };
 
+    generateTemplate.editAgent = function(mainEl, add){
+    //add/edit listing section
+        var me = this,
+            modal = api.getViewCache("generateTemplate"),
+            iframe = modal.find(".js-edit-zone").contents();
+
+        var callback = function (result) {
+            var agents = $.extend(true, [], result);
+            var data = [];
+
+            for (var i = 0; i < agents.length; i++) {
+                data.push({ id: agents[i].IdAgent, text: agents[i].AgentNameFirst + ' ' + agents[i].AgentNameLast });
+            };
+            api.setViewCache("agents", agents);
+            modal.find(".js-agents-list > input").select2({ data: data, placeholder: "Select Agent" }).on('change', function(){
+                var id = this.value, i,
+                    agents = api.getViewCache("agents");
+                var brokerAddress = '';
+                var obj = agents.filter(function (obj) {
+                    return obj.IdAgent == id;
+                });
+                var a = obj[0]; //selected agent
+                var add = [a.BrokerAddress1, a.BrokerAddressCity, a.BrokerAddressCountry, a.BrokerAddressState, a.BrokerAddressZip];
+                for (i = 0; i<add.length; i++){
+                    var c = (i == 0) ? '' : ', ';
+                    brokerAddress += (add[i]!= null) ? c + add[i] : '';
+                };
+                html = Mustache.render($('#agent-new-section').html(), {
+                    firstname: (a.AgentNameFirst != null) ? a.AgentNameFirst : '',
+                    lastname: (a.AgentNameLast != null) ? a.AgentNameLast : '',
+                    img: (a.AgentPhoto != null) ? a.AgentPhoto : '',
+                    designation: (a.AgentDesignation != null) ? a.AgentDesignation : '',
+                    title: (a.AgentTitle != null) ? a.AgentTitle : '',
+                    address: (a.AgentAddressHTML != null) ? a.AgentAddressHTML.replace(/<\/?[^>]+(>|$)/g, "") : '',
+                    email: (a.AgentEmail != null) ? a.AgentEmail : '',
+                    phone: (a.AgentPhonePrimary != null) ? a.AgentPhonePrimary : '',
+                    url: (a.AgentUrl != null) ? a.AgentUrl : '',
+                    brokername: (a.BrokerName != null) ? a.BrokerName : '',
+                    brokerlink: (a.BrokerOfficeName != null) ? a.BrokerOfficeName : '',
+                    brokeremail: (a.BrokerEmail != null) ? a.BrokerEmail : '',
+                    brokeraddress: brokerAddress,
+                    brokerphone: (a.BrokerPhone != null) ? a.BrokerPhone : ''
+                });
+                iframe.find('.js-editable-section.active > table').replaceWith(html);
+            });
+        };
+        api.getAgentsAllFields(callback);
+
+        var template = "#agent-edit";
+        modal.find(".js-edit-placeholder").append(Mustache.render($(template).html(), {}));
+        me.cancelSaveEvents('agent', iframe.find(".js-editable-section.active"), null, add);
+    };
+
+    generateTemplate.editMedia = function(mainEl, add){
+    //add/edit listing section
+        var me = this,
+            modal = api.getViewCache("generateTemplate"),
+            iframe = modal.find(".js-edit-zone").contents();
+
+        var x = [], i=0,
+            url = 'http://warrenlewis.rezora.com/themes/default/images/',
+            a = ["Blog", "Facebook", "Pinterest", "LinkedIn", "Twitter", "YouTube"],
+            b = ["icon_rss.png", "icon_facebook.png", "icon_pinterest.png", "icon_linkedin.png", "icon_twitter.png", "icon_youtube.png"];
+
+        for (i=0; i<a.length; i++){
+            x[i] = { img: url + b[i], name: a[i], link: '', checked: ''};
+
+            mainEl.find('.js-item').each(function(){
+                if (a[i] == $(this).find('img').attr('alt')){
+                    x[i].link = $(this).attr('href');
+                    x[i].checked = 'checked';
+                }
+            });
+        };
+
+        var template = "#media-edit";
+        modal.find(".js-edit-placeholder").append(Mustache.render($(template).html(), {
+            item: x
+        }));
+
+        me.cancelSaveEvents('media', iframe.find(".js-editable-section.active"), null, add);
+    };
+
     generateTemplate.handleListingLayouts = function (mainEl){
         var me = this,
             modal = api.getViewCache("generateTemplate"),
@@ -803,6 +920,12 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
                     case "image-text":
                         el.html(html);
                     break;
+                    case "agent":
+                        el.html(htmlCopy);
+                    break;
+                    case "media":
+                        el.html(htmlCopy);
+                    break;
                 };
             }
             defuse();
@@ -817,6 +940,9 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
                 break;
                 case "listing":
                     el.find(".js-listing:hidden").remove();
+                break;
+                case "media":
+                    me.saveMedia(el);
                 break;
             };
             defuse();
@@ -838,6 +964,27 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
             //destroy accordion
             //if(modal.find(".js-accordion").data("ui-accordion")) modal.find(".js-accordion").accordion("destroy");
         }
+    };
+
+    generateTemplate.saveMedia = function (el){
+        var me = this, 
+            modal = api.getViewCache("generateTemplate");
+        var x = [], i=0;
+
+        modal.find('.js-media-item').each(function(){
+            if ($(this).find('input[type="checkbox"]').is(':checked') != false){
+                x[i] = { img: $(this).find('img').attr('src'), 
+                         name: $(this).find('img').attr('alt'), 
+                         link: $(this).find('input[type="text"]').val()};
+                i+=1;
+            }
+        })
+
+        html = Mustache.render($("#media-new-section").html(), {
+            item: x
+        });
+
+        el.children('table').replaceWith(html);
     };
 
     generateTemplate.imageResizeInputEvents = function (event){

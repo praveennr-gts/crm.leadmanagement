@@ -446,7 +446,6 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             me.modifyTarget($(".js-document-suboption"), "active", me.menuOptions.index($(this)));
         });
 
-
  //check agentname and currentuser name match //GaneshKumar
     generateBrochure.checkAgentData = function(multipleagents){
 
@@ -456,19 +455,27 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         var len = (me.agentDataCustom).length;
         len = (len > 2) ? 2 : len;
         var _IsAgentExists = false, _agent_id = 0;
+
+       
     
        //check agentname and currentuser name match
+    
+        //agentDataCustom > 0;
        for(var i = 0; i < len; i++ ){
+            console.log( me.agentData.AgentName + "==" + me.agentDataCustom[i].AgentName );
             if(me.agentData.AgentName == me.agentDataCustom[i].AgentName)
             {
-                //console.log( me.agentData.AgentName + "==" + me.agentDataCustom[i].AgentName );
-                //console.log( ">>>" + i);
+                console.log( me.agentData.AgentName + "==" + me.agentDataCustom[i].AgentName );
+                console.log( ">>>" + i);
                 _IsAgentExists = true;
                 _agent_id = i;
                 //break;
             }
         }
-        
+    
+    console.log( "checkAgentData>>>" + len);
+     if(len > 0){
+
          if(multipleagents){ //multipleagent == true
 
             for(var j = 0; j < len; j++ )
@@ -482,6 +489,12 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                  else
                    me.generateAgentValue( main.find(".js-right-agent") , me.agentDataCustom[j] );
 
+                }else{
+                    //if Agent Not exists
+                    if(j==0)
+                       me.generateAgentValue( main.find(".js-left-agent") , me.agentDataCustom[j] );
+                    else
+                       me.generateAgentValue( main.find(".js-right-agent") , me.agentDataCustom[j] );  
                 }
 
             }
@@ -494,6 +507,13 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                me.generateAgentValue( "undefined" , me.agentDataCustom[_agent_id] );
 
          }
+     }else{
+        // console.log( "checkAgentData._IsAgentExists>>>n0");
+        //agentDataCustom == 0;
+        var agentData = (me.agentDataCustom != '') ? me.agentDataCustom : me.agentData; 
+        me.addAgentData(agentData);
+
+     }
 
     };
 
@@ -817,11 +837,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         //CLM-1226 since we don't have any logo available for me.agentDataCustom we will use me.agentData logo as default
         me.companyLogo(me.agentData, ".js-header-logo", "white");
         me.companyLogo(me.agentData, ".js-second-logo", "black");
-        if (me.template.addAgentData != undefined && me.agentDataCustom[0] != '') {
-            me.template.addAgentData(me, 0);
-        } else {
-            me.addAgentData(agentData);
-        };
+        
         me.addCustomDetails(listingData);
 
         //add property description
@@ -836,6 +852,15 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         } else {
             main.find($(".js-property-description")).html(data);
         };
+
+        /*if (me.template.addAgentData != undefined && me.agentDataCustom[0] != '') {
+            me.template.addAgentData(me, 0);
+        } else {
+            me.addAgentData(agentData);
+        };*/
+
+        //compare and check the agent to make the logged user 
+        me.checkAgentData(me.template.multipleagents);
     };
 
     generateBrochure.companyLogo = function (agentData, el, color, maxWidth, height) {
@@ -1365,7 +1390,17 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         this.templateEmailSettings();
         this.template.generateTemplateContent != undefined ? this.template.generateTemplateContent(this) : this.generateTemplateContent();
         this.addEditTags();
+        this.rotatePage();
         //this.addKerning(target);
+    };
+
+    generateBrochure.rotatePage = function(){
+        var me = this;
+        var el = me.modal.find('.js-preview-three .js-rotate-page');
+
+        if (el.length > 0){
+            el.attr('style', '-webkit-transform: rotate(180deg); -moz-transform: rotate(180deg); -ms-transform: rotate(180deg); -o-transform: rotate(180deg); transform: rotate(180deg);');
+        }
     };
 
     generateBrochure.resizeAgentImage = function () {
@@ -1581,7 +1616,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         var me = this;
 
         //this is available for template 013 for now but it can be used for other templates as well
-        if (id == "013" || id == "012" || id == "014"){
+        if (id == "013" || id == "012" || id == "014" || id == "015"){
             var template;
             $.ajax({
                 url: "/includes/js/templates/components/"+ id +".txt?v=2.0.1",

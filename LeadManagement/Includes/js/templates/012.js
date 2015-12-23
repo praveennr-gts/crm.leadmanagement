@@ -290,168 +290,8 @@ var template = {
         '<tr>'+
           '<td valign="top">' +
             // #page 1
-            '<table class="js-multiple-page multiple-page" active="true" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFF" align="center" bgcolor="#FFF" width="1335" border="0" cellpadding="0" cellspacing="0">' + 
-              '<tr>'+
-                '<td>'+
-                  '<table bgcolor="#FFF" width="1335" align="center" border="0" cellpadding="0" cellspacing="0">'+
-                    '<tr>'+
-                      '<td valign="top">'+
-                        '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
-                          '<tr>'+
-                            '<td class="js-big-image js-drop-zone" height="893" width="100%" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">'+
-                              'Drop image here'+
-                            '</td>'+
-                          '</tr>'+
-                        '</table>'+
-                      '</td>'+
-                    '</tr>'+
-                  '</table>'+
-                '</td>'+
-              '</tr>'+
-
-              '<tr>'+
-                '<td>'+
-                  '<table width="100%" height="134" class="js-theme-modifier" modifier-type="background" bgcolor="#002B5E" style="background-color: #002B5E;" align="center" border="0" cellpadding="0" cellspacing="0">'+
-                    '<tr>'+
-                      '<td width="80%" valign="middle" style="padding: 16px 0px 16px 30px;">'+
-                        '<table  width="100%" border="0" cellpadding="0" cellspacing="0">'+
-                          '<tr>'+
-                            '<td valign="middle" width="100%" align="left" style="font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:25pt; color:#FFFFFF;">'+
-                              '<div data-id="0" edit-align="left" class="js-header-address js-new-edit" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width:920px;"></div>' +
-                            '</td>'+
-                          '</tr>'+
-                          '<tr>'+
-                            '<td valign="middle" width="100%" align="left" style="font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:22pt; color:#FFFFFF; color: rgba(255, 255, 255, 0.5);">'+
-                              '<div data-id="1" edit-align="left" class="js-header-address js-new-edit" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width:920px;"></div>' +
-                            '</td>'+
-                          '</tr>'+
-                        '</table>'+
-                      '</td>'+
-
-                      '<td width="20%" valign="middle" style="padding: 16px 30px 16px 0px;">'+
-                        '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
-                          '<tr>'+
-                            '<td class="js-header-logo" valign="top" width="100%" height="100" align="right" style="color:#FFFFFF;"></td>'+
-                          '</tr>'+
-                        '</table>'+
-                      '</td>'+
-
-                    '</tr>'+
-                  '</table>'+
-                '</td>'+ 
-              '</tr>'+
-            '</table>'+
-            // /page 1
-
-            // #page 2
-            '<table class="js-multiple-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFFFFF" page-number="1" active="false" align="center" bgcolor="#FFFFFF" width="100%" border="0" cellpadding="0" cellspacing="0">' + 
-              '<tr>' +
-                '<td valign="top">' +
-                  '<table border="0" cellpadding="0" cellspacing="0" width="1335" >' +
-
-                    '<tr>' +
-                      '<td valign="top">' +
-                        '<table border="0" cellpadding="0" cellspacing="0" width="100%" >' +
-
-                          '<tr style="border:0;">' +
-                            '<td style="border:0; margin: 5px 0;">' +
-                              '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
-                                '<tr>' +
-                                  '<td width="50%" style="padding: 24px 12px 12px 24px;">' +
-                                    '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="478" width="100%">' +
-                                      '<tr>' +
-                                        '<td class="js-big-image js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
-                                      '</tr>' +
-                                    '</table>' +
-                                  '</td>' +
-
-                                  '<td width="50%" style="border:0; padding: 24px 24px 12px 12px;">' +
-                                    '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="478" width="100%">' +
-                                      '<tr>' +
-                                        '<td class="js-big-image js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>' +
-                                      '</tr>' +
-                                    '</table>' +
-                                  '</td>' +
-                                '</tr>' +
-                              '</table>' +
-                            '</td>' +
-                          '</tr>' +
-
-                          '<tr style="border:0;">' +
-                            '<td style="border:0; margin: 5px 0;">' +
-                              '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
-                                '<tr>' +
-                                  '<td width="50%" style="padding: 12px 12px 24px 24px;">' +
-                                    '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="478" width="100%">' +
-                                      '<tr>' +
-                                        '<td class="js-big-image js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>' +
-                                      '</tr>' +
-                                    '</table>' +
-                                  '</td>' +
-
-                                  '<td width="50%" style="border:0;padding: 12px 24px 24px 12px;">' +
-                                    '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="478" width="100%">' +
-                                      '<tr>' +
-                                        '<td class="js-big-image js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>' +
-                                      '</tr>' +
-                                    '</table>' +
-                                  '</td>' +
-                                '</tr>' +
-                              '</table>' +
-                            '</td>' +
-                          '</tr>' + 
-
-                        '</table>' +
-                      '</td>' +
-                    '</tr>' +  
-
-                  '</table>' +
-                '</td>' +
-              '</tr>' +  
-            '</table>'+
-            // /page 2
-
-            // #page 3
-            '<table class="js-multiple-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFF" active="false" align="center" bgcolor="#FFF" width="100%" border="0" cellpadding="0" cellspacing="0">' +
-              '<tr>'+ 
-                '<td valign="top">'+
-                  '<table width="100%" height="234" border="0" cellspacing="0" cellpadding="0">'+ 
-                    '<tr>'+ 
-                      '<td valign="top"  width="100%"  style="padding: 24px 0 11px; vertical-align:top;">'+
-                        '<table width="100%" border="0" cellspacing="0" cellpadding="0" >' +  
-                          '<tr>'+ 
-                            '<td valign="top" width="100%" align="center" style="color: #002B5E; padding:0 24px 12px; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:25pt;">'+
-                              '<div data-id="2" class="js-header-address js-new-edit" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width:1200px;"></div>' +
-                            '</td>'+
-                          '</tr>'+
-                          '<tr>'+ 
-                            '<td width="100%" valign="top" height="140" style="padding:0 24px 12px; line-height: 18pt; font-size: 14pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: rgb(0, 43, 94); text-align:left;">' + 
-                              '<div data-id="3" type="property-description" words="100" wpl="20" class="js-new-edit"></div>' + 
-                            '</td>'+ 
-                          '</tr>' + 
-                        '</table>' +
-                      '</td>'+ 
-                    '</tr>' + 
-                  '</table>' +
-                '</td>' +
-              '</tr>' + 
-              '<tr>'+ 
-                '<td valign="top" style="padding: 0 24px 24px 24px">'+
-                    '<table width="100%" border="0" cellspacing="0" cellpadding="0">'+ 
-                      '<tr>' + 
-                        '<td class="js-big-image js-drop-zone" width="100%" height="769" bgcolor="#DDD" align="center" style="vertical-align:middle; color:#FFFFFF; font-size:12px;">'+
-                          'Drop image here'+
-                        '</td>'+  
-                      '</tr>'+
-                    '</table>' +
-                '</td>' +
-              '</tr>' + 
-            '</table>' +
-            // /page 3
-
-            //page 4
             '<table class="js-multiple-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFF" align="center" bgcolor="#FFF" width="1335" border="0" cellpadding="0" cellspacing="0">' + 
-              '<tr>' +
+              '<tr class="js-rotate-page">' +
                 '<td valign="top">' +
 
                   '<table style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFF;display:block;" align="center" bgcolor="#FFF" width="1335" border="0" cellpadding="0" cellspacing="0">' + 
@@ -558,7 +398,167 @@ var template = {
                 '<td>'+
               '</tr>'+
             '</table>'+
-            //page 4
+            // /page 1
+
+            // #page 2
+            '<table class="js-multiple-page multiple-page" active="true" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFF" align="center" bgcolor="#FFF" width="1335" border="0" cellpadding="0" cellspacing="0">' + 
+              '<tr>'+
+                '<td>'+
+                  '<table bgcolor="#FFF" width="1335" align="center" border="0" cellpadding="0" cellspacing="0">'+
+                    '<tr>'+
+                      '<td valign="top">'+
+                        '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
+                          '<tr>'+
+                            '<td class="js-big-image js-drop-zone" height="893" width="100%" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">'+
+                              'Drop image here'+
+                            '</td>'+
+                          '</tr>'+
+                        '</table>'+
+                      '</td>'+
+                    '</tr>'+
+                  '</table>'+
+                '</td>'+
+              '</tr>'+
+
+              '<tr>'+
+                '<td>'+
+                  '<table width="100%" height="134" class="js-theme-modifier" modifier-type="background" bgcolor="#002B5E" style="background-color: #002B5E;" align="center" border="0" cellpadding="0" cellspacing="0">'+
+                    '<tr>'+
+                      '<td width="80%" valign="middle" style="padding: 16px 0px 16px 30px;">'+
+                        '<table  width="100%" border="0" cellpadding="0" cellspacing="0">'+
+                          '<tr>'+
+                            '<td valign="middle" width="100%" align="left" style="font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:25pt; color:#FFFFFF;">'+
+                              '<div data-id="0" edit-align="left" class="js-header-address js-new-edit" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width:920px;"></div>' +
+                            '</td>'+
+                          '</tr>'+
+                          '<tr>'+
+                            '<td valign="middle" width="100%" align="left" style="font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:22pt; color:#FFFFFF; color: rgba(255, 255, 255, 0.5);">'+
+                              '<div data-id="1" edit-align="left" class="js-header-address js-new-edit" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width:920px;"></div>' +
+                            '</td>'+
+                          '</tr>'+
+                        '</table>'+
+                      '</td>'+
+
+                      '<td width="20%" valign="middle" style="padding: 16px 30px 16px 0px;">'+
+                        '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
+                          '<tr>'+
+                            '<td class="js-header-logo" valign="top" width="100%" height="100" align="right" style="color:#FFFFFF;"></td>'+
+                          '</tr>'+
+                        '</table>'+
+                      '</td>'+
+
+                    '</tr>'+
+                  '</table>'+
+                '</td>'+ 
+              '</tr>'+
+            '</table>'+
+            // /page 2
+
+            // #page 3
+            '<table class="js-multiple-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFFFFF" page-number="1" active="false" align="center" bgcolor="#FFFFFF" width="100%" border="0" cellpadding="0" cellspacing="0">' + 
+              '<tr>' +
+                '<td valign="top">' +
+                  '<table border="0" cellpadding="0" cellspacing="0" width="1335" >' +
+
+                    '<tr>' +
+                      '<td valign="top">' +
+                        '<table border="0" cellpadding="0" cellspacing="0" width="100%" >' +
+
+                          '<tr style="border:0;">' +
+                            '<td style="border:0; margin: 5px 0;">' +
+                              '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
+                                '<tr>' +
+                                  '<td width="50%" style="padding: 24px 12px 12px 24px;">' +
+                                    '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="478" width="100%">' +
+                                      '<tr>' +
+                                        '<td class="js-big-image js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
+                                      '</tr>' +
+                                    '</table>' +
+                                  '</td>' +
+
+                                  '<td width="50%" style="border:0; padding: 24px 24px 12px 12px;">' +
+                                    '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="478" width="100%">' +
+                                      '<tr>' +
+                                        '<td class="js-big-image js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>' +
+                                      '</tr>' +
+                                    '</table>' +
+                                  '</td>' +
+                                '</tr>' +
+                              '</table>' +
+                            '</td>' +
+                          '</tr>' +
+
+                          '<tr style="border:0;">' +
+                            '<td style="border:0; margin: 5px 0;">' +
+                              '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
+                                '<tr>' +
+                                  '<td width="50%" style="padding: 12px 12px 24px 24px;">' +
+                                    '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="478" width="100%">' +
+                                      '<tr>' +
+                                        '<td class="js-big-image js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>' +
+                                      '</tr>' +
+                                    '</table>' +
+                                  '</td>' +
+
+                                  '<td width="50%" style="border:0;padding: 12px 24px 24px 12px;">' +
+                                    '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="478" width="100%">' +
+                                      '<tr>' +
+                                        '<td class="js-big-image js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>' +
+                                      '</tr>' +
+                                    '</table>' +
+                                  '</td>' +
+                                '</tr>' +
+                              '</table>' +
+                            '</td>' +
+                          '</tr>' + 
+
+                        '</table>' +
+                      '</td>' +
+                    '</tr>' +  
+
+                  '</table>' +
+                '</td>' +
+              '</tr>' +  
+            '</table>'+
+            // /page 3
+
+            // #page 4
+            '<table class="js-multiple-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFF" active="false" align="center" bgcolor="#FFF" width="100%" border="0" cellpadding="0" cellspacing="0">' +
+              '<tr>'+ 
+                '<td valign="top">'+
+                  '<table width="100%" height="234" border="0" cellspacing="0" cellpadding="0">'+ 
+                    '<tr>'+ 
+                      '<td valign="top"  width="100%"  style="padding: 24px 0 11px; vertical-align:top;">'+
+                        '<table width="100%" border="0" cellspacing="0" cellpadding="0" >' +  
+                          '<tr>'+ 
+                            '<td valign="top" width="100%" align="center" style="color: #002B5E; padding:0 24px 12px; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:25pt;">'+
+                              '<div data-id="2" class="js-header-address js-new-edit" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width:1200px;"></div>' +
+                            '</td>'+
+                          '</tr>'+
+                          '<tr>'+ 
+                            '<td width="100%" valign="top" height="140" style="padding:0 24px 12px; line-height: 18pt; font-size: 14pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: rgb(0, 43, 94); text-align:left;">' + 
+                              '<div data-id="3" type="property-description" words="100" wpl="20" class="js-new-edit"></div>' + 
+                            '</td>'+ 
+                          '</tr>' + 
+                        '</table>' +
+                      '</td>'+ 
+                    '</tr>' + 
+                  '</table>' +
+                '</td>' +
+              '</tr>' + 
+              '<tr>'+ 
+                '<td valign="top" style="padding: 0 24px 24px 24px">'+
+                    '<table width="100%" border="0" cellspacing="0" cellpadding="0">'+ 
+                      '<tr>' + 
+                        '<td class="js-big-image js-drop-zone" width="100%" height="769" bgcolor="#DDD" align="center" style="vertical-align:middle; color:#FFFFFF; font-size:12px;">'+
+                          'Drop image here'+
+                        '</td>'+  
+                      '</tr>'+
+                    '</table>' +
+                '</td>' +
+              '</tr>' + 
+            '</table>' +
+            // /page 4
           '</td valign="top">' +
         '</tr>'+
       '</table>' +

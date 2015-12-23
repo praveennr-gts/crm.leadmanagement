@@ -204,6 +204,44 @@
                                         </div>
                                         <div class="drag-add__text">Text</div>
                                     </li>
+                                    <li class="js-drag-add drag-add__container" draggable="true" type="agent-new">
+                                        <div class="drag-add">
+                                            <div>
+                                                <div class="fig-col fig-col-2">
+                                                    <i class="icon-user" style="
+                                                        color: #BBBBBB;
+                                                        font-size: 26px;
+                                                    "></i>
+                                                </div>
+                                                <div class="fig-col fig-col-2">
+                                                    <div class="text"></div>
+                                                    <div class="text"></div>
+                                                    <div class="text"></div>
+                                                    <div class="text"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="drag-add__text">Agent</div>
+                                    </li>
+                                    <li class="js-drag-add drag-add__container" draggable="true" type="media-new">
+                                        <div class="drag-add">
+                                            <div>
+                                                <div class="fig-col fig-col-2">
+                                                    <i class="icon-facebook" style="
+                                                        color: #BBBBBB;
+                                                        font-size: 26px;
+                                                    "></i>
+                                                </div>
+                                                <div class="fig-col fig-col-2">
+                                                    <i class="icon-twitter" style="
+                                                        color: #BBBBBB;
+                                                        font-size: 26px;
+                                                    "></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="drag-add__text">Social Media</div>
+                                    </li>
                                 </ul>
                             </section>
                         </div>
