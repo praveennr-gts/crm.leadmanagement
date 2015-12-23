@@ -586,7 +586,9 @@
     <Content Include="Includes\js\templates\009.js" />
     <Content Include="Includes\js\templates\010.js" />
     <Content Include="Includes\js\templates\011.js" />
+    <Content Include="Includes\js\templates\012.js" />
     <Content Include="Includes\js\templates\013.js" />
+    <Content Include="Includes\js\templates\014.js" />
     <Content Include="Includes\js\templates\200.js" />
     <Content Include="Includes\js\templates\201.js" />
     <Content Include="Includes\js\templates\202.js" />
@@ -595,7 +597,13 @@
     <Content Include="Includes\js\templates\205.js" />
     <Content Include="Includes\js\templates\206.js" />
     <Content Include="Includes\js\templates\207.js" />
+    <Content Include="Includes\js\templates\208.js" />
+    <Content Include="Includes\js\templates\210.js" />
+    <Content Include="Includes\js\templates\211.js" />
+    <Content Include="Includes\js\templates\212.js" />
+    <Content Include="Includes\js\templates\components\012.txt" />
     <Content Include="Includes\js\templates\components\013.txt" />
+    <Content Include="Includes\js\templates\components\014.txt" />
     <Content Include="Includes\js\views\calendarmanagerview.js" />
     <Content Include="Includes\js\views\campaigndetailview.js" />
     <Content Include="Includes\js\views\campaignmanagerview.js" />
