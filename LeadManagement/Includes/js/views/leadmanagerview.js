@@ -18,6 +18,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
             },
 
             render: function (options) {
+                api.getLeadStatus();
                 if (options.isMobile) {
                     this.renderMobile(options);
                 }
@@ -148,36 +149,41 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     "pagingType": "full_numbers",
                     "dom": "<\"table-header\"l>t<\"table-footer\"ip>",
                     "ajax": function (data, callback) {
-                        api.getLeads({}, function (result) {
-                            var leads = $.each(result.Data.leads, function (ind, ele) {
-                                ele.LeadType = paddingWithZeros(ele.LeadType);
-                                if (config.enableGTS) {
-                                    ele["AgentCount"] = 0;
-                                    try {
+                        var x =
+                            function () {
+                                api.getLeads({}, function (result) {
+                                    var leads = $.each(result.Data.leads, function (ind, ele) {
+                                        ele.LeadType = paddingWithZeros(ele.LeadType);
+                                        if (config.enableGTS) {
+                                            ele["AgentCount"] = 0;
+                                            try {
 
-                                        if (ele["ExtraInfo"]) {
-                                            var extraInfo = JSON.parse(ele["ExtraInfo"]);
-                                            var extraInfoOther = $.grep(extraInfo, function (o) {
-                                                return o.control == "other";
-                                            });
-                                            var agentcount = extraInfoOther.filter(function (o) {
-                                                return o.othername.toLowerCase() == "agents";
-                                            });
-                                            if (agentcount.length > 0) {
-                                                ele["AgentCount"] = parseInt(agentcount[0].othervalue);
+                                                if (ele["ExtraInfo"]) {
+                                                    var extraInfo = JSON.parse(ele["ExtraInfo"]);
+                                                    var extraInfoOther = $.grep(extraInfo, function (o) {
+                                                        return o.control == "other";
+                                                    });
+                                                    var agentcount = extraInfoOther.filter(function (o) {
+                                                        return o.othername.toLowerCase() == "agents";
+                                                    });
+                                                    if (agentcount.length > 0) {
+                                                        ele["AgentCount"] = parseInt(agentcount[0].othervalue);
+                                                    }
+                                                }
+
+                                            } catch (ex) {
+                                                console.log(ex);
                                             }
                                         }
 
-                                    } catch (ex) {
-                                        console.log(ex);
-                                    }
-                                }
+                                    });
 
-                            });
-
-                            callback({ "data": leads });
-                            $(".js-overlay").remove();
-                        });
+                                    callback({ "data": leads });
+                                    $(".js-overlay").remove();
+                                });
+                            };
+                        // allow sufficient time for table rendering
+                        setTimeout(x, 1000);
                     },
                     "columns": columns,
                     "columnDefs": [
@@ -232,9 +238,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                         if (!config.enableGTS) {
                             var infoContext = { IdLead: aData.IdLead, ContactListingsCount: aData.ContactListingsCount, SavedListingsCount: aData.SavedListingsCount, SavedSearchesCount: aData.SavedSearchesCount, ListingSearchesCount: aData.ListingSearchesCount };
                             var infohtml = UIManager.getTemplate({ path: "misc/", template: "portfolio", data: infoContext });
-                            $('td:eq('+ind+')', nRow).html(infohtml);
+                            $('td:eq(' + ind + ')', nRow).html(infohtml);
                         }
-                        $('td:eq('+(ind+1)+')', nRow).html(actionhtml);
+                        $('td:eq(' + (ind + 1) + ')', nRow).html(actionhtml);
 
 
                         //popover

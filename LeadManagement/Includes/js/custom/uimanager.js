@@ -224,7 +224,7 @@
             });
         });
 
-        if (!isMobile) api.startLeadNotifications(UIManager.setNotification);
+        //if (!isMobile) api.startLeadNotifications(UIManager.setNotification);
 
         $("#Leads").on('click', function () {
             if (+($(".leads").find(".badge").text()) > 0) {

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
+using System.Diagnostics;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Gabriels.CRM.LeadCore.Exceptions;
@@ -13,7 +14,7 @@ namespace Gabriels.CRM.LeadManagement
     {
         
         #region GetLeadsById
-        public static ProcessActionResult  GetLeads(string IdAgent, int IdAccount, int IdAccountGroup, int Mode, string IdLeads)
+        public static ProcessActionResult  GetLeads_Cache(string IdAgent, int IdAccount, int IdAccountGroup, int Mode, string IdLeads)
        {
 
            List<Lead> leads = new List<Lead>();
@@ -33,7 +34,8 @@ namespace Gabriels.CRM.LeadManagement
                {
                    leads.AddRange(from DataRow record in agentLeads.Tables[0].Rows select new Lead(record));
                    signature = Convert.ToString(agentLeads.Tables[1].Rows[0]["Signature"]);
-                   return new ProcessActionResult { Status = true, Message = "", Data = leads, Signature = signature };
+                   //return new ProcessActionResult { Status = true, Message = "", Data = leads, Signature = signature };
+                   return new ProcessActionResult { Status = true, Message = "", Data = leads };
                }
 
            }
@@ -45,6 +47,35 @@ namespace Gabriels.CRM.LeadManagement
 
            return  new ProcessActionResult{Status = true, Message = "", Data=leads, Signature = signature};
        }
+        public static List<Lead> GetLeads(string IdAgent, int IdAccount, int IdAccountGroup, int Mode, string IdLeads)
+        {
+
+            List<Lead> leads = new List<Lead>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdAgent", IdAgent),
+                                               new SqlParameter("@IdAccount", IdAccount),
+                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                               new SqlParameter("@Mode", Mode), 
+                                               new SqlParameter("@IdLeads", IdLeads )
+                                           };
+            try
+            {
+                DataSet agentLeads = DbHelperSQL.RunProcedure("usp_CRM_GetSavedLeads", parameters, "Leads");
+                if (agentLeads != null)
+                {
+                    leads.AddRange(from DataRow record in agentLeads.Tables[0].Rows select new Lead(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM Agent Retrieving Leads for {0} Error ", IdAgent), ex));
+
+            }
+
+            return leads;
+        }
        #endregion
        #region LatestLeadMessages
        public static ProcessActionResult GetLatestLeadMessage(int IdAccountGroup, Website Website, int IdAccount = -1, int RecordCount = 10, string IdAgent = null)
@@ -219,6 +250,7 @@ namespace Gabriels.CRM.LeadManagement
        }
        public static List<KeyValuePair<string, int>> GetLeadStatus(int IdAccountGroup, int IdAccount)
        {
+           var watch = Stopwatch.StartNew();
            List<KeyValuePair<string, int>> result = new List<KeyValuePair<string, int>>();
            SqlParameter[] parameters = new SqlParameter[]
                                            {
@@ -238,7 +270,9 @@ namespace Gabriels.CRM.LeadManagement
            {
                ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetLeadStatus Error IdAccount:{0} IdAccountGroup:{1} ", IdAccount, IdAccountGroup), ex));
            }
-
+           watch.Stop();
+           var elapsedMs = watch.ElapsedMilliseconds;
+           ExceptionLogger.LogException(new CRMException(String.Format("GetLeadStatus {0}", elapsedMs)));
            return result;
        }
         public static List<KeyValuePair<string, int>> GetCustomerAllStatus()

@@ -25,10 +25,10 @@
                     <a id="Calendars" class="active" data-ref="calendarmanager"><i class="icon-calendar"></i></a>
                     <span class="badge badge-cyan"></span>
                 </li>-->
-                <li class="leads">
+                 <!--li class="leads">
                     <a id="Leads"><i class="icon-bell-alt"></i></a>
                     <span class="badge badge-dark-red"></span>
-                </li>
+                </li-->
             </ul>
             <ul class="nav navbar-nav navbar-left">
                 <li class="dropdown">

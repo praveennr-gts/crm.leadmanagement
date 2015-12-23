@@ -47,7 +47,7 @@ namespace Gabriels.CRM.LeadManagement
         List<FloorDuty> GetFloorDutySchedule(string StartDate = null, string EndDate = null);
         List<MyPortfolioUser> GetPortfolioUsers();
 
-        ProcessActionResult GetLeads(int Mode = 1, string IdLeads = null, string IdAgent = null);
+        List<Lead> GetLeads(int Mode = 1, string IdLeads = null, string IdAgent = null);
         ProcessActionResult GetContacts(int Mode = 1, string IdContacts = null, string IdAgent = null);
 
         List<ServiceProvider> GetServiceProviders(int? IdServiceProviderCategory = null);

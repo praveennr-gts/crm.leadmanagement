@@ -31,22 +31,17 @@ namespace LeadManagement.Includes.ajax{
                     string[] allTags = strAllTags.Split(',').Distinct().ToArray();
 
                                
-                    object[] arrList = LeadManagementHelper.SerializeToArray<BaseContact>(contacts);
-                    string[] serializedType = LeadManagementHelper.SerializeToType<BaseContact>();
+                   
                     actionResult = new ProcessActionResult
                     {
                         Message = "",
                         Status = true,
                         Data = new
                             {
-                                serializedObjectArr = arrList,
+                                contacts = contacts,
                                 tags = allTags
-                            },
-                        SerializedProperties = serializedType,
-                        Signature = signature
+                            }
                     };
-                                
-                                
                     returnValue = LeadManagementHelper.Serialize(actionResult);
                                 
                             

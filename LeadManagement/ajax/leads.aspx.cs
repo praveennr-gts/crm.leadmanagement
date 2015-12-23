@@ -28,19 +28,17 @@ namespace LeadManagement.Includes.ajax
                     {
                         var match = ActionParameters.GetString("match");
                         int mode = ActionParameters.GetInt("mode");
-                        ProcessActionResult leadResult = curLoginUser.GetLeads(mode);
+                        List<Lead> leadsresult = curLoginUser.GetLeads(mode);
+
                         ProcessActionResult lookupresult = new ProcessActionResult
                                                                {
                                                                    Status = true,
                                                                    Data =
                                                                        new
                                                                            {
-                                                                               leads =
-                                                                       ((List<Lead>) leadResult.Data).Where(
-                                                                           L => L.Name.ToLower().Contains(match.ToLower())).Select(L => L).
-                                                                       ToList()
-                                                                           }
-                                                               };
+                                                                               leads = leadsresult.Where(
+                                                                           L => L.Name.ToLower().Contains(match.ToLower())).Select(L => L)                                                                           }
+                                                                   };
                         returnValue =
                             LeadManagementHelper.Serialize(lookupresult);
                         break;
@@ -48,9 +46,9 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.ViewAll:
                     {
                         int mode = ActionParameters.GetInt("mode");
-                        ProcessActionResult  leadResult = curLoginUser.GetLeads(mode, ActionParameters.GetString("idleads"));
+                        List<Lead> leadResult = curLoginUser.GetLeads(mode, ActionParameters.GetString("idleads"));
                         
-                        List<LeadWrapper> myleads = ((List<Lead>)leadResult.Data).Select(L => L.ToWrapper()).ToList() ;
+                        //List<LeadWrapper> myleads = leadResult.Select(L => L.ToWrapper()).ToList() ;
                         
                         if (mode > 0)
                         {
@@ -58,9 +56,9 @@ namespace LeadManagement.Includes.ajax
                             if (mode == 2 || curLoginUser.Configuration.GetBool("allowAgentAccessBrokerContacts"))
                             {
                                 myagents = curLoginUser.BrokerAgents;
-                            } 
+                            }
 
-                            foreach (LeadWrapper lead in myleads)
+                            foreach (Lead lead in leadResult)
                             {
                                 AgentInfo agentInfo =
                                     LeadManagementHelper.AgentLookupById(myagents, lead.IdAgent);
@@ -68,13 +66,13 @@ namespace LeadManagement.Includes.ajax
                                 lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
                             }
                         }
-                        object[] arrLeads = LeadManagementHelper.SerializeToArray<LeadWrapper>(myleads);
-                        string[] serializedProperties = LeadManagementHelper.SerializeToType<LeadWrapper>();
-                        leadResult.Data = new {serializedObjectArr = arrLeads};
-                        leadResult.SerializedProperties = serializedProperties;
+                        List<LeadWrapper> myleads = leadResult.Select(L => L.ToWrapper()).ToList();
+                        //object[] arrLeads = LeadManagementHelper.SerializeToArray<LeadWrapper>(myleads);
+                        //string[] serializedProperties = LeadManagementHelper.SerializeToType<LeadWrapper>();
+                        //leadResult.Data = new { serializedObjectArr = arrLeads };
+                        //leadResult.SerializedProperties = serializedProperties;
 
-                        returnValue = LeadManagementHelper.Serialize(leadResult);
-                        
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { leads = myleads }, Status = true });
 
                         break;
 

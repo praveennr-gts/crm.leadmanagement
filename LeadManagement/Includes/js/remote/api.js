@@ -35,57 +35,62 @@ define(['config'], function (config) {
     };
     api.getLeads = function (formData, callback) {
         var params = $.extend({ "mode": 1 }, formData);
-        var idCacheType = CacheTypeEnum.LEADRESULTS;
-
-        if (params.mode == 0) {
-            idCacheType = CacheTypeEnum.LEADRESULTSFULL;
-        } else if (params.mode == 1) {
-            idCacheType = CacheTypeEnum.LEADRESULTS;
-        } else if (params.mode == 2) {
-            idCacheType = CacheTypeEnum.CUSTOMERRESULTS;
-        }
-
-        var fetchData = function () {
-            apiRequest("/ajax/leads.aspx", "ViewAll", params, function (data) {
-                if (data.Status) {
-                    var saved = api.saveSessionData(idCacheType, jQuery.extend(true, {}, data));
-                    if (saved) {
-                        var sessionData = api.loadSessionData(idCacheType);
-                        if (sessionData) {
-                            sessionData.Data.leads = sessionData.Data.deSerializedObjectArr;
-                            callback(sessionData);
-                        }
-                    } else {
-                        apiDeserialize(data);
-                        data.Data.leads = data.Data.deSerializedObjectArr;
-                        callback(data);
-                    }
-                }
-            });
-        };
-        if (config.allowAgentAccessBrokerContacts) {
-            fetchData();
-        } else {
-            var signature = api.getSessionDataSignature(idCacheType);
-            if (signature) {
-                apiRequest("/ajax/leads.aspx", "ValidateSignature", { "IdCacheType": idCacheType, Signature: signature }, function (result) {
-                    if (result.Status) {
-                        var sessionData = api.loadSessionData(idCacheType);
-                        if (sessionData) {
-                            sessionData.Data.leads = sessionData.Data.deSerializedObjectArr;
-                            callback(sessionData);
-                        } else {
-                            fetchData();
-                        }
-                    } else {
-                        fetchData();
-                    }
-                });
-            } else { //first time
-                fetchData();
-            }
-        }
+        apiRequest("/ajax/leads.aspx", "ViewAll", params, callback);
     };
+
+    //    api.getLeads = function (formData, callback) {
+    //        var params = $.extend({ "mode": 1 }, formData);
+    //        var idCacheType = CacheTypeEnum.LEADRESULTS;
+
+    //        if (params.mode == 0) {
+    //            idCacheType = CacheTypeEnum.LEADRESULTSFULL;
+    //        } else if (params.mode == 1) {
+    //            idCacheType = CacheTypeEnum.LEADRESULTS;
+    //        } else if (params.mode == 2) {
+    //            idCacheType = CacheTypeEnum.CUSTOMERRESULTS;
+    //        }
+
+    //        var fetchData = function () {
+    //            apiRequest("/ajax/leads.aspx", "ViewAll", params, function (data) {
+    //                if (data.Status) {
+    //                    var saved = api.saveSessionData(idCacheType, jQuery.extend(true, {}, data));
+    //                    if (saved) {
+    //                        var sessionData = api.loadSessionData(idCacheType);
+    //                        if (sessionData) {
+    //                            sessionData.Data.leads = sessionData.Data.deSerializedObjectArr;
+    //                            callback(sessionData);
+    //                        }
+    //                    } else {
+    //                        apiDeserialize(data);
+    //                        data.Data.leads = data.Data.deSerializedObjectArr;
+    //                        callback(data);
+    //                    }
+    //                }
+    //            });
+    //        };
+    //        if (config.allowAgentAccessBrokerContacts) {
+    //            fetchData();
+    //        } else {
+    //            var signature = api.getSessionDataSignature(idCacheType);
+    //            if (signature) {
+    //                apiRequest("/ajax/leads.aspx", "ValidateSignature", { "IdCacheType": idCacheType, Signature: signature }, function (result) {
+    //                    if (result.Status) {
+    //                        var sessionData = api.loadSessionData(idCacheType);
+    //                        if (sessionData) {
+    //                            sessionData.Data.leads = sessionData.Data.deSerializedObjectArr;
+    //                            callback(sessionData);
+    //                        } else {
+    //                            fetchData();
+    //                        }
+    //                    } else {
+    //                        fetchData();
+    //                    }
+    //                });
+    //            } else { //first time
+    //                fetchData();
+    //            }
+    //        }
+    //    };
 
     api.getPortfolioUsers = function (formData, callback) {
         var params = $.extend({}, formData);
@@ -243,7 +248,7 @@ define(['config'], function (config) {
     api.lookupLeadService = function (formData, callback, spinnerTarget, spinnerEle) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "LeadLookup", params, callback, false, spinnerTarget, spinnerEle);
-    }
+    };
     //---------------------------END LEADS---------------------------------------------------
 
     //---------------------------CONTACTS----------------------------------------------------
@@ -259,7 +264,6 @@ define(['config'], function (config) {
                     for (var i = 0; i < tags.length; i++) {
                         data.push({ id: i, text: tags[i] });
                     }
-
                     api.setViewCache("tags", data);
                     callback(data);
                 }
@@ -323,50 +327,7 @@ define(['config'], function (config) {
 
     api.getContacts = function (formData, callback) {
         var params = $.extend({}, formData);
-        var idCacheType = CacheTypeEnum.CONTACTRESULTS;
-
-        var fetchData = function () {
-            apiRequest("/ajax/contacts.aspx", "ViewAll", params, function (data) {
-                if (data.Status) {
-                    var saved = api.saveSessionData(idCacheType, jQuery.extend(true, {}, data));
-
-                    if (saved) {
-                        var sessionData = api.loadSessionData(idCacheType);
-                        if (sessionData) {
-                            sessionData.Data.contacts = sessionData.Data.deSerializedObjectArr;
-                            callback(sessionData);
-                        }
-                    } else {
-                        apiDeserialize(data);
-                        data.Data.contacts = data.Data.deSerializedObjectArr;
-                        callback(data);
-                    }
-
-                }
-            });
-        };
-        if (config.allowAgentAccessBrokerContacts) {
-            fetchData();
-        } else {
-            var signature = api.getSessionDataSignature(idCacheType);
-            if (signature) {
-                apiRequest("/ajax/contacts.aspx", "ValidateSignature", { "IdCacheType": idCacheType, Signature: signature }, function (result) {
-                    if (result.Status) {
-                        var sessionData = api.loadSessionData(idCacheType);
-                        if (sessionData) {
-                            sessionData.Data.contacts = sessionData.Data.deSerializedObjectArr;
-                            callback(sessionData);
-                        } else {
-                            fetchData();
-                        }
-                    } else {
-                        fetchData();
-                    }
-                });
-            } else { //first time
-                fetchData();
-            }
-        }
+        apiRequest("/ajax/contacts.aspx", "ViewAll", params, callback);
     };
 
     api.getServiceProviderCategories = function (formData, callback) {
@@ -560,7 +521,6 @@ define(['config'], function (config) {
     api.getListings = function (formData, callback) {
         var params = $.extend({}, { type: ListingTypeEnum.ACTIVE }, formData);
         if (api.getViewCache("getListingsRequest")) {
-
             api.getViewCache("getListingsRequest").abort();
         }
         api.setViewCache("getListingsRequest", apiRequest("/ajax/listings.aspx", "ViewAll", params,
@@ -844,36 +804,41 @@ define(['config'], function (config) {
     };
     api.getLeadStatus = function (mode) {
         mode = mode || 1;
-        //1 - lead status
-        //2 - customer status
-        //
-        if (!cache.LeadStatusLookup) {
+        var idCacheType = 0;
+        if (mode == 0) {
+            idCacheType = CacheTypeEnum.LEADSTATUSTYPE;
+        } else if (mode == 1) {
+            idCacheType = CacheTypeEnum.CUSTOMERSTATUSTYPE;
+        }
+        var data = api.loadSessionData(idCacheType);
+        if (data) {
+            return data;
+        } else {
             apiRequest("/ajax/stats.aspx", "GetLeadStatus", {}, function (response) {
                 if (response.Status) {
                     var result = response.Data.leadStatus;
-                    cache.LeadStatusLookup = result.filter(function (status) {
+                    api.saveSessionData(CacheTypeEnum.LEADSTATUSTYPE, result.filter(function (status) {
                         return status.Value < 1000;
-                    });
-                    cache.CustomerStatusLookup = result.filter(function (status) {
+                    }));
+                    api.saveSessionData(CacheTypeEnum.CUSTOMERSTATUSTYPE, result.filter(function (status) {
                         return status.Value >= 1000;
-                    });
+                    }));
                 }
             }, true);
         }
-        return mode == 1 ? cache.LeadStatusLookup : cache.CustomerStatusLookup;
     };
+
     api.getLeadType = function () {
-        if (!cache.LeadTypeLookup) {
+        var data = api.loadSessionData(CacheTypeEnum.LEADTYPE);
+        if (data) {
+            return data;
+        } else {
             apiRequest("/ajax/stats.aspx", "GetLeadType", {}, function (response) {
                 if (response.Status) {
-                    cache.LeadTypeLookup = response.Data.leadType;
-                    console.log(cache.LeadTypeLookup);
-                    return cache.LeadTypeLookup;
+                    api.saveSessionData(CacheTypeEnum.LEADTYPE, response.Data.leadType);
                 }
             }, true);
         }
-
-        return cache.LeadTypeLookup;
     };
     api.getLeadFlag = function () {
         if (!cache.LeadFlagLookup) {
@@ -1119,31 +1084,37 @@ define(['config'], function (config) {
         params = $.extend({}, params);
         apiRequest("/ajax/user.aspx", "UpdateTeam", params, callback);
     };
+
     api.getBrokerAgents = function (callback) {
-        if (!cache.BrokerAgents) {
+        var brokerAgents = api.loadSessionData(CacheTypeEnum.BROKERAGENTS);
+        if (brokerAgents) {
+            callback(brokerAgents);  
+        }else {
             apiRequest("/ajax/user.aspx", "GetBrokerAgents", {}, function (result) {
                 if (result.Status) {
-                    cache.BrokerAgents = result.Data.brokerAgents;
+                    api.saveSessionData (CacheTypeEnum.BROKERAGENTS, result.Data.brokerAgents);
                     callback(result.Data.brokerAgents);
                 }
             });
-        } else {
-            callback(cache.BrokerAgents);
         }
-    };
+     };
 
     api.getAgents = function (callback) {
         //apiRequest("/ajax/user.aspx", "ViewAll", { }, callback);
-        if (!cache.Agents) {
+
+
+        var agents = api.loadSessionData(CacheTypeEnum.AGENTS);
+        if (agents) {
+            callback(agents);
+        } else {
             apiRequest("/ajax/user.aspx", "ViewAll", {}, function (result) {
                 if (result.Status) {
-                    cache.Agents = result.Data.agents;
+                    api.saveSessionData(CacheTypeEnum.AGENTS, result.Data.agents);
                     callback(result.Data.agents);
                 }
             });
-        } else {
-            callback(cache.Agents);
         }
+        
     };
 
     api.getUserToken = function () {

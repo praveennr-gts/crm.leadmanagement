@@ -347,7 +347,11 @@ namespace Gabriels.CRM.LeadManagement
         {
             throw new NotImplementedException();
         }
-        public virtual ProcessActionResult GetLeads(int Mode = 1, string IdLeads = null, string IdAgent=null)
+        //public virtual ProcessActionResult GetLeads(int Mode = 1, string IdLeads = null, string IdAgent=null)
+        //{
+        //    throw new NotImplementedException();
+        //}
+        public virtual List<Lead> GetLeads(int Mode = 1, string IdLeads = null, string IdAgent = null)
         {
             throw new NotImplementedException();
         }
