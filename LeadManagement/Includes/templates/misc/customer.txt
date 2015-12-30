@@ -23,7 +23,7 @@
                     </tr>
                     <tr>
                         <td class="blue"><div>Status</div></td>
-                        <td><div>{{LeadStatus}}</div></td>
+                        <td><div>{{LeadStatusName}}</div></td>
                         <td class="blue"><div class="bold">Lead Type</div></td>
                         <td><div>{{LeadType}}</div></td>
                     </tr>
