@@ -805,9 +805,9 @@ define(['config'], function (config) {
     api.getLeadStatus = function (mode) {
         mode = mode || 1;
         var idCacheType = 0;
-        if (mode == 0) {
+        if (mode == 1) {
             idCacheType = CacheTypeEnum.LEADSTATUSTYPE;
-        } else if (mode == 1) {
+        } else if (mode == 2) {
             idCacheType = CacheTypeEnum.CUSTOMERSTATUSTYPE;
         }
         var data = api.loadSessionData(idCacheType);
