@@ -24,8 +24,8 @@
             var myview = "views/" + options.view;
 
             require([myview], function (View) {
-                
-                UIManager.setupNavbar(new View(options), options.view, options.RestrictedViews);
+                console.log(options.id);
+                UIManager.setupNavbar(new View(options), options.view, options.id, options.RestrictedViews);
             });
 
             UIManager.formatView(this);

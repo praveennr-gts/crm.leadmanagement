@@ -141,7 +141,8 @@
             container.html(html);
         }
     };
-    UIManager.setupNavbar = function (view, name, restrictedViews) {
+    UIManager.setupNavbar = function (view, name, id, restrictedViews) {
+
 
         if (restrictedViews && restrictedViews.length > 0) {
             $.each(restrictedViews, function (ind, ele) {
@@ -293,7 +294,7 @@
                 source.unshift({ label: "ALL AGENTS", value: "../Includes/Images/spencer.jpg", id: "ALL", lastname: "Agents" });
                 $(".autocomplete-agent").val("ALL AGENTS");
                 api.setViewCache("IdAgents", "ALL");
-                
+
                 $(".autocomplete-agent").one("keydown", function () {
                     $(".autocomplete-agent").autocomplete({
                         source: function (request, response) {
@@ -389,13 +390,24 @@
             view.$(".show-mobile").remove();
 
         $(".primary-sidebar ul li a").each(function () {
-            if (name == ($(this).data("ref") + "view")) {
-                $(this).parents("li").addClass("active");
-                var sublist = $(this).closest("ul");
-                var id = sublist.attr("id");
-                if (id == "Campaigns" || id == "BHS" || "Listings") sublist.removeClass("collapse").addClass("in");
+            if (id == "AgentListings") {
+                $("[data-ref='mylistingmanager']").parents("li").addClass("active");
+            } else if (id == "CompanyListings") {
+                $("[data-ref='companylistingmanager']").parents("li").addClass("active");
+            } else {
+                if (name == ($(this).data("ref") + "view")) {
+                    $(this).parents("li").addClass("active");
+                }
             }
+            if (name == ($(this).data("ref") + "view")) {
+                var sublist = $(this).closest("ul");
+                var sublistid = sublist.attr("id");
+                if (sublistid == "Campaigns" || sublistid == "BHS" || sublistid == "Listings") sublist.removeClass("collapse").addClass("in");
+            }
+
         });
+
+
 
         $("#ios-footer .btn-group a.link").each(function () {
             if (name == ($(this).data("ref") + "view")) $(this).addClass("active");
