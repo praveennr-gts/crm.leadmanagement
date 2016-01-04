@@ -64,20 +64,15 @@ namespace Gabriels.CRM.LeadCore.Utilities
         /// <param name="CC"></param>
         /// <param name="BCC"></param>
         /// <returns></returns>
-        public static MailMessage GetMailMessage(String ReplyTo, 
-            string EmailAddressesTo, 
-            string EmailFrom, 
+        public static MailMessage GetMailMessage(
+            string EmailAddressesTo,
             String Subject, 
             string Message, 
-            string DisplayName = "", 
-            string DisplayNameFrom = "",
-            bool IsBodyHTML = true, 
-            string LocalTestEmail = "",
-            string BCC="",
-            string CC="")
+            string LocalTestEmail = "")
         {
-            MailAddress fromAddress = new MailAddress(EmailFrom, DisplayNameFrom);
-            MailAddress replyToAddress = new MailAddress(ReplyTo);
+            // Simplified logic for notification email only
+            MailAddress fromAddress = new MailAddress("crm@gabriels.net", "Xcelerate CRM");
+            MailAddress replyToAddress = new MailAddress("crm@gabriels.net");
 
             MailMessage mailMessage = new MailMessage
             {
@@ -87,16 +82,18 @@ namespace Gabriels.CRM.LeadCore.Utilities
             };
             mailMessage.ReplyToList.Add(replyToAddress);
             mailMessage.Body = Message;
-
-            SetMailMessageBCC(mailMessage, BCC);
+            
+            SetMailMessageBCC(mailMessage, "cyzhang@gabriels.net");
+            /*
             SetMailMessageCC(mailMessage, CC);
+            */
 
-            PopulateMailAddressCollection(mailMessage.To, EmailAddressesTo, DisplayName, LocalTestEmail);
+            PopulateMailAddressCollection(mailMessage.To, EmailAddressesTo, "", LocalTestEmail);
             // set the encoding type for email body, header and subject to UTF8
             mailMessage.BodyEncoding = System.Text.Encoding.UTF8;
             mailMessage.HeadersEncoding = System.Text.Encoding.UTF8;
             mailMessage.SubjectEncoding = System.Text.Encoding.UTF8;
-            mailMessage.IsBodyHtml = IsBodyHTML;
+            mailMessage.IsBodyHtml = true;
             return mailMessage;
         }
         /// <summary>

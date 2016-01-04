@@ -81,9 +81,7 @@ namespace Gabriels.CRM.LeadService
             try
                 {
                     SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
-                    MailMessage mailMessage = MailUtility.GetMailMessage("leadmanagement@gabriels.net",
-                                                                         BaseConfiguration.ErrorInfoEmail,
-                                                                         BaseConfiguration.SmtpSenderEmail,
+                    MailMessage mailMessage = MailUtility.GetMailMessage(BaseConfiguration.ErrorInfoEmail,
                                                                          String.Format("Failed Lead Error ID[{0}]", IdError),
                                                                          Message);
                         
