@@ -390,6 +390,30 @@
 					  			</figure>BHHS New Listing (4 images)
 				  				<div class="dimensions">New listing</div>
 				  			</a>
+				  			<a class="newsletter-type common-type js-select-type" id="213" type="2" private="288">
+				  				<figure style="height:220px">
+				  					<span class="inside-object image"></span>
+				  					<span class="inside-object text"></span>
+				  					<span class="inside-object text"></span>
+				  					<span class="inside-object text"></span>
+				  				</figure> Listing announcement
+				  				<div class="dimensions">700px x based on content</div>
+				  			</a>
+				  			<a class="newsletter-type common-type js-select-type" id="215" type="2" private="514">
+				  				<figure>
+				  						<span class="inside-object text" style="height: 0%; margin-top: 5%;"></span>
+										<span class="inside-object image" style="width:56%;margin-top: 0;margin-right: 3%;float: right;"></span>
+				  						<span class="inside-object text" style="height:20%;width:56%;margin-top: 0;margin-right: 3%;float: right;"></span>
+				  					
+					  					<span class="inside-object image" style="width:29%;height:15%;margin-top: 1%;margin-bottom: 1%;margin-left: 8%;float: left"></span>
+					  					<span class="inside-object image" style="width:29%;height:15%;margin-top: 1%;margin-bottom: 1%;margin-left: 8%;float: left"></span>
+					  					<span class="inside-object image" style="width:29%;height:15%;margin-top: 1%;margin-bottom: 1%;margin-left: 8%;float: left"></span>
+					  					<span class="inside-object image" style="width:29%;height:15%;margin-top: 1%;margin-bottom: 1%;margin-left: 8%;float: left"></span>
+					  					<span class="inside-object text" style="margin-top: 5%;margin-bottom: 5%;"></span>
+					  					<span class="inside-object text" style="margin-top: 5%;margin-bottom: 5%;"></span>
+					  			</figure>BHHSNJ JustListed2
+				  				<div class="dimensions">BHHSNJ listing</div>
+				  			</a>
 				  		</div>
 				  	</div>
 				  	<div class="note">* please select your option from the list above</div>
@@ -436,19 +460,18 @@
 	            	<div class="step-two__center brochure__step-two">
 
 	            		<!-- property flyer preview area -->
-	            		<div class="preview-area flyer-preview js-preview-area">
+	            		<div class="preview-area flyer-preview js-preview-area" type="flyer">
 	            			<a class="rotate-wrap js-rotate-image"><i class="icon-undo"></i>Rotate</a>
 	            			<div class="js-size-wrapper js-html-template keep-bounded">
 		            			<!-- content goes here -->
 	            			</div>
 	            		</div>
 
-	            		<!-- brochure preview area -->
-	            		<div class="preview-area brochure-preview js-preview-area" imageLayout="0" textLayout="0" agentLayout="0"></div>
-
 	            		<!-- newsletter preview area -->
-	            		<div class="preview-area newsletter-preview js-preview-area js-html-template">
-	            			<!-- content goes here -->
+	            		<div class="preview-area newsletter-preview js-preview-area" type="newsletter">
+	            			<div class="js-size-wrapper js-html-template keep-bounded">
+		            			<!-- content goes here -->
+	            			</div>
 	            		</div>
 	            	</div>
 

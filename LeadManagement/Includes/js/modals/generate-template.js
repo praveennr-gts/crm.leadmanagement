@@ -263,22 +263,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
                 html = (movedEl !== undefined) ? movedEl : html;
             break;
             case "agent-new":
-                html = Mustache.render($(template).html(), {
-                    firstname: 'Jane',
-                    lastname: 'Doe',
-                    img: 'https://s3.amazonaws.com/gtsmedia/[3da48eea-fefc-4fe5-bda7-2fe3290c3a2e]Jocelyne_Monello_email.jpg',
-                    designation: 'Sales Associate, Realtor',
-                    title: 'CalBRE# 00871936',
-                    address: '793 Trancas Street, Napa, CA 95558',
-                    email: 'JohnDoe@gmail.com',
-                    phone: '707-223-8282',
-                    url: '',
-                    brokername: "Sotheby's International Realty",
-                    brokerlink: 'www.sothebys.com',
-                    brokeremail: 'sothebys@sothebysrealty.com',
-                    brokeraddress: 'Address: 10 Beach Rd, Belvedere Tiburon, United States, California, 94920',
-                    brokerphone: '707-223-8282'
-                });
+                html = me.agentDataGeneration(api.getViewCache("agents")[0], '#agent-new');
             break;
             case "media-new":
                 html = Mustache.render($(template).html(), {
@@ -375,6 +360,19 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
 
         //get section templates from the components folder
         modal.find(".js-modal-content").append(me.getSectionTemplate);
+
+        //load agents data
+        var callback = function (result) {
+            var agents = $.extend(true, [], result);
+            var data = [];
+
+            for (var i = 0; i < agents.length; i++) {
+                data.push({ id: agents[i].IdAgent, text: agents[i].AgentNameFirst + ' ' + agents[i].AgentNameLast });
+            };
+            api.setViewCache("agents", agents);
+            api.setViewCache("agents-data", data);
+        }
+        api.getAgentsAllFields(callback);
     };
 
     generateTemplate.previewTemplate = function(state){
@@ -410,35 +408,37 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
         });
 
         mainEl.on("click", ".js-edit-section", function() {
-            var el = $(this).closest(mainEl);
-            var type = el.attr("type");
-            //new is true when we just added the section and false when we are editing an existing one
-            var add = ($(this).attr('add') == 'true') ? true : false;
+            if (!modal.find('.js-section-container').hasClass('visible')){
+                var el = $(this).closest(mainEl);
+                var type = el.attr("type");
+                //new is true when we just added the section and false when we are editing an existing one
+                var add = ($(this).attr('add') == 'true') ? true : false;
 
-            me.editSectionActive = true;
-            //open edit section
-            me.showEditSection(true);
-            //add class active to the element we are currently editing
-            el.addClass("active");
-            switch (type){
-                case "image": 
-                    me.editImage(el, add);
-                break;
-                case "text": 
-                    me.editText(el, add);
-                break;
-                case "image-text": 
-                    me.editImageText(el, add);
-                break;
-                case "listing": 
-                    me.editListing(el, add);
-                break;
-                case "agent": 
-                    me.editAgent(el, add);
-                break;
-                case "media": 
-                    me.editMedia(el, add);
-                break;
+                me.editSectionActive = true;
+                //open edit section
+                me.showEditSection(true);
+                //add class active to the element we are currently editing
+                el.addClass("active");
+                switch (type){
+                    case "image": 
+                        me.editImage(el, add);
+                    break;
+                    case "text": 
+                        me.editText(el, add);
+                    break;
+                    case "image-text": 
+                        me.editImageText(el, add);
+                    break;
+                    case "listing": 
+                        me.editListing(el, add);
+                    break;
+                    case "agent": 
+                        me.editAgent(el, add);
+                    break;
+                    case "media": 
+                        me.editMedia(el, add);
+                    break;
+                }
             }
         });
 
@@ -661,51 +661,48 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
             modal = api.getViewCache("generateTemplate"),
             iframe = modal.find(".js-edit-zone").contents();
 
-        var callback = function (result) {
-            var agents = $.extend(true, [], result);
-            var data = [];
-
-            for (var i = 0; i < agents.length; i++) {
-                data.push({ id: agents[i].IdAgent, text: agents[i].AgentNameFirst + ' ' + agents[i].AgentNameLast });
-            };
-            api.setViewCache("agents", agents);
-            modal.find(".js-agents-list > input").select2({ data: data, placeholder: "Select Agent" }).on('change', function(){
-                var id = this.value, i,
-                    agents = api.getViewCache("agents");
-                var brokerAddress = '';
-                var obj = agents.filter(function (obj) {
-                    return obj.IdAgent == id;
-                });
-                var a = obj[0]; //selected agent
-                var add = [a.BrokerAddress1, a.BrokerAddressCity, a.BrokerAddressCountry, a.BrokerAddressState, a.BrokerAddressZip];
-                for (i = 0; i<add.length; i++){
-                    var c = (i == 0) ? '' : ', ';
-                    brokerAddress += (add[i]!= null) ? c + add[i] : '';
-                };
-                html = Mustache.render($('#agent-new-section').html(), {
-                    firstname: (a.AgentNameFirst != null) ? a.AgentNameFirst : '',
-                    lastname: (a.AgentNameLast != null) ? a.AgentNameLast : '',
-                    img: (a.AgentPhoto != null) ? a.AgentPhoto : '',
-                    designation: (a.AgentDesignation != null) ? a.AgentDesignation : '',
-                    title: (a.AgentTitle != null) ? a.AgentTitle : '',
-                    address: (a.AgentAddressHTML != null) ? a.AgentAddressHTML.replace(/<\/?[^>]+(>|$)/g, "") : '',
-                    email: (a.AgentEmail != null) ? a.AgentEmail : '',
-                    phone: (a.AgentPhonePrimary != null) ? a.AgentPhonePrimary : '',
-                    url: (a.AgentUrl != null) ? a.AgentUrl : '',
-                    brokername: (a.BrokerName != null) ? a.BrokerName : '',
-                    brokerlink: (a.BrokerOfficeName != null) ? a.BrokerOfficeName : '',
-                    brokeremail: (a.BrokerEmail != null) ? a.BrokerEmail : '',
-                    brokeraddress: brokerAddress,
-                    brokerphone: (a.BrokerPhone != null) ? a.BrokerPhone : ''
-                });
-                iframe.find('.js-editable-section.active > table').replaceWith(html);
-            });
-        };
-        api.getAgentsAllFields(callback);
-
         var template = "#agent-edit";
         modal.find(".js-edit-placeholder").append(Mustache.render($(template).html(), {}));
+        modal.find(".js-agents-list > input").select2({ data: api.getViewCache("agents-data"), placeholder: "Select Agent" }).on('change', function(){
+            var id = this.value, i,
+                agents = api.getViewCache("agents");
+            var obj = agents.filter(function (obj) {
+                return obj.IdAgent == id;
+            });
+            var a = obj[0]; //selected agent
+            iframe.find('.js-editable-section.active > table').replaceWith(me.agentDataGeneration(a, '#agent-new-section'));
+        });
         me.cancelSaveEvents('agent', iframe.find(".js-editable-section.active"), null, add);
+    };
+
+    generateTemplate.agentDataGeneration = function(a, template){
+        var modal = api.getViewCache("generateTemplate"),
+            iframe = modal.find(".js-edit-zone").contents(),
+            html = '', brokerAddress = '';
+
+        var add = [a.BrokerAddress1, a.BrokerAddressCity, a.BrokerAddressCountry, a.BrokerAddressState, a.BrokerAddressZip];
+        for (i = 0; i<add.length; i++){
+            var c = (i == 0) ? '' : ', ';
+            brokerAddress += (add[i]!= null) ? c + add[i] : '';
+        };
+
+        html = Mustache.render($(template).html(), {
+            firstname: (a.AgentNameFirst != null) ? a.AgentNameFirst : '',
+            lastname: (a.AgentNameLast != null) ? a.AgentNameLast : '',
+            img: (a.AgentPhoto != null) ? a.AgentPhoto : '',
+            designation: (a.AgentDesignation != null) ? a.AgentDesignation : '',
+            title: (a.AgentTitle != null) ? a.AgentTitle : '',
+            address: (a.AgentAddressHTML != null) ? a.AgentAddressHTML.replace(/<\/?[^>]+(>|$)/g, "") : '',
+            email: (a.AgentEmail != null) ? a.AgentEmail : '',
+            phone: (a.AgentPhonePrimary != null) ? a.AgentPhonePrimary : '',
+            url: (a.AgentUrl != null) ? a.AgentUrl : '',
+            brokername: (a.BrokerName != null) ? a.BrokerName : '',
+            brokerlink: (a.BrokerOfficeName != null) ? a.BrokerOfficeName : '',
+            brokeremail: (a.BrokerEmail != null) ? a.BrokerEmail : '',
+            brokeraddress: brokerAddress,
+            brokerphone: (a.BrokerPhone != null) ? a.BrokerPhone : ''
+        });
+        return html;
     };
 
     generateTemplate.editMedia = function(mainEl, add){

@@ -177,6 +177,7 @@
     <Content Include="Includes\images\clock-icon.png" />
     <Content Include="Includes\images\controls.png" />
     <Content Include="Includes\images\crm-logo.png" />
+    <Content Include="Includes\images\default-placeholder.png" />
     <Content Include="Includes\images\edit-template-icons.png" />
     <Content Include="Includes\images\event-icons.png" />
     <Content Include="Includes\images\template-studio-logo.png" />
@@ -589,6 +590,7 @@
     <Content Include="Includes\js\templates\012.js" />
     <Content Include="Includes\js\templates\013.js" />
     <Content Include="Includes\js\templates\014.js" />
+    <Content Include="Includes\js\templates\015.js" />
     <Content Include="Includes\js\templates\200.js" />
     <Content Include="Includes\js\templates\201.js" />
     <Content Include="Includes\js\templates\202.js" />
@@ -601,9 +603,13 @@
     <Content Include="Includes\js\templates\210.js" />
     <Content Include="Includes\js\templates\211.js" />
     <Content Include="Includes\js\templates\212.js" />
+    <Content Include="Includes\js\templates\213.js" />
+    <Content Include="Includes\js\templates\215.js" />
     <Content Include="Includes\js\templates\components\012.txt" />
     <Content Include="Includes\js\templates\components\013.txt" />
     <Content Include="Includes\js\templates\components\014.txt" />
+    <Content Include="Includes\js\templates\components\015.txt" />
+    <Content Include="Includes\js\templates\components\213.txt" />
     <Content Include="Includes\js\views\calendarmanagerview.js" />
     <Content Include="Includes\js\views\campaigndetailview.js" />
     <Content Include="Includes\js\views\campaignmanagerview.js" />

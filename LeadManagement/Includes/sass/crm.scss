@@ -2439,7 +2439,7 @@ $brochure-width: 1200px;
     }
     overflow-x: auto;
     $boxSize: 60px; //for flyers
-    $smallBoxSize: 40px; //for newsletters
+    $smallBoxSize: 30px; //for newsletters
     //TODO: redo this
     .newsletter-preview {
         .edit-text {
@@ -2448,12 +2448,18 @@ $brochure-width: 1200px;
                 border-radius: 5px;
                 width: $smallBoxSize;
                 height: $smallBoxSize;
-                top: calc(50% - 20px);
+                top: calc(50% - 25px);
                 i {
                     line-height: $smallBoxSize;
                     font-size: $smallBoxSize / 2;
                 }
             }
+        }
+        div[edit-align="right"]{
+            .text { right: 0}
+        }
+        div[edit-align="left"]{
+            .text { left: 0}
         }
     }
     .flyer-preview {
@@ -2637,14 +2643,31 @@ $brochure-width: 1200px;
     }
     .wrap-btn {
         padding: 10px 0 0;
-        text-align: center;
         .btn {
             margin-left:5px;
         }
     }
+    .wrap-btn__left {
+        display: inline-block;
+        > div { 
+            display:inline-block; 
+            &:first-child {
+                line-height: 28px;
+                display: inline-block;
+                margin-right: 5px;
+            }
+        }
+        .selector {
+            width: 64px;
+        }
+    }
+    .wrap-btn__right {
+        float: right;
+    }
+
 }
 
-    .flyer-preview {
+    .flyer-preview, .newsletter-preview {
         .main-table {
             position: relative;
             @include transform-origin(0, 0);
@@ -2958,11 +2981,9 @@ $brochure-width: 1200px;
         display:none; 
     }
     &[step="2"]{
-        &[document-type="2"]{
-			.brochure-save-template {
-				display:inline-block; 
-			}
-		}
+        .brochure-save-template {
+            display:inline-block; 
+        }
         .brochure-next-step { 
             display:none; 
         }

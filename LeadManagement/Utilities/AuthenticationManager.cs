@@ -162,7 +162,6 @@ namespace Gabriels.CRM.LeadManagement
                         idWebsite = Convert.ToInt32(record["IdWebsite"]);
                     }
                 }
-
             }
             catch (Exception ex)
             {

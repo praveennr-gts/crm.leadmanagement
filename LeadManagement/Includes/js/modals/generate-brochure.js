@@ -283,17 +283,15 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     //calculate the scale of the main container
     //the width of the viewable area is 635px; in order to view all the template we need to downsize it
     generateBrochure.calculateScale = function () {
-        var me = this;
-        //only for flyers, document type 0
-        if (me.StepOne.selectedDocumentType == "0"){
-            var main = $(".js-main-table:visible");
-            var multiple = $(".js-multiple-page:visible");
-            var container = $(".js-main-container");
+        var me = this,
+            main = $(".js-main-table:visible"),
+            multiple = $(".js-multiple-page:visible"),
+            container = $(".js-main-container"),
+            width = parseInt(container.attr("width")),
+            newsletterWidth = (me.Step.currentStep == 1) ? 600 : 552; //this should not be hardcoded
+            scale = (me.StepOne.selectedDocumentType == 2) ? 'scale(' + newsletterWidth / width + ')' : 'scale(' + me.modal.find(".js-size-wrapper:visible").width() / width + ')';
 
-            var width = parseInt(container.attr("width"));
-            var scale = 'scale(' + $(".js-size-wrapper:visible").width() / width + ')';
-            main.css({"webkitTransform": scale, "MozTransform": scale, "msTransform": scale, "OTransform": scale, "transform": scale });
-        }
+        main.css({"webkitTransform": scale, "MozTransform": scale, "msTransform": scale, "OTransform": scale, "transform": scale });
     };
 
     generateBrochure.wrap = function (element, pagination) {
@@ -303,8 +301,8 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         var rectangle = element.getBoundingClientRect();
         /* the element "js-size-wrapper" was created with the purpose of keeping 
         the scaled template center aligned and fit it in the main container */
-        $(".js-size-wrapper:visible").css({
-            "height": rectangle.height
+        me.modal.find(".js-size-wrapper:visible").css({
+            "height": rectangle.height + 'px'
         });
         // for flyers with multiple pages
         if (!pagination){
@@ -318,13 +316,13 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                 } else {
                     value = page[0].getBoundingClientRect().height;
                 };
-                $(".js-size-wrapper:visible").css({
+                me.modal.find(".js-size-wrapper:visible").css({
                     "height": value
                 });
             }
         }
         if (me.lastKnownHeight != '' && me.Step.currentStep == 1){
-            $(".js-size-wrapper:visible").css({
+            me.modal.find(".js-size-wrapper:visible").css({
                 "height": me.lastKnownHeight
             });
         }
@@ -651,7 +649,16 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         me.imageID();
 
         //show the drop area for the selected document type
-        $($(".js-preview-area")[me.StepOne.selectedDocumentType]).attr('active', true);
+        switch(me.StepOne.selectedDocumentType){
+            case "0":
+                me.modal.find('.js-preview-area[type="newsletter"]').removeAttr('active');
+                me.modal.find('.js-preview-area[type="flyer"]').attr('active', true);
+            break;
+            case "2":
+                me.modal.find('.js-preview-area[type="flyer"]').removeAttr('active');
+                me.modal.find('.js-preview-area[type="newsletter"]').attr('active', true);
+            break;
+        }
 
         //add data to the template 
         if (!me.StepTwo.visited) {
@@ -1616,7 +1623,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         var me = this;
 
         //this is available for template 013 for now but it can be used for other templates as well
-        if (id == "013" || id == "012" || id == "014" || id == "015"){
+        if (id == "013" || id == "012" || id == "014" || id == "015" || id == "213"){
             var template;
             $.ajax({
                 url: "/includes/js/templates/components/"+ id +".txt?v=2.0.1",
@@ -1652,7 +1659,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     generateBrochure.storeImages = function(){
         var me = this;
         var x = [], i = 0, j;
-        var multiple = me.modal.find(".js-multiple-page[active='true']:visible");
+        var multiple = (me.modal.find(".js-multiple-page[active='true']:visible").length > 0) ? me.modal.find(".js-multiple-page[active='true']:visible") : false;
         var b = (multiple) ? multiple.find(".js-big-image") : me.modal.find(".js-big-image:visible");
         var s = (multiple) ? multiple.find(".js-small-image") : me.modal.find(".js-small-image:visible");
         var type = (me.template.imageasbackground) ? 'div' : 'img';
