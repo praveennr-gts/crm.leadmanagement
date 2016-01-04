@@ -49,33 +49,43 @@
 	    </div>
 	</div>
 	{{/bannerCenter}}
+	<!--{{#bannerRight}}
+	    <div class="col-md-2">
+	    <div id="carousel-3" class="carousel slide" data-ride="carousel">
+	        <ol class="carousel-indicators">
+	            {{#links}}
+	            {{^index}}
+	            <li data-target="#carousel-3" data-slide-to="0" class="active"></li>
+	            {{/index}}
+	            {{#index}}
+	            <li data-target="#carousel-3" data-slide-to="{{index}}" class=""></li>
+	            {{/index}}
+	            {{/links}}
+	        </ol>
+	        <div class="carousel-inner" role="listbox" >
+	            {{#links}}
+	            {{^index}}
+	            <div class="item active">
+	                {{/index}}
+	                {{#index}}
+	                <div class="item">
+	                    {{/index}}
+	                    <a href="{{url}}" target="_blank"><img src="{{imageUrl}}" alt="{{alt}}" style="width:100%;max-height:230px;"/></a>
+	                    <div class="carousel-caption">{{alt}}</div>
+	                </div>
+	                {{/links}}
+	            </div>
+	        </div>
+	    </div>
+	    {{/bannerRight}}-->
 	{{#bannerRight}}
-		<div class="col-md-2">
-		<div id="carousel-3" class="carousel slide" data-ride="carousel">
-		    <ol class="carousel-indicators">
-				{{#links}}
-					{{^index}}
-					<li data-target="#carousel-3" data-slide-to="0" class="active"></li>
-					{{/index}}
-					{{#index}}
-					<li data-target="#carousel-3" data-slide-to="{{index}}" class=""></li>
-					{{/index}}
-				{{/links}}
-			</ol>
-		    <div class="carousel-inner" role="listbox" >
-		        {{#links}}
-		        {{^index}}
-		        <div class="item active">
-		            {{/index}}
-		            {{#index}}
-		            <div class="item">
-		                {{/index}}
-		                <a href="{{url}}" target="_blank"><img src="{{imageUrl}}" alt="{{alt}}" style="width:100%;max-height:230px;"/></a>
-		                <div class="carousel-caption">{{alt}}</div>
-		            </div>
-		            {{/links}}
-		        </div>
-		    </div>
-		</div>
+	    <div class="col-md-2">
+	     <div class="row">
+	        {{#links}}
+	            <div class="col-md-12 col-sm-6 col-xs-6"><a href="{{url}}" target="_blank"><img src="{{imageUrl}}" alt="{{alt}}" style="width:100%;max-height:230px;"/></a></div>
+	        {{/links}}
+         </div>
+	    </div>
+
 	{{/bannerRight}}
 {{/widgetConfig}}
