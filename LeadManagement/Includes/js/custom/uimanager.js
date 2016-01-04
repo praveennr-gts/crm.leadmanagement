@@ -107,7 +107,7 @@
             }
             if (item.ToIdAgent == "ALL") {
                 item["AgentNameTo"] = "ALL";
-                //item["AgentPhoto"] = "../Includes/Images/spencer.jpg"; //icon for a group
+                item["AgentPhoto"] = "../Includes/Images/default-placeholder.png"; //icon for a group
             } else if (item.ToIdAgent == "") {
                 item["AgentNameTo"] = "[Admin]";
             } else {
@@ -291,7 +291,7 @@
                 var source = agents.map(function (a) {
                     return { label: a.AgentNameFirst + " " + a.AgentNameLast, value: a.AgentPhoto, id: a.IdAgent, lastname: a.AgentNameLast };
                 });
-                source.unshift({ label: "ALL AGENTS", value: "../Includes/Images/spencer.jpg", id: "ALL", lastname: "Agents" });
+                source.unshift({ label: "ALL AGENTS", value: "../Includes/Images/default-placeholder.png", id: "ALL", lastname: "Agents" });
                 $(".autocomplete-agent").val("ALL AGENTS");
                 api.setViewCache("IdAgents", "ALL");
 

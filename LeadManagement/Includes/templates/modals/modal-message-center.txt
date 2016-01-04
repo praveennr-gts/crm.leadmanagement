@@ -23,7 +23,7 @@
                             <div class="box-content padded message">
                                 <form class="fill-up">
                                     <div class="fields">
-                                        <div class="avatar"><img class="avatar-small agent" src="../Includes/Images/spencer.jpg" /></div>
+                                        <div class="avatar"><img class="avatar-small agent" src="../Includes/Images/default-placeholder.png" /></div>
                                         <ul style="padding-bottom:10px;">
                                             <li class="note">Send message to <b> [All Agents] </b>or search for an agent above</li>
                                             <li id="selected_agent" style="font-weight:bold;"></li>
