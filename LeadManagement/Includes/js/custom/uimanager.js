@@ -390,11 +390,19 @@
             view.$(".show-mobile").remove();
 
         $(".primary-sidebar ul li a").each(function () {
+            
             if (id == "AgentListings") {
                 $("[data-ref='mylistingmanager']").parents("li").addClass("active");
             } else if (id == "CompanyListings") {
                 $("[data-ref='companylistingmanager']").parents("li").addClass("active");
-            } else {
+            } else if(id == "company") {
+                $("[data-ref='media/company']").parents("li").addClass("active");
+            } else if(id=="agent_marketing") {
+                $("[data-ref='media/agent_marketing']").parents("li").addClass("active");
+            }else if(id=="agent_headshot") {
+                $("[data-ref='media/agent_headshot']").parents("li").addClass("active");
+            }
+            else {
                 if (name == ($(this).data("ref") + "view")) {
                     $(this).parents("li").addClass("active");
                 }
@@ -402,7 +410,12 @@
             if (name == ($(this).data("ref") + "view")) {
                 var sublist = $(this).closest("ul");
                 var sublistid = sublist.attr("id");
-                if (sublistid == "Campaigns" || sublistid == "BHS" || sublistid == "Listings") sublist.removeClass("collapse").addClass("in");
+                if (sublistid == "Campaigns" ||
+                        sublistid == "BHS" ||
+                            sublistid == "Listings" ||
+                                sublistid == "Media" ||
+                                    sublistid == "leads" || 
+                                        sublistid == "Marketing") sublist.removeClass("collapse").addClass("in");
             }
 
         });
