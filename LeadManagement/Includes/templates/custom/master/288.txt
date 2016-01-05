@@ -216,11 +216,13 @@
                         Agent Listing
                     </a>
                 </li>
+               {{#AdminMode}}
                 <li>
                     <a data-ref="media/agent_headshot">
                         Agent Headshot
                     </a>
                 </li>
+                {{/AdminMode}}
                 <li>
                     <a data-ref="media/agent_marketing">
                         Agent Marketing
