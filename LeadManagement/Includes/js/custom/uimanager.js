@@ -153,13 +153,11 @@
     };
     UIManager.setupNavbar = function (view, name, id, restrictedViews) {
 
-        console.log(name);
-        console.log(id);
         if (restrictedViews && restrictedViews.length > 0) {
             $.each(restrictedViews, function (ind, ele) {
                 $(".primary-sidebar  a[data-ref^='" + ele + "']").parent().remove();
             });
-            console.log($(".primary-sidebar li.dark-nav").length);
+            
             $.each($(".primary-sidebar li.dark-nav"), function (i, eleLI) {
                 var navlinks = $(eleLI).find("a");
                 var remove = true;
@@ -371,7 +369,6 @@
 
                 modal.on('hidden.bs.modal', function () {
                     clearInterval(api.getViewCache("messageRefreshId"));
-                    console.log("modal is closed");
                 });
 
                 modal.modal("show");

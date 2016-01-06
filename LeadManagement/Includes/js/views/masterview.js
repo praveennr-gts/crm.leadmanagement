@@ -24,7 +24,6 @@
             var myview = "views/" + options.view;
 
             require([myview], function (View) {
-                console.log("in master..." + options.id);
                 UIManager.setupNavbar(new View(options), options.view, options.id, options.RestrictedViews);
             });
 
