@@ -23,12 +23,12 @@
     <div class="collapse navbar-collapse navbar-collapse-top">
         <div class="navbar-right">
             <ul class="nav navbar-nav navbar-left tools">
-                 {{#AdminMode}}
-                    <!--li class="messages">
+                 {{#enableMessageCenter}}
+                    <li class="messages">
                         <a id="Messages" class="active" ><i class="icon-comments-alt"></i></a>
                         <span class="badge badge-cyan"></span>
-                    </li-->
-                {{/AdminMode}}
+                    </li>
+                {{/enableMessageCenter}}
                 <li class="calendars">
                     <a id="Calendars" class="active" data-ref="calendarmanager"><i class="icon-calendar"></i></a>
                     <span class="badge badge-cyan"></span>
@@ -99,7 +99,7 @@
                     </a>
                 </li>
                 <li>
-                    <a data-ref="transactionmanager">
+                    <a data-ref="transactionmanager" data-id="Transaction">
                         Transactions
                     </a>
                 </li>
@@ -114,7 +114,7 @@
             </a>
             <ul id="Listings" class="collapse">
                 <li>
-                    <a data-ref="mylistingmanager">
+                    <a  data-ref="mylistingmanager" data-id="AgentListings">
                          My Listings
                     </a>
                 </li>

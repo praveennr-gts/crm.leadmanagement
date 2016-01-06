@@ -26,6 +26,16 @@
             radioClass: 'iradio_flat-aero'
         });
         view.$(".editable").editable();
+
+        /*$.each($(".customtitle"), function (ind, ele) {
+            var navbaractivelink = $(".primary-sidebar ul li").find(".active");
+            if (navbaractivelink.length > 0) {
+                $(ele).text($(".primary-sidebar ul li").find(".active").text());
+            }
+        });*/
+
+
+
     };
 
     UIManager.setNotification = function (notification) {
@@ -143,7 +153,8 @@
     };
     UIManager.setupNavbar = function (view, name, id, restrictedViews) {
 
-
+        console.log(name);
+        console.log(id);
         if (restrictedViews && restrictedViews.length > 0) {
             $.each(restrictedViews, function (ind, ele) {
                 $(".primary-sidebar  a[data-ref^='" + ele + "']").parent().remove();
@@ -276,7 +287,6 @@
             modal.modal("show");
         });
 
-        console.log($("#Messages").length);
         $("#Messages").on('click', function () {
 
             api.getAgentsAllFields(function (agents) {
@@ -390,34 +400,21 @@
             view.$(".show-mobile").remove();
 
         $(".primary-sidebar ul li a").each(function () {
-            
-            if (id == "AgentListings") {
-                $("[data-ref='mylistingmanager']").parents("li").addClass("active");
-            } else if (id == "CompanyListings") {
-                $("[data-ref='companylistingmanager']").parents("li").addClass("active");
-            } else if(id == "company") {
-                $("[data-ref='media/company']").parents("li").addClass("active");
-            } else if(id=="agent_marketing") {
-                $("[data-ref='media/agent_marketing']").parents("li").addClass("active");
-            }else if(id=="agent_headshot") {
-                $("[data-ref='media/agent_headshot']").parents("li").addClass("active");
+            var sublist = null;
+            if (id) {
+                if (id == $(this).data("id")) {
+                    $("[data-id='" + id + "']").parents("li").addClass("active");
+                    sublist = $("[data-id='" + id + "']").closest("ul");
+                }
             }
             else {
                 if (name == ($(this).data("ref") + "view")) {
                     $(this).parents("li").addClass("active");
+                    sublist = $(this).closest("ul");
                 }
             }
-            if (name == ($(this).data("ref") + "view")) {
-                var sublist = $(this).closest("ul");
-                var sublistid = sublist.attr("id");
-                if (sublistid == "Campaigns" ||
-                        sublistid == "BHS" ||
-                            sublistid == "Listings" ||
-                                sublistid == "Media" ||
-                                    sublistid == "leads" || 
-                                        sublistid == "Marketing") sublist.removeClass("collapse").addClass("in");
-            }
-
+            if (sublist && sublist.hasClass("collapse"))
+                sublist.removeClass("collapse").addClass("in");
         });
 
 
@@ -425,6 +422,7 @@
         $("#ios-footer .btn-group a.link").each(function () {
             if (name == ($(this).data("ref") + "view")) $(this).addClass("active");
         });
+
 
         UIManager.subview = view;
     };

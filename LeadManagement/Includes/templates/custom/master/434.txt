@@ -23,12 +23,12 @@
     <div class="collapse navbar-collapse navbar-collapse-top">
         <div class="navbar-right">
             <ul class="nav navbar-nav navbar-left tools">
-                {{#AdminMode}}
-                    <!--li class="messages">
+                {{#enableMessageCenter}}
+                    <li class="messages">
                         <a id="Messages" class="active" ><i class="icon-comments-alt"></i></a>
                         <span class="badge badge-cyan"></span>
-                    </li-->
-                {{/AdminMode}}
+                    </li>
+                {{/enableMessageCenter}}
                 <li class="calendars">
                     <a id="Calendars" class="active" data-ref="calendarmanager"><i class="icon-calendar"></i></a>
                     <span class="badge badge-cyan"></span>
@@ -114,7 +114,7 @@
         </li>
         <li>
             <span class="glow"></span>
-            <a data-ref="vendormanager">
+            <a data-ref="vendormanager" data-id="Vendor>"
                 <i class="icon-truck icon-2x"></i>
                 <span>Vendors</span>
             </a>

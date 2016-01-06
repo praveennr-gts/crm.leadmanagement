@@ -32,11 +32,14 @@ define(["config", "api"], function (config, api) {
             }
         },
         offlinelistingmanagerview: {
-            init: function () {
-                return;
+            init: function (id) {
+                api.setViewCache("offlinetype", "offline");
             },
             customTitle: function () {
                 return;
+            },
+            getListingsByFlag: function (filters, callback) {
+                api.getOfflineListings(filters, callback);
             }
         },
         leadmanagerview: {
@@ -73,19 +76,20 @@ define(["config", "api"], function (config, api) {
             init: function () {
                 api.setViewCache("curSymbol", "$");
             },
+           
             loadDefaultFilter: function () {
                 return;
             }
         },
 
         listingdetailview: {
-            init: function () {
+            init: function (id) {
                 api.setViewCache("curSymbol", "$");
             },
             parseRawData: function () {
                 return null;
             },
-           
+
             getListingSeller: function () {
                 return null;
             },
@@ -94,6 +98,9 @@ define(["config", "api"], function (config, api) {
             },
             displayListingDetailCREST: function () {
                 return null;
+            },
+            overrideOfflineType: function (id) {
+                return;
             },
             customTitle: function () {
                 return;

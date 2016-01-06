@@ -23,12 +23,12 @@
     <div class="collapse navbar-collapse navbar-collapse-top">
         <div class="navbar-right">
             <ul class="nav navbar-nav navbar-left tools">
-                 {{#AdminMode}}
-                    <!--li class="messages">
+                 {{#enableMessageCenter}}
+                    <li class="messages">
                         <a id="Messages" class="active" ><i class="icon-comments-alt"></i></a>
                         <span class="badge badge-cyan"></span>
-                    </li-->
-                {{/AdminMode}}
+                    </li>
+                {{/enableMessageCenter}}
                 <li class="calendars">
                     <a id="Calendars" class="active" data-ref="calendarmanager"><i class="icon-calendar"></i></a>
                     <span class="badge badge-cyan"></span>
@@ -131,31 +131,38 @@
              <span>Listings<i class="icon-caret-down"></i></span>
          </a>
          <ul id="Listings" class="collapse">
+             <li>
+                 <a data-ref="myofflinelistingmanager" data-id="MyPrivate" >
+                     My Private
+                 </a>
+             </li>
               <li>
-                 <a data-ref="offlinelistingmanager">
-                     Pre-Market Listings
+                 <a data-ref="dbofflinelistingmanager" data-id="DBPrivate" >
+                    DB Private
                  </a>
              </li>
              <li>
-                 <a data-ref="mylistingmanager">
-                     My Listings
+                 <a  data-ref="mylistingmanager" data-id="AgentListings">
+                     My Public
                  </a>
              </li>
              <li>
-                 <a data-ref="companylistingmanager">
-                     Company Listings
+                 <a data-ref="companylistingmanager" data-id="CompanyListings">
+                     DB Public
                  </a>
              </li>
              <li>
                  <a data-ref="listingmanager">
-                     All Active
+                     MLS + SIR 
                  </a>
              </li>
+             {{#AdminMode}}
              <li>
                  <a data-ref="expiredlistingmanager">
-                     Company Expired
+                     Expired
                  </a>
              </li>
+             {{/AdminMode}}
              <li>
                  <a data-ref="pocketlistingmanager">
                      Pocket Listings
@@ -207,24 +214,24 @@
             </a>
             <ul id="Media" class="collapse">
                 <li>
-                    <a data-ref="media/company">
+                    <a data-ref="media/company" data-id="company">
                         Company
                     </a>
                 </li>
                 <li>
-                    <a data-ref="media">
+                    <a data-ref="media" >
                         Agent Listing
                     </a>
                 </li>
                {{#AdminMode}}
                 <li>
-                    <a data-ref="media/agent_headshot">
+                    <a data-ref="media/agent_headshot" data-id="agent_headshot">
                         Agent Headshot
                     </a>
                 </li>
                 {{/AdminMode}}
                 <li>
-                    <a data-ref="media/agent_marketing">
+                    <a data-ref="media/agent_marketing" data-id="agent_marketing">
                         Agent Marketing
                     </a>
                 </li>

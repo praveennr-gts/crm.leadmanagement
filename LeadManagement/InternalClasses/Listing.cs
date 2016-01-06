@@ -23,6 +23,34 @@ namespace Gabriels.CRM.LeadManagement
         //"AgentDirectorySubDomains",
         //"AgentDirectoryTitles",
 
+        public string DateNewGTS
+        {
+            
+            get
+            {
+
+                DateTime date = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+                return !_EneListing.ContainsKey("DateNewGTS") ?
+                    "" : date.AddMilliseconds(Convert.ToDouble(_EneListing["DateNewGTS"])).ToShortDateString();
+            }
+            set { }
+            
+        }
+        public string DateNewSource
+        {
+
+            get
+            {
+                DateTime date = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+                return !_EneListing.ContainsKey("DateNewSource") ?
+                    "" : date.AddMilliseconds(Convert.ToDouble(_EneListing["DateNewSource"])).ToShortDateString();
+            }
+            set { }
+
+        }
+
         public bool Expired
         {
             get

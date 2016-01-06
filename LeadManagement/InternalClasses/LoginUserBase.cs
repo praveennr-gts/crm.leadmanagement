@@ -950,7 +950,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         public List<Listing> GetPocketListings()
         {
-           return ListingController.GetPocketListings(IdAccountGroup, IdAccount, UserType==UserType.Agent?IdUser:null);
+           return ListingController.GetPocketListings(IdAccountGroup, IdAccount);
         }
         
         public int ConvertPortfolioUserToLead(int IdUser)

@@ -45,6 +45,14 @@ namespace LeadManagement
                         {
                             redirectUrl = "CompanyListingManager";
                         }
+                        else if (redirectUrl == "OfflineListingManager/MyPrivate")
+                        {
+                            redirectUrl = "MyOfflineListingManager";
+                        }
+                        else if (redirectUrl == "OfflineListingManager/DBPrivate")
+                        {
+                            redirectUrl = "DBOfflineListingManager";
+                        }
                         else if (redirectUrl == "LeadManager/Transaction")
                         {
                             redirectUrl = "TransactionManager";

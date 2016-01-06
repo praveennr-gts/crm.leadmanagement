@@ -22,7 +22,8 @@
 		'enableLocalCurrency':false,
 		'enableShowings' : true,
 		'enableListingWorkflow':false,
-		'enableListingExpense':false,
+        'enableListingExpense':false,
+        'enableMessageCenter':false,
 		templates:{}
 	};
     config = $.extend({ }, config, {{{options}}});

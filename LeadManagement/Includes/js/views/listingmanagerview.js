@@ -91,7 +91,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                 "dom": "<\"table-header\">t<\"table-footer\"p>",
                 "ajax": function (data, callback) {
                     var filters = $("#filters").data("filters");
-
+                    var overlay = $("#myListings").find(".overlay");
                     var listingsCallback = function (response) {
                         if (response.Status) {
                             var result = response.Data.listings;
@@ -100,9 +100,9 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                             if (overlay) overlay.remove();
                             loadCallback(result, callback);
                         }
-
                     };
-                    var overlay = $("#myListings").find(".overlay");
+                    
+                    
                     if (options["id"] == "AgentListings") {
                         api.getMyListings(filters, listingsCallback);
                     }
@@ -120,15 +120,16 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                     { "data": "IdMLS", "width": "84px" },
                     { "data": "AddressDisplay" },
                     { "data": "DecodePropertyType", "width": "150px" },
-                    { "data": "Price", "width": "150px" },
+                    { "data": "Price", "width": "100px" },
                     { "data": "Bedroom", "width": "70px" },
                     { "data": "BathsFull", "width": "80px" },
+                    { "data": "DateNewSource", "width": "80px" },
                     { "data": null, "width": "70px" }
                 ],
                 "columnDefs": [
                     { "type": "currency", "targets": [5] },
-                    { "orderable": false, "targets": [2, 8] },
-                    { "className": "center", "targets": [8] }
+                    { "orderable": false, "targets": [2, 9] },
+                    { "className": "center", "targets": [9] }
                 ],
                 "rowCallback": function (nRow, aData) {
                     loadRowData(nRow, aData, options.isMobile);
@@ -182,7 +183,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             var onResize = function () { UIManager.resizeTables(myListings, [1, 4, 5, 6, 7]); };
             $(window).bind("resize", onResize);
 
-
+            $("#myListings table").DataTable().order([8, 'desc']).draw();
             UIManager.formatView(this);
 
 
@@ -288,7 +289,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                     $('td:eq(7)', nRow).html(aData.BathsFull);
 
                     var actionhtml = "<a href='/ListingDetail/" + aData.IdListing + "' class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + aData.IdListing + "'><i class='icon-book'></i></a>";
-                    $('td:eq(8)', nRow).html(actionhtml);
+                    $('td:eq(9)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
                 }
 
@@ -728,9 +729,9 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                             delete filtersNoCustom["dateavailableto"];
                             delete filtersNoCustom["rentalterms"];
 
-//                                                        api.addLeadCampaign($.extend({}, formData, params, { "filters": JSON.stringify(filtersNoCustom) }), function (data) {
-//                                                            modalComplete(data);
-//                                                        });
+                            //                                                        api.addLeadCampaign($.extend({}, formData, params, { "filters": JSON.stringify(filtersNoCustom) }), function (data) {
+                            //                                                            modalComplete(data);
+                            //                                                        });
                             var data = $.extend({}, formData, params, { "filters": JSON.stringify($.extend({}, filters)) });
 
                             api.previewListingAlertResults(data, $("#btn_saveCampaign > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (previewResponse) {

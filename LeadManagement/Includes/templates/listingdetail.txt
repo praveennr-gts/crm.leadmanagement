@@ -22,7 +22,7 @@
             </div>
 			
 				<div class="breadcrumb-button">
-					<a class="nav-link " data-ref="{{#wrappedDataRef}}{{listingType}}{{/wrappedDataRef}}"><span class="breadcrumb-label customtitle"><i class="icon-home"></i> {{#wrappedTypeDisplay}}{{listingType}}{{/wrappedTypeDisplay}}</span></a>
+					<a class="nav-link customlink" data-ref="{{#wrappedDataRef}}{{listingType}}{{/wrappedDataRef}}"><span class="breadcrumb-label customtitle"><i class="icon-home"></i> {{#wrappedTypeDisplay}}{{listingType}}{{/wrappedTypeDisplay}}</span></a>
 					<span class="breadcrumb-arrow"><span></span></span>
 				</div>
              

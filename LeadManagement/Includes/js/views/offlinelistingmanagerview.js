@@ -4,6 +4,7 @@
 
         initialize: function (options) {
             var me = this;
+
             AddonManager.getAddon(options.view, options, function (addon) {
                 api.setViewCache("addon", addon);
                 api.setViewCache("selectedListingIds", []);
@@ -19,8 +20,9 @@
         },
 
         render: function (options) {
-            ///TODO: Brian this is easy test in browswer for select settings - remove after done
+            ///TODO: Brian ths is easy test in browswer for select settings - remove after done
             //config.isMobile = false;
+            api.getViewCache("addon").init(options["id"]);
             if (options.isMobile) {
                 this.renderMobile(options);
             }
@@ -29,8 +31,9 @@
             }
             $("#btn_saveCampaign").hide();
             $("#btn_showAgentList").hide();
-            api.getViewCache("addon").init();
+            
             this.loadLastFilter();
+            
             return this;
         },
 
@@ -54,6 +57,7 @@
             var enableXcelerateConnect = options.enableXcelerateConnect && !adminMode;
             options = $.extend({}, options, { agentListings: (options["id"] == "AgentListings"), enableXcelerateConnect: enableXcelerateConnect });
             this.$el.html(UIManager.getTemplate({ template: "offlinelistingmanager", data: options }));
+
             api.getViewCache("addon").customTitle();
             UIManager.formatView(this);
             $('#myListings tr').click(function () {
@@ -78,7 +82,7 @@
                 "dom": "<\"table-header\">t<\"table-footer\"p>",
                 "ajax": function (data, callback) {
                     var filters = $("#filters").data("filters");
-
+                    var overlay = $("#myListings").find(".overlay");    
                     var listingsCallback = function (response) {
                         if (response.Status) {
                             var result = response.Data.listings;
@@ -89,8 +93,8 @@
                         }
 
                     };
-                    var overlay = $("#myListings").find(".overlay");
-                    api.getOfflineListings(filters, listingsCallback);
+                    api.getViewCache("addon").getListingsByFlag(filters, listingsCallback);
+                    //api.getOfflineListings(filters, listingsCallback);
 
                 },
                 "columns": [
@@ -102,11 +106,12 @@
                     { "data": "Price", "width": "150px" },
                     { "data": "Bedroom", "width": "70px" },
                     { "data": "BathsFull", "width": "80px" },
+                    
                     { "data": null, "width": "70px" }
                 ],
                 "columnDefs": [
                     { "type": "currency", "targets": [5] },
-                    { "orderable": false, "targets": [2,8] },
+                    { "orderable": false, "targets": [2, 8] },
                     { "className": "center", "targets": [8] }
                 ],
                 "rowCallback": function (nRow, aData) {
@@ -193,15 +198,16 @@
                 "ajax": function (data, callback) {
 
                     var overlay = $("#myListings").find(".overlay");
-                    api.getOfflineListings({}, function (response) {
+                    var listingsCallback = function (response) {
                         if (response.Status) {
                             var result = response.Data.listings;
                             api.setViewCache("totalListingCount", response.Data.totalListingCount);
                             if (overlay) overlay.remove();
                             loadCallback(result, callback);
                         }
-                    });
-
+                    };
+                    console.log(api.getViewCache("offlinetype"));
+                    api.getViewCache("addon").getListingsByFlag(api.getViewCache("offlinetype"), listingsCallback);
                 },
                 "columns": [
                     { "data": null, "width": "40px" },
@@ -599,7 +605,7 @@
 
             });
         },
-        
+
 
         showFilteredAgents: function () {
             var modal = UIManager.loadModal(
@@ -765,7 +771,7 @@
 
         navigateToDetail: function (e) {
             var id = $(e.currentTarget).closest(".btn-listing-detail").data("id");
-            UIManager.navigateTo("ListingDetail", { id: id + "-offline" });
+            UIManager.navigateTo("ListingDetail", { id: id + "-" + api.getViewCache("offlinetype") });
         }
     });
 

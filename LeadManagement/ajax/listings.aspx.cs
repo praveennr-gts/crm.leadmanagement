@@ -108,6 +108,13 @@ namespace LeadManagement.Includes.ajax
                             {
                                 listing.CommentsLong = "";
                             }  
+                        }else if(type==4)
+                        {
+                            //offline listings?
+                            KeyValuePair<Int64, List<Listing>> offlinelistingsResult = curLoginUser.GetFilteredListings(ActionParameters, true, Pipeline: Pipeline.OfflineListings);
+                            totalListingCount = offlinelistingsResult.Key;
+                            mylistings = offlinelistingsResult.Value;
+
                         }
                         if (ActionParameters.GetInt("count") > 0)
                             mylistings = mylistings.Take(ActionParameters.GetInt("count")).ToList();

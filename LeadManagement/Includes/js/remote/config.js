@@ -21,7 +21,8 @@
         'enableLocalCurrency': false,
         'enableListingWorkflow': false,
         'enableListingExpense':false,
-        'enableTemplateStudio':false,
+        'enableTemplateStudio': false,
+        'enableMessageCenter':false,
         'templates' : []
     };
     return config;

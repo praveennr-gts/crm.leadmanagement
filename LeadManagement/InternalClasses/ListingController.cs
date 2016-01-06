@@ -136,7 +136,9 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "OpenHouse2Time",
                                                                      "OpenHouse3Time",
                                                                      "RealEstateTaxAnnual",
-                                                                     "MonthlyCCMaintainence"
+                                                                     "MonthlyCCMaintainence",
+                                                                     "DateNewGTS","DateNewSource"
+
 
                                                                  }, Pipeline);
             return new Listing(eneListing, Website, int.MaxValue, UsePriceLocal: UsePriceLocal);
@@ -187,7 +189,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "OpenHouse2Time",
                                                                      "OpenHouse3Time",
                                                                      "RealEstateTaxAnnual",
-                                                                     "MonthlyCCMaintainence"
+                                                                     "MonthlyCCMaintainence",
+                                                                     "DateNewGTS","DateNewSource"
 
                                                                                                                  }, PipelineInfo);
             if (eneListings.Count>0)
@@ -524,7 +527,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "OpenHouse2Time",
                                                                      "OpenHouse3Time",
                                                                      "RealEstateTaxAnnual",
-                                                                     "MonthlyCCMaintainence"
+                                                                     "MonthlyCCMaintainence",
+                                                                    "DateNewGTS","DateNewSource"
                                                                  }, customFilters,
                                                                  PipelineType:Pipeline,
                                                                  SearchInterface: Parameters.GetString("si"), 
@@ -606,7 +610,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "OpenHouse2Time",
                                                                      "OpenHouse3Time",
                                                                      "RealEstateTaxAnnual",
-                                                                     "MonthlyCCMaintainence"
+                                                                     "MonthlyCCMaintainence",
+                                                                    "DateNewGTS","DateNewSource"
                                                                  });
                 listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website, UsePriceLocal:UsePriceLocal)));
 
@@ -686,14 +691,13 @@ namespace Gabriels.CRM.LeadManagement
             return new Listing("", "", "");
 
         }
-        public static List<Listing> GetPocketListings(int IdAccountGroup, int IdAccount, string IdAgent = null)
+        public static List<Listing> GetPocketListings(int IdAccountGroup, int IdAccount)
         {
             List<Listing> pocketListings = new List<Listing>();
             SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@IdAccount", IdAccount),
-                                            new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                            new SqlParameter("@IdAgent", IdAgent)
+                                            new SqlParameter("@IdAccountGroup", IdAccountGroup)
                                         };
             try
             {
