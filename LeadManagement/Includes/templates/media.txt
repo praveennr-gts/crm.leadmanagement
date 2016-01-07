@@ -44,8 +44,6 @@
     <div class="box">
         <div class="box-header">
             <span class="title">
-                <!--{{#agentListings}}My Active Listings{{/agentListings}}
-				{{^agentListings}}Active Listings{{/agentListings}}-->
                 Images
             </span>
         </div>

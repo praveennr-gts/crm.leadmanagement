@@ -1,11 +1,17 @@
-﻿define(["mustache", "uimanager","modals/contact-manager", "api", "backbone"], function (Mustache, UIManager, contactManager,api) {
+﻿define(["mustache", "uimanager", "addonmanager", "modals/contact-manager", "api", "backbone"], function (Mustache, UIManager,AddonManager, contactManager, api) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
-            api.setViewCache("contactContext", null);
-            api.setViewCache("idContact", options.id);
-            this.render(options);
+            var me = this;
+            AddonManager.getAddon(options.view, options, function (addon) {
+                api.setViewCache("contactContext", null);
+                api.setViewCache("idContact", options.id);
+                api.setViewCache("addon", addon);
+                me.render(options);
+            });
+            
+            
         },
 
         render: function (options) {

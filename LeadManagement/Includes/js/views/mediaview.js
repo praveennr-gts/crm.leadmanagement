@@ -1,11 +1,18 @@
-define(["uimanager", "mustache", "api", "backbone"], function (UIManager, Mustache, api) {
+define(["uimanager", "addonmanager", "mustache", "api", "backbone"], function (UIManager, AddonManager, Mustache, api) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
-            api.setViewCache("tag", options["id"]);
-            api.setViewCache("isAdminMode", api.getUserType() == "Broker");
-            this.render(options);
+          
+            var me = this;
+
+            AddonManager.getAddon(options.view, options, function (addon) {
+                api.setViewCache("addon", addon);
+                api.setViewCache("tag", options["id"]);
+                api.setViewCache("isAdminMode", api.getUserType() == "Broker");
+                me.render(options);
+            });
+
         },
 
         render: function (options) {
@@ -26,9 +33,8 @@ define(["uimanager", "mustache", "api", "backbone"], function (UIManager, Mustac
 
         renderBrowser: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "media", data: options }));
-            UIManager.formatView(this);
-
             var createEle = $.proxy(this.createEle, this);
+            var me = this;
             api.getPublicFiles({ IdFileType: FileTypeEnum.MEDIA, tag: api.getViewCache("tag") }, function (response) {
                 if (response.Status) {
                     var result = response.Data.files;
@@ -40,6 +46,8 @@ define(["uimanager", "mustache", "api", "backbone"], function (UIManager, Mustac
                     });
 
                     $(".js-image-container").prepend(imgArr);
+
+                    UIManager.formatView(me);
                 }
             });
             //options = $.extend({}, options, { });

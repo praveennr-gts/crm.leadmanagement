@@ -7,8 +7,8 @@
             AddonManager.getAddon(options.view, options, function (addon) {
                 api.setViewCache("addon", addon);
                 api.setViewCache("selectedTemplates", []);
-                me.render(options);
                 api.setViewCache("upload", new publicUpload({ IdFileType: FileTypeEnum.MEDIA }));
+                me.render(options);
             });
 
         },
@@ -42,6 +42,7 @@
 
         getTemplates: function () {
             var el = this.$el;
+            var me = this;
             var initGroups = $.proxy(this.initGroups, this);
             api.getTemplates({}, function (response) {
                 if (response.Status) {
@@ -78,9 +79,11 @@
                             },
                             "studio": function () {
                                 if (result[i].IdEmailTemplateType == 500) {
-                                    i += 1; return true
+                                    i += 1;
+                                    return true;
                                 } else {
-                                    i += 1; return false
+                                    i += 1;
+                                    return false;
                                 }
                             }
                         }
@@ -88,7 +91,7 @@
                     initGroups();
 
 
-                    UIManager.formatView(this);
+                    UIManager.formatView(me);
                     //trigger change event on the real input
                     $(".js-template-thumb .iCheck-helper").on('click', function () {
                         $(this).prev().trigger("change");
@@ -98,6 +101,7 @@
         },
 
         renderBrowser: function (options) {
+            var me = this;
             this.getTemplates();
             var initGroups = $.proxy(this.initGroups, this);
             api.getEmailTemplateGroups({}, function (response) {
@@ -105,7 +109,7 @@
                     api.setViewCache("templateGroups", response.Data.templateGroups);
                     initGroups();
                     api.getViewCache("addon").setDefaultTemplateGroup();
-                    UIManager.formatView(this);
+                    UIManager.formatView(me);
                     var modal = UIManager.loadModal('modal-template-edit', { templateGroups: api.getViewCache("templateGroups") });
                     if (!modal.loaded) {
                         modal.find(".uniform").uniform();

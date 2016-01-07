@@ -35,9 +35,6 @@ define(["config", "api"], function (config, api) {
             init: function (id) {
                 api.setViewCache("offlinetype", "offline");
             },
-            customTitle: function () {
-                return;
-            },
             getListingsByFlag: function (filters, callback) {
                 api.getOfflineListings(filters, callback);
             }
@@ -76,7 +73,6 @@ define(["config", "api"], function (config, api) {
             init: function () {
                 api.setViewCache("curSymbol", "$");
             },
-           
             loadDefaultFilter: function () {
                 return;
             }
@@ -98,12 +94,6 @@ define(["config", "api"], function (config, api) {
             },
             displayListingDetailCREST: function () {
                 return null;
-            },
-            overrideOfflineType: function (id) {
-                return;
-            },
-            customTitle: function () {
-                return;
             }
         }
     };

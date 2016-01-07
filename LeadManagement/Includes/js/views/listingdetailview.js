@@ -153,18 +153,18 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              var listingType = ListingTypeEnum.ACTIVE;
              api.setViewCache("idListing", options["id"]);
              
-             if (options["id"].indexOf("-expired") > -1) {
+             if (options["id"].indexOf("expired") > -1) {
                  listingType = ListingTypeEnum.EXPIRED;
-             } else if (options["id"].indexOf("-pocket") > -1) {
+             } else if (options["id"].indexOf("pocket") > -1) {
                  listingType = ListingTypeEnum.POCKET;
                  api.setViewCache("idListing", options["id"].split("-pocket")[0]);
-             } else if (options["id"].indexOf("-offline") > -1) {
+             } else if (options["id"].indexOf("offline") > -1) {
                  listingType = ListingTypeEnum.OFFLINE;
                  api.setViewCache("offlinetype", "offline");
                  api.setViewCache("idListing", options["id"].split("-offline")[0]);
              }
              api.setViewCache("listingType", listingType);
-             api.getViewCache("addon").overrideOfflineType(options["id"]);
+             
              
              var getListingImpressions = $.proxy(this.getListingImpressions, this);
              var getListingImpressionsChart = $.proxy(this.getListingImpressionsChart, this);
@@ -214,8 +214,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              $("#btn_generateBrochure").parent().hide();
              $("#btn_workflow").parent().hide();
 
-             api.getViewCache("addon").customTitle();
-             
              UIManager.formatView(this);
 
              $("body").on("change", "#Start", function () {

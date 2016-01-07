@@ -1,14 +1,20 @@
-﻿define(["uimanager",  "mustache", "api", "modals/drip-email-new", "backbone"], function (UIManager,  Mustache, api, dripEmail) {
+﻿define(["uimanager", "addonmanager", "mustache", "api", "modals/drip-email-new", "backbone"], function (UIManager, AddonManager,  Mustache, api, dripEmail) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
-            api.setViewCache("selectedListingIds", []);
-            api.setViewCache("leads", null);
-            api.setViewCache("listingsLookup", []);
+            var me = this;
 
-            this.wizardDripEmail = null;
-            this.render(options);
+            AddonManager.getAddon(options.view, options, function (addon) {
+                api.setViewCache("addon", addon);
+                api.setViewCache("selectedListingIds", []);
+                api.setViewCache("leads", null);
+                api.setViewCache("listingsLookup", []);
+                me.wizardDripEmail = null;
+                me.render(options);
+            });
+
+
 
         },
 
@@ -180,8 +186,9 @@
                     $('td:eq(4)', nRow).html(aData.Price);
                     $('td:eq(5)', nRow).html(aData.Bedroom);
                     $('td:eq(6)', nRow).html(aData.BathsFull);
-
-                    var actionhtml = "<button class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + idPocketListing + "'><i class='icon-book'></i></button> ";
+                    
+                    var detailUrl = "/ListingDetail/" + aData.IdListing + "-pocket" + "?referer=" + location.pathname.replace('/', '');
+                    var actionhtml = "<a href='"+detailUrl+"' class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + idPocketListing + "'><i class='icon-book'></i></a> ";
                     actionhtml += " <button class='tip btn btn-gold btn-listing-detail' title='Edit' data-id='" + aData.IdListing + "'><i class='icon-edit'></i></button>";
 
                     $('td:eq(7)', nRow).html(actionhtml);
@@ -261,7 +268,7 @@
         navigateToDetail: function (e) {
             var id = String($(e.currentTarget).closest(".btn-listing-detail").data("id")); //really??? it returns number and brakes on indexOf - wow...
             if (id.indexOf("pocket") > -1) {
-                UIManager.navigateTo("ListingDetail", { id: id });
+                UIManager.navigateTo("ListingDetail", { id: id, referer: location.pathname.replace('/', '') });
             } else {
                 UIManager.navigateTo("PocketListingDetail", { id: id });
             }

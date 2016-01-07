@@ -1,12 +1,16 @@
-﻿define(["uimanager", "api", "backbone"], function (UIManager, api) {
+﻿define(["uimanager", "addonmanager", "api", "backbone"], function (UIManager, AddonManager, api) {
     return Backbone.View.extend({
         el: "#mainContentView",
-
         initialize: function (options) {
-            api.setViewCache("activeEmail", null);
-            api.setViewCache("totalEmail", null);
-            api.setViewCache("id", options.id);
-            this.render(options);
+            var me = this;
+            AddonManager.getAddon(options.view, options, function (addon) {
+                api.setViewCache("addon", addon);
+                api.setViewCache("activeEmail", null);
+                api.setViewCache("totalEmail", null);
+                api.setViewCache("id", options.id);
+                me.render(options);
+                UIManager.formatView(me);
+            });
         },
 
         render: function (options) {
@@ -124,9 +128,10 @@
                                     });
 
                                 api.setViewCache("totalEmail", total);
-                                console.log(data);
+
                                 me.$el.html(UIManager.getTemplate({ template: "massemaildetail", data: data }));
-                                UIManager.formatView(this);
+                                UIManager.formatView(me);
+
 
                                 $(".easy-pie-chart").easyPieChart({
                                     lineWidth: 8,
@@ -139,6 +144,8 @@
 
 
                             }
+                           
+
                         });
                     }
 
@@ -178,14 +185,14 @@
             var name = $target.find("a").attr("class");
 
             $("#emailDetail").find("#btnToCSV").data("verifiedstatus", name);
-            
+
             var html = $target.find("a").data("email");
             var value = parseFloat($target.find("a").data("value"));
 
             if (api.getViewCache("activeEmail") == name) return false;
-            
+
             else {
-                
+
                 $(".easy-pie-chart").data('easyPieChart').update(Math.round(value / api.getViewCache("totalEmail") * 100));
                 $(".easy-pie-chart").find("span").html(html);
 

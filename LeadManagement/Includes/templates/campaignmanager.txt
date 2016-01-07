@@ -2,7 +2,7 @@
     <div class="row">
         <div class="area-top clearfix">
             <div class="pull-left header">
-                <h3 class="title"><i class="icon-bullhorn"></i>Listing Alert</h3>                
+                <h3 class="title"><i class="icon-bullhorn"></i></h3>                
             </div>
 
            
@@ -29,7 +29,7 @@
 
             <div class="breadcrumb-button">
                 <span class="breadcrumb-label">
-                    <i class="icon-bullhorn"></i> Listing Alert
+                    <i class="icon-bullhorn"></i>
                 </span>
                 <span class="breadcrumb-arrow">
                     <span></span>

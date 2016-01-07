@@ -1,9 +1,15 @@
-﻿define(["uimanager", "mustache", "api", "backbone"], function (UIManager, Mustache, api) {
+﻿define(["uimanager", "addonmanager", "mustache", "api", "backbone"], function (UIManager, AddonManager, Mustache, api) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
-            this.render(options);
+            var me = this;
+
+            AddonManager.getAddon(options.view, options, function (addon) {
+                api.setViewCache("addon", addon);
+                me.render(options);
+            });
+
         },
 
         render: function (options) {
@@ -165,8 +171,9 @@
                     $('td:eq(2)', nRow).html(aData.Price);
                     $('td:eq(3)', nRow).html(aData.Bedroom);
                     $('td:eq(4)', nRow).html(aData.BathsFull);
+                    var detailUrl = "/ListingDetail/" + aData.IdListing + "-expired" + "?referer=" + location.pathname.replace('/', '');
 
-                    var actionhtml = "<button class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + aData.IdListing + "'><i class='icon-book'></i></button>";
+                    var actionhtml = "<a href='" + detailUrl + "' class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + aData.IdListing + "'><i class='icon-book'></i></a>";
                     $('td:eq(5)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
                 }
@@ -177,7 +184,7 @@
 
         navigateToDetail: function (e) {
             var id = $(e.currentTarget).closest(".btn-listing-detail").data("id");
-            UIManager.navigateTo("ListingDetail", { id: id + "-expired" });
+            UIManager.navigateTo("ListingDetail", { id: id + "-expired", referer: location.pathname.replace('/', '') });
         }
     });
 

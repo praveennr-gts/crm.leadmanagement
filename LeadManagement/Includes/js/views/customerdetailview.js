@@ -1,22 +1,27 @@
-﻿define(["mustache", "uimanager", "api", "mobile", "config", "modals/workflow-manager", "modals/lead-chart", "modals/drip-email-new", "modals/upload-protected-manager", "modals/calendar-manager", "modals/contact-manager", "backbone", "ckeditor-jquery"], function (Mustache, UIManager, api, mobile, config, workflowManager, leadchart, dripEmail, protectedUpload, calendarManager, contactManager) {
+﻿define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "modals/workflow-manager", "modals/lead-chart", "modals/drip-email-new", "modals/upload-protected-manager", "modals/calendar-manager", "modals/contact-manager", "backbone", "ckeditor-jquery"], 
+    function (Mustache, UIManager, AddonManager, api, mobile, config, workflowManager, leadchart, dripEmail, protectedUpload, calendarManager, contactManager) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
-            api.setViewCache("contactContext", null);
-            api.setViewCache("leadContext", null);
+            var me = this;
+            AddonManager.getAddon(options.view, options, function (addon) {
+                api.setViewCache("addon", addon);
+                api.setViewCache("contactContext", null);
+                api.setViewCache("leadContext", null);
 
-            if (options.id.indexOf("-vendor") > 0) {
-                api.setViewCache("type", "Vendor");
-                api.setViewCache("idLead", options.id.split("-vendor")[0]);
-            } else {
-                api.setViewCache("type", "Customer");
-                api.setViewCache("idLead", options.id);
-            }
+                if (options.id.indexOf("-vendor") > 0) {
+                    api.setViewCache("type", "Vendor");
+                    api.setViewCache("idLead", options.id.split("-vendor")[0]);
+                } else {
+                    api.setViewCache("type", "Customer");
+                    api.setViewCache("idLead", options.id);
+                }
 
-            api.setViewCache("colorArr", [{ Key: "Contract Received", Value: "#E8EEF1" }, { Key: "Beta Site Delivered", Value: "#6BAED6" }, { Key: "Site Implementation Deliverables Received", Value: "#5198CB" }, { Key: "Soft Launch Delivered", Value: "#A1D99B" }, { Key: "Site Launched", Value: "#4da944"}]);
+                api.setViewCache("colorArr", [{ Key: "Contract Received", Value: "#E8EEF1" }, { Key: "Beta Site Delivered", Value: "#6BAED6" }, { Key: "Site Implementation Deliverables Received", Value: "#5198CB" }, { Key: "Soft Launch Delivered", Value: "#A1D99B" }, { Key: "Site Launched", Value: "#4da944"}]);
 
-            this.render(options);
+                me.render(options);
+            });
         },
 
         render: function (options) {

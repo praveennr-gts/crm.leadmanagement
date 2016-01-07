@@ -18,6 +18,24 @@
     };
 
 
+    UIManager.formatNavbar = function () {
+        var navbaractivelink = $(".primary-sidebar li.active").last();
+        if (navbaractivelink.length > 0) {
+            $("#mainContentView .header h3.title").text(navbaractivelink.text());
+            $("#breadcrumbs .breadcrumb-button").last().find(".breadcrumb-label").text(navbaractivelink.text());
+        }
+
+        var referer = "";
+        var regex = new RegExp("[\\?&]referer=([^&#]*)");
+        var results = regex.exec(location.search);
+        if (results !== null) {
+            referer = decodeURIComponent(results[1].replace(/\+/g, " "));
+            $("#breadcrumbs .breadcrumb-button a").last().data("ref", referer);
+            var label = $(".primary-sidebar a[data-ref='" + referer + "']").text();
+            $("#breadcrumbs .breadcrumb-button a").last().find(".breadcrumb-label").text(label);
+        }
+    };
+
     UIManager.formatView = function (view) {
         view.$(".uniform").uniform();
         view.$(".chzn-select").select2();
@@ -25,17 +43,9 @@
             checkboxClass: 'icheckbox_flat-aero',
             radioClass: 'iradio_flat-aero'
         });
+
         view.$(".editable").editable();
-
-        /*$.each($(".customtitle"), function (ind, ele) {
-            var navbaractivelink = $(".primary-sidebar ul li").find(".active");
-            if (navbaractivelink.length > 0) {
-                $(ele).text($(".primary-sidebar ul li").find(".active").text());
-            }
-        });*/
-
-
-
+        view.trigger("onSubviewRenderCompleted");
     };
 
     UIManager.setNotification = function (notification) {
@@ -45,8 +55,6 @@
             $("#Leads").addClass("new-alert");
         } else { $("#Leads").removeClass("new-alert"); }
     };
-
-
 
     UIManager.setPageTitle = function (viewname, id) {
         var displayViewName = "Xcelerate";
@@ -92,7 +100,6 @@
             displayViewName = titleLookup[viewname.toLowerCase()].replace("Lead", "Transaction") + " - Xcelerate";
         }
         else {
-
             displayViewName = titleLookup[viewname.toLowerCase()] + " - Xcelerate";
         }
 
@@ -151,13 +158,14 @@
             container.html(html);
         }
     };
+
     UIManager.setupNavbar = function (view, name, id, restrictedViews) {
 
         if (restrictedViews && restrictedViews.length > 0) {
             $.each(restrictedViews, function (ind, ele) {
                 $(".primary-sidebar  a[data-ref^='" + ele + "']").parent().remove();
             });
-            
+
             $.each($(".primary-sidebar li.dark-nav"), function (i, eleLI) {
                 var navlinks = $(eleLI).find("a");
                 var remove = true;
@@ -412,16 +420,16 @@
             }
             if (sublist && sublist.hasClass("collapse"))
                 sublist.removeClass("collapse").addClass("in");
-        });
 
+        });
 
 
         $("#ios-footer .btn-group a.link").each(function () {
             if (name == ($(this).data("ref") + "view")) $(this).addClass("active");
         });
 
-
         UIManager.subview = view;
+        console.log("Completed Inside");
     };
 
     UIManager.masterView = null;
@@ -462,6 +470,10 @@
             else if ("tag" in params)
                 url = "/" + view + "#" + params.tag;
 
+
+            if ("referer" in params) {
+                url += "?referer=" + params.referer;
+            }
             window.open(url, (newWindow) ? "_blank" : "_self");
         }
     };
@@ -493,23 +505,21 @@
 
     UIManager.getTemplate = function (params) {
         return getTemplateAjax(params);
+        //the navbarlink is only opened when you are on manager page
+
     };
 
     var modals = {};
-
 
     // Load existing modals
     UIManager.getModal = function (name, defaults, callback) {
         //remove all event listener on .btn-once -- for reusable modal only.
         //TODO: should we remove validation once we reopen ?
-
         var modal = modals[name];
-
         if (modal) {
             modal.find(".btn-once").off();
             setupModal(modal, defaults, callback);
         }
-
         return modal;
     };
 
@@ -749,6 +759,7 @@
 
         var container = $("<div />");
         container.html(Mustache.render(template, options.data));
+
 
         var idPermissionGroup = api.getPermissionGroup();
         if (idPermissionGroup) {

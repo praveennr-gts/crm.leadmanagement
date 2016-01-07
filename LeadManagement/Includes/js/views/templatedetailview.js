@@ -1,15 +1,18 @@
-﻿define(["uimanager", "api", "modals/drip-email-new", "modals/generate-template", "config", "backbone", "ckeditor-jquery"], function (UIManager, api, dripEmail, generateTemplate, config) {
+﻿define(["uimanager", "addonmanager", "api", "modals/drip-email-new", "modals/generate-template", "config", "backbone", "ckeditor-jquery"], function (UIManager,AddonManager, api, dripEmail, generateTemplate, config) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
-            this.render(options);
-            this.id = options.id;
-            api.setViewCache("ckeditor", null);
-            api.setViewCache("iframe", null);
-            api.setViewCache("IdEmailTemplateType", null);
-
-            this.wizardDripEmail = null;
+            var me = this;
+            AddonManager.getAddon(options.view, options, function (addon) {
+                api.setViewCache("addon", addon);
+                api.setViewCache("ckeditor", null);
+                api.setViewCache("iframe", null);
+                api.setViewCache("IdEmailTemplateType", null);
+                me.id = options.id;
+                me.wizardDripEmail = null;
+                me.render(options);
+            });
         },
 
         render: function (options) {
@@ -51,12 +54,13 @@
                     options = $.extend(options, { "update": (result.AllowUpdate != "N"), "studio": templateStudio });
 
                     this.$el.html(UIManager.getTemplate({ template: "templatedetail", data: options }));
-
+                    UIManager.formatView(this);
+                    
                     $("#templateDetails").deserializeJSON(result);
                     $("#templateDetails").find(".btn-group .btn input[type='radio']:checked").closest('.btn').addClass("active");
                     $("#templateName").html(result.Name);
                     //500 is for templates created with template studio
-                    if (result.IdEmailTemplateType !== 500){
+                    if (result.IdEmailTemplateType !== 500) {
                         this.$el.find('.js-template-details').attr('studio', false);
                         api.setViewCache("ckeditor", CKEDITOR.replace("myEditor", {
                             customConfig: '../ckeditor/config_full.js'
@@ -131,15 +135,15 @@
             });
         },
 
-        editTemplate: function(){
+        editTemplate: function () {
             var d = this.$el.find(".js-template-details");
-            var params = { 
+            var params = {
                 "title": "",
                 "Name": d.find("input[name='Name']").val(),
-                "IdEmailTemplateGroup": (d.find("#IdEmailTemplateGroup").val() == undefined ? 0 : d.find("#IdEmailTemplateGroup").val()), 
-                "DefaultCC": d.find("input[name='DefaultCC']").val(), 
-                "DefaultBCC": d.find("input[name='DefaultBCC']").val(), 
-                "Subject": d.find("input[name='Subject']").val(), 
+                "IdEmailTemplateGroup": (d.find("#IdEmailTemplateGroup").val() == undefined ? 0 : d.find("#IdEmailTemplateGroup").val()),
+                "DefaultCC": d.find("input[name='DefaultCC']").val(),
+                "DefaultBCC": d.find("input[name='DefaultBCC']").val(),
+                "Subject": d.find("input[name='Subject']").val(),
                 IsShared: d.find("input[name='IsShared']").val()
             };
             var html = d.find('iframe').contents().find('html body').html();
@@ -161,7 +165,7 @@
         },
 
         sendTestEmail: function () {
-            var modal = UIManager.loadModal('modal-test-email', 
+            var modal = UIManager.loadModal('modal-test-email',
                 $.extend({ title: "Send test email" }),
                 {},
                 function (formData, modalComplete) {
@@ -171,26 +175,26 @@
                             "subject": $("#templateDetails").find("input[name='Subject']").val(),
                             "to": modal.find('input[name="Name"]').val(),
                             "defaultFrom": api.getViewCache("defaultFrom"),
-                            "body": (api.getViewCache("IdEmailTemplateType") == 500) ? api.getViewCache("iframe") : api.getViewCache("ckeditor").getData() 
+                            "body": (api.getViewCache("IdEmailTemplateType") == 500) ? api.getViewCache("iframe") : api.getViewCache("ckeditor").getData()
                         },
                         $(".btn-preview > span"),
-                        $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), 
+                        $("<span/>").append("<i class='icon-spinner icon-spin'></i>"),
                         function (result) {
                             modalComplete(result);
                         }
                     );
-            });
+                });
 
             modal.modal("show");
-            
-            
+
+
         },
 
         updateTemplate: function () {
             var templateDetails = $("#templateDetails");
 
             if (templateDetails.validationEngine("validate")) {
-                var body = (api.getViewCache("IdEmailTemplateType") == 500) ? api.getViewCache("iframe") : api.getViewCache("ckeditor").getData(); 
+                var body = (api.getViewCache("IdEmailTemplateType") == 500) ? api.getViewCache("iframe") : api.getViewCache("ckeditor").getData();
                 var params = $.extend({}, templateDetails.serializeObject(), { IdEmailTemplate: this.id, Body: body });
 
                 api.updateTemplate(params, function (response) {

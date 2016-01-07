@@ -49,7 +49,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
 
                 api.getViewCache("addon").init();
 
-                UIManager.formatView(this);
+                UIManager.formatView(view);
 
                 $("#leadsummary [data-toggle=crm-buttons]").data("action", getCountChart);
 

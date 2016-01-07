@@ -1,9 +1,15 @@
-﻿define(["uimanager", "api", "backbone"], function (UIManager, api) {
+﻿define(["uimanager", "addonmanager", "api", "backbone"], function (UIManager, AddonManager, api) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
-            this.render(options);
+            var me = this;
+
+            AddonManager.getAddon(options.view, options, function (addon) {
+                api.setViewCache("addon", addon);
+                me.render(options);
+            });
+
         },
 
         render: function (options) {

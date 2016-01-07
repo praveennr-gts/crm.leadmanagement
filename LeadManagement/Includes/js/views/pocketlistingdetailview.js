@@ -1,18 +1,23 @@
-﻿define(["uimanager", "api", "backbone"], function (UIManager, api) {
+﻿define(["uimanager", "addonmanager","api", "backbone"], function (UIManager,AddonManager, api) {
 
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
-            api.setViewCache("idListing", options.id);
-            api.setViewCache("photos", []);
-            if (options.id > 0) {
-                api.setViewCache("action", "Update");
-            } else {
-                api.setViewCache("action", "Add");
-            }
 
-            this.render(options);
+            var me = this;
+            AddonManager.getAddon(options.view, options, function (addon) {
+                api.setViewCache("addon", addon);
+                api.setViewCache("idListing", options.id);
+                api.setViewCache("photos", []);
+                if (options.id > 0) {
+                    api.setViewCache("action", "Update");
+                } else {
+                    api.setViewCache("action", "Add");
+                me.render(options);
+            });
+            
+            
         },
 
         events: {

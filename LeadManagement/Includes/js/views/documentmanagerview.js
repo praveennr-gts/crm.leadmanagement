@@ -1,11 +1,20 @@
-﻿define(["uimanager", "api", "mobile", "config", "mustache", "modals/upload-manager", "backbone"], function (UIManager, api, mobile, config, Mustache, publicUpload) {
+﻿define(["uimanager","addonmanager", "api", "mobile", "config", "mustache", "modals/upload-manager", "backbone"], function (UIManager,AddonManager, api, mobile, config, Mustache, publicUpload) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
-            this.render(options);
-            this.file = new publicUpload({ IdFileType: FileTypeEnum.DOCUMENT });
-            api.setViewCache("file", this.file); //just in case..
+
+            var me = this;
+
+            AddonManager.getAddon(options.view, options, function (addon) {
+                api.setViewCache("addon", addon);
+                me.file = new publicUpload({ IdFileType: FileTypeEnum.DOCUMENT });
+                api.setViewCache("file", me.file); //just in case..
+                me.render(options);
+            });
+            
+            
+            
         },
 
         render: function (options) {

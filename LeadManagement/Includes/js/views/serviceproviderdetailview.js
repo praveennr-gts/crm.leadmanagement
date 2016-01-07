@@ -1,11 +1,20 @@
-﻿define(["mustache", "uimanager", "api", "modals/serviceprovider-manager", "backbone", "star-rating"], function (Mustache, UIManager, api, serviceProviderManager) {
+﻿define(["mustache", "uimanager", "addonmanager", "api", "modals/serviceprovider-manager", "backbone", "star-rating"], 
+    function (Mustache, UIManager,AddonManager, api, serviceProviderManager) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
-            api.setViewCache("contactContext", null);
-            api.setViewCache("idServiceProvider", options.id);
-            this.render(options);
+
+            var me = this;
+
+            AddonManager.getAddon(options.view, options, function (addon) {
+                api.setViewCache("addon", addon);
+                api.setViewCache("contactContext", null);
+                api.setViewCache("idServiceProvider", options.id);
+                me.render(options);
+            });
+           
+           
         },
 
         render: function (options) {

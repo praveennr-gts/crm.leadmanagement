@@ -3,8 +3,8 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
         el: "#mainContentView",
 
         initialize: function (options) {
-
             var me = this;
+            
             AddonManager.getAddon(options.view, options, function (addon) {
                 api.setViewCache("addon", addon);
                 api.setViewCache("selectedListingIds", []);
@@ -15,6 +15,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                 api.setViewCache("selectedMLSListings", []);
                 api.setViewCache("agentListings", (options["id"] == "AgentListings"));
                 api.setViewCache("companyListings", (options["id"] == "CompanyListings"));
+
                 me.filter = null;
                 me.wizardDripEmail = null;
                 me.render(options);
@@ -37,7 +38,6 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             api.getViewCache("addon").init();
             api.getViewCache("addon").loadDefaultFilter();
             this.loadLastFilter();
-
             return this;
         },
 
@@ -67,6 +67,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                 enableXcelerateConnect: enableXcelerateConnect
             });
             this.$el.html(UIManager.getTemplate({ template: "listingmanager", data: options }));
+            console.log("render view completed");
 
             UIManager.formatView(this);
             $('#myListings tr').click(function () {
@@ -101,8 +102,8 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                             loadCallback(result, callback);
                         }
                     };
-                    
-                    
+
+
                     if (options["id"] == "AgentListings") {
                         api.getMyListings(filters, listingsCallback);
                     }
@@ -195,6 +196,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             this.$el.html(UIManager.getTemplate({ template: "listingmanager", data: options }));
 
             UIManager.formatView(this);
+
             $('#myListings tr').click(function () {
                 $(this).toggleClass('row_selected');
             });
@@ -287,8 +289,8 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                     $('td:eq(5)', nRow).html(aData.Price);
                     $('td:eq(6)', nRow).html(aData.Bedroom);
                     $('td:eq(7)', nRow).html(aData.BathsFull);
-
-                    var actionhtml = "<a href='/ListingDetail/" + aData.IdListing + "' class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + aData.IdListing + "'><i class='icon-book'></i></a>";
+                    var detailUrl = "/ListingDetail/" + aData.IdListing + "?referer=" + location.pathname.replace('/', '');
+                    var actionhtml = "<a href='" + detailUrl + "' class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + aData.IdListing + "'><i class='icon-book'></i></a>";
                     $('td:eq(9)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
                 }
@@ -839,7 +841,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
         navigateToDetail: function (e) {
             var id = $(e.currentTarget).closest(".btn-listing-detail").data("id");
             if (e.ctrlKey && !config.isMobile) return false;
-            UIManager.navigateTo("ListingDetail", { id: id }, e.ctrlKey);
+            UIManager.navigateTo("ListingDetail", { id: id, referer: location.pathname.replace('/', '') }, e.ctrlKey);
 
         }
     });

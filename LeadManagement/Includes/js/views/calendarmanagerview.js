@@ -1,16 +1,22 @@
-﻿define(["mustache", "uimanager", "api", "mobile", "modals/calendar-manager", "config", "backbone"], function (Mustache, UIManager, api, mobile, calendarManager, config) {
+﻿define(["mustache", "uimanager", "addonmanager", "api", "mobile", "modals/calendar-manager", "config", "backbone"], 
+    function (Mustache, UIManager,AddonManager, api, mobile, calendarManager, config) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
         initialize: function (options) {
-            this.render(options);
+
+            var me = this;
+            AddonManager.getAddon(options.view, options, function (addon) {
+                api.setViewCache("addon", addon);
+                me.render(options);
+            });
 
         },
 
         render: function (options) {
             var editEvent = $.proxy(this.editEvent, this);
             var updateEvent = $.proxy(this.updateEvent, this);
-           
+
             var setAllDay = { "N": false, "Y": true };
 
             this.$el.html(UIManager.getTemplate({ template: "calendarmanager", data: options }));
@@ -63,7 +69,7 @@
                                     }
                                     if ($(".iButton-icons").is(":checked")) element.css("visibility", "visible");
                                 }
-                                
+
                             },
                             eventClick: function (event) {
                                 if (event.eventType == "calendar") {
@@ -98,17 +104,17 @@
                                         sourceArr.push({
                                             eventType: "showing",
                                             title: l.ListingTitle + " [SHOWING]",
-                                            start: new Date(l.StartDate), 
+                                            start: new Date(l.StartDate),
                                             end: new Date(l.EndDate),
                                             IdListing: l.IdListing,
                                             backgroundColor: "#8fae53",
                                             editable: false,
-                                            className:"showing",
+                                            className: "showing",
                                             allDay: false
                                         });
                                     });
-                                    
-                                } 
+
+                                }
                             }
                             setUpCalendar(sourceArr);
                         });

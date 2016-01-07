@@ -58,7 +58,6 @@
             options = $.extend({}, options, { agentListings: (options["id"] == "AgentListings"), enableXcelerateConnect: enableXcelerateConnect });
             this.$el.html(UIManager.getTemplate({ template: "offlinelistingmanager", data: options }));
 
-            api.getViewCache("addon").customTitle();
             UIManager.formatView(this);
             $('#myListings tr').click(function () {
                 $(this).toggleClass('row_selected');
@@ -173,7 +172,6 @@
         renderMobile: function (options) {
 
             this.$el.html(UIManager.getTemplate({ template: "listingmanager", data: options }));
-            api.getViewCache("addon").customTitle();
             UIManager.formatView(this);
             $('#myListings tr').click(function () {
                 $(this).toggleClass('row_selected');
@@ -266,8 +264,8 @@
                     $('td:eq(5)', nRow).html(aData.Price);
                     $('td:eq(6)', nRow).html(aData.Bedroom);
                     $('td:eq(7)', nRow).html(aData.BathsFull);
-
-                    var actionhtml = "<button class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + aData.IdListing + "'><i class='icon-book'></i></button>";
+                    var detailUrl = "/ListingDetail/" + aData.IdListing + "-offline" + "?referer=" + location.pathname.replace('/', '');
+                    var actionhtml = "<a  href='" + detailUrl + "' class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + aData.IdListing + "'><i class='icon-book'></i></a>";
                     $('td:eq(8)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
                 }
@@ -771,7 +769,9 @@
 
         navigateToDetail: function (e) {
             var id = $(e.currentTarget).closest(".btn-listing-detail").data("id");
-            UIManager.navigateTo("ListingDetail", { id: id + "-" + api.getViewCache("offlinetype") });
+            if (e.ctrlKey && !config.isMobile) return false;
+            UIManager.navigateTo("ListingDetail", { id: id + "-" + "offline", referer: location.pathname.replace('/', '') }, e.ctrlKey);
+
         }
     });
 

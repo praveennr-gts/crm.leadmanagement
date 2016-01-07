@@ -23,8 +23,16 @@
             this.$el.html(UIManager.getTemplate({ template: template, data: options }));
             var myview = "views/" + options.view;
 
+            var me = this;
+
             require([myview], function (View) {
-                UIManager.setupNavbar(new View(options), options.view, options.id, options.RestrictedViews);
+                var subview = new View(options);
+                me.listenTo(subview, "onSubviewRenderCompleted", function () {
+                    console.log("onSubviewRenderCompleted");
+                    UIManager.setupNavbar(subview, options.view, options.id, options.RestrictedViews);
+                    console.log("onSetupNavbarCompleted");
+                    UIManager.formatNavbar();
+                });
             });
 
             UIManager.formatView(this);

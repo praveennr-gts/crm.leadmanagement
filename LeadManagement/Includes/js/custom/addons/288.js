@@ -3,18 +3,7 @@
     var listingmanagerview = {};
     var listingdetailview = {};
 
-    listingdetailview.overrideOfflineType = function (id) {
 
-        if (id.indexOf("-myoffline") > -1) {
-            api.setViewCache("listingType", ListingTypeEnum.OFFLINE);
-            api.setViewCache("offlinetype", "myoffline");
-            api.setViewCache("idListing", id.split("-myoffline")[0]);
-        } else if (id.indexOf("-dboffline") > -1) {
-            api.setViewCache("listingType", ListingTypeEnum.OFFLINE);
-            api.setViewCache("offlinetype", "dboffline");
-            api.setViewCache("idListing", id.split("-dboffline")[0]);
-        }
-    };
 
     listingmanagerview.loadDefaultFilter = function () {
 
@@ -91,39 +80,13 @@
         api.setViewCache("offlinetype", offlinetype);
     };
 
-    offlinelistingmanagerview.customTitle = function () {
-        getCustomTitle();
-    };
-
+    
     var leaddetailview = {};
     leaddetailview.init = function () {
         initListingFilter();
     };
-    listingdetailview.customTitle = function () {
-        getCustomTitle();
-    };
-    listingmanagerview.customTitle = function () {
-        
-    };
-
-    function getCustomTitle() {
-        var flag = api.getViewCache("offlinetype");
-        if (flag) {
-            var title;
-            if (flag == "myoffline") {
-                title = "My Private";
-            } else if (flag == "dboffline") {
-                title = "DB Private";
-            }
-            $.each($(".customtitle"), function (ind, ele) {
-                $(ele).text(title);
-            });
-            $.each($(".customlink"), function (ind, ele) {
-                $(ele).data("ref", flag + "listingmanager");
-            });
-        }
-    }
-
+    
+    
     function initListingFilter() {
         api.setViewCache("filterDefaults", {
             "lifestyle": "",
