@@ -91,5 +91,9 @@ namespace Gabriels.CRM.LeadManagement
            ProcessStatus = (Record.Table.Columns.Contains("ProcessStatus")) ? Convert.ToInt32(Record["ProcessStatus"]) : 0;
            DateCreated = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToString(Record["DateCreated"]) : "";
        }
+       public CampaignReciepientGroups()
+       {
+           
+       }
    }
 }

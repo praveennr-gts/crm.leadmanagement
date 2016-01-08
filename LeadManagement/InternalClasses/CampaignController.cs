@@ -832,7 +832,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 DataSet groups = DbHelperSQL.RunProcedure("usp_CRM_GetCampaignMassEmailById", parameters, "groups");
 
-                if (groups != null)
+                if (groups != null && groups.Tables.Count > 0)
                 {
                     return new CampaignReciepientGroups(groups.Tables[0].Rows[0]);
                 }
@@ -843,7 +843,7 @@ namespace Gabriels.CRM.LeadManagement
                 ExceptionLogger.LogException(new CRMException(String.Format("CRM Getting MassEmailCampaign Reciepient Groups Details for {0} Error ", IdCampaign), ex));
             }
 
-            return null; 
+            return new CampaignReciepientGroups(); 
         }
     }
 
