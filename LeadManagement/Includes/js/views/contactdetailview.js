@@ -74,7 +74,7 @@
 
         deleteContact: function () {
             var params = $.extend({}, { idcontact: api.getViewCache("idContact") });
-            var modal = UIManager.loadModal('modal-delete-contact', { "title": "Delete Contact" }, {},
+            var modal = UIManager.loadModal('modal-delete', { "title": "Delete Contact", prompt: "Delete user contact?" }, {},
                 function (formData, modalComplete) {
                     api.deleteContact(params, function (result) {
                         modalComplete(result);

@@ -164,7 +164,7 @@
         },
         deleteMassEmailCampaign: function (e) {
             var id = $(e.currentTarget).closest("button").data("id");
-            var modal = UIManager.loadModal('modal-delete-campaign', { "title": "Delete Mass Email Campaign", "campaign": "mass email campaign" }, {},
+            var modal = UIManager.loadModal('modal-delete', { "title": "Delete Mass Email Campaign", "prompt": "Are you sure you want to delete mass email campaign?" }, {},
                 function (formData, modalComplete) {
                     var params = $.extend({}, { idcampaign: id, status: false, campaigntype: CampaignTypeEnum.MASSEMAIL });
                     api.updateCampaignStatus(params, function (result) {

@@ -156,11 +156,14 @@ namespace LeadManagement.Includes.ajax
                 #region PocketListingDetail
                 case PageAction.PocketListingDetail:
                     {
-                        Dictionary<string, string> source = (ActionParameters.GetInt("idlisting")>0)?curLoginUser.GetPocketListing(ActionParameters.GetInt("idlisting")).GetSource():null;
+                        Listing l = curLoginUser.GetPocketListing(ActionParameters.GetInt("idlisting"));
+                        Dictionary<string, string> source = null;
+                        if (l != null)
+                        {
+                            source = l.GetSource();
+                        }
                         
-                        //ProcessActionResult filters = curLoginUser.ProcessAction(PageAction.GetSearchFilters, null);
                         Dictionary<string, List<KeyValuePair<string, string>>> filters = curLoginUser.GetSearchFilters();
-                       
                         string fileServiceUrl = LeadManagementHelper.FileServiceUrl;
 
                         if (filters.Count > 0)
@@ -226,6 +229,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+                
                 #region Detail
                 case PageAction.Detail:
                     {
@@ -321,6 +325,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.AddShowing:
                 case PageAction.DeleteShowing:
                 case PageAction.AddPocketListing:
+                case PageAction.DeletePocketListing:
                 case PageAction.UpdatePocketListing:
                     {
                         result = curLoginUser.ProcessAction(Action, ActionParameters);

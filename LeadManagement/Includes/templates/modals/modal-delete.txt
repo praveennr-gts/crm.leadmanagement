@@ -8,7 +8,7 @@
             <div class="modal-body">
                 <form class="form-horizontal fill-up separate-sections" >
                     <div style="margin-bottom:0 !important">
-                        Delete user contact?
+                        <label>{{prompt}}</label>
                     </div>
                 </form>
             </div>

@@ -1,4 +1,4 @@
-﻿define(["uimanager", "addonmanager", "mustache", "api", "modals/drip-email-new", "backbone"], function (UIManager, AddonManager,  Mustache, api, dripEmail) {
+﻿define(["uimanager", "addonmanager", "mustache", "api", "modals/drip-email-new", "backbone"], function (UIManager, AddonManager, Mustache, api, dripEmail) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -56,7 +56,7 @@
                 api.setViewCache("listingsLookup", result);
                 callback({ "data": result });
             }, this);
-            
+
             var myListings = $("#myListings table").DataTable({
                 "autoWidth": false,
                 "lengthChange": false,
@@ -77,7 +77,8 @@
                 "columns": [
                     { "data": null, "width": "40px" },
                     { "data": "PropertyThumbnail", "width": "84px" },
-                    { "data": "AddressDisplay" },
+                    { "data": "AddrCity" },
+                    { "data": null, "width": "250px" },
                     { "data": "DecodePropertyType", "width": "150px" },
                     { "data": "Price", "width": "150px" },
                     { "data": "Bedroom", "width": "70px" },
@@ -85,7 +86,7 @@
                     { "data": null, "width": "100px" }
                 ],
                 "columnDefs": [
-                    { "orderable": false, "targets": [7] },
+                    { "orderable": false, "targets": [3, 7] },
                     { "className": "center", "targets": [7] }
                 ],
                 "rowCallback": function (nRow, aData) {
@@ -162,11 +163,16 @@
             }
 
             $('td:eq(0)', nRow).html('<input type="checkbox" ' + checked + ' class="icheck" id="' + aData.IdListing + '" data-address="' + aData.AddressDisplay + '"/>');
-
+            var contactInfo = [];
+            var actionhtml = "";
             if (isMobile) {
                 $(nRow).addClass("checkRow");
-                $('td:eq(1)', nRow).html(aData.AddressDisplay);
-                var actionhtml = "<button class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + aData.IdListing + "'><i class='icon-book'></i></button>";
+
+                contactInfo.push(aData.ContactName);
+                contactInfo.push(aData.ContactEmail);
+                contactInfo.push(aData.ContactPhone);
+                $('td:eq(2)', nRow).html(contactInfo.join());
+                actionhtml = "<button class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + aData.IdListing + "'><i class='icon-book'></i></button>";
                 $('td:eq(2)', nRow).html(actionhtml);
                 $(nRow).find(".tip").tooltip("destroy").tooltip();
             } else {
@@ -181,17 +187,26 @@
                     } else {
                         $('td:eq(1)', nRow).html("<img  src='" + aData.PropertyThumbnail + "' class='thumb'>");
                     }
-                    $('td:eq(2)', nRow).html('<a style="text-decoration:underline" class="text-info btn-listing-detail" data-id="' + aData.IdListing + '" href="javascript:void(0);">' + aData.AddressDisplay + '</a>');
-                    $('td:eq(3)', nRow).html(aData.DecodePropertyType);
-                    $('td:eq(4)', nRow).html(aData.Price);
-                    $('td:eq(5)', nRow).html(aData.Bedroom);
-                    $('td:eq(6)', nRow).html(aData.BathsFull);
+                    //$('td:eq(2)', nRow).html('<a style="text-decoration:underline" class="text-info btn-listing-detail" data-id="' + aData.IdListing + '" href="javascript:void(0);">' + aData.AddressDisplay + '</a>');
+
+                    contactInfo.push(aData.ContactName);
+                    contactInfo.push(aData.ContactEmail);
+                    contactInfo.push(aData.ContactPhone);//should we format?
                     
+                    contactInfo = contactInfo.filter(function (c) {
+                        return c !== null && c !== '' && typeof (c) !== "undefined";
+                    });
+                    $('td:eq(3)', nRow).html(contactInfo.join(", ")||"N/A");
+                    $('td:eq(4)', nRow).html(aData.DecodePropertyType);
+                    $('td:eq(5)', nRow).html(aData.Price);
+                    $('td:eq(6)', nRow).html(aData.Bedroom);
+                    $('td:eq(7)', nRow).html(aData.BathsFull);
+
                     var detailUrl = "/ListingDetail/" + aData.IdListing + "-pocket" + "?referer=" + location.pathname.replace('/', '');
-                    var actionhtml = "<a href='"+detailUrl+"' class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + idPocketListing + "'><i class='icon-book'></i></a> ";
+                    actionhtml = "<a href='" + detailUrl + "' class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + idPocketListing + "'><i class='icon-book'></i></a> ";
                     actionhtml += " <button class='tip btn btn-gold btn-listing-detail' title='Edit' data-id='" + aData.IdListing + "'><i class='icon-edit'></i></button>";
 
-                    $('td:eq(7)', nRow).html(actionhtml);
+                    $('td:eq(8)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
                 }
 

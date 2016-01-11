@@ -22,6 +22,31 @@ namespace Gabriels.CRM.LeadManagement
         //"AgentDirectoryPhoneSecondaries",
         //"AgentDirectorySubDomains",
         //"AgentDirectoryTitles",
+        public string ContactName
+        {
+            get { return !_EneListing.ContainsKey("ContactName") ? "" : Convert.ToString(_EneListing["ContactName"]); }
+            set { }
+        }
+        public string ContactPhone
+        {
+            get { return !_EneListing.ContainsKey("ContactPhone") ? "" : Convert.ToString(_EneListing["ContactPhone"]); }
+            set { }
+        }
+        public string ContactEmail
+        {
+            get { return !_EneListing.ContainsKey("ContactEmail") ? "" : Convert.ToString(_EneListing["ContactEmail"]); }
+            set { }
+        }
+        public string ExpirationDate
+        {
+            get { return !_EneListing.ContainsKey("ExpirationDate") ? "" : Convert.ToString(_EneListing["ExpirationDate"]); }
+            set { }
+        }
+        public string Category
+        {
+            get { return !_EneListing.ContainsKey("Category") ? "" : Convert.ToString(_EneListing["Category"]); }
+            set { }
+        }
 
         public string DateNewGTS
         {

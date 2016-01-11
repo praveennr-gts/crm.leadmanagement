@@ -301,6 +301,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
 
             var PipelineTypeEnum = { "ACTIVE": 1, "OFFLINE": 4 };
             var listingTemplateSections = [{ Key: "Listings", Value: "Listings", Type: PipelineTypeEnum.ACTIVE },
+                
                 { Key: "Open House", Value: "OpenHouse", Type: PipelineTypeEnum.ACTIVE },
                 { Key: "Price Updated", Value: "PriceUpdated", Type: PipelineTypeEnum.ACTIVE },
                 { Key: "Just Listed", Value: "JustListed", Type: PipelineTypeEnum.ACTIVE },
@@ -312,6 +313,8 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                 { Key: "Back On Market", Value: "BackOnMarket", Type: PipelineTypeEnum.ACTIVE },
                 { Key: "Sold", Value: "Sold", Type: PipelineTypeEnum.OFFLINE }
             ];
+            
+
             var showListingTemplateSections = function (sections) {
                 sections = sections || "Listings";
                 var selectedTemplateSections = [];

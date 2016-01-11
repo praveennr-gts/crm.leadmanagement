@@ -664,8 +664,7 @@ namespace Gabriels.CRM.LeadManagement
         #region PocketListings
         public static Listing GetPocketListing(int IdListing, string AuthenticationToken)
         {
-           
-            SqlParameter[] parameters = new SqlParameter[]
+           SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@IdListing", IdListing),
                                             new SqlParameter("@AuthenticationToken", AuthenticationToken)
@@ -673,7 +672,7 @@ namespace Gabriels.CRM.LeadManagement
             try
             {
                 DataSet pListings = DbHelperSQL.RunProcedure("usp_Listing_GetPocketListingById", parameters, "pocketListing");
-                if (pListings != null)
+                if (pListings != null && pListings.Tables.Count > 0 )
                 {
                     DataRow record = pListings.Tables[0].Rows[0];
                     Listing l = new Listing(Convert.ToString(record["ListingInfo"]),
@@ -688,6 +687,7 @@ namespace Gabriels.CRM.LeadManagement
                     new CRMException(String.Format("CRM Getting Pocket listing {0} Error ", IdListing), ex));
 
             }
+            //
             return new Listing("", "", "");
 
         }
@@ -1274,6 +1274,12 @@ namespace Gabriels.CRM.LeadManagement
                
             }
             return null;
+        }
+
+        public static bool DeletePocketListing(int IdListing, string AuthenticationToken)
+        {
+            return UpdatePocketListing(IdListing, AuthenticationToken, null, "N");
+
         }
     }
 

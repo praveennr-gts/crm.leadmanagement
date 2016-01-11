@@ -2,9 +2,11 @@
     //LISTINGMANAGER
     var listingmanagerview = {};
     var listingdetailview = {};
+    var pocketlistingdetailview = {};
 
-
-
+    pocketlistingdetailview.init = function () {
+        api.setViewCache("enableMapLookup", false);
+    };
     listingmanagerview.loadDefaultFilter = function () {
 
         var recentFilters = api.loadSessionData("selectedFilters");
@@ -80,13 +82,13 @@
         api.setViewCache("offlinetype", offlinetype);
     };
 
-    
+
     var leaddetailview = {};
     leaddetailview.init = function () {
         initListingFilter();
     };
-    
-    
+
+
     function initListingFilter() {
         api.setViewCache("filterDefaults", {
             "lifestyle": "",
@@ -113,6 +115,7 @@
         offlinelistingmanagerview: offlinelistingmanagerview,
         listingdetailview: listingdetailview,
         listingmanagerview: listingmanagerview,
-        leaddetailview: leaddetailview
+        leaddetailview: leaddetailview,
+        pocketlistingdetailview: pocketlistingdetailview
     };
 });

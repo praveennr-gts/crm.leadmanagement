@@ -44,12 +44,12 @@
                     </a>
                     <span class="triangle-button orange"><i class="icon-plus"></i></span>
                 </div>
-				 <div class="col-sm-3 action-nav-button ">
+				 <!--div class="col-sm-3 action-nav-button ">
                     <a href="javascript:void(0);" id="btn_drip">                      
                         <span>Send Email</span>
                     </a>
                     <span class="label label-default sel-counter">0</span>
-                </div>
+                </div-->
                 
             </div>
         </div>
@@ -82,7 +82,8 @@
                     <thead class="show-browser">
                         <th><input type="checkbox" id="btn_checkAll" /></th>
                         <th><div>Thumbnail</div></th>
-                        <th><div>Address</div></th>
+                        <th><div>City</div></th>
+                        <th><div>Contact Info</div></th>
                         <th><div>Property Type</div></th>
                         <th><div>Price</div></th>
                         <th><div>Beds</div></th>

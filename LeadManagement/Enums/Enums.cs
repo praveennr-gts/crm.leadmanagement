@@ -246,7 +246,9 @@
         GetAgentsAllFields,
         RegisterUser,
         PushMessage,
-        ViewAllMessages
+        ViewAllMessages,
+        
+        DeletePocketListing
     }
 
     

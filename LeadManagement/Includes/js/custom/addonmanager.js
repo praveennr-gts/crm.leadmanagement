@@ -95,6 +95,12 @@ define(["config", "api"], function (config, api) {
             displayListingDetailCREST: function () {
                 return null;
             }
+        },
+        pocketlistingdetailview: {
+            init: function () {
+                api.setViewCache("ebableMapLookup", true);
+
+            }
         }
     };
 

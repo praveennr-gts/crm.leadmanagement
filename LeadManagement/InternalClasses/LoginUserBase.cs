@@ -2580,8 +2580,18 @@ namespace Gabriels.CRM.LeadManagement
                         };
 
                     #endregion
-                        
+                    #region Case DeletePocketListing
 
+                    case PageAction.DeletePocketListing:
+                        status = ListingController.DeletePocketListing(Parameters.GetInt("idlisting"),Token);
+                        return new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = (status) ? "" : "Error Deleting Listing"
+                        };
+
+                    #endregion
+                        
                         #region Case CreateFolder
 
                     case PageAction.CreateFolder:
@@ -2801,6 +2811,8 @@ namespace Gabriels.CRM.LeadManagement
                         }
                         
                         #endregion
+
+
                         
                 }
 

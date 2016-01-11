@@ -573,6 +573,10 @@ define(['config'], function (config) {
         var params = $.extend({}, { type: ListingTypeEnum.POCKET }, formData);
         apiRequest("/ajax/listings.aspx", "ViewAll", params, callback);
     };
+    api.deletePocketListing = function (formData, callback) {
+        var params = $.extend({}, { type: ListingTypeEnum.POCKET }, formData);
+        apiRequest("/ajax/listings.aspx", "DeletePocketListing", params, callback);
+    };
     api.getOfflineListings = function (formData, callback) {
         var params = $.extend({}, { type: ListingTypeEnum.OFFLINE }, formData);
         apiRequest("/ajax/listings.aspx", "ViewAll", params, callback);

@@ -55,17 +55,17 @@
 						class="form-control required" rows="8" tabindex="3"></textarea>
 					</div>
 					
-					<div class="form-group">
+					<!--div class="form-group">
 						<label for="IdWeb">Web Id (Unique Identifier)</label>
 						<input type="text" name="IdWeb" id="IdWeb" class="form-control" tabindex="4" />
-					</div>
+					</div-->
 					
 					<div class="row">
 						<div class="col-sm-6">
 						
 							<div class="form-group">
 								<label for="Channel" id="selChannel">Channel</label>
-								<select name="Channel" id="Channel"  class="uniform"  data-placeholder="Channel" tabindex="6">
+								<select name="Channel" id="Channel"  class="uniform"  data-placeholder="Channel" tabindex="4">
 								    <option value=""> -- Select Channel -- </option>
 									{{#channel}}
 									<option value="{{Value}}">
@@ -75,41 +75,54 @@
 								</select>
 								
 							</div>
+							 
 							
 						    <div class="form-group">
-								<label for="DataSourceType">Data Source Type</label>
-								<select name="DataSourceType" id="DataSourceType"  class="uniform"  tabindex="8">
-								    <option value=""> -- Select Data Source Type -- </option>
-									{{#datasourcetype}}
-									<option value="{{Value}}">
-										{{Key}}
-									</option>
-									{{/datasourcetype}}	
-								</select>
-								
-							</div>
-
+						        <label for="BathsFull">Bathrooms</label>
+						        <select name="BathsFull" id="BathsFull"  class="uniform"  data-placeholder="BathsFull" tabindex = "6">
+						            <option value="0"> -- Select Bathrooms -- </option>
+						            <option value="1">1</option>
+						            <option value="2">2</option>
+						            <option value="3">3</option>
+						            <option value="4">4</option>
+						            <option value="5">5</option>
+						            <option value="6">6</option>
+						        </select>
+						    </div>
+                            <div class="form-group">
+						        <label for="BathsPartial">Bathroom Partial</label>
+						        <select name="BathsPartial" id="BathsPartial"  class="uniform"  data-placeholder="BathsPartial" tabindex = "8">
+						            <option value=""> -- Select Bathroom Partial -- </option>
+						            <option value="0">0</option>
+						            <option value="1">1</option>
+						            <option value="2">2</option>
+						            <option value="3">3</option>
+						            <option value="4">4</option>
+						            <option value="5">5</option>
+						            <option value="6">6</option>
+						        </select>
+						    </div>
+						   
+                            <div class="form-group">
+						        <label for="Price-text">Price Suffix</label>
+						        <select class="uniform" name="PricePer" id="PricePer" class="form-control"  tabindex = "10">
+						            <option value=""> -- Select Price Suffix -- </option>
+									<option value="month"> Per Month </option>
+						            <option value="week"> Per Week </option>
+						            <option value="day"> Per Day </option>
+						        </select>
+						    </div>
 						    <div class="form-group">
-								<label for="Price">Price ($)</label>
-								<input type="text"  name="Price" id="Price" class="form-control required" tabindex="10"/>
-							</div>
-							
+						        <label for="Price">Price ($)</label>
+						        <input type="text"  name="Price" id="Price" class="form-control required" tabindex="12"/>
+						    </div>
 						    <div class="form-group">
-								<label for="SqFeetInterior">Sq.Ft. Interior</label>
-								<input type="text" name="SqFeetInterior" id="SqFeetInterior" class="form-control required" tabindex="12" />
-							</div>
-							
-							<div class="form-group">
-								<label for="BathsFull">Bathrooms</label>
-								<select name="BathsFull" id="BathsFull"  class="uniform"  data-placeholder="BathsFull" tabindex = "14">
-								    <option value="0"> -- Select Bathrooms -- </option>
-								    <option value="1">1</option>
-								    <option value="2">2</option>
-									<option value="3">3</option>
-								    <option value="4">4</option>
-									<option value="5">5</option>
-									<option value="6">6</option>
-								</select>
+						        <label for="Contact Name">Contact Name</label>
+						        <input type="text"  name="ContactName" id="ContactName" class="form-control required" tabindex="14"/>
+						    </div>
+                            <div class="form-group">
+								<label for="Contact Email">Contact Email</label>
+								<input type="text"  name="ContactEmail" id="ContactEmail" class="form-control required" tabindex="16"/>
 							</div>
 						</div>
 						
@@ -126,31 +139,10 @@
 									{{/propertytype}}	
 								</select>
 							</div>	
-
-						    <div class="form-group">
-							   <label>Life Style:</label>
-							   <select class="uniform"  name="LifeStyle" id="LifeStyle" tabindex = "7">
-							       <option value=""> -- Select Life Style -- </option>
-								   {{#lifestyle}}
-									<option value="{{Value}}">
-										{{Key}}
-									</option>
-									{{/lifestyle}}	
-							  </select>
-							</div>		
-							
-						    <div class="form-group">
-						        <label for="Price-text">Price Suffix</label>
-						        <select class="uniform" name="PricePer" id="PricePer" class="form-control"  tabindex = "9">
-						            <option value=""> -- Select Price Suffix -- </option>
-									<option value="month"> Per Month </option>
-						            <option value="week"> Per Week </option>
-						            <option value="day"> Per Day </option>
-						        </select>
-						    </div>
+						     
 							<div class="form-group">
 								<label for="Bedroom">Bedrooms</label>
-								<select name="Bedroom" id="Bedroom"  class="uniform"  data-placeholder="Bedroom" tabindex = "11">
+								<select name="Bedroom" id="Bedroom"  class="uniform"  data-placeholder="Bedroom" tabindex = "7">
 								    <option value=""> -- Select Bedrooms -- </option>
 									<option value="0">Studio</option>
 								    <option value="1">1</option>
@@ -161,81 +153,94 @@
 									<option value="6">6</option>
 								</select>
 							</div>
-							
-							<div class="form-group">
-								<label for="BathsPartial">Bathroom Partial</label>
-								<select name="BathsPartial" id="BathsPartial"  class="uniform"  data-placeholder="BathsPartial" tabindex = "13">
-								    <option value=""> -- Select Bathroom Partial -- </option>
-									<option value="0">0</option>
-								    <option value="1">1</option>
-								    <option value="2">2</option>
-									<option value="3">3</option>
-								    <option value="4">4</option>
-									<option value="5">5</option>
-									<option value="6">6</option>
-								</select>
+						    <div class="form-group">
+						        <label for="ExpirationDate">Expiration Date</label>
+						        <select name="ExpirationDate" id="ExpirationDate"  class="uniform"  data-placeholder="ExpirationDate" tabindex = "9">
+						            <option value="30">30 Days from Date Created </option>
+						            <option value="60" selected>60 Days from Date Created </option>
+						            <option value="90">90 Days from Date Created </option>
+						            <option value="120">120 Days from Date Created </option>
+						        </select>
+						    </div>
+						    <div class="form-group">
+						        <label for="Category">Category</label>
+						        <select name="Category" id="Category"  class="uniform"  data-placeholder="Category" tabindex = "11">
+						            <option value=""> -- Select Category -- </option>
+						            <option value="Listing">Listing</option>
+						            <option value="No Listing Aggreement">No Listing Aggreement</option>
+						            <option value="Buyer Need">Buyer Need</option>
+						        </select>
+						    </div>
+						    
+						    <div class="form-group">
+						        <label for="SqFeetInterior">Sq.Ft. Interior</label>
+						        <input type="text" name="SqFeetInterior" id="SqFeetInterior" class="form-control required" tabindex="13" />
+						    </div>
+                            <div class="form-group">
+								<label for="Contact Phone">Contact Phone</label>
+								<input type="text"  name="ContactPhone" id="ContactPhone" class="form-control required" tabindex="15"/>
 							</div>
-							
-							
+                            
 						</div>
-						
 					</div>
-					
-				</div>	
+				</div>
 				
 				<div class="col-sm-6">
 				    
-				<div id="addressDetail">   
-				<div class="form-group ">
-					<label for="Address" id="prmtAddress">Address</label>
-					<input type="text" name="Address" id="Address"  class="form-control validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Address is required!" />
-				</div>
-				<div class="form-group ">
-				    <label for="AddrNeighborhood">Neighborhood</label>
-				    <input type="text" name="AddrNeighborhood" id="AddrNeighborhood"  class="form-control" />
-				</div>	
-				<div class="form-group ">
-				    <label for="AddrCity">City</label>
-				    <input type="text" name="AddrCity" id="AddrCity"  class="form-control" />
-				</div>	
-				<div class="form-group ">
-				    <label for="AddrState">State</label>
-				    <input type="text" name="AddrState" id="AddrState"  class="form-control" />
-				</div>	
-				<div class="form-group ">
-				    <label for="AddrCounty">County</label>
-				    <input type="text" name="AddrCounty" id="AddrCounty"  class="form-control" />
-				</div>	
-				<div class="form-group ">
-				    <label for="AddrZip">Zip</label>
-				    <input type="text" name="AddrZip" id="AddrZip"  class="form-control" />
-				</div>
-				    <div class="form-group ">
-				        <label for="AddrCountry">Country</label>
-				        <input type="text" name="AddrCountry" id="AddrCountry"  class="form-control" />
+				    <div id="addressDetail">   
+				        <div class="form-group ">
+				            <label for="Address" id="prmtAddress">Address</label>
+				            <input type="text" name="Address" id="Address"  class="form-control " data-prompt-position="topLeft" data-errormessage-value-missing="Address is required!" />
+				        </div>
+				        <div class="form-group ">
+				            <label for="AddrNeighborhood">Neighborhood</label>
+				            <input type="text" name="AddrNeighborhood" id="AddrNeighborhood"  class="form-control" />
+				        </div>	
+				        <div class="form-group ">
+				            <label for="AddrCity">City</label>
+				            <input type="text" name="AddrCity" id="AddrCity"  class="form-control" />
+				        </div>	
+				        <div class="form-group ">
+				            <label for="AddrState">State</label>
+				            <input type="text" name="AddrState" id="AddrState"  class="form-control" />
+				        </div>	
+				        <div class="form-group ">
+				            <label for="AddrCounty">County</label>
+				            <input type="text" name="AddrCounty" id="AddrCounty"  class="form-control" />
+				        </div>	
+				        <div class="form-group ">
+				            <label for="AddrZip">Zip</label>
+				            <input type="text" name="AddrZip" id="AddrZip"  class="form-control" />
+				        </div>
+				        <div class="form-group ">
+				            <label for="AddrCountry">Country</label>
+				            <input type="text" name="AddrCountry" id="AddrCountry"  class="form-control" />
+				        </div>
 				    </div>
-				</div>
-				<div class="form-group" >
-				    <button class="btn btn-blue" id="btn-addressDetail">Edit Address Detail</button>
-				</div>
-				<div class="form-group">
-				    <label for="_propertyAddress">Map Lookup Address</label>
-				    <input type="text" name="_propertyAddress" id="_propertyAddress" class="form-control validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Map Address is required to define listing location on the map!"  tabindex="2"  />
+                    {{#enableMapLookup}}
+				    <div class="form-group" >
+				        <button class="btn btn-blue" id="btn-addressDetail">Edit Address Detail</button>
+				    </div>
+
+				    <div class="form-group">
+				        <label for="_propertyAddress">Map Lookup Address</label>
+				        <input type="text" name="_propertyAddress" id="_propertyAddress" class="form-control validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Map Address is required to define listing location on the map!"  tabindex="2"  />
 					    
 				      
 				            
-				    <!--input type="hidden" name="AddrNeighborhood" id="AddrNeighborhood"/>
-				        <input type="hidden" name="AddrCity" id="AddrCity" />
-				        <input type="hidden" name="AddrState" id="AddrState"/>				        
-				        <input type="hidden" name="AddrCounty" id="AddrCounty" />
-				        <input type="hidden" name="AddrCountry" id="AddrCountry" />
-				        <input type="hidden" name="AddrZip" id="AddrZip"/-->
+				        <!--input type="hidden" name="AddrNeighborhood" id="AddrNeighborhood"/>
+				            <input type="hidden" name="AddrCity" id="AddrCity" />
+				            <input type="hidden" name="AddrState" id="AddrState"/>				        
+				            <input type="hidden" name="AddrCounty" id="AddrCounty" />
+				            <input type="hidden" name="AddrCountry" id="AddrCountry" />
+				            <input type="hidden" name="AddrZip" id="AddrZip"/-->
 
-				    <input type="hidden" name="AddrStateAbbr" id="AddrStateAbbr" />
-				    <input type="hidden" name="AddrNeighborhoodPrimary" id="AddrNeighborhoodPrimary"/>
-				    <input type="hidden" name="Latitude" id="Latitude" />
-				    <input type="hidden" name="Longitude" id="Longitude" />
-			    </div>
+				        <input type="hidden" name="AddrStateAbbr" id="AddrStateAbbr" />
+				        <input type="hidden" name="AddrNeighborhoodPrimary" id="AddrNeighborhoodPrimary"/>
+				        <input type="hidden" name="Latitude" id="Latitude" />
+				        <input type="hidden" name="Longitude" id="Longitude" />
+				    </div>
+
 				<div class="form-group">
 				    <label for="_propertyCoordinates">Once Address Entered Above, Drag & Drop Map Marker To Exact Location.</label>
 				    <input type="hidden" name="_propertyCoordinates" id="_propertyCoordinates" value="" />
@@ -247,7 +252,7 @@
 				        </div>
 				    </section>
 				</div>
-					
+				{{/enableMapLookup}}	
 					
 				<div class="form-group">
 				    <div class="drag-drop group">
@@ -276,7 +281,7 @@
 				</div>
 					
 				<button class="btn btn-blue submit" >Submit</button>
-					
+				{{#showDeleteButton}}<a class="btn btn-danger button delete" >Delete</a>{{/showDeleteButton}}	
 				</div>
 			</div>			
 					
