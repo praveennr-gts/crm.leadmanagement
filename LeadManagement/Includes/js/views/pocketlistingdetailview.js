@@ -1,4 +1,4 @@
-﻿define(["uimanager", "addonmanager","api", "backbone"], function (UIManager,AddonManager, api) {
+﻿define(["uimanager", "addonmanager", "api", "backbone"], function (UIManager, AddonManager, api) {
 
     return Backbone.View.extend({
         el: "#mainContentView",
@@ -14,10 +14,11 @@
                     api.setViewCache("action", "Update");
                 } else {
                     api.setViewCache("action", "Add");
-                me.render(options);
+                    me.render(options);
+                }
             });
-            
-            
+
+
         },
 
         events: {
@@ -48,7 +49,7 @@
             if (form.validationEngine("validate")) {
                 var formData = form.serializeObject();
                 params = $.extend({}, formData, { "Photos": api.getViewCache("photos").length ? api.getViewCache("photos").join('^') : "" });
-                
+
                 if (params["Address"] == "" || params["AddrCity"] == "" || params["AddrCountry"] == "") {
 
                     $("#Address").validationEngine('showPrompt', 'Incomplete property address. Please provide more details to the address field.', 'load');
