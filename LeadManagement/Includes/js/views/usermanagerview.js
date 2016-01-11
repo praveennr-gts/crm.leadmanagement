@@ -45,7 +45,6 @@
                     api.getAppUsers({}, function (result) {
                         if (result.Status) {
                             api.setViewCache("appusers", result.Data.users);
-                            api.setViewCache("hostname", result.Data.hostname);
                             callback({ "data": result.Data.users });
                         }
 
@@ -134,8 +133,7 @@
             var user = api.getViewCache("appusers").filter(function (user) {
                 return user.IdRecord == idrecord;
             })[0];
-            var params = $.extend({}, user, { hostname: api.getViewCache("hostname") });
-            console.log(params);
+            var params = $.extend({}, user, { hostname: location.hostname });
             api.registerUser(params, function (result) {
                 if (result.success) {
                     Growl.success({ title: "Success", text: "Register user succeeded!" });

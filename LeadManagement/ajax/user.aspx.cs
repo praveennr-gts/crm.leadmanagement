@@ -69,7 +69,7 @@ namespace LeadManagement.Includes.ajax
                             u.PermissionGroupName = group.Value;
                             u.RecordTypeDisplay = (u.RecordType == 3) ? "Administrator" : "Agent";
                         }
-                        actionResult = new ProcessActionResult { Status = true, Data = new { users = users.ToArray(), hostname = curLoginUser.Website.WebsiteUrl } };
+                        actionResult = new ProcessActionResult { Status = true, Data = new { users = users.ToArray()} };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
