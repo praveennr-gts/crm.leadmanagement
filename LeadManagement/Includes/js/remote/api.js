@@ -803,6 +803,7 @@ define(['config'], function (config) {
         return cache.PredefinedTagValues;
     };
     api.getLeadStatus = function (mode) {
+
         mode = mode || 1;
         var idCacheType = 0;
         if (mode == 1) {
@@ -811,6 +812,7 @@ define(['config'], function (config) {
             idCacheType = CacheTypeEnum.CUSTOMERSTATUSTYPE;
         }
         var data = api.loadSessionData(idCacheType);
+        console.log("calling get lead status mode=" + mode);
         if (data) {
             return data;
         } else {
@@ -825,6 +827,8 @@ define(['config'], function (config) {
                     }));
                 }
             }, true);
+            data = api.loadSessionData(idCacheType);
+            return data;
         }
     };
 
@@ -1088,16 +1092,16 @@ define(['config'], function (config) {
     api.getBrokerAgents = function (callback) {
         var brokerAgents = api.loadSessionData(CacheTypeEnum.BROKERAGENTS);
         if (brokerAgents) {
-            callback(brokerAgents);  
-        }else {
+            callback(brokerAgents);
+        } else {
             apiRequest("/ajax/user.aspx", "GetBrokerAgents", {}, function (result) {
                 if (result.Status) {
-                    api.saveSessionData (CacheTypeEnum.BROKERAGENTS, result.Data.brokerAgents);
+                    api.saveSessionData(CacheTypeEnum.BROKERAGENTS, result.Data.brokerAgents);
                     callback(result.Data.brokerAgents);
                 }
             });
         }
-     };
+    };
 
     api.getAgents = function (callback) {
         //apiRequest("/ajax/user.aspx", "ViewAll", { }, callback);
@@ -1114,7 +1118,7 @@ define(['config'], function (config) {
                 }
             });
         }
-        
+
     };
 
     api.getUserToken = function () {
