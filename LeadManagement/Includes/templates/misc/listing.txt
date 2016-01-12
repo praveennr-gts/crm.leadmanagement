@@ -46,6 +46,10 @@
                             <dt>Listing Agents:</dt>
                             <dd>{{AgentDirectoryNames}}</dd>
                         {{/AgentDirectoryNames}}
+                        {{#OpenHouse}}
+                        <dt>Open House:</dt>
+                        <dd>{{OpenHouse}}</dd>
+                        {{/OpenHouse}}
                     </dl>
                 </div>
             </div>
