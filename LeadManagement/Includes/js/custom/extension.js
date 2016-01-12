@@ -64,11 +64,13 @@ var ListingTypeEnum = { ACTIVE: 1, EXPIRED: 2, POCKET: 3, OFFLINE:4 };
 var FileTypeEnum = {
     LISTING:1,
     LEAD: 2,
-    DEAL:3,
+    DEAL: 3,
+    ATTACHMENT:4,
     MEDIA:10,
     DOCUMENT:11,
     POCKETLISTINGPHOTO:1000,
     CSV:2000
+    
 };
 
 var ActivityTypeEnum = {

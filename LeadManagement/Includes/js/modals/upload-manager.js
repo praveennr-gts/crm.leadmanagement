@@ -84,25 +84,7 @@
             }
         });
         
-        /*window.addEventListener("message", function (event) {
-            console.log("in window event listener");
-            console.log(event);
-            var message = event.data;
-            var type = message.type;
-            if (type < 10) return;
-
-            if (message.status) {
-                Growl.success({ title: message.title, text: message.text });
-                if (message.refresh) {
-                    $("body").trigger("refresh.publicUpload");
-                }
-            }
-            else {
-                console.log(message.error);
-                Growl.error({ title: message.title, text: message.text });
-            }
-
-        });*/
+       
 
 
     };

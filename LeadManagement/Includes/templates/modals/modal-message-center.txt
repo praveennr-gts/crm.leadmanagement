@@ -7,7 +7,7 @@
             </div>
             <div class="modal-body">
                 
-
+                <iframe name="upload_target" src="about:blank" style="display:none; height:0px; width:0px; "></iframe>
                 <div class="row">
                     
                     <div class="col-md-4">
@@ -21,19 +21,23 @@
                                 <div id="empty-message"></div>
                             </div>
                             <div class="box-content padded message">
-                                <form class="fill-up">
+                                <form class="form-horizontal fill-up separate-sections" method="post" action="{{ServiceUrl}}/attachToMessage" target="upload_target" enctype="multipart/form-data" >
                                     <div class="fields">
                                         <div class="avatar"><img class="avatar-small agent" src="../Includes/Images/default-placeholder.png" /></div>
                                         <ul style="padding-bottom:10px;">
-                                            <li class="note">Send message to <b> [All Agents] </b>or search for an agent above</li>
+                                            <li class="note note-to">Send message to <b> [All Agents] </b>or search for an agent above</li>
                                             <li id="selected_agent" style="font-weight:bold;"></li>
                                         </ul>
                                     </div>
-                        
                                     <div class="chat-message-box">
-                                        <textarea name="MessageBody" id="MessageBody" rows="17" placeholder="add a comment"></textarea>
+                                        <textarea name="MessageBody" id="MessageBody" rows="14" placeholder="add a comment"></textarea>
                                     </div>
-
+                                    <div>
+                                        <table class="attached" style="width:100%"/>
+                                        <label class="note" style="padding-top:20px;">Add attachment to the message</label>
+                                        <input type="file" name="uploadedFile" class="uniform uploader"/>
+                                        <span class="error" style="color:red;" />
+                                    </div>
                                     <div class="clearfix actions">
                                         <div class="pull-right faded-toolbar">
                                             <a href="#" class="btn btn-blue btn-xl sms disabled">SMS</a>
