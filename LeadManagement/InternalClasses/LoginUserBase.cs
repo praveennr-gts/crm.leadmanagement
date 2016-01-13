@@ -126,11 +126,6 @@ namespace Gabriels.CRM.LeadManagement
 
         }
 
-        public string Fax
-        {
-            get { return !_EneRecord.ContainsKey("AgentFax") ? "" : Convert.ToString(_EneRecord["AgentFax"]); }
-        }
-
         private int _idAccountGroup = -1;
 
         public int IdAccountGroup
@@ -215,7 +210,6 @@ namespace Gabriels.CRM.LeadManagement
                                 _EneRecord.Add("Agent1Phone2", ds.Tables[0].Rows[0]["Agent1Phone2"].ToString());
                                 _EneRecord.Add("BrokerPhonePrimary", ds.Tables[0].Rows[0]["BrokerPhonePrimary"].ToString());
                                 _EneRecord.Add("AddrCountry", ds.Tables[0].Rows[0]["AddrCountry"].ToString());
-                                _EneRecord.Add("AgentFax", ds.Tables[0].Rows[0]["AgentFax"].ToString());
                                 _EneRecord.Add("IdAccountGroup", ds.Tables[0].Rows[0]["IdAccountGroup"].ToString());
                                 _EneRecord.Add("Agent1Photo", ds.Tables[0].Rows[0]["Agent1Photo"].ToString());
                             }
@@ -254,9 +248,7 @@ namespace Gabriels.CRM.LeadManagement
                 case RecordType.Broker:
                     {
                         LoginUserEndecaId = String.Format("{0}-b-{1}", this.Website.IdWebsite, IdUser);
-
                         this.IdUser = String.Format("{0}-{1}", IdUser, "admin");
-
                         _EneRecord = EndecaUtility.GetRecord(_Website.IdWebsite,LoginUserEndecaId, "IdListing", RecordType);
 
                         break;

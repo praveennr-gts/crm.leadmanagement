@@ -118,6 +118,15 @@ namespace LeadManagement.Includes.ajax
                                 break;
                             }
                 #endregion
+                #region GetEmailTemplateListingSection
+                case PageAction.GetEmailTemplateListingSection:
+                    {
+                        List<TemplateListingSection> sections = TemplateController.GetEmailTemplateListingSection();
+                        returnValue = LeadManagementHelper.Serialize(sections);
+                        break;
+                    }
+                #endregion
+                    
 
             }
             if (!Response.IsClientConnected) return;

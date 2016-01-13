@@ -667,6 +667,20 @@ define(['config'], function (config) {
     //---------------------------------------END CAMPAINGS---------------------------------
 
     //---------------------------------------TEMPLATES-------------------------------------
+
+
+    api.getEmailTemplateListingSection = function (callback) {
+        if (!cache.TemplateListingSections) {
+            apiRequest("/ajax/templates.aspx", "GetEmailTemplateListingSection", {}, function (result) {
+                if (result && result.length > 0) {
+                    cache.TemplateListingSections = result;
+                    callback(result);
+                }
+            });
+        } else {
+            callback(cache.TemplateListingSections);
+        }
+    };
     api.getAgentsAllFields = function (callback) {
         if (!cache.BrokerAgentsAllFields) {
             apiRequest("/ajax/templates.aspx", "GetAgentsAllFields", {}, function (result) {

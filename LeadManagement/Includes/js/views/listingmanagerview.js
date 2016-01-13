@@ -4,7 +4,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
 
         initialize: function (options) {
             var me = this;
-            
+
             AddonManager.getAddon(options.view, options, function (addon) {
                 api.setViewCache("addon", addon);
                 api.setViewCache("selectedListingIds", []);
@@ -52,7 +52,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             "click #btn_showAgentList": "showFilteredAgents",
             "click .btn-listing-detail": "navigateToDetail",
             "click .listingDetail": "navigateToDetail",
-            "click #btn_generateTemplate": "generateTemplate",
+            "click #btn_generateTemplate": "generateTemplateHandler",
             "click #btn_xcelerate": "xcelerateConnect",
             "click #btn_clearLastSearchFilter": "removeAllFilters"
         },
@@ -297,23 +297,31 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
 
             }
         },
+        generateTemplateHandler: function () {
+            var generateTemplate = $.proxy(this.generateTemplate, this);
+            api.getEmailTemplateListingSection(function (sections) {
+                api.setViewCache("listingTemplateSections", sections);
+                generateTemplate();
+            });
+        },
         generateTemplate: function () {
 
             var PipelineTypeEnum = { "ACTIVE": 1, "OFFLINE": 4 };
-            var listingTemplateSections = [{ Key: "Listings", Value: "Listings", Type: PipelineTypeEnum.ACTIVE },
-                
-                { Key: "Open House", Value: "OpenHouse", Type: PipelineTypeEnum.ACTIVE },
-                { Key: "Price Updated", Value: "PriceUpdated", Type: PipelineTypeEnum.ACTIVE },
-                { Key: "Just Listed", Value: "JustListed", Type: PipelineTypeEnum.ACTIVE },
-                { Key: "For Rent", Value: "ForRent", Type: PipelineTypeEnum.ACTIVE },
-                { Key: "Status Update: ACS", Value: "StatusUpdateACS", Type: PipelineTypeEnum.ACTIVE },
-                { Key: "Status Update: Pending", Value: "StatusUpdatePending", Type: PipelineTypeEnum.ACTIVE },
-                { Key: "Featured", Value: "Featured", Type: PipelineTypeEnum.ACTIVE },
-                { Key: "First Open", Value: "FirstOpen", Type: PipelineTypeEnum.ACTIVE },
-                { Key: "Back On Market", Value: "BackOnMarket", Type: PipelineTypeEnum.ACTIVE },
-                { Key: "Sold", Value: "Sold", Type: PipelineTypeEnum.OFFLINE }
-            ];
-            
+            /*var listingTemplateSections = [{ Key: "Listings", Value: "Listings", Type: PipelineTypeEnum.ACTIVE },
+
+            { Key: "Open House", Value: "OpenHouse", Type: PipelineTypeEnum.ACTIVE },
+            { Key: "Price Updated", Value: "PriceUpdated", Type: PipelineTypeEnum.ACTIVE },
+            { Key: "Just Listed", Value: "JustListed", Type: PipelineTypeEnum.ACTIVE },
+            { Key: "For Rent", Value: "ForRent", Type: PipelineTypeEnum.ACTIVE },
+            { Key: "Status Update: ACS", Value: "StatusUpdateACS", Type: PipelineTypeEnum.ACTIVE },
+            { Key: "Status Update: Pending", Value: "StatusUpdatePending", Type: PipelineTypeEnum.ACTIVE },
+            { Key: "Featured", Value: "Featured", Type: PipelineTypeEnum.ACTIVE },
+            { Key: "First Open", Value: "FirstOpen", Type: PipelineTypeEnum.ACTIVE },
+            { Key: "Back On Market", Value: "BackOnMarket", Type: PipelineTypeEnum.ACTIVE },
+            { Key: "Sold", Value: "Sold", Type: PipelineTypeEnum.OFFLINE }
+            ];*/
+
+            var listingTemplateSections = api.getViewCache("listingTemplateSections");
 
             var showListingTemplateSections = function (sections) {
                 sections = sections || "Listings";

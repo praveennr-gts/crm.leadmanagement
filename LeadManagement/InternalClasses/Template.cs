@@ -3,6 +3,8 @@ using System.Data;
 
 namespace Gabriels.CRM.LeadManagement
 {
+    
+    
     public class Template
     {
         public int IdEmailTemplate { get; set; }
@@ -56,6 +58,24 @@ namespace Gabriels.CRM.LeadManagement
             Description = Convert.ToString(Record["Description"]);
         }
         public EventTemplateAssociation()
+        {
+        }
+    }
+
+    public class TemplateListingSection
+    {
+        public string Key { get; set; }
+        public int Type { get; set; }
+        public string Value { get; set; }
+
+        public TemplateListingSection(DataRow Record)
+        {
+            //the db lookup was create later the properties match js object
+            Type = Convert.ToInt32(Record["IdListingType"]);
+            Key = Convert.ToString(Record["Name"]);
+            Value = Convert.ToString(Record["Token"]);
+        }
+        public TemplateListingSection()
         {
         }
     }

@@ -194,20 +194,14 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.PreviewGeneratedTemplate:
                     {
 
+                        List<TemplateListingSection> sections = TemplateController.GetEmailTemplateListingSection();
+                        string[] sectionData =
+                            sections.Select(S => S.Value + "=" + ActionParameters.GetString(S.Value)).ToArray();
                         url = LeadManagementHelper.FileServiceUrl + "/previewGeneratedTemplate";
+                        //postData += "&OpenHouse=" + ActionParameters.GetString("OpenHouse"); - for each template section we create something like that...
                         postData = "Template=" + ActionParameters.GetInt("Template");
                         postData += "&idlistings=" + ActionParameters.GetString("idlistings");
-                        postData += "&OpenHouse=" + ActionParameters.GetString("OpenHouse");
-                        postData += "&PriceUpdated=" + ActionParameters.GetString("PriceUpdated");
-                        postData += "&JustListed=" + ActionParameters.GetString("JustListed");
-                        postData += "&ForRent=" + ActionParameters.GetString("ForRent");
-                        postData += "&Listings=" + ActionParameters.GetString("Listings");
-                        postData += "&Featured=" + ActionParameters.GetString("Featured");
-                        postData += "&StatusUpdateACS=" + ActionParameters.GetString("StatusUpdateACS");
-                        postData += "&StatusUpdatePending=" + ActionParameters.GetString("StatusUpdatePending");
-                        postData += "&Sold=" + ActionParameters.GetString("Sold");
-                        postData += "&FirstOpen=" + ActionParameters.GetString("FirstOpen");
-                        postData += "&BackOnMarket=" + ActionParameters.GetString("BackOnMarket");
+                        postData += "&" + String.Join("&", sectionData);
                         returnValue = GetUtilityActionResultString(url, postData);
                         break;
                     }
@@ -215,22 +209,15 @@ namespace LeadManagement.Includes.ajax
                 #region GenerateTemplate
                 case PageAction.GenerateTemplate:
                     {
-
+                        List<TemplateListingSection> sections = TemplateController.GetEmailTemplateListingSection();
+                        string[] sectionData =
+                            sections.Select(S => S.Value + "=" + ActionParameters.GetString(S.Value)).ToArray();
+                        
                         url = LeadManagementHelper.FileServiceUrl + "/generateTemplate";
                         postData = "Template=" + ActionParameters.GetInt("Template");
                         postData += "&Name=" + ActionParameters.GetString("Name");
                         postData += "&idlistings=" + ActionParameters.GetString("idlistings");
-                        postData += "&OpenHouse=" + ActionParameters.GetString("OpenHouse");
-                        postData += "&PriceUpdated=" + ActionParameters.GetString("PriceUpdated");
-                        postData += "&JustListed=" + ActionParameters.GetString("JustListed");
-                        postData += "&ForRent=" + ActionParameters.GetString("ForRent");
-                        postData += "&Listings=" + ActionParameters.GetString("Listings");
-                        postData += "&Featured=" + ActionParameters.GetString("Featured");
-                        postData += "&StatusUpdateACS=" + ActionParameters.GetString("StatusUpdateACS");
-                        postData += "&StatusUpdatePending=" + ActionParameters.GetString("StatusUpdatePending");
-                        postData += "&Sold=" + ActionParameters.GetString("Sold");
-                        postData += "&FirstOpen=" + ActionParameters.GetString("FirstOpen");
-                        postData += "&BackOnMarket=" + ActionParameters.GetString("BackOnMarket");
+                        postData += "&" + String.Join("&", sectionData);
                         returnValue = GetUtilityActionResultString(url, postData);
                         break;
                     }

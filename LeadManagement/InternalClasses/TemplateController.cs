@@ -32,7 +32,30 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
         #endregion
+        #region Get Template Listing Sections
+        public static List<TemplateListingSection> GetEmailTemplateListingSection()
+        {
+            List<TemplateListingSection> templateListingSection = new List<TemplateListingSection>();
+            SqlParameter[] parameters = new SqlParameter[] { };
 
+            try
+            {
+                DataSet sections = DbHelperSQL.RunProcedure("usp_Listing_GetEmailTemplateListingSection", parameters, "Templates");
+                if (sections != null && sections.Tables.Count > 0)
+                {
+                    templateListingSection.AddRange(from DataRow record in sections.Tables[0].Rows select new TemplateListingSection(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException("CRM User GetEmailTemplateListingSection for {0} Error ", ex));
+
+            }
+            return templateListingSection;
+        } 
+        #endregion
         #region Get Templates and Template Groups
 
         public static List<Template> GetTemplates(int IdAccount, int IdAccountGroup, int IdType = 20, string IdAgent = null)

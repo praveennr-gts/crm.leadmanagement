@@ -248,7 +248,8 @@
         PushMessage,
         ViewAllMessages,
         
-        DeletePocketListing
+        DeletePocketListing,
+        GetEmailTemplateListingSection
     }
 
     
