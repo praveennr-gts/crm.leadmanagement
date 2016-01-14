@@ -23,7 +23,8 @@
 		'enableShowings' : true,
 		'enableListingWorkflow':false,
         'enableListingExpense':false,
-        'enableMessageCenter':false,
+'enableMessageCenter':false,
+'enableNewListingsWidget':false,
 		templates:{}
 	};
     config = $.extend({ }, config, {{{options}}});

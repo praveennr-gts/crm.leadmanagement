@@ -330,13 +330,29 @@ namespace Gabriels.CRM.LeadManagement
 
         public List<ListingAgent> ContactListingAgentInfo { get; set; }
 
-        public string AgentDirectoryEmails
+        public string AgentDirectoryEmail
         {
             get
             {
                 string name = ((!_EneListing.ContainsKey("AgentDirectoryEmails")) ? "" : Convert.ToString(_EneListing["AgentDirectoryEmails"]));
                 return name;
                 //return (!name.Contains("^")) ? name : name.Split('^')[0];
+            }
+            set { }
+        }
+        public string[] AgentDirectoryEmails
+        {
+            get
+            {
+                string email = ((!_EneListing.ContainsKey("AgentDirectoryEmails")) ? null : Convert.ToString(_EneListing["AgentDirectoryEmails"]));
+                if (!String.IsNullOrEmpty(email))
+                {
+                    return (!email.Contains("^")) ? new string[] { email } : email.Split('^');
+                }
+                else
+                {
+                    return null;
+                }
             }
             set { }
         }

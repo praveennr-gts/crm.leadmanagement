@@ -366,6 +366,7 @@ namespace Gabriels.CRM.LeadManagement
             actPar.Add("openhouse", filters["Open House"][0].Value.Split('|')[0]);
             return GetFilteredListings(IdAccount, IdAccountGroup, Website, actPar);
         }
+        
         public static KeyValuePair<Int64, List<Listing>> GetFilteredListings(int IdAccount, 
             int IdAccountGroup, 
             Website Website, 

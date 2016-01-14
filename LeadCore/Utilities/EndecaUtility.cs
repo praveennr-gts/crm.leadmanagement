@@ -123,6 +123,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
                             EneQuery.NavERecSearches.Add(searchInd, new ERecSearch("PriceChangeFlag", "Y"));
                             break;
                         }
+                  
                 }
             }
             return EneQuery;

@@ -22,7 +22,8 @@
         'enableListingWorkflow': false,
         'enableListingExpense':false,
         'enableTemplateStudio': false,
-        'enableMessageCenter':false,
+        'enableMessageCenter': false,
+        'enableNewListingsWidget':false,
         'templates' : []
     };
     return config;

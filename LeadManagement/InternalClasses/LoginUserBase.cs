@@ -904,6 +904,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ListingController.GetOfflineListings(this.Website, UsePriceLocal: Configuration.GetBool("enableLocalCurrency"));
         }
+
         public KeyValuePair<Int64, List<Listing>> GetFilteredListings(ActionParams Parameters, 
             bool ShowLoginUserListingsOnly = false, 
             bool ShowCompanyListingsOnly = false, 

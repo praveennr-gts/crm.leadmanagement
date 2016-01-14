@@ -106,7 +106,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                              Thumbnail: listingResult.PropertyThumbnail,
                              Title: listingResult.AddressDisplay,
                              IdAgents: listingResult.IdAgents,
-                             ListingAgentEmail: listingResult.AgentDirectoryEmails
+                             ListingAgentEmail: listingResult.AgentDirectoryEmail
                          };
 
                          listingResult = $.extend({}, api.getViewCache("addon").parseRawData(), listingResult);

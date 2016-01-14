@@ -128,6 +128,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.ViewCompanyListings:
                     {
                         int type = ActionParameters.GetInt("type");
+                           
                         List<Listing> mylistings = new List<Listing>();
                         Int64 totalListingCount = 0;
                         if (type == 1) //active listing
@@ -141,7 +142,9 @@ namespace LeadManagement.Includes.ajax
                             foreach (Listing listing in mylistings)
                             {
                                 listing.CommentsLong = "";
+                                
                             }  
+
                         }
                         
                         if (ActionParameters.GetInt("count") > 0)

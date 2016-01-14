@@ -231,31 +231,56 @@
             </div>
         </div>
 
-        <div class="col-md-6">
-            <div class="box">
-                <div class="box-header">
-                    <span class="title">Recent Messages</span>
+    <div class="col-md-6">
+        <div class="box">
+            <div class="box-header">
+                <span class="title">Recent Messages</span>
 				
-                    <ul class="box-toolbar">
-                        <li><span class="label label-green" id="mesNum"></span></li>
-                    </ul>
-                </div>
+                <ul class="box-toolbar">
+                    <li><span class="label label-green" id="mesNum"></span></li>
+                </ul>
+            </div>
             
-                {{#isMobile}}
-                <div id="latestMessages" class="box-content scrollable">
+            {{#isMobile}}
+            <div id="latestMessages" class="box-content scrollable">
+                {{/isMobile}}
+
+                {{^isMobile}}
+                <div id="latestMessages" class="box-content scrollable" style="height: 400px; overflow-y: auto">
                     {{/isMobile}}
 
-                    {{^isMobile}}
-                    <div id="latestMessages" class="box-content scrollable" style="height: 400px; overflow-y: auto">
-                        {{/isMobile}}
-
-                        <div>
-                            <a href="javascript:void(0);" id="btnMore" >More</a>
-                        </div>
-                    </div>				
-                </div>
+                    <div>
+                        <a href="javascript:void(0);" id="btnMore" >More</a>
+                    </div>
+                </div>				
             </div>
-
         </div>
+
+    </div>
+     {{#enableNewListingsWidget}}
+            <div class="row">
+                <div class="col-md-6">
+                <div class="box">
+                    <div class="box-header">
+                    <span class="title">New Exclusive Listings Announcement</span>
+            
+                </div>
+                <div class="box-content">
+                    <div id="newListings">
+                        <table cellpadding="0" cellspacing="0" border="0">
+                            <thead class="show-browser">
+                                <th></th>
+                                <th><div>Thumbnail</div></th>
+                                <th><div>Listing Detail</div></th>
+                                <th><div>Listing Agent</div></th>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+			
+                </div> 
+                    </div>	
+                </div>
+            {{/enableNewListingsWidget}}
     </div>
 

@@ -34,6 +34,8 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
             var getLeadStatusCount = $.proxy(this.getLeadStatusCount, this);
             var getLeadMessage = $.proxy(this.getLeadMessage, this);
             var loadTab = $.proxy(this.loadTab, this);
+            var getNewListings = $.proxy(this.getNewListings, this);
+
             var $el = this.$el;
 
 
@@ -48,7 +50,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                 api.getViewCache("addon").getFollowUps(); //gts users
 
                 api.getViewCache("addon").init();
-
+                getNewListings();
                 UIManager.formatView(view);
 
                 $("#leadsummary [data-toggle=crm-buttons]").data("action", getCountChart);
@@ -551,6 +553,84 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                 }
 
             }
+        },
+        getNewListings: function () {
+            var myListings = $("#newListings table").DataTable({
+                "autoWidth": false,
+                "lengthChange": false,
+                "pageLength": 5,
+                "orderable": false,
+                "language": {
+                    "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                    "emptyTable": "<span> No records found ...</span>"
+                },
+                "pagingType": "full_numbers",
+                "dom": "t<\"table-footer\"p>",
+                "ajax": function (data, callback) {
+                    var filters = { customfilters: 2 };
+                    var listingsCallback = function (response) {
+                        if (response.Status) {
+                            var result = response.Data.listings;
+                            api.setViewCache("totalListingCount", response.Data.totalListingCount);
+                            console.log("total count" + api.getViewCache("totalListingCount"));
+                            result.sort(function (a, b) {
+                                var x = a.DaysOnMarket;
+                                var y = b.DaysOnMarket;
+                                return (x <= y) ? -1 : 1;
+                            });
+                            callback({ "data": result });
+                        }
+                    };
+                    api.getCompanyListings(filters, listingsCallback);
+                },
+                "columns": [
+                { "data": null },
+                { "data": null, "width": "84px" },
+                { "data": null, "width": "300px" },
+                { "data": null, "width": "100px" }
+            ], "columnDefs": [
+                    { "orderable": false, "targets": [1, 2, 3] }
+                ],
+                "rowCallback": function (nRow, aData) {
+                    var detailUrl = "/ListingDetail/" + aData.IdListing + "?referer=dashboard";
+                    if (aData.PropertyThumbnail === "") {
+                        $('td:eq(0)', nRow).html('<div class="no-image"><i class="icon-picture icon-2x"></i></div>');
+                    } else {
+                        $('td:eq(0)', nRow).html('<a href="' + detailUrl + '" ><img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=160&H=120&Option=P&ImageUrl=' + encodeURIComponent(aData.PropertyThumbnail) + '" class="thumb"></a>');
+                    }
+
+
+                    var listingDetail = [];
+                    listingDetail.push(aData.AddressFormatted );
+                    var cityzipstate = [];
+                    cityzipstate.push(aData.AddrCity);
+                    cityzipstate.push(aData.AddrStateAbbr);
+                    cityzipstate.push(aData.AddrZip);
+                    cityzipstate = cityzipstate.filter(function(p) {
+                        return p !== null && p !== "" && typeof(p) !== "undefined";
+                    });
+                    listingDetail.push(cityzipstate.join(", "));
+                    listingDetail.push("<p><label class='label label-blue'>" + aData.DecodePropertyType + "</label></p><strong>" + aData.Price + "</strong>" + (aData.Bedroom ? " / " + aData.Bedroom + " bd" : "") + (aData.BathsFull ? " / " + aData.BathsFull + " ba" : ""));                    
+
+                    if (aData.OpenHouse.length > 0) {
+                        listingDetail.push("<span class='label' style='padding:0px'><i class='icon-home icon-xsmall label-green ' style='padding:2px 3px 1px 2px; padding'></i></span> " + aData.OpenHouse.join("<br/>"));
+                    }
+                    listingDetail = listingDetail.filter(function (d) {
+                        return d !== null && d !== "" && typeof (d) !== "undefined";
+                    });
+
+                    var listingAgent = [];
+                    for (var j = 0; j < aData.AgentDirectoryEmails.length; j++) {
+                        listingAgent.push(aData.AgentDirectoryNames[j] + '  ' + aData.AgentDirectoryEmails[j] + "<br/>");
+                    }
+
+
+                    $('td:eq(1)', nRow).html(listingDetail.join("<br/>"));
+                    $('td:eq(2)', nRow).html(listingAgent.join("<br/>"));
+                }
+            });
+            myListings.column(0).visible(false); //default sorting issue
+
         },
         getLeadMessage: function () {
             //this function is called on click of btnMore as well as first time from the render
