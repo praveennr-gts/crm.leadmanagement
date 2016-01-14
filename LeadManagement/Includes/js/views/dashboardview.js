@@ -621,7 +621,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
 
                     var listingAgent = [];
                     for (var j = 0; j < aData.AgentDirectoryEmails.length; j++) {
-                        listingAgent.push(aData.AgentDirectoryNames[j] + '  ' + aData.AgentDirectoryEmails[j] + "<br/>");
+                        listingAgent.push(aData.AgentDirectoryNames[j] + "<br/>" + aData.AgentDirectoryEmails[j] + "<br/>");
                     }
 
 
