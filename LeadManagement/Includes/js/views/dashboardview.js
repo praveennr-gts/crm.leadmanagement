@@ -592,16 +592,16 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                     { "orderable": false, "targets": [1, 2, 3] }
                 ],
                 "rowCallback": function (nRow, aData) {
-                    var detailUrl = "/ListingDetail/" + aData.IdListing + "?referer=dashboard";
+                    //var detailUrl = "/ListingDetail/" + aData.IdListing + "?referer=dashboard";
+                    
                     if (aData.PropertyThumbnail === "") {
                         $('td:eq(0)', nRow).html('<div class="no-image"><i class="icon-picture icon-2x"></i></div>');
                     } else {
-                        $('td:eq(0)', nRow).html('<a href="' + detailUrl + '" ><img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=160&H=120&Option=P&ImageUrl=' + encodeURIComponent(aData.PropertyThumbnail) + '" class="thumb"></a>');
+                        $('td:eq(0)', nRow).html('<a href="' + aData.SeoURL + '" target="_blank" ><img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=160&H=120&Option=P&ImageUrl=' + encodeURIComponent(aData.PropertyThumbnail) + '" class="thumb"></a>');
                     }
 
 
                     var listingDetail = [];
-                    listingDetail.push(aData.AddressFormatted );
                     var cityzipstate = [];
                     cityzipstate.push(aData.AddrCity);
                     cityzipstate.push(aData.AddrStateAbbr);
@@ -609,11 +609,11 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                     cityzipstate = cityzipstate.filter(function(p) {
                         return p !== null && p !== "" && typeof(p) !== "undefined";
                     });
-                    listingDetail.push(cityzipstate.join(", "));
-                    listingDetail.push("<p><label class='label label-blue'>" + aData.DecodePropertyType + "</label></p><strong>" + aData.Price + "</strong>" + (aData.Bedroom ? " / " + aData.Bedroom + " bd" : "") + (aData.BathsFull ? " / " + aData.BathsFull + " ba" : ""));                    
+                    listingDetail.push("<strong>" + aData.AddressFormatted + "<br/>" + cityzipstate.join(", ") + "</strong>");
+                    listingDetail.push("<p style='margin-top:10px;'><label class='label label-blue'>" + aData.DecodePropertyType + "</label></p><strong>" + aData.Price + "</strong>" + (aData.Bedroom ? " / " + aData.Bedroom + " bd" : "") + (aData.BathsFull ? " / " + aData.BathsFull + " ba" : ""));                    
 
                     if (aData.OpenHouse.length > 0) {
-                        listingDetail.push("<span class='label' style='padding:0px'><i class='icon-home icon-xsmall label-green ' style='padding:2px 3px 1px 2px; padding'></i></span> " + aData.OpenHouse.join("<br/>"));
+                        listingDetail.push("<i class='icon-home icon-xsmall' style='color:#6eb056'></i> " + aData.OpenHouse.join("<br/>"));
                     }
                     listingDetail = listingDetail.filter(function (d) {
                         return d !== null && d !== "" && typeof (d) !== "undefined";
