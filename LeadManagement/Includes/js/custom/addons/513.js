@@ -3,6 +3,7 @@
     dealmanagerview.init = function () {
         initDealDisplay();
     };
+    
     dealmanagerview.getCustomContent = function (aData) {
         return "<a href='/CustomerDetail/" + aData.IdLead + "' class='btn-lead-detail' data-id='" + aData.IdLead + "'>" + aData.LeadName + "</a>";
     };
@@ -23,7 +24,6 @@
         ]);
     }
 
-    
 
     return {
         dealmanagerview: dealmanagerview

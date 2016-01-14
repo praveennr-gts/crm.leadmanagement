@@ -1,10 +1,12 @@
 ﻿define(["mustache", "uimanager", "api"], function (Mustache, UIManager, api) {
     var contactManager = {};
-    var templatesLoaded = false;
 
+
+    var templatesLoaded = false;
 
     contactManager.showAddContactEditor = function (modalOptions, callback) {
         loadExtraInfoTemplates();
+
         var leadMode = modalOptions["LeadMode"] || false;
         var vendor = modalOptions["Vendor"] || false;
         var adminMode = modalOptions["adminMode"] || false;
@@ -81,7 +83,7 @@
                     });
                 };
                 var modalOptions = $.extend({}, {
-                    "title": vendor? "Edit Vendor":"Edit Lead",
+                    "title": vendor ? "Edit Vendor" : "Edit Lead",
                     "Name": lead.Name,
                     "Tag": lead.Tag,
                     "Email": lead.Email,
@@ -281,9 +283,19 @@
                         return (ele.phonetype == val) ? "selected" : "";
                     };
                 };
-                var template = $("#tpl_" + ele.control).text();
-                var html = Mustache.render(template, ele);
-                modal.find(".btn-add[data-field='" + ele.control + "']").closest(".form-group").append(html).find(".uniform").uniform().end().find(".btn-delete").show();
+                
+                //custom logic for custom modal idwebsite=513
+                if (ele.control == "other" && (ele.othername == "salesdate" ||
+                                                ele.othername == "startdate" ||
+                                                  ele.othername == "enddate")) {
+                    modal.find(".form-group-sales").find("input[value='" + ele.othername + "']").closest(".edit").find("[data-sid='othervalue']").val(ele.othervalue); 
+                } else {
+                    var template = $("#tpl_" + ele.control).text();
+                    var html = Mustache.render(template, ele);
+                    modal.find(".btn-add[data-field='" + ele.control + "']").closest(".form-group").append(html).find(".uniform").uniform().end().find(".btn-delete").show();
+
+                }
+
 
             });
 
@@ -337,6 +349,15 @@
             //do not save any of the empty controls
             if (other.othervalue !== '') {
                 other.othername = other.othername || "Other";
+                info.push(other);
+            }
+        });
+        
+        //custom logic for custom modal idwebsite=513
+        newContact.find(".othersales").each(function () {
+            var other = $.extend($(this).serializeObjectById(), { "control": "other" });
+            if (other.othervalue !== '') {
+                other.othername = other.othername;
                 info.push(other);
             }
         });
