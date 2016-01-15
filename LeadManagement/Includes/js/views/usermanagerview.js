@@ -156,6 +156,7 @@
             var user = api.getViewCache("appusers").filter(function (ele) {
                 return ele.IdAppUser == idAppUser;
             });
+            console.log("user");
             console.log(user[0]);
 
             switch (actionType) {
@@ -165,7 +166,7 @@
                         api.getTempAuthenticationToken({ idAppUser: idAppUser }, function (result) {
                             if (result.Status) {
                                 console.log(result);
-                                 UIManager.navigateTo(result.Data.url);
+                                UIManager.navigateTo(result.Data.url);
                             } else {
                                 //problem show the error message
                                 Growl.error({
@@ -185,6 +186,7 @@
                             changestatus: (type == "changestatus"),
                             changepermission: (type == "changepermission"),
                             resetpassword: (type == "resetpassword"),
+                            active: user[0].Active,
                             isAdmin: (user[0].RecordType == 3), action: "Update"
                         }, user[0]);
 
@@ -198,10 +200,14 @@
                             }
                             if (formData.submittype == "deactivate") {
                                 params = $.extend({}, { IdAppUser: idAppUser, Active: !user[0].Active }, formData);
+                                console.log("1");
+                                console.log(formData);
                             }
                             api.updateAppUser(params, function (result) {
                                 modalComplete(result);
                                 var aData = result.Data.appUser;
+                                user[0] = $.extend(user[0], aData);
+                                console.log(result.Data.appUser);
                                 myTable.row(nRow).data(aData).draw(false);
                             });
                         }, true);

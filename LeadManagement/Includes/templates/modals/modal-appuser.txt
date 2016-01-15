@@ -49,9 +49,13 @@
                 </form>
             </div>
             <div class="modal-footer">
-                {{#changestatus}}<button class="btn btn-red btn-submit" data-submittype="deactivate" style="float:left;">Deactivate</button>{{/changestatus}}
+                {{#changestatus}}
+                    <button class="btn btn-red btn-submit" data-submittype="deactivate" style="float:left;">{{#active}}Deactivate{{/active}}{{^active}}Activate{{/active}}</button>
+                {{/changestatus}}
                 <button class="btn btn-default" data-dismiss="modal">Cancel</button>
-                <button class="btn btn-blue btn-submit btn-once">{{action}}</button>
+                {{^changestatus}}
+                    <button class="btn btn-blue btn-submit btn-once">{{action}}</button>
+                {{/changestatus}}
             </div>
         </div>
     </div>

@@ -2774,11 +2774,12 @@ namespace Gabriels.CRM.LeadManagement
 
                             string password = Parameters.GetString("password") == null ? null : Parameters.GetString("password").Trim();
                             string hashedPwd = password == null ? null : AuthenticationManager.GenerateMD5Hash(password);
+
                             SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@IdAppUser", Parameters.GetInt("IdAppUser")),
                                             new SqlParameter("@Password", hashedPwd),
-                                            new SqlParameter("@IdPermissionGroup",  Parameters.GetInt("IdPermissionGroup")),
+                                            new SqlParameter("@IdPermissionGroup",  Parameters.Exists("IdPermissionGroup") ? Parameters.GetIntOrNull("IdPermissionGroup"):null),
                                             new SqlParameter("@Active",  Parameters.GetBool("Active")==true ? "Y" : "N")
                                         };
                             try
@@ -2791,7 +2792,7 @@ namespace Gabriels.CRM.LeadManagement
                                     if (rows.Count > 0)
                                     {
                                         DataRow record = rows[0];
-                                        return new ProcessActionResult { Status = true, Message = "Success updating appuser", Data = new {appUser= new AppUserInfo(record)} };
+                                        return new ProcessActionResult { Status = true, Message = "Success updating appuser", Data = new {appUser = new AppUserInfo(record)} };
                                         
                                     }
                                 }
