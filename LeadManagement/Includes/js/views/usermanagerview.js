@@ -156,16 +156,12 @@
             var user = api.getViewCache("appusers").filter(function (ele) {
                 return ele.IdAppUser == idAppUser;
             });
-            console.log("user");
-            console.log(user[0]);
-
+            
             switch (actionType) {
                 case "login":
                     {
-                        console.log(idAppUser);
                         api.getTempAuthenticationToken({ idAppUser: idAppUser }, function (result) {
                             if (result.Status) {
-                                console.log(result);
                                 UIManager.navigateTo(result.Data.url);
                             } else {
                                 //problem show the error message
@@ -200,8 +196,6 @@
                             }
                             if (formData.submittype == "deactivate") {
                                 params = $.extend({}, { IdAppUser: idAppUser, Active: !user[0].Active }, formData);
-                                console.log("1");
-                                console.log(formData);
                             }
                             api.updateAppUser(params, function (result) {
                                 modalComplete(result);
