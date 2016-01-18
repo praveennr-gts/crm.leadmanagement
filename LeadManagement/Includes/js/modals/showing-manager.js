@@ -89,7 +89,7 @@
 
 
             if (!modal.loaded) {
-                UIManager.formatView(this);
+               // UIManager.formatView(this); 
 
                 $('.form_datetime').datetimepicker('setStartDate', null);
 
@@ -138,7 +138,7 @@
             }
             formData = $.extend(formData, { idListing: showingManager.IdListing, channel: showingManager.ListingChannel, thumbnail: showingManager.Thumbnail, title: showingManager.ListingTitle, IdListingAgent: showingManager.IdAgents, startDate: formData.date + " " + formData.startTime, endDate: formData.date + " " + formData.endTime, "extraInfo": JSON.stringify(extraInfo) });
 
-
+            console.log("1");
             api.addShowing(formData, function (result) {
                 modalComplete(result);
                 showingManager.renderShowings($("#Showings"));
