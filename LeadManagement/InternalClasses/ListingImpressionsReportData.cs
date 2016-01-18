@@ -32,10 +32,14 @@ namespace Gabriels.CRM.LeadManagement
                 Impressions = new List<Impressions>();
                 
                 reportDates = ImpressionsData.AsEnumerable().
-                    Select(R => Convert.ToString(R["ReportDate"])).
-                    Distinct().
-                    OrderBy(R=>R).
-                    ToList();
+                     Select(R => new { formatted = Convert.ToString(R["ReportDate"]), date = Convert.ToDateTime(R["ReportDate"]) }).
+                     Distinct().
+                     OrderBy(R => R.date).
+                     Select(R => R.formatted).
+                     ToList();
+                    
+
+              
 
                 Sites = ImpressionsData.AsEnumerable().
                     Select(R => Convert.ToString(R["WebsiteName"])).
