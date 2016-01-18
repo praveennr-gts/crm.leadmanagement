@@ -91,18 +91,20 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         public string IdUser { get; set; }
-
-        public KeyValuePair<string, string> Country
+        public  string Name
         {
-            get
-            {
-                return !_EneRecord.ContainsKey("AddrCountry")
-                           ? new KeyValuePair<string, string>()
-                           : new KeyValuePair<string, string>(
-                                 Convert.ToString(_EneRecord["AddrCountry"]).Split(':')[0],
-                                 Convert.ToString(_EneRecord["AddrCountry"]).Split(':')[1]);
-            }
+            get { return !_EneRecord.ContainsKey("Agent1Name") ? "" : Convert.ToString(_EneRecord["Agent1Name"]); }
         }
+
+        public  string Phone
+        {
+            get { return !_EneRecord.ContainsKey("AgentPhonePrimary") ? "" : Convert.ToString(_EneRecord["AgentPhonePrimary"]); }
+        }
+        public  string OfficePhone
+        {
+            get { return !_EneRecord.ContainsKey("AgentPhoneOffice") ? "" : Convert.ToString(_EneRecord["AgentPhoneOffice"]); }
+        }
+       
 
         private int _idAccount = -1;
 
@@ -112,20 +114,7 @@ namespace Gabriels.CRM.LeadManagement
             get { return _idAccount; }
         }
 
-        private string _advertiserName = "";
-
-        public string AdvertiserName
-        {
-            get { return !_EneRecord.ContainsKey("AdvertiserName") ? "" : Convert.ToString(_EneRecord["AdvertiserName"]); }
-
-        }
-
-        public string AgentWebsite
-        {
-            get { return !_EneRecord.ContainsKey("Agent1SubDomain") ? "" : Convert.ToString(_EneRecord["Agent1SubDomain"]); }
-
-        }
-
+      
         private int _idAccountGroup = -1;
 
         public int IdAccountGroup
@@ -223,7 +212,17 @@ namespace Gabriels.CRM.LeadManagement
                         break;
                     }
                 case RecordType.Agent:
+                case RecordType.Broker:    
                     {
+                        if(RecordType==RecordType.Broker)
+                        {
+                            LoginUserEndecaId = String.Format("{0}-b-{1}", this.Website.IdWebsite, IdUser);
+                            this.IdUser = String.Format("{0}-{1}", IdUser, "admin");
+                        }else
+                        {
+                            this.IdUser = IdUser;
+                        }
+
                         DataSet ds = DbHelperSQL.RunProcedure("usp_Utility_GetAgentByAuthenticationToken", new SqlParameter[]
                                                     {
                                                         new SqlParameter("@AuthenticationToken", Token)
@@ -241,19 +240,9 @@ namespace Gabriels.CRM.LeadManagement
                             _EneRecord.Add("AgentPhoneMobile", row["AgentPhoneMobile"].ToString());
                         }
 
-                        this.IdUser = IdUser;
-
                         break;
                     }
-                case RecordType.Broker:
-                    {
-                        LoginUserEndecaId = String.Format("{0}-b-{1}", this.Website.IdWebsite, IdUser);
-                        this.IdUser = String.Format("{0}-{1}", IdUser, "admin");
-                        _EneRecord = EndecaUtility.GetRecord(_Website.IdWebsite,LoginUserEndecaId, "IdListing", RecordType);
-
-                        break;
-                    }
-                default:
+               default:
                     break;
             }
 
@@ -283,11 +272,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Virtual Members - Must be overriden in inherited class
-
-        public virtual string Name { get; set; }
         public virtual UserType UserType { get; set; }
-        public virtual string Phone { get; set; }
-        public virtual string OfficePhone { get; set; }
         protected virtual List<AgentInfo> GetAgents()
         {
             throw new NotImplementedException();
@@ -296,7 +281,6 @@ namespace Gabriels.CRM.LeadManagement
         {
             throw new NotImplementedException();
         }
-
         List<ListingAgent> ILoginUser.GetContactListingAgentInfo(string ListingIdAgents)
         {
             List<ListingAgent> agents = new List<ListingAgent>();
@@ -327,14 +311,10 @@ namespace Gabriels.CRM.LeadManagement
             }
             return contactListingAgents;
         }
-
         public virtual List<AgentInfo> GetRegisteredAgents()
         {
             throw new NotImplementedException();
         }
-
-      
-
         public virtual Lead GetLead(int IdLead)
         {
             throw new NotImplementedException();
@@ -355,7 +335,6 @@ namespace Gabriels.CRM.LeadManagement
         {
             throw new NotSupportedException();
         }
-      
         public virtual Notification GetLeadRoutingList()
         {
             throw new NotImplementedException();

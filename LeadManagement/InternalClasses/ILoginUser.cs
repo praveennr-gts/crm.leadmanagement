@@ -11,15 +11,13 @@ namespace Gabriels.CRM.LeadManagement
     {
         string Token { get; }
         string Name { get; }
-        KeyValuePair<string, string> Country { get; }
+       
         string IdUser { get; }
         int IdAccount { get; }
         int IdAccountGroup { get; }
         int IdPermissionGroup { get; }
         List<string> RestrictedViews { get; }
-        string AdvertiserName { get; }
         UserType UserType { get; }
-        string AgentWebsite { get; }
         string Phone { get; }
         string LeadRoutingEnabled { get; }
         string OfficePhone { get; }

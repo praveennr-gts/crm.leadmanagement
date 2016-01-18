@@ -9,22 +9,12 @@ namespace Gabriels.CRM.LeadManagement
         #region Fields and Properties
        
         
-        public override string Name
-        {
-            get { return !_EneRecord.ContainsKey("Agent1Name") ? "" : Convert.ToString(_EneRecord["Agent1Name"]); }
-        }
+       
         public override UserType UserType
         {
             get { return UserType.Agent; }
         }
-        public override string Phone
-        {
-            get { return !_EneRecord.ContainsKey("AgentPhonePrimary") ? "" : Convert.ToString(_EneRecord["AgentPhonePrimary"]); }
-        }
-        public override string OfficePhone
-        {
-            get { return !_EneRecord.ContainsKey("AgentPhoneBroker") ? "" : Convert.ToString(_EneRecord["AgentPhoneBroker"]); }
-        }
+        
         
         
         #endregion

@@ -13,22 +13,12 @@ namespace Gabriels.CRM.LeadManagement
     public class Broker : LoginUserBase, ILoginUser
     {
         #region Fields and Properties
-        public override string Name
-        {
-            get { return !_EneRecord.ContainsKey("BrokerName") ? "" : Convert.ToString(_EneRecord["BrokerName"]); }
-        }
         public override UserType UserType
         {
             get { return UserType.Broker; }
         }
-        public override string Phone
-        {
-            get { return !_EneRecord.ContainsKey("Agent1Phone2") ? "" : Convert.ToString(_EneRecord["Agent1Phone2"]); }
-        }
-        public override string OfficePhone
-        {
-            get { return !_EneRecord.ContainsKey("BrokerPhonePrimary") ? "" : Convert.ToString(_EneRecord["BrokerPhonePrimary"]); }
-        }
+
+        
         #endregion
 
         #region Constructor
