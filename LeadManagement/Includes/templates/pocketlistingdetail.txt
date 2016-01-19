@@ -166,8 +166,7 @@
 						        <label for="Category">Category</label>
 						        <select name="Category" id="Category"  class="uniform"  data-placeholder="Category" tabindex = "11">
 						            <option value=""> -- Select Category -- </option>
-						            <option value="Listing">Listing</option>
-						            <option value="No Listing Aggreement">No Listing Aggreement</option>
+						            <option value="Listing / No Listing Agreement">Listing / No Listing Agreement </option>
 						            <option value="Buyer Need">Buyer Need</option>
 						        </select>
 						    </div>
