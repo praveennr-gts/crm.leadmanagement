@@ -54,7 +54,8 @@ namespace Gabriels.CRM.LeadManagement
                     enableListingExpense = false,
                     enableTemplateStudio = false,
                     enableMessageCenter = false,
-                    enableNewListingsWidget = false
+                    enableNewListingsWidget = false,
+                    allowAgentDeleteLead = false
                 };
         #endregion
 

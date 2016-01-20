@@ -25,6 +25,7 @@
         'enableListingExpense':false,
 'enableMessageCenter':false,
 'enableNewListingsWidget':false,
+'allowAgentDeleteLead':false,
 		templates:{}
 	};
     config = $.extend({ }, config, {{{options}}});

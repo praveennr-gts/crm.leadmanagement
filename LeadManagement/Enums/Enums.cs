@@ -249,7 +249,8 @@
         ViewAllMessages,
         
         DeletePocketListing,
-        GetEmailTemplateListingSection
+        GetEmailTemplateListingSection,
+        GetCampaingSocialCounts
     }
 
     

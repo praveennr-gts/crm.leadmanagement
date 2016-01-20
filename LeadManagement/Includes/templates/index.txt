@@ -14,7 +14,7 @@
   <link href="/includes/css/star-rating.css" media="screen" rel="stylesheet" type="text/css" />
   <link rel="stylesheet" href="/includes/css/jquery.sapling.css">
   <link rel="stylesheet" href="/includes/css/zabuto_calendar.min.css">
-
+  <script src="https://www.facebook.com/assets.php/en_US/sdk.js" async></script>
 </head>
 
 <body id="pageContent">

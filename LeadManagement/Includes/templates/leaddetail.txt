@@ -114,7 +114,7 @@
                     </a>
                     <span class="triangle-button gold"><i class="icon-envelope"></i></span>
                 </div>
-				{{#enableDripMarketing}}
+                {{#enableDripMarketing}}
 					<div class="col-sm-2 action-nav-button">
 						<a href="javascript:void(0);" id="btn_drip_campaign">                      
 							<span>Workflow</span>
@@ -154,7 +154,7 @@
                                 <li><a href="javascript:void(0);" class="activity" data-type='30'><i class="icon-plus-sign"></i>Add Note</a></li>
                                 <li><a href="javascript:void(0);" id="btn_addDeal"><i class="icon-plus-sign"></i>Add Deal</a></li>
                                 <li><a href="javascript:void(0);" id="btn_addEvent"><i class="icon-plus-sign"></i>Add Event</a></li>
-                                {{#AdminMode}}<li><a href="javascript:void(0);" id="btn_delete" data-type='40'><i class="icon-remove-sign"></i>Delete Lead</a></li>{{/AdminMode}}
+                                {{#allowAgentDeleteLead}}<li><a href="javascript:void(0);" id="btn_delete" data-type='40'><i class="icon-remove-sign"></i>Delete Lead</a></li>{{/allowAgentDeleteLead}}
 
                             </ul>
                         </div>

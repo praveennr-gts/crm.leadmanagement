@@ -384,7 +384,7 @@ namespace LeadManagement.Includes.ajax
                         Lead lead = curLoginUser.GetLead(idlead);
                         string idcontact = (lead!=null)? lead.IdContact.ToString():"";
                         //url = LeadManagementHelper.FileServiceUrl + "/previewListingAlertResults";
-                        url = "http://localhost:9441" + "/previewListingAlertResults";
+                        //url = "http://localhost:9441" + "/previewListingAlertResults";
                        
                         postData = "filters=" + HttpUtility.UrlEncode(filters);
                         postData += "&idcontact=" + idcontact;
@@ -396,6 +396,17 @@ namespace LeadManagement.Includes.ajax
                                         ? curLoginUser.IdUser.ToString()
                                         : null);
                         
+                        returnValue = GetUtilityActionResultString(url, postData);
+                        break;
+                    }
+                #endregion
+                #region  GetCampaingSocialCounts
+                case PageAction.GetCampaingSocialCounts:
+                    {
+
+                        String campaignPublicAccessToken = ActionParameters.GetString("campaignPublicAccessToken");
+                        url = LeadManagementHelper.FileServiceUrl + "/getCampaingSocialCounts";
+                        postData = "campaignPublicAccessToken=" + campaignPublicAccessToken;
                         returnValue = GetUtilityActionResultString(url, postData);
                         break;
                     }

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
@@ -188,7 +189,28 @@ namespace LeadManagement.Includes.ajax
                     {
                         List<CampaignStats> massEmailStats =
                         curLoginUser.GetMassEmailUserStatusDetail(ActionParameters.GetInt("IdCampaign"));
-                        actionResult = new ProcessActionResult { Status = true, Data = new { massEmailStats = massEmailStats.ToArray() } };
+                        DataRowCollection impressions = CampaignController.GetCampaignEmailImpressions(ActionParameters.GetInt("idcampaign"));
+                        List<DataRow> impressionsData = impressions.OfType<DataRow>().ToList();
+                        var rows = impressionsData.Select(
+                            R =>
+                            new
+                                {
+                                    IdContact = Convert.ToInt32(R["IdContact"]),
+                                    Name = Convert.ToString(R["Name"]),
+                                    Link = Convert.ToString(R["ClickThroughURL"])
+                                }).ToList();
+
+                        List<string> urls =  impressionsData.Select(R => Convert.ToString(R["ClickThroughURL"])).Distinct().ToList();
+                        List<int> contacts =  impressionsData.Select(R => Convert.ToInt32(R["IdContact"])).Distinct().ToList();
+
+                        actionResult = new ProcessActionResult { Status = true, Data = new
+                                                                                           {
+                                                                                               massEmailStats = massEmailStats.ToArray(),
+                                                                                               impressions = rows,
+                                                                                               impressionlinks = urls,
+                                                                                               impressioncontacts = contacts
+                                                                                               }
+                                                                                            };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         
                         break;

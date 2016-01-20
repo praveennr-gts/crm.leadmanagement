@@ -42,38 +42,113 @@
 <div class="container" id="massEmailInfo">
     <div class="action-nav-normal action-nav-line">
         <div class="row action-nav-row">
-            <div class="col-sm-6 action-nav-button">
+            <div class="col-sm-4">
+                <div class="box" style="text-align: left">
+                    <div class="box-header">
+                        <span class="title">Campaign Detail</span>
+                    </div>
+                    <div class="box-content padded">
+                        <div>
+                            <label>
+                                Subject:
+                            </label>
+                            {{CampaignEmailSubject}}
+                        </div>
+                        <div>
+                            <label>
+                                Name:
+                            </label>
+                            {{CampaignName}}
+                        </div>
+                        <div>
+                            {{#groups}}
+                            <label>
+                                {{name}}:
+                            </label>
+                            {{value}}
+                            {{/groups}} 
+                        </div>
+                        <div class="fb-like" data-href="http://stmservice.crm.gabriels.net/viewInBrowser?accesstoken={{CampaignPublicAccessToken}}"></div>
+                        <div class="box-section news with-icons">
+                            <div class="avatar blue xsmall"><i class="icon-facebook"></i></div>
+                            <div class="news-content">
+                                <div class="news-text" id="facebook"></div>
+                            </div>
+                        </div>
+                        <div class="box-section news with-icons">
+                            <div class="avatar blue xsmall"><i class="icon-twitter"></i></div>
+                            <div class="news-content">
+                                <div class="news-text" id="twitter"></div>
+                            </div>
+                        </div>
+                        <div class="box-section news with-icons">
+                            <div class="avatar blue xsmall"><i class="icon-linkedin"></i></div>
+                            <div class="news-content">
+                                <div class="news-text" id="linkedin"></div>
+                            </div>
+                        </div>
+                        <div class="box-section news with-icons">
+                            <div class="avatar blue xsmall"><i class="icon-google-plus"></i></div>
+                            <div class="news-content">
+                                <div class="news-text" id="googleplus"></div>
+                            </div>
+                        </div>
+                         <div class="box-section news with-icons">
+                              <div class="avatar blue xsmall"><i class="icon-pinterest"></i></div>
+                              <div class="news-content">
+                                <div class="news-text" id="pinterest"></div>
+                              </div>
+                        </div>
+                        <div>
+                            <button  class="btn btn-blue" id="btnViewCampaign" data-token="{{token}}">View Campaign</button>   
+                        </div>  
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-4 action-nav-button">
                 <a class="email-sent" data-email="{{#wrapped}}{{total}}{{/wrapped}}" data-value="{{total}}">                
-                {{total}}<span>Emails Sent Totally
-                </span>
-                {{#groups}}
-                <span class="label label-blue" 
-                        style="color: white;">
-                    {{name}}:{{value}}
-                </span>
-                {{/groups}}                
+                {{total}}<span>Emails Sent Totally</span>       
                 </a>
                 <span class="label label-green"><i class="icon-ok"></i></span>
             </div>
-            <div class="col-sm-3 action-nav-button">
+            <div class="col-sm-2 action-nav-button">
                 <a class="email-opened" data-email="{{#wrapped}}{{opened}}{{/wrapped}}" data-value="{{opened}}">{{opened}}<span>Emails Opened</span></a>
                 <span class="label label-green"><i class="icon-ok"></i></span>
             </div>
-            <div class="col-sm-3 action-nav-button">
+            <div class="col-sm-2 action-nav-button">
                 <a class="email-clicked" data-email="{{#wrapped}}{{clicked}}{{/wrapped}}" data-value="{{clicked}}">{{clicked}}<span>Email Clicked</span></a>
                 <span class="label label-green"><i class="icon-ok"></i></span>
             </div>
-            <div class="col-sm-3 action-nav-button">
+            <div class="col-sm-2 action-nav-button">
                 <a class="email-bounced" data-email="{{#wrapped}}{{bounced}}{{/wrapped}}" data-value="{{bounced}}">{{bounced}}<span>Emails Bounced</span></a>
                 <span class="label label-green"><i class="icon-ok"></i></span>
             </div>
-            <div class="col-sm-3 action-nav-button">
+            <div class="col-sm-2 action-nav-button">
                 <a class="email-unsubscribed" data-email="{{#wrapped}}{{unsubscribed}}{{/wrapped}}" data-value="{{unsubscribed}}">{{unsubscribed}}<span>Emails Unsubscribed</span></a>
                 <span class="label label-green"><i class="icon-ok"></i></span>
             </div>
         </div>   
         
         <div class="row" id="emailDetail">
+            
+            <div class="col-sm-12">
+                <div id="impressions" >
+                    <table class="dataTable" border="0" style="width:80%">
+                        <tbody>
+                            {{#Impressions}} 
+                            <tr>
+                                <td style="text-align: left"><input type="radio" name="rdImpressions" class="rd-impressions" {{checked}} value="{{name}}"/></td>
+                                <td style="text-align: left">{{name}}</td>
+                                <td style="text-align: left">{{contactsAndClicks}}</td>
+                            </tr>
+                        {{/Impressions}}
+                        </tbody>
+                       
+                    </table>
+                </div>
+               
+            </div>
+            
             <div class="col-sm-12">
                 <ul class="chat-box timeline">
                     <li class="arrow-box-left gray">
@@ -82,7 +157,7 @@
                                 <div class="box-content padded separate-sections">
                                     <div class="easy-pie-chart" data-percent="0"><span>0</span></div>
                                     <button class="btn btn-default" id="btnToCSV">
-                                    <i class="icon-download-alt"></i> Download
+                                        <i class="icon-download-alt"></i> Download
                                     </button>                                    
                                 </div>							
                             </div>
@@ -106,6 +181,11 @@
                                 {{#EmailClicked}}
                                 <div class="col-sm-3">
                                     <a class="btn-lead-detail" href="/{{Detail}}/{{IdLeadOrContact}}" target="_blank" >{{Name}}</a>
+                                    {{#linkClicks}}
+                                        {{#clicks}}
+                                        <span data-ref="{{link}}" class="contactimpressions label label-gray">{{clicks}}</span>
+                                        {{/clicks}}
+                                    {{/linkClicks}}
                                 </div>
                                 {{/EmailClicked}}
                             </div>

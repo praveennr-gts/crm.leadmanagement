@@ -15,23 +15,73 @@
 
         render: function (options) {
             var me = this;
+
             api.getContactGroups({}, function (contactGroups) {
                 api.getMassEmailStats({ IdCampaign: api.getViewCache("id") }, function (response) {
                     //TODO: Question to Brian how do I map them and what is subscribed? i changed to unsubscribed ... 
                     if (response.Status) {
                         api.getMassEmailReciepientGroups({ idcampaign: api.getViewCache("id") }, function (responseData) {
                             var result = response.Data.massEmailStats;
+
+                            var impressions = response.Data.impressions;
+                            var impressionlinks = response.Data.impressionlinks;
+                            var impressioncontacts = response.Data.impressioncontacts;
+
                             var statsdata = {};
+
+                            statsdata["Impressions"] = [];
+                            var impressionStatsAll = { name: "All", contactsAndClicks: impressioncontacts.length + " contacts / " + impressions.length + " clicks", checked: "checked" };
+                            statsdata["Impressions"].push(impressionStatsAll);
+
+
+                            $.each(impressionlinks, function (ind, link) {
+                                console.log(link);
+                                var records = impressions.filter(function (ele) {
+                                    return ele.Link == link;
+                                });
+                                console.log(records);
+                                //getting distinct contacts per links
+                                var contacts = [];
+                                $.each(records, function (i, record) {
+
+                                    if ($.inArray(record["IdContact"], contacts) < 0) {
+                                        contacts.push(record["IdContact"]);
+                                    }
+                                });
+
+                                var impressionStats = { name: link, contactsAndClicks: contacts.length + " contacts / " + records.length + " clicks" };
+                                statsdata["Impressions"].push(impressionStats);
+
+                            });
+
+
                             $.each(result, function (ind, ele) {
                                 ele["Detail"] = (ele.IdLead != 0) ? "LeadDetail" : "ContactDetail";
                                 ele["IdLeadOrContact"] = (ele.IdLead != 0) ? ele.IdLead : ele.IdContact;
                             });
+
                             statsdata["EmailSent"] = result; //all users
                             statsdata["EmailOpened"] = result.filter(function (item) {
                                 return (item.ValidationStatus == 1 || item.ValidationStatus == 10);
                             });
+
                             statsdata["EmailClicked"] = result.filter(function (item) {
                                 return item.ValidationStatus == 10;
+                            });
+
+                            $.each(statsdata["EmailClicked"], function (ind, ele) {
+                                var totalClicks = impressions.filter(function (contact) {
+                                    return contact.IdContact == ele.IdContact;
+                                });
+                                ele.linkClicks = [];
+                                ele.linkClicks.push({ link: "All", clicks: totalClicks.length });
+                                $.each(impressionlinks, function (ind, url) {
+                                    var clicks = impressions.filter(function (item) {
+                                        return item.IdContact == ele.IdContact &&
+                                            item.Link == url;
+                                    });
+                                    ele.linkClicks.push({ link: url, clicks: clicks.length });
+                                });
                             });
                             statsdata["EmailUnsubscribed"] = result.filter(function (item) {
                                 return item.ValidationStatus == -1;
@@ -113,6 +163,9 @@
                                 var data = $.extend({}, options, statsdata,
                                     {
                                         total: total,
+                                        CampaignName: groups.CampaignName,
+                                        CampaignEmailSubject: groups.CampaignEmailSubject,
+                                        token: groups.CampaignPublicAccessToken,
                                         opened: opened,
                                         clicked: clicked,
                                         bounced: bounced,
@@ -131,6 +184,19 @@
 
                                 me.$el.html(UIManager.getTemplate({ template: "massemaildetail", data: data }));
                                 UIManager.formatView(me);
+                                //hide the impression section - enabled only when email-clicked button is clicked
+                                $("#impressions").hide();
+                                $(".contactimpressions").hide();
+
+                                api.getCampaingSocialCounts({ campaignPublicAccessToken: groups.CampaignPublicAccessToken }, function (respData) {
+                                    var socialShareCounts = respData.Data;
+                                    console.log(socialShareCounts);
+                                    $("#facebook").html((socialShareCounts["facebook"] || 0) + " total likes");
+                                    $("#twitter").html((socialShareCounts["twitter"] || 0) + " total tweets");
+                                    $("#linkedin").html((socialShareCounts["linkedin"] || 0) + " total shares");
+                                    $("#pinterest").html((socialShareCounts["pinterest"] || 0) + " total pins");
+                                    $("#googleplus").html((socialShareCounts["googleplus"] || 0) + " total  +1's");
+                                });
 
 
                                 $(".easy-pie-chart").easyPieChart({
@@ -144,7 +210,7 @@
 
 
                             }
-                           
+
 
                         });
                     }
@@ -156,9 +222,30 @@
 
         events: {
             "click .action-nav-button": "emailDetail",
-            "click #btnToCSV": "downloadCSV"
+            "click #btnToCSV": "downloadCSV",
+            "click #btnViewCampaign": "viewCampaign",
+            "click .rd-impressions": "showContactImpressions"
         },
-
+        showContactImpressions: function (e) {
+            console.log($(e.currentTarget).val());
+            var link = $(e.currentTarget).val();
+            $(".contactimpressions").hide();
+            if (link != "All") {
+                $(".btn-lead-detail").parent().hide();
+                $(".contactimpressions[data-ref='" + link + "']").each(function () {
+                    $(this).parent().show();
+                });
+            } else {
+                $(".email-clicked .col-sm-3").show();
+                $(".btn-lead-detail").show();
+            }
+            $(".contactimpressions[data-ref='" + link + "']").show();
+        },
+        viewCampaign: function (e) {
+            var $target = $(e.currentTarget);
+            var token = $target.data("token");
+            window.open('http://stmservice.crm.gabriels.net/viewInBrowser?accesstoken=' + token, '_blank');
+        },
         downloadCSV: function (e) {
             var $target = $(e.currentTarget);
             var verifiedStatus = $target.data("verifiedstatus");
@@ -185,6 +272,13 @@
             var name = $target.find("a").attr("class");
 
             $("#emailDetail").find("#btnToCSV").data("verifiedstatus", name);
+            if (name == "email-clicked") {
+                $("#impressions").show();
+                $(".contactimpressions[data-ref='All']").show();
+            } else {
+                $("#impressions").hide();
+                $(".contactimpressions").hide();
+            }
 
             var html = $target.find("a").data("email");
             var value = parseFloat($target.find("a").data("value"));

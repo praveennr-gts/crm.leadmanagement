@@ -23,7 +23,8 @@
         'enableListingExpense':false,
         'enableTemplateStudio': false,
         'enableMessageCenter': false,
-        'enableNewListingsWidget':false,
+        'enableNewListingsWidget': false,
+        'allowAgentDeleteLead':false,
         'templates' : []
     };
     return config;

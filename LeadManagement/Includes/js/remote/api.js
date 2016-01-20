@@ -619,6 +619,11 @@ define(['config'], function (config) {
         apiRequest("/ajax/utility.aspx", "CreatePropertyWebsite", params, callback);
     };
 
+    api.getCampaingSocialCounts = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/utility.aspx", "GetCampaingSocialCounts", params, callback);
+    };
+    
     //------------------------------end LISTINGS details showings and instructions------------
 
     //---------------------------------CAMPAIGNS-------------------------------------------

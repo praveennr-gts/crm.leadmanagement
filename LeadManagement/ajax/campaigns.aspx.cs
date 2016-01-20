@@ -96,6 +96,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetMassEmailReciepientGroups:
                     {
                         CampaignReciepientGroups campaign = curLoginUser.GetMassEmailReciepientGroups(ActionParameters.GetInt("idcampaign"));
+                       
 
                         if (campaign != null)
                         {

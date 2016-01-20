@@ -42,10 +42,13 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
 
                 var adminMode = (options.UserDetail.UserType == "Broker");
                 var enableXcelerateConnect = options.enableXcelerateConnect && !adminMode;
-                this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: $.extend({}, options, {enableXcelerateConnect: enableXcelerateConnect, AdminMode: adminMode }) }));
-
+                var allowAgentDeleteLead = options.allowAgentDeleteLead;
+                api.setViewCache("allowAgentDeleteLead", allowAgentDeleteLead);
+                this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: $.extend({}, options, { enableXcelerateConnect: enableXcelerateConnect, AdminMode: adminMode, allowAgentDeleteLead: allowAgentDeleteLead || adminMode }) }));
+                $("#btn_delete").hide();
                 UIManager.formatView(this);
                 this.loadLeadData();
+
             },
 
             renderMobile: function (options) {
@@ -150,9 +153,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                 });
 
 
-                $("#listings").searchListings({ maxheight: 195, 
-                    renderSelectedText: "SELECTED", 
-                    renderSelectText:"SELECT LISTING",
+                $("#listings").searchListings({ maxheight: 195,
+                    renderSelectedText: "SELECTED",
+                    renderSelectText: "SELECT LISTING",
                     validateListingRenderStatusCallback: function (listing) {
                         //return (contactListings.length > 0 && $.inArray(listing.IdListing, contactListings) > -1);
                         //always return false - we can add same listing more than once here.
@@ -382,11 +385,13 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
 
             loadLeadData: function () {
                 var idLead = api.getViewCache("idLead");
+
+
                 var displayCampaingsFilters = $.proxy(this.displayCampaingsFilters, this);
                 api.getLeadDetail(idLead, function (responsedata) {
                     if (responsedata.Status) {
                         var result = responsedata.Data.lead;
-
+                        var allowAgentDeleteLead = (api.getUserType() == "Broker");
                         result.DisplayFlag = [];
                         if (result.Flag) {
                             var arrFlags = result.Flag.split(",").filter(function (t) {
@@ -394,6 +399,15 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                             });
 
                             var allFlags = api.getLeadFlag();
+                            var iscompanylead = allFlags.filter(function(flag) {
+                                return flag.Value == "Company Lead";
+                            });
+                            allowAgentDeleteLead = ((api.getUserType() == "Agent") &&
+                                api.getViewCache("allowAgentDeleteLead") &&
+                                    (iscompanylead.length==0 )) || (api.getUserType() == "Broker");
+
+
+
                             $.each(arrFlags, function (ind, ele) {
                                 var found = allFlags.filter(function (f) {
                                     return f.Value == ele;
@@ -407,7 +421,15 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                                 }
                             });
 
+                        } else {
+                            allowAgentDeleteLead = ((api.getUserType() == "Agent") &&
+                                api.getViewCache("allowAgentDeleteLead")) || (api.getUserType() == "Broker");
                         }
+
+                        if (allowAgentDeleteLead) {
+                            $("#btn_delete").show();
+                        }
+
                         api.getContact({ idcontact: result.IdContact }, function (response) {
                             if (response.Status) {
                                 var data = response.Data.contact;
