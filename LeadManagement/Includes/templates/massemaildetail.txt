@@ -42,7 +42,7 @@
 <div class="container" id="massEmailInfo">
     <div class="action-nav-normal action-nav-line">
         <div class="row action-nav-row">
-            <div class="col-sm-4">
+            <div class="col-sm-5">
                 <div class="box" style="text-align: left">
                     <div class="box-header">
                         <span class="title">Campaign Detail</span>
@@ -67,45 +67,38 @@
                             </label>
                             {{value}}
                             {{/groups}} 
-                        </div>
-                        <div class="fb-like" data-href="http://stmservice.crm.gabriels.net/viewInBrowser?accesstoken={{CampaignPublicAccessToken}}"></div>
-                        <div class="box-section news with-icons">
-                            <div class="avatar blue xsmall"><i class="icon-facebook"></i></div>
-                            <div class="news-content">
-                                <div class="news-text" id="facebook"></div>
+                        </div>                        
+                        <!--
+                        <div class="row social-count">
+                            <div class="col-md-2">
+                                <i class="icon-facebook icon-2x"></i>
+                                <span id="facebook"></span>                                
                             </div>
-                        </div>
-                        <div class="box-section news with-icons">
-                            <div class="avatar blue xsmall"><i class="icon-twitter"></i></div>
-                            <div class="news-content">
-                                <div class="news-text" id="twitter"></div>
+                            <div class="col-md-2">
+                                <i class="icon-twitter icon-2x"></i>
+                                <span id="twitter"></span>                             
                             </div>
-                        </div>
-                        <div class="box-section news with-icons">
-                            <div class="avatar blue xsmall"><i class="icon-linkedin"></i></div>
-                            <div class="news-content">
-                                <div class="news-text" id="linkedin"></div>
+                            <div class="col-md-2">
+                                <i class="icon-linkedin icon-2x"></i>
+                                <span id="linkedin"></span>   
                             </div>
-                        </div>
-                        <div class="box-section news with-icons">
-                            <div class="avatar blue xsmall"><i class="icon-google-plus"></i></div>
-                            <div class="news-content">
-                                <div class="news-text" id="googleplus"></div>
+                            <div class="col-md-2">
+                                <i class="icon-google-plus icon-2x"></i>
+                                <span id="googleplus"></span>
                             </div>
+                            <div class="col-md-2">
+                                <i class="icon-pinterest icon-2x"></i>
+                                <span id="pinterest"></span>
+                            </div>                            
                         </div>
-                         <div class="box-section news with-icons">
-                              <div class="avatar blue xsmall"><i class="icon-pinterest"></i></div>
-                              <div class="news-content">
-                                <div class="news-text" id="pinterest"></div>
-                              </div>
-                        </div>
-                        <div>
-                            <button  class="btn btn-blue" id="btnViewCampaign" data-token="{{token}}">View Campaign</button>   
+                        -->
+                        <div style="text-align:right;">
+                            <button class="btn btn-blue" id="btnViewCampaign" data-token="{{token}}">View Campaign</button>   
                         </div>  
                     </div>
                 </div>
             </div>
-            <div class="col-sm-4 action-nav-button">
+            <div class="col-sm-3 action-nav-button">
                 <a class="email-sent" data-email="{{#wrapped}}{{total}}{{/wrapped}}" data-value="{{total}}">                
                 {{total}}<span>Emails Sent Totally</span>       
                 </a>
@@ -133,7 +126,7 @@
             
             <div class="col-sm-12">
                 <div id="impressions" >
-                    <table class="dataTable" border="0" style="width:80%">
+                    <table class="table table-normal">
                         <tbody>
                             {{#Impressions}} 
                             <tr>

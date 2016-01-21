@@ -1776,20 +1776,28 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
 }
 
 /* Mass Email Detail */
-#massEmailInfo .action-nav-normal .action-nav-button {
-    a { 
-        color: #4C9ECD; font-size: 2em; 
-        &.email-sent { padding: 40px 0; font-size: 4em; }
-        > span { text-transform: uppercase; font-size: 12px; font-weight: 400; color: #626262; }
+#massEmailInfo 
+{
+    .social-count {
+        margin-top: 10px;
+        margin-bottom: 10px;
     }
-    > span { 
-        display: none; 
-        i { font-size: 10px; }
+
+    .action-nav-normal .action-nav-button {
+        a { 
+            color: #4C9ECD; font-size: 2em; 
+            &.email-sent { padding: 40px 0; font-size: 4em; }
+            > span { text-transform: uppercase; font-size: 12px; font-weight: 400; color: #626262; }
+        }
+        > span { 
+            display: none; 
+            i { font-size: 10px; }
+        }
+        @include respond-to(max-width, 991px) {
+            display: block; width: auto; float: none;
+        }
     }
-    @include respond-to(max-width, 991px) {
-        display: block; width: auto; float: none;
-    }
-}
+}    
 
 #emailDetail {
     .chat-box { 
