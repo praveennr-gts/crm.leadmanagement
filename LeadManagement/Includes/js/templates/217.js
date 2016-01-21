@@ -75,7 +75,7 @@ var template = {
 
         el = main.find(".price");
         el.empty();
-        (listingData.Price != '' && listingData.Price != null) ? el.text(listingData.Price) : el.remove();
+        (listingData.Price != '' && listingData.Price != null) ?  el.text(listingData.Price.replace(/\s/g, '').trim() ): el.remove();
         
         el = main.find(".mls");
         el.empty();
@@ -103,12 +103,54 @@ var template = {
 
         me.companyLogo(me.agentData, ".js-header-logo", "black");
 
-        me.addAgentData(agentData);
+        //me.addAgentData(agentData);
 
         //compare and check the agent to make the logged user 
         //add it last in the adddata
         me.checkAgentData(me.template.multipleagents);
         
+   },
+   addAgentData : function (generateBrochure, layout) {
+      var me = generateBrochure;
+      var main = $(".js-main-table:visible");
+
+      //TODO: rdumitrescu review and refactor
+      if (me.agentDataCustom.length > 1 && layout == 0){
+        generateAgentData(main.find(".js-left-agent"), me.agentDataCustom[0]);
+        generateAgentData(main.find(".js-right-agent"), me.agentDataCustom[1]);
+        if ($(".js-activate-suboption[layout='0'][element='agent']").attr("active") != undefined){
+          main.find(".js-right-agent").css("visibility", "visible").removeClass("js-hidden-empty");
+        };
+        $(".js-activate-suboption[element='agent']").parent().show();
+        $(".js-not-available").remove();
+      } else {
+        var agentData = (me.agentDataCustom != '' && layout == 0) ? me.agentDataCustom[0] : me.agentData;
+        generateAgentData(main.find($(".js-left-agent")), agentData);
+        main.find(".js-right-agent").css("visibility", "hidden").addClass("js-hidden-empty");
+        $(".js-activate-suboption[element='agent']").parent().hide();
+        $($(".js-activate-suboption[element='agent']")[0]).parent().before('<li class="js-not-available" style="text-transform:lowercase">not available</li>');
+      };
+
+      function generateAgentData(mainEl, data){
+        el = mainEl.find(".photo");
+        (data.AgentPhoto != '' && data.AgentPhoneOffice != null) ? el.empty().attr("width", 100).html("<img src='" + me.generateImage(100, 130, data.AgentPhoto) + "'/>") : el.empty().attr("width", 0);
+        el = mainEl.find(".js-agent-name");
+        (data.AgentName != '' && data.AgentName != null) ? el.text(data.AgentName) : el.empty();
+        el = mainEl.find(".js-agent-title");
+        (data.AgentTitle != '' && data.AgentTitle != null) ? el.text(data.AgentTitle) : el.empty();
+        el = mainEl.find(".js-agent-email");
+        (data.AgentEmail != '' && data.AgentEmail != null) ? el.text(data.AgentEmail) : el.empty();
+        el = mainEl.find(".js-agent-phoneM");
+        (data.AgentPhonePrimary != '' && data.AgentPhonePrimary != null) ? el.text(data.AgentPhonePrimary) : el.empty();
+      };
+
+      //add website
+      el = main.find($(".js-website"));
+      if (me.agentData.WebsiteURL != '' && el != undefined && me.agentData.WebsiteURL != null) {
+        el.find('a').attr("href", 'http://' + me.agentData.WebsiteURL).text(me.agentData.WebsiteURL);
+      };
+
+      me.companyLogo(me.agentData, ".js-header-logo", "white");
    },
    changeAgentLayout : function (layout, documentType) {
         var photo = $(".js-agent-photo:visible");
@@ -183,7 +225,7 @@ var template = {
             '<table width="100%" cellpadding="0" cellspacing="0" border="0" style="font-family: &#39;Arial&#39;, &#39;Helvetica&#39;, &#39;sans-serif&#39;;font-size:13px;">'+
                           '<tbody>'+
                             '<tr>'+
-                              '<td><p class="js-property-description" style="font-size:13px;">'+
+                              '<td style="line-height:20px"><p class="js-property-description" style="font-size:13px;">'+
                             '</td>'+
                           '</tr>'+
                           '<tr>'+
@@ -275,7 +317,7 @@ var template = {
             '<tbody>'+
               '<tr>'+
                 '<td valign="top" style="vertical-align:top;">'+
-                  '<table class="js-right-agent" width="100%" cellpadding="0" cellspacing="0" border="0">'+
+                  '<table class="js-left-agent" width="100%" cellpadding="0" cellspacing="0" border="0">'+
                     '<tbody>'+
                       '<tr>'+
                         '<td class="js-agent-photo" height="120" valign="top" style="vertical-align:top;">'+
@@ -310,7 +352,7 @@ var template = {
                   '</table>'+
                 '</td>'+
                 '<td width="300" valign="top" style="vertical-align:top; padding-left:10px;">'+
-                  '<table class="js-left-agent" width="100%" cellpadding="0" cellspacing="0" border="0">'+
+                  '<table class="js-right-agent" width="100%" cellpadding="0" cellspacing="0" border="0">'+
                     '<tbody>'+
                       '<tr>'+
                         '<td valign="top" style="vertical-align:top;">'+

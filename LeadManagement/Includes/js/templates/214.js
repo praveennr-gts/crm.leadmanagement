@@ -140,7 +140,7 @@ var template = {
                                       '</td>'+
                                     '</tr> '+
                                     '<tr> '+
-                                      '<td width="100%" valign="top" style="vertical-align:top; padding:6px 20px 20px 65px;"><p align="justify"><span style="font-family: Arial, Helvetica, sans-serif;font-size: 13px;color: #ffffff;margin-top: 0 !important;margin-bottom: .5em !important;line-height: 1.35 !important;" class="js-property-description"></span> <strong><span style="font-family: Arial, Helvetica, sans-serif;font-size: 16px;color: #fbecd6;margin-top: 0 !important;margin-bottom: .5em !important;line-height: 1.35 !important;" class="js-property-price"></span></strong></p></td> '+
+                                      '<td width="100%" valign="top" style="vertical-align:top; padding:6px 20px 20px 65px;"><p align="left"><span style="font-family: Arial, Helvetica, sans-serif;font-size: 13px;color: #ffffff;margin-top: 0 !important;margin-bottom: .5em !important;line-height: 1.35 !important;" class="js-property-description"></span> <strong><span style="font-family: Arial, Helvetica, sans-serif;font-size: 16px;color: #fbecd6;margin-top: 0 !important;margin-bottom: .5em !important;line-height: 1.35 !important;" class="js-property-price"></span></strong></p></td> '+
                                     '</tr> '+
                                   '</tbody> '+
                                 '</table> '+

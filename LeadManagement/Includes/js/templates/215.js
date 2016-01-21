@@ -60,13 +60,16 @@ var template = {
         var reg1 = /<\/?[^>]+(>|$)/g ; //empty html tags
         main.find($(".js-property-description")).html(listingData.CommentsLong.replace(reg1, ""));
 
+        el = main.find(".js-property-address2");
+          if (listingData.AddrCity != '' && listingData.AddrCity != null) el.text(listingData.AddrCity+","+listingData.AddrStateAbbr+" "+listingData.AddrZip);
+
         el = main.find(".address");
         el.empty();
-        (listingData.AddressDisplay != '' && listingData.AddressDisplay != null) ? el.text(listingData.AddressDisplay) : el.remove();
+        (listingData.Address != '' && listingData.Address != null) ? el.text(listingData.Address) : el.remove();
 
         el = main.find(".price");
         el.empty();
-        (listingData.Price != '' && listingData.Price != null) ? el.text(listingData.Price) : el.remove();
+        (listingData.Price != '' && listingData.Price != null) ? el.text(listingData.Price.replace(/\s/g, '').trim() ) : el.remove();
         
         el = main.find(".mls");
         el.empty();
@@ -245,11 +248,12 @@ var template = {
                         '</td>'+
                       '</tr>'+
                       '<tr>'+
-                        '<td  class="address" width="100%" valign="top" style="vertical-align:top; padding:20px 20px 0 20px;font-family:Georgia, Times, serif; color:#501e2f; font-size:16px;">'+
+                        '<td width="100%" valign="top" style="vertical-align:top; padding:20px 20px 0 20px;font-family:Georgia, Times, serif; color:#501e2f; font-size:16px;"><p><span class="address"></span><br>'+
+                        '<span class="js-property-address2"></span></p>'+
                         '</td>'+
                       '</tr>'+
                       '<tr>'+
-                        '<td  class="js-property-description" width="100%" valign="top" style="vertical-align:top; padding:20px 20px 0 20px;font-family: &#39;Arial&#39;, &#39;Helvetica&#39;, &#39;sans-serif&#39;; color:#666666;">'+
+                        '<td  class="js-property-description" width="100%" valign="top" style="vertical-align:top; padding:20px 20px 0 20px;font-family: &#39;Arial&#39;, &#39;Helvetica&#39;, &#39;sans-serif&#39;; color:#666666;line-height:20px">'+
                         '</td>'+
                       '</tr>'+
                       '<tr>'+

@@ -357,15 +357,14 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         //make sure container is empty before adding new options
         suboptions.empty();
 
-        if (newMenu){
+        //see if the current website is supposed to have a custom theme
+        me.overrideTheme = ($.inArray(me.agentData.IdWebsite, me.themeIdOverride) != -1);
 
+        if (newMenu){
             var options = { sections: me.template.sections };
+            if (me.overrideTheme) options.sections[5].subsections[0].layouts = false; //remove any option available for the themes section
             var html = Mustache.render($('#brochure-menu').html(), options);
         } else {
-            for (i=0; i < me.themeIdOverride.length; i++){
-                if (me.themeIdOverride[i] == me.agentData.IdWebsite) me.overrideTheme = true;
-            };
-            
             var html = '', i, j;
 
         for (i = 0; i < layouts.length; i++) {
@@ -453,7 +452,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             me.modifyTarget($(".js-document-suboption"), "active", me.menuOptions.index($(this)));
         });
 
- //check agentname and currentuser name match //GaneshKumar
+  //check agentname and currentuser name match //GaneshKumar
     generateBrochure.checkAgentData = function(multipleagents){
 
         var me = this;
@@ -465,22 +464,28 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
        
     
        //check agentname and currentuser name match
-    
-        //agentDataCustom > 0;
+       //agentDataCustom > 0;
        for(var i = 0; i < len; i++ ){
-            console.log( me.agentData.AgentName + "==" + me.agentDataCustom[i].AgentName );
+            //console.log( me.agentData.AgentName + "==" + me.agentDataCustom[i].AgentName );
             if(me.agentData.AgentName == me.agentDataCustom[i].AgentName)
             {
-                console.log( me.agentData.AgentName + "==" + me.agentDataCustom[i].AgentName );
-                console.log( ">>>" + i);
                 _IsAgentExists = true;
                 _agent_id = i;
                 //break;
             }
         }
     
-    console.log( "checkAgentData>>>" + len);
+     //console.log( "checkAgentData>>>" + len);
      if(len > 0){
+        
+        if(len == 1){
+             main.find(".js-right-agent").css("visibility", "hidden").addClass("js-hidden-empty");
+             $(".js-activate-suboption[element='agent']").parent().hide();
+             $($(".js-activate-suboption[element='agent']")[0]).parent().before('<li class="js-not-available" style="text-transform:lowercase">not available</li>');
+        }/*else{
+            $(".js-activate-suboption[element='agent']").parent().show();
+            $(".js-not-available").remove();
+        }*/
 
          if(multipleagents){ //multipleagent == true
 
@@ -514,10 +519,14 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
          }
      }else{
-        // console.log( "checkAgentData._IsAgentExists>>>n0");
+         console.log( "checkAgentData._IsAgentExists>>>n0");
         //agentDataCustom == 0;
         var agentData = (me.agentDataCustom != '') ? me.agentDataCustom : me.agentData; 
         //me.addAgentData(agentData);
+          main.find(".js-right-agent").css("visibility", "hidden").addClass("js-hidden-empty");
+          $(".js-activate-suboption[element='agent']").parent().hide();
+          $($(".js-activate-suboption[element='agent']")[0]).parent().before('<li class="js-not-available" style="text-transform:lowercase">not available</li>');
+    
 
          if(multipleagents){ //multipleagent == true
             if(main.find(".js-left-agent"))
@@ -527,11 +536,9 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
          }else{
             me.addAgentData(agentData);
          }
-
      }
 
     };
-
 
         //change layout of each configurable option
         $(".js-activate-suboption").on('click', function () {

@@ -140,6 +140,7 @@
                                   {{/image}}
                                   <td align="left" valign="top" width="auto">
                                     <div style="word-break: break-all; font-family: Arial, Geneva, sans-serif; color:#4DB9D5; font-size: 14px; font-weight:bold; text-transform: uppercase; padding-right: 10px;">{{name}}</div>
+                                    <div style="word-break: break-all; font-family: Arial, Geneva, sans-serif; color:#707070; font-size: 12px; padding-right: 10px;">{{title}}</div>
                                     <div style="word-break: break-all; font-family: Arial, Geneva, sans-serif; color:#707070; font-size: 12px; padding-right: 10px;">{{phone}}</div>
                                     <div style="word-break: break-all; font-family: Arial, Geneva, sans-serif; color: #707070; font-size: 12px; padding-right: 10px;">{{email}}</div>
                                   </td>
@@ -153,6 +154,7 @@
                                 <tr>
                                   <td align="right" valign="top" width="auto">
                                     <div style="word-break: break-all; font-family: Arial, Geneva, sans-serif; color:#4DB9D5; font-size: 14px; font-weight:bold; text-transform: uppercase; padding-left: 10px;">{{name}}</div>
+                                    <div style="word-break: break-all; font-family: Arial, Geneva, sans-serif; color:#707070; font-size: 12px; padding-left: 10px;">{{title}}</div>
                                     <div style="word-break: break-all; font-family: Arial, Geneva, sans-serif; color:#707070; font-size: 12px; padding-left: 10px;">{{phone}}</div>
                                     <div style="word-break: break-all; font-family: Arial, Geneva, sans-serif; color: #707070; font-size: 12px; padding-left: 10px;">{{email}}</div>
                                   </td>
