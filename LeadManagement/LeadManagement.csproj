@@ -690,6 +690,7 @@
     <Content Include="Includes\templates\custom\master\434.txt" />
     <Content Include="Includes\templates\custom\master\479.txt" />
     <Content Include="Includes\templates\custom\master\503.txt" />
+    <Content Include="Includes\templates\custom\master\513.txt" />
     <Content Include="Includes\templates\custom\master\514.txt" />
     <Content Include="Includes\templates\custom\misc\extrainfo\513.txt" />
     <Content Include="Includes\templates\custom\misc\floorduty\483.txt" />
