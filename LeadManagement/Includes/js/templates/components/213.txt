@@ -1,5 +1,5 @@
 ﻿{{=<% %>=}}
-    <script type="text/mustache-template" id="imagelayout1">
+    <script type="text/mustache-template" id="imagelayout1" class="js-template-remove">
         <tr class="js-images">
             <td valign="top">
                 <table width="100%" border="0" cellpadding="0" cellspacing="0">
@@ -56,7 +56,7 @@
 <%={{ }}=%>
 
 {{=<% %>=}}
-    <script type="text/mustache-template" id="imagelayout2">
+    <script type="text/mustache-template" id="imagelayout2" class="js-template-remove">
         <tr class="js-images">
             <td valign="top">
                 <table width="100%" border="0" cellpadding="0" cellspacing="0">
@@ -111,7 +111,7 @@
 <%={{ }}=%>
 
 {{=<% %>=}}
-    <script type="text/mustache-template" id="imagelayout3">
+    <script type="text/mustache-template" id="imagelayout3" class="js-template-remove">
         <tr class="js-images">
             <td valign="top">
                 <table width="100%" border="0" cellpadding="0" cellspacing="0">
@@ -184,7 +184,7 @@
 <%={{ }}=%>
 
 {{=<% %>=}}
-    <script type="text/mustache-template" id="textlayout1">
+    <script type="text/mustache-template" id="textlayout1" class="js-template-remove">
         <tr class="js-text">
           <td width="100%" height="190">
             <table border="0" cellpadding="0" cellspacing="0">
@@ -206,7 +206,7 @@
 <%={{ }}=%>
 
 {{=<% %>=}}
-    <script type="text/mustache-template" id="textlayout2">
+    <script type="text/mustache-template" id="textlayout2" class="js-template-remove">
         <tr class="js-text">
           <td width="100%">
             <table border="0" cellpadding="0" cellspacing="0">
@@ -243,7 +243,7 @@
 <%={{ }}=%>
 
 {{=<% %>=}}
-    <script type="text/mustache-template" id="textlayout3">
+    <script type="text/mustache-template" id="textlayout3" class="js-template-remove">
         <tr class="js-text">
           <td width="100%">
             <table border="0" cellpadding="0" cellspacing="0">
@@ -271,7 +271,7 @@
 <%={{ }}=%>
 
 {{=<% %>=}}
-    <script type="text/mustache-template" id="agentlayout1">
+    <script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
        <tr class="js-agents">
         <td width="100%" valign="top">
           <table border="0" cellpadding="0" cellspacing="0">
@@ -285,11 +285,11 @@
                               <table border="0" cellspacing="0" cellspacing="0" width="100%">
                                 <tr>
                                   {{#image}}
-                                    <td width="{{imagecontainerwidth}}" height="{{imagecontainerheight}}" align="left" valign="top" class="photo" valign="top" style="padding-right:20px">
+                                    <td width="{{imagecontainerwidth}}" height="{{imagecontainerheight}}" align="left" valign="bottom" class="photo" style="padding-right:20px">
                                         <img width="{{width}}px" src="{{image}}"/>
                                     </td>
                                   {{/image}}
-                                  <td align="left" valign="top" width="auto">
+                                  <td align="left" valign="bottom" width="auto">
                                     <div style="word-break: break-all; color:#002B5E; font-size: 18px; font-family: Verdana, Geneva, sans-serif;">{{name}}</div>
                                     <div style="word-break: break-all; color:#002B5E; font-size: 16px; font-family: Verdana, Geneva, sans-serif;">{{phone}}</div>
                                     <div style="word-break: break-all; color:#002B5E; font-size: 13px; font-family: Verdana, Geneva, sans-serif;">{{title}}</div>
@@ -303,14 +303,14 @@
                             <td width="{{containerwidth}}" valign="top">
                               <table border="0" cellspacing="0" cellspacing="0" width="100%">
                                 <tr>
-                                  <td align="right" valign="top" width="auto">
+                                  <td align="right" valign="bottom" width="auto">
                                     <div style="word-break: break-all; color:#002B5E; font-size: 18px; font-family: Verdana, Geneva, sans-serif;">{{name}}</div>
                                     <div style="word-break: break-all; color:#002B5E; font-size: 16px; font-family: Verdana, Geneva, sans-serif;">{{phone}}</div>
                                     <div style="word-break: break-all; color:#002B5E; font-size: 13px; font-family: Verdana, Geneva, sans-serif;">{{title}}</div>
                                     <div style="word-break: break-all; color: #333; font-size: 13px; font-family: Verdana, Geneva, sans-serif;">{{email}}</div>
                                   </td>
                                   {{#image}}
-                                      <td width="{{imagecontainerwidth}}" height="{{imagecontainerheight}}" align="right" valign="top" class="photo" valign="top" style="padding-left:20px">
+                                      <td width="{{imagecontainerwidth}}" height="{{imagecontainerheight}}" align="right" valign="bottom" class="photo" style="padding-left:20px">
                                         <img width="{{width}}px" src="{{image}}"/>
                                       </td>
                                   {{/image}}
@@ -330,7 +330,7 @@
 <%={{ }}=%>
 
 {{=<% %>=}}
-    <script type="text/mustache-template" id="agentlayout2">
+    <script type="text/mustache-template" id="agentlayout2" class="js-template-remove">
        <tr class="js-agents">
         <td width="100%" valign="top">
           <table border="0" cellpadding="0" cellspacing="0">
@@ -343,11 +343,11 @@
                           <table border="0" cellspacing="0" cellspacing="0" width="100%">
                             <tr>
                               {{#image}}
-                                  <td width="{{imagecontainerwidth}}" height="{{imagecontainerheight}}" align="left" valign="top" class="photo" valign="top" style="padding-right:5px">
+                                  <td width="{{imagecontainerwidth}}" height="{{imagecontainerheight}}" align="left" valign="bottom" class="photo" style="padding-right:5px">
                                     <img width="{{width}}px" src="{{image}}"/>
                                   </td>
                               {{/image}}
-                              <td align="left" valign="top" width="auto">
+                              <td align="left" valign="bottom" width="auto">
                                 <div style="word-break: break-all; color:#002B5E; font-size: 16px; font-family: Verdana, Geneva, sans-serif;">{{name}}</div>
                                 <div style="word-break: break-all; color:#002B5E; font-size: 14px; font-family: Verdana, Geneva, sans-serif;">{{phone}}</div>
                                 <div style="word-break: break-all; color:#002B5E; font-size: 11px; font-family: Verdana, Geneva, sans-serif;">{{title}}</div>

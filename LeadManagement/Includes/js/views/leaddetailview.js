@@ -733,36 +733,39 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                 var tableCampaigns = $("#myCampaigns");
                 var dataRows = tableCampaigns.find(".datarow");
 
-                $.each(dataRows, function (ind, row) {
-                    var filters = ($(row)).data("filters");
-                    var displayFilters = {};
+                if (dataRows.length > 0)
+                {
+                    $.each(dataRows, function (ind, row) {
+                        var filters = ($(row)).data("filters");
+                        var displayFilters = {};
 
-                    for (var key in filters) {
-                        var arrKeyNames = [];
+                        for (var key in filters) {
+                            var arrKeyNames = [];
 
-                        if (typeof filters[key] == "object") {
-                            $.each(filters[key], function (ind, o) {
-                                arrKeyNames.push(o.split("|")[1]);
-                            });
-                            displayFilters[key] = arrKeyNames.join(",");
-                        } else {
-                            if (filters[key].indexOf("|") > 0) {
-                                displayFilters[key] = filters[key].split("|")[1];
+                            if (typeof filters[key] == "object") {
+                                $.each(filters[key], function (ind, o) {
+                                    arrKeyNames.push(o.split("|")[1]);
+                                });
+                                displayFilters[key] = arrKeyNames.join(",");
                             } else {
-                                displayFilters[key] = filters[key];
+                                if (filters[key].indexOf("|") > 0) {
+                                    displayFilters[key] = filters[key].split("|")[1];
+                                } else {
+                                    displayFilters[key] = filters[key];
+                                }
                             }
                         }
-                    }
 
-                    var ele = "";
-                    for (var key in displayFilters) {
-                        if (displayFilters[key] !== "" && displayFilters[key] !== "$0" && displayFilters[key] !== "$Max" && displayFilters[key] !== "0+") {
-                            ele += " <span class='label label-blue'>" + ((key == "datasourcetype") ? "LISTINGS" : key.toUpperCase()) + ":" + displayFilters[key] + "</span> ";
+                        var ele = "";
+                        for (var key in displayFilters) {
+                            if (displayFilters[key] !== "" && displayFilters[key] !== "$0" && displayFilters[key] !== "$Max" && displayFilters[key] !== "0+") {
+                                ele += " <span class='label label-blue'>" + ((key == "datasourcetype") ? "LISTINGS" : key.toUpperCase()) + ":" + displayFilters[key] + "</span> ";
+                            }
                         }
-                    }
 
-                    $(row).find(".display-filters").append(ele);
-                });
+                        $(row).find(".display-filters").append(ele);
+                    });
+                }
             },
             /*processLead: function () {
             var name = api.getViewCache("leadContext").Name;

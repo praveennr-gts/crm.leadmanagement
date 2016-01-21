@@ -32,7 +32,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     generateBrochure.editTextButton = '<div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>';
     generateBrochure.paginationCurrentPage = '';
     generateBrochure.lastKnownHeight = '';
-    generateBrochure.themeIdOverride = [288];// id websites that need theme override
+    generateBrochure.themeIdOverride = [288,514,525];// id websites that need theme override
     generateBrochure.overrideTheme = false;
     generateBrochure.rotation = 0;
     generateBrochure.menuOptions = '';
@@ -296,36 +296,45 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
     generateBrochure.wrap = function (element, pagination) {
         //TODO:rdumitrescu improve this method
+        //we may need to handle the case when no image is available
         var me = this;
+        var imgs = $(element).find('img');
+        var count = imgs.length;
 
-        var rectangle = element.getBoundingClientRect();
-        /* the element "js-size-wrapper" was created with the purpose of keeping 
-        the scaled template center aligned and fit it in the main container */
-        me.modal.find(".js-size-wrapper:visible").css({
-            "height": rectangle.height + 'px'
-        });
-        // for flyers with multiple pages
-        if (!pagination){
-            var page = $(".js-multiple-page:visible");
-            if (page[0] != undefined) {
-                var value = 0;
-                if (me.Step.currentStep == 2) {
-                    page.each(function () {
-                        value += this.getBoundingClientRect().height;
-                    })
-                } else {
-                    value = page[0].getBoundingClientRect().height;
-                };
+        imgs.load(function() {
+            count--;
+            if (!count) {
+                //wrap after images are loaded; for correct height measurements
+                var rectangle = element.getBoundingClientRect();
+                /* the element "js-size-wrapper" was created with the purpose of keeping 
+                the scaled template center aligned and fit it in the main container */
                 me.modal.find(".js-size-wrapper:visible").css({
-                    "height": value
+                    "height": rectangle.height + 'px'
                 });
+                // for flyers with multiple pages
+                if (!pagination){
+                    var page = $(".js-multiple-page:visible");
+                    if (page[0] != undefined) {
+                        var value = 0;
+                        if (me.Step.currentStep == 2) {
+                            page.each(function () {
+                                value += this.getBoundingClientRect().height;
+                            })
+                        } else {
+                            value = page[0].getBoundingClientRect().height;
+                        };
+                        me.modal.find(".js-size-wrapper:visible").css({
+                            "height": value
+                        });
+                    }
+                }
+                if (me.lastKnownHeight != '' && me.Step.currentStep == 1){
+                    me.modal.find(".js-size-wrapper:visible").css({
+                        "height": me.lastKnownHeight
+                    });
+                };
             }
-        }
-        if (me.lastKnownHeight != '' && me.Step.currentStep == 1){
-            me.modal.find(".js-size-wrapper:visible").css({
-                "height": me.lastKnownHeight
-            });
-        }
+        }).filter(function() { return this.complete; }).load();
     };
 
     generateBrochure.changeDocumentType = function () {
@@ -354,7 +363,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             var html = Mustache.render($('#brochure-menu').html(), options);
         } else {
             for (i=0; i < me.themeIdOverride.length; i++){
-                me.overrideTheme = (me.themeIdOverride[i] == me.agentData.IdWebsite) ? true : false;
+                if (me.themeIdOverride[i] == me.agentData.IdWebsite) me.overrideTheme = true;
             };
             
             var html = '', i, j;
@@ -453,7 +462,6 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         var len = (me.agentDataCustom).length;
         len = (len > 2) ? 2 : len;
         var _IsAgentExists = false, _agent_id = 0;
-
        
     
        //check agentname and currentuser name match
@@ -509,7 +517,16 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         // console.log( "checkAgentData._IsAgentExists>>>n0");
         //agentDataCustom == 0;
         var agentData = (me.agentDataCustom != '') ? me.agentDataCustom : me.agentData; 
-        me.addAgentData(agentData);
+        //me.addAgentData(agentData);
+
+         if(multipleagents){ //multipleagent == true
+            if(main.find(".js-left-agent"))
+               me.generateAgentValue( main.find(".js-left-agent") , agentData);
+           else
+               me.generateAgentValue( "undefined" ,agentData );
+         }else{
+            me.addAgentData(agentData);
+         }
 
      }
 
@@ -609,9 +626,9 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         mainEl = (mainEl == "undefined") ? $(".js-main-table:visible") : mainEl;
 
         el = mainEl.find($(".js-agent-photo"));
-         (data.AgentPhoto != '') ? el.empty().attr("width", 90).html("<img src='" + me.generateImage(80, 102, data.AgentPhoto) + "'/>") : el.empty().attr("width", 0);
+         (data.AgentPhoto != '') ? el.empty().attr("width", 90).html("<img src='" + me.generateImage(80, 102, data.AgentPhoto, null, true) + "'/>") : el.empty().attr("width", 0);
         el = mainEl.find(".photo");
-        (data.AgentPhoto != '') ? el.empty().attr("width", 90).html("<img src='" + me.generateImage(80, 102, data.AgentPhoto) + "'/>") : el.empty().attr("width", 0);
+        (data.AgentPhoto != '') ? el.empty().attr("width", 90).html("<img src='" + me.generateImage(80, 102, data.AgentPhoto, null, true) + "'/>") : el.empty().attr("width", 0);
         el = mainEl.find(".js-agent-name");
         (data.AgentName != '' && data.AgentName != null) ? el.text(data.AgentName) : el.empty();
         el = mainEl.find(".js-agent-email");
@@ -851,11 +868,10 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, "");
         this.flyerContent.propertyDetail = data;
 
+        var words = (me.template.layouts != undefined) ? me.template.layouts[2].layouts[0].wordsnumber : me.template.wordsnumber;
         //limit the description words number 
-        if (me.StepOne.currentDocument == 0 && me.template.layouts[2].layouts[0].wordsnumber != undefined) {
-            main.find($(".js-property-description")).html('<div class="js-edit-text edit-text" data-type="text">' +
-                                                                me.limitWords(data, me.template.layouts[2].layouts[0].wordsnumber) +
-                                                          '</div>');
+        if (me.StepOne.currentDocument == 0 && words != undefined) {
+            main.find($(".js-property-description")).html('<div class="js-edit-text edit-text" data-type="text">' + me.limitWords(data, words) + '</div>');
         } else {
             main.find($(".js-property-description")).html(data);
         };
@@ -1373,6 +1389,14 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                 color = '#002349';
                 changeColor();
             break;
+            case 514:
+                color = '#4F1E42';
+                changeColor();
+            break;
+            case 525:
+                color = '#FFFFFF';
+                changeColor();
+            break;
         };
     };
 
@@ -1513,13 +1537,17 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         }
     };*/
 
-    generateBrochure.generateImage = function (width, height, src, flyer) {
+    generateBrochure.generateImage = function (width, height, src, flyer, persist) {
         //flyer needs to have bigger images (2 x original size)
         if (flyer) {
             width += width;
             height += height;
         };
-        url = 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=' + width + '&H=' + height + '&ImageUrl=' + src + '&BestFit=true';
+
+        var url = 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=' + width + '&H=' + height + '&ImageUrl=' + src + '&BestFit=true';
+
+        if (persist)
+            url = 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=' + width + '&H=' + height + '&ImageUrl=' + src + '&Option=P';            
 
         return url;
     };
@@ -1562,10 +1590,16 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         var width = $(target).width();
         var height = $(target).height();
 
-        me.generateImage(width, height, me.imgTemp, flyer);
+        var url = me.generateImage(width, height, me.imgTemp, flyer);
         if (me.template.imageasbackground == true){
             $(target).append('<div originalImage="' + me.imgTemp + '" style="height: '+ height +'px; width:'+ width +'px; overflow:hidden; background-size: contain; background-size: '+ width +'px '+ height +'px; background-repeat: no-repeat; background-image: url(&#39;' + url + '&#39;);"></div>');
         } else {
+
+            if(me.currentTemplateId == "219"){
+                url = 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=' + width + '&H=' + height + '&ImageUrl=' + me.imgTemp + '&BestFit=true';
+            }
+
+
             $(target).attr('bgcolor', 'transparent').append('<img class="js-dropped-image" width="' + width + '" height="' + height + '" originalImage="' + me.imgTemp + '" src="' + url + '"></img>');
         }
     };
@@ -1623,7 +1657,8 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         var me = this;
 
         //this is available for template 013 for now but it can be used for other templates as well
-        if (id == "013" || id == "012" || id == "014" || id == "015" || id == "213"){
+        //refactor in order to avoid specifying template name
+        if (id == "013" || id == "012" || id == "014" || id == "219" || id == "213" ){
             var template;
             $.ajax({
                 url: "/includes/js/templates/components/"+ id +".txt?v=2.0.1",
@@ -1637,7 +1672,10 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                 }
             });
 
-            me.modal.find(".js-brochure-step:visible").append(Mustache.render(template));
+            //remove previous added sections - this is used for the case when the user goes back and choses another layout
+            me.modal.find(".js-template-remove").remove();
+            //add new sections
+            me.modal.find(".js-brochure-step[active='true']").append(Mustache.render(template));
         }
     };
     generateBrochure.renderSection =  function (el, id, options, type){

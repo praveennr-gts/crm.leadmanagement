@@ -100,6 +100,13 @@ var template = {
         var main = $(".js-main-table:visible");
         var el = undefined;
 
+
+        if (me.agentDataCustom.length > 1){
+           main.find(".js-right-agent").css("background-color", "#D4D6D5");
+        }else if(me.agentDataCustom.length == 1){
+           main.find(".js-left-agent").css("background-color", "#D4D6D5");
+        }
+        
         //adding listing location 
         el = main.find(".js-property-address");
         var html = '';
@@ -131,7 +138,7 @@ var template = {
         el.empty().append(html);
 
         //add agent details
-        me.addAgentData(agentData);
+        //me.addAgentData(agentData);
 
         //adding footer logo
         me.companyLogo(me.agentData, ".js-footer-logo", "white");
@@ -141,7 +148,37 @@ var template = {
        me.checkAgentData(me.template.multipleagents);
         
     },
-     addAgentData : function (generateBrochure, layout) {
+    
+    changeHeaderLayout: function(layout, documentType){
+        var img = $(".js-header-logo:visible img");
+
+        var headerImgs = [
+          "https://s3.amazonaws.com/gtsmedia/[6a4cfc66-6992-4a9e-9c43-c43e0050bc6d]justlisted.png",
+          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-Shape-1.jpg",
+          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-Shape-2.jpg",
+          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-Shape-3.jpg",
+          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-UltraClean-1.jpg",
+          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-UltraClean-2.jpg",
+          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-Color-Gray.jpg",
+          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-Color-Cyan.jpg",
+          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-Color-Magenta.jpg",
+          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-Solid-Cutout-1.jpg",
+          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-Solid-Cutout-2.jpg"
+        ];
+
+        var src = headerImgs[0];
+
+        try
+        {
+          src = headerImgs[parseInt(layout)];
+        }catch(ex)
+        {
+          console.log("headerImgs index - out of bound");
+        }
+
+        img.attr("src", src);        
+    },
+    addAgentData : function (generateBrochure, layout) {
       var me = generateBrochure;
       var main = $(".js-main-table:visible");
 
@@ -183,35 +220,6 @@ var template = {
 
       me.companyLogo(me.agentData, ".js-header-logo", "white");
    },
-    changeHeaderLayout: function(layout, documentType){
-        var img = $(".js-header-logo:visible img");
-
-        var headerImgs = [
-          "https://s3.amazonaws.com/gtsmedia/[6a4cfc66-6992-4a9e-9c43-c43e0050bc6d]justlisted.png",
-          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-Shape-1.jpg",
-          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-Shape-2.jpg",
-          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-Shape-3.jpg",
-          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-UltraClean-1.jpg",
-          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-UltraClean-2.jpg",
-          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-Color-Gray.jpg",
-          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-Color-Cyan.jpg",
-          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-Color-Magenta.jpg",
-          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-Solid-Cutout-1.jpg",
-          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-Solid-Cutout-2.jpg"
-        ];
-
-        var src = headerImgs[0];
-
-        try
-        {
-          src = headerImgs[parseInt(layout)];
-        }catch(ex)
-        {
-          console.log("headerImgs index - out of bound");
-        }
-
-        img.attr("src", src);        
-    },
    changeAgentLayout : function (layout, documentType) {
         var photo = $(".js-agent-photo:visible");
         var details = $(".js-agent-details:visible");
@@ -309,10 +317,10 @@ var template = {
                           '<td valign="top" width="47%" style="padding-left:3%;">' +
                             '<table width="100%" border="0" cellspacing="0" cellpadding="0" >' +  
                               '<tr><td>' +
-                                '<table bgcolor="#D4D6D5" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color:#D4D6D5;">' +  
+                                '<table width="100%" border="0" cellspacing="0" cellpadding="0" >' +  
                                   '<tr>'+ 
                                   '<td>' +
-                                '<table class="js-left-agent" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color:#D4D6D5;">' +  
+                                '<table class="js-left-agent" width="100%" border="0" cellspacing="0" cellpadding="0" >' +  
                                   '<tr>'+ 
                                    '<td class="js-agent-photo" width="80" height="102" style="font-family:&#39;Segoe UI&#39;, Arial, &#39;sans-serif&#39;; padding:0 5px 0 0" valign="top"></td>' +
                                     '<td valign="top" style="padding-top:10px;padding-left:5px;">' +
@@ -329,7 +337,7 @@ var template = {
                                   '</tr>' +
                                   '<tr>'+ 
                                   '<td>' +
-                                '<table class="js-right-agent" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color:#D4D6D5;">' +  
+                                '<table class="js-right-agent" width="100%" border="0" cellspacing="0" cellpadding="0">' +  
                                   '<tr>'+ 
                                    '<td class="js-agent-photo" width="80" height="102" style="font-family:&#39;Segoe UI&#39;, Arial, &#39;sans-serif&#39;; padding:0 5px 0 0" valign="top"></td>' +
                                     '<td valign="top" style="padding-top:10px;padding-left:5px;">' +

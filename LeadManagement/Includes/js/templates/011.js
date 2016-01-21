@@ -33,7 +33,16 @@ var template = {
          "layouts":''
       },{
          "name":"agent",
-         "layouts":'',
+         "layouts":[
+            {
+               "id":0,
+               "name":"two agents"
+            },
+            {
+               "id":1,
+               "name":"one agent"
+            }
+         ],
          "content":[
             {
                "id":0,
@@ -74,18 +83,7 @@ var template = {
          ]
       }
    ],
-   changeHeaderLayout : function (layout, documentType) {
-        var logo = $(".js-header-logo:visible");
-
-        switch (layout) {
-            case "0":
-              logo.attr("align", "left");
-              break;
-            case "1":
-              logo.attr("align", "right");
-              break;
-        }
-   },
+   
    addData : function (generateBrochure, data) {
       var me = generateBrochure;
 
@@ -132,27 +130,16 @@ var template = {
       };
 
       //add property details
-      var content = '';
-      var x = ['TMK', 'MLS#', 'BEDROOM', 'BATH', 'INTERIOR AREA', 'OTHER AREA','GARBAGE AREA','LAND AREA', 'YEAR BUILT','TAXES','INCLUSIONS'];
-      var y = [listingData.TaxRollNumber, listingData.IdMLS, listingData.Bedroom, listingData.BathsCombined, listingData.SqFeetInteriorDisplay, "","",listingData.LotSizeDisplay, listingData.BuiltYear,tmk_data,listingData.Inclusions];
+      var content = '',x=[],y=[];
+       x = ['Price', 'Common Charges', 'Taxes', 'Size','Type','Neighborhood'];
+       y = [listingData.Price, listingData.MonthlyCCMaintainence,tmk_data, listingData.Bedroom+'/'+listingData.BathsCombined, listingData.BathsCombined,listingData.DecodePropertyType,listingData.Neighborhood];
 
       for ( i=0; i < x.length; i++) {
-        switch(x[i]) {
-          case 'INTERIOR AREA':
-            units = 'SF';
-          break;
-          case 'LAND AREA':
-            units = 'Acres';
-          break;
-          default:
-            units = '';
-        };
-
-         content += (y[i] != '' && y[i] != null) ? '<tr><td style="text-align:right; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;" width="50%">'+ x[i] +':</td><td style="text-align:left; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 20px; color: #000; padding-left:2%;word-break: break-word;" width="48%">'+ y[i] + ' ' + units +'</td></tr>' : '';   
+       content += (y[i] != '' && y[i] != null) ? '<td style="text-align:right; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;font-weight:bold;color:#000000;font-size: 18px;">'+ x[i] +':</td><td style="text-align:left; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px;font-weight:bold;color:#000000; padding-left:2%;word-break: break-word;">'+ y[i] +'</td>' : '';   
 
       };
 
-      main.find(".js-property-details").html(content);
+      main.find(".js-property-details").empty().html(content);
 
       //add agent details
       me.addAgentData(agentData);
@@ -180,55 +167,24 @@ var template = {
          me.checkAgentData(me.template.multipleagents);
                
    },
-   generateTemplateContent : function(me){
-      //for "Save as template" case
-      var mainTable = $(".js-main-table:visible");
-      var flyer = false;
-
-      mainTable.after('<div class="js-final-template js-remove-main final-template">' + mainTable.parent().clone().html() + '</div>');
-      var source = $(".js-final-template");
-
-      this.handleLogo(source.find($(".js-header-logo img")));
-
-      //change image dimensions and main containers size
-      source.find(".js-content-section").attr("height", "auto");
-      source.find(".js-main-container").attr("width", "640");
-      source.find(".js-big-image").attr("height", "200");
-      source.find(".js-big-image img").attr({"width": "390", "height": "200"});
-      source.find(".js-small-image").attr("height", "120").css("padding-bottom", "12px");
-      source.find(".js-small-image img, .js-small-image > table").attr({"height": "120", "width": "196"});
-
-      //change font size
-      source.find(".js-property-address, .js-property-price").css("font-size", "18px");
-      source.find(".js-property-description, .js-property-details td, .js-font > div").css("font-size", "14px");
-      source.find(".js-font-bottom span, .js-font-bottom div").css("font-size", "11px");
-      source.find(".js-font-small").css("font-size", "8px");
-
-      me.resizeAgentImage();
-      me.templateContent = source.html();
-   },
-   handleLogo : function(el){
-        //change svg to png, compatibility reasons
-        if (el.attr("src")) {
-            el.attr("src", el.attr("src").substr(0, el.attr("src").lastIndexOf(".")) + ".png");
-        }
-        //change logo width and height
-        el.attr({
-          "height": "auto",
-          "width": "280px"
-        });
-        el.parent().parent().attr("height","auto");
-   },
-   textEditor : function (e, generateBrochure) {
+   
+    textEditor : function (e, generateBrochure) {
         var me = generateBrochure,
             el = $(e.currentTarget),
             content = '',
             listingData = me.listingData;
-        var x = [], y = [], i;
+        var x = [], y = [], i = 0, j = 0;
 
-        $.each($(".js-property-details tr"), function(index, value ) {
-          x[index] = $(value).find("td:first-child").text();
-          y[index] = $(value).find("td:last-child").text();
+        $.each($(".js-property-details td:visible"), function(index, value ) {
+          if(index%2 == 0)
+          {
+            x[j] = $(this).text();
+          }
+         else
+          {
+            y[j] = $(this).text();
+            j++;
+          }
         });
 
         for ( i=0; i < x.length; i++) {
@@ -281,15 +237,16 @@ var template = {
               var y = [];
             $.each($(".js-editing-textarea > div"), function(index, value ) {
               if ($(value).find('input').val() != ''){
+               // console.log($(value).find('input').val());
                 x[index] = $(value).find('input').val();
                 y[index] = $(value).find('label').text().toUpperCase();
               };
             });
             $(".js-edit-box").remove();
             for ( i=0; i < x.length; i++) {
-              content += (x[i] != '' && x[i] != null) ? '<tr><td style="text-align:right; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;" width="50%">'+ y[i] +'</td><td style="text-align:left; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 20px; color: #000; padding-left:2%;" width="48%">'+ x[i] + '</td></tr>' : '';
-            };
-            $(".js-property-details tbody").empty().html(content);
+              content += (x[i] != '' && x[i] != null) ? '<td style="text-align:right; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;font-weight:bold;color:#000000;font-size: 18px;">'+ y[i] +'</td><td style="text-align:left; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px;font-weight:bold;color:#000000; padding-left:2%;word-break: break-word;">'+ x[i] +'</td>' : '';   
+            }
+            $(".js-property-details").empty().html(content);
         });
 
         $('.js-add-info').on('click', function () {
@@ -313,6 +270,79 @@ var template = {
           $(".js-info-overlay").hide();
         });
         
+   },
+    addAgentData : function (generateBrochure, layout) {
+      var me = generateBrochure;
+      var main = $(".js-main-table:visible");
+
+      //TODO: rdumitrescu review and refactor
+      if (me.agentDataCustom.length > 1 && layout == 0){
+        generateAgentData(main.find(".js-left-agent"), me.agentDataCustom[0]);
+        generateAgentData(main.find(".js-right-agent"), me.agentDataCustom[1]);
+        if ($(".js-activate-suboption[layout='0'][element='agent']").attr("active") != undefined){
+          main.find(".js-right-agent").css("visibility", "visible").removeClass("js-hidden-empty");
+        };
+        $(".js-activate-suboption[element='agent']").parent().show();
+        $(".js-not-available").remove();
+      } else {
+        var agentData = (me.agentDataCustom != '' && layout == 0) ? me.agentDataCustom[0] : me.agentData;
+        generateAgentData(main.find($(".js-left-agent")), agentData);
+        main.find(".js-right-agent").css("visibility", "hidden").addClass("js-hidden-empty");
+        $(".js-activate-suboption[element='agent']").parent().hide();
+        $($(".js-activate-suboption[element='agent']")[0]).parent().before('<li class="js-not-available" style="text-transform:lowercase">not available</li>');
+      };
+
+      function generateAgentData(mainEl, data){
+        el = mainEl.find(".photo");
+        (data.AgentPhoto != '' && data.AgentPhoneOffice != null) ? el.empty().attr("width", 100).html("<img src='" + me.generateImage(100, 130, data.AgentPhoto) + "'/>") : el.empty().attr("width", 0);
+        el = mainEl.find(".js-agent-name");
+        (data.AgentName != '' && data.AgentName != null) ? el.text(data.AgentName) : el.empty();
+        el = mainEl.find(".js-agent-title");
+        (data.AgentTitle != '' && data.AgentTitle != null) ? el.text(data.AgentTitle) : el.empty();
+        el = mainEl.find(".js-agent-email");
+        (data.AgentEmail != '' && data.AgentEmail != null) ? el.text(data.AgentEmail) : el.empty();
+        el = mainEl.find(".js-agent-phoneM");
+        (data.AgentPhonePrimary != '' && data.AgentPhonePrimary != null) ? el.text(data.AgentPhonePrimary) : el.empty();
+      };
+
+      //add website
+      el = main.find($(".js-website"));
+      if (me.agentData.WebsiteURL != '' && el != undefined && me.agentData.WebsiteURL != null) {
+        el.find('a').attr("href", 'http://' + me.agentData.WebsiteURL).text(me.agentData.WebsiteURL);
+      };
+
+      me.companyLogo(me.agentData, ".js-header-logo", "white");
+   },
+   changeHeaderLayout : function (layout, documentType) {
+        var title = $(".js-header-title:visible"),
+            logo = $(".js-header-logo:visible");
+
+        switch (layout) {
+            case "0":
+                logo.before(title);
+                title.attr("align", "left");
+                break;
+            case "1":
+                title.before(logo).attr("align", "right");
+                break;
+        }
+   },
+   changeAgentLayout : function (layout, documentType) {
+        var photo = $(".js-agent-photo:visible");
+        var details = $(".js-agent-details:visible");
+        var right = $(".js-right-agent");
+        var left = $(".js-left-agent");
+
+        switch (layout) {
+            case "0":
+                photo.before(details);
+                right.css("visibility", "visible").removeClass("js-hidden-empty");
+                break;
+            case "1":
+                details.before(photo);
+                right.css("visibility", "hidden").addClass("js-hidden-empty");
+                break;
+        }
    },
    "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
    '<tr>' +
@@ -402,36 +432,14 @@ var template = {
       '            <table valign="top" width="100%" border="0" cellpadding="0" cellspacing="0">' +
       '               <tr>' +
       '                  <td>' +
-      '                     <table  valign="top" width="100%" border="0" cellpadding="0" cellspacing="0">' +
-      '                        <tr>' +
-      '                           <td>' +
-      '                              <table  valign="top" width="100%" style="color:#000000">' +
-      '                                 <tr>' +
-     '                                     <td width="20%" style="font-size:18px;font-weight:bold;">Price: <span class="js-property-price" style="font-size:18px;font-weight:bold;"></span>' +
-     '</td>' +
-    '                                      <td width="30%"><span class="js-property-commonCharges" style="font-size:18px;font-weight:bold;"></span></td>' +
-    '                                      <td width="20%"><span  class="js-property-taxes" style="font-size:18px;font-weight:bold;"><b></b></span> </td>' +
-   '                                       <td width="30%" style="font-size:18px;font-weight:bold;">Size:<span  class="js-property-bedroom"  style="font-size:18px;font-weight:bold;"></span>  Bed / <span  class="js-property-bathroom"  style="font-size:19pxfont-weight:bold;"></span> Bath</td>' +
-  '                                     </tr>' +
-   '                                 </table>' +
-   '                              </td>' +
-   '                           </tr>' +
-   '                           <tr>' +
-  '                               <td style="padding-bottom:3px">' +
-  '                                  <table width="100%">' +
-  '                                     <tr>' +
-  '                                        <td width="14%"></td>' +
-  '                                        <td width="22%"><span class="js-property-decodepropertytype" style="font-size:18px;font-weight:bold;"></span></td>' +
-  '                                        <td width="35%"><span calss="js-property-neighborhood" style="font-size:18px;font-weight:bold;"></span></td>' +
-  '                                     </tr>' +
-  
-  '                                  </table>' +
-  '                               </td>' +
-  '                            </tr>' +
-  '                         </table>' +
-  '                      </td>' +
+'                     <table class="js-edit-text edit-text" type="custom" valign="top" width="100%" border="0" cellpadding="0" cellspacing="0">' +
+                      '<tr class="js-property-details">'+
+                      '</tr>'+
+                      ' </table>'+
+            '</td>' +
   '                   </tr>' +
-  '                   <tr>' +
+                       
+  '                 <tr>' +
   '                      <td style="padding-top:10px">' +
   '                         <table  width="100%"  valign="top" border="0" cellpadding="0" cellspacing="0">' +
   '                            <tr>' +
@@ -443,7 +451,7 @@ var template = {
   '                   <tr>' +
   '                      <td valign="top" style="padding-top:5px">' +
  '                          <table valign="top" width="100%" border="0" cellpadding="0" cellspacing="0">' +
-										          '<tr>' +
+                              '<tr>' +
                                             '<td valign="top" width="100%" >' +
                                               '<table class="js-left-agent" align="left" width="50%" border="0" cellpadding="0" cellspacing="0" >' +
                                                   '<tr>' +
@@ -467,14 +475,14 @@ var template = {
 
                                                '<table class="js-right-agent" align="left" width="50%" border="0" cellpadding="0" cellspacing="0">' +
                                                   '<tr>' +
-                                                      '<td width="20%" align="left">' +
+                                                      '<td width="32%" align="right">' +
                                                           '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
                                                               '<tr>' +
-                                                                  '<td valign="top" class="js-agent-photo" align="left"></td>' +
+                                                                  '<td valign="top" class="js-agent-photo" align="right"></td>' +
                                                               '</tr>' +
                                                           '</table>' +
                                                       '</td>' +
-                                                      '<td class="js-font" align="left" style="text-align:left;" valign="top">' +
+                                                      '<td class="js-font" align="left" style="padding-left:25px" valign="top">' +
                                                           '<div class="js-agent-name" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 19px; color:#000000;"></div>' +
 
                                                            '<div class="js-agent-title js-hidden-empty" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 19px; color: #000000;display: none;"></div>' +
@@ -510,7 +518,7 @@ var template = {
       '</table>' +
 // <!--2nd page end-->
 
- 		  '</td>' +
+      '</td>' +
         '</tr>' +
       '</table>' + 
     '</td>' +

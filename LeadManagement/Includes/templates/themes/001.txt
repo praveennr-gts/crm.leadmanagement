@@ -53,8 +53,8 @@
                                     <table width="100%" border="0" cellpadding="0" cellspacing="0">
                                         <tr>
                                             <td>
-                                                <a href="" target="_blank">
-                                                    <img alt="" border="0" src="https://s3.amazonaws.com/gtsmedia/[95b23ded-60a2-49bf-8b2e-824495d2c14f]art&home.jpg" width="600">
+                                                <a href="javascript:void(0);" target="_blank">
+                                                    <img alt="cover" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/10.jpg" width="600">
                                                 </a>
                                             </td>
                                         </tr>
@@ -92,8 +92,8 @@
                                                 <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                                     <tr class="js-image-section">
                                                         <td>
-                                                            <a target="_blank" href="">
-                                                                <img alt="" border="0" src="https://s3.amazonaws.com/gtsmedia/[42586320-28a3-4da6-9f97-7731263dfccc]1.jpg" width="540" height="140">
+                                                            <a target="_blank" href="http://www.sothebys.com/en/news-video/blogs/all-blogs/sotheby-s-magazine--november-2015/2015/11/arbiter-of-style-jeffrey-bilhuber.html">
+                                                                <img alt="" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/11.jpg" width="540" height="140">
                                                             </a>
                                                         </td>
                                                     </tr>
@@ -125,8 +125,8 @@
                                                 <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                                     <tr>
                                                         <td>
-                                                            <a target="_blank" href="#">
-                                                                <img alt="" border="0" src="https://s3.amazonaws.com/gtsmedia/[0f435a26-faf3-444f-a46e-d17e9853b349]2.jpg" width="540" height="140">
+                                                            <a target="_blank" href="http://www.sothebys.com/en/news-video/blogs/all-blogs/sotheby-s-magazine--november-2015/2015/11/extraordinary-properties-a-home-for-art.html">
+                                                                <img alt="" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/12.jpg" width="540" height="140">
                                                             </a>
                                                         </td>
                                                     </tr>
@@ -241,7 +241,7 @@
                                                         <div class="js-editable-section editable-section" type="text">
                                                             <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                                                 <tr>
-                                                                     <td style="color:#555555; font-family:helvetica,arial,sans-serif; font-size:12px; line-height:22px; margin:0; padding:10px 0; word-wrap: break-word; word-break: break-word;">@2015 Sotheby's International Realty, Inc. All rights reserved. If your property is listed with a real estate broker, please disregard. It is not our intention to solicit the offerings of other real estate brokers. We are happy to work with them and cooperate fully.</td>
+                                                                     <td style="color:#555555; font-family:helvetica,arial,sans-serif; font-size:12px; line-height:22px; margin:0; padding:10px 0; word-wrap: break-word; word-break: break-word;">@2016 Sotheby's International Realty, Inc. All rights reserved. If your property is listed with a real estate broker, please disregard. It is not our intention to solicit the offerings of other real estate brokers. We are happy to work with them and cooperate fully.</td>
                                                                 </tr>
                                                             </td>
                                                         </div>

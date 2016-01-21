@@ -275,6 +275,11 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
                            {img: "http://warrenlewis.rezora.com/themes/default/images/icon_youtube.png", name: "YouTube", link: ""}]
                 });
             break;
+            case "video-new":
+                html = Mustache.render($(template).html(), {
+                    link: ''
+                });
+            break;
             default:
                 html = Mustache.render($(template).html(), {});
         }
@@ -438,6 +443,9 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
                     case "media": 
                         me.editMedia(el, add);
                     break;
+                    case "video": 
+                        me.editVideo(el, add);
+                    break;
                 }
             }
         });
@@ -506,14 +514,6 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
                 });
                 $(imgArr).insertBefore(".js-dotted");
             }
-        });
-
-        modal.find(".js-tab").on('click', function(){
-            var index = modal.find(".js-tab").index($(this));
-            modal.find(".js-tab").removeAttr("active");
-            $(this).attr("active", true);
-            modal.find(".js-tab-content").removeAttr("active");
-            modal.find($(".js-tab-content")[index]).attr("active", true);
         });
 
         modal.on('click', '.js-delete-photo', function(event){
@@ -735,6 +735,19 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
         me.cancelSaveEvents('media', iframe.find(".js-editable-section.active"), null, add);
     };
 
+    generateTemplate.editVideo = function(mainEl, add){
+        var me = this,
+            modal = api.getViewCache("generateTemplate"),
+            iframe = modal.find(".js-edit-zone").contents();
+
+        var template = "#video-edit";
+        modal.find(".js-edit-placeholder").append(Mustache.render($(template).html(), {
+            link: ''
+        }));
+
+        me.cancelSaveEvents('video', iframe.find(".js-editable-section.active"), null, add);
+    };
+
     generateTemplate.handleListingLayouts = function (mainEl){
         var me = this,
             modal = api.getViewCache("generateTemplate"),
@@ -941,6 +954,9 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
                 case "media":
                     me.saveMedia(el);
                 break;
+                case "video":
+                    me.generateVideoPreview(el);
+                break;
             };
             defuse();
         });
@@ -960,6 +976,68 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
             modal.find(".js-edit-placeholder").empty();
             //destroy accordion
             //if(modal.find(".js-accordion").data("ui-accordion")) modal.find(".js-accordion").accordion("destroy");
+        }
+    };
+
+    generateTemplate.generateVideoPreview = function(el){
+        var me = this,
+            modal = api.getViewCache("generateTemplate"),
+            iframe = modal.find(".js-edit-zone").contents(),
+            imageURL, videoWidth = 540;
+
+        var youtubeParser = function(url){
+            var regExp = /^.*((youtu.be\/)|(v\/)|(\/u\/\w\/)|(embed\/)|(watch\?))\??v?=?([^#\&\?]*).*/;
+            var match = url.match(regExp);
+            return (match&&match[7].length==11)? match[7] : false;
+        };
+
+        //send in the html in order to generate video preview image
+        var generatePreview = function(url){
+            html = Mustache.render($("#video-player").html(), {
+                url: imageURL,
+                width: videoWidth 
+            });
+            var post = $.post('http://fileservice.crm.gabriels.net/htmlToImage', {width: videoWidth, data: html});
+            post.done(function(data) {
+                el.find('a').attr('href', videoURL);
+                el.find('img').attr('src', JSON.parse(data).Data);
+            }).fail(function() {
+                Growl.error({ title: 'Error', text: 'Failed to load video preview'});
+                modal.find(".js-cancel-edit").trigger('click');
+            }) 
+        }
+
+        var videoURL = modal.find(".js-video-link").val();
+        //Vimeo
+        if (videoURL.indexOf("vimeo") != -1){
+            var regExp = /^.*(vimeo\.com\/)((channels\/[A-z]+\/)|(groups\/[A-z]+\/videos\/))?([0-9]+)/;
+            var match = videoURL.match(regExp);
+
+            if (match){
+                $.ajax({
+                    type:'GET',
+                    url: 'http://vimeo.com/api/v2/video/' + match[5] + '.json',
+                    jsonp: 'callback',
+                    dataType: 'jsonp',
+                    success: function(data){
+                        imageURL = data[0].thumbnail_large;
+                        generatePreview(imageURL);
+                    }
+                });
+            } else {
+                Growl.error({ title: 'Error', text: 'Failed to load video preview'});
+                modal.find(".js-cancel-edit").trigger('click');
+            }
+        };
+        //YouTube
+        if (videoURL.indexOf("youtu") != -1){
+            imageURL = 'https://i.ytimg.com/vi/'+ youtubeParser(videoURL) +'/hqdefault.jpg';
+            generatePreview(imageURL);
+        };
+
+        if (videoURL.indexOf("youtu") === -1 && videoURL.indexOf("vimeo") === -1){
+            Growl.error({ title: 'Error', text: 'Not a valid link'});
+            modal.find(".js-cancel-edit").trigger('click');
         }
     };
 
@@ -1041,7 +1119,6 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
 
         modal.find('.js-image-size[name="width"]').val(width);
         modal.find('.js-image-size[name="height"]').val(height);
-        modal.find('.js-size-info').text(width + ' x ' + height);
     };
 
     generateTemplate.updatePanelValues = function (type, properties){

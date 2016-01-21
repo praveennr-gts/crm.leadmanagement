@@ -66,7 +66,7 @@ var template = {
 
         el = main.find(".price");
         el.empty();
-        (listingData.Price != '' && listingData.Price != null) ? el.text("Offers at: " + listingData.Price) : el.remove();
+        (listingData.Price != '' && listingData.Price != null) ? el.text(listingData.Price) : el.remove();
         
         el = main.find(".mls");
         el.empty();
@@ -257,23 +257,19 @@ var template = {
                         '</td>'+
                       '</tr>'+
                       '<tr>'+
-                        '<td class="bedrooms" style="color:#666666;font-weight:bold;padding-left: 20px;"></strong>'+
+                        '<td class="bedrooms" style="color:#666666;font-weight:bold;padding-left: 20px;font-size:14px;">'+
                         '</td>'+
                       '</tr>'+
                       '<tr>'+
-                        '<td class="baths" style="color:#666666;font-weight:bold;padding-left: 20px;">'+
+                        '<td class="baths" style="color:#666666;font-weight:bold;padding-left: 20px;font-size:14px;">'+
                         '</td>'+
                       '</tr>'+
                       '<tr>'+
-                        '<td class="sqft" style="color:#666666;font-weight:bold;padding-left: 20px;">'+
+                        '<td class="sqft" style="color:#666666;font-weight:bold;padding-left: 20px;font-size:14px;">'+
                         '</td>'+
                       '</tr>'+
                       '<tr>'+
-                        '<td class="built" style="color:#666666;font-weight:bold;padding-left: 20px;">'+
-                        '</td>'+
-                      '</tr>'+
-                      '<tr>'+
-                        '<td><p>&nbsp;</p>'+
+                        '<td class="built" style="color:#666666;font-weight:bold;padding-left: 20px;font-size:14px;">'+
                         '</td>'+
                       '</tr>'+
                       '<tr>'+
@@ -281,13 +277,17 @@ var template = {
                         '</td>'+
                       '</tr>'+
                       '<tr>'+
-                        '<td class="price" style="color:#666666;font-weight:bold;padding-left: 20px;">$0'+
+                        '<td><p>&nbsp;</p>'+
                         '</td>'+
                       '</tr>'+
                       '<tr>'+
-                        '<td class="mls" style="color:#666666;font-weight:bold;padding-left: 20px;">'+
-                        '</td>'+
-                      '</tr>'+
+                      '<td style="padding-left: 20px;"><span style="font-size:11px;">OFFERED AT:</span><br> <span class="price" style="font-size:20px; color:#501e2f;"></span>'+
+                    '</td>'+
+                  '</tr>'+
+                  '<tr>'+
+                    '<td style="font-size:10px;padding-left: 20px;" class="mls">'+
+                    '</td>'+
+                  '</tr>'+ 
                     '</tbody>'+
                   '</table>'+
                 '</td>'+

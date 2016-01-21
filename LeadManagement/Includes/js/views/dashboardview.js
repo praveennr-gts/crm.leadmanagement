@@ -16,7 +16,6 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
 
             if (options.isMobile) {
                 this.renderMobile(options);
-
             }
             else {
                 this.renderBrowser(options);

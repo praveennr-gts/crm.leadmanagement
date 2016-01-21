@@ -74,18 +74,6 @@
                                 <i class="icon-search"></i>
                             </span>
                         </div>
-                        <div class="theme js-theme col-lg-4 col-md-6 col-sm-6 theme-1" data-id="001">
-                            <div class="row wrap-theme">
-                                <div class="col-lg-6">
-                                    <div class="placeholder js-theme-image"></div>
-                                </div>
-                                <div class="col-lg-6">
-                                    <h5 data-id="001">Art & Home</h5>
-                                    <div class="description">Decription: header, main section with photo and description, two sub-sections and footer</div>
-                                    <button type="button" class="btn btn-gray js-select-theme">Select</button>
-                                </div>
-                            </div>
-                        </div>
                         <div class="theme js-theme col-lg-4 col-md-6 col-sm-6" data-id="000">
                             <div class="row wrap-theme">
                                 <div class="col-lg-6">
@@ -98,6 +86,30 @@
                                 <div class="col-lg-6">
                                     <h5 data-id="000">Blank</h5>
                                     <div class="description">Empty theme</div>
+                                    <button type="button" class="btn btn-gray js-select-theme">Select</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="theme js-theme col-lg-4 col-md-6 col-sm-6 theme-1" data-id="001">
+                            <div class="row wrap-theme">
+                                <div class="col-lg-6">
+                                    <div class="placeholder js-theme-image"></div>
+                                </div>
+                                <div class="col-lg-6">
+                                    <h5 data-id="001">Art & Home</h5>
+                                    <div class="description"><b>Issue:</b> November 2015<br><b>Decription:</b> header, main section with photo and description, two sub-sections and footer</div>
+                                    <button type="button" class="btn btn-gray js-select-theme">Select</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="theme js-theme col-lg-4 col-md-6 col-sm-6 theme-2" data-id="002">
+                            <div class="row wrap-theme">
+                                <div class="col-lg-6">
+                                    <div class="placeholder js-theme-image"></div>
+                                </div>
+                                <div class="col-lg-6">
+                                    <h5 data-id="002">Art & Home</h5>
+                                    <div class="description"><b>Issue:</b> December 2015 - January 2016<br><b>Decription:</b> header, main section with photo and description, two sub-sections and footer</div>
                                     <button type="button" class="btn btn-gray js-select-theme">Select</button>
                                 </div>
                             </div>
@@ -183,7 +195,7 @@
                                         <div class="drag-add">
                                             <div>
                                                 <div class="fig-col fig-col-1">
-                                                    <div class="image"></div>
+                                                    <div class="image" style="height: 40px;"></div>
                                                 </div>
                                             </div>
                                         </div>
@@ -241,6 +253,21 @@
                                             </div>
                                         </div>
                                         <div class="drag-add__text">Social Media</div>
+                                    </li>
+                                    <li class="js-drag-add drag-add__container" draggable="true" type="video-new">
+                                        <div class="drag-add">
+                                            <div>
+                                                <div class="fig-col fig-col-1">
+                                                    <div class="image" style="height:40px; text-align:center; padding: 10px;">
+                                                    <i class="icon-play" style="
+                                                        color: #F6F6F6;
+                                                        font-size: 20px;
+                                                    "></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="drag-add__text">Video</div>
                                     </li>
                                 </ul>
                             </section>

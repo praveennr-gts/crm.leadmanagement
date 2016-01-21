@@ -2141,7 +2141,7 @@ $brochure-width: 1200px;
 }
 
 //TODO:rdumitrescu
-//this following section was inspired by wizard-nav-item on Send Email modal
+//this following section was inspired by wizard-nav-item on Drip Email modal
 //as a future improvement, modify css and html structure in order to serve both modals
 
 .brochure-dialog__subheader  { 
@@ -2248,6 +2248,22 @@ $brochure-width: 1200px;
             .flyer-type {
                 display: none;
                 &[private="288"] {
+                    display:inline-block;
+                }
+            }
+        }
+        &[website-id="510"]{
+            .flyer-type {
+                display: none;
+                &[private="510"] {
+                    display:inline-block;
+                }
+            }
+        }
+        &[website-id="510"]{
+            .newsletter-type {
+                display: none;
+                &[private="510"] {
                     display:inline-block;
                 }
             }
@@ -2676,7 +2692,6 @@ $brochure-width: 1200px;
 
     .keep-bounded {
         overflow: hidden;
-        width: 635px;
     }
 
     .brochure-preview {
@@ -4120,6 +4135,11 @@ $brochure-width: 1200px;
             background-image: url("../images/themes/001.jpg");
         }
     }
+    .theme-2 {
+        .placeholder{
+            background-image: url("../images/themes/002.jpg");
+        }
+    }
     .toolbar {
         background-color: #002C61;
         width: 100%;
@@ -4266,34 +4286,41 @@ $brochure-width: 1200px;
         position: relative;
         height: 80px;
         width: calc(100% - 122px);
+        > div { margin-bottom: 3px; }
+        .small-input {
+            width: 45px;
+        }
+        .big-input { 
+            width: 210px; 
+        }
+        .small-label { 
+            width:40px; 
+        }
+        .big-label { 
+            width:55px; 
+        }
+        label {
+            font-size: 11px;
+        }
+        input[type="checkbox"]{
+            vertical-align: sub;
+        }
+        .image-name {
+            color: #002C60;
+            font-size: 12px;
+        }
     }
     .image-details__name {
         color: #002C5F;
         font-weight: 600;
         font-size: 13px;
     }
-    .image-details__actions {
-        .tab {
-            color: #333;
-            font-weight: 600;
-            padding: 7px 10px;
-            display: inline-block;
-            background-color: #EEE;
-            border-top-left-radius: 5px;
-            border-top-right-radius: 5px;
-            margin: 10px 0 0;
-            &[active='true'] {
-                background-color: #666;
-                color: #fff;
-            }
-        }
-    }
 
     .image-details__reactions {
+        max-height: 400px;
+        overflow: auto;
         @include transition (all 200ms ease-in);
-        background-color: #FFF;
-        @include box-shadow (1px 1px 3px 1px #CCC);
-        padding: 10px;
+        font-size: 11px;
         .dotted {
             border: 2px dashed #eee;
             text-align: center;
@@ -4306,15 +4333,15 @@ $brochure-width: 1200px;
         li {
             margin: 2px;
             list-style: none;
-            width: 112px;
-            height: 112px;
+            width: 92px;
+            height: 92px;
             float: left;
             cursor: pointer;
         }
         .dotted-text {
             display: block;
             text-align: center;
-            padding: 12px 8px;
+            padding: 8px;
         }
         .icon-plus-sign {
             font-size: 20px;
@@ -4341,10 +4368,10 @@ $brochure-width: 1200px;
         .photo-name { 
             cursor: pointer;
             padding: 5px;
-            height: 50px;
+            height: 42px;
             color: #000;
             display: table;
-            font-size: 11px;
+            font-size: 10px;
             width: 100%;
             text-align: center;
             .name {
@@ -4354,14 +4381,14 @@ $brochure-width: 1200px;
         }
         .icon-wrapper {
             width: 100%;
-            padding: 5px;
+            padding: 3px;
         }
         a { 
             display: inline-block;
         }
         i {
             color: #000;
-            font-size: 23px;
+            font-size: 18px;
         }
     }
     .image-container{

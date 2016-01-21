@@ -99,7 +99,7 @@
                             
                             <div class="form-group">
                                 <div class="addfield clearfix">
-                                    <label>Address:</label>
+                                    <label>Billing Address:</label>
                                     <button class="btn btn-xs btn-blue btn-add" data-field="address"><i class="icon-plus"></i></button>
                                     <button class="btn btn-xs btn-red btn-delete"><i class="icon-pencil"></i></button>
                                 </div>

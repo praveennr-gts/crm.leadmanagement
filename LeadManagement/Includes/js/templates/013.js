@@ -217,7 +217,7 @@ var template = {
     };
 
     var options = {
-       sections: {left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary, title: d[0].AgentTitle, email: d[0].AgentEmail,
+       sections: {left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail,
                           image: (d[0].AgentPhoto == undefined || d[0].AgentPhoto == '') ? false : me.generateImage(130, 145, d[0].AgentPhoto, true), width: "100%" }, 
                   right: false }
     }; 
@@ -229,7 +229,7 @@ var template = {
     switch (layout) {
         case "0":
           var options = {
-           sections: {left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary, title: d[0].AgentTitle, email: d[0].AgentEmail,
+           sections: {left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail,
                               image: me.generateImage(130, 145, d[0].AgentPhoto, true), width: "100%", container: 130 }, 
                       right: false }
           }; 
@@ -237,7 +237,7 @@ var template = {
         break;
         case "1":
           var options = {
-               sections: { left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary, title: d[0].AgentTitle, email: d[0].AgentEmail,
+               sections: { left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail,
                                    image: false, width: "100%"},
                            right: false }
           }; 
@@ -245,40 +245,40 @@ var template = {
         break;
         case "2":
           var options = {
-               sections: { left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary, title: d[0].AgentTitle, email: d[0].AgentEmail, 
+               sections: { left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail, 
                                   image: me.generateImage(130, 145, d[0].AgentPhoto, true), width: 532, container: 130},
-                           right: { name:  d[1].AgentName, phone: d[1].AgentPhonePrimary, title: d[1].AgentTitle, email: d[1].AgentEmail,
+                           right: { name:  d[1].AgentName, phone: d[1].AgentPhonePrimary.replace(/\+1/g,""), title: d[1].AgentTitle, email: d[1].AgentEmail,
                                   image: me.generateImage(130, 145, d[1].AgentPhoto, true), width: 532, container: 130}}
           }; 
           me.renderSection(section, "#agentlayout1", options, "agent");
         break;
         case "3":
           var options = {
-               sections: { left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary, title: d[0].AgentTitle, email: d[0].AgentEmail,
+               sections: { left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail,
                                   image: false, width: 532},
-                           right: { name:  d[1].AgentName, phone: d[1].AgentPhonePrimary, title: d[1].AgentTitle, email: d[1].AgentEmail,
+                           right: { name:  d[1].AgentName, phone: d[1].AgentPhonePrimary.replace(/\+1/g,""), title: d[1].AgentTitle, email: d[1].AgentEmail,
                                   image: false, width: 532}}
           }; 
           me.renderSection(section, "#agentlayout1", options, "agent");
         break;
         case "4":
           var options = {
-           sections: [{name:  d[0].AgentName, phone: d[0].AgentPhonePrimary, title: d[0].AgentTitle, email: d[0].AgentEmail,
+           sections: [{name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail,
                        image: me.generateImage(95, 115, d[0].AgentPhoto, true), width: 355, container: 95},
-                      {name:  d[1].AgentName, phone: d[1].AgentPhonePrimary, title: d[1].AgentTitle, email: d[1].AgentEmail,
+                      {name:  d[1].AgentName, phone: d[1].AgentPhonePrimary.replace(/\+1/g,""), title: d[1].AgentTitle, email: d[1].AgentEmail,
                        image: me.generateImage(95, 115, d[1].AgentPhoto, true), width: 354, container: 95},
-                      {name:  d[2].AgentName, phone: d[2].AgentPhonePrimary, title: d[2].AgentTitle, email: d[2].AgentEmail,
+                      {name:  d[2].AgentName, phone: d[2].AgentPhonePrimary.replace(/\+1/g,""), title: d[2].AgentTitle, email: d[2].AgentEmail,
                        image: me.generateImage(95, 115, d[2].AgentPhoto, true), width: 355, container: 95}]
           }; 
           me.renderSection(section, "#agentlayout2", options, "agent");
         break;
         case "5":
           var options = {
-           sections: { left: [{name:  d[0].AgentName, phone: d[0].AgentPhonePrimary, title: d[0].AgentTitle, email: d[0].AgentEmail,
+           sections: { left: [{name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail,
                               image: false, width: 355 },
-                             {name:  d[1].AgentName, phone: d[1].AgentPhonePrimary, title: d[1].AgentTitle, email: d[1].AgentEmail,
+                             {name:  d[1].AgentName, phone: d[1].AgentPhonePrimary.replace(/\+1/g,""), title: d[1].AgentTitle, email: d[1].AgentEmail,
                               image: false, width: 354},
-                             {name:  d[2].AgentName, phone: d[2].AgentPhonePrimary, title: d[2].AgentTitle, email: d[2].AgentEmail,
+                             {name:  d[2].AgentName, phone: d[2].AgentPhonePrimary.replace(/\+1/g,""), title: d[2].AgentTitle, email: d[2].AgentEmail,
                               image: false, width: 355}], 
                        right: false }
           }; 

@@ -210,7 +210,7 @@ var template = {
     };
 
     var options = {
-       sections: {left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary, title: d[0].AgentTitle, email: d[0].AgentEmail,
+       sections: {left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail,
                           image: (d[0].AgentPhoto == undefined || d[0].AgentPhoto == '') ? false : me.generateImage(100, 112, d[0].AgentPhoto, false), 
                           containerwidth: "100%",
                           imagecontainerheight: 120,
@@ -226,7 +226,7 @@ var template = {
     switch (layout) {
         case "0":
           var options = {
-           sections: {left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary, title: d[0].AgentTitle, email: d[0].AgentEmail,
+           sections: {left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail,
                               image: me.generateImage(100, 112, d[0].AgentPhoto, false),
                               containerwidth: "100%",
                               imagecontainerheight: 120,
@@ -238,7 +238,7 @@ var template = {
         break;
         case "1":
           var options = {
-               sections: { left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary, title: d[0].AgentTitle, email: d[0].AgentEmail,
+               sections: { left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail,
                                    image: false, 
                                    containerwidth: "100%"}, 
                            right: false }
@@ -247,13 +247,13 @@ var template = {
         break;
         case "2":
           var options = {
-               sections: { left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary, title: d[0].AgentTitle, email: d[0].AgentEmail, 
+               sections: { left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail, 
                                   image: me.generateImage(100, 112, d[0].AgentPhoto, false), 
                                   containerwidth: "50%",
                                   imagecontainerheight: 120,
                                   imagecontainerwidth: 100,
                                   width: 100 }, 
-                           right: { name:  d[1].AgentName, phone: d[1].AgentPhonePrimary, title: d[1].AgentTitle, email: d[1].AgentEmail,
+                           right: { name:  d[1].AgentName, phone: d[1].AgentPhonePrimary.replace(/\+1/g,""), title: d[1].AgentTitle, email: d[1].AgentEmail,
                                   image: me.generateImage(100, 112, d[1].AgentPhoto, false), 
                                   containerwidth: "50%",
                                   imagecontainerheight: 120,
@@ -264,10 +264,10 @@ var template = {
         break;
         case "3":
           var options = {
-               sections: { left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary, title: d[0].AgentTitle, email: d[0].AgentEmail,
+               sections: { left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail,
                                   image: false, 
                                   containerwidth: "50%"}, 
-                           right: { name:  d[1].AgentName, phone: d[1].AgentPhonePrimary, title: d[1].AgentTitle, email: d[1].AgentEmail,
+                           right: { name:  d[1].AgentName, phone: d[1].AgentPhonePrimary.replace(/\+1/g,""), title: d[1].AgentTitle, email: d[1].AgentEmail,
                                   image: false, 
                                   containerwidth: "50%"}}
           }; 
@@ -275,19 +275,19 @@ var template = {
         break;
         case "4":
           var options = {
-           sections: [{name:  d[0].AgentName, phone: d[0].AgentPhonePrimary, title: d[0].AgentTitle, email: d[0].AgentEmail,
+           sections: [{name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail,
                        image: me.generateImage(80, 97, d[0].AgentPhoto, false), 
                        containerwidth: "33%",
                        imagecontainerheight: 100,
                        imagecontainerwidth: 80,
                        width: 80 },
-                      {name:  d[1].AgentName, phone: d[1].AgentPhonePrimary, title: d[1].AgentTitle, email: d[1].AgentEmail,
+                      {name:  d[1].AgentName, phone: d[1].AgentPhonePrimary.replace(/\+1/g,""), title: d[1].AgentTitle, email: d[1].AgentEmail,
                        image: me.generateImage(80, 97, d[1].AgentPhoto, false), 
                        containerwidth: "33%",
                        imagecontainerheight: 100,
                        imagecontainerwidth: 80,
                        width: 80 },
-                      {name:  d[2].AgentName, phone: d[2].AgentPhonePrimary, title: d[2].AgentTitle, email: d[2].AgentEmail,
+                      {name:  d[2].AgentName, phone: d[2].AgentPhonePrimary.replace(/\+1/g,""), title: d[2].AgentTitle, email: d[2].AgentEmail,
                        image: me.generateImage(80, 97, d[2].AgentPhoto, false), 
                        containerwidth: "33%",
                        imagecontainerheight: 100,
@@ -298,13 +298,13 @@ var template = {
         break;
         case "5":
           var options = {
-           sections: { left: [{name:  d[0].AgentName, phone: d[0].AgentPhonePrimary, title: d[0].AgentTitle, email: d[0].AgentEmail,
+           sections: { left: [{name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail,
                               image: false, 
                               containerwidth: "33%"},
-                             {name:  d[1].AgentName, phone: d[1].AgentPhonePrimary, title: d[1].AgentTitle, email: d[1].AgentEmail,
+                             {name:  d[1].AgentName, phone: d[1].AgentPhonePrimary.replace(/\+1/g,""), title: d[1].AgentTitle, email: d[1].AgentEmail,
                               image: false, 
                               containerwidth: "33%"},
-                             {name:  d[2].AgentName, phone: d[2].AgentPhonePrimary, title: d[2].AgentTitle, email: d[2].AgentEmail,
+                             {name:  d[2].AgentName, phone: d[2].AgentPhonePrimary.replace(/\+1/g,""), title: d[2].AgentTitle, email: d[2].AgentEmail,
                               image: false, 
                               containerwidth: "33%"}], 
                        right: false }
