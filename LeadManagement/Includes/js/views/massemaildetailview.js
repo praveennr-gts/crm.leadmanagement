@@ -227,8 +227,14 @@
             "click .rd-impressions": "showContactImpressions"
         },
         showContactImpressions: function (e) {
-            console.log($(e.currentTarget).val());
-            var link = $(e.currentTarget).val();
+
+            var link;
+            if (e) {
+                link = $(e.currentTarget).val();
+            } else {
+                link = $('.rd-impressions:checked').val();
+            }
+            console.log(link);
             $(".contactimpressions").hide();
             if (link != "All") {
                 $(".btn-lead-detail").parent().hide();
@@ -250,8 +256,13 @@
             var $target = $(e.currentTarget);
             var verifiedStatus = $target.data("verifiedstatus");
             verifiedStatus = verifiedStatus.split("-")[1];
+            console.log(verifiedStatus);
+            var impressionUrl = "";
+            if (verifiedStatus == "clicked") {
+                impressionUrl = encodeURIComponent($('.rd-impressions:checked').val());
+            }
             api.getUtilityServiceContext({}, function (data) {
-                var path = '/campaignStatsToCSV?verifiedstatus=' + verifiedStatus + '&idcampaign=' + api.getViewCache("id") + '&token=' + data.Token;
+                var path = '/campaignStatsToCSV?impressionUrl=' + impressionUrl + '&verifiedstatus=' + verifiedStatus + '&idcampaign=' + api.getViewCache("id") + '&token=' + data.Token;
 
 
                 $("<iframe/>").attr({
@@ -271,13 +282,22 @@
             var $target = $(e.currentTarget);
             var name = $target.find("a").attr("class");
 
+
+
             $("#emailDetail").find("#btnToCSV").data("verifiedstatus", name);
+
             if (name == "email-clicked") {
+
                 $("#impressions").show();
-                $(".contactimpressions[data-ref='All']").show();
+                //$(".contactimpressions[data-ref='All']").show();
+                this.showContactImpressions();
+
             } else {
+
                 $("#impressions").hide();
                 $(".contactimpressions").hide();
+                $(".email-clicked .col-sm-3").show();
+                $(".btn-lead-detail").parent().show();
             }
 
             var html = $target.find("a").data("email");
