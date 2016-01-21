@@ -610,8 +610,33 @@ namespace Gabriels.CRM.LeadManagement
             return 0;
         }
 
+        public static bool UpdateDripMarketingCampaign(int IdDripEmail, 
+            string Subject, 
+            string Body, 
+            string ProcessStatus)
+        {
+            try
+            {
+                int rowsAffected = 0;
+                SqlParameter[]  parameters = new SqlParameter[]
+                                                    {
+                                                        new SqlParameter("@IdDripEmail", IdDripEmail),
+                                                        new SqlParameter("@Subject", Subject),
+                                                        new SqlParameter("@Body", Body),
+                                                        new SqlParameter("@ProcessStatus", ProcessStatus)
+                                                    };
 
-        public static bool AddDripMarketingCompaign(int IdLead, 
+                DbHelperSQL.RunProcedure("usp_CRM_UpdateDripEmail", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("UpdateDripMarketingCampaign Lead {0}", IdDripEmail), ex));
+            }
+            return false;
+        }
+
+        public static bool AddDripMarketingCampaign(int IdLead, 
             int IdDripMarketingWorkflow, 
             string CreatedBy, 
             string StartDate, 

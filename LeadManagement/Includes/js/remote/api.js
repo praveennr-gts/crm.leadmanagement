@@ -623,13 +623,17 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/utility.aspx", "GetCampaingSocialCounts", params, callback);
     };
-    
+
     //------------------------------end LISTINGS details showings and instructions------------
 
     //---------------------------------CAMPAIGNS-------------------------------------------
     api.addDripMarketingCampaign = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/campaigns.aspx", "AddDripMarketingCampaign", params, callback);
+    };
+    api.updateDripMarketingCampaign = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/campaigns.aspx", "UpdateDripMarketingCampaign", params, callback);
     };
     api.getWorkflows = function (formData, callback) {
         var params = $.extend({}, formData);
@@ -746,9 +750,10 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/calendar.aspx", "AddEvent", params, callback);
     };
-
+    
     api.editCalendarEvent = function (formData, callback) {
         var params = $.extend({}, formData);
+        console.log(formData);
         apiRequest("/ajax/calendar.aspx", "UpdateEvent", params, callback);
     };
     api.deleteCalendarEvent = function (formData, callback) {

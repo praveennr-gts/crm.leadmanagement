@@ -213,6 +213,7 @@ namespace LeadManagement.Includes.ajax
                     
                 case PageAction.AddLeadCampaign:
                 case PageAction.AddDripMarketingCampaign:
+                case PageAction.UpdateDripMarketingCampaign:
                 case PageAction.UpdateLeadCampaign:
                 case PageAction.UpdateCampaignFilters:
                 case PageAction.UpdateCampaignStatus:

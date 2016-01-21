@@ -15,13 +15,13 @@ namespace Gabriels.CRM.LeadManagement
                                         int IdCalendarEvent, 
                                         string Title, 
                                         string Description, 
-                                        char IsPrivate, 
+                                        string IsPrivate, 
                                         string StartDate,
                                         string EndDate,
-                                        char IsAllDay,
-                                        int IdEventType = 10,
-                                        int IdLead = -1, 
-                                        int IdContact = -1)
+                                        string IsAllDay,
+                                        string IdEventType,
+                                        string IdLead, 
+                                        string IdContact)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {

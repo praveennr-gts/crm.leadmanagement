@@ -137,14 +137,19 @@
         events: {
             //"click .btn-massemail-detail": "navigateToDetail",
             "click .btn-massemail-detail": "displayWorkflow",
-            "click .delete": "inactivateDripMarketingCampaign"
+            "click .delete": "inactivateDripMarketingCampaign",
+            "click #testupdate": "updateDripMarketingCampaign"
         },
 
         //        navigateToDetail: function (e) {
         //            var id = $(e.currentTarget).closest("button").data("id");
         //            UIManager.navigateTo("DripMarketingDetail", { id: id });
         //        },
-
+        updateDripMarketingCampaign: function () {
+            api.updateDripMarketingCampaign({ "subject": "TEST SUBJECT", "body": "body body body", "IdDripEmail": "2581" }, function (result) {
+                console.log(result);
+            });
+        },
         displayWorkflow: function (e) {
 
             var idcampaign = $(e.currentTarget).data("id");

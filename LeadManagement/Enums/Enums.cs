@@ -250,7 +250,8 @@
         
         DeletePocketListing,
         GetEmailTemplateListingSection,
-        GetCampaingSocialCounts
+        GetCampaingSocialCounts,
+        UpdateDripMarketingCampaign
     }
 
     

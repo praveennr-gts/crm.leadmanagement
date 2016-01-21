@@ -1590,13 +1590,28 @@ namespace Gabriels.CRM.LeadManagement
 
                         #endregion
 
-                   #region Case AddDripMarketingCampaign
+                    #region Case UpdateDripMarketingCampaign:
+                    case PageAction.UpdateDripMarketingCampaign:
+                        status = CampaignController.UpdateDripMarketingCampaign(
+                            Parameters.GetInt("IdDripEmail"),
+                            Parameters.GetString("Subject"),
+                            Parameters.GetString("Body"),
+                            Parameters.GetString("ProcessStatus"));
+                        return new ProcessActionResult
+                        {
+                            Status = status,
+                            Message =
+                                (status) ? "" : "Error Updating Campaign"
+                        };
+
+                    #endregion
+                    #region Case AddDripMarketingCampaign
 
                     case PageAction.AddDripMarketingCampaign:
                         int driptype = (Parameters.Exists("type")
                                         ? Parameters.GetInt("type")
                                         : (int) CampaignType.DripMarketing);
-                        status = CampaignController.AddDripMarketingCompaign(Parameters.GetInt("idlead"), 
+                        status = CampaignController.AddDripMarketingCampaign(Parameters.GetInt("idlead"), 
                                                                              Parameters.GetInt("dripmarketingworkflow"), 
                                                                              IdUser,
                                                                              Parameters.GetString("StartDate"),
@@ -2054,25 +2069,19 @@ namespace Gabriels.CRM.LeadManagement
                                                                 Parameters.GetString("description"),
                                                                 (Parameters.Exists("isprivate")
                                                                      ? (Parameters.GetString("isPrivate") == "Y"
-                                                                            ? 'Y'
-                                                                            : 'N')
-                                                                     : 'Y'),
+                                                                            ? "Y"
+                                                                            : "N")
+                                                                     : null),
                                                                 Parameters.GetString("startdate"),
                                                                 Parameters.GetString("enddate"),
                                                                 (Parameters.Exists("isallday")
                                                                      ? (Parameters.GetString("isallday") == "Y"
-                                                                            ? 'Y'
-                                                                            : 'N')
-                                                                     : 'N'),
-                                                                !Parameters.Exists("ideventtype")
-                                                                    ? 10
-                                                                    : Parameters.GetInt("ideventtype"),
-                                                                !Parameters.Exists("idlead")
-                                                                    ? -1
-                                                                    : Parameters.GetInt("idlead"),
-                                                                !Parameters.Exists("idcontact")
-                                                                    ? -1
-                                                                    : Parameters.GetInt("idcontact"));
+                                                                            ? "Y"
+                                                                            : "N")
+                                                                     : null),
+                                                                Parameters.GetString("ideventtype"),
+                                                                Parameters.GetString("idlead"),
+                                                                Parameters.GetString("idcontact"));
 
                         return new ProcessActionResult
                                    {
