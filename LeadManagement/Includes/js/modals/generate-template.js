@@ -335,12 +335,13 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
         })
 
         //adding template content to an iframe
+        var id = modal.find(".js-theme[active='true']").data("id");
         if (edit) {
             html = me.getTemplate("000");
             modal.find(".js-back").hide();
         } else {
-            html = me.getTemplate(modal.find(".js-theme[active='true']").data("id"))
-        }
+            html = me.getTemplate(id);
+        };
         modal.find(".js-edit-zone").contents().find('html').html(html);
         if (edit == true) modal.find(".js-edit-zone").contents().find('.js-main').html(currentHtml);
 
@@ -361,10 +362,21 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
             //modal.find(".js-toolbar").attr("visible", false);
             generateTemplate.preview = false;
             me.chooseTheme();
+            //remove created template sections
+            modal.find(".js-template-section").remove();
         });
 
         //get section templates from the components folder
-        modal.find(".js-modal-content").append(me.getSectionTemplate);
+        var sectionTypes = ['common', id], i, html = '';
+        for (i=0; i<sectionTypes.length; i++){
+            var content = me.getSectionTemplates(sectionTypes[i]);
+            if (content != null) html += content;
+        };
+        modal.find(".js-modal-content").append(html);
+
+        modal.find(".js-template-section[override='true']").each(function(){
+            modal.find('[id="'+this.id+'"]:not([override])').remove(); //remove templates that have overrides
+        });
 
         //load agents data
         var callback = function (result) {
@@ -694,7 +706,9 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
             title: (a.AgentTitle != null) ? a.AgentTitle : '',
             address: (a.AgentAddressHTML != null) ? a.AgentAddressHTML.replace(/<\/?[^>]+(>|$)/g, "") : '',
             email: (a.AgentEmail != null) ? a.AgentEmail : '',
-            phone: (a.AgentPhonePrimary != null) ? a.AgentPhonePrimary : '',
+            phone: (a.AgentPhonePrimary != null) ? a.AgentPhonePrimary : '', 
+            phoneM: (a.AgentPhoneMobile != null) ? a.AgentPhoneMobile : '',
+            phoneO: (a.AgentPhoneOffice != null) ? a.AgentPhoneOffice : '',
             url: (a.AgentUrl != null) ? a.AgentUrl : '',
             brokername: (a.BrokerName != null) ? a.BrokerName : '',
             brokerlink: (a.BrokerOfficeName != null) ? a.BrokerOfficeName : '',
@@ -1301,14 +1315,20 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
         return Mustache.render(template);
     };
 
-    generateTemplate.getSectionTemplate =  function (){
+    generateTemplate.getSectionTemplates =  function (name){
         var template;
             $.ajax({
-                url: "/includes/templates/themes/components/sections.txt?v=2.0.1",
+                url: "/includes/templates/themes/components/sections-"+ name +".txt?v=2.0.1",
                 dataType: "text",
                 async: false,
                 success: function (data) {
                     template = data;
+                },
+                statusCode: {
+                    404: function() {
+                        console.log('No overrides available');
+                        template = null;
+                    }
                 }
             });
 

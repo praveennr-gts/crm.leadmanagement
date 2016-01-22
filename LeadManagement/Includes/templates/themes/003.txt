@@ -1,0 +1,77 @@
+﻿<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>003</title>
+    <link rel="stylesheet" type="text/css" href="../includes/templates/themes/style.css">
+</head>
+
+<body style="padding:0; margin:0;">
+    <div class="js-main">
+        <table style="padding:0; margin:0; min-height:100%;" align="center" bgcolor="#e3e3e3" border="0" cellpadding="0" cellspacing="0" width="100%">
+            <tr>
+                <td align="center">
+                    <table class="js-drop-zone" align="center" bgcolor="#ffffff" border="0" cellpadding="0" cellspacing="0" width="600">
+                        <!-- header -->
+                        <tr class="js-drop-item" draggable="true">
+                            <td valign="top" align="center">
+                                <div class="js-editable-section editable-section" type="text">
+                                    <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
+                                        <tr>
+                                            <td align="center">
+                                                <br>
+                                                <br>
+                                                <div style="color:#6E6F71; font-family: helvetica,arial,sans-serif; font-size: 22px; line-height: 22px;">DOUGLAS ELLIMAN IS PLEASED TO WELCOME</div>
+                                                <br>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- agent section -->
+                        <tr class="js-drop-item" draggable="true">
+                            <td>
+                                <div class="js-editable-section editable-section" type="agent">
+                                    <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
+                                        <tr>
+                                            <td>
+                                                <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                                    <tr><td align="center" style="padding-bottom: 30px; color: #46BCDA; font-family: helvetica,arial,sans-serif; font-size: 40px; font-weight:bold;">AGENT NAME</td></tr>
+                                                    <tr><td align="center" style="padding-bottom:10px;"><div style="background-color: #D8D8D8; width:120px; height: 170px;"></div></td></tr>
+                                                    <tr><td align="center" style="color: #6E6F71; font-family: helvetica,arial,sans-serif; font-size: 16px; padding-bottom: 5px;">Office: 000.000.0000</td></tr>
+                                                    <tr><td align="center" style="color: #6E6F71; font-family: helvetica,arial,sans-serif; font-size: 16px; padding-bottom: 5px;">Cell: 000.000.0000</td></tr>
+                                                    <tr><td align="center" style="color: #6E6F71; font-family: helvetica,arial,sans-serif; font-size: 16px; padding-bottom: 5px;">agent.name@elliman.com</td></tr>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </td>
+                        <tr>
+
+                        <!-- image section -->
+                        <tr class="js-drop-item" draggable="true">
+                            <td>
+                                <div class="js-editable-section editable-section" type="image">
+                                    <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                                        <tr>
+                                            <td style="padding: 30px;">
+                                                <a href="" target="_blank">
+                                                    <img alt="" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/de_footer.jpg" width="540" name="footer-image">
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </div>
+</body>
+
+</html>

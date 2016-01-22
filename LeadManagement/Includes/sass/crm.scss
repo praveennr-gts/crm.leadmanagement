@@ -4072,8 +4072,8 @@ $brochure-width: 1200px;
                     }
                 }
             }
-            .description {
-                height: 140px; 
+            .description-wrapper {
+                height: 170px; 
             }
             .button-wrapper {
                 text-align: center;
@@ -4148,7 +4148,13 @@ $brochure-width: 1200px;
             background-image: url("../images/themes/002.jpg");
         }
     }
-    .toolbar {
+    .theme-3 {
+        .placeholder{
+            background-image: url("../images/themes/003.jpg");
+        }
+    }
+
+   .toolbar {
         background-color: #002C61;
         width: 100%;
         vertical-align: bottom;

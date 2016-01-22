@@ -132,10 +132,10 @@ var template = {
       //add property details
       var content = '',x=[],y=[];
        x = ['Price', 'Common Charges', 'Taxes', 'Size','Type','Neighborhood'];
-       y = [listingData.Price, listingData.MonthlyCCMaintainence,tmk_data, listingData.Bedroom+'/'+listingData.BathsCombined, listingData.BathsCombined,listingData.DecodePropertyType,listingData.Neighborhood];
+       y = [listingData.Price, listingData.MonthlyCCMaintainence,tmk_data, listingData.Bedroom+'Beds/'+listingData.BathsCombined+'Baths',listingData.DecodePropertyType,listingData.Neighborhood];
 
       for ( i=0; i < x.length; i++) {
-       content += (y[i] != '' && y[i] != null) ? '<td style="text-align:right; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;font-weight:bold;color:#000000;font-size: 18px;">'+ x[i] +':</td><td style="text-align:left; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px;font-weight:bold;color:#000000; padding-left:2%;word-break: break-word;">'+ y[i] +'</td>' : '';   
+       content += (y[i] != '' && y[i] != null) ? '<td style="text-align:right; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#000000;font-size: 17px;">'+ x[i] +':</td><td style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 17px;font-weight:bold;color:#000000; padding-left:2px;word-break: break-word;">'+ y[i] +'</td>' : '';   
 
       };
 
@@ -311,7 +311,7 @@ var template = {
         el.find('a').attr("href", 'http://' + me.agentData.WebsiteURL).text(me.agentData.WebsiteURL);
       };
 
-      me.companyLogo(me.agentData, ".js-header-logo", "white");
+      me.companyLogo(me.agentData, ".js-header-logo", "black");
    },
    changeHeaderLayout : function (layout, documentType) {
         var title = $(".js-header-title:visible"),
@@ -361,7 +361,7 @@ var template = {
 '                     <tr>' +
 '                        <td align="left" width="60%" class="js-header-logo">' +
 '                        </td>' +
-'                        <td width="40%" style="font-size: 19px;font-weight: bolder;" class="js-property-address"></td>' +
+'                        <td width="40%" style="font-size: 30px;font-family: Georgia, Times, serif;font-weight: bolder;color:#000000;padding-left: 74px;padding-top: 67px;" class="js-property-address"></td>' +
 '                     </tr>' +
 '                  </table>' +
 '               </td>' +
@@ -424,6 +424,12 @@ var template = {
 '                            <tr>' +
 '                               <td>&nbsp;</td>' +
 '                            </tr>' +
+'                            <tr>' +
+'                               <td>&nbsp;</td>' +
+'                            </tr>' +
+'                            <tr>' +
+'                               <td>&nbsp;</td>' +
+'                            </tr>' +
 '                         </table>' +
 '                      </td>' +
 '                   </tr>' +
@@ -438,6 +444,15 @@ var template = {
                       ' </table>'+
             '</td>' +
   '                   </tr>' +
+  '                            <tr>' +
+'                               <td>&nbsp;</td>' +
+'                            </tr>' +
+'                            <tr>' +
+'                               <td>&nbsp;</td>' +
+'                            </tr>' +
+'                            <tr>' +
+'                               <td>&nbsp;</td>' +
+'                            </tr>' +
                        
   '                 <tr>' +
   '                      <td style="padding-top:10px">' +
