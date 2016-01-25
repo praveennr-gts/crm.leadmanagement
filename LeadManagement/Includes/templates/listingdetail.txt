@@ -124,7 +124,7 @@
         <div class="box-header">
             <span class="title">Listing Expenses</span>
             <ul class="box-toolbar">
-              <li class="toolbar-link">
+              <li class="toolbar-link expenses">
                 <a href="#" data-toggle="dropdown"><i class="icon-edit" ></i></a>                
               </li>
             </ul>

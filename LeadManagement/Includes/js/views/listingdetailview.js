@@ -434,7 +434,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                      $("#countDown").append('<a class="js-edit-chart edit-chart" style="font-weight:bold;">' + formatMoney(total, 0, '.', ',', '$') + '</a>');
 
                      //add Edit button - admin login only
-                     $(".toolbar-link").on("click", editListingExpenses);
+                     $(".toolbar-link.expenses").on("click", editListingExpenses);
                  };
              });
          },
