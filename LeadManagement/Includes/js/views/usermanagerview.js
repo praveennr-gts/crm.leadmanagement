@@ -163,7 +163,6 @@
                         api.getTempAuthenticationToken({ idAppUser: idAppUser }, function (result) {
                             if (result.Status) {
                                 api.resetViewCache();
-                                UIManager.resetModals();
                                 if (window.sessionStorage)
                                     window.sessionStorage.clear();
                                 console.log("CACHE IS RESET");
