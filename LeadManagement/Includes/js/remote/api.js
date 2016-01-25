@@ -15,6 +15,8 @@ define(['config'], function (config) {
     };
     api.resetViewCache = function () {
         cache = {};
+        console.log(cache);
+
     };
     api.getViewCache = function (key) {
         return cache[key];
@@ -750,7 +752,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/calendar.aspx", "AddEvent", params, callback);
     };
-    
+
     api.editCalendarEvent = function (formData, callback) {
         var params = $.extend({}, formData);
         console.log(formData);
@@ -1086,6 +1088,7 @@ define(['config'], function (config) {
     api.getAgents = function (callback) {
         //apiRequest("/ajax/user.aspx", "ViewAll", { }, callback);
         if (!cache.Agents) {
+            console.log("here");
             apiRequest("/ajax/user.aspx", "ViewAll", {}, function (result) {
                 if (result.Status) {
                     cache.Agents = result.Data.agents;
@@ -1093,6 +1096,7 @@ define(['config'], function (config) {
                 }
             });
         } else {
+            console.log("calling again for agents");
             callback(cache.Agents);
         }
     };
@@ -1132,9 +1136,6 @@ define(['config'], function (config) {
     };
 
     api.getAgents = function (callback) {
-        //apiRequest("/ajax/user.aspx", "ViewAll", { }, callback);
-
-
         var agents = api.loadSessionData(CacheTypeEnum.AGENTS);
         if (agents) {
             callback(agents);

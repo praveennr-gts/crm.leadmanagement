@@ -49,17 +49,16 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          if (listingResult.IdAgents && listingResult.IdAgents != '') {
                              adminOrListingAgent = (api.getUserType() == "Broker" || listingResult.IdAgents.indexOf(api.getIdUser()) > -1);
                          }
+                        
                          if (adminOrListingAgent) $("#btn_propertyWebsite").parent().show();
 
-                         if (options.enableShowings && (api.getUserType() == "Broker" ||
-                            (listingResult.IdAgents != "" && listingResult.IdAgents.indexOf(api.getIdUser()) > -1))) {
+                         if (options.enableShowings && (adminOrListingAgent || options.allowAgentAccessBrokerListings)) {
                              showingPermissions = PermissionsEnum.FULL;
                          } else {
                              showingPermissions = PermissionsEnum.READONLY;
                          }
 
-                         if (options.enableListingWorkflow && (api.getUserType() == "Broker" ||
-                            (listingResult.IdAgents != "" && listingResult.IdAgents.indexOf(api.getIdUser()) > -1))) {
+                         if (options.enableListingWorkflow && adminOrListingAgent) {
                              enableListingWorkflow = true;
                              $("#btn_workflow").parent().show();
                          }

@@ -156,12 +156,17 @@
             var user = api.getViewCache("appusers").filter(function (ele) {
                 return ele.IdAppUser == idAppUser;
             });
-            
+
             switch (actionType) {
                 case "login":
                     {
                         api.getTempAuthenticationToken({ idAppUser: idAppUser }, function (result) {
                             if (result.Status) {
+                                api.resetViewCache();
+                                UIManager.resetModals();
+                                if (window.sessionStorage)
+                                    window.sessionStorage.clear();
+                                console.log("CACHE IS RESET");
                                 UIManager.navigateTo(result.Data.url);
                             } else {
                                 //problem show the error message

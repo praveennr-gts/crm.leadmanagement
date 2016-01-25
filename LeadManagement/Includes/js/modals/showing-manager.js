@@ -55,90 +55,100 @@
     showingManager.showAddEditShowing = function (defaults, callback) {
         var modal;
         //var startDate = getTodayDate("yyyy-mm-dd");
-        api.getShowingAgents({ "forcerefresh": true }, function (result) {
+        api.getAgents(function (agents) {
+            api.getShowingAgents({ "forcerefresh": true }, function (result) {
 
-            $.each(result.Data.contacts, function (ind, agent) {
+                $.each(result.Data.contacts, function (ind, agent) {
 
-                var extraInfo = [];
-                try {
-                    if (agent.ExtraInfo)
-                        extraInfo = JSON.parse(agent.ExtraInfo);
+                    var extraInfo = [];
+                    try {
+                        if (agent.ExtraInfo)
+                            extraInfo = JSON.parse(agent.ExtraInfo);
 
-                    var company = $.grep(extraInfo, function (o) {
-                        return o.control == "other" && o.othername.toLowerCase() == "company" && o.othervalue != "";
-                    });
-                    if (company.length) {
-                        agent["Company"] = company[0].othervalue;
+                        var company = $.grep(extraInfo, function (o) {
+                            return o.control == "other" && o.othername.toLowerCase() == "company" && o.othervalue != "";
+                        });
+                        if (company.length) {
+                            agent["Company"] = company[0].othervalue;
+                        }
+                    } catch (err) {
+                        console.log(err);
                     }
-                } catch (err) {
-                    console.log(err);
-                }
-            });
+                });
 
-            modal = UIManager.loadModal('modal-showing',
-                { "title": defaults.title, "contacts": result.Data.contacts, status: showingManager.DisplayShowingStatus },
+                modal = UIManager.loadModal('modal-showing',
+                { "title": defaults.title, "contacts": result.Data.contacts,
+                    status: showingManager.DisplayShowingStatus,
+                    agents: agents
+                },
                 defaults,
                 callback);
 
-            modal.find(".new-agent").hide();
+                modal.find(".new-agent").hide();
 
-            if (defaults.title == "Edit Showing")
-                modal.find(".btn-delete").show();
-            else
-                modal.find(".btn-delete").hide();
+                if (defaults.title == "Edit Showing")
+                    modal.find(".btn-delete").show();
+                else
+                    modal.find(".btn-delete").hide();
 
 
-            if (!modal.loaded) {
-               // UIManager.formatView(this); 
+                if (!modal.loaded) {
+                    // UIManager.formatView(this); 
 
-                $('.form_datetime').datetimepicker('setStartDate', null);
+                    $('.form_datetime').datetimepicker('setStartDate', null);
+                    if (modal.find("#Start").val() == "12:00 AM") modal.find("#End").find("option").eq(0).attr('disabled', 'disabled').end().eq(1).attr('selected', 'selected');
 
-                //                $(".form_datetime").datetimepicker({
-                //                    format: "m/d/yyyy",
-                //                    autoclose: true,
-                //                    startView: "month",
-                //                    minView: "month",
-                //                    maxView: "month",
-                //                    todayBtn: true,
-                //                    minuteStep: 15,
-                //                    startDate: startDate,
-                //                    pickerPosition: "bottom-left"
-                //                });
-
-                if (modal.find("#Start").val() == "12:00 AM") modal.find("#End").find("option").eq(0).attr('disabled', 'disabled').end().eq(1).attr('selected', 'selected');
-
-                modal.find(".btn-addnew").on("click", function () {
-                    modal.find("select[name=agentName]").val("-1").uniform();
-                    modal.find(".new-agent").show();
-                });
-
-                modal.find("select[name=agentName]").on("change", function () {
-                    if ($(this).val() == "-1") {
+                    modal.find(".btn-addnew").on("click", function () {
+                        modal.find("select[name=agentName]").val("-1").uniform();
                         modal.find(".new-agent").show();
-                    } else {
-                        modal.find(".new-agent").hide();
-                    }
-                });
+                    });
 
-            }
+                    modal.find("select[name=agentName]").on("change", function () {
+                        if ($(this).val() == "-1") {
+                            modal.find(".new-agent").show();
+                        } else {
+                            modal.find(".new-agent").hide();
+                        }
+                    });
+
+                }
 
 
-            modal.modal("show");
+                modal.modal("show");
 
+            });
         });
+
     };
 
     showingManager.showAddShowing = function () {
-        var defaults = { "title": "Add Showing", "agentName": "", "Name": "", "Phone": "", "Email": "", "Company": "", "date": "", "startTime": "12:00 AM", "endTime": "12:00 AM", "status": "", "note": "" };
-
+        var defaults = { "title": "Add Showing",
+            "agentName": "",
+            "Name": "",
+            "Phone": "",
+            "Email": "",
+            "Company": "",
+            "date": "",
+            "startTime": "12:00 AM",
+            "endTime": "12:00 AM",
+            "status": "", "note": ""
+        };
+        //TODO: wanted to select listing's agent for default in-house, but what if we have more than one agent - ask Brian
         var callback = function (formData, modalComplete) {
             var extraInfo = [];
             if (formData.Company != "") {
                 extraInfo = [{ "othername": "company", "othervalue": formData.Company, "control": "other"}];
             }
-            formData = $.extend(formData, { idListing: showingManager.IdListing, channel: showingManager.ListingChannel, thumbnail: showingManager.Thumbnail, title: showingManager.ListingTitle, IdListingAgent: showingManager.IdAgents, startDate: formData.date + " " + formData.startTime, endDate: formData.date + " " + formData.endTime, "extraInfo": JSON.stringify(extraInfo) });
-
-            console.log("1");
+            formData = $.extend(formData, { idListing: showingManager.IdListing,
+                channel: showingManager.ListingChannel,
+                thumbnail: showingManager.Thumbnail,
+                title: showingManager.ListingTitle,
+                IdListingAgent: formData["IdListingAgent"] || showingManager.IdAgents,//override with in-house listing
+                startDate: formData.date + " " + formData.startTime,
+                endDate: formData.date + " " + formData.endTime,
+                "extraInfo": JSON.stringify(extraInfo)
+            });
+            
             api.addShowing(formData, function (result) {
                 modalComplete(result);
                 showingManager.renderShowings($("#Showings"));

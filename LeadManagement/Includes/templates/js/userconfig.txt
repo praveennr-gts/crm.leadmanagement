@@ -26,6 +26,7 @@
 'enableMessageCenter':false,
 'enableNewListingsWidget':false,
 'allowAgentDeleteLead':false,
+'allowAgentAccessBrokerListings':false,
 		templates:{}
 	};
     config = $.extend({ }, config, {{{options}}});

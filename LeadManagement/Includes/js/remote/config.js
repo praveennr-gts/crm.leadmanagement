@@ -24,7 +24,8 @@
         'enableTemplateStudio': false,
         'enableMessageCenter': false,
         'enableNewListingsWidget': false,
-        'allowAgentDeleteLead':false,
+        'allowAgentDeleteLead': false,
+        'allowAgentAccessBrokerListings':false,
         'templates' : []
     };
     return config;

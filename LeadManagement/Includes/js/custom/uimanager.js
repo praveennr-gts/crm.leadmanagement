@@ -555,7 +555,10 @@
     };
 
     var modals = {};
-
+    UIManager.resetModals = function () {
+        console.log("resetting modals");
+        modals = {};
+    };
     // Load existing modals
     UIManager.getModal = function (name, defaults, callback) {
         //remove all event listener on .btn-once -- for reusable modal only.
