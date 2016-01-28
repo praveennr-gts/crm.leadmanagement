@@ -152,7 +152,7 @@
             wizardModal.leadtypegroups = wizardContext.leadtypegroups;
             wizardModal.templates = wizardContext.templates;
             wizardModal.selectedListings = wizardContext.selectedListings;
-            
+
 
             /* returns form data for submission or for preview template */
             wizardModal.getWizardFormData = function () {
@@ -480,13 +480,14 @@
                 card.el.find('.recipient').hide();
                 card.el.find('div[id="' + recipientType + '"]').show();
             });
+
             wizardModal.cards["templates"].on("selected", function (card) {
-                if (myEditor.getBody() == "") {
-                    wizard.disableNextButton();
-                } else {
-                    wizard.enableNextButton();
-                }
+                console.log("triggered selected");
+                //we will enable next button because we are not catching the event on the ckeditor ...
+                
+                wizard.enableNextButton();
             });
+
             wizardModal.cards["templates"].on("loaded", function (card) {
 
                 //$(".wizard-modal-footer").find(".wizard-next").addClass("disabled");
@@ -525,13 +526,11 @@
 
                 });
 
-
                 myEditor.setData(wizardContext.body || "");
 
                 objTemplate.val(wizardContext.template || 0);
                 objTemplate.uniform.update();
                 objTemplate.trigger("change");
-
                 card.el.find("#advanced").click(function () {
                     card.el.find(".popover").remove();
                     if ($(this).hasClass("btn-hide")) {
@@ -606,8 +605,8 @@
                         api.setViewCache("bodyNoContactRender", result.Data.bodyNoContactRender);
                         api.setViewCache("body", result.Data.body);
                         api.setViewCache("idRecords", result.Data.idRecords);
-
                         wizard.enableNextButton();
+
                     } else {
                         $("#preview-loader").html("<h3 style='color:red'>Error generating preview. Please contact technical support.</h3>");
                     }
