@@ -114,6 +114,10 @@ var template = {
         me.companyLogo(me.agentData, ".js-header-logo", "white");
         me.companyLogo(me.agentData, ".js-second-logo", "black");
 
+         if (agentData.IdWebsite == 525) {
+           main.find($(".js-header-address")).css("color","#000");
+         }
+
         //compare and check the agent to make the logged user 
         //add it last in the adddata
         me.checkAgentData(me.template.multipleagents);

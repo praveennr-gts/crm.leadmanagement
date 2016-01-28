@@ -81,7 +81,7 @@ var template = {
         
         el = main.find(".baths");
         el.empty();
-        (listingData.BathsCombined != '' && listingData.BathsCombined != null) ? el.text("Bathroom: " + listingData.BathsCombined) : el.remove();
+        (listingData.BathsCombined != '' && listingData.BathsCombined != null) ? el.text("Bathrooms: " + listingData.BathsCombined) : el.remove();
         
         el = main.find(".built");
         el.empty();

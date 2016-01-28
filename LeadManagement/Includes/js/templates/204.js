@@ -111,6 +111,16 @@ var template = {
         //adding footer logo
         me.companyLogo(me.agentData, ".js-footer-logo", "white");
 
+         if (agentData.IdWebsite == 525) {
+           main.find($(".js-property-addrdisplay")).css("color","#001F50");
+           main.find($(".js-address-price")).css("color","#001F50");
+           main.find($(".js-agent-name")).css("color","#000");
+           main.find($(".js-agent-title")).css("color","#000");
+           main.find($(".js-agent-phoneM")).css("color","#000");
+           main.find($(".js-agent-phoneO")).css("color","#000");
+           main.find($(".js-agent-email")).css("color","#000");
+         }
+
 
     if (agentData.IdWebsite == 479) {
         html =  '<td class="js-font-bottom" valign="top" style="padding: 0; font-size:15px; text-align:center;">' +

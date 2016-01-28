@@ -110,6 +110,18 @@ var template = {
         el = main.find(".js-more");
         (listingData.SeoURL != '' && listingData.SeoURL != null) ? el.find('a').attr("href", listingData.SeoURL) : el.remove();
         
+     
+        if (agentData.IdWebsite == 525) {
+           main.find($(".js-header-title")).css("color","#888");
+           main.find($(".js-theme-modifier")).css("color","#000");
+           main.find($(".js-website")).css("color","#000");
+         }
+         else{
+          main.find($(".js-theme-modifier")).css("color","#FFF");
+           main.find($(".js-website")).css("color","#FFF");
+         }
+
+
       if (agentData.IdWebsite == 479) {
         html =  '<td class="js-font-bottom" valign="top" style="padding:0; font-size:15px; text-align:center;">' +
                 '<div style="padding: 5px 5px; background-color:#002349; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 11px;  width:100%; color:#FFF;">KAHALA OFFICE: 4211 Waialae Avenue, Suite 100 | Honolulu, HI 96816 | t 808.735.2411 | f 808.739.4411 | www.listsothebysrealty.com</div>' +
@@ -257,7 +269,7 @@ var template = {
                         '</tr>' +
                         '<tr class="js-more"><td align="center" style="padding:5px 0 15px">' + 
                           '<table class="js-theme-modifier" modifier-type="background" bgcolor="#002349" border="0" cellspacing="0" cellspacing="0" style="background-color: #002349">' +
-                            '<tr><td style="padding:5px 10px 5px 10px;"><a target="_blank" style="color:#FFF; text-decoration:none; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">View more info</a></td></tr>' + 
+                            '<tr><td style="padding:5px 10px 5px 10px;"><a target="_blank" style="text-decoration:none; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">View more info</a></td></tr>' + 
                           '</table>' +
                         '</td></tr>' +
                         '</table></td></tr>' +
@@ -310,7 +322,7 @@ var template = {
               '<table border="0" cellspacing="0" cellspacing="0" width="100%">' + 
                 '<tr>' +
                   '<td valign="top" class="js-footer" style="padding: 5px 0; text-align:center">'+
-                    '<div style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:11px; color:#FFF;" class="js-website"><a style="color:#FFF; text-decoration:none;" href=""></a></div>' +
+                    '<div style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:11px; color:#FFF;" class="js-website"><a style="text-decoration:none;" href=""></a></div>' +
                   '</td>' +
                 '</tr>' +
               '</table>'+

@@ -633,9 +633,9 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         mainEl = (mainEl == "undefined") ? $(".js-main-table:visible") : mainEl;
 
         el = mainEl.find($(".js-agent-photo"));
-         (data.AgentPhoto != '') ? el.empty().attr("width", 90).html("<img src='" + me.generateImage(80, 102, data.AgentPhoto, null, true) + "'/>") : el.empty().attr("width", 0);
+         (data.AgentPhoto != '') ? el.empty().attr("width", 90).html("<img width='80' src='" + me.generateImage(80, 102, data.AgentPhoto, null, true) + "'/>") : el.empty().attr("width", 0);
         el = mainEl.find(".photo");
-        (data.AgentPhoto != '') ? el.empty().attr("width", 90).html("<img src='" + me.generateImage(80, 102, data.AgentPhoto, null, true) + "'/>") : el.empty().attr("width", 0);
+        (data.AgentPhoto != '') ? el.empty().attr("width", 90).html("<img width='80' src='" + me.generateImage(80, 102, data.AgentPhoto, null, true) + "'/>") : el.empty().attr("width", 0);
         el = mainEl.find(".js-agent-name");
         (data.AgentName != '' && data.AgentName != null) ? el.text(data.AgentName) : el.empty();
         el = mainEl.find(".js-agent-email");
@@ -966,7 +966,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         el.empty();
         if (agentData.AgentPhoto != '') {
             var flyer = (me.StepOne.currentDocument == 0) ? true : false;
-            el.html('<img width="80px" height="102px" src="' + me.generateImage(80, 102, agentData.AgentPhoto, flyer) + '" source="' + agentData.AgentPhoto +'"/>');
+            el.html('<img width="80" height="102" src="' + me.generateImage(80, 102, agentData.AgentPhoto, flyer) + '" source="' + agentData.AgentPhoto +'"/>');
             el.show();
         } else {
             el.hide();

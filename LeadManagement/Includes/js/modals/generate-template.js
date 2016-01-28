@@ -1,4 +1,4 @@
-define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (UIManager, api, config, Mustache) {
+define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors"], function (UIManager, api, config, Mustache) {
     var generateTemplate = {};
 
     generateTemplate.settings = { name: '', subject: '', group: '', shared: ''};
@@ -16,7 +16,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
     generateTemplate.ln = 0; //listings number per section
     generateTemplate.lastListing = '';
 
-    generateTemplate.render = function (edit, param, html) {
+    generateTemplate.render = function (IdWebsite, edit, param, html) {
         var me = this;
         var modal;
 
@@ -82,7 +82,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
             g.on('ifChecked', function(){
                 b.removeClass("btn-submit");
             });
-
+            modal.find(".js-themes-wrapper").attr("id-website", (IdWebsite == 510) ? 510 : 'other');
             var name = modal.find('input[name="Name"]');
             b.on('click', function(){
                 if (g.prop('checked')){
@@ -458,6 +458,9 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
                     case "video": 
                         me.editVideo(el, add);
                     break;
+                    case "divider": 
+                        me.editDivider(el, add);
+                    break;
                 }
             }
         });
@@ -762,6 +765,48 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
         me.cancelSaveEvents('video', iframe.find(".js-editable-section.active"), null, add);
     };
 
+    generateTemplate.editDivider = function(mainEl, add){
+        var me = this,
+            modal = api.getViewCache("generateTemplate"),
+            iframe = modal.find(".js-edit-zone").contents();
+
+        var border = mainEl.find(".js-border");
+        var edit = (border.length > 0);
+
+        var borderType = [{name: 'Solid', selected: "selected"}, {name: 'Dashed', selected: false}, {name: 'Dotted', selected: false}];
+        if (edit){
+            for (i=0; i<borderType.length; i++){
+                borderType[i].selected = false;
+                if (borderType[i].name.toLowerCase() == border.css("border-top-style")){
+                    borderType[i].selected = "selected";
+                }
+            }
+        };
+
+        modal.find(".js-edit-placeholder").append(Mustache.render($('#divider-edit').html(), {
+            color: (edit) ? border.css("border-top-color") : '#CCCCCC',
+            width: (edit) ? border.css("border-top-width") : '1px',
+            type: borderType
+        }));
+
+        modal.find(".js-color-picker").minicolors({
+            control: 'hue',
+            format: 'rgb'
+        }).on('change', function(){
+            border.css("border-top-color", $(this).val());
+        });
+
+        modal.find(".js-divider-type").on('change', function(){
+             border.css("border-top-style", $(this).val());
+        });
+
+        modal.find(".js-change-size").on('change', function(){
+            border.css("border-top-width", Math.abs(parseInt($(this).val())) + 'px');
+        });
+
+        me.cancelSaveEvents('divider', iframe.find(".js-editable-section.active"), null, add);
+    };
+
     generateTemplate.handleListingLayouts = function (mainEl){
         var me = this,
             modal = api.getViewCache("generateTemplate"),
@@ -948,6 +993,9 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery"], function (
                         el.html(htmlCopy);
                     break;
                     case "media":
+                        el.html(htmlCopy);
+                    break;
+                    case "divider":
                         el.html(htmlCopy);
                     break;
                 };

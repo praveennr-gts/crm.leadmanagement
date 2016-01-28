@@ -169,7 +169,15 @@ var template = {
               '</td>';
         el = main.find(".js-footer2");
         el.replaceWith(html);
-    };
+    }else if (agentData.IdWebsite == 525) {
+          el = main.find(".js-property-address2");
+            if (listingData.AddrCity != '' && listingData.AddrCity != null) 
+              {
+                el.text(listingData.AddrCity+", "+listingData.AddrStateAbbr+",Belize "+listingData.AddrZip);
+                el.css('color','#000');
+              }
+
+         };
 
         //compare and check the agent to make the logged user 
         //add it last in the adddata

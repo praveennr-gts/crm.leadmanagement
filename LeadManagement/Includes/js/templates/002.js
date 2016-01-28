@@ -160,6 +160,17 @@ var template = {
         main.find(".js-content-footer").attr("height", "141px");
         main.find(".js-content-body").attr("height", "1173px");
         el.replaceWith(html);
+
+        if (agentData.IdWebsite == 525) {
+          main.find($(".js-content-section js-content-footer js-theme-modifier")).css("color","#000");
+           main.find($(".js-footer js-font-bottom")).css("color","#000");
+           main.find($(".js-broker-website")).css("color","#000");
+
+         }
+         else{
+          main.find($(".js-content-section js-content-footer js-theme-modifier")).css("color","#fff");
+          main.find($(".js-broker-website")).css("color","#FFF");
+         }
       };
 
         //compare and check the agent to make the logged user 
@@ -430,11 +441,11 @@ var template = {
                   '</td>' +
                 '</tr>' +
 
-                '<tr class="js-content-section js-content-footer js-theme-modifier" height="109" bgcolor="#002B5E" modifier-type="background" style="color:#FFFFFF;">'+
+                '<tr class="js-content-section js-content-footer js-theme-modifier" height="109" bgcolor="#002B5E" modifier-type="background" style="">'+
                     '<td class="js-footer js-font-bottom" valign="top" style="padding: 20px 20px 25px; font-size:15px; text-align:center">' +
                       '<div style="padding-bottom:5px">' +
                       '<span style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 16px;">WEBSITE: </span>' +
-                      '<span class="js-broker-website" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 16px; color: #FFFFFF;"><a target="_blank" style="color:#FFF; text-decoration:none;" href=""></a></span>' +
+                      '<span class="js-broker-website" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 16px;"><a target="_blank" style="text-decoration:none;" href=""></a></span>' +
                       /*'<span style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 16px;"> | Each Office is Independently Owned and Operated.</span>*/'</div>' +
                       '<div class="js-font-small" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 13px; font-style: italic;">The above information was gathered from sources deemed reliable but is not guaranteed by ' +
                         '<span class="js-broker-name"></span>' + 

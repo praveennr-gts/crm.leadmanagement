@@ -67,7 +67,7 @@
                     </div>
                 </div>
                 <div class="step-two js-step-two">
-                    <div class="themes-wrapper">
+                    <div class="themes-wrapper js-themes-wrapper">
                         <div class="searchbar-wrapper">
                             <input class="js-search-themes" type="text" placeholder="Search Themes" name="Search" />
                             <span>
@@ -120,7 +120,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="theme js-theme col-lg-4 col-md-6 col-sm-6 theme-3" data-id="003">
+                        <div class="theme js-theme col-lg-4 col-md-6 col-sm-6 theme-3" data-id="003" private="510">
                             <div class="row wrap-theme">
                                 <div class="col-lg-6">
                                     <div class="placeholder js-theme-image"></div>
@@ -288,6 +288,18 @@
                                             </div>
                                         </div>
                                         <div class="drag-add__text">Video</div>
+                                    </li>
+                                    <li class="js-drag-add drag-add__container" draggable="true" type="divider-new">
+                                        <div class="drag-add">
+                                            <div>
+                                                <div class="fig-col fig-col-1">
+                                                    <div class="image"></div>
+                                                    <div class="text"></div>
+                                                    <div class="image"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="drag-add__text">Divider</div>
                                     </li>
                                 </ul>
                             </section>

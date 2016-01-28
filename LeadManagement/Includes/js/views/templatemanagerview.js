@@ -10,7 +10,7 @@
                 api.setViewCache("upload", new publicUpload({ IdFileType: FileTypeEnum.MEDIA }));
                 me.render(options);
             });
-
+            api.setViewCache("IdWebsite", null);
         },
 
         render: function (options) {
@@ -122,6 +122,7 @@
 
                 }
             });
+            api.setViewCache("IdWebsite", options.UserDetail.IdWebsite);
 
             $("body").on("refresh.publicUpload", function (e) {
                 api.getViewCache("upload").getFiles();
@@ -178,7 +179,7 @@
         },
 
         addTemplate: function () {
-            generateTemplate.render(false);
+            generateTemplate.render(api.getViewCache("IdWebsite"), false);
         },
 
         editTemplate: function (e) {

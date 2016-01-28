@@ -3188,9 +3188,31 @@ $brochure-width: 1200px;
 }
 
 // TODO:rdumitrescu move to a separate css file since this has specific style
+.drip-marketing__modal {
+    width: 900px;
+    @include respond-to(max-width, 900px) {
+        width: 100%;
+    }
+    .btn-two { display: none; }
+}
+
 .drip-marketing {
   position: relative;
   margin: 20px;
+  .icon-edit {
+    cursor: pointer;
+    float: right;
+    font-size: 19px;
+    display: none;
+    &[processstatus="10"], &.calendar{
+        display: inline-block;
+    }
+  }
+  .page {
+    &[active="false"]{
+        display:none;
+    }
+  }
 }
 
 .drip-marketing:after {
@@ -3201,37 +3223,38 @@ $brochure-width: 1200px;
 
 .drip-marketing__steps {
   list-style: none;
-  float: left;
-  width: 250px;
   margin-bottom: 0;
 }
 
 .events__timeline {
   border-left: 1px dotted #ccc;
   height: 100%;
-  margin-left: 30px;
+  margin-left: 100px;
   position: absolute;
 }
 
 .event__time-lapse {
-  margin-left: 20px;
   display: table;
-  height: 80px;
-    .event__clock-icon {
-      background-image: url("/includes/images/clock-icon.png");
-      background-color: #f5f5f5;
-      height: 20px;
-      width: 20px;
-      display: inline-block;
-      position: relative;
-    }
+  height: 50px;
+  .icon-time {
+    color: #999;
+    font-size: 20px;
+    float: left;
+  }
+  .event__time {
+    line-height: 20px;
+    display: inline-block;
+    float: left;
+  }
 }
 
 .event__clock-wrapper {
+  width: 80px;
   display: table-cell;
   vertical-align: middle;
   font-size: 12px;
   line-height: 20px;
+  @include transform(translateY(-30px));
   > span {
       line-height: 20px;
       vertical-align: top; 
@@ -3239,15 +3262,31 @@ $brochure-width: 1200px;
   }
 }
 
+.event__summary-wrapper {
+    width: calc(100% - 120px);
+}
+
 /*icons*/
 .event__item {
+    &.middle, &.start {
+        height: 80px;
+    }
+    &.middle {
+        .event__title {
+            border-bottom: 1px solid #888;
+            line-height: 22px;
+        }
+    }
+    .wrapper {
+        float: left;
+    }
 
     .event__icon {
         background-image: url("/includes/images/event-icons.png");
         display: inline-block;
-        margin: 10px 13px;
-        height: 38px;
-        width: 34px;
+        margin: 7px 9px;
+        height: 25px;
+        width: 23px;
     }
 
     .event__pin {
@@ -3255,37 +3294,52 @@ $brochure-width: 1200px;
       z-index: 1;
       width: 40px;
       height: 40px;
-      @include border-radius (50% 50% 50% 0);
-      @include transform (rotate(-45deg));
+      @include border-radius (50%);
     }
 
-    $colors : (green: #159049, gold: #E8C447, beige: #CBBFA8, red: #9C1E28);
+    $colors : (green: #1FA67A, gold: #E8C447, beige: #CBBFA8, red: #DD1535);
+    $labelcolors : (green: #1FA67A, red: #DD1535);
 
     @each $name, $color in $colors {
-        .event__half-arrow[color="#{$name}"] { 
-            border-right: 10px solid $color;
-        }
-        .event__pin,
-        .event__label {
+        .event__pin{
             &[color="#{$name}"]{
                 background: $color;
             }
         }
     }
 
-    .event__label {
-        color: #fff;
-        position: absolute;
-        z-index: 2;
-        padding: 8px;
-        white-space: nowrap;
+    @each $name, $color in $labelcolors {
+        .event__title[color="#{$name}"]{
+            color: $color;
+        }
+    }
+
+    .event__title {
+        color: #212121;
+        line-height: 40px;
         text-transform: capitalize;
         font-weight: 600;
-        font-size: 13px;
+        font-size: 15px;
+        margin:0 10px;
+    }
+
+    .event__description {
+        margin:0 10px;
+        color: #525252;
+        .title {
+            width: 70px;
+            float:left;
+        }
+        .description {
+            width: calc(100% -70px);
+            float:left;
+        }
     }
 
     .event__figure {
         position:relative;
+        width: 40px;
+        height: 40px;
 
         &[figure="calendar"] {
             background-color: #E8C447;
@@ -3296,34 +3350,23 @@ $brochure-width: 1200px;
         &[figure="email"] {
             background-color: #CBBFA8;
             .event__icon {
-                background-position: -35px 0;
+                background-position: -23px 0;
             }
         }
         &[type="start-stop"]{
-            height: 48px;
-            width: 40px;
-            margin-left: 10px;
-            .event__label{
+            .event__title{
                 left: 55px;
                 top: 20px;
             }
         }
 
         &[type="intermediate"] {
-            width: 60px;
-            height: 60px;
-            @include border-radius (50% 50% 50% 50%);
-            cursor: pointer;
-            .event__label{
+            @include border-radius (50%);
+            @include box-shadow(0 0 3px #666);
+            @include transition(all .3s ease);
+            .event__title{
               left: 75px;
               top: 30px;
-              transition: left .5s;
-            }
-            &:hover {
-                .event__label{
-                  transition: left .5s;
-                  left: 70px;
-                }
             }
         }
     }
@@ -3339,16 +3382,6 @@ $brochure-width: 1200px;
         z-index: 2;
     }
 
-    .event__half-arrow { 
-        border-bottom: 10px solid transparent;
-        border-top: 0 solid transparent;
-        height: 0;
-        left: -10px;
-        position: absolute;
-        width: 0;
-        top: 0;
-    }
-
     .event__end-line { 
         background-color: #fff;
         border-radius: 4px;
@@ -3359,63 +3392,30 @@ $brochure-width: 1200px;
         width: 19px;
         z-index: 2;
     }
-
-    .event__pin[color="red"]:after {
-      content: '';
-      width: 30px;
-      height: 30px;
-      margin: 5px 0 0 5px;
-      background: #DD1535;
-      position: absolute;
-      -webkit-border-radius: 50%;
-      border-radius: 50%;
-    }
 }
 
-.drip-marketing__details {
-  opacity: 0;
-  color: #666;
-  margin-left:50px;
-  background: #FFFFFF;
-  float:left;
-  @include box-shadow(0px 0px 5px 0px rgba(0,0,0,0.25));
-  @include transition(opacity 1s ease-in-out);
-  @include border-radius(3px);
-  width: 330px;
-  padding-bottom: 25px;
-  max-height: 500px;
-  overflow: auto;
-
-  h1 { 
-    border-left: 16px solid;
-    font-size: 22px;
-    line-height: 30px;
-    margin-bottom: 25px;
-    margin-top: 45px;
-    padding-left: 5px;
-    text-transform: capitalize;
-    &.gold {
-        border-color: #e8c447;
+.drip-marketing__edit {
+    .event__figure { float:left }
+    .event__title { float:left; }
+    .event__date { 
+        float:right; 
+        line-height: 40px;
+        font-weight: 600;
     }
-    &.beige {
-        border-color: #CBBFA8;
+    .edit__section {
+        input {
+            width: 100%;
+        }
     }
-  }
-
-  h2 {
-    font-size: 17px;
-  }
-  &.visible {
-    opacity: 1;
-  }
-}
-
-.drip-marketing__notice {
-    position: absolute;
-    top: 25%;
-    left: 60%;
-    padding: 10px;
-    border: 1px dashed #CCC;
+    .edit__section-title {
+        padding: 10px 0;
+        font-size: 12px;
+        color: #5F5F5F;
+        font-weight: 600;
+    }
+    #cke_textarea-edit {
+        border: 1px solid #ccc;
+    }
 }
 
 .details__common { 
@@ -4018,6 +4018,24 @@ $brochure-width: 1200px;
                 right: 0px;
                 @include transition(all 1s ease-out);
             }
+            &[id-website="510"] {
+                .theme {
+                    display: none;
+                    &[private="510"]{
+                        display: block;
+                    }
+                    &[data-id="000"]{
+                        display: block;
+                    }
+                }
+            }
+            &[id-website="other"] {
+                .theme {
+                    &[private="510"]{
+                        display: none;
+                    }
+                }
+            }
         }
         .searchbar-wrapper {
             position: relative;
@@ -4121,6 +4139,17 @@ $brochure-width: 1200px;
         }
         section {
             padding: 15px; overflow:hidden;
+            select {
+                @include border-radius(0);
+                font-size: 12px;
+                color: #858585;
+                padding: 0 0 0 5px;
+                border: 1px solid #d7d7d7;
+                display: inline-block;
+                background: #fdfdfd;
+                height: 26px;
+                line-height: 26px;
+            }
         }
         .theme-preview {
             background-size: 100%;
@@ -4503,6 +4532,17 @@ $brochure-width: 1200px;
         }
         ul { 
             list-style: none; 
+        }
+        .divider-section {
+            height: 210px;
+            select { width: 20%; }
+            input.size { 
+                width: 20%; 
+            }
+            input.color-picker {
+                width: 150px;
+                height: 26px;
+            }
         }
 }
 

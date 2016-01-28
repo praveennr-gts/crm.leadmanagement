@@ -13,6 +13,7 @@
                 me.wizardDripEmail = null;
                 me.render(options);
             });
+            api.setViewCache("IdWebsite", null);
         },
 
         render: function (options) {
@@ -42,6 +43,7 @@
                     api.setViewCache("templateGroups", data.Data.templateGroups);
                 }
             });
+            api.setViewCache("IdWebsite", options.UserDetail.IdWebsite);
 
             var loadTemplateDetail = $.proxy(function (response) {
                 if (response.Status) {
@@ -147,7 +149,7 @@
                 IsShared: d.find("input[name='IsShared']").val()
             };
             var html = d.find('iframe').contents().find('html body').html();
-            generateTemplate.render(true, params, html);
+            generateTemplate.render(api.getViewCache("IdWebsite"), true, params, html);
         },
 
         dripEmailWizard: function () {

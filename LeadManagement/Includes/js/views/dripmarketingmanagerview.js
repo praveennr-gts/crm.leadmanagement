@@ -1,4 +1,4 @@
-﻿define(["uimanager", "addonmanager", "api", "backbone"], function (UIManager, AddonManager, api) {
+﻿define(["uimanager", "addonmanager", "api", "mustache", "ckeditor-jquery", "backbone"], function (UIManager, AddonManager, api, Mustache) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -7,6 +7,7 @@
 
             AddonManager.getAddon(options.view, options, function (addon) {
                 api.setViewCache("addon", addon);
+                api.setViewCache("currentEvent", null);
                 me.render(options);
             });
 
@@ -42,7 +43,6 @@
                 "ajax": function (data, callback) {
                     api.getCampaigns({ campaigntype: CampaignTypeEnum.DRIPMARKETING }, function (response) {
                         if (response.Status) {
-                            console.log(response.Data);
                             var result = response.Data.campaigns;
                             callback({ "data": result });
                         }
@@ -154,14 +154,12 @@
 
             var idcampaign = $(e.currentTarget).data("id");
             var startdate = $(e.currentTarget).data("start");
-            console.log(startdate);
             var fromStart = new Date(startdate);
 
             var dripMarketing = {};
             dripMarketing.steps = [];
             var templates = [];
             api.getWorkflowData({ "idcampaign": idcampaign }, function (response) {
-                console.log(response.Data.workflowdata);
                 if (response.Status) {
                     $.each(response.Data.workflowdata, function (ind, wf) {
                         var date = new Date();
@@ -252,9 +250,11 @@
                         templates.push({
                             "id": ind,
                             "time": wf.TaskTime == 0 ? "Same Day" : wf.TaskTime + (wf.TaskTime > 1 ? " days" : " day"),
+                            "description": description,
                             "figure": type,
                             "color": color,
-                            "name": name
+                            "name": name,
+                            "dripEmailDetails": dripEmailDetails
                         });
                     });
 
@@ -272,67 +272,61 @@
                     modal.modal("show");
                     if (!modal.loaded) {
 
-                        //scroll follow
-                        var offset = $(".js-marketing-details").offset();
-                        var topPadding = 15;
-                        modal.scroll(function () {
-                            if (modal.scrollTop() > offset.top) {
-                                $(".js-marketing-details").stop().animate({
-                                    marginTop: modal.scrollTop() - offset.top + topPadding
-                                });
+                        var active = function(active){
+                            //hide or show edit panel
+                            var one = modal.find(".js-one");
+                            var two = modal.find(".js-two");
+                            if (active) { 
+                                one.hide(); two.show();
                             } else {
-                                $(".js-marketing-details").stop().animate({
-                                    marginTop: 0
-                                });
+                                one.show(); two.hide(); 
                             };
-                        });
+                        }
 
-                        $(".js-event-figure").on('click', function () {
+                        modal.find(".js-edit-event").on('click', function () {
                             var obj = dripMarketing.steps[this.id];
-                            var html = '';
-                            if (obj.eventtype == 'calendar') {
-                                //TODO: rdumitrescu test if values are available
-                                html += '<h1 class="gold">' + obj.name + '</h1>' +
-                                '<div class="details__description details__common">' +
-                                    '<h2>Decription:</h2>' +
-                                    '<div>' + obj.description + '</div>' +
-                                '</div>' +
-                                '<div class="details__date details__common">' +
-                                    '<h2>Date:</h2>' +
-                                    '<div>' + obj.date + '</div>' +
-                                '</div>' +
-                                '<div class="details__type details__common">' +
-                                    '<h2>Status:</h2>' +
-                                    '<span class="label ' + obj.calendarEventDetails.eventstatus.label + '">' + obj.calendarEventDetails.eventstatus.title + '</span>' +
-                                '</div>' +
-                                '<div class="details__type details__common">' +
-                                    '<h2>Type:</h2>' +
-                                    '<div>' + obj.eventtype + '</div>' +
-                                '</div>';
-                                $(".js-marketing-details").empty().append(html).addClass("visible");
-                                $(".js-marketing-notice").hide();
-                            } else {
+                            modal.find(".js-edit-page").empty().append(Mustache.render($('#tpl_edit').html(), obj));
+                            active(true);
+                            if (obj.eventtype == 'email') { 
+                                CKEDITOR.replace("textarea-edit", { customConfig: '../ckeditor/config_generate-template.js'});
+                            }
+                            api.setViewCache("currentEvent", obj);
+                         });
 
-                                html += '<h1 class="beige">' + obj.name + '</h1>' +
-                                    '<div class="details__description details__common">' +
-                                        '<h2>Decription:</h2>' +
-                                            '<div>' + obj.description + '</div>' +
-                                    '</div>' +
-                                    '<div class="details__date details__common">' +
-                                        '<h2>Date:</h2>' +
-                                        '<div>' + obj.dripEmailDetails["ScheduledDate"] + '</div>' +
-                                    '</div>' +
-                                    '<div class="details__type details__common">' +
-                                        '<h2>Subject:</h2>' +
-                                        '<div>' + obj.dripEmailDetails["Subject"] + '</div>' +
-                                        '<h2>Body:</h2>' +
-                                        '<div>' + obj.dripEmailDetails["Body"] + '</div>' +
-                                    '</div>';
-
-                                $(".js-marketing-details").empty().append(html).addClass("visible");
-                                $(".js-marketing-notice").hide();
-                            };
+                        modal.find(".js-back").on('click', function () {
+                            active(false);
                         });
+
+                        modal.find(".js-save").on('click', function(){
+                            var o = api.getViewCache("currentEvent");
+                            if (o.eventtype == 'email'){
+                                var params = {
+                                    "subject": modal.find('.js-subject').val(),
+                                    "body": CKEDITOR.instances['textarea-edit'].getData(),
+                                    "IdDripEmail": o.dripEmailDetails.IdDripEmail
+                                }
+                                api.updateDripMarketingCampaign(params, function (result) {
+                                    if (response.Status) {
+                                        UIManager.promptResult({ Status: true }, "Updating campaign");
+                                        dripMarketing.steps[api.getViewCache("currentEvent").id].dripEmailDetails.Body = params.body;
+                                        dripMarketing.steps[api.getViewCache("currentEvent").id].dripEmailDetails.Subject = params.subject;
+                                    } else {
+                                        UIManager.promptResult({ Status: false }, "Updating campaign");
+                                    }
+                                });
+                            } else {
+                                var params = {
+                                    "IdCalendarEvent": o.calendarEventDetails.IdCalendarEvent,
+                                    "title": modal.find('.js-title').val(),
+                                    "description": modal.find('.js-description').val()
+                                };
+                                console.log(params);
+                                api.editCalendarEvent(params, function (response) {
+                                    console.log(response);
+                                });
+                            };
+                            active(false);
+                        })
                     }
                 }
             });

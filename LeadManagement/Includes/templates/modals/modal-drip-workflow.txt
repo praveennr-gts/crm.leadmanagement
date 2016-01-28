@@ -1,5 +1,5 @@
 ﻿<div class="modal fade" data-title="{{title}}">
-    <div class="modal-dialog" style="width:760px">
+    <div class="modal-dialog drip-marketing__modal">
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
@@ -7,62 +7,75 @@
             </div>
             <div class="modal-body">
                 <div class="drip-marketing">
-                    <div class="events__timeline"></div>
-                    <ul class="drip-marketing__steps">
-                        <li class="event__item">
-                            <figure class="event__figure" figure="start" type="start-stop">
-                                <div class="event__pin" color="green"></div>
-                                <span class="event__arrow"></span>
-                                <span class="event__label" color="green">
-                                    <span class="event__half-arrow" color="green"></span>
-                                    start drip
-                                </span>
-                            </figure>
-                        </li>
-
-                        {{#Template}}
-                        <li class="event__item">
-                            <div class="event__time-lapse">
-                                <div class="event__clock-wrapper">
-                                    <span class="event__clock-icon"></span>
-                                    <span>{{time}}</span>
+                    <div class="drip-marketing__scheme js-one page" active="true">
+                        <div class="events__timeline"></div>
+                        <ul class="drip-marketing__steps">
+                            <li class="event__item clearfix start">
+                                <div class="event__clock-wrapper wrapper">
+                                    <span>&nbsp;</span>
                                 </div>
-                            </div>
-                            <figure id="{{id}}" class="event__figure js-event-figure" figure="{{figure}}" type="intermediate">
-                                <div class="event__icon"></div>
-                                <span class="event__label" color="{{color}}">
-                                    <span class="event__half-arrow" color="{{color}}"></span>
-                                    {{name}}
-                                </span>
-                            </figure>
-                        </li>
-                        {{/Template}}
-
-                        <li class="event__item">
-                            <div class="event__time-lapse">
-                                <div class="event__clock-wrapper">
-                                    <span class="event__clock-icon"></span>
-                                    <span>10 days</span>
+                                <div class="event__icon-wrapper wrapper">
+                                    <figure class="event__figure" figure="start" type="start-stop">
+                                        <div class="event__pin" color="green"></div>
+                                        <span class="event__arrow"></span>
+                                    </figure>
                                 </div>
-                            </div>
-                            <figure class="event__figure" figure="end" type="start-stop">
-                                <div class="event__pin" color="red"></div>
-                                <span class="event__end-line"></span>
-                                <span class="event__label" color="red">
-                                    <span class="event__half-arrow" color="red"></span>
-                                    end drip
-                                </span>
-                            </figure>
-                        </li>
-                    </ul>
+                                <div class="event__summary-wrapper wrapper">
+                                    <div class="event__title" color="green">start drip</div>
+                                </div>
+                            </li>
 
-                    <div class="drip-marketing__details js-marketing-details"></div>
-                    <div class="drip-marketing__notice js-marketing-notice">Click event to see details</div>
+                            {{#Template}}
+                            <li class="event__item clearfix middle">
+                                <div class="event__clock-wrapper wrapper clearfix">
+                                    <i class="icon-time"/>
+                                    <span class="event__time">{{time}}</span>
+                                </div>
+                                <div class="event__icon-wrapper wrapper">
+                                    <figure class="event__figure" figure="{{figure}}" type="intermediate">
+                                        <div class="event__icon"></div>
+                                    </figure>
+                                </div>
+                                <div class="event__summary-wrapper wrapper">
+                                    <div class="event__title">{{name}}<i class="icon-edit {{figure}} js-edit-event" id="{{id}}"  {{#dripEmailDetails}}processstatus="{{ProcessStatus}}"{{/dripEmailDetails}}/></div>
+                                    <div class="event__description clearfix">
+                                        <div class="title">Description:</div>
+                                        <div class="description">
+                                            {{#description}}
+                                                {{description}}
+                                            {{/description}}
+                                            {{^description}}
+                                                -
+                                            {{/description}}
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+                            {{/Template}}
+
+                            <li class="event__item clearfix">
+                                <div class="event__clock-wrapper wrapper clearfix">
+                                    <span class="event__time">&nbsp;</span>
+                                </div>
+                                <div class="event__icon-wrapper wrapper">
+                                    <figure class="event__figure" figure="stop" type="start-stop">
+                                        <div class="event__pin" color="red"></div>
+                                        <span class="event__end-line"></span>
+                                    </figure>
+                                </div>
+                                <div class="event__summary-wrapper wrapper">
+                                    <div class="event__title" color="red">end drip</div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="drip-marketing__edit js-two js-edit-page page"></div>
                 </div>
             </div>
             <div class="modal-footer">
+                <button class="btn btn-default js-two js-back btn-two" style="float:left;">Back</button>
+                <button class="btn btn-blue js-two js-save btn-two" style="float:left;">Save changes</button>
                 <button class="btn btn-default" data-dismiss="modal">Close</button>
-                <!--<button class="btn btn-blue btn-submit">Submit</button>-->
             </div>
         </div>
     </div>

@@ -12,6 +12,7 @@
   <link href="/includes/css/crm.css" media="screen" rel="stylesheet" type="text/css" />
   <link href="/includes/css/fonts.css" media="screen" rel="stylesheet" type="text/css" />
   <link href="/includes/css/star-rating.css" media="screen" rel="stylesheet" type="text/css" />
+  <link href="/includes/css/minicolors.css" media="screen" rel="stylesheet" type="text/css" />
   <link rel="stylesheet" href="/includes/css/jquery.sapling.css">
   <link rel="stylesheet" href="/includes/css/zabuto_calendar.min.css">
   <script src="https://www.facebook.com/assets.php/en_US/sdk.js" async></script>
@@ -44,6 +45,7 @@
         'zabuto-calendar': 'libs/zabuto_calendar.min',
         'sapling': 'libs/sapling.min',
         'moment': 'libs/moment',
+        'minicolors': 'libs/minicolors',
         'search-listings': 'libs/search-listings'
         },
 

@@ -112,6 +112,15 @@ var template = {
         //adding footer logo
         me.companyLogo(me.agentData, ".js-footer-logo", "white");
 
+         if (agentData.IdWebsite == 525) {
+           main.find($(".js-header-title")).css("color","#666");
+           main.find($(".js-advertiser-name")).css("color","#666");
+           main.find($(".js-website")).css("color","#666");
+         }
+         else{
+          main.find($(".js-website")).css("color","#FFF");
+         }
+
     if (agentData.IdWebsite == 479) {
         html =  '<td class="js-font-bottom" valign="top" style="padding: 0; font-size:15px; text-align:center;">' +
                 '<div style="padding: 10px 5px; background-color:#002349; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 11px;  width:100%; color:#FFF;">KAHALA OFFICE: 4211 Waialae Avenue, Suite 100 | Honolulu, HI 96816 | t 808.735.2411 | f 808.739.4411 | www.listsothebysrealty.com</div>' +
@@ -246,7 +255,7 @@ var template = {
                 '<tr>' +
                   '<td width="60%" valign="top" class="js-footer-information" style="padding: 5px 0">'+
                     '<div style="font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:11px; color:#FFF;" class="js-advertiser-name"></div>' +
-                    '<div style="font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:11px; color:#FFF;" class="js-website"><a target="_blank" style="color:#FFF; text-decoration:none;" href=""></a></div>' +
+                    '<div style="font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:11px;" class="js-website"><a target="_blank" style="text-decoration:none;" href=""></a></div>' +
                   '</td>' +
                   '<td width="40%" valign="top" class="js-footer-logo js-theme-modifier" modifier-type="text" style="color: #002B5E; text-align:right"></td>' +
                 '</tr>' +

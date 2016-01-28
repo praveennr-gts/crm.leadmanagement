@@ -109,6 +109,39 @@
     </div>
 </div>
 
+{{=<% %>=}}
+    <script type="text/mustache-template" id="tpl_edit">
+        <div class="edit__title-wrapper event__item clearfix">
+            <figure class="event__figure" figure="{{eventtype}}" type="intermediate">
+                <div class="event__icon"></div>
+            </figure>
+            <div class="event__title">{{name}}</div>
+            <div class="event__date">Date: {{date}}</div>
+        </div>
+        {{#calendarEventDetails}}
+            <div class="edit__section">
+                <div class="edit__section-title">Title:</div>
+                <input class="js-title" value="{{name}}" type="text"/>
+            </div>
+            <div class="edit__section">
+                <div class="edit__section-title">Description:</div>
+                <input class="js-description" value="{{description}}" type="text"/>
+            </div>
+        {{/calendarEventDetails}}
+        {{#dripEmailDetails}}
+            <div class="edit__section">
+                <div class="edit__section-title">Subject:</div>
+                <input class="js-subject" value="{{Subject}}" type="text"/>
+            </div>
+            <div class="edit__section">
+                <div class="edit__section-title">Body:</div>
+                <textarea name="textarea-edit" id="textarea-edit" rows="10" cols="80">
+                    {{Body}}
+                </textarea>
+            </div>
+        {{/dripEmailDetails}}
+    </script>
+<%={{ }}=%>
 
 
 

@@ -80,6 +80,10 @@ var template = {
         main.find($(".js-property-details")).attr('href', listingData.SeoURL);
         main.find($(".js-property-description")).html(listingData.CommentsLong);
 
+         if (agentData.IdWebsite == 525) {
+          main.find($(".js-address-price")).html(listingData.AddressDisplay +", Belize"+ '<br>' + text);
+         }
+
         //add agent photo
         el = main.find($(".js-agent-photo"));
         el.empty();
@@ -125,6 +129,10 @@ var template = {
         $(".js-footer:visible").html(listingData.AdvertiserName);
 
         me.companyLogo(me.agentData, ".js-header-logo", "white");
+
+        if (agentData.IdWebsite == 525) {
+           main.find($(".js-header-title")).css("color","#666666");
+         }
 
     if (agentData.IdWebsite == 479) {
         html =  '<td class="js-font-bottom" valign="top" style="padding: 0; font-size:15px; text-align:center;">' +

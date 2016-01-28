@@ -129,6 +129,14 @@ var template = {
         //adding footer logo
         me.companyLogo(me.agentData, ".js-footer-logo", "white");
 
+        if (agentData.IdWebsite == 525) {
+           main.find($(".js-header-title")).css("color","#666");
+         }
+
+         if (agentData.IdWebsite == 525) {
+           main.find($(".js-footer")).css("color","#666");
+         }
+
     if (agentData.IdWebsite == 479) {
         html =  '<td class="js-font-bottom" valign="top" style="padding: 0; font-size:15px; text-align:center;">' +
                 '<div style="padding: 10px 5px; background-color:#002349; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 11px;  width:100%; color:#FFF;">KAHALA OFFICE: 4211 Waialae Avenue, Suite 100 | Honolulu, HI 96816 | t 808.735.2411 | f 808.739.4411 | www.listsothebysrealty.com</div>' +
