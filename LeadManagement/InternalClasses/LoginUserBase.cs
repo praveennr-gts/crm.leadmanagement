@@ -145,6 +145,12 @@ namespace Gabriels.CRM.LeadManagement
             get { return _renderContext; }
         }
 
+        //private RecordType _RecordType = RecordType.Undefined;
+        //public RecordType RecordType
+        //{
+        //    get { return _RecordType; }
+        //}
+
         public string Email { get; set; }
         public string FacebookUrl { get; set; }
         public string TwitterUrl { get; set; }
@@ -180,6 +186,7 @@ namespace Gabriels.CRM.LeadManagement
             _EneRecord = new Dictionary<string, string>();
             _IdPermissionGroup = IdPermissionGroup;
             _RestrictedViews = RestrictedViews;
+            //_RecordType = RecordType;
             switch (RecordType)
             {
                 case RecordType.Virtual:
@@ -496,7 +503,17 @@ namespace Gabriels.CRM.LeadManagement
 
         public bool PushMessage(string IdAgents, string Body, int MessageVia)
         {
-            return MessageCenterController.PushMessageQueue(this.Token, IdAgents, Body, MessageVia);
+            if (MessageVia == 30)
+            {
+                bool status = MessageCenterController.PushMessageQueue(this.Token, IdAgents, Body, 10);
+                status = MessageCenterController.PushMessageQueue(this.Token, IdAgents, Body, 20);
+                return status;
+            }
+            else
+            {
+                return MessageCenterController.PushMessageQueue(this.Token, IdAgents, Body, MessageVia);
+            }
+            
         }
 
         public List<MessageQueueItem> GetAllMessageQueueItem()

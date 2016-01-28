@@ -310,6 +310,7 @@
                             $("#MessageBody").val($("#MessageBody").val() + message.shorturl);
                             modal.find(".btn.btn-blue.btn-xl.sms").removeClass("disabled");
                             modal.find(".btn.btn-blue.btn-xl.email").removeClass("disabled");
+                            modal.find(".btn.btn-blue.btn-xl.both").removeClass("disabled");
                             modal.find("input[type = 'file']").val("");
                             var row = $('<tr></tr>');
                             var th = $("<th/>").text(message.filename);
@@ -348,6 +349,7 @@
                     var source = agents.map(function (a) {
                         return { label: a.AgentNameFirst + " " + a.AgentNameLast, value: a.AgentPhoto, id: a.IdAgent, lastname: a.AgentNameLast };
                     });
+
                     source.unshift({ label: "ALL AGENTS", value: "../Includes/Images/default-placeholder.png", id: "ALL", lastname: "Agents" });
                     $(".autocomplete-agent").val("ALL AGENTS");
                     api.setViewCache("IdAgents", "ALL");
@@ -375,6 +377,7 @@
                                 if (modal.find("#MessageBody").val().trim().length > 0) {
                                     modal.find(".btn.btn-blue.btn-xl.sms").removeClass("disabled");
                                     modal.find(".btn.btn-blue.btn-xl.email").removeClass("disabled");
+                                    modal.find(".btn.btn-blue.btn-xl.both").removeClass("disabled");
                                 }
                                 return false;
                             },
@@ -397,14 +400,18 @@
                         if (message.trim() != "" && api.getViewCache("IdAgents") != null) {
                             modal.find(".btn.btn-blue.btn-xl.sms").removeClass("disabled");
                             modal.find(".btn.btn-blue.btn-xl.email").removeClass("disabled");
+                            modal.find(".btn.btn-blue.btn-xl.both").removeClass("disabled");
                         } else {
                             modal.find(".btn.btn-blue.btn-xl.sms").addClass("disabled");
                             modal.find(".btn.btn-blue.btn-xl.email").addClass("disabled");
+                            modal.find(".btn.btn-blue.btn-xl.both").addClass("disabled");
                         }
                     });
 
                     modal.find(".btn.btn-blue.btn-xl").on("click", function (e) {
-                        var params = { "IdAgents": api.getViewCache("IdAgents"), "Body": modal.find("textarea").val(), "MessageVia": $(e.currentTarget).hasClass("sms") ? 20 : 10 };
+                        var messageVia = $(e.currentTarget).hasClass("sms") ? 20 :
+                            ($(e.currentTarget).hasClass("email") ? 10 : 30);
+                        var params = { "IdAgents": api.getViewCache("IdAgents"), "Body": modal.find("textarea").val(), "MessageVia": messageVia };
 
                         api.pushMessage(params, function (response) {
                             if (response.Status) {
@@ -412,6 +419,7 @@
                                 modal.find(".attached").html("");
                                 modal.find(".btn.btn-blue.btn-xl.sms").addClass("disabled");
                                 modal.find(".btn.btn-blue.btn-xl.email").addClass("disabled");
+                                modal.find(".btn.btn-blue.btn-xl.both").addClass("disabled");
                                 Growl.success({ title: "Success", text: "Message Sent!" });
                             } else {
                                 Growl.error({ title: "Error", text: "Error Sending Message!" });
@@ -555,7 +563,7 @@
     };
 
     var modals = {};
-   
+
     // Load existing modals
     UIManager.getModal = function (name, defaults, callback) {
         //remove all event listener on .btn-once -- for reusable modal only.
