@@ -34,6 +34,7 @@
 </div>
 {{/isMobile}}
 
+<!-- DISABLED AT THIS MOMENT
 <div class="container">
     <div class="row">
         <div id="toolBar" class="col-md-7 action-nav-normal action-nav-line">
@@ -48,6 +49,7 @@
         </div>
     </div>
 </div>
+-->
 
 <div class="container">
     <div class="box">

@@ -299,7 +299,7 @@
                 </li>
             </ul>
         </li>
-     <!--li class="dark-nav">
+        <li class="dark-nav">
             <span class="glow"></span>
             <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Settings">
                 <i class="icon-cogs icon-2x"></i>
@@ -312,7 +312,7 @@
                     </a>
                 </li>
             </ul>
-        </li-->
+        </li>
  </ul>
 	<div class="xcelerate-title">
         <div class="first">powered by</div>
