@@ -45,7 +45,6 @@ namespace LeadManagement.Includes.ajax
 
                 case PageAction.Signup :
                     KeyValuePair<int, string> signupStatus = AuthenticationManager.CreateAppUser(ActionParameters);
-
                     result = (signupStatus.Key>-1);
                     message = signupStatus.Value;
                     break;

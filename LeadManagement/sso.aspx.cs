@@ -16,8 +16,8 @@ namespace LeadManagement
         protected void Page_Load(object sender, EventArgs e)
         {
             ssoType = Request.QueryString["type"];
-            LoginSSO = curLoginUser.GetSSOLoginCredentials();
-            LoginSSO.UserType = curLoginUser.UserType == UserType.Agent ? "Agent" : "Office";
+            //LoginSSO = curLoginUser.GetSSOLoginCredentials();
+            //LoginSSO.UserType = curLoginUser.UserType == UserType.Agent ? "Agent" : "Office";
             switch (ssoType)
             {
                 case "toolkitcma"  :

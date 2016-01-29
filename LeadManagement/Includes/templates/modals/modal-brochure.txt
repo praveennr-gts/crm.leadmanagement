@@ -296,7 +296,7 @@
 				  				<div class="dimensions">1 cover image, 3 thumb images</div>
 				  			</a>
 				  			
-				  			<a class="newsletter-type common-type js-select-type" id="208" type="2" private="514">
+				  			<a class="newsletter-type common-type js-select-type" id="208" type="2" private="514,530">
 				  				<figure>
 				  					<span class="inside-object text" style="height: 2%; margin-top: 5%;"></span>
 				  					<span class="inside-object image" style="margin-top: 0;margin-bottom: 1%;"></span>
@@ -307,7 +307,7 @@
 				  				</figure>BHHS Open House (1 image)
 				  				<div class="dimensions">1 cover image</div>
 				  			</a>
-				  			<a class="newsletter-type common-type js-select-type" id="210" type="2" private="514">
+				  			<a class="newsletter-type common-type js-select-type" id="210" type="2" private="514,530">
 				  				<figure>
 				  						<span class="inside-object text" style="height: 0%; margin-top: 5%;"></span>
 										<span class="inside-object image" style="width:60%;margin-top: 0;margin-left: 5%;float: left;"></span>
@@ -322,7 +322,7 @@
 					  			</figure>BHHS Just Listed (5 images)
 				  				<div class="dimensions">Luxury Listing</div>
 				  			</a>
-				  			<a class="newsletter-type common-type js-select-type" id="211" type="2" private="514">
+				  			<a class="newsletter-type common-type js-select-type" id="211" type="2" private="514,530">
 				  				<figure>		
 				  						<span class="inside-object text" style="height: 2%; margin-top: 5%;"></span>	
 										<span class="inside-object image" style="width:60%;margin-top: 0;margin-left: 5%;float: left"></span>
@@ -337,7 +337,7 @@
 				  				</figure>BHHS Just Listed (5 images)
 				  				<div class="dimensions">Just Listed</div>
 				  			</a>
-				  			<a class="newsletter-type common-type js-select-type" id="212" type="2" private="514">
+				  			<a class="newsletter-type common-type js-select-type" id="212" type="2" private="514,530">
 				  				<figure>
 				  					<span class="inside-object image" style="margin-top: 10%;"></span>
 				  					<span class="inside-object text" style="height: 5%; margin-top: -9%;"></span>
@@ -360,7 +360,7 @@
 				  				</figure> Listing announcement
 				  				<div class="dimensions">700px x based on content</div>
 				  			</a>
-				  			<a class="newsletter-type common-type js-select-type" id="214" type="2" private="514">
+				  			<a class="newsletter-type common-type js-select-type" id="214" type="2" private="514,530">
 				  				<figure>
 				  					<span class="inside-object image" style="margin-top: 5%;margin-bottom: 1%;"></span>
 				  					<span class="inside-object text" style="height: 5%; margin-top: 0%;"></span>
@@ -368,10 +368,10 @@
 					  					<span class="inside-object text" style="width: 68%; float:left; margin-top: 0; height: 100%;"></span>
 					  					<span class="inside-object text" style="margin-top: 0; width: 28%; height: 100%; float:right; margin-left: 1%; "></span>
 				  					</div>	
-				  				</figure>BHHSNJ OpenHouse
+				  				</figure>BHHS OpenHouse
 				  				<div class="dimensions">1 Listing OpenHouse</div>
 				  			</a>
-				  			<a class="newsletter-type common-type js-select-type" id="215" type="2" private="514">
+				  			<a class="newsletter-type common-type js-select-type" id="215" type="2" private="514,530">
 				  				<figure>
 				  						<span class="inside-object text" style="height: 0%; margin-top: 5%;"></span>
 										<span class="inside-object image" style="width:56%;margin-top: 0;margin-right: 3%;float: right;"></span>
@@ -383,10 +383,10 @@
 					  					<span class="inside-object image" style="width:29%;height:15%;margin-top: 1%;margin-bottom: 1%;margin-left: 8%;float: left"></span>
 					  					<span class="inside-object text" style="margin-top: 5%;margin-bottom: 5%;"></span>
 					  					<span class="inside-object text" style="margin-top: 5%;margin-bottom: 5%;"></span>
-					  			</figure>BHHSNJ JustListed2
-				  				<div class="dimensions">BHHSNJ listing</div>
+					  			</figure>BHHS JustListed2
+				  				<div class="dimensions">BHHS listing</div>
 				  			</a>
-				  			<a class="newsletter-type common-type js-select-type" id="216" type="2" private="514">
+				  			<a class="newsletter-type common-type js-select-type" id="216" type="2" private="514,530">
 				  				<figure>
 				  					<span class="inside-object text" style="height: 3%;width:95%; margin-top: 5%;"></span>
 										<span class="inside-object image" style="width:60%;margin-top: 0;margin-left: 5%;float: left"></span>
@@ -401,10 +401,10 @@
 										<div style="height: 40%;margin-top: 0;margin-left: 10%; margin-right: 10%;">
 						  					<span class="inside-object text" style="height:25%;width:100%"></span>
 					  					</div>
-				  				</figure>BHHSNJ Lux JustListed2
+				  				</figure>BHHS Lux JustListed2
 				  				<div class="dimensions">Lux JustListed2</div>
 				  			</a>
-				  			<a class="newsletter-type common-type js-select-type" id="217" type="2" private="514">
+				  			<a class="newsletter-type common-type js-select-type" id="217" type="2" private="514,530">
 				  				<figure>
 				  						<span class="inside-object text" style="height: 0%; margin-top: 5%;"></span>
 										<span class="inside-object image" style="width:60%;margin-top: 0;margin-left: 5%;float: left;"></span>
@@ -416,10 +416,10 @@
 					  					<span class="inside-object image" style="width:29%;height:15%;margin-top: 1%;margin-bottom: 1%;margin-left: 1%;margin-right: 3%;float: right"></span>
 					  					<span class="inside-object text" style="margin-top: 5%;margin-bottom: 5%;"></span>
 					  					<span class="inside-object text" style="margin-top: 5%;margin-bottom: 5%;"></span>
-					  			</figure>BHHSNJ JustListed 2 agent
+					  			</figure>BHHS JustListed 2 agent
 				  				<div class="dimensions">Luxury listing</div>
 				  			</a>
-				  			<a class="newsletter-type common-type js-select-type" id="218" type="2" private="514">
+				  			<a class="newsletter-type common-type js-select-type" id="218" type="2" private="514,530">
 				  				<figure>
 				  					<span class="inside-object image" style="margin-top: 10%;"></span>
 				  					<span class="inside-object text" style="height: 5%; margin-top: -9%;"></span>
@@ -430,7 +430,7 @@
 				  					</div>
 				  					<span class="inside-object text" style="margin-top: 0; height:3%;"></span>
 				  					<span class="inside-object text" style="margin-top: 0; height:10%;"></span>
-					  			</figure>BHHSNJ Listing
+					  			</figure>BHHS Listing
 				  				<div class="dimensions">Listing</div>
 				  			</a>
 				  			<a class="newsletter-type common-type js-select-type" id="219" type="2" private="510">

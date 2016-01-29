@@ -212,7 +212,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                          idAccountGroup);
             if (appUserCreateStatus.Keys.Count > 0)
             {
-                SendUserConfirmationEmail(username, email, tempPwd, true, appUserCreateStatus["TemplateHeaderLogo"].ToString());
+                SendUserConfirmationEmail(username, email, tempPwd, true, appUserCreateStatus["TemplateHeaderLogo"].ToString(), websiteurl);
             }
 
             return new KeyValuePair<int, string>((int)appUserCreateStatus["IdAppUser"], "Sign Up Succeeded.");
@@ -340,13 +340,14 @@ namespace Gabriels.CRM.LeadManagement
         }
        
         
-        private static void SendUserConfirmationEmail(String Username, string UserEmail, string UserPassword, bool IsSignUp = true, string TemplateHeaderLogo = "")
+        private static void SendUserConfirmationEmail(String Username, string UserEmail, string UserPassword, bool IsSignUp = true, string TemplateHeaderLogo = "", string HostName = "")
         {
             var userSignUpData = new
             {
                 Name = Username,
                 Email = UserEmail,
                 Password = UserPassword,
+                HostName = HostName,
                 isSignUpConfirmation = IsSignUp
             };
 

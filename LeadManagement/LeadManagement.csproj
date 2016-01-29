@@ -162,6 +162,7 @@
     <Content Include="Includes\css\fonts.css" />
     <Content Include="Includes\css\ie.css" />
     <Content Include="Includes\css\jquery.sapling.css" />
+    <Content Include="Includes\css\minicolors.css" />
     <Content Include="Includes\css\mobile.css" />
     <Content Include="Includes\css\print.css" />
     <Content Include="Includes\css\screen.css" />
@@ -174,7 +175,6 @@
     <Content Include="Includes\icon\72x72.png" />
     <Content Include="Includes\images\32px.png" />
     <Content Include="Includes\images\40px.png" />
-    <Content Include="Includes\images\clock-icon.png" />
     <Content Include="Includes\images\controls.png" />
     <Content Include="Includes\images\crm-logo.png" />
     <Content Include="Includes\images\default-placeholder.png" />
@@ -185,6 +185,8 @@
     <Content Include="Includes\images\templatescreen-sample.png" />
     <Content Include="Includes\images\themes\000.png" />
     <Content Include="Includes\images\themes\001.jpg" />
+    <Content Include="Includes\images\themes\002.jpg" />
+    <Content Include="Includes\images\themes\003.jpg" />
     <Content Include="Includes\images\throbber.gif" />
     <Content Include="Includes\images\xcellerate.png" />
     <Content Include="Includes\index.html" />
@@ -545,6 +547,7 @@
     <Content Include="Includes\js\libs\ckeditor\skins\moono\images\refresh.png" />
     <Content Include="Includes\js\libs\ckeditor\styles.js" />
     <Content Include="Includes\js\libs\goog.js" />
+    <Content Include="Includes\js\libs\minicolors.js" />
     <Content Include="Includes\js\libs\moment.js" />
     <Content Include="Includes\js\libs\sapling.min.js" />
     <Content Include="Includes\js\libs\mustache.js" />
@@ -604,12 +607,18 @@
     <Content Include="Includes\js\templates\211.js" />
     <Content Include="Includes\js\templates\212.js" />
     <Content Include="Includes\js\templates\213.js" />
+    <Content Include="Includes\js\templates\214.js" />
     <Content Include="Includes\js\templates\215.js" />
+    <Content Include="Includes\js\templates\216.js" />
+    <Content Include="Includes\js\templates\217.js" />
+    <Content Include="Includes\js\templates\218.js" />
+    <Content Include="Includes\js\templates\219.js" />
     <Content Include="Includes\js\templates\components\012.txt" />
     <Content Include="Includes\js\templates\components\013.txt" />
     <Content Include="Includes\js\templates\components\014.txt" />
     <Content Include="Includes\js\templates\components\015.txt" />
     <Content Include="Includes\js\templates\components\213.txt" />
+    <Content Include="Includes\js\templates\components\219.txt" />
     <Content Include="Includes\js\views\calendarmanagerview.js" />
     <Content Include="Includes\js\views\campaigndetailview.js" />
     <Content Include="Includes\js\views\campaignmanagerview.js" />
@@ -816,7 +825,10 @@
     <Content Include="Includes\templates\templatemanager.txt" />
     <Content Include="Includes\templates\themes\000.txt" />
     <Content Include="Includes\templates\themes\001.txt" />
-    <Content Include="Includes\templates\themes\components\sections.txt" />
+    <Content Include="Includes\templates\themes\002.txt" />
+    <Content Include="Includes\templates\themes\003.txt" />
+    <Content Include="Includes\templates\themes\components\sections-003.txt" />
+    <Content Include="Includes\templates\themes\components\sections-common.txt" />
     <Content Include="Includes\templates\themes\style.css" />
     <Content Include="Includes\templates\usermanager.txt" />
     <Content Include="Includes\templates\vendordetail.txt" />

@@ -130,7 +130,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         $($(".js-subheader-item")[i]).trigger('click');
     };
 
-    generateBrochure.privateTemplates = function (){
+    /*generateBrochure.privateTemplates = function (){
         var me = this;
         var subtype = $(".js-select-type");
 
@@ -138,6 +138,30 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             if ($(this).attr("private") != undefined && $(this).attr("private") != me.agentData.IdWebsite){
                 $(this).hide();
             }
+        })
+    };*/
+
+     generateBrochure.privateTemplates = function (){
+        var me = this;
+        var subtype = $(".js-select-type");
+
+        subtype.each(function(index) {
+           
+            var privateId = $(this).attr("private");
+            var privateIdsArray = [];
+
+            if(privateId != undefined && privateId.indexOf(",") > -1){
+                privateIdsArray = privateId.split(",");
+            }else{
+                privateIdsArray.push(privateId);
+            }
+            for(var i = 0; i < privateIdsArray.length; i++){
+
+                if (privateIdsArray[i] != undefined && !(JSON.stringify(privateIdsArray).indexOf( ('"'+(me.agentData.IdWebsite).toString()+'"') )> -1)){
+                   
+                    $(this).hide();
+                }
+             }
         })
     };
 
