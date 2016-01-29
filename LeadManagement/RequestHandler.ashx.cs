@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Web;
+using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadManagement;
 using System.Web.SessionState;
 
@@ -94,6 +95,7 @@ namespace LeadManagement
                                     IdAccount = curLoginUser.IdAccount,
                                     IdUser = curLoginUser.IdUser,
                                     UserType = Enum.GetName(typeof(UserType), curLoginUser.UserType),
+                                    RecordType = Enum.GetName(typeof(RecordType), curLoginUser.RecordType),
                                     Name = curLoginUser.Name,
                                     Email = curLoginUser.Email,
                                     TwitterUrl = curLoginUser.TwitterUrl,

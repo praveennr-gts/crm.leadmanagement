@@ -5,12 +5,12 @@
         initWidgets($("#widgets"));
     };
     function initWidgets(parentContainer) {
-        var id = parentContainer.data("idwidget");
+        var id = parentContainer.data("idwidgettemplate");
 
         console.log(id);
 
         //we should add here page? 
-        api.getCustomWidgetConfigurationById({ idcustomwidget: id }, function (result) {
+        api.getCustomWidgetConfigurationById({ idcustomwidgettemplate: id }, function (result) {
             if (result.Status) {
                 //TODO: later discuss with Brian custom template overloads and widget path...
                 var templatepath = result.Data.widget.IdCustomTemplate;

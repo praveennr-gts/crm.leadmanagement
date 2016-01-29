@@ -145,11 +145,11 @@ namespace Gabriels.CRM.LeadManagement
             get { return _renderContext; }
         }
 
-        //private RecordType _RecordType = RecordType.Undefined;
-        //public RecordType RecordType
-        //{
-        //    get { return _RecordType; }
-        //}
+        private RecordType _RecordType = RecordType.Undefined;
+        public RecordType RecordType
+        {
+            get { return _RecordType; }
+        }
 
         public string Email { get; set; }
         public string FacebookUrl { get; set; }
@@ -186,7 +186,7 @@ namespace Gabriels.CRM.LeadManagement
             _EneRecord = new Dictionary<string, string>();
             _IdPermissionGroup = IdPermissionGroup;
             _RestrictedViews = RestrictedViews;
-            //_RecordType = RecordType;
+            _RecordType = RecordType;
             switch (RecordType)
             {
                 case RecordType.Virtual:
@@ -696,14 +696,15 @@ namespace Gabriels.CRM.LeadManagement
             return ContactController.GetContactTags(IdAccount, IdAccountGroup);
         }
 
-        public List<KeyValuePair<int, string>> GetCustomWidgets()
+        public List<CustomWidgetConfig> GetCustomWidgets()
         {
-            return CustomWidgetController.GetCustomWidgetConfigurations(IdAccount, IdAccountGroup);
+            //ask Brian - double check if not agent?
+            return UserType == UserType.Agent ? null : CustomWidgetController.GetCustomWidgetConfigurations(IdAccount, IdAccountGroup);
         }
 
-        public CustomWidgetConfig GetCustomWidgetById(int IdCustomWidget)
+        public CustomWidgetConfig GetCustomWidgetByIdWidgetTemplate(int IdCustomWidget)
         {
-            return CustomWidgetController.GetCustomWidgetConfigurationById(IdCustomWidget);
+            return CustomWidgetController.GetCustomWidgetByIdWidgetTemplate(IdCustomWidget, IdAccount, IdAccountGroup);
         }
         public CampaignReciepientGroups GetMassEmailReciepientGroups(int IdCampaign)
         {
@@ -766,9 +767,13 @@ namespace Gabriels.CRM.LeadManagement
         public List<KeyValuePair<int, string>> GetPermissionGroupsLookup()
         {
             List<KeyValuePair<int, string>> groups = new List<KeyValuePair<int, string>>();
-            SqlParameter[] parameters = new SqlParameter[]{};
             try
             {
+                SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                              new SqlParameter("@IdAccount", IdAccount),
+                                               new SqlParameter("@IdAccountGroup", IdAccountGroup)
+                                           };
                 DataSet grouplist = DbHelperSQL.RunProcedure("usp_Admin_GetUserPermissionGroups", parameters, "agents");
                 if (grouplist != null)
                 {

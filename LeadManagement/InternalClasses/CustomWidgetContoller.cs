@@ -11,6 +11,7 @@ namespace Gabriels.CRM.LeadManagement{
     {
         #region fields
         public int IdCustomWidget { get; set; }
+        public int IdCustomWidgetTemplate { get; set; }
         public String Name { get; set; }
         public string DefaultConfiguration { get; set; }
         public string WidgetConfiguration { get; set; }
@@ -22,7 +23,7 @@ namespace Gabriels.CRM.LeadManagement{
             this.Name = Convert.ToString(Record["Name"]);
             this.DefaultConfiguration = Convert.ToString(Record["DefaultConfiguration"]);
             this.WidgetConfiguration = Convert.ToString(Record["WidgetConfiguration"]);
-
+            this.IdCustomWidgetTemplate = Convert.ToInt32(Record["IdCustomWidgetTemplate"]);
         }
         public CustomWidgetConfig()
         {
@@ -33,24 +34,44 @@ namespace Gabriels.CRM.LeadManagement{
     {
         #region Get Widgets
 
-        public static List<KeyValuePair<int, string>> GetCustomWidgetConfigurations(int IdAccount, int IdAccountGroup)
+        public static List<CustomWidgetConfig> GetCustomWidgetConfigurations (int IdAccount, int IdAccountGroup)
         {
-            List<KeyValuePair<int, string>> widgets = new List<KeyValuePair<int, string>>();
-            KeyValuePair<int, string> w = new KeyValuePair<int, string>(1000, "BHHS Dashboard Widget");
-            widgets.Add(w);
-            return widgets;
+            List<CustomWidgetConfig> widgets = new List<CustomWidgetConfig>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAccount", IdAccount),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup)
+                                            };
+            try
+            {
+                DataSet result = DbHelperSQL.RunProcedure("usp_CRM_GetCustomWidgets", parameters, "widgets");
+                if (result.Tables.Count > 0 && result.Tables[0].Rows.Count > 0)
+                {
+                    widgets.AddRange(from DataRow record in result.Tables[0].Rows select new CustomWidgetConfig(record));
+                    return widgets;
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM GetCustomWidgets {0}-{1}", IdAccount, IdAccountGroup), ex));
+            }
+
+            return null;
+            
         }
-        public static CustomWidgetConfig GetCustomWidgetConfigurationById(int IdWidget)
+        public static CustomWidgetConfig GetCustomWidgetByIdWidgetTemplate(int IdWidgetTemplate, int IdAccount, int IdAccountGroup)
         {
             CustomWidgetConfig widget = new CustomWidgetConfig();
             //add procedure name and remove comments
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@IdCustomWidget", IdWidget)
+                                                new SqlParameter("@IdCustomWidgetTemplate", IdWidgetTemplate),
+                                                new SqlParameter("@IdAccount", IdAccount),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup)
                                             };
             try
             {
-                DataSet result = DbHelperSQL.RunProcedure("usp_CRM_GetCustomWidgetConfigurationById", parameters, "widgets");
+                DataSet result = DbHelperSQL.RunProcedure("usp_CRM_GetCustomWidgetConfigurationByIdWidgetTemplate", parameters, "widgets");
                 if (result.Tables.Count > 0 && result.Tables[0].Rows.Count > 0)
                 {
                     return new CustomWidgetConfig(result.Tables[0].Rows[0]);
@@ -58,7 +79,7 @@ namespace Gabriels.CRM.LeadManagement{
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("CRM GetCustomWidgetConfigurationById {0}", IdWidget), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM GetCustomWidgetByIdWidgetTemplate {0}", IdWidgetTemplate), ex));
             }
 
             return null;

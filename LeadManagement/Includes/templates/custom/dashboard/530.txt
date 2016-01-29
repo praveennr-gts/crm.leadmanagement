@@ -33,7 +33,7 @@
 </div>
 {{/isMobile}}
 
-<div class="row padded" id="widgets" data-idwidget="1000"></div> 
+<div class="row padded" id="widgets" data-idwidgettemplate="1000"></div> 
 
 <div class="container">
    

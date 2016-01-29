@@ -85,7 +85,7 @@
             var reader = new FileReader();
             reader.onload = function (val) {
                 console.log("reader on load...");
-                html = Mustache.render($("#tpl_section").html(), { 
+                html = Mustache.render($("#tpl_section").html(), {
                     url: val.target.result
                 });
                 container.parent().find(".last").before(html);
@@ -100,6 +100,7 @@
 
             api.getCustomWidgets({}, function (result) {
                 var widgets = result.Data.widgets;
+                api.setViewCache("widgets", widgets);
                 api.setViewCache("ServiceUrl", result.Data.ServiceUrl);
                 var data = $.extend({}, options, { widgets: widgets });
                 console.log(widgets);
@@ -165,43 +166,47 @@
                 if ($(this).hasClass("active")) return false;
                 else {
                     var idwidget = $(this).children().data("value");
-                    api.getCustomWidgetConfigurationById({ IdCustomWidget: idwidget }, function (result) {
-                        if (result.Status) {
-                            $(this).addClass("active");
-                            api.setViewCache("widget", result.Data.widget);
-                            $("#widgetList").find("li").removeClass("active");
-                            $("#widgetConfig > div").remove();
-
-                            var widgetConfig = [];
-                            var defaultConfig = [];
-                            try {
-                                widgetConfig = JSON.parse(result.Data.widget.WidgetConfiguration).sections || [];
-                            } catch (ex) {
-                                console.log(ex);
-                            }
-
-                            try {
-                                defaultConfig = JSON.parse(result.Data.widget.DefaultConfiguration).sections || [];
-                            } catch (ex) {
-                                console.log(ex);
-                            }
-                            console.log(defaultConfig);
-
-                            var settings = $.extend({}, defaultConfig, widgetConfig);
-                            console.log(settings);
-                            var form = $("#widgetConfig");
-                            $.each(settings, function (ind, section) {
-
-                                var template = "#tpl_" + section.type;
-                                form.append(Mustache.render($(template).html(), section)).find(".uniform").uniform();
-
-                            });
-                            form.after("<div class='save-wrapper'><button class='btn btn-blue'>Save Configuration</button></div>");
-                        } else {
-                            $("#widgetConfig").html("");
-                            api.setViewCache("widget", null);
-                        }
+                    var widgets = api.getViewCache("widgets");
+                    var found = widgets.filter(function (ele) {
+                        return ele.IdCustomWidget == idwidget;
                     });
+                    if (found.length > 0) {
+                        $(this).addClass("active");
+                        var widget = found[0];
+                        api.setViewCache("widget", widget);
+                        $("#widgetList").find("li").removeClass("active");
+                        $("#widgetConfig > div").remove();
+
+                        var widgetConfig = [];
+                        var defaultConfig = [];
+                        try {
+                            widgetConfig = JSON.parse(widget.WidgetConfiguration).sections || [];
+                        } catch (ex) {
+                            console.log(ex);
+                        }
+
+                        try {
+                            defaultConfig = JSON.parse(widget.DefaultConfiguration).sections || [];
+                        } catch (ex) {
+                            console.log(ex);
+                        }
+                        console.log(defaultConfig);
+
+                        var settings = $.extend({}, defaultConfig, widgetConfig);
+                        console.log(settings);
+                        var form = $("#widgetConfig");
+                        $.each(settings, function (ind, section) {
+
+                            var template = "#tpl_" + section.type;
+                            form.append(Mustache.render($(template).html(), section)).find(".uniform").uniform();
+
+                        });
+                        form.after("<div class='save-wrapper'><button class='btn btn-blue'>Save Configuration</button></div>");
+                    } else {
+                        $("#widgetConfig").html("");
+                        api.setViewCache("widget", null);
+                    }
+
 
                 }
             });

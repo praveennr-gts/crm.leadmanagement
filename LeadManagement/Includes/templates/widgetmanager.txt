@@ -44,7 +44,7 @@
                     <div id="widgetList" class="clearfix">
                         <ul>
                             {{#widgets}}
-                            <li class="widget-name"><a class="label label-blue" data-value="{{Key}}">{{Value}}</a></li>
+                            <li class="widget-name"><a class="label label-blue" data-value="{{IdCustomWidget}}">{{Name}}</a></li>
                             {{/widgets}}
                         </ul>
                     </div>

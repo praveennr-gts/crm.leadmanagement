@@ -1162,6 +1162,9 @@ define(['config'], function (config) {
     api.getUserType = function () {
         return (userDetail) ? userDetail.UserType : null;
     };
+    api.getUserRecordType = function () {
+        return (userDetail) ? userDetail.RecordType : null;
+    };
     api.getPermissionGroup = function () {
         return (userDetail) ? userDetail.IdPermissionGroup : null;
     };

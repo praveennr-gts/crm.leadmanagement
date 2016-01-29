@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Mail;
+using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
@@ -136,6 +137,7 @@ namespace LeadManagement.Includes.ajax
                                 IdAccount = curLoginUser.IdAccount,
                                 IdUser = curLoginUser.IdUser,
                                 UserType = Enum.GetName(typeof(UserType), curLoginUser.UserType),
+                                RecordType = Enum.GetName(typeof(RecordType), curLoginUser.RecordType),
                                 IdPermissionGroup = curLoginUser.IdPermissionGroup,
                                 Name = curLoginUser.Name,
                                 Email = curLoginUser.Email,
@@ -162,6 +164,7 @@ namespace LeadManagement.Includes.ajax
                                 IdAccount = curLoginUser.IdAccount,
                                 IdUser = curLoginUser.IdUser,
                                 UserType = Enum.GetName(typeof(UserType), curLoginUser.UserType),
+                                RecordType = Enum.GetName(typeof(RecordType), curLoginUser.RecordType),
                                 IdPermissionGroup = curLoginUser.IdPermissionGroup,
                                 Name = curLoginUser.Name,
                                 Email = curLoginUser.Email,

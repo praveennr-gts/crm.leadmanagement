@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Data;
+using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadCore.Utilities;
 using LeadManagement;
 
@@ -18,6 +19,7 @@ namespace Gabriels.CRM.LeadManagement
         int IdPermissionGroup { get; }
         List<string> RestrictedViews { get; }
         UserType UserType { get; }
+        RecordType RecordType { get; }
         string Phone { get; }
         string LeadRoutingEnabled { get; }
         string OfficePhone { get; }
@@ -149,9 +151,9 @@ namespace Gabriels.CRM.LeadManagement
 
         List<string> GetContactTags();
 
-        List<KeyValuePair<int, string>> GetCustomWidgets();
+        List<CustomWidgetConfig> GetCustomWidgets();
 
-       CustomWidgetConfig GetCustomWidgetById(int IdCustomWidget);
+        CustomWidgetConfig GetCustomWidgetByIdWidgetTemplate(int IdCustomWidgetTemplate);
         CampaignReciepientGroups GetMassEmailReciepientGroups(int GetInt);
 
         SsoCredentials GetSSOLoginCredentials();

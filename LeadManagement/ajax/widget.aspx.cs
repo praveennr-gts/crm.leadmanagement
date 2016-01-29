@@ -16,18 +16,18 @@ namespace LeadManagement.ajax
             {
                 case PageAction.ViewAll:
                     {
-                        List<KeyValuePair<int, string>> widgets = curLoginUser.GetCustomWidgets();
+                        List<CustomWidgetConfig> widgets = curLoginUser.GetCustomWidgets();
                         actionResult = new ProcessActionResult { Status = true, Data = new { widgets = widgets.ToArray(), ServiceUrl = LeadManagementHelper.FileServiceUrl } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
                 case PageAction.Detail:
                     {
-                        if (ActionParameters.GetInt("IdCustomWidget") == 0)
+                        if (ActionParameters.GetInt("IdCustomWidgetTemplate") == 0)
                         {
                             HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters");
                         }
-                        CustomWidgetConfig widget = curLoginUser.GetCustomWidgetById(ActionParameters.GetInt("IdCustomWidget"));
+                        CustomWidgetConfig widget = curLoginUser.GetCustomWidgetByIdWidgetTemplate(ActionParameters.GetInt("IdCustomWidgetTemplate"));
                         actionResult = new ProcessActionResult { Status = (widget != null), Data = new { widget = widget} }; 
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
