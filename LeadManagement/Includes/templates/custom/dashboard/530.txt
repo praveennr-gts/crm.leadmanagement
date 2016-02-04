@@ -127,16 +127,16 @@
                                         <a href="http://www.mytotalhomesolution.com" target="_blank">Integrity Total Home Solutions</a>
                                     </li>
                                     <li>
-                                        <a href="mailto:order@mytotalhomesolution.com" target="_blank">Integrity Total Home Solutions - place work order </a>
+                                        <a href="#" target="_blank">Integrity Total Home Solutions - place work order </a>
                                     </li>
                                     <li>
-                                        <a href="mailto:yicaza@myfloridamove.com" target="_blank">Transaction Management – place order</a>
+                                        <a href="#" target="_blank">Transaction Management – place order</a>
                                     </li>
                                     <li>
-                                        <a href="mailto:kbearce@myfloridamove.com" target="_blank">Seller Marketing Advantage – place order </a> 
+                                        <a href="https://s3.amazonaws.com/gtsmedia/[1d734e0b-e8f9-4f30-8e08-994f8b28bbea]Seller%20Marketing%20Advantage.pdf" target="_blank">Seller Marketing Advantage</a> 
                                     </li>
                                     <li>
-                                        <a href="mailto:kbearce@myfloridamove.com" target="_blank">Menu of Services – place order</a>
+                                        <a href="https://s3.amazonaws.com/gtsmedia/[c3e33a19-df00-4c93-a43d-bdb4d4d0f0a0]Menu%20of%20Services-a%20la%20carte.pdf" target="_blank">Menu of Services</a>
                                     </li>
                                 </ul>
                                 </div>

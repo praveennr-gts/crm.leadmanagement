@@ -145,3 +145,21 @@
         </div>
     </div>
 </div>
+
+{{=<% %>=}}
+<script type="text/mustache-template" class="js-iframe-base">
+    <html>
+        <head>
+            <meta charset="utf-8">
+            <title>000</title>
+            <link rel="stylesheet" type="text/css" href="../includes/templates/themes/style.css">
+        </head>
+
+        <body style="padding:0; margin:0;">
+            <div class="js-main">
+                {{{html}}}
+            </div>
+        </body>
+    </html>
+</script>
+<%={{ }}=%>

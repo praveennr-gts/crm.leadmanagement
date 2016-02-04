@@ -15,10 +15,16 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
     generateTemplate.access = config.enableTemplateStudio;
     generateTemplate.ln = 0; //listings number per section
     generateTemplate.lastListing = '';
+    generateTemplate.themeId = ''; 
 
     generateTemplate.render = function (IdWebsite, edit, param, html) {
         var me = this;
         var modal;
+
+        var setVariables = function(){
+            api.setViewCache("generateTemplate", modal);
+            api.setViewCache("tag", "generate-template");
+        };
 
         if (edit){
             me.settings.name = param.Name;
@@ -33,9 +39,8 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                     //update template
                     $(".btn-update").trigger('click');
                 })
-            }
-            api.setViewCache("generateTemplate", modal);
-            api.setViewCache("tag", "generate-template");
+            };
+            setVariables();
             //jump to step 3
             me.jumpToStep(html);
         } else {
@@ -67,9 +72,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 }
             });
 
-            api.setViewCache("generateTemplate", modal);
-            api.setViewCache("tag", "generate-template");
-
+            setVariables();
             modal.find('.icheck').prop('checked', (api.getUserType() == "Broker"));
             modal.find(".js-write").prop('checked', true);
             modal.find('.icheck').iCheck('update');
@@ -82,8 +85,11 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             g.on('ifChecked', function(){
                 b.removeClass("btn-submit");
             });
+            //make template available only for id 510
             modal.find(".js-themes-wrapper").attr("id-website", (IdWebsite == 510) ? 510 : 'other');
+            //template name
             var name = modal.find('input[name="Name"]');
+            //check if template name is defined
             b.on('click', function(){
                 if (g.prop('checked')){
                     if (name.val()== ''){
@@ -96,7 +102,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             });
         };
 
-        //limit access to the template studio
+        //limit access to template studio
         if (me.access) modal.find(".js-not-show").removeClass("hide");
         modal.modal("show");
     };
@@ -115,12 +121,10 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         var modal = api.getViewCache("generateTemplate");
         var iframe = modal.find(".js-edit-zone").contents();
 
-        //move first step out of the user view
-        modal.find(".js-step-one").attr("position", "right");
-        modal.find(".js-modal-body").addClass("no-overflow");
+        //we add/change the main attribute 'step' - multiple css hide/show actions are connected to this selector
+        modal.find(".js-modal-content").attr("step", 2);
 
-        //show content of the second step
-        modal.find(".js-step-two").show();
+        //show content of the second step - animation
         modal.find(".js-modal-title").text("Select theme");
         setTimeout(function(){ 
             modal.find(".js-step-one").hide();
@@ -129,16 +133,24 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
 
         //select theme
         modal.find(".js-select-theme").off('click').on('click', function(){
+            //TODO:rdumitrescu refactor?
+            var mainParent = $(this).closest(".js-theme");
+
             modal.find(".js-select-theme[disabled]").removeAttr('disabled').text("Select");
             $(this).prop('disabled', true).text("Selected");
             modal.find(".js-theme").removeAttr("active");
-            $(this).closest(".js-theme").attr("active", true);
 
+            mainParent.attr("active", true);
+            //store theme id for future use in customizeTemplate
+            me.themeId = mainParent.data("id");
+
+            //set preview image
             var image = $(this).parent().parent().find(".js-theme-image").css("background-image");
+            var themePreview = modal.find(".js-theme-preview");
             if (image == "none"){
-                modal.find(".js-theme-preview").empty().css("background-image", "none").html('<span>No preview available</span>');
+                themePreview.empty().css("background-image", "none").html('<span>No preview available</span>');
             } else {
-                modal.find(".js-theme-preview").empty().css("background-image", image);
+                themePreview.empty().css("background-image", image);
             }
 
             modal.find(".js-toolbar").attr('visible', true);
@@ -176,6 +188,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         
         //the drag events from jquery UI didn't have the proper behavior so we need to use native drag and drop events
         el.on('dragstart', function (event) {
+            event.originalEvent.dataTransfer.setData('application/node type', this); //Firefox requires that dataTransfer is set before the drag event is fired
             me.dragType = $(event.currentTarget).attr("type"); //type is used for the drop event where we need to know what type of content to add
         });
 
@@ -216,39 +229,21 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 placeholder.hide();
                 event.preventDefault();
             }
-        }); 
+        });
     };
 
     generateTemplate.dragEvent = function(ev){
-        var me = this;
+        var placeholder = api.getViewCache("iframe").find(".js-placeholder").show();
 
-        var currentPos = ev.originalEvent.clientY; //the position of the dragged element
-        var referencePos = ev.currentTarget.offsetTop; //the position of the reference element where the dragged element will be dropped (above or under)
-        var referenceHeight = ev.currentTarget.clientHeight;
-
-        var middle = referenceHeight / 2 + referencePos;
-        (currentPos < middle) ?
-            me.placeholderHandle(ev, true): //position = true (above)
-            me.placeholderHandle(ev, false); //position = false (under)
-    };
-
-    generateTemplate.placeholderHandle = function (ev, position){
-        var modal = api.getViewCache("generateTemplate");
-        var iframe = modal.find(".js-edit-zone").contents();
-        var placeholder = iframe.find(".js-placeholder").show();
-
-        if (position) { 
-            $(ev.currentTarget).before(placeholder);
-        } else { 
-            $(ev.currentTarget).after(placeholder);
-        }
+        (ev.originalEvent.clientY < (ev.currentTarget.clientHeight / 2 + ev.currentTarget.offsetTop)) ?
+            $(ev.currentTarget).before(placeholder): //position = true (above)
+            $(ev.currentTarget).after(placeholder); //position = false (under)
     };
 
     generateTemplate.dropEvent = function(ev, type, movedEl){
         var me = this;
         var modal = api.getViewCache("generateTemplate");
-        var iframe = modal.find(".js-edit-zone").contents();
-        var placeholder = iframe.find(".js-placeholder");
+        var placeholder = api.getViewCache("iframe").find(".js-placeholder");
         var html = '', d;
 
         var template = "#"+type;
@@ -267,18 +262,16 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             break;
             case "media-new":
                 html = Mustache.render($(template).html(), {
-                    item: [{img: "http://warrenlewis.rezora.com/themes/default/images/icon_rss.png", name: "Blog", link: ""},
-                           {img: "http://warrenlewis.rezora.com/themes/default/images/icon_facebook.png", name: "Facebook", link: ""},
-                           {img: "http://warrenlewis.rezora.com/themes/default/images/icon_pinterest.png", name: "Pinterest", link: ""},
-                           {img: "http://warrenlewis.rezora.com/themes/default/images/icon_linkedin.png", name: "LinkedIn", link: ""},
-                           {img: "http://warrenlewis.rezora.com/themes/default/images/icon_twitter.png", name: "Twitter", link: ""},
-                           {img: "http://warrenlewis.rezora.com/themes/default/images/icon_youtube.png", name: "YouTube", link: ""}]
+                    item: [{img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_rss.png", name: "Blog", link: ""},
+                           {img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_facebook.png", name: "Facebook", link: ""},
+                           {img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_pinterest.png", name: "Pinterest", link: ""},
+                           {img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_linkedin.png", name: "LinkedIn", link: ""},
+                           {img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_twitter.png", name: "Twitter", link: ""},
+                           {img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_youtube.png", name: "YouTube", link: ""}]
                 });
             break;
             case "video-new":
-                html = Mustache.render($(template).html(), {
-                    link: ''
-                });
+                html = Mustache.render($(template).html(), { link: '' });
             break;
             default:
                 html = Mustache.render($(template).html(), {});
@@ -290,7 +283,8 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
 
         //each new dropped element should have js-new-dropped class and this class should be removed after each edit process
         //we have two cases: new drop and move 
-        d = iframe.find(".js-new-dropped");
+        d = api.getViewCache("iframe").find(".js-new-dropped");
+        //add events for the newly dropped section
         me.bindEditableEvents(d.find(".js-editable-section"));
         if (type !== "reposition") me.blueEditWrapper(d.find(".js-editable-section"));
         d.removeClass('js-new-dropped');
@@ -298,20 +292,11 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
     };
 
     generateTemplate.blueEditWrapper = function(el){
-        el.append('<div class="edit-container js-edit-container">' +
-                            '<div class="icon-wrap">' +
-                                '<a class="drag icon js-drag-section"></a>' +
-                                '<a class="edit icon js-edit-section"></a>' +
-                                '<a class="delete icon js-delete-section"></a>' +
-                            '</div>' +
-                    '</div>');
+        el.append(Mustache.render($(".js-blue-wrapper").html()));
     };
 
     generateTemplate.fillEmpty = function(){
-        var modal = api.getViewCache("generateTemplate");
-        var me = this;
-        var el = modal.find("iframe").contents().find(".js-drop-item");
-
+        var el = api.getViewCache("iframe").find(".js-drop-item");
         if (el.length == 1) el.show();
     };
 
@@ -320,13 +305,13 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         var modal = api.getViewCache("generateTemplate");
         var me = this, html;
 
-        //TODO: rdumitrescu remove all this logic and do all the changes based on 1 class
-        modal.find(".js-step-two, .js-step-one").hide();
-        modal.find(".js-modal-body").addClass("no-overflow");
-        modal.find(".preview-overflow").addClass("smaller");
-        modal.find(".js-toolbar").attr('visible', true);
-        modal.find(".js-modal-content").addClass("step-3");
+        modal.find(".js-modal-content").attr("step", 3);
         modal.find(".js-modal-title").text(me.settings.name);
+
+        //we store iframe for future use 
+        api.setViewCache("iframe", modal.find(".js-edit-zone").contents());
+        //we store iframe for current use
+        var iframe = api.getViewCache("iframe");
 
         modal.find(".js-template-state").on('click', function(){
             $(this).attr("active", true);
@@ -334,48 +319,48 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             me.previewTemplate($(this).attr("state"));
         })
 
-        //adding template content to an iframe
-        var id = modal.find(".js-theme[active='true']").data("id");
         if (edit) {
-            html = me.getTemplate("000");
+            //we don't want to user to be able to select another theme when editing
             modal.find(".js-back").hide();
+            //we add the template we are about to edit
+            var d = modal.find(".js-edit-zone")[0].contentWindow.document;
+            d.open();
+            d.write(Mustache.render($(".js-iframe-base").html(), {"html":currentHtml}));
+            d.close();
+            //me.themeId is used in order to override default sections if files such as: e.g sections-003 are available
+            me.themeId = iframe.find('.js-drop-zone').attr("theme");
         } else {
-            html = me.getTemplate(id);
+            iframe.find('html').html(me.getTemplate(me.themeId));
         };
-        modal.find(".js-edit-zone").contents().find('html').html(html);
-        if (edit == true) modal.find(".js-edit-zone").contents().find('.js-main').html(currentHtml);
 
-        var placeholder = '<tr style="display:none" class="js-placeholder js-drop-item placeholder" name="self"><td>Drop content here</td></tr>';
-        modal.find(".js-edit-zone").contents().find('.js-drop-zone').append(placeholder);
+        iframe.find('.js-drop-zone').append('<tr style="display:none" class="js-placeholder js-drop-item placeholder" name="self"><td>Drop content here</td></tr>');
         me.fillEmpty();
 
         //bind events
-        var iframe = modal.find(".js-edit-zone").contents();
-        me.bindEditableEvents(iframe.find(".js-editable-section"));
+        me.bindEditableEvents(api.getViewCache("iframe").find(".js-editable-section"));
 
         //back button event
         modal.find(".js-back").on('click', function(){
-            modal.find(".js-step-two").show().addClass('visible');
-            modal.find(".js-modal-content").removeClass("step-3");
-             //close any edit section
+            modal.find(".js-modal-content").attr("step", 2);
+            //close any editing section
             modal.find(".js-cancel-edit").trigger('click');
-            //modal.find(".js-toolbar").attr("visible", false);
             generateTemplate.preview = false;
+            //step 2 actions
             me.chooseTheme();
             //remove created template sections
             modal.find(".js-template-section").remove();
         });
 
         //get section templates from the components folder
-        var sectionTypes = ['common', id], i, html = '';
+        var sectionTypes = ['common', me.themeId], i, html = '';
         for (i=0; i<sectionTypes.length; i++){
             var content = me.getSectionTemplates(sectionTypes[i]);
             if (content != null) html += content;
         };
         modal.find(".js-modal-content").append(html);
-
+        //remove templates that have overrides
         modal.find(".js-template-section[override='true']").each(function(){
-            modal.find('[id="'+this.id+'"]:not([override])').remove(); //remove templates that have overrides
+            modal.find('[id="'+this.id+'"]:not([override])').remove(); 
         });
 
         //load agents data
@@ -527,7 +512,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 result.forEach(function (ele, ind) {
                     imgArr += createEle(ele);
                 });
-                $(imgArr).insertBefore(".js-dotted");
+                $($.parseHTML(imgArr)).insertBefore(modal.find(".js-dotted"));
             }
         });
 
@@ -677,7 +662,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             iframe = modal.find(".js-edit-zone").contents();
 
         var template = "#agent-edit";
-        modal.find(".js-edit-placeholder").append(Mustache.render($(template).html(), {}));
+        modal.find(".js-edit-placeholder").append(Mustache.render($(template).html()));
         modal.find(".js-agents-list > input").select2({ data: api.getViewCache("agents-data"), placeholder: "Select Agent" }).on('change', function(){
             var id = this.value, i,
                 agents = api.getViewCache("agents");
@@ -729,7 +714,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             iframe = modal.find(".js-edit-zone").contents();
 
         var x = [], i=0,
-            url = 'http://warrenlewis.rezora.com/themes/default/images/',
+            url = 'https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/',
             a = ["Blog", "Facebook", "Pinterest", "LinkedIn", "Twitter", "YouTube"],
             b = ["icon_rss.png", "icon_facebook.png", "icon_pinterest.png", "icon_linkedin.png", "icon_twitter.png", "icon_youtube.png"];
 
@@ -1311,29 +1296,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
     };
 
     generateTemplate.createEle = function (ele, preload) {
-        var preloader = (preload === true) ? '<i class="icon-spinner icon-spin js-loader"></i>' : '';
-        var imgEle = '<li class="image-container">' + preloader +
-                        '<div class="thumb">' +
-                            '<div class="centered">' +
-                                '<img data-id="' + ele.IdFile + '" src="' + ele.Url + '" name="' + ele.FileName + '">' +
-                            '</div>' +
-                        '</div>' +
-                        '<div class="image-container__wrap">' +
-                            '<div class="icon-wrapper js-select-photo">' +
-                                '<a class="js-select-photo" title="Select" data-id="' + ele.IdFile + '">' +
-                                    '<i class="icon-arrow-up"></i>' +
-                                '</a>' +
-                            '</div>' +
-                            '<div class="photo-name js-select-photo">' +
-                                '<div class="name js-name">' + ele.FileName + '</div>' +
-                            '</div>' +
-                            '<div class="icon-wrapper">' +
-                                '<a class="js-delete-photo" title="Delete" data-id="' + ele.IdFile + '">' +
-                                    '<i class="icon-trash"></i>' +
-                                '</a>' +
-                            '</div>' +
-                        '</div>' +
-                    '</li>';
+        var imgEle = Mustache.render($(".js-image-template").html(), {'preloader':preload, 'element': ele});
         return imgEle;
     };
 

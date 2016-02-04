@@ -20,78 +20,44 @@ var template = {
                "id":0,
                 "class":"js-activate-suboption", 
                 "type":"header",
-               "name":"Default Image"
+               "name":"New on the Market 1"
             },
             {
                "id":1,
                 "class":"js-activate-suboption", 
                 "type":"header",
-               "name":"Using Shape - #1"
+               "name":"New on the Market 2"
             },
             {
                "id":2,
                 "class":"js-activate-suboption", 
                 "type":"header",
-               "name":"Using Shape - #2"
+               "name":"Open House 1"
             },
             {
                "id":3,
                 "class":"js-activate-suboption", 
                 "type":"header",
-               "name":"Using Shape - #3"
+               "name":"Open House 2"
             },
             {
                "id":4,
                 "class":"js-activate-suboption", 
                 "type":"header",
-               "name":"Ultra Clean - #1"
+               "name":"Just Sold 1"
             },
             {
                "id":5,
                 "class":"js-activate-suboption", 
                 "type":"header",
-               "name":"Ultra Clean - #2"
+               "name":"Just Sold 2"
             },
             {
                "id":6,
                 "class":"js-activate-suboption", 
                 "type":"header",
-               "name":"Solid Color - Gray"
-            },
-            {
-               "id":7,
-                "class":"js-activate-suboption", 
-                "type":"header",
-               "name":"Solid Color - Cyan"
-            },
-            {
-               "id":8,
-                "class":"js-activate-suboption", 
-                "type":"header",
-               "name":"Solid Color - Magenta"
-            },
-            {
-               "id":9,
-                "class":"js-activate-suboption", 
-                "type":"header",
-               "name":"Cutouts - Cyan"
-            },
-            {
-               "id":10,
-                "class":"js-activate-suboption", 
-                "type":"header",
-               "name":"Cutouts - Gray"
-            },{
-               "id":11,
-                "class":"js-activate-suboption", 
-                "type":"header",
-               "name":"OpenHouse"
-            },{
-               "id":12,
-                "class":"js-activate-suboption", 
-                "type":"header",
-               "name":"JustListed"
-            }                                                                                       
+               "name":"DE General Template"
+            }                                                                                      
          ],
            }
         ]
@@ -332,19 +298,13 @@ var template = {
         var img = $(".js-header-logo:visible img");
 
         var headerImgs = [
-          "https://s3.amazonaws.com/gtsmedia/[3f7ec1ce-343d-490a-80ff-aa1b877b7efb]newonthemarket_bhhsnj.png",
-          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-Shape-1.jpg",
-          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-Shape-2.jpg",
-          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-Shape-3.jpg",
-          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-UltraClean-1.jpg",
-          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-UltraClean-2.jpg",
-          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-Color-Gray.jpg",
-          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-Color-Cyan.jpg",
-          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-Color-Magenta.jpg",
-          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-Solid-Cutout-1.jpg",
-          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DouglasElliman-JustListed-Solid-Cutout-2.jpg",
-          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/openhouse_header.png",
-          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/justlisted_header.png",
+          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DE_eflyer_NOTM.jpg",
+          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DE_eflyer_NOTM2.jpg",      
+          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DE_eflyer_OH.jpg",
+          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DE_eflyer_OH2.jpg",            
+          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DE_eflyer_JS.jpg",
+          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DE_eflyer_JS2.jpg",        
+          "https://s3.amazonaws.com/xcelerate-us/assets/douglaselliman/DE_eflyer_DE.jpg"
         ];
 
         var src = headerImgs[0];

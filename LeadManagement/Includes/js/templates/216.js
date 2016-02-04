@@ -72,7 +72,7 @@ var template = {
         
         el = main.find(".js-property-bathroom");
         el.empty();
-        (listingData.BathsFull != '' && listingData.BathsFull != null) ? el.text( listingData.BathsFull) : el.empty();
+        (listingData.BathsCombined != '' && listingData.BathsCombined != null) ? el.text( listingData.BathsCombined) : el.empty();
         
         el = main.find(".js-property-built");
         el.empty();
@@ -80,7 +80,7 @@ var template = {
         
         el = main.find(".js-property-sqft");
         el.empty();
-        (listingData.SqFeetInteriorDisplay != '' && listingData.SqFeetInteriorDisplay != null)? el.text(listingData.SqFeetInteriorDisplay): el.empty(); 
+        (listingData.SqFeetInteriorDisplay != '' && listingData.SqFeetInteriorDisplay != null)? el.text(listingData.SqFeetInteriorDisplay): el.text("0"); 
         
         el = main.find(".js-property-openhousetime");
         el.empty();
@@ -169,7 +169,7 @@ var template = {
                                                                         '</tr>'+
                                                                         
                                                                         '<tr>'+
-                                                                            '<td style="color:#666666; font-size: 13px; font-family: Arial, Helvetica, sans-serif; padding:15px 10px 0 30px;" width="100%"><p><span style="font-size:14px;line-height: 1.35em;"><strong style="background-color:rgb(255, 255, 255); font-family:arial; font-size:12px"><span class="js-property-description"></span></strong></span></p><strong><p>Bedrooms: <span class="js-property-bedroom"></span><br />Bathrooms: <span class="js-property-bathroom"></span> Full<br /> <span class="js-property-sqft"></span> Sq. Ft.<br />Year Built: <span class="js-property-built"></span></p></strong>'+
+                                                                            '<td style="color:#666666; font-size: 13px; font-family: Arial, Helvetica, sans-serif; padding:15px 10px 0 30px;" width="100%"><p><span style="font-size:14px;line-height: 1.35em;"><strong style="background-color:rgb(255, 255, 255); font-family:arial; font-size:12px"><span class="js-property-description"></span></strong></span></p><strong><p>Bedrooms: <span class="js-property-bedroom"></span><br />Bathrooms: <span class="js-property-bathroom"></span><br /> <span class="js-property-sqft"></span> Sq. Ft.<br />Year Built: <span class="js-property-built"></span></p></strong>'+
                                                                             '</td>'+
                                                                         '</tr>'+
                                                                         
@@ -217,7 +217,7 @@ var template = {
                                                     '<td>'+
                                                       '<table class="js-left-agent" border="0" cellpadding="0" cellspacing="0">' +
                                                         '<tr>' +
-                                                          '<td height="120" valign="top" class="js-agent-photo"></td>' +
+                                                          '<td height="120" style="height:120px" valign="top" class="js-agent-photo"></td>' +
                                                           '<td width="100%" valign="top" style="vertical-align:top; padding-left:10px;">' +
                                                               '<table width="100%" cellpadding="0" cellspacing="0" border="0" style="color:#ffffff">' +
                                                                  '<tr>' +

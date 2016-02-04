@@ -75,7 +75,11 @@
                     } else {
                         api.setViewCache("iframe", result.Body);
                         this.$el.find('.js-template-details').attr('studio', true);
-                        this.$el.find('.js-iframe').contents().find('html').html(result.Body);
+                        // wanted to use iframe.contents().find('body').html(result.Body) but it does not work in FF
+                        var d = this.$el.find('.js-iframe')[0].contentWindow.document;
+                        d.open();
+                        d.write(result.Body);
+                        d.close();
                     };
                     api.setViewCache("defaultFrom", result.DefaultFrom);
                     return this;

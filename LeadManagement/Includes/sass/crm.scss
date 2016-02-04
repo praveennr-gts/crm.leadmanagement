@@ -1,9 +1,9 @@
 /*-------- CRM Custom Stylesheet --------*/ 
 @import "compass";
+@import "themes";
  
 /* Define Mixins */
 $linkcolor: #C8C8C8;
-$backgroundcolor: #002c61;
 
 @mixin transparent {
     background: transparent;
@@ -74,7 +74,6 @@ $backgroundcolor: #002c61;
 
 /* Common Style + Overwrite Default Style */
 .navbar-inverse {   
-    @include background(linear-gradient(#004587 23%, $backgroundcolor));
     border-bottom: medium none;
     .navbar-brand { 
         color: #DEDEDE;
@@ -104,7 +103,6 @@ $backgroundcolor: #002c61;
             }
         }
         .dropdown-menu {
-            background: #0B3B76; 
             font-size: 12px;
             li {
                 &.divider {
@@ -139,15 +137,7 @@ $backgroundcolor: #002c61;
    margin: 0 !important;
 }
 
-.sidebar-background { 
-    background: $backgroundcolor; 
-    .primary-sidebar-background {
-        background: $backgroundcolor; 
-    }
-}
-
 .primary-sidebar { 
-    background: $backgroundcolor; 
     .nav {
         > li {
             border-bottom: medium none;
@@ -272,15 +262,9 @@ $backgroundcolor: #002c61;
 
 
 /* Log In */
-.login .btn-blue { 
-    @include background(linear-gradient(#3793ce 24%, #2674a7 100%));
-}
-
 .login .box-header { 
-    @include background(linear-gradient(#3793ce 24%, #2674a7 100%));
     > div {
         margin: 1px; 
-        border: 1px solid #5AABE0;
     }
     .title {
         color: #FFF; 
@@ -332,13 +316,7 @@ $backgroundcolor: #002c61;
 #breadcrumbs .breadcrumb-button { 
     cursor: default; 
     &.blue {
-        @include background(linear-gradient(#3793ce, #2674a7));
         text-shadow: none;
-        .breadcrumb-arrow { 
-            span { 
-                @include background(linear-gradient(-60deg, #2674a7, #3793ce));
-            }
-        }
         .nav-link { display: inline-block; }
     }
 }
@@ -776,8 +754,6 @@ $backgroundcolor: #002c61;
             left: -7px; 
         }
     }
-
-    
 }
 
 .padding-modifier {
@@ -2234,7 +2210,6 @@ $brochure-width: 1200px;
             top: 1px;
         }
         &[active="true"]{  
-            color: #4297C2;
             cursor:  default;
             .icon-circle-arrow-right {
                 opacity: 1;
@@ -2311,7 +2286,6 @@ $brochure-width: 1200px;
         }
         &:hover {
             figure {
-                background-color: rgba(64, 151, 194, 0.8);
                 @include box-shadow (0px 0px 8px #ddd);
                 .inside-flyer {
                     background-color: rgba(255, 255, 255, 1);
@@ -2319,20 +2293,16 @@ $brochure-width: 1200px;
             }
             .dimensions {
                 opacity: 1;
-                color: rgb(64, 151, 194);
             }
         }
         &[active="true"]{
             figure {
-                background-color: rgba(64, 151, 194, 0.8);
-                @include box-shadow (0px 0px 8px rgba(64, 151, 194, 0.8));
                 .inside-flyer {
                     background-color: rgba(255, 255, 255, 1);
                 }
             }
             .dimensions {
                 opacity: 1;
-                color: rgb(64, 151, 194);
             }
         }
     }
@@ -2417,12 +2387,12 @@ $brochure-width: 1200px;
         }
     }
 
-        .document-option { 
-            background: url("../images/controls.png") center center no-repeat;
-            display:inline-block;
-            width: 32px;
-            height: 32px;
-        }
+    .document-option { 
+        background: url("../images/controls.png") center center no-repeat;
+        display:inline-block;
+        width: 32px;
+        height: 32px;
+    }
 
     .document-suboptions {
         padding: 10px 0 0 10px;
@@ -2432,23 +2402,18 @@ $brochure-width: 1200px;
         @include border-radius(0 2px 2px 0);
     }
 
-        .document-suboption { 
-            display: none;
-            &[active="true"]{
-                display:inline-block;
-            }
-            > li { 
-            margin-bottom: 5px;
-            }
-            a {
-                &:hover, &[active="true"] {
-                    color: #4297C2;
-                }
-            }
-            .hidden-option {
-                display: none;
-            }
+    .document-suboption { 
+        display: none;
+        &[active="true"]{
+            display:inline-block;
         }
+        > li { 
+        margin-bottom: 5px;
+        }
+        .hidden-option {
+            display: none;
+        }
+    }
 
     .option-header { background-position: 0      0; }
     .option-images { background-position: -32px  0; }
@@ -2906,9 +2871,6 @@ $brochure-width: 1200px;
             }
             &:last-child {
                 padding-left: 5px;
-            }
-            &[active="true"]{
-                color: #4297C2;
             }
         }
     } 
@@ -3835,11 +3797,6 @@ $brochure-width: 1200px;
             vertical-align: middle;
             padding-bottom: 60px;
         }
-        &[position="right"]{
-            @include transition(all 1s ease-out);
-            @include translate(300%);
-            opacity: 0;
-        }
     }
     .logo-wrapper {
         text-align: center;
@@ -3859,24 +3816,6 @@ $brochure-width: 1200px;
         padding: 0;
         overflow-y: auto;
         overflow-x: hidden;
-        &.no-overflow {
-            overflow: hidden;
-            .themes-wrapper {
-                overflow-y: auto;
-            }
-            .preview-overflow {
-                overflow-y: auto;
-                height: 100%;
-                &.smaller {
-                    height: calc(100% - 44px);
-                }
-                .disclaimer {
-                    padding-bottom: 5px;
-                    margin-bottom: 5px;
-                    margin-left: 15px;
-                }
-            }
-        }
         .drag-add__container {
             float: left;
             cursor: pointer;
@@ -4222,7 +4161,50 @@ $brochure-width: 1200px;
     .step-three {
         display: none;
     }
-    .step-3 {
+    [step="2"] {
+        .modal-body {
+            overflow: hidden;
+            .preview-overflow {
+                overflow-y: auto;
+                height: 100%;
+                &.smaller {
+                    height: calc(100% - 44px);
+                }
+                .disclaimer {
+                    padding-bottom: 5px;
+                    margin-bottom: 5px;
+                    margin-left: 15px;
+                }
+            }
+            .themes-wrapper {
+                overflow-y: auto;
+            }            
+        }
+        .step-two {
+            display:block;
+        }
+        .white-bar {
+            @include transition(all 1s ease-out);
+            @include translate(300%);
+            opacity: 0;
+        }
+    }
+    [step="3"] {
+        .modal-body {
+            overflow: hidden;
+            .preview-overflow {
+                overflow-y: auto;
+                height: calc(100% - 44px);
+                .disclaimer {
+                    padding-bottom: 5px;
+                    margin-bottom: 5px;
+                    margin-left: 15px;
+                }
+            }
+        }
+        .step-one, .step-two {
+            display:none;
+        }
         .step-three {
             opacity: 1;
             display: block;
@@ -4243,6 +4225,9 @@ $brochure-width: 1200px;
         }
         .template-wrapper {
             height: calc(100% - 60px);
+        }
+        .toolbar {
+            opacity: 1;
         }
     }
     .edit-preview-wrapper { 

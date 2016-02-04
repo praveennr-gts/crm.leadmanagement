@@ -32,7 +32,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     generateBrochure.editTextButton = '<div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>';
     generateBrochure.paginationCurrentPage = '';
     generateBrochure.lastKnownHeight = '';
-    generateBrochure.themeIdOverride = [288,514,525];// id websites that need theme override
+    generateBrochure.themeIdOverride = [288,514,525,170];// id websites that need theme override -- 170 included for Olive Luxury Real Estate Demo
     generateBrochure.overrideTheme = false;
     generateBrochure.rotation = 0;
     generateBrochure.menuOptions = '';
@@ -1428,6 +1428,10 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                 color = '#FFFFFF';
                 changeColor();
             break;
+            case 170:
+                color = '#6A747C';
+                changeColor();
+            break;
         };
     };
 
@@ -1545,7 +1549,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             };
 
             source.find($(".js-small-image img")).each(function () {
-                me.generateImage(smallImageWidth, smallImageHeight, source.find($(this)).attr("originalImage"), flyer);
+                var url = me.generateImage(smallImageWidth, smallImageHeight, source.find($(this)).attr("originalImage"), flyer);
                 source.find($(this)).attr({
                     "src": url,
                     "width": smallImageWidth,
@@ -1689,7 +1693,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
         //this is available for template 013 for now but it can be used for other templates as well
         //refactor in order to avoid specifying template name
-        if (id == "013" || id == "012" || id == "014" || id == "219" || id == "213" ){
+        if (id == "013" || id == "012" || id == "014" || id == "016" || id == "219" || id == "213" ){
             var template;
             $.ajax({
                 url: "/includes/js/templates/components/"+ id +".txt?v=2.0.1",

@@ -1,0 +1,114 @@
+/*-------- CRM Custom Stylesheet --------*/ 
+@import "compass";
+ 
+ /* THEMES */
+$themes: (
+  blue: #002c61,
+  cabernet: #552347,
+);
+
+@mixin theme($name, $color) {
+  [theme='#{$name}'] {
+    $light-color: adjust-color($color, $red: +66, $green:+107, $blue: +107);
+    .navbar-inverse {
+       @include background(linear-gradient(lighten($color, 10%) 23%, $color));
+    }
+
+    .sidebar-background { 
+        background: $color;
+        .primary-sidebar-background {
+            background: $color;
+        }
+    }
+
+    .primary-sidebar { 
+        background: $color;
+    }
+
+    .dropdown-menu {
+        background: $color; 
+    }
+
+    .fullscreen {
+        .modal-header {
+            background: $color;
+        }
+    }
+
+    .login .btn-blue, 
+    .login .box-header { 
+        @include background(linear-gradient(adjust-color($color, $red: +55, $green:+107, $blue: +109) 23%, adjust-color($color, $red: +38, $green:+72, $blue: +70)));
+    }
+
+    .login .box-header { 
+        > div {
+            border: 1px solid adjust-color($color, $red: +90, $green:+127, $blue: +127);
+        }
+    }
+
+    .btn{
+        &.btn-blue{
+            border: 1px solid adjust-color($color, $red: +51, $green:+80, $blue: +64);
+            @include box-shadow(0 1px 2px adjust-color($color, $red: +110, $green:+132, $blue: +112) inset);
+            @include background(linear-gradient(top, adjust-color($color, $red: +91, $green:+121, $blue: +106), adjust-color($color, $red: +61, $green:+104, $blue: +95)));
+        }
+    }
+
+    /* Dashboard */
+    #breadcrumbs .breadcrumb-button { 
+        &.blue {
+            @include background(linear-gradient(adjust-color($color, $red: +55, $green:+103, $blue: +109), adjust-color($color, $red: +38, $green:+72, $blue: +70)));
+            .breadcrumb-arrow { 
+                span { 
+                    @include background(linear-gradient(-60deg, adjust-color($color, $red: +38, $green:+72, $blue: +70), adjust-color($color, $red: +55, $green:+103, $blue: +109)));
+                    @include box-shadow(1px -1px 0px adjust-color($color, $red: +117, $green:+109, $blue: +78), 1px -1px 1px adjust-color($color, $red: +69, $green:+124, $blue: +134));
+                }
+            }
+            .breadcrumb-label {
+                border-bottom: 1px solid adjust-color($color, $red: +62, $green:+93, $blue: +88);
+                border-left: 1px solid adjust-color($color, $red: +96, $green:+117, $blue: +105);
+                border-top: 1px solid adjust-color($color, $red: +115, $green:+128, $blue: +111);
+            }
+        }
+    }
+
+    .document-suboption a { 
+        &:hover, &[active="true"] {
+            color: $light-color;
+        }
+    }
+    .document-type { 
+        &[active="true"]{  
+            color: $light-color;
+        }
+    }
+    .brochure-preview__title { 
+        &[active="true"]{
+            color: $light-color;
+        }
+    }
+    .common-type {
+        &:hover {
+            figure {
+                background-color: adjust-color($light-color, $alpha: .8);
+            }
+            .dimensions {
+                color: $light-color;
+            }
+        }
+        &[active="true"]{
+            figure {
+                background-color: adjust-color($light-color, $alpha: .8);
+                @include box-shadow (0px 0px 8px adjust-color($light-color, $alpha: .8));
+            }
+            .dimensions {
+                color: $light-color;
+            }
+        }
+    }
+  }
+}
+
+@each $key, $value in $themes {
+  @include theme($key, $value);
+}

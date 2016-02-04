@@ -516,7 +516,7 @@
                                         <img width="100%" src="{{img}}" style="min-height:200px;"/>
                                     {{/img}}
                                     {{^img}}
-                                        <img width="100%" src="https://s3.amazonaws.com/xcelerate-us/media/502e51ec-b4d9-47b2-bdab-bd14aa227bc6.png" style="min-height:200px;"/>
+                                        <img width="100%" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/no-video.png" style="min-height:200px;"/>
                                     {{/img}}
                                 </a>
                             </td>
@@ -535,5 +535,47 @@
                 </div>
             </div>
         </body>
+    </script>
+<%={{ }}=%>
+
+{{=<% %>=}}
+    <script type="text/mustache-template" class="js-blue-wrapper">
+        <div class="edit-container js-edit-container">
+            <div class="icon-wrap">
+                <a class="drag icon js-drag-section"></a>
+                <a class="edit icon js-edit-section"></a>
+                <a class="delete icon js-delete-section"></a>
+            </div>
+        </div>
+    </script>
+
+    <script type="text/mustache-template" class="js-image-template">
+        <li class="image-container">
+            {{#preloader}}
+                <i class="icon-spinner icon-spin js-loader"></i>
+            {{/preloader}}
+            {{#element}}
+            <div class="thumb">
+                <div class="centered">
+                    <img data-id="{{IdFile}}" src="{{Url}}" name="{{FileName}}">
+                </div>
+            </div>
+            <div class="image-container__wrap">
+                <div class="icon-wrapper js-select-photo">
+                    <a class="js-select-photo" title="Select" data-id="{{IdFile}}">
+                        <i class="icon-arrow-up"></i>
+                    </a>
+                </div>
+                <div class="photo-name js-select-photo">
+                    <div class="name js-name">{{FileName}}</div>
+                </div>
+                <div class="icon-wrapper">
+                    <a class="js-delete-photo" title="Delete" data-id="{{IdFile}}">
+                        <i class="icon-trash"></i>
+                    </a>
+                </div>
+            </div>
+            {{/element}}
+        </li>
     </script>
 <%={{ }}=%>

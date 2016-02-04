@@ -18,7 +18,7 @@
   <script src="https://www.facebook.com/assets.php/en_US/sdk.js" async></script>
 </head>
 
-<body id="pageContent">
+<body id="pageContent" class="js-website-theme" theme="{{theme}}">
   <script src="/includes/js/libs/application-min.js" type="text/javascript"></script>
   <script src="/includes/js/custom/extension.js" type="text/javascript"></script>
 
