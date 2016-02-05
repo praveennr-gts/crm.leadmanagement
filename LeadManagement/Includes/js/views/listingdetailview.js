@@ -37,20 +37,23 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              api.getListing({ "idlisting": api.getViewCache("idListing"), type: api.getViewCache("listingType") }, function (response) {
                  if (response.Status) {
                      var listingResult = response.Data.listing;
-                     console.log(listingResult);
+                     //console.log(listingResult);
                      api.getListingRawDataById({ "idlisting": api.getViewCache("idListing").indexOf("-expired") > 0 ? api.getViewCache("idListing").split("-expired")[0] : api.getViewCache("idListing") }, function (rawDataResponse) {
-                         console.log(rawDataResponse.Data);
+                         //console.log(rawDataResponse.Data);
                          api.setViewCache("rawData", rawDataResponse.Data);
 
                          var showingPermissions;
                          var enableListingWorkflow = false;
                          var adminOrListingAgent = false;
-
+                         var listingAgent = false;
                          if (listingResult.IdAgents && listingResult.IdAgents != '') {
-                             adminOrListingAgent = (api.getUserType() == "Broker" || listingResult.IdAgents.indexOf(api.getIdUser()) > -1);
+                             listingAgent = listingResult.IdAgents.indexOf(api.getIdUser()) > -1;
+                             adminOrListingAgent = api.getUserType() == "Broker" || listingAgent;
                          }
-                        
-                         if (adminOrListingAgent) $("#btn_propertyWebsite").parent().show();
+
+
+                         if (api.getViewCache("addon").getPropertyWebsiteSettings((api.getUserType() == "Broker"), listingAgent))
+                             $("#btn_propertyWebsite").parent().show();
 
                          if (options.enableShowings && (adminOrListingAgent || options.allowAgentAccessBrokerListings)) {
                              showingPermissions = PermissionsEnum.FULL;
@@ -74,14 +77,15 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: $.extend({}, {
                              enableShowings: (showingPermissions == PermissionsEnum.FULL),
                              enableListingWorkflow: enableListingWorkflow,
-                             enablePropertyWebsite: adminOrListingAgent && config.enablePropertyWebsite,
+                             enablePropertyWebsite: api.getViewCache("addon").getPropertyWebsiteSettings((api.getUserType() == "Broker"), listingAgent),
                              sellers: api.getViewCache("addon").getListingSeller(),
                              dateavailable: api.getViewCache("addon").getListingRawDateAvailable
                          }, listingResult)
                          });
 
                          $("#dataListing").html(listinghtml);
-
+                         console.log(showingPermissions);
+                         console.log(config);
                          if (config.enableListingImpression && showingPermissions == PermissionsEnum.FULL) {
                              getListingImpressions(2); //initial mode...monthly impression data
                          }
@@ -113,6 +117,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          if (showingPermissions != PermissionsEnum.FULL) {
                              $("#btn_addShowing").parent().hide();
                          }
+
                          if (showingPermissions == PermissionsEnum.NONE) {
                              $("#btn_printShowing").parent().hide();
                          }
@@ -120,9 +125,14 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          // admin could print brochure for all properties
                          // agents could print brochure for broker listings
                          // for Warren Lewis etc, MLS listings might not be categorized as Broker Listings, so use IdAgents as backup
+
                          if (showingPermissions == PermissionsEnum.FULL || listingResult.IsBrokerListing || (listingResult.IdAgents && listingResult.IdAgents != '')) {
                              $("#btn_generateBrochure").parent().show();
                          }
+                         
+
+                         //special case for BHHS Results
+                         api.getViewCache("addon").overridePrintBrochureSettings((api.getUserType() == "Broker"));
 
                          showingManager.render($("#dataListing"), $.extend({}, { Permissions: showingPermissions }, listingData));
 
@@ -151,7 +161,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              api.getViewCache("addon").init();
              var listingType = ListingTypeEnum.ACTIVE;
              api.setViewCache("idListing", options["id"]);
-             
+
              if (options["id"].indexOf("expired") > -1) {
                  listingType = ListingTypeEnum.EXPIRED;
              } else if (options["id"].indexOf("pocket") > -1) {
@@ -163,8 +173,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                  api.setViewCache("idListing", options["id"].split("-offline")[0]);
              }
              api.setViewCache("listingType", listingType);
-             
-             
+
+
              var getListingImpressions = $.proxy(this.getListingImpressions, this);
              var getListingImpressionsChart = $.proxy(this.getListingImpressionsChart, this);
 
@@ -270,9 +280,15 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              "click #btn_propertyWebsite": "getPropertyWebsite",
              "click #btn_printSellerReport": "printSellerReport",
              "click #btn_workflow": "addDripCampaign",
-             "click .edit-event": "editEvent"
+             "click .edit-event": "editEvent",
+             "click #btn_addEvent": "addListingCalendarEvent"
          },
-
+         addListingCalendarEvent: function () {
+             calendarManager.addEvent(
+               $.proxy(this.getListingCalendarEvents, this),
+                { ListingTitle: api.getViewCache("addressDisplay"), IdListing: api.getViewCache("idListing") }
+            );
+         },
          editListingExpenses: function () {
              var showListingExpenses = $.proxy(this.showListingExpenses, this);
              var data = api.getViewCache("listingExpenseData");

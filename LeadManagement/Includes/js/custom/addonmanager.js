@@ -94,6 +94,12 @@ define(["config", "api"], function (config, api) {
             },
             displayListingDetailCREST: function () {
                 return null;
+            },
+            getPropertyWebsiteSettings: function (isAdmin, isListingAgent) {
+                return (isAdmin || isListingAgent) && config.enablePropertyWebsite;
+            },
+            overridePrintBrochureSettings: function (isAdmin) {
+                return false;
             }
         },
         pocketlistingdetailview: {

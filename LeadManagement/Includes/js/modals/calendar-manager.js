@@ -18,7 +18,9 @@
             "leadName":"",
             "isPrivate": "N",
             "startTime": "9:00 AM",
-            "endTime": "9:30 AM"
+            "endTime": "9:30 AM", 
+            "ListingTitle":"",
+            "IdListing":""
         }, options);
 
         api.setViewCache("add", true);
@@ -44,7 +46,8 @@
                 formData = $.extend({}, formData, {
                     "title": formData.eventTitle,
                     "startDate": formData.date + " " + formData.startTime,
-                    "endDate": formData.date + " " + formData.endTime
+                    "endDate": formData.date + " " + formData.endTime,
+                    "IdListing": modalOptions.IdListing
                 });
                 console.log(formData);
                 api.addCalendarEvent(formData, function (result) {

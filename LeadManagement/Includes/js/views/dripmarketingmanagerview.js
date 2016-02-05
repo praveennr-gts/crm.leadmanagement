@@ -316,7 +316,7 @@
                                 });
                             } else {
                                 var params = {
-                                    "IdCalendarEvent": o.calendarEventDetails.IdCalendarEvent,
+                                    "idevent": o.calendarEventDetails.IdCalendarEvent,
                                     "title": modal.find('.js-title').val(),
                                     "description": modal.find('.js-description').val()
                                 };
