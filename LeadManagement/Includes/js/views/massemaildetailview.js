@@ -26,7 +26,8 @@
                             var impressions = response.Data.impressions;
                             var impressionlinks = response.Data.impressionlinks;
                             var impressioncontacts = response.Data.impressioncontacts;
-
+                            var openedContacts = response.Data.opened;
+                            
                             var statsdata = {};
 
                             statsdata["Impressions"] = [];
@@ -63,6 +64,14 @@
                             statsdata["EmailSent"] = result; //all users
                             statsdata["EmailOpened"] = result.filter(function (item) {
                                 return (item.ValidationStatus == 1 || item.ValidationStatus == 10);
+                            });
+
+
+                            $.each(statsdata["EmailOpened"], function (ind, ele) {
+                                var opencount = openedContacts.filter(function (contact) {
+                                    return contact.IdContact == ele.IdContact;
+                                });
+                                ele.openCount = opencount.length;
                             });
 
                             statsdata["EmailClicked"] = result.filter(function (item) {
@@ -289,7 +298,6 @@
             if (name == "email-clicked") {
 
                 $("#impressions").show();
-                //$(".contactimpressions[data-ref='All']").show();
                 this.showContactImpressions();
 
             } else {
@@ -298,6 +306,13 @@
                 $(".contactimpressions").hide();
                 $(".email-clicked .col-sm-3").show();
                 $(".btn-lead-detail").parent().show();
+                
+                if(name=="email-opened") {
+                    $(".contactopen").show();
+                } else {
+                    $(".contactopen").show();
+                }
+                
             }
 
             var html = $target.find("a").data("email");

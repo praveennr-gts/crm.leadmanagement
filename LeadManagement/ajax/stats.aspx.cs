@@ -191,7 +191,18 @@ namespace LeadManagement.Includes.ajax
                         curLoginUser.GetMassEmailUserStatusDetail(ActionParameters.GetInt("IdCampaign"));
                         DataRowCollection impressions = CampaignController.GetCampaignEmailImpressions(ActionParameters.GetInt("idcampaign"));
                         List<DataRow> impressionsData = impressions.OfType<DataRow>().ToList();
-                        var rows = impressionsData.Select(
+                        //1 -- is opened
+                        //10-- is clicked
+
+                        var rowsOpened = impressionsData.Where(R => Convert.ToInt32(R["ValidationStatus"]) == 1).Select(
+                           R =>
+                           new
+                           {
+                               IdContact = Convert.ToInt32(R["IdContact"]),
+                               Name = Convert.ToString(R["Name"])
+                           }).ToList();
+
+                        var rows = impressionsData.Where(R => Convert.ToInt32(R["ValidationStatus"]) == 10).Select(
                             R =>
                             new
                                 {
@@ -203,12 +214,15 @@ namespace LeadManagement.Includes.ajax
                         List<string> urls =  impressionsData.Select(R => Convert.ToString(R["ClickThroughURL"])).Distinct().ToList();
                         List<int> contacts =  impressionsData.Select(R => Convert.ToInt32(R["IdContact"])).Distinct().ToList();
 
+                       
+
                         actionResult = new ProcessActionResult { Status = true, Data = new
                                                                                            {
                                                                                                massEmailStats = massEmailStats.ToArray(),
                                                                                                impressions = rows,
                                                                                                impressionlinks = urls,
-                                                                                               impressioncontacts = contacts
+                                                                                               impressioncontacts = contacts,
+                                                                                               opened = rowsOpened
                                                                                                }
                                                                                             };
                         returnValue = LeadManagementHelper.Serialize(actionResult);

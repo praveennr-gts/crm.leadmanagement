@@ -167,6 +167,9 @@
                                 {{#EmailOpened}}
                                 <div class="col-sm-3">
                                     <a class="btn-lead-detail" href="/{{Detail}}/{{IdLeadOrContact}}" target="_blank" >{{Name}}</a>
+                                    {{#openCount}}
+                                        <span class="contactopen label label-gray">{{openCount}}</span>
+                                    {{/openCount}}
                                 </div>
                                 {{/EmailOpened}}
                             </div>
