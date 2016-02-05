@@ -51,12 +51,12 @@
                 </div>
                 {{/enableShowings}}
 
-                <div class="col-sm-2 action-nav-button">
+                <!--div class="col-sm-2 action-nav-button">
                     <a href="javascript:void(0);" id="btn_addEvent">                      
                         <span>Add Calendar Event</span>
                     </a>
                     <span class="triangle-button grey"><i class="icon-calendar"></i></span>
-                </div>
+                </div-->
 
                 <div class="col-sm-2 action-nav-button">
                     <a href="javascript:void(0);" id="btn_addDeal">                      
