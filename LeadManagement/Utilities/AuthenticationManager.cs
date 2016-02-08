@@ -65,7 +65,7 @@ namespace Gabriels.CRM.LeadManagement
                         bool googleSyncEnabled = Convert.ToString(record["GoogleSyncEnabled"]) == "Y";
                         int idPermissionGroup = Convert.ToInt32(record["IdPermissionGroup"]);
                         string restrictedViews = Convert.ToString(record["RestrictedViews"]);
-
+                        string idNotificationPreference = Convert.ToString( record["IdNotificationPreference"]);
                         Website website = LeadManagementHelper.GetAccountWebsite(idAccountGroup, idAccount);
 
                         if (website != null)
@@ -80,12 +80,12 @@ namespace Gabriels.CRM.LeadManagement
                                         user =
                                             (ILoginUser)
                                             new Broker(idAccountGroup, idAccount, email, token, idPermissionGroup, restrictedViews, facebookUrl, twitterUrl,
-                                                       linkedInUrl, leadRoutingEnabled, website, recordType, featureConfiguration, googleSyncEnabled, templateHeaderLogo);
+                                                       linkedInUrl, leadRoutingEnabled, website, recordType, featureConfiguration, googleSyncEnabled, templateHeaderLogo, idNotificationPreference);
                                      break; 
                                     }
                                    
                                 case RecordType.Agent:
-                                    user = (ILoginUser)new Agent(idAccountGroup, idRecord, idAccount, token, idPermissionGroup, restrictedViews, email, facebookUrl, twitterUrl, linkedInUrl, leadRoutingEnabled, website, featureConfiguration, googleSyncEnabled, templateHeaderLogo);
+                                    user = (ILoginUser)new Agent(idAccountGroup, idRecord, idAccount, token, idPermissionGroup, restrictedViews, email, facebookUrl, twitterUrl, linkedInUrl, leadRoutingEnabled, website, featureConfiguration, googleSyncEnabled, templateHeaderLogo, idNotificationPreference);
                                     break;
                                
 
@@ -222,7 +222,8 @@ namespace Gabriels.CRM.LeadManagement
             string Email = null, 
             string Password = null, 
             string FacebookUrl = null, 
-            string TwitterUrl = null, 
+            string TwitterUrl = null,
+            string IdNotificationPreference = null,
             string LinkedInUrl = null, 
             string AuthenticationToken = null,
             string GoogleSyncEnabled = null, 
@@ -241,14 +242,14 @@ namespace Gabriels.CRM.LeadManagement
                                                                      : null),
                                                 new SqlParameter("@FacebookUrl", FacebookUrl),
                                                 new SqlParameter("@TwitterUrl", TwitterUrl),
+                                                new SqlParameter("@IdNotificationPreference" , IdNotificationPreference),
                                                 new SqlParameter("@LinkedInUrl", LinkedInUrl),
                                                 new SqlParameter("@AuthenticationToken", AuthenticationToken),
                                                 new SqlParameter("@GoogleSyncEnabled", GoogleSyncEnabled),
                                                 new SqlParameter("@GoogleSyncAccessToken", GoogleSyncAccessToken),
                                                 new SqlParameter("@GoogleSyncExpirationDate", GoogleSyncExpirationDate),
                                                 new SqlParameter("@GoogleSyncRefreshToken", GoogleSyncRefreshToken),
-                                                new SqlParameter("@LeadRoutingEnabled", LeadRoutingEnabled),
-                                                
+                                                new SqlParameter("@LeadRoutingEnabled", LeadRoutingEnabled)
                                             };
                                                
             try

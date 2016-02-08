@@ -20,8 +20,8 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Constructor
-        public Agent(int IdAccountGroup, string IdAgent, int IdAccount, string Token, int IdPermissionGroup, string RestrictedViews, string UserEmail, string UserFacebookUrl, string UserTwitterUrl, string UserLinkedInUrl, string UserLeadRoutingEnabled, Website Website, String FeatureConfiguration, bool GoogleSyncEnabled, string TemplateHeaderLogo)
-            : base(IdAccountGroup, IdAgent, IdAccount, UserEmail, Token, IdPermissionGroup, RestrictedViews, UserFacebookUrl, UserTwitterUrl, UserLinkedInUrl, UserLeadRoutingEnabled, Website, RecordType.Agent, FeatureConfiguration, GoogleSyncEnabled, TemplateHeaderLogo)
+        public Agent(int IdAccountGroup, string IdAgent, int IdAccount, string Token, int IdPermissionGroup, string RestrictedViews, string UserEmail, string UserFacebookUrl, string UserTwitterUrl, string UserLinkedInUrl, string UserLeadRoutingEnabled, Website Website, String FeatureConfiguration, bool GoogleSyncEnabled, string TemplateHeaderLogo, string IdNotificationPreference)
+            : base(IdAccountGroup, IdAgent, IdAccount, UserEmail, Token, IdPermissionGroup, RestrictedViews, UserFacebookUrl, UserTwitterUrl, UserLinkedInUrl, UserLeadRoutingEnabled, Website, RecordType.Agent, FeatureConfiguration, GoogleSyncEnabled, TemplateHeaderLogo, IdNotificationPreference)
         { }
         #endregion
 

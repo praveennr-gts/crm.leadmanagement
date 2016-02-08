@@ -812,13 +812,16 @@ namespace Gabriels.CRM.LeadManagement
 
         #region workflowtasks
 
-        public static List<WorkflowTask> GetDripMarketingCampaignById(int IdCampaign)
+        public static List<WorkflowTask> GetDripMarketingCampaignById(int IdCampaign, int IdAccount, int IdAccountGroup, string IdAgent)
         {
             List<WorkflowTask> tasks = new List<WorkflowTask>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                
-                                                new SqlParameter("@IdCampaign", IdCampaign), 
+                                                new SqlParameter("@IdCampaign", IdCampaign),
+                                                new SqlParameter("@IdAccount", IdAccount), 
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup), 
+                                                new SqlParameter("@IdAgent", IdAgent) 
                                             };
             try
             {

@@ -158,6 +158,7 @@ namespace Gabriels.CRM.LeadManagement
         public string LoginUserEndecaId { get; set; }
         public string LeadRoutingEnabled { get; set; }
         public string HeaderLogo { get; set; }
+        public string IdNotificationPreference { get; set; }
 
         #endregion
 
@@ -178,7 +179,8 @@ namespace Gabriels.CRM.LeadManagement
                                 RecordType RecordType,
                                 string Configuration = null,
                                 bool GoogleSyncEnabled = false,
-                                string TemplateHeaderLogo = "")
+                                string TemplateHeaderLogo = "",
+                                string IdNotificationPreference = "1")
         {
             _Website = Website;
             _idAccount = IdAccount;
@@ -269,6 +271,7 @@ namespace Gabriels.CRM.LeadManagement
             FacebookUrl = UserFacebookUrl;
             TwitterUrl = UserTwitterUrl;
             LinkedInUrl = UserLinkedInUrl;
+            this.IdNotificationPreference = IdNotificationPreference;
             _Configuration = new Configuration(Configuration, Website.IdWebsite);
             HeaderLogo = TemplateHeaderLogo;
             _googleSyncEnabled = GoogleSyncEnabled;
@@ -1050,7 +1053,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public List<WorkflowTask> GetDripMarketingCampaignById(int IdCampaign)
         {
-            return CampaignController.GetDripMarketingCampaignById(IdCampaign);
+            return CampaignController.GetDripMarketingCampaignById(IdCampaign, IdAccount, IdAccountGroup, this.UserType==UserType.Agent?IdUser:null);
         }
 
         public List<ListingSearchCampaign> GetListingSearches()
@@ -1677,6 +1680,7 @@ namespace Gabriels.CRM.LeadManagement
                         DataRow appUser = AuthenticationManager.UpdateAppUser(Email, Parameters.GetString("password"),
                                                                               Parameters.GetString("facebookurl"),
                                                                               Parameters.GetString("twitterurl"),
+                                                                              Parameters.GetString("IdNotificationPreference"),
                                                                               Parameters.GetString("linkedinurl"),
                                                                               LeadRoutingEnabled: Parameters.GetString("LeadRoutingEnabled"));
                         if (appUser != null)
@@ -1685,6 +1689,7 @@ namespace Gabriels.CRM.LeadManagement
                             FacebookUrl = Parameters.GetString("facebookurl");
                             TwitterUrl = Parameters.GetString("twitterurl");
                             LinkedInUrl = Parameters.GetString("linkedinurl");
+                            IdNotificationPreference = Parameters.GetString("IdNotificationPreference");
                             LeadRoutingEnabled = Parameters.GetString("LeadRoutingEnabled");
                         }
                         message = (status) ? "" : "Error Updating Profile";

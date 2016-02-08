@@ -103,7 +103,8 @@ namespace LeadManagement
                                     LinkedInUrl = curLoginUser.LinkedInUrl,
                                     IdWebsite = curLoginUser.Website.IdWebsite,
                                     IdPermissionGroup = curLoginUser.IdPermissionGroup,
-                                    TemplateHeaderLogo = curLoginUser.HeaderLogo
+                                    TemplateHeaderLogo = curLoginUser.HeaderLogo,
+                                    IdNotificationPreference = curLoginUser.IdNotificationPreference
 
                                 };
 

@@ -62,8 +62,9 @@
                         </div>
 						{{/allowGoogleSync}}            						
                     </div>
-					{{^isAdmin}}
+					
                     <div class ="row">
+                        {{^isAdmin}}
                         <div class="col-lg-6">
                             <label>Lead Routing Participation:</label>
                             <select class="uniform" name="LeadRoutingEnabled">
@@ -71,8 +72,16 @@
                                 <option value="N">Inactive</option>
                             </select>                            
                         </div>
+                        {{/isAdmin}} 
                     </div> 
-					{{/isAdmin}}     
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <label>Notification Preference</label>
+                            <div><input type="checkbox" class="icheck" id="email"> <label class="text-info">Email</label></div>
+                            <div><input type="checkbox" class="icheck" id="sms"> <label class="text-info">SMS</label></div>
+                            <input type="hidden" name="IdNotificationPreference" id="IdNotificationPreference" value=""/>
+                        </div>
+                    </div> 
                 </form>
             </div>
             <div class="modal-footer">

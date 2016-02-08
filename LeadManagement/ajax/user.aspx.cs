@@ -147,7 +147,8 @@ namespace LeadManagement.Includes.ajax
                                 GoogleSyncEnabled = curLoginUser.GoogleSyncEnabled,
                                 LeadRoutingEnabled = curLoginUser.LeadRoutingEnabled,
                                 IdWebsite = curLoginUser.Website.IdWebsite,
-                                TemplateHeaderLogo = curLoginUser.HeaderLogo
+                                TemplateHeaderLogo = curLoginUser.HeaderLogo,
+                                IdNotificationPreference = curLoginUser.IdNotificationPreference
                             };
                         actionResult = new ProcessActionResult { Status = true, Data = new { user = currUserDetailDataObject } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -171,7 +172,8 @@ namespace LeadManagement.Includes.ajax
                                 TwitterUrl = curLoginUser.TwitterUrl,
                                 FacebookUrl = curLoginUser.FacebookUrl,
                                 LinkedInUrl = curLoginUser.LinkedInUrl,
-                                LeadRoutingEnabled = curLoginUser.LeadRoutingEnabled
+                                LeadRoutingEnabled = curLoginUser.LeadRoutingEnabled,
+                                IdNotificationPreference = curLoginUser.IdNotificationPreference
                             };
 
                         actionResult.Data = new {user = currUserDetailDataObject};

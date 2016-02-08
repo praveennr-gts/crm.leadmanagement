@@ -211,12 +211,13 @@
         });
 
         $("#Profile").on("click", function () {
+
             api.getUserDetail(function (result) {
 
                 var modal = UIManager.loadModal(
                     'modal-profile',
                     $.extend(result, { isAdmin: result.UserType == "Broker" }, config),
-                    { password: "", LeadRoutingEnabled: result.LeadRoutingEnabled },
+                    { password: "", LeadRoutingEnabled: result.LeadRoutingEnabled, IdNotificationPreference: result.IdNotificationPreference },
                     function (formData, modalComplete) {
                         if ($("#txtPassword").val().length > 0 && $("#txtPassword").val().length < 7) {
                             $("#txtPassword").validationEngine('showPrompt', '* Min 7 characters', 'load');
@@ -227,7 +228,42 @@
                         });
                     }, true);
 
+                modal.find("#email").iCheck("uncheck");
+                modal.find("#sms").iCheck("uncheck");
+
+                //1 - email
+                //2 - sms
+                //3 - both
+                if ((parseInt(result.IdNotificationPreference) & 1) == 1) {
+                    modal.find("#email").iCheck("check");
+                }
+                if ((parseInt(result.IdNotificationPreference) & 2) == 2) {
+                    modal.find("#sms").iCheck("check");
+                }
+
+
                 if (!modal.loaded) {
+                    modal.on("ifChanged", "#email", function () {
+                        console.log("email" + $(this).prop("checked"));
+                        if ($(this).prop("checked")) {
+                            $("#IdNotificationPreference").val(parseInt($("#IdNotificationPreference").val()) + 1);
+                            
+                        } else {
+                            $("#IdNotificationPreference").val(parseInt($("#IdNotificationPreference").val()) -1);
+                        }
+                        console.log( $("#IdNotificationPreference").val());
+
+                    });
+                    modal.on("ifChanged", "#sms", function () {
+                        console.log("sms");
+                        if ($(this).prop("checked")) {
+                            $("#IdNotificationPreference").val(parseInt($("#IdNotificationPreference").val()) + 2);
+                        } else {
+                            $("#IdNotificationPreference").val(parseInt($("#IdNotificationPreference").val()) - 2);
+                        }
+                        console.log($("#IdNotificationPreference").val());
+                    });
+
                     modal.on("click", "#googleSync", function () {
                         var consentWindow = window.open('/auth', 'AuthenticateGoogleSync', "width=600, height=600, scrollbars=no");
                         modal.modal('hide');

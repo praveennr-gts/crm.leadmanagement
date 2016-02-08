@@ -28,6 +28,7 @@ namespace Gabriels.CRM.LeadManagement
         string FacebookUrl { get; }
         string TwitterUrl { get; }
         string LinkedInUrl { get;  }
+        string IdNotificationPreference { get; }
         Website Website { get; }
         string HeaderLogo { get; }
         string PropertyWebsiteURL { get; }
