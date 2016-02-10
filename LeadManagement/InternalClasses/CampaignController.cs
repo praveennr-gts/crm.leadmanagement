@@ -529,6 +529,8 @@ namespace Gabriels.CRM.LeadManagement
         /// <summary>
         /// Adds New Lead Campaign
         /// </summary>
+        /// <param name="IdAccount"></param>
+        /// <param name="IdAccountGroup"></param>
         /// <param name="IdLead"></param>
         /// <param name="Id"></param>
         /// <param name="Name"></param>
@@ -547,7 +549,9 @@ namespace Gabriels.CRM.LeadManagement
         /// <param name="SearchAddress"></param>
         /// <param name="SerializedFilters"></param>
         /// <returns></returns>
-        public static int AddLeadCompaign(int IdLead, 
+        public static int AddLeadCompaign(int IdAccount, 
+                                            int IdAccountGroup, 
+                                            int IdLead, 
                                             string Id, 
                                             string Name, 
                                             int Mode, 
@@ -590,6 +594,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@SearchPriceMin", priceMin),
                                                 new SqlParameter("@SearchPriceMax", priceMax),
                                                 new SqlParameter("@SerializedFilters", SerializedFilters),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                 new SqlParameter("@CreatedBy", Id )
                                             };
             try
@@ -669,7 +674,6 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow),
                                                 new SqlParameter("@CreatedBy ", CreatedBy),
                                                 new SqlParameter("@StartDate ", StartDate),
-
                                                 new SqlParameter("@IdListing", IdListing),
                                                 new SqlParameter("@IdAccount", IdAccount),
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
@@ -781,12 +785,14 @@ namespace Gabriels.CRM.LeadManagement
 
             return userGroups;
         }
-        public static int AddMassEmailCampaign(string CampaignName, string PreviewEmailHTML, string PreviewEmailSubject,  string IdUser)
+        public static int AddMassEmailCampaign(int IdAccount, int IdAccountGroup, string CampaignName, string PreviewEmailHTML, string PreviewEmailSubject,  string IdUser)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@Name", CampaignName ),
                                                 new SqlParameter("@CreatedBy", IdUser ),
+                                                new SqlParameter("@PreviewEmailHTML", PreviewEmailHTML ),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup ),
                                                 new SqlParameter("@PreviewEmailHTML", PreviewEmailHTML ),
                                                 new SqlParameter("@PreviewEmailSubject", PreviewEmailSubject )
                                             };

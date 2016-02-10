@@ -629,7 +629,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         public int AddMassEmailCampaign(string CampaignName, string PreviewEmailHTML = null, string PreviewEmailSubject = null)
         {
-            return CampaignController.AddMassEmailCampaign(CampaignName, PreviewEmailHTML, PreviewEmailSubject, IdUser);
+            return CampaignController.AddMassEmailCampaign(IdAccount, IdAccountGroup, CampaignName, PreviewEmailHTML, PreviewEmailSubject, IdUser);
         }
         public List<WidgetConfig> GetWidgetsConfigurations()
         {
@@ -1597,7 +1597,7 @@ namespace Gabriels.CRM.LeadManagement
                         List<string> regions = new List<string> {idregion, idregioncounty};
                         idregion = String.Join(",", regions.Where(S => !string.IsNullOrWhiteSpace(S)).Distinct().ToArray());
                         
-                        int IdCampaign = CampaignController.AddLeadCompaign(Parameters.GetInt("idlead"), IdUser,
+                        int IdCampaign = CampaignController.AddLeadCompaign(IdAccount, IdAccountGroup,Parameters.GetInt("idlead"), IdUser,
                                                                     Parameters.GetString("name"),
                                                                     Parameters.GetInt("mode"), propertyTypes, lifeStyles,
                                                                     channel, oHouse, datasourcetype,
