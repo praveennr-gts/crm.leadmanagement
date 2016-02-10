@@ -205,6 +205,7 @@ namespace Gabriels.CRM.LeadManagement
                             if (ds.Tables[0].Rows.Count > 0)
                             {
                                 _EneRecord.Add("BrokerName", ds.Tables[0].Rows[0]["BrokerName"].ToString());
+                                _EneRecord.Add("Agent1Name", ds.Tables[0].Rows[0]["BrokerName"].ToString());
                                 _EneRecord.Add("Agent1Phone2", ds.Tables[0].Rows[0]["Agent1Phone2"].ToString());
                                 _EneRecord.Add("BrokerPhonePrimary", ds.Tables[0].Rows[0]["BrokerPhonePrimary"].ToString());
                                 _EneRecord.Add("AddrCountry", ds.Tables[0].Rows[0]["AddrCountry"].ToString());
