@@ -2,15 +2,15 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     var generateBrochure = {};
 
     generateBrochure.documentTypes = [{ Title: "Print Marketing", Subtitle: "Property Flyer, Brochure, Postcards" },
-                                      //{ Title: "Property Brochure", Subtitle: "Folding Print" },
-                                      { Title: "Email Marketing", Subtitle: "Property Campaign, HTML Newsletter"}];
+    //{ Title: "Property Brochure", Subtitle: "Folding Print" },
+                                      {Title: "Email Marketing", Subtitle: "Property Campaign, HTML Newsletter"}];
 
     generateBrochure.menu = [{ option: "Header", class: "option-header" },
                              { option: "Image", class: "option-images" },
                              { option: "Text", class: "option-text" },
                              { option: "Agent", class: "option-agent" },
-                             { option: "Footer", class: "option-footer"},
-                             { option: "Theme",  class: "option-theme"}];
+                             { option: "Footer", class: "option-footer" },
+                             { option: "Theme", class: "option-theme"}];
 
     generateBrochure.steps = [{ value: "Select document type" },
                               { value: "Customize document" },
@@ -28,11 +28,11 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     generateBrochure.agentData = '';
     generateBrochure.agentDataCustom = '';
     //multipleEdits will have inside an array which will be used to store the value of the edited text; structure [{id: 0, data: "data"},{id: 1, data: "data"}] 
-    generateBrochure.flyerContent = { agentDetail: '', propertyDetail: '', multipleEdits: '' }; 
+    generateBrochure.flyerContent = { agentDetail: '', propertyDetail: '', multipleEdits: '' };
     generateBrochure.editTextButton = '<div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>';
     generateBrochure.paginationCurrentPage = '';
     generateBrochure.lastKnownHeight = '';
-    generateBrochure.themeIdOverride = [288,514,525,170];// id websites that need theme override -- 170 included for Olive Luxury Real Estate Demo
+    generateBrochure.themeIdOverride = [288, 514, 525, 170]; // id websites that need theme override -- 170 included for Olive Luxury Real Estate Demo
     generateBrochure.overrideTheme = false;
     generateBrochure.rotation = 0;
     generateBrochure.menuOptions = '';
@@ -65,7 +65,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         me.agentData = agentData;
         me.agentDataCustom = agentDataCustom;
         var modal = UIManager.loadModal('modal-brochure',
-            { 
+            {
                 id: agentData.IdWebsite,
                 title: 'Generate Template',
                 documentTypes: me.documentTypes,
@@ -75,7 +75,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                 enablePremiumBrochureProcessing: config.enablePremiumBrochureProcessing
             },
             modalDefaults, modalCallback);
-        
+
         me.modal = modal;
         modal.modal("show");
         if (!modal.loaded) {
@@ -87,11 +87,14 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
     };
 
-    generateBrochure.encodeImageURL = function (photos){
-        for (i=0; i<photos.length; i++){
-            photos[i].Value = encodeURIComponent(photos[i].Value);
+    generateBrochure.encodeImageURL = function (photos) {
+        //fix to listing enhancement double encoding problem
+        //lets not encode original images.-- Irina
+        var temp = $.extend(true, [], photos);
+        for (i = 0; i < temp.length; i++) {
+            temp[i].Value = encodeURIComponent(temp[i].Value);
         }
-        return photos;
+        return temp;
     };
 
     generateBrochure.selectStep = function (index) {
@@ -131,37 +134,37 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     };
 
     /*generateBrochure.privateTemplates = function (){
-        var me = this;
-        var subtype = $(".js-select-type");
+    var me = this;
+    var subtype = $(".js-select-type");
 
-        subtype.each(function(index) {
-            if ($(this).attr("private") != undefined && $(this).attr("private") != me.agentData.IdWebsite){
-                $(this).hide();
-            }
-        })
+    subtype.each(function(index) {
+    if ($(this).attr("private") != undefined && $(this).attr("private") != me.agentData.IdWebsite){
+    $(this).hide();
+    }
+    })
     };*/
 
-     generateBrochure.privateTemplates = function (){
+    generateBrochure.privateTemplates = function () {
         var me = this;
         var subtype = $(".js-select-type");
 
-        subtype.each(function(index) {
-           
+        subtype.each(function (index) {
+
             var privateId = $(this).attr("private");
             var privateIdsArray = [];
 
-            if(privateId != undefined && privateId.indexOf(",") > -1){
+            if (privateId != undefined && privateId.indexOf(",") > -1) {
                 privateIdsArray = privateId.split(",");
-            }else{
+            } else {
                 privateIdsArray.push(privateId);
             }
-            for(var i = 0; i < privateIdsArray.length; i++){
+            for (var i = 0; i < privateIdsArray.length; i++) {
 
-                if (privateIdsArray[i] != undefined && !(JSON.stringify(privateIdsArray).indexOf( ('"'+(me.agentData.IdWebsite).toString()+'"') )> -1)){
-                   
+                if (privateIdsArray[i] != undefined && !(JSON.stringify(privateIdsArray).indexOf(('"' + (me.agentData.IdWebsite).toString() + '"')) > -1)) {
+
                     $(this).hide();
                 }
-             }
+            }
         })
     };
 
@@ -190,7 +193,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                 //show overlay
                 p.addClass('active');
                 //load Mustache layouts
-                me.getLayouts(me.currentTemplateId); 
+                me.getLayouts(me.currentTemplateId);
 
                 //load template with AJAX
                 $.getScript("/includes/js/templates/" + me.currentTemplateId + '.js')
@@ -214,7 +217,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         //select one document
         subtype.on('click', function (event) {
             me.currentTemplateId = event.currentTarget.id;
-            
+
             /*  example id == 234   2-- represents the document type, in this case newsletter
             -34 represents the newsletter #34 */
             me.StepTwo.visited = false; //make sure listing data is loaded again if another document type is selected
@@ -313,9 +316,9 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             container = $(".js-main-container"),
             width = parseInt(container.attr("width")),
             newsletterWidth = (me.Step.currentStep == 1) ? 600 : 552; //this should not be hardcoded
-            scale = (me.StepOne.selectedDocumentType == 2) ? 'scale(' + newsletterWidth / width + ')' : 'scale(' + me.modal.find(".js-size-wrapper:visible").width() / width + ')';
+        scale = (me.StepOne.selectedDocumentType == 2) ? 'scale(' + newsletterWidth / width + ')' : 'scale(' + me.modal.find(".js-size-wrapper:visible").width() / width + ')';
 
-        main.css({"webkitTransform": scale, "MozTransform": scale, "msTransform": scale, "OTransform": scale, "transform": scale });
+        main.css({ "webkitTransform": scale, "MozTransform": scale, "msTransform": scale, "OTransform": scale, "transform": scale });
     };
 
     generateBrochure.wrap = function (element, pagination) {
@@ -325,7 +328,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         var imgs = $(element).find('img');
         var count = imgs.length;
 
-        imgs.load(function() {
+        imgs.load(function () {
             count--;
             if (!count) {
                 //wrap after images are loaded; for correct height measurements
@@ -336,7 +339,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                     "height": rectangle.height + 'px'
                 });
                 // for flyers with multiple pages
-                if (!pagination){
+                if (!pagination) {
                     var page = $(".js-multiple-page:visible");
                     if (page[0] != undefined) {
                         var value = 0;
@@ -352,13 +355,13 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                         });
                     }
                 }
-                if (me.lastKnownHeight != '' && me.Step.currentStep == 1){
+                if (me.lastKnownHeight != '' && me.Step.currentStep == 1) {
                     me.modal.find(".js-size-wrapper:visible").css({
                         "height": me.lastKnownHeight
                     });
                 };
             }
-        }).filter(function() { return this.complete; }).load();
+        }).filter(function () { return this.complete; }).load();
     };
 
     generateBrochure.changeDocumentType = function () {
@@ -384,59 +387,59 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         //see if the current website is supposed to have a custom theme
         me.overrideTheme = ($.inArray(me.agentData.IdWebsite, me.themeIdOverride) != -1);
 
-        if (newMenu){
+        if (newMenu) {
             var options = { sections: me.template.sections };
             if (me.overrideTheme) options.sections[5].subsections[0].layouts = false; //remove any option available for the themes section
             var html = Mustache.render($('#brochure-menu').html(), options);
         } else {
             var html = '', i, j;
 
-        for (i = 0; i < layouts.length; i++) {
-            html += '<ul class="document-suboption js-document-suboption"';
-            html += (i == 0) ? ' active="true">' : '>';
-            html += '<li class="title">Layouts:</li>';
-            if (layouts[i].layouts != '') {
-                if (me.agentDataCustom.length < 2 && me.template.multipleagents == true && layouts[i].name == "agent"){
-                    html += '<li style="text-transform:lowercase">not available</li>';
+            for (i = 0; i < layouts.length; i++) {
+                html += '<ul class="document-suboption js-document-suboption"';
+                html += (i == 0) ? ' active="true">' : '>';
+                html += '<li class="title">Layouts:</li>';
+                if (layouts[i].layouts != '') {
+                    if (me.agentDataCustom.length < 2 && me.template.multipleagents == true && layouts[i].name == "agent") {
+                        html += '<li style="text-transform:lowercase">not available</li>';
+                    } else {
+                        layoutsNumber = (me.overrideTheme && layouts[i].name == "theme") ? 1 : layouts[i].layouts.length;
+                        for (j = 0; j < layoutsNumber; j++) {
+                            var active = (j == 0) ? 'active="true"' : '';
+                            if (me.overrideTheme && layouts[i].name == "theme") {
+                                html += '<li style="text-transform:lowercase">not available</li>';
+                            } else {
+                                html += '<li><a class="js-activate-suboption" layout="' + j + '" element="' + layouts[i].name + '"' + active + '>' + layouts[i].layouts[j].name + '</a></li>';
+                            }
+                        };
+                    }
                 } else {
-                    layoutsNumber = (me.overrideTheme && layouts[i].name == "theme") ? 1 : layouts[i].layouts.length;
-                    for (j = 0; j < layoutsNumber; j++) {
+                    html += '<li style="text-transform:lowercase">not available</li>';
+                };
+                if (layouts[i].contentheader != '' && layouts[i].contentheader != undefined) {
+                    html += '<li class="title">Content:</li>';
+                    for (j = 0; j < layouts[i].contentheader.length; j++) {
                         var active = (j == 0) ? 'active="true"' : '';
-                        if (me.overrideTheme && layouts[i].name == "theme") {
-                            html += '<li style="text-transform:lowercase">not available</li>';
-                        } else {
-                            html += '<li><a class="js-activate-suboption" layout="' + j + '" element="' + layouts[i].name + '"' + active + '>' + layouts[i].layouts[j].name + '</a></li>';
-                        }
+                        html += '<li><a class="js-activate-suboption" layout="' + j + '" element="' + layouts[i].name + '"' + active + '>' + layouts[i].contentheader[j].name + '</a></li>';
                     };
-                }
-            } else {
-                html += '<li style="text-transform:lowercase">not available</li>';
-            };
-            if (layouts[i].contentheader != '' && layouts[i].contentheader != undefined){
-                html += '<li class="title">Content:</li>';
-                for (j = 0; j < layouts[i].contentheader.length; j++) {
-                    var active = (j == 0) ? 'active="true"' : '';
-                    html += '<li><a class="js-activate-suboption" layout="' + j + '" element="' + layouts[i].name + '"' + active + '>' + layouts[i].contentheader[j].name + '</a></li>';
-                };       
-            };
-            html += (layouts[i].name == "agent" && layouts[i].content != undefined) ?
+                };
+                html += (layouts[i].name == "agent" && layouts[i].content != undefined) ?
             '<li class="title">Content:</li>' +
-            '<li><a class="js-agent-content" layout="0" active="true">'+ layouts[i].content[0].name +'</a></li>' +
-            '<li><a class="js-agent-content" layout="1">'+ layouts[i].content[1].name +'</a></li>' : '';
-            if (layouts[i].name == "agent" && me.agentDataCustom != ''){
-                html += '<li class="title">Source:</li>';
-                if (me.agentDataCustom.length > 1 && me.template.multipleagents == false) {
-                    html += '<li><a class="js-agent-change" layout="0" active="true">Listing Agent 1</a></li>' + 
+            '<li><a class="js-agent-content" layout="0" active="true">' + layouts[i].content[0].name + '</a></li>' +
+            '<li><a class="js-agent-content" layout="1">' + layouts[i].content[1].name + '</a></li>' : '';
+                if (layouts[i].name == "agent" && me.agentDataCustom != '') {
+                    html += '<li class="title">Source:</li>';
+                    if (me.agentDataCustom.length > 1 && me.template.multipleagents == false) {
+                        html += '<li><a class="js-agent-change" layout="0" active="true">Listing Agent 1</a></li>' +
                             '<li><a class="js-agent-change" layout="1">Listing Agent 2</a></li>' +
                             '<li><a class="js-agent-change" layout="2">Current Agent</a></li>';
-                } else {
-                    html += '<li><a class="js-agent-change" layout="0" active="true">Listing Agent</a></li>' +
+                    } else {
+                        html += '<li><a class="js-agent-change" layout="0" active="true">Listing Agent</a></li>' +
                             '<li><a class="js-agent-change" layout="1">Current Agent</a></li>';
-                }
+                    }
+                };
+                html += '</ul>';
             };
-            html += '</ul>';
-        };
-    }
+        }
         suboptions.append(html);
 
         //TODO:rdumitrescu remove when this will be available for all types of documents 
@@ -476,93 +479,90 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             me.modifyTarget($(".js-document-suboption"), "active", me.menuOptions.index($(this)));
         });
 
-  //check agentname and currentuser name match //GaneshKumar
-    generateBrochure.checkAgentData = function(multipleagents){
+        //check agentname and currentuser name match //GaneshKumar
+        generateBrochure.checkAgentData = function (multipleagents) {
 
-        var me = this;
-        var main = $(".js-main-table:visible");
+            var me = this;
+            var main = $(".js-main-table:visible");
 
-        var len = (me.agentDataCustom).length;
-        len = (len > 2) ? 2 : len;
-        var _IsAgentExists = false, _agent_id = 0;
-       
-    
-       //check agentname and currentuser name match
-       //agentDataCustom > 0;
-       for(var i = 0; i < len; i++ ){
-            //console.log( me.agentData.AgentName + "==" + me.agentDataCustom[i].AgentName );
-            if(me.agentData.AgentName == me.agentDataCustom[i].AgentName)
-            {
-                _IsAgentExists = true;
-                _agent_id = i;
-                //break;
+            var len = (me.agentDataCustom).length;
+            len = (len > 2) ? 2 : len;
+            var _IsAgentExists = false, _agent_id = 0;
+
+
+            //check agentname and currentuser name match
+            //agentDataCustom > 0;
+            for (var i = 0; i < len; i++) {
+                //console.log( me.agentData.AgentName + "==" + me.agentDataCustom[i].AgentName );
+                if (me.agentData.AgentName == me.agentDataCustom[i].AgentName) {
+                    _IsAgentExists = true;
+                    _agent_id = i;
+                    //break;
+                }
             }
-        }
-    
-     //console.log( "checkAgentData>>>" + len);
-     if(len > 0){
-        
-        if(len == 1){
-             main.find(".js-right-agent").css("visibility", "hidden").addClass("js-hidden-empty");
-             $(".js-activate-suboption[element='agent']").parent().hide();
-             $($(".js-activate-suboption[element='agent']")[0]).parent().before('<li class="js-not-available" style="text-transform:lowercase">not available</li>');
-        }/*else{
+
+            //console.log( "checkAgentData>>>" + len);
+            if (len > 0) {
+
+                if (len == 1) {
+                    main.find(".js-right-agent").css("visibility", "hidden").addClass("js-hidden-empty");
+                    $(".js-activate-suboption[element='agent']").parent().hide();
+                    $($(".js-activate-suboption[element='agent']")[0]).parent().before('<li class="js-not-available" style="text-transform:lowercase">not available</li>');
+                } /*else{
             $(".js-activate-suboption[element='agent']").parent().show();
             $(".js-not-available").remove();
         }*/
 
-         if(multipleagents){ //multipleagent == true
+                if (multipleagents) { //multipleagent == true
 
-            for(var j = 0; j < len; j++ )
-            {
+                    for (var j = 0; j < len; j++) {
 
-               if(_IsAgentExists)
-                { //is Agent exists
+                        if (_IsAgentExists) { //is Agent exists
 
-                 if(me.agentData.AgentName == me.agentDataCustom[j].AgentName)
-                   me.generateAgentValue( main.find(".js-left-agent") , me.agentDataCustom[j] );
-                 else
-                   me.generateAgentValue( main.find(".js-right-agent") , me.agentDataCustom[j] );
+                            if (me.agentData.AgentName == me.agentDataCustom[j].AgentName)
+                                me.generateAgentValue(main.find(".js-left-agent"), me.agentDataCustom[j]);
+                            else
+                                me.generateAgentValue(main.find(".js-right-agent"), me.agentDataCustom[j]);
 
-                }else{
-                    //if Agent Not exists
-                    if(j==0)
-                       me.generateAgentValue( main.find(".js-left-agent") , me.agentDataCustom[j] );
+                        } else {
+                            //if Agent Not exists
+                            if (j == 0)
+                                me.generateAgentValue(main.find(".js-left-agent"), me.agentDataCustom[j]);
+                            else
+                                me.generateAgentValue(main.find(".js-right-agent"), me.agentDataCustom[j]);
+                        }
+
+                    }
+
+                } else { //multipleagent == false
+
+                    if (main.find(".js-left-agent"))
+                        me.generateAgentValue(main.find(".js-left-agent"), me.agentDataCustom[_agent_id]);
                     else
-                       me.generateAgentValue( main.find(".js-right-agent") , me.agentDataCustom[j] );  
-                }
+                        me.generateAgentValue("undefined", me.agentDataCustom[_agent_id]);
 
+                }
+            } else {
+                console.log("checkAgentData._IsAgentExists>>>n0");
+                //agentDataCustom == 0;
+                var agentData = (me.agentDataCustom != '') ? me.agentDataCustom : me.agentData;
+                //me.addAgentData(agentData);
+                main.find(".js-right-agent").css("visibility", "hidden").addClass("js-hidden-empty");
+                $(".js-activate-suboption[element='agent']").parent().hide();
+                $($(".js-activate-suboption[element='agent']")[0]).parent().before('<li class="js-not-available" style="text-transform:lowercase">not available</li>');
+
+
+                if (multipleagents) { //multipleagent == true
+                    if (main.find(".js-left-agent"))
+                        me.generateAgentValue(main.find(".js-left-agent"), agentData);
+                    else
+                        me.generateAgentValue("undefined", agentData);
+                } else {
+                    me.addAgentData(agentData);
+                }
             }
 
-         }else{ //multipleagent == false
-
-             if(main.find(".js-left-agent"))
-               me.generateAgentValue( main.find(".js-left-agent") , me.agentDataCustom[_agent_id] );
-             else
-               me.generateAgentValue( "undefined" , me.agentDataCustom[_agent_id] );
-
-         }
-     }else{
-         console.log( "checkAgentData._IsAgentExists>>>n0");
-        //agentDataCustom == 0;
-        var agentData = (me.agentDataCustom != '') ? me.agentDataCustom : me.agentData; 
-        //me.addAgentData(agentData);
-          main.find(".js-right-agent").css("visibility", "hidden").addClass("js-hidden-empty");
-          $(".js-activate-suboption[element='agent']").parent().hide();
-          $($(".js-activate-suboption[element='agent']")[0]).parent().before('<li class="js-not-available" style="text-transform:lowercase">not available</li>');
-    
-
-         if(multipleagents){ //multipleagent == true
-            if(main.find(".js-left-agent"))
-               me.generateAgentValue( main.find(".js-left-agent") , agentData);
-           else
-               me.generateAgentValue( "undefined" ,agentData );
-         }else{
-            me.addAgentData(agentData);
-         }
-     }
-
-    };
+        };
 
         //change layout of each configurable option
         $(".js-activate-suboption").on('click', function () {
@@ -582,8 +582,8 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                     case "image": me.template.changeImageLayout != undefined ?
                         me.template.changeImageLayout(layout, documentType, me) : me.changeImageLayout(layout, documentType);
                         break;
-                    case "text": me.template.changeTextLayout != undefined ? 
-                        me.template.changeTextLayout(layout, documentType, me) : me.changeTextLayout(layout, documentType) ;
+                    case "text": me.template.changeTextLayout != undefined ?
+                        me.template.changeTextLayout(layout, documentType, me) : me.changeTextLayout(layout, documentType);
                         break;
                     case "agent": me.template.changeAgentLayout != undefined ?
                         me.template.changeAgentLayout(layout, documentType, me) : me.changeAgentLayout(layout, documentType);
@@ -592,11 +592,11 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                         me.template.changeFooterLayout(layout, documentType, me) : me.changeFooterLayout(layout, documentType);
                         break;
                     case "theme": me.template.changeThemeLayout != undefined ?
-                        me.template.changeThemeLayout(layout, me) : me.changeThemeLayout(layout, documentType); 
+                        me.template.changeThemeLayout(layout, me) : me.changeThemeLayout(layout, documentType);
                         break;
                     /* case "LastPageLayout": me.template.changeLastPageLayout != undefined ?
                     me.template.changeLastPageLayout(layout, me) : me.changeLastPageLayout(layout, documentType); 
-                    break;*/
+                    break;*/ 
                 }
             };
 
@@ -621,17 +621,17 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             var agentData;
             if (n == 2) {
                 agentData = ($(this).attr("layout") == 0) ? me.agentDataCustom[0] : me.agentData;
-            } else if (n == 3){
-                switch (parseInt($(this).attr("layout"))){
+            } else if (n == 3) {
+                switch (parseInt($(this).attr("layout"))) {
                     case 0:
                         agentData = me.agentDataCustom[0];
-                    break;
+                        break;
                     case 1:
                         agentData = me.agentDataCustom[1];
-                    break;
+                        break;
                     case 2:
                         agentData = me.agentData;
-                    break;
+                        break;
                 }
             };
 
@@ -651,24 +651,24 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
 
 
-     generateBrochure.generateAgentValue = function(mainEl, data){
-        var me = this;
-        console.log("generateAgentValue >>"+mainEl);
-        mainEl = (mainEl == "undefined") ? $(".js-main-table:visible") : mainEl;
+        generateBrochure.generateAgentValue = function (mainEl, data) {
+            var me = this;
+            console.log("generateAgentValue >>" + mainEl);
+            mainEl = (mainEl == "undefined") ? $(".js-main-table:visible") : mainEl;
 
-        el = mainEl.find($(".js-agent-photo"));
-         (data.AgentPhoto != '') ? el.empty().attr("width", 90).html("<img width='80' src='" + me.generateImage(80, 102, data.AgentPhoto, null, true) + "'/>") : el.empty().attr("width", 0);
-        el = mainEl.find(".photo");
-        (data.AgentPhoto != '') ? el.empty().attr("width", 90).html("<img width='80' src='" + me.generateImage(80, 102, data.AgentPhoto, null, true) + "'/>") : el.empty().attr("width", 0);
-        el = mainEl.find(".js-agent-name");
-        (data.AgentName != '' && data.AgentName != null) ? el.text(data.AgentName) : el.empty();
-        el = mainEl.find(".js-agent-email");
-        (data.AgentEmail != '' && data.AgentEmail != null) ? el.text(data.AgentEmail) : el.empty();
-        el = mainEl.find(".js-agent-phoneM");
-        (data.AgentPhonePrimary != '' && data.AgentPhonePrimary != null) ? el.text(data.AgentPhonePrimary) : el.empty();
-        el = mainEl.find(".js-agent-title");
-        (data.AgentTitle != '' && data.AgentTitle != null) ? el.text(data.AgentTitle) : el.empty();
-      };
+            el = mainEl.find($(".js-agent-photo"));
+            (data.AgentPhoto != '') ? el.empty().attr("width", 90).html("<img width='80' src='" + me.generateImage(80, 102, data.AgentPhoto, null, true) + "'/>") : el.empty().attr("width", 0);
+            el = mainEl.find(".photo");
+            (data.AgentPhoto != '') ? el.empty().attr("width", 90).html("<img width='80' src='" + me.generateImage(80, 102, data.AgentPhoto, null, true) + "'/>") : el.empty().attr("width", 0);
+            el = mainEl.find(".js-agent-name");
+            (data.AgentName != '' && data.AgentName != null) ? el.text(data.AgentName) : el.empty();
+            el = mainEl.find(".js-agent-email");
+            (data.AgentEmail != '' && data.AgentEmail != null) ? el.text(data.AgentEmail) : el.empty();
+            el = mainEl.find(".js-agent-phoneM");
+            (data.AgentPhonePrimary != '' && data.AgentPhonePrimary != null) ? el.text(data.AgentPhonePrimary) : el.empty();
+            el = mainEl.find(".js-agent-title");
+            (data.AgentTitle != '' && data.AgentTitle != null) ? el.text(data.AgentTitle) : el.empty();
+        };
 
 
         $(".js-agent-content").on('click', function () {
@@ -679,9 +679,9 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             var phone = main.find(".js-agent-phoneM");
 
             switch (layout) {
-                case "0": 
+                case "0":
                     title.hide().addClass("js-hidden-empty");
-                   /* $(email[0]).insertBefore($(phone[0]));
+                    /* $(email[0]).insertBefore($(phone[0]));
                     if ($(phone[1]) != undefined && $(email[1]) != undefined) $(email[1]).insertBefore($(phone[1]));*/
                     break;
                 case "1":
@@ -689,23 +689,23 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                     /*$(phone[0]).insertBefore($(email[0]));
                     if ( $(phone[1]) != undefined && $(email[1]) != undefined) $(phone[1]).insertBefore($(email[1]));*/
                     break;
-                };
+            };
 
-                me.modifySource($(this), $(".js-agent-content"), "active");
+            me.modifySource($(this), $(".js-agent-content"), "active");
         });
 
         me.imageID();
 
         //show the drop area for the selected document type
-        switch(me.StepOne.selectedDocumentType){
+        switch (me.StepOne.selectedDocumentType) {
             case "0":
                 me.modal.find('.js-preview-area[type="newsletter"]').removeAttr('active');
                 me.modal.find('.js-preview-area[type="flyer"]').attr('active', true);
-            break;
+                break;
             case "2":
                 me.modal.find('.js-preview-area[type="flyer"]').removeAttr('active');
                 me.modal.find('.js-preview-area[type="newsletter"]').attr('active', true);
-            break;
+                break;
         }
 
         //add data to the template 
@@ -750,7 +750,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         if (me.overrideTheme) me.useSpecificTheme(me.agentData.IdWebsite);
     };
 
-    generateBrochure.bindEditButtonEvent = function(){
+    generateBrochure.bindEditButtonEvent = function () {
         var me = this;
 
         //add editing event
@@ -760,7 +760,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         });
     };
 
-    generateBrochure.bindDropEvents = function (){
+    generateBrochure.bindDropEvents = function () {
         var me = this;
         var dropzone = $(".js-drop-zone");
 
@@ -782,16 +782,16 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         });
     };
 
-    generateBrochure.showRotateButton = function(){
+    generateBrochure.showRotateButton = function () {
         var me = this;
         var button = $(".js-rotate-image");
         var fp = $(".js-multiple-page[active='true'] .js-floor-plan");
 
         (fp.length > 0) ? button.show() : button.hide();
-        button.off('click').on('click', function(){
-            if (fp.find('img').length > 0){
+        button.off('click').on('click', function () {
+            if (fp.find('img').length > 0) {
                 me.rotation = (me.rotation == 0) ? 270 : me.rotation - 90;
-                fp.attr('style', '-webkit-transform: rotate('+me.rotation+'deg); -moz-transform: rotate('+me.rotation+'deg); -ms-transform: rotate('+me.rotation+'deg); -o-transform: rotate('+me.rotation+'deg); transform: rotate('+me.rotation+'deg);');
+                fp.attr('style', '-webkit-transform: rotate(' + me.rotation + 'deg); -moz-transform: rotate(' + me.rotation + 'deg); -ms-transform: rotate(' + me.rotation + 'deg); -o-transform: rotate(' + me.rotation + 'deg); transform: rotate(' + me.rotation + 'deg);');
             }
         });
     };
@@ -815,12 +815,12 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
         //number of pages
         var pageNumber = multiple.length;
-        if (pageNumber > 0){
+        if (pageNumber > 0) {
             //current page
-            var currentPage = (me.paginationCurrentPage != '') ? me.paginationCurrentPage : 1;    
+            var currentPage = (me.paginationCurrentPage != '') ? me.paginationCurrentPage : 1;
 
             //generate html
-            var renderControls = function(currentPage) {
+            var renderControls = function (currentPage) {
                 var html = '<ul class="arrow-navigation js-arrow-navigation"><li><a class="js-nav left" name="previous"></a></li>';
                 for (var i = 1; i <= pageNumber; i++) {
                     if (i != currentPage) {
@@ -836,29 +836,29 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             };
 
             //select action for each action: next previous and select
-            var bindEvents = function(){
+            var bindEvents = function () {
                 var target = $(".js-arrow-navigation");
-                target.find('.js-nav').on('click', function(event){
-                    switch(event.currentTarget.name){
+                target.find('.js-nav').on('click', function (event) {
+                    switch (event.currentTarget.name) {
                         case "previous":
                             if (currentPage != 1) {
                                 currentPage = currentPage - 1;
                                 target.remove();
                                 renderControls(currentPage);
                             }
-                        break;
+                            break;
                         case "next":
                             if (currentPage < pageNumber) {
                                 currentPage = currentPage + 1;
                                 target.remove();
                                 renderControls(currentPage);
                             }
-                        break;
+                            break;
                         case "select":
                             currentPage = parseInt($(this).html());
                             target.remove();
                             renderControls(currentPage);
-                        break;
+                            break;
                     };
 
                     me.showRotateButton();
@@ -873,7 +873,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             };
 
             //show selected page
-            var showCurrentSelection = function (){
+            var showCurrentSelection = function () {
                 multiple.attr('active', false);
                 $(multiple[currentPage - 1]).attr('active', true);
             };
@@ -885,14 +885,14 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     generateBrochure.addData = function () {
         var me = this;
         var listingData = me.listingData;
-        var agentData = (me.agentDataCustom != '') ? me.agentDataCustom[0] : me.agentData; 
+        var agentData = (me.agentDataCustom != '') ? me.agentDataCustom[0] : me.agentData;
         var main = $(".js-main-table:visible");
 
         //add logos, agent details and listing details
         //CLM-1226 since we don't have any logo available for me.agentDataCustom we will use me.agentData logo as default
         me.companyLogo(me.agentData, ".js-header-logo", "white");
         me.companyLogo(me.agentData, ".js-second-logo", "black");
-        
+
         me.addCustomDetails(listingData);
 
         //add property description
@@ -908,9 +908,9 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         };
 
         /*if (me.template.addAgentData != undefined && me.agentDataCustom[0] != '') {
-            me.template.addAgentData(me, 0);
+        me.template.addAgentData(me, 0);
         } else {
-            me.addAgentData(agentData);
+        me.addAgentData(agentData);
         };*/
 
         //compare and check the agent to make the logged user 
@@ -938,15 +938,15 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             //case: flyer
             if (me.StepOne.currentDocument == 0) {
                 var h = "100px"
-                link.empty().append('<img src="' + svgPath + '" height="'+ h +'"/>');
-                el.find('img').on("error", function(){
+                link.empty().append('<img src="' + svgPath + '" height="' + h + '"/>');
+                el.find('img').on("error", function () {
                     //load the png file if the svg file is not available
                     el.find('img').attr("src", url);
                 });
                 //we are trying to keep the logo at max-height at 100px and max-width at maxWidth parameter value
-                if (maxWidth != undefined){
+                if (maxWidth != undefined) {
                     el.find('img').load(function () {
-                        if ($(this).width() > parseInt(maxWidth)){
+                        if ($(this).width() > parseInt(maxWidth)) {
                             $(this).attr({
                                 height: "auto",
                                 width: maxWidth
@@ -954,7 +954,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                         }
                     });
                 }
-            //case: newsletters
+                //case: newsletters
             } else {
                 //loading the original image
                 link.empty().append('<img src="' + url + '" style="max-height:100px; max-width:' + el.width() + 'px"/>');
@@ -968,7 +968,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             }
             //if we have a specific logo height
             if (typeof height !== "undefined") el.find('img').removeAttr("width").attr("height", height);
-        } 
+        }
     };
 
     generateBrochure.addCustomDetails = function (listingData) {
@@ -990,7 +990,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         el.empty();
         if (agentData.AgentPhoto != '') {
             var flyer = (me.StepOne.currentDocument == 0) ? true : false;
-            el.html('<img width="80" height="102" src="' + me.generateImage(80, 102, agentData.AgentPhoto, flyer) + '" source="' + agentData.AgentPhoto +'"/>');
+            el.html('<img width="80" height="102" src="' + me.generateImage(80, 102, agentData.AgentPhoto, flyer) + '" source="' + agentData.AgentPhoto + '"/>');
             el.show();
         } else {
             el.hide();
@@ -1039,11 +1039,11 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             reg2 = /<br\s*[\/]?>/gi,  // used to replace br tags with line brakes each time the text is edited for the 2nd time ++
             reg3 = /\r\n|\r|\n/g;     // used to replace line brakes with br tags when the text is added back the html template
 
-        if (newEdit){
+        if (newEdit) {
             //this should be used instead of the old functionality
-            var object = ($.grep(me.textEditorStorage , function(e){ return e.id == p.data('id') }))[0];
+            var object = ($.grep(me.textEditorStorage, function (e) { return e.id == p.data('id') }))[0];
             //in the case when we don't have any content stored (because the content comes from the html template) we store the element html 
-            if (object.text == '') { 
+            if (object.text == '') {
                 object.text = el.find(".js-text-placeholder").html();
             };
             content = object.text.replace(reg2, "\n");
@@ -1085,9 +1085,9 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         me.modal.find('.js-done-editing').on('click', function () {
             var type = el.attr("data-type");
 
-            if (newEdit){
+            if (newEdit) {
                 var content = me.modal.find('.js-editing-textarea').val().replace(reg3, "<br/>");
-                var html = (object.words != '') ? 
+                var html = (object.words != '') ?
                     me.limitWords(content, object.words - (me.occurrences(content, '<br/>', false) * object.wordsPerLine)) + me.editTextButton :
                     content + me.editTextButton;
                 //ex: object = {id: 0, text: string, words: integer}
@@ -1099,14 +1099,14 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                 });
                 if (me.template.wordsnumber !== false) //wordsnumber is set to false when we don't want to limit the words number
                     var wordNumber = (me.template.wordsnumber !== undefined) ? me.template.wordsnumber : obj[0].layouts[me.template.templayouts[type]].wordsnumber;
-              
+
                 //add br tags to the html 
                 var content = $('.js-editing-textarea').val().replace(reg3, "<br/>");
                 (type == "agent") ?
                     me.flyerContent.agentDetail = content :
                     me.flyerContent.propertyDetail = content;
-                    me.flyerContent.multipleEdits != '' ? me.flyerContent.multipleEdits[id].data = content : '';
-     
+                me.flyerContent.multipleEdits != '' ? me.flyerContent.multipleEdits[id].data = content : '';
+
                 //TODO:rdumitrescu redo this section
                 if (me.template.wordsnumber !== false) {
                     el.empty().html(me.limitWords(content, wordNumber - (me.occurrences(content, '<br/>', false) * 6)) + me.editTextButton);
@@ -1211,7 +1211,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     generateBrochure.downloadPdf = function () {
         var title = getListingTitle();
         var content = getBrochureContent();
-        
+
         api.processPdfBrochure({ "content": encodeURIComponent(content),
             title: title.join("-"),
             pdfsettings: JSON.stringify(generateBrochure.template.pdfsettings) //!IMPORTANT stringify
@@ -1375,24 +1375,24 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         var backgroundModifier = main.find(".js-theme-modifier[modifier-type='background']"),
             textModifier = main.find(".js-theme-modifier[modifier-type='text']"),
             borderModifier = main.find(".js-theme-modifier[modifier-type='border']"),
-            blue      = '#002B5E',
-            burgundy  = '#791029',
+            blue = '#002B5E',
+            burgundy = '#791029',
             wineberry = '#4F1E42';
 
         switch (layout) {
-            //marine blue
+            //marine blue 
             case "0":
                 backgroundModifier.attr("bgcolor", blue).css("background-color", blue);
                 textModifier.css("color", blue);
                 borderModifier.css("border-color", blue);
                 break;
-            //burgundy
+            //burgundy 
             case "1":
                 backgroundModifier.attr("bgcolor", burgundy).css("background-color", burgundy);
                 textModifier.css("color", burgundy);
                 borderModifier.css("border-color", burgundy);
                 break;
-            //wine berry
+            //wine berry 
             case "2":
                 backgroundModifier.attr("bgcolor", wineberry).css("background-color", wineberry);
                 textModifier.css("color", wineberry);
@@ -1408,30 +1408,30 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             textModifier = main.find(".js-theme-modifier[modifier-type='text']"),
             borderModifier = main.find(".js-theme-modifier[modifier-type='border']");
 
-        var changeColor = function(){
+        var changeColor = function () {
             backgroundModifier.attr("bgcolor", color).css("background-color", color);
             textModifier.css("color", color);
             borderModifier.css("border-color", color);
         };
 
         switch (websiteId) {
-            //DBSIRBlue
+            //DBSIRBlue 
             case 288:
                 color = '#002349';
                 changeColor();
-            break;
+                break;
             case 514:
                 color = '#4F1E42';
                 changeColor();
-            break;
+                break;
             case 525:
                 color = '#FFFFFF';
                 changeColor();
-            break;
+                break;
             case 170:
                 color = '#6A747C';
                 changeColor();
-            break;
+                break;
         };
     };
 
@@ -1460,11 +1460,11 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         //this.addKerning(target);
     };
 
-    generateBrochure.rotatePage = function(){
+    generateBrochure.rotatePage = function () {
         var me = this;
         var el = me.modal.find('.js-preview-three .js-rotate-page');
 
-        if (el.length > 0){
+        if (el.length > 0) {
             el.attr('style', '-webkit-transform: rotate(180deg); -moz-transform: rotate(180deg); -ms-transform: rotate(180deg); -o-transform: rotate(180deg); transform: rotate(180deg);');
         }
     };
@@ -1472,7 +1472,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     generateBrochure.resizeAgentImage = function () {
         var me = this;
         //we need to resize flyer agent photo when users choose to save as template
-        if (me.StepOne.currentDocument == 0){
+        if (me.StepOne.currentDocument == 0) {
             var main = $(".js-final-template");
 
             var el = main.find(".js-agent-photo img");
@@ -1566,10 +1566,10 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     };
 
     /*generateBrochure.addKerning = function (target) {
-        var multiple = target.find($(".js-multiple-page"));
-        if (multiple != undefined) {
-            multiple.last().before('<p class="js-extra-height" style="height:17px; margin:0; padding:0;"></p>');
-        }
+    var multiple = target.find($(".js-multiple-page"));
+    if (multiple != undefined) {
+    multiple.last().before('<p class="js-extra-height" style="height:17px; margin:0; padding:0;"></p>');
+    }
     };*/
 
     generateBrochure.generateImage = function (width, height, src, flyer, persist) {
@@ -1582,7 +1582,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         var url = 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=' + width + '&H=' + height + '&ImageUrl=' + src + '&BestFit=true';
 
         if (persist)
-            url = 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=' + width + '&H=' + height + '&ImageUrl=' + src + '&Option=P';            
+            url = 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=' + width + '&H=' + height + '&ImageUrl=' + src + '&Option=P';
 
         return url;
     };
@@ -1626,11 +1626,11 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         var height = $(target).height();
 
         var url = me.generateImage(width, height, me.imgTemp, flyer);
-        if (me.template.imageasbackground == true){
-            $(target).append('<div originalImage="' + me.imgTemp + '" style="height: '+ height +'px; width:'+ width +'px; overflow:hidden; background-size: contain; background-size: '+ width +'px '+ height +'px; background-repeat: no-repeat; background-image: url(&#39;' + url + '&#39;);"></div>');
+        if (me.template.imageasbackground == true) {
+            $(target).append('<div originalImage="' + me.imgTemp + '" style="height: ' + height + 'px; width:' + width + 'px; overflow:hidden; background-size: contain; background-size: ' + width + 'px ' + height + 'px; background-repeat: no-repeat; background-image: url(&#39;' + url + '&#39;);"></div>');
         } else {
 
-            if(me.currentTemplateId == "219"){
+            if (me.currentTemplateId == "219") {
                 url = 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=' + width + '&H=' + height + '&ImageUrl=' + me.imgTemp + '&BestFit=true';
             }
 
@@ -1688,21 +1688,21 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         return title;
     }
 
-    generateBrochure.getLayouts =  function (id){
+    generateBrochure.getLayouts = function (id) {
         var me = this;
 
         //this is available for template 013 for now but it can be used for other templates as well
         //refactor in order to avoid specifying template name
-        if (id == "013" || id == "012" || id == "014" || id == "016" || id == "219" || id == "213" ){
+        if (id == "013" || id == "012" || id == "014" || id == "016" || id == "219" || id == "213") {
             var template;
             $.ajax({
-                url: "/includes/js/templates/components/"+ id +".txt?v=2.0.1",
+                url: "/includes/js/templates/components/" + id + ".txt?v=2.0.1",
                 dataType: "text",
                 async: false,
                 success: function (data) {
                     template = data;
                 },
-                error: function(){
+                error: function () {
                     Growl.error({ title: "Error", text: "Layouts are not available at this time" });
                 }
             });
@@ -1713,23 +1713,23 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             me.modal.find(".js-brochure-step[active='true']").append(Mustache.render(template));
         }
     };
-    generateBrochure.renderSection =  function (el, id, options, type){
+    generateBrochure.renderSection = function (el, id, options, type) {
         var me = this;
         el.replaceWith(Mustache.render($(id).html(), options));
 
-        switch (type){
+        switch (type) {
             case "image":
                 me.bindDropEvents();
-            break;
+                break;
             case "text":
                 me.bindEditButtonEvent();
                 me.updateEditorParameters(options);
-            break;
+                break;
             case "agent":
-            break;
+                break;
         }
     };
-    generateBrochure.storeImages = function(){
+    generateBrochure.storeImages = function () {
         var me = this;
         var x = [], i = 0, j;
         var multiple = (me.modal.find(".js-multiple-page[active='true']:visible").length > 0) ? me.modal.find(".js-multiple-page[active='true']:visible") : false;
@@ -1737,51 +1737,51 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         var s = (multiple) ? multiple.find(".js-small-image") : me.modal.find(".js-small-image:visible");
         var type = (me.template.imageasbackground) ? 'div' : 'img';
 
-        if (b.length > 0 ){
-            (b.find(type).attr('originalimage') != undefined) ? 
+        if (b.length > 0) {
+            (b.find(type).attr('originalimage') != undefined) ?
                 x[i] = b.find(type).attr('originalimage') :
                 x[i] = '';
-            s.each(function(){
+            s.each(function () {
                 i += 1;
-                ($(this).find(type).attr('originalimage') != undefined) ? 
+                ($(this).find(type).attr('originalimage') != undefined) ?
                     x[i] = $(this).find(type).attr('originalimage') :
                     x[i] = '';
-            })    
+            })
         } else {
-            s.each(function(){
-                ($(this).find(type).attr('originalimage') != undefined) ? 
+            s.each(function () {
+                ($(this).find(type).attr('originalimage') != undefined) ?
                     x[i] = $(this).find(type).attr('originalimage') :
                     x[i] = '';
                 i += 1;
-            }) 
+            })
         };
         //fill the gaps: this is used when you come from a layout with less images and we use the previous added images
-        if (me.cachedImages.length > x.length){
+        if (me.cachedImages.length > x.length) {
             var n = me.cachedImages.length - x.length;
             var xl = x.length;
-            for (j=0; j<n; j++){
+            for (j = 0; j < n; j++) {
                 x[xl + j] = me.cachedImages[xl + j];
             }
         };
         me.cachedImages = x;
     };
 
-    generateBrochure.renderImage = function(size){
+    generateBrochure.renderImage = function (size) {
         var me = this, i, j, h, w, x = [];
 
-        for (i=0; i<me.cachedImages.length; i++){
-            if (me.cachedImages[i] != ''){
-                if (i == 0){
+        for (i = 0; i < me.cachedImages.length; i++) {
+            if (me.cachedImages[i] != '') {
+                if (i == 0) {
                     //we test to see if we have a height defined for a big image; based on that we can see if the first image is big or not
-                    if (size[0] != ''){
+                    if (size[0] != '') {
                         h = size[0]; w = size[1];
                     } else {
                         h = size[2]; w = size[3];
                     };
                     x[0] = me.generateImage(w, h, me.cachedImages[0], true);
                 } else {
-                        h = size[2]; w = size[3];
-                    x[i] = me.generateImage(w, h, me.cachedImages[i], true) ; 
+                    h = size[2]; w = size[3];
+                    x[i] = me.generateImage(w, h, me.cachedImages[i], true);
                 }
             }
         };
@@ -1790,30 +1790,30 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
     //similar to textEditor method; textEditor should be removed and we should use this method instead
     //TODO:rdumitrescu remove textEditor method and use this instead
-    generateBrochure.newTextEditor = function(lD, el){
+    generateBrochure.newTextEditor = function (lD, el) {
         var me = this, d, w, wpl;
         //use textEditorStorage to store text array; structure [{id: 0, text: string, words: integer},{...}]
         me.textEditorStorage = [];
 
-        var h = function(data){
+        var h = function (data) {
             return '<div class="js-edit-text edit-text" data-type="text" style="overflow: hidden; text-overflow: ellipsis;">' + data + '</div>';
         };
 
-        el.each(function(index){
+        el.each(function (index) {
             var t = $(this);
-            switch (t.attr('type')){
+            switch (t.attr('type')) {
                 case "property-description":
                     d = lD;
                     w = (t.attr('words')) ? parseInt(t.attr('words')) : '';
                     wpl = (t.attr('wpl')) ? parseInt(t.attr('wpl')) : ''; //words per line - we need to know ~ how many words to remove in case of a br tag
                     t.html(h(me.limitWords(lD, w)));
-                break;
+                    break;
                 case "other":
                     d = t.text();
                     w = (t.attr('words')) ? parseInt(t.attr('words')) : '';
                     wpl = (t.attr('wpl')) ? parseInt(t.attr('wpl')) : '';
                     t.html(h(me.limitWords(d, w)));
-                break;
+                    break;
                 default:
                     d = t.text();
                     w = '';
@@ -1822,26 +1822,26 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             }
             //if the text does not have words number we suppose it has one row and ellipsis
             d.replace(/<\/?[^>]+(>|$)/g, ""); // used to remove all html tags the first time text is processed
-            me.textEditorStorage[index] = {id: t.data('id'), text: d, words: w, wordsPerLine: wpl}
+            me.textEditorStorage[index] = { id: t.data('id'), text: d, words: w, wordsPerLine: wpl }
         });
     };
 
-    generateBrochure.getEditorText = function(options){
+    generateBrochure.getEditorText = function (options) {
         var me = this;
 
-        var object = ($.grep(me.textEditorStorage , function(e){ return e.id == options.id }))[0];
+        var object = ($.grep(me.textEditorStorage, function (e) { return e.id == options.id }))[0];
         var text = (object != undefined) ? me.limitWords(object.text, options.words) : '';
 
         return text;
     };
 
-    generateBrochure.updateEditorParameters = function(options){
+    generateBrochure.updateEditorParameters = function (options) {
         var me = this;
         var object;
 
         //if we have new edit areas we need to add them to the textEditorStorage
-        var update = function(o){
-            var obj = ($.grep(me.textEditorStorage , function(e){ return e.id == o.id }))[0];
+        var update = function (o) {
+            var obj = ($.grep(me.textEditorStorage, function (e) { return e.id == o.id }))[0];
             //this means the object doesn't exist and we need to add a new one to the textEditorStorage
             if (obj == undefined) {
                 me.textEditorStorage[me.textEditorStorage.length] = o;
@@ -1851,7 +1851,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             }
         };
 
-        if (options.section!= undefined){
+        if (options.section != undefined) {
             update(options.section);
         } else {
             update(options.section1);
@@ -1860,24 +1860,24 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     };
 
     //these two methods were created with the purpose to preserve data (for example property description and agent layout) when changing image layout
-    generateBrochure.storeSectionToKeep = function(){
+    generateBrochure.storeSectionToKeep = function () {
         var me = this;
         var x = [], i = 0;
 
         var section = me.modal.find(".js-keep-section:visible")
-        section.each(function(){
-            x[i] = {id: $(this).data('id'), html: this.outerHTML};
+        section.each(function () {
+            x[i] = { id: $(this).data('id'), html: this.outerHTML };
             i += 1;
         });
 
         me.keptSections = x;
     };
 
-    generateBrochure.addSectionToKeep = function(){
-        var me= this;
+    generateBrochure.addSectionToKeep = function () {
+        var me = this;
         var i;
-        for (i=0; i < me.keptSections.length; i++){
-            me.modal.find(".js-keep-section:visible[data-id="+ i +"]").replaceWith(me.keptSections[i].html);
+        for (i = 0; i < me.keptSections.length; i++) {
+            me.modal.find(".js-keep-section:visible[data-id=" + i + "]").replaceWith(me.keptSections[i].html);
         };
         me.bindEditButtonEvent();
     };

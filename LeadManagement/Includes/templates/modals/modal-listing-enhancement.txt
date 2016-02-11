@@ -8,7 +8,7 @@
 
             <div class="modal-body">
                 <blockquote style="color:#333333;">
-                    Should we add some instruction here?
+                    Please add, remove, reorder listing photos.
                 </blockquote>
                 <form id="frmListing" class="fill-up">
                     <div class="row">
