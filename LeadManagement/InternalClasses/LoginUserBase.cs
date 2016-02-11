@@ -1068,7 +1068,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public List<WorkflowTask> GetDripMarketingCampaignById(int IdCampaign)
         {
-            return CampaignController.GetDripMarketingCampaignById(IdCampaign, IdAccount, IdAccountGroup, this.UserType==UserType.Agent?IdUser:null);
+            return CampaignController.GetDripMarketingCampaignById(IdCampaign, this.Token);
         }
 
         public List<ListingSearchCampaign> GetListingSearches()

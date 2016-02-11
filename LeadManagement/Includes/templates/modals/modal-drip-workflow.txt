@@ -37,7 +37,10 @@
                                     </figure>
                                 </div>
                                 <div class="event__summary-wrapper wrapper">
-                                    <div class="event__title">{{name}}<i class="icon-edit {{figure}} js-edit-event" id="{{id}}"  {{#dripEmailDetails}}processstatus="{{ProcessStatus}}"{{/dripEmailDetails}}/></div>
+                                    <div class="event__title">{{name}}
+                                    {{#allowUpdate}}
+                                        <i class="icon-edit {{figure}} js-edit-event" id="{{id}}"  {{#dripEmailDetails}}processstatus="{{ProcessStatus}}"{{/dripEmailDetails}}/>
+                                    {{/allowUpdate}}</div>
                                     <div class="event__description clearfix">
                                         <div class="title">Description:</div>
                                         <div class="description">

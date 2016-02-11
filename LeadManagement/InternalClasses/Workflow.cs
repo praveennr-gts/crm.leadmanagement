@@ -87,12 +87,13 @@ namespace Gabriels.CRM.LeadManagement
         public string DripEmail_Body { get; set; }
         public string DripEmail_ScheduledDate { get; set; }
         public int DripEmail_ProcessStatus { get; set; }
-
+        public bool AllowUpdate { get; set; }
 
 
         public WorkflowTask(DataRow Record)
         {
             IdDripMarketingWorkflowTask = (Record.Table.Columns.Contains("IdDripMarketingWorkflowTask")) ? Convert.ToInt32(Record["IdDripMarketingWorkflowTask"]) : 0;
+            AllowUpdate = (Record.Table.Columns.Contains("AllowUpdate") && Record["AllowUpdate"] != System.DBNull.Value) && Convert.ToString(Record["AllowUpdate"]) == "Y";
             IdDripMarketingWorkflow = (Record.Table.Columns.Contains("IdDripMarketingWorkflow")) ? Convert.ToInt32(Record["IdDripMarketingWorkflow"]) : 0;
             Title = (Record.Table.Columns.Contains("Title")) ? Convert.ToString(Record["Title"]) : "";
             Description = (Record.Table.Columns.Contains("Description")) ? Convert.ToString(Record["Description"]) : ""; 
@@ -108,6 +109,7 @@ namespace Gabriels.CRM.LeadManagement
             Calendar_StartDate = (Record.Table.Columns.Contains("Calendar_StartDate") && Record["Calendar_StartDate"] != System.DBNull.Value) ? Convert.ToString(Record["Calendar_StartDate"]) : "";
             Calendar_EndDate = (Record.Table.Columns.Contains("Calendar_EndDate") && Record["Calendar_EndDate"] != System.DBNull.Value) ? Convert.ToString(Record["Calendar_EndDate"]) : "";
             Calendar_IdEventStatus = (Record.Table.Columns.Contains("Calendar_IdEventStatus") && Record["Calendar_IdEventStatus"] != System.DBNull.Value) ? Convert.ToInt32(Record["Calendar_IdEventStatus"]) : 0;
+
             IdDripEmail = (Record.Table.Columns.Contains("IdDripEmail") && Record["IdDripEmail"] != System.DBNull.Value) ? Convert.ToInt32(Record["IdDripEmail"]) : 0;
             DripEmail_Subject = (Record.Table.Columns.Contains("DripEmail_Subject") && Record["DripEmail_Subject"] != System.DBNull.Value) ? Convert.ToString(Record["DripEmail_Subject"]) : "";
             DripEmail_Body = (Record.Table.Columns.Contains("DripEmail_Body") && Record["DripEmail_Body"] != System.DBNull.Value) ? Convert.ToString(Record["DripEmail_Body"]) : "";

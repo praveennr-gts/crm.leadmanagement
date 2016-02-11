@@ -254,6 +254,7 @@
                             "figure": type,
                             "color": color,
                             "name": name,
+                            "allowUpdate": wf.AllowUpdate, 
                             "dripEmailDetails": dripEmailDetails
                         });
                     });
