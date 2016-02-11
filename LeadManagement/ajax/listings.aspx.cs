@@ -248,11 +248,12 @@ namespace LeadManagement.Includes.ajax
                             }else
                             {
                                 listing = curLoginUser.GetListing(ActionParameters.GetString("idlisting"));
+                                
                             }
                             listing.DripMarketingCampaigns = CampaignController.GetDripMarketingCampaignsByIdListing(
                                     ActionParameters.GetString("idlisting"), curLoginUser.Token);
                             listing.ContactListingAgentInfo =  curLoginUser.GetContactListingAgentInfo(listing.IdAgents);
-                            result = new ProcessActionResult {Status = (listing != null), Data = new {listing=listing}};
+                            result = new ProcessActionResult { Status = (listing != null), Data = new { listing = listing, ServiceUrl= LeadManagementHelper.FileServiceUrl } };
                             returnValue = LeadManagementHelper.Serialize(result);
                         }
 
@@ -398,6 +399,24 @@ namespace LeadManagement.Includes.ajax
                                 curLoginUser.GetRecommendedListings(ActionParameters.GetString("RecommendedLeadToken"));
 
                             result = new ProcessActionResult { Status = (recommendedListings!=null), Data = new { recommendedListings = recommendedListings } };
+                            returnValue = LeadManagementHelper.Serialize(result);
+                        }
+
+                        break;
+                    }
+                #endregion
+
+                #region EnhanceListingMultimedia
+                case PageAction.EnhanceListingMultimedia:
+                    {
+                        string idListing = ActionParameters.GetString("idlisting");
+                        if (!String.IsNullOrEmpty(idListing))
+                        {
+
+                            var status = curLoginUser.EnhanceListingMultimedia(idListing, Request.UserHostAddress,
+                                                                  ActionParameters.GetString("multimedia"));
+                            
+                            result = new ProcessActionResult { Status = status,Message = status?"Error updating listing multimedia":"Success updating listing multimedia"};
                             returnValue = LeadManagementHelper.Serialize(result);
                         }
 

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
@@ -44,8 +45,98 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
     }
 
+    public class TypeMultimedia
+    {
+        //[Path] [nvarchar](300) NULL,
+        //[OrderNo] [int] NULL,
+        //[Caption] [nvarchar](200) NULL
+
+        public string Path { get; set; }
+        public int? OrderNo { get; set; }
+        public string Caption { get; set; }
+
+        public TypeMultimedia()
+        {
+        }
+        public TypeMultimedia(DataRow Record)
+        {
+            Path = Convert.ToString(Record["Path"]);
+            OrderNo = Record["OrderNo"] is DBNull ? (int?)null : Convert.ToInt32(Record["OrderNo"]);
+            Caption = Record["Caption"] is DBNull ? null: Convert.ToString(Record["Caption"]);
+        }
+    }
+
     public static class ListingController
     {
+        #region EnhanceListing
+        public static List<TypeMultimedia> GetListingMultimedia (string IdListing, int IdWebsite)
+        {
+            IdListing = IdListing.Split(new string[] { "-l-" }, StringSplitOptions.None)[1];
+            List<TypeMultimedia> photos = new List<TypeMultimedia>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                               new SqlParameter("@IdListing", IdListing),
+                                               new SqlParameter("@idWebsite", IdWebsite)
+                                            };
+            try
+            {
+                DataSet multimediaResult = DbHelperSQL.RunProcedure("usp_EnhanceListing_GetMultimedia", parameters, "Photos", BaseConfiguration.CRMListingsConnectionString);
+                if (multimediaResult != null && multimediaResult.Tables.Count > 0 && multimediaResult.Tables[0].Rows.Count > 0)
+                {
+                    photos.AddRange(from DataRow record in multimediaResult.Tables[0].Rows select new TypeMultimedia(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM Retrieving multimedia for {0} Error ", IdListing), ex));
+
+            }
+
+            return photos;
+        }
+        public static bool EnhanceListingMultimedia(string IpAddress, 
+                                                    int IdAccountGroup, 
+                                                    int IdAccount, 
+                                                    string IdListing, 
+                                                    string JsonMultimedia)
+        {
+            List<TypeMultimedia> listingMultimedia = (List<TypeMultimedia>)LeadManagementHelper.Deserialize(JsonMultimedia, typeof(List<TypeMultimedia>));
+            DataTable lm = ConvertToDataTable<TypeMultimedia>(listingMultimedia);
+            IdListing = IdListing.Split(new string[] { "-l-" }, StringSplitOptions.None)[1];
+            string idAccountListing = IdListing.Split(new string[] { "-" }, StringSplitOptions.None)[0];
+            try
+            {
+                List<SqlParameter> parameters = new List<SqlParameter>
+                                                    {
+                                                    new SqlParameter("@IdAppUser", 10), // NOTE - We are not going to pass IdAppUser cause there is no access from re-admin to CRM
+                                                    new SqlParameter("@IpAddress", IpAddress),
+                                                    new SqlParameter("@IdAccountgroup", IdAccountGroup),
+                                                    new SqlParameter("@IdAccount", idAccountListing),
+                                                    new SqlParameter("@IdListing", IdListing)
+                                                };
+
+                SqlParameter tableLM = new SqlParameter("@LM", lm)
+                                                          {SqlDbType = SqlDbType.Structured};
+
+                parameters.Add(tableLM);
+                
+                int rowsAffected = 0;
+                int result = DbHelperSQL.RunProcedure("usp_EnhanceListing_Multimedia", parameters.ToArray(), out rowsAffected, BaseConfiguration.CRMListingsConnectionString);
+                return (result > -1);
+                
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("ListingController EnhanceListingMultimedia {0}", IdListing), ex));
+            }
+            return false;
+        }
+
+        #endregion
+
+
         #region GetListingImperssions
         public static ListingImpressionsReportData GetListingImpressions(int IdAccountGroup, int IdAccount, string IdListing, int Mode)
         {
@@ -91,7 +182,7 @@ namespace Gabriels.CRM.LeadManagement
         {
 
             Dictionary<string, string> eneListing = EndecaUtility.GetRecord(Website.IdWebsite, IdListing, new List<string>
-                                                                 {
+                                                                                                              {
                                                                      "PropertyThumbnail",
                                                                      "Photos",
                                                                      "FloorPlans",
@@ -141,12 +232,12 @@ namespace Gabriels.CRM.LeadManagement
 
 
                                                                  }, Pipeline);
-            return new Listing(eneListing, Website, int.MaxValue, UsePriceLocal: UsePriceLocal);
+            return new Listing(eneListing, Website, Int32.MaxValue, UsePriceLocal: UsePriceLocal);
         }
         public static Listing GetListingByIdMLS(string IdMLS, Website Website, Pipeline PipelineInfo = Pipeline.ActiveListings)
         {
             List<Dictionary<string, string>> eneListings = EndecaUtility.GetRecordsBySearchTerm(Website.IdWebsite, IdMLS, "IdMLS", RecordType.Listing, new List<string>
-                                                                 {
+                                                                                                                                                           {
                                                                      "PropertyThumbnail",
                                                                      "Photos",
                                                                      "FloorPlans",
@@ -353,7 +444,7 @@ namespace Gabriels.CRM.LeadManagement
 
         //}
 #endregion
-        public static KeyValuePair<Int64, List<Listing>> GetOpenHouseListings(Website Website, int IdAccount, int IdAccountGroup)
+        public static KeyValuePair<long, List<Listing>> GetOpenHouseListings(Website Website, int IdAccount, int IdAccountGroup)
         {
             Dictionary<string, List<KeyValuePair<string, string>>> filters = EndecaUtility.GetWebsiteFilters(Website.IdWebsite, IdAccount, IdAccountGroup);
             if(filters.Count==0)
@@ -367,7 +458,7 @@ namespace Gabriels.CRM.LeadManagement
             return GetFilteredListings(IdAccount, IdAccountGroup, Website, actPar);
         }
         
-        public static KeyValuePair<Int64, List<Listing>> GetFilteredListings(int IdAccount, 
+        public static KeyValuePair<long, List<Listing>> GetFilteredListings(int IdAccount, 
             int IdAccountGroup, 
             Website Website, 
             ActionParams Parameters, 
@@ -416,23 +507,23 @@ namespace Gabriels.CRM.LeadManagement
                 }
                 if (!String.IsNullOrEmpty(Parameters.GetString("petpolicy")))
                 {
-                    refinements.AddRange(Parameters.GetString("petpolicy").Split(',').Select(long.Parse).ToList());
+                    refinements.AddRange(Parameters.GetString("petpolicy").Split(',').Select(Int64.Parse).ToList());
                 }
                 if (!String.IsNullOrEmpty(Parameters.GetString("location")))
                 {
                     string[] locations = Parameters.GetString("location").Split(',');
-                    refinements.AddRange(locations.Where(L => long.Parse(L.Split(':')[0])!=0).Select(L => long.Parse(L.Split(':')[0])));
+                    refinements.AddRange(locations.Where(L => Int64.Parse(L.Split(':')[0])!=0).Select(L => Int64.Parse(L.Split(':')[0])));
                 }
                 if (!String.IsNullOrEmpty(Parameters.GetString("propertytype")))
                 {
-                    refinements.AddRange(Parameters.GetString("propertytype").Split(',').Select(long.Parse).ToList());
+                    refinements.AddRange(Parameters.GetString("propertytype").Split(',').Select(Int64.Parse).ToList());
                 }
 
                 if (!String.IsNullOrEmpty(Parameters.GetString("tcounty")))
                 {
                    // refinements.AddRange(Parameters.GetString("tcounty").Split(',').Select(long.Parse).ToList());
                     string[] counties = Parameters.GetString("tcounty").Split(',');
-                    refinements.AddRange(counties.Where(T => long.Parse(T.Split(':')[0]) != 0).Select(T => long.Parse(T.Split(':')[0])));
+                    refinements.AddRange(counties.Where(T => Int64.Parse(T.Split(':')[0]) != 0).Select(T => Int64.Parse(T.Split(':')[0])));
                 }
                 
                 refinements.RemoveAll(R => R == 0);
@@ -482,7 +573,7 @@ namespace Gabriels.CRM.LeadManagement
                     IdAgent = Parameters.GetString("agent");
                 }
                 IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetFilteredListings(Website.IdWebsite , refinements, Parameters.GetString("keyword"), priceMin, priceMax, sqFeetMin, sqFeetMax, out totalRecords,  beds, baths,  new List<string>
-                                                                 {
+                                                                                                                                                                                                                                                       {
                                                                      "PropertyThumbnail",
                                                                      "Photos",
                                                                      "FloorPlans",
@@ -557,7 +648,7 @@ namespace Gabriels.CRM.LeadManagement
             IdListing = String.Join("-", idListingParts.ToArray());
 
             Dictionary<string, string> eneListing = EndecaUtility.GetRecord(Website.IdWebsite, IdListing, PipelineType:Pipeline.ExpiredListings);
-            return new Listing(eneListing, Website, int.MaxValue,UsePriceLocal:UsePriceLocal);
+            return new Listing(eneListing, Website, Int32.MaxValue,UsePriceLocal:UsePriceLocal);
         }
 
         public static KeyValuePair<long, List<Listing>> GetOfflineListings(Website Website, bool UsePriceLocal = false)
@@ -567,7 +658,8 @@ namespace Gabriels.CRM.LeadManagement
             try
             {
                 IEnumerable<Dictionary<string, string>> eneResult  =
-                EndecaUtility.GetOfflineListings(Website.IdWebsite, out totalRecords, new List<string>{
+                EndecaUtility.GetOfflineListings(Website.IdWebsite, out totalRecords, new List<string>
+                                                                                          {
                                                                      "PropertyThumbnail",
                                                                      "Photos",
                                                                      "FloorPlans",
@@ -677,7 +769,7 @@ namespace Gabriels.CRM.LeadManagement
                 {
                     DataRow record = pListings.Tables[0].Rows[0];
                     Listing l = new Listing(Convert.ToString(record["ListingInfo"]),
-                                            Convert.ToString(record["IdPocketListing"]), "PocketListing", int.MaxValue);
+                                            Convert.ToString(record["IdPocketListing"]), "PocketListing", Int32.MaxValue);
                     return l;
                 }
 
@@ -1174,10 +1266,30 @@ namespace Gabriels.CRM.LeadManagement
             }
             return "{\"Status\":false,\"Data\":null,\"Message\":\"Error\"}";
         }
+
+        private static DataTable ConvertToDataTable<T>(IList<T> Data)
+        {
+            PropertyDescriptorCollection properties =
+                TypeDescriptor.GetProperties(typeof(T));
+            DataTable table = new DataTable();
+            foreach (PropertyDescriptor prop in properties)
+                table.Columns.Add(prop.Name, Nullable.GetUnderlyingType(prop.PropertyType) ?? prop.PropertyType);
+            foreach (T item in Data)
+            {
+                DataRow row = table.NewRow();
+                foreach (PropertyDescriptor prop in properties)
+                    row[prop.Name] = prop.GetValue(item) ?? DBNull.Value;
+                table.Rows.Add(row);
+            }
+            return table;
+
+        }
+
+
         private static string SerilizeXmlNode(string Xml)
         {
             
-                System.Xml.Linq.XDocument d = XDocument.Parse(Xml);
+                XDocument d = XDocument.Parse(Xml);
                 foreach (var des in d.Descendants())
                     des.RemoveAttributes();
                 XmlDocument doc = new XmlDocument();

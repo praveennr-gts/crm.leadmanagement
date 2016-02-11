@@ -33,10 +33,24 @@
             this.$el.html(UIManager.getTemplate({ template: "documentmanager", data: options }));
             UIManager.formatView(this);
 
-
+            //permission level is the same as  'start folder' folders id - depending on who logged in, that user will have access to 
+            // his own folder tree that starts from 'start folder'(agents or office or broker folder), and any node in it will have 
+            // level in parents array or will be a 'start folder' (as agents, office or broker) id.
             var isAgentAccount = (api.getUserRecordType() == "Agent");
             var isCorporateAccount = (api.getUserRecordType() == "Virtual");
             var isOfficeAccount = (api.getUserRecordType() == "Broker");
+
+            var level = "0";
+
+
+            if (isOfficeAccount) {
+                level = "2";
+            } else if (isCorporateAccount) {
+                level = "1";
+            } else if (isAgentAccount) {
+                level = "3";
+            }
+            api.setViewCache("level", level); //setting it for custom menu logic
 
             var customMenu = $.proxy(this.customMenu, this);
 
@@ -44,14 +58,32 @@
                 "core": {
                     "animation": 0,
                     "check_callback": function (operation, node, parent, position, more) {
-                        console.log(more.dnd);
-                        console.log(parent.parents);
-                        console.log(node.original.parents);
-                        if (operation === "move_node") {
+
+
+
+                        if (operation === "move_node" || operation === "copy_node") {
+
                             if (parent.type !== "folder") {
-                                return false; // prevent moving a file into non-folder element
-                            } else if (!more.dnd) {
-                                var params = { IdParentFile: parent.id, IdFile: node.id, FileName: node.text };
+                                return false;
+                                // prevent moving a file into non-folder element
+                            }
+                            if (node.id == "1" ||
+                            node.id == "2" ||
+                            node.id == "3") return false;
+                        }
+                        if (operation === "move_node") {
+                            if (!(parent.id == level || $.inArray(level, parent.parents) != -1)) return false;
+                            if ($.inArray(level, node.parents) == -1) return false;
+                        }
+
+                        if (operation === "copy_node") {
+                            if (!(parent.id == level || $.inArray(level, parent.parents) != -1)) return false;
+                        }
+                        if (operation === "move_node" || operation === "copy_node") {
+
+                            if (!more.dnd) {
+                                var params = { IdParentFile: parent.original.IdFile, IdFile: node.id, FileName: node.text };
+                                console.log(params);
                                 api.updateFile(params, function (result) {
                                     if (result.Status) {
                                         node.original.parent = parent.id;
@@ -60,9 +92,10 @@
                                 });
                             }
                         }
-                        console.log("allow");
+
                         return true; // allow everything else
                     },
+
                     "data": function (obj, cb) {
                         api.getPublicFiles({ IdFileType: FileTypeEnum.DOCUMENT }, function (response) {
                             if (response.Status) {
@@ -89,7 +122,6 @@
                                     "Url": "",
                                     "DateCreated": "",
                                     "FileType": "folder",
-                                    "Permissions": api.getUserRecordType(),
                                     "state": { "opened": isCorporateAccount }
                                 },
                                 { "id": "2",
@@ -101,7 +133,6 @@
                                     "Url": "",
                                     "DateCreated": "",
                                     "FileType": "folder",
-                                    "Permissions": api.getUserRecordType(),
                                     "state": { "opened": isOfficeAccount || isCorporateAccount }
                                 },
                                 { "id": "3",
@@ -113,7 +144,6 @@
                                     "Url": "",
                                     "DateCreated": "",
                                     "FileType": "folder",
-                                    "Permissions": api.getUserRecordType(),
                                     "state": { "opened": true }
                                 });
 
@@ -152,13 +182,11 @@
                     $("#fileDetail").html(html);
                 }
             }).on("rename_node.jstree", function (e, data) {
-                console.log("rename_node");
+
                 if (data.text == "") {
                     return;
                 }
-                if (api.getUserRecordType() < data.Permissions) {
-                    return;
-                }
+
                 var IdParentFile = data.instance.get_node(data.node.parents[0]).original.IdFile;
                 api.createFolder({ IdFileType: FileTypeEnum.DOCUMENT, FileName: data.text, IdParentFile: IdParentFile }, function (response) {
                     if (response.Status) {
@@ -170,7 +198,6 @@
                         data.node.original.IdFile = result;
                         data.node.original.FileName = data.text;
                         data.node.original.Url = "";
-
                     } else {
                         Growl.error({
                             title: "New Folder",
@@ -268,59 +295,35 @@
                 delete items.create;
                 delete items.paste;
             }
-            console.log(node);
+            var level = api.getViewCache("level");
 
             /*
             root cannot be modified
            
             */
 
-            switch (api.getUserRecordType()) {
+            if ($.inArray(level, node.parents) == -1 && node.id != level) {
 
-                case "Agent":
-                    {
-                        if ($.inArray("2", node.parents) > -1 ||
-                            $.inArray("1", node.parents) > -1) {
-                            delete items.create;
-                            delete items.paste;
-                            delete items.cut;
-                            delete items.remove;
-                        }
-
-                        break;
-                    }
-                case "Broker":
-                    {
-                        if ($.inArray("1", node.parents) > -1) {
-                            delete items.create;
-                            delete items.paste;
-                            delete items.cut;
-                            delete items.remove;
-                        }
-                        if (node.id == 2) {
-                            items = { "create": items.create };
-                        }
-                        break;
-                    }
-                case "Virtual":
-                    {
-                        break;
-                    }
-                default:
-                    {
-                        break;
-                    }
+                delete items.create;
+                delete items.paste;
+                delete items.cut;
+                delete items.remove;
             }
-            //important remove all the context menu on default folders...
-            if (node.id == 0 ||
-                node.id == 1 ||
-                node.id == 2 ||
-                node.id == 3) {
 
+
+            if (node.id == level) {
+                items = { "create": items.create,
+                    "paste": items.paste
+                };
+            }
+
+            var rootfolders = ["0", "1", "2", "3"];
+
+            var index = $.inArray(level, rootfolders);
+            rootfolders.splice(index, 1);
+            if ($.inArray(node.id, rootfolders) > -1) {
                 items = {};
-
             }
-
             return items;
         }
 

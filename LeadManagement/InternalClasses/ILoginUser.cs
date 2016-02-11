@@ -174,6 +174,10 @@ namespace Gabriels.CRM.LeadManagement
         bool PushMessage(string IdAgents, string Body, int MessageVia);
 
         List<MessageQueueItem> GetAllMessageQueueItem();
+
+        bool EnhanceListingMultimedia(string IdListing, string IpAddress, string JsonMultimedia);
+
+        List<TypeMultimedia> GetListingMultimedia(string IdListing);
     }
 
     

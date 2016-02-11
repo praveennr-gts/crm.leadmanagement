@@ -447,6 +447,10 @@ define(['config'], function (config) {
 
 
     //------------------------------LISTINGS details showings and instructions-------------------
+    api.enhanceListingMultimedia = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listings.aspx", "EnhanceListingMultimedia", params, callback);
+    };
     api.getRecommendedListings = function (formData, callback, spinnerTarget, spinnerEle) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "GetRecommendedListings", params, callback, false, spinnerTarget, spinnerEle);
@@ -1237,6 +1241,9 @@ define(['config'], function (config) {
         var params = $.extend({}, { "hostname": hostname });
         apiRequest("/ajax/misc.aspx", "GetAccounts", params, callback);
     };
+    //    api.testTableValueParam = function(callback) {
+    //        apiRequest("/ajax/misc.aspx", "Test", {}, callback);
+    //    };
 
     //--------------------------------END MISCELLANEOUS------------------------------------
 

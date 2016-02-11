@@ -1,14 +1,30 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Data.SqlClient;
 using System.Net;
 using System.Web;
+using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
 
 
 namespace LeadManagement.Includes.ajax
 {
+    //public class Element
+    //{
+    //   public int IdElement { get; set; }
+    //   public string ElementValue { get; set; }
+    //   public Element(int ElemId, string ElemVal)
+    //   {
+    //      IdElement = ElemId;
+    //      ElementValue = ElemVal;
+    //   }
+    //}
     public  class Misc : BasePage
     {
+      
         protected void Page_Load(object Sender, EventArgs E)
         {
             string returnValue = "";
@@ -47,6 +63,44 @@ namespace LeadManagement.Includes.ajax
                            returnValue = LeadManagementHelper.Serialize(resultAction);
                            break;
                        }
+                   //case PageAction.Test:
+                   //    {
+                   //        List<Element> tablevalues = new List<Element>();
+                   //        tablevalues.Add(new Element(3,"test3"));
+                   //        tablevalues.Add(new Element(4, "test4"));
+                   //        DataTable temptable = ConvertToDataTable<Element>(tablevalues);
+                   //        SqlParameter customParam = new SqlParameter("@TempTable", temptable)
+                   //                                       {SqlDbType = SqlDbType.Structured};
+
+                   //        List<SqlParameter> parameters = new List<SqlParameter>();
+                   //        parameters.Add(customParam);
+                          
+                   //        try
+                   //        {
+                   //            int rowsAffected = 0;
+                   //            DbHelperSQL.RunProcedure("InsertElementValue", parameters.ToArray(), out rowsAffected);
+                   //            ProcessActionResult resultAction = new ProcessActionResult
+                   //            {
+                   //                Status = true,
+                   //                Data = new { rowsAffected = rowsAffected }
+                   //            };
+                   //            returnValue = LeadManagementHelper.Serialize(resultAction);
+                             
+                   //        }
+                   //        catch (Exception ex)
+                   //        {
+                   //            ExceptionLogger.LogException(new CRMException("problema", ex));
+                   //            returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+                   //            {
+                   //                Status = true,
+                   //                Data = new { problem = "the error" }
+                   //            });
+                   //        }
+                           
+                   //        break;
+                   //    }
+
+                       
                }
            }
            catch(Exception ex)

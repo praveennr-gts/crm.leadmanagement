@@ -251,7 +251,9 @@
         DeletePocketListing,
         GetEmailTemplateListingSection,
         GetCampaingSocialCounts,
-        UpdateDripMarketingCampaign
+        UpdateDripMarketingCampaign,
+        Test,
+        EnhanceListingMultimedia
     }
 
     

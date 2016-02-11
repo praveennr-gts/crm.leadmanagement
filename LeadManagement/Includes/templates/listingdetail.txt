@@ -91,6 +91,13 @@
                     </a>
                     <span class="triangle-button blue"><i class="icon-cogs"></i></span>
                 </div>
+                
+                <div class="col-sm-2 action-nav-button">
+                    <a href="javascript:void(0);" id="btn_editListing">                      
+                        <span>Listing Enhancement</span>
+                    </a>
+                    <span class="triangle-button green"><i class="icon-edit"></i></span>
+                </div>
             </div>
         </div>
     </div>

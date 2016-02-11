@@ -525,6 +525,20 @@ namespace Gabriels.CRM.LeadManagement
             return MessageCenterController.GetAllMessageQueueItem(IdAccount, IdAccountGroup);
         }
 
+        public bool EnhanceListingMultimedia(string IdListing, string IpAddress, string JsonMultimedia)
+        {
+            return ListingController.EnhanceListingMultimedia(IpAddress,
+                                                              IdAccountGroup,
+                                                              IdAccount,
+                                                              IdListing,
+                                                              JsonMultimedia);
+        }
+
+        public List<TypeMultimedia> GetListingMultimedia(string IdListing)
+        {
+            return ListingController.GetListingMultimedia(IdListing, this.Website.IdWebsite);
+        }
+
         protected List<AgentInfo> GetAgentsByBrokerEndecaId(string BrokerEndecaId)
         {
 

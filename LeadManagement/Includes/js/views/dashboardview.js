@@ -113,9 +113,15 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
             "click #btnViewCalendar": "navigateToCalendar",
             "click #dashboardTabs li > a": "loadTab",
             "click .events": "loadEvents",
-            "click #btnCompleted": "completeEvent"
-        },
+            "click #btnCompleted": "completeEvent",
+            "click #btn_test": "testCustomSqlType"
 
+        },
+//        testCustomSqlType: function () {
+//            api.testTableValueParam(function(response) {
+//                console.log(response);
+//            });
+//        },
         loadTab: function (e) {
             //TODO: change the logic the click happens before the class is changed...
             var tab = (e) ? $(e.currentTarget).attr("href") : $("#dashboardTabs li.active > a").attr("href");
@@ -592,7 +598,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                 ],
                 "rowCallback": function (nRow, aData) {
                     //var detailUrl = "/ListingDetail/" + aData.IdListing + "?referer=dashboard";
-                    
+
                     if (aData.PropertyThumbnail === "") {
                         $('td:eq(0)', nRow).html('<div class="no-image"><i class="icon-picture icon-2x"></i></div>');
                     } else {
@@ -605,11 +611,11 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                     cityzipstate.push(aData.AddrCity);
                     cityzipstate.push(aData.AddrStateAbbr);
                     cityzipstate.push(aData.AddrZip);
-                    cityzipstate = cityzipstate.filter(function(p) {
-                        return p !== null && p !== "" && typeof(p) !== "undefined";
+                    cityzipstate = cityzipstate.filter(function (p) {
+                        return p !== null && p !== "" && typeof (p) !== "undefined";
                     });
                     listingDetail.push("<strong>" + aData.AddressFormatted + "<br/>" + cityzipstate.join(", ") + "</strong>");
-                    listingDetail.push("<p style='margin-top:10px;'><label class='label label-blue'>" + aData.DecodePropertyType + "</label></p><strong>" + aData.Price + "</strong>" + (aData.Bedroom ? " / " + aData.Bedroom + " bd" : "") + (aData.BathsFull ? " / " + aData.BathsFull + " ba" : ""));                    
+                    listingDetail.push("<p style='margin-top:10px;'><label class='label label-blue'>" + aData.DecodePropertyType + "</label></p><strong>" + aData.Price + "</strong>" + (aData.Bedroom ? " / " + aData.Bedroom + " bd" : "") + (aData.BathsFull ? " / " + aData.BathsFull + " ba" : ""));
 
                     if (aData.OpenHouse.length > 0) {
                         listingDetail.push("<i class='icon-home icon-xsmall' style='color:#6eb056'></i> " + aData.OpenHouse.join("<br/>"));

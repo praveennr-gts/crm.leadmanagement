@@ -25,10 +25,6 @@
             var html = '<div class="search-form js-search-form" style="display: block;">' +
                 '<div>' +
                     '<input type="text" name="keyword" id="keyword" placeholder="Search by address or MLS Id">' +
-            /*'<div class="uniform-wrapper"><select class="uniform" name="searchin"  id="searchin">' +
-            '<option value="address">Address</option>' +
-            '<option value="idmls">MLS Id</option>' +
-            '</select></div>' +*/
                     '<button type="button" class="btn btn-blue js-search-listing">Search</button>' +
                 '</div>' +
                 '<ul class="js-listing-results listing-results" style="display: block;max-height: ' + plugin.settings.maxheight + 'px;"></ul>' +

@@ -615,9 +615,12 @@ namespace Gabriels.CRM.LeadCore.Utilities
             }
             return command;
         }
-        public static int RunProcedure(string StoredProcName, IDataParameter[] Parameters, out int RowsAffected)
+        public static int RunProcedure(string StoredProcName, IDataParameter[] Parameters, out int RowsAffected, string ConnectionStringOverride = null)
         {
-            using (SqlConnection connection = new SqlConnection(ConnectionString))
+            string connectionString = String.IsNullOrEmpty(ConnectionStringOverride)
+                                        ? ConnectionString
+                                        : ConnectionStringOverride;
+            using (SqlConnection connection = new SqlConnection(connectionString))
             {
                 int result;
                 connection.Open();

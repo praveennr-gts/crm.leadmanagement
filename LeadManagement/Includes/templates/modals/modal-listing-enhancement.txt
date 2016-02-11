@@ -1,0 +1,47 @@
+﻿<div class="modal fade" data-title="Listing Enhancement">
+    <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+            <h6 class="modal-title">Listing Enhancement</h6>
+          </div>
+
+            <div class="modal-body">
+                <blockquote style="color:#333333;">
+                    Should we add some instruction here?
+                </blockquote>
+                <form id="frmListing" class="fill-up">
+                    <div class="row">
+                        <div class="col-lg-12">
+                          <div class="form-group">
+				                <div class="drag-drop group">
+				                    <div class="dotted js-dotted">
+				                        <span class="dotted-text">Drag an drop image here or click to add</span>
+				                        <div class="plus">+</div>
+				                    </div>
+				                    <ul class="js-sortable sortable"></ul>
+				                    <input class="js-select-image" name="file" type="file" accept="image/jpeg, image/gif, image/png, image/bmp" style="display:none"/>
+				                    <input type="hidden" name="IdFileType" value="1000"/>
+				                </div>
+				                <div class="drag-drop__description">JPG, GIF, BMP or PNG image
+				                    <a class="tip" data-original-title="Please drag and drop to change images order">
+				                        <i class="icon-info-sign"></i>
+				                    </a>
+				                </div>
+				          </div>
+                        </div>
+                       
+                    </div>
+                    <div class="divider" style="margin-bottom:10px"><span></span></div>
+                    
+
+                </form>
+                </div>
+          
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+				<button type="button" class="btn btn-submit btn-blue" >Submit</button>
+            </div>
+        </div>
+    </div>
+</div>

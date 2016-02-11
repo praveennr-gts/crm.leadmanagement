@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -29,6 +30,8 @@ namespace Gabriels.CRM.LeadManagement
         }
     }
    
+
+    
     public static class LeadManagementHelper
     {
         public static string FileServiceUrl { get; set; }
@@ -312,7 +315,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             return null;
         }
-
+        
         public static string Serialize<T>(T ObjectToSerialize, IEnumerable<string> PropNames)
         {
             string serializedObject = "";

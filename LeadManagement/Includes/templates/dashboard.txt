@@ -158,28 +158,44 @@
     {{#enableNewListingsWidget}}
     <div class="row">
        <div class="col-md-6">
-        <div class="box">
-            <div class="box-header">
-            <span class="title">New Exclusive Listings Announcement</span>
+           <div class="box">
+               <div class="box-header">
+                   <span class="title">New Exclusive Listings Announcement</span>
             
-        </div>
-        <div class="box-content">
-            <div id="newListings">
-                <table cellpadding="0" cellspacing="0" border="0">
-                    <thead class="show-browser">
-                        <th></th>
-                        <th><div>Thumbnail</div></th>
-                        <th><div>Listing Detail</div></th>
-                        <th><div>Listing Agent</div></th>
-                    </thead>
-                    <tbody></tbody>
-                </table>
-            </div>
+               </div>
+               <div class="box-content">
+                   <div id="newListings">
+                       <table cellpadding="0" cellspacing="0" border="0">
+                           <thead class="show-browser">
+                               <th></th>
+                               <th><div>Thumbnail</div></th>
+                               <th><div>Listing Detail</div></th>
+                               <th><div>Listing Agent</div></th>
+                           </thead>
+                           <tbody></tbody>
+                       </table>
+                   </div>
 			
-        </div> 
-            </div>	
+               </div> 
+           </div>
         </div>
     {{/enableNewListingsWidget}}
+    {{#test}}
+    <div class="col-md-6">
+        <div id="toolBar" class="col-md-12 action-nav-normal action-nav-line" style="width:100%">
+            <div class="row action-nav-row">
+                               
+                <div class="col-sm-6 action-nav-button">
+                    <a href="javascript:void(0);" id="btn_test">                      
+                        <span>Test Custom Sql Type</span>
+                    </a>
+                    <span class="triangle-button orange"><i class="icon-plus"></i></span>
+                </div>
+            </div>
+        </div>
+               
+    </div>	
+    {{/test}}
     </div>
 </div>
 
