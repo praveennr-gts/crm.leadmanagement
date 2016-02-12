@@ -16,6 +16,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
     generateTemplate.ln = 0; //listings number per section
     generateTemplate.lastListing = '';
     generateTemplate.themeId = ''; 
+    generateTemplate.sectionPosition = false; //false above, true under
 
     generateTemplate.render = function (IdWebsite, edit, param, html) {
         var me = this;
@@ -32,7 +33,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             if (!modal.loaded) {
                 modal.find('.js-update-template').bind('click', function(){
                     var iframe = modal.find('iframe').contents();
-                    iframe.find('.js-placeholder').remove();
+                    iframe.find('.js-no-content').remove();
                     api.setViewCache("iframe", iframe.find('.js-main').html());
                     //replace previous html
                     $('.js-iframe').contents().find('html').html(api.getViewCache("iframe"));
@@ -61,7 +62,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                         });
                     } else {
                         var iframe = modal.find(".js-edit-zone").contents();   
-                            iframe.find('.js-placeholder').remove();
+                            iframe.find('.js-no-content').remove();
                         $.extend(params, { "Body": iframe.find('.js-main').html(), IdEmailTemplateType: 500 });
                         api.addTemplate(params, function (result) {
                             modalComplete(result);
@@ -179,12 +180,12 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
     };
 
     generateTemplate.bindSectionEvents = function (dropzone){
-        var me = this;
-        var modal = api.getViewCache("generateTemplate");
-        var el = modal.find(".js-drag-add");                  //this element will be dragged from outside the template and dropped inside - new content
-        var iframe = modal.find(".js-edit-zone").contents();
-        var dropZone = (dropzone === undefined) ? iframe.find(".js-drop-item") : iframe.find(dropzone); // this is used as a target/reference for the newly created content
-        var movedEl, placeholder = iframe.find(".js-placeholder");
+        var me = this,
+            modal = api.getViewCache("generateTemplate"),
+            el = modal.find(".js-drag-add"),                  //this element will be dragged from outside the template and dropped inside - new content
+            iframe = modal.find(".js-edit-zone").contents(),
+            dropZone = (dropzone === undefined) ? iframe.find(".js-drop-item") : iframe.find(dropzone), // this is used as a target/reference for the newly created content
+            movedEl;
         
         //the drag events from jquery UI didn't have the proper behavior so we need to use native drag and drop events
         el.on('dragstart', function (event) {
@@ -193,13 +194,12 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         });
 
         dropZone.on('dragenter', function (event) {
-            placeholder.hide();
-            me.dragEvent(event);
             event.preventDefault();
         });
 
         dropZone.on('dragover', function (event) {
             event.preventDefault();
+            me.dragEvent(event);
         });
 
         dropZone.on('dragleave', function (event) {
@@ -212,8 +212,9 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         });
 
         el.on('dragend', function (event) {
-            placeholder.hide();
+            api.getViewCache("iframe").find(".js-placeholder").remove();
             event.preventDefault();
+            me.sectionPosition == '';
         })
 
         //iframe section move events
@@ -226,24 +227,34 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
 
         dropZone.on('dragend', function (event) {
             if (me.preview === false){
-                placeholder.hide();
+                api.getViewCache("iframe").find(".js-placeholder").remove();
                 event.preventDefault();
             }
         });
     };
 
     generateTemplate.dragEvent = function(ev){
-        var placeholder = api.getViewCache("iframe").find(".js-placeholder").show();
+        var me = this;
+        var p = api.getViewCache("iframe").find(".js-placeholder");
+        var e = $(ev.currentTarget).find(".js-editable-section");
 
-        (ev.originalEvent.clientY < (ev.currentTarget.clientHeight / 2 + ev.currentTarget.offsetTop)) ?
-            $(ev.currentTarget).before(placeholder): //position = true (above)
-            $(ev.currentTarget).after(placeholder); //position = false (under)
+        //place the placeholder before as a default
+        if (p.length == 0) e.before('<div class="js-placeholder placeholder">Drop content here</div>');
+
+        if (ev.originalEvent.pageY < (ev.currentTarget.clientHeight / 2 + ev.currentTarget.offsetTop)) {
+            e.before(p); //position = true (above)
+            me.sectionPosition = false;
+        } else { 
+            e.after(p); //position = false (under)
+            me.sectionPosition = true;
+        }
     };
 
-    generateTemplate.dropEvent = function(ev, type, movedEl){
+    generateTemplate.dropEvent = function(ev, type, movedEl, empty){
         var me = this;
         var modal = api.getViewCache("generateTemplate");
-        var placeholder = api.getViewCache("iframe").find(".js-placeholder");
+        var placeholder = (empty) ? api.getViewCache("iframe").find(".js-no-content") : api.getViewCache("iframe").find(".js-placeholder");
+        var targetPlace = (empty) ? placeholder : placeholder.closest(".js-drop-item");
         var html = '', d;
 
         var template = "#"+type;
@@ -278,8 +289,8 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         }
         
         //add new section and hide placeholder
-        placeholder.after(html);
-        placeholder.hide();
+        (me.sectionPosition) ? targetPlace.after(html) : targetPlace.before(html);
+        placeholder.remove();
 
         //each new dropped element should have js-new-dropped class and this class should be removed after each edit process
         //we have two cases: new drop and move 
@@ -296,8 +307,21 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
     };
 
     generateTemplate.fillEmpty = function(){
-        var el = api.getViewCache("iframe").find(".js-drop-item");
-        if (el.length == 1) el.show();
+        var me = this;
+        var placeholder = '<div class="nocontent-placeholder js-no-content">Drop content here</div>'
+        var el = api.getViewCache("iframe").find(".js-drop-zone");
+        var item = api.getViewCache("iframe").find(".js-drop-item");
+        if (item.length == 0) {
+            el.append(placeholder);
+            var nc = api.getViewCache("iframe").find('.js-no-content')
+            nc.on('drop', function (event) {
+                me.dropEvent(event, me.dragType, me.dragEl, true);
+                event.preventDefault();
+            });
+            nc.on('dragenter dragover', function (event) {
+                event.preventDefault();
+            });
+        };
     };
 
     generateTemplate.customizeTemplate = function(edit, currentHtml){
@@ -333,7 +357,6 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             iframe.find('html').html(me.getTemplate(me.themeId));
         };
 
-        iframe.find('.js-drop-zone').append('<tr style="display:none" class="js-placeholder js-drop-item placeholder" name="self"><td>Drop content here</td></tr>');
         me.fillEmpty();
 
         //bind events
@@ -1216,14 +1239,8 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                     //disable inputs
                     modal.find(".js-image-size").attr("disabled", true);
                 } else {
-                    if (c.currentWidth + c.padding * 2 > table.width()){
-                        c.currentWidth = c.currentWidth - c.padding * 2,
-                        c.currentHeight = c.currentHeight - c.padding * 2
-                    }
-                    img.attr({
-                        "width": c.currentWidth ,
-                        "height": c.currentHeight
-                    });
+                    if (c.currentWidth + c.padding * 2 > table.width()) c.currentWidth = c.currentWidth - c.padding * 2;
+                    img.attr("width", c.currentWidth);
                     table.find("td").css("padding", c.padding);
                     //disable inputs
                     modal.find(".js-image-size").attr("disabled", false);

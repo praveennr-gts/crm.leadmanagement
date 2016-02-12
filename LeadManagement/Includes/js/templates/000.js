@@ -6,7 +6,6 @@ var template = {
   },
   "imageasbackground": false,
   "multipleagents": true,         // for layouts with multiple agents (value: true or false)
-  "newtypemenu": true,
   "pdfsettings": {
     "page-height" : "11.13in",
     "page-width" : "8.63in",
@@ -168,11 +167,6 @@ var template = {
         //add agent details
        me.addAgentData(agentData);
        me.template.addAgentData(me, 0);
-
-        //compare and check the agent to make the logged user 
-        //add it last in the adddata
-        me.checkAgentData(me.template.multipleagents);
-        
     },*/
 /*
     addAgentData : function (generateBrochure, layout) {

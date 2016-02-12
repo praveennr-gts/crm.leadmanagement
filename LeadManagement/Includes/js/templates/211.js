@@ -6,26 +6,61 @@ var template = {
    },
    "imageasbackground": false,
    "multipleagents": true,
-   "layouts":[
-      {
-         "name":"header",
-         "layouts":''
-      },{
-         "name":"image",
-         "layouts":''
-      },{
-         "name":"text",
-         "layouts":''
-      },{
-         "name":"agent",
-         "layouts":''        
-      },{
-         "name":"footer",
-         "layouts":''
-      },{
-         "name":"theme",
-         "layouts":''
-        }
+    sections:[
+     {//header
+        "active":true,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     },
+     {//image
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     },
+     {//text
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     },
+     {//agent
+        "active":false,
+        "subsections":[
+           {
+              "title":"content",
+              "layouts":false
+           }
+        ]
+     },
+     {//footer
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     },
+     {//themes
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     }
    ],
    addData : function (generateBrochure, data) {
         var listingData = generateBrochure.listingData;
@@ -117,11 +152,6 @@ var template = {
 
       //    //me.template.addAgentData(me, 0);
          me.addAgentData(agentData);
-
-      //   //compare and check the agent to make the logged user 
-      //   //add it last in the adddata
-      //   //me.checkAgentData(me.template.multipleagents);
-        
    },
 
   "html":'<table class="js-main-table main-table" align="center" bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0" style="background:#FFFFFF;" width="100%">' +

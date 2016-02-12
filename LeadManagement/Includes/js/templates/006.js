@@ -6,106 +6,101 @@ var template = {
    },
    "imageasbackground": true,
    "multipleagents": false, 
-    "wordsnumber": 120,         // for layouts with multiple agents (value: true or false)
+   "wordsnumber": 120,         // for layouts with multiple agents (value: true or false)
    "pdfsettings": {
       "page-height" : "5.63in",
       "page-width" : "8.63in",
       "page-count" : 2
    },
-   "layouts":[
-      {
-         "name":"header",
-         "layouts":[
-            {
-               "id":0,
-               "name":"logo right"
-            },
-            {
-               "id":1,
-               "name":"logo left"
-            }
-         ]
-      },{
-         "name":"image",
-         "layouts":[
-            {
-               "id":0,
-               "name":"4 images"
-            },
-            {
-               "id":1,
-               "name":"3 images"
-            }
-         ]
-      },{
-         "name":"text",
-         "layouts":[
-            {
-               "id":0,
-               "name":"wide",
-               "wordsnumber":120
-            },
-            {
-               "id":1,
-               "name":"narrow",
-               "wordsnumber":75
-            }
-         ]
-      },{
-         "name":"agent",
-         "layouts":[
-            {
-               "id":0,
-               "name":"default",
-               "wordsnumber":70
-            },
-            {
-               "id":1,
-               "name":"custom",
-               "wordsnumber":50
-            }
-         ],
-         "content":[
-            {
-               "id":0,
-               "name":"standard a"
-            },
-            {
-               "id":1,
-               "name":"standard b"
-            }
-         ]
-      },{
-         "name":"footer",
-         "layouts":[
-            {
-               "id":0,
-               "name":"centered"
-            },
-            {
-               "id":1,
-               "name":"left aligned"
-            }
-         ]
-      },{
-         "name":"theme",
-         "layouts":[
-            {
-               "id":0,
-               "name":"marine blue"
-            },
-            {
-               "id":1,
-               "name":"burgundy"
-            },
-            {
-               "id":2,
-               "name":"wine berry"
-            }
-         ]
-      }
-   ],
-
+   sections:[
+     {//header
+        "active":true,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"header", "name":"logo right"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"header", "name":"logo left"}
+              ]
+           }
+        ]
+     },
+     {//image
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"image", "name":"4 images"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"image", "name":"3 images"}
+              ]
+           }
+        ]
+     },
+     {//text
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"text", "name":"wide"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"text", "name":"narrow"}
+              ]
+           }
+        ]
+     },
+     {//agent
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"default"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"custom"}
+              ]
+           },
+           {
+              "title":"content",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
+                 { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
+              ]
+           },
+           {
+              "title":"source",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
+                 { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
+              ]
+           }
+        ]
+     },
+     {//footer
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"footer", "name":"centered"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"footer", "name":"left aligned"}
+              ]
+           }
+        ]
+     },
+     {//themes
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
+                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
+              ]
+           }
+        ]
+     }
+    ],
    addData : function (generateBrochure, data) {
         var listingData = generateBrochure.listingData;
         var agentData = (data != undefined) ? data : generateBrochure.agentData;
@@ -171,11 +166,6 @@ var template = {
 
         // $('.js-header-logo img').attr('width','180');
          main.find($('.js-header-logo img').css('margin','0 10px'));
-
-        //compare and check the agent to make the logged user 
-        //add it last in the adddata
-        me.checkAgentData(me.template.multipleagents);
-        
    },
     textEditor : function (e, generateBrochure) {
         var me = generateBrochure,
@@ -211,39 +201,6 @@ var template = {
           $(".js-edit-box").remove();
         });
    },
-   generateTemplateContent : function(me){
-        var mainTable = $(".js-main-table:visible");
-        var flyer = false;
-
-        mainTable.after('<div class="js-final-template js-remove-main final-template">' + mainTable.parent().clone().html() + '</div>');
-        var source = $(".js-final-template");
-
-        //custom image handling for image flyer
-        if (source.find($(".js-agent-photo")).html() == ''){
-            source.find($(".js-agent-photo")).remove();
-        };
-
-        if (me.StepOne.selectedDocumentType == "0") {
-            //default width for email template is 640
-            var mainImageWidth = 640,
-                mainImageHeight = 400;
-
-            source.find($(".js-multiple-page")).attr({"width": mainImageWidth,
-                                                      "height": "auto" });
-            var url = me.generateImage(mainImageWidth, mainImageHeight, source.find($(".js-big-image > div")).attr("originalImage"), false);
-            source.find($(".js-big-image"))
-            .empty()
-            .append('<img class="js-dropped-image" width="' + mainImageWidth + '" height="' + mainImageHeight + '" src="' + url + '"></img>')
-            .attr("height", mainImageHeight);
-
-            /*this.handleLogo(source.find($(".js-header-logo img")));
-            this.handleLogo(source.find($(".js-second-logo img")));*/
-        };
-
-        me.resizeAgentImage();
-        me.templateContent = source.html();
-   },
-
    "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
    '<tr>' +
     '<td>' +

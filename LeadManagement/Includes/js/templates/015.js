@@ -6,7 +6,6 @@ var template = {
   },
   "imageasbackground": false,
   "multipleagents": true,         // for layouts with multiple agents (value: true or false)
-  "newtypemenu": true,            // use of another method to generate the menu
   "pdfsettings": {
     "page-height" : "11.13in",   //1449px
     "page-width" : "8.63in",     //1124px
@@ -228,11 +227,6 @@ var template = {
       };
 
       main.find(".js-property-details").html(content);
-
-      //compare and check the agent to make the logged user 
-      //add it last in the adddata
-      me.checkAgentData(me.template.multipleagents);
-
   },
  "html": '<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
     '<tr>'+

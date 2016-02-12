@@ -12,59 +12,86 @@ var template = {
       "page-count" : 2
    },
    "wordsnumber": 235, 
-   "layouts":[
-      {
-         "name":"header",
-         "layouts":''
-      },{
-         "name":"image",
-         "layouts":''
-      },{
-         "name":"text",
-         "layouts":[
-            {
-               "id":0,
-               "name":"All"
-            },
-            {
-               "id":1,
-               "name":"Listing Price Only"
-            }
-         ]
-      },{
-         "name":"agent",
-         "layouts":'',
-         "content":[
-            {
-               "id":0,
-               "name":"standard a"
-            },
-            {
-               "id":1,
-               "name":"standard b"
-            }
-         ]
-      },{
-         "name":"footer",
-         "layouts":''
-      },{
-         "name":"theme",
-         "layouts":[
-            {
-               "id":0,
-               "name":"marine blue"
-            },
-            {
-               "id":1,
-               "name":"burgundy"
-            },
-            {
-               "id":2,
-               "name":"wine berry"
-            }
-         ]
-      }
-   ],
+    sections:[
+     {//header
+        "active":true,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     },
+     {//image
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     },
+     {//text
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"text", "name":"all"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"text", "name":"listing price only"}
+              ]
+           }
+        ]
+     },
+     {//agent
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"two agents"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"one agent"}
+              ]
+           },
+           {
+              "title":"content",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
+                 { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
+              ]
+           },
+           {
+              "title":"source",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
+                 { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
+              ]
+           }
+        ]
+     },
+     {//footer
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     },
+     {//themes
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
+                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
+              ]
+           }
+        ]
+     }
+    ],
     changeTextLayout : function(layout, documentType) {
       var price = $(".js-property-price");
       var tax = $(".js-property-taxes");
@@ -157,12 +184,6 @@ var template = {
 
          main.find($(".js-header-logo img").attr("height", "120px"));
        // main.find($(".js-second-logo img").attr("height", "120px"));
-
-
-        //compare and check the agent to make the logged user 
-        //add it last in the adddata
-        me.checkAgentData(me.template.multipleagents);
-        
    },
    changeThemeLayout: function (layout,me) {
        
@@ -235,49 +256,6 @@ var template = {
           el.empty().html(content + me.editTextButton);
           $(".js-edit-box").remove();
         });
-   },
-   generateTemplateContent : function(me){
-        var mainTable = $(".js-main-table:visible");
-        var flyer = false;
-
-        mainTable.after('<div class="js-final-template js-remove-main final-template">' + mainTable.parent().clone().html() + '</div>');
-        var source = $(".js-final-template");
-
-        //custom image handling for image flyer
-        if (source.find($(".js-agent-photo")).html() == ''){
-            source.find($(".js-agent-photo")).remove();
-        };
-
-        if (me.StepOne.selectedDocumentType == "0") {
-            //default width for email template is 640
-            var mainImageWidth = 640,
-                mainImageHeight = 400;
-
-            source.find($(".js-multiple-page")).attr({"width": mainImageWidth,"height": "auto"});
-            var url = me.generateImage(mainImageWidth, mainImageHeight, source.find($(".js-big-image > div")).attr("originalImage"), false);
-            source.find($(".js-big-image"))
-            .empty()
-            .append('<img class="js-dropped-image" width="' + mainImageWidth + '" height="' + mainImageHeight + '" src="' + url + '"></img>')
-            .attr("height", mainImageHeight);
-
-            this.handleLogo(source.find($(".js-header-logo img")));
-            this.handleLogo(source.find($(".js-second-logo img")));
-        };
-
-        me.resizeAgentImage();
-        me.templateContent = source.html();
-   },
-   handleLogo : function(el){
-        var logoMaxWidth = 280;
-        //change svg to png, compatibility reasons
-        if (el.attr("src")) {
-            el.attr("src", el.attr("src").substr(0, el.attr("src").lastIndexOf(".")) + ".png");
-        }
-        //process logo
-        if (el.width() > logoMaxWidth) {
-            var newHeight = (el.height() / el.width()) * logoMaxWidth;
-            el.attr("height", Math.floor(newHeight));
-        };
    },
    "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
    '<tr>' +

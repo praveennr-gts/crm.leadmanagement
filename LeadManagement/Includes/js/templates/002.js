@@ -12,67 +12,81 @@ var template = {
       "page-count" : 1
    },
    "wordsnumber": 130, 
-   "layouts":[
-      {
-         "name":"header",
-         "layouts":[
-            {
-               "id":0,
-               "name":"logo left"
-            },
-            {
-               "id":1,
-               "name":"logo right"
-            }
-         ]
-      },{
-         "name":"image",
-         "layouts":''
-      },{
-         "name":"text",
-         "layouts":''
-      },{
-         "name":"agent",
-         "layouts":'',
-         "content":[
-            {
-               "id":0,
-               "name":"standard a"
-            },
-            {
-               "id":1,
-               "name":"standard b"
-            }
-         ]
-      },{
-         "name":"footer",
-         "layouts":[
-            {
-               "id":0,
-               "name":"centered"
-            },
-            {
-               "id":1,
-               "name":"left aligned"
-            }
-         ]
-      },{
-         "name":"theme",
-         "layouts":[
-            {
-               "id":0,
-               "name":"marine blue"
-            },
-            {
-               "id":1,
-               "name":"burgundy"
-            },
-            {
-               "id":2,
-               "name":"wine berry"
-            }
-         ]
-      }
+   sections:[
+     {//header
+        "active":true,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"header", "name":"logo left"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"header", "name":"logo right"}
+              ]
+           }
+        ]
+     },
+     {//image
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     },
+     {//text
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     },
+     {//agent
+        "active":false,
+        "subsections":[
+           {
+              "title":"content",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
+                 { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
+              ]
+           },
+           {
+              "title":"source",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
+                 { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
+              ]
+           }
+        ]
+     },
+     {//footer
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"footer", "name":"centered"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"footer", "name":"left aligned"}
+              ]
+           }
+        ]
+     },
+     {//themes
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
+                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
+              ]
+           }
+        ]
+     }
    ],
    changeHeaderLayout : function (layout, documentType) {
         var logo = $(".js-header-logo:visible");
@@ -172,50 +186,6 @@ var template = {
           main.find($(".js-broker-website")).css("color","#FFF");
          }
       };
-
-        //compare and check the agent to make the logged user 
-        //add it last in the adddata
-        me.checkAgentData(me.template.multipleagents);
-        
-   },
-   generateTemplateContent : function(me){
-      //for "Save as template" case
-      var mainTable = $(".js-main-table:visible");
-      var flyer = false;
-
-      mainTable.after('<div class="js-final-template js-remove-main final-template">' + mainTable.parent().clone().html() + '</div>');
-      var source = $(".js-final-template");
-
-      this.handleLogo(source.find($(".js-header-logo img")));
-
-      //change image dimensions and main containers size
-      source.find(".js-content-section").attr("height", "auto");
-      source.find(".js-main-container").attr("width", "640");
-      source.find(".js-big-image").attr("height", "200");
-      source.find(".js-big-image img").attr({"width": "390", "height": "200"});
-      source.find(".js-small-image").attr("height", "120").css("padding-bottom", "12px");
-      source.find(".js-small-image img, .js-small-image > table").attr({"height": "120", "width": "196"});
-
-      //change font size
-      source.find(".js-property-address, .js-property-price").css("font-size", "18px");
-      source.find(".js-property-description, .js-property-details td, .js-font > div").css("font-size", "14px");
-      source.find(".js-font-bottom span, .js-font-bottom div").css("font-size", "11px");
-      source.find(".js-font-small").css("font-size", "8px");
-
-      me.resizeAgentImage();
-      me.templateContent = source.html();
-   },
-   handleLogo : function(el){
-        //change svg to png, compatibility reasons
-        if (el.attr("src")) {
-            el.attr("src", el.attr("src").substr(0, el.attr("src").lastIndexOf(".")) + ".png");
-        }
-        //change logo width and height
-        el.attr({
-          "height": "auto",
-          "width": "280px"
-        });
-        el.parent().parent().attr("height","auto");
    },
    textEditor : function (e, generateBrochure) {
         var me = generateBrochure,

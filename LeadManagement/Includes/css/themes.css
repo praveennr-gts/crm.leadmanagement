@@ -207,6 +207,10 @@
 [theme='blue'] .common-type[active="true"] .dimensions {
   color: #4297cc;
 }
+/* line 262, ../sass/themes.scss */
+[theme='blue'] div.uploader span.action {
+  background: #002c61;
+}
 
 /* line 40, ../sass/themes.scss */
 [theme='cabernet'] {
@@ -410,4 +414,8 @@
 /* line 256, ../sass/themes.scss */
 [theme='cabernet'] .common-type[active="true"] .dimensions {
   color: #978eb2;
+}
+/* line 262, ../sass/themes.scss */
+[theme='cabernet'] div.uploader span.action {
+  background: #552347;
 }

@@ -12,66 +12,87 @@ var template = {
         "page-count": 1
     },
     "wordsnumber": 200,
-    "layouts": [{
-        "name": "header",
-        "layouts": [{
-            "id": 0,
-            "name": "logo left"
-        }, {
-            "id": 1,
-            "name": "logo center"
-        }, {
-            "id": 2,
-            "name": "logo right"
-        }]
-    }, {
-        "name": "image",
-        "layouts": ''
-    }, {
-        "name": "text",
-        "layouts": ''
-    },{
-         "name":"agent",
-         "layouts":[
-            {
-               "id":0,
-               "name":"two agents"
-            },
-            {
-               "id":1,
-               "name":"one agent"
-            }
-         ],
-         "content":[
-            {
-               "id":0,
-               "name":"standard a"
-            },
-            {
-               "id":1,
-               "name":"standard b"
-            }
-         ]
-      }, {
-        "name": "footer",
-        "layouts": ''
-    }, {
-        "name": "theme",
-        "layouts":[
-            {
-               "id":0,
-               "name":"marine blue"
-            },
-            {
-               "id":1,
-               "name":"burgundy"
-            },
-            {
-               "id":2,
-               "name":"wine berry"
-            }
-         ]
-    }],
+    sections:[
+     {//header
+        "active":true,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"header", "name":"logo left"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"header", "name":"logo center"},
+                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"header", "name":"logo right"},
+              ]
+           }
+        ]
+     },
+     {//image
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     },
+     {//text
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     },
+     {//agent
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"two agents"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"one agent"}
+              ]
+           },
+           {
+              "title":"content",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
+                 { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
+              ]
+           },
+           {
+              "title":"source",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
+                 { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
+              ]
+           }
+        ]
+     },
+     {//footer
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     },
+     {//themes
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
+                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
+              ]
+           }
+        ]
+     }
+    ],
     changeHeaderLayout: function(layout, documentType) {
         var logo = $(".js-header-logo:visible");
 
@@ -169,13 +190,6 @@ var template = {
         //add agent details
        // me.addAgentData(agentData);
        me.template.addAgentData(me, 0);
-       
-
-        //compare and check the agent to make the logged user 
-        //add it last in the adddata
-        me.checkAgentData(me.template.multipleagents);
-        
-
     },
     changeAgentLayout : function (layout, documentType) {
         var photo = $(".js-agent-photo:visible");
@@ -228,40 +242,6 @@ var template = {
 
       
    },
-    generateTemplateContent: function(me) {
-        //for "Save as template" case
-        var mainTable = $(".js-main-table:visible");
-        var flyer = false;
-
-        mainTable.after('<div class="js-final-template js-remove-main final-template">' + mainTable.parent().clone().html() + '</div>');
-        var source = $(".js-final-template");
-
-        /* if (source.find($(".photo")).html() == ''){
-            source.find($(".photo")).remove();
-        };*/
-
-        this.handleLogo(source.find($(".js-header-logo img").attr("height", "130px")));
-
-        //change image dimensions and main containers size
-        source.find(".js-content-section").attr("height", "auto");
-        source.find(".js-main-container").attr("width", "640");
-        source.find(".js-big-image").attr("height", "200");
-        source.find(".js-big-image img").attr({
-            "width": "390",
-            "height": "200"
-        });
-      
-
-
-        //change font size
-        source.find(".js-property-bathbed, .js-property-bath , .js-property-bed").css("font-size", "22px");
-        source.find(".js-property-address, .js-property-price").css("font-size", "22px");
-         source.find(".js-font-bottom span, .js-font-bottom div").css("font-size", "11px");
-        source.find(".js-font-small").css("font-size", "8px");
-
-        me.resizeAgentImage();
-        me.templateContent = source.html();
-    },
     textEditor : function (e, generateBrochure) {
         var me = generateBrochure,
             el = $(e.currentTarget),
@@ -307,18 +287,6 @@ var template = {
             $('.js-type-selector').empty().attr("option", inputNo).text(input);
             $(".js-edit-box").remove();
         });
-    },
-    handleLogo: function(el) {
-        //change svg to png, compatibility reasons
-        if (el.attr("src")) {
-            el.attr("src", el.attr("src").substr(0, el.attr("src").lastIndexOf(".")) + ".png");
-        }
-        //change logo width and height
-        el.attr({
-            "height": "auto",
-            "width": "280px"
-        });
-        el.parent().parent().attr("height", "auto");
     },
     "html": '<table class="main-table js-main-table" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' +
         '<tr>' +

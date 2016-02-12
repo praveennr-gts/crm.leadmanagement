@@ -208,6 +208,10 @@
 [theme='blue'] .common-type[active="true"] .dimensions {
   color: #4297cc;
 }
+/* line 262, ../sass/themes.scss */
+[theme='blue'] div.uploader span.action {
+  background: #002c61;
+}
 
 /* line 40, ../sass/themes.scss */
 [theme='cabernet'] {
@@ -411,6 +415,10 @@
 /* line 256, ../sass/themes.scss */
 [theme='cabernet'] .common-type[active="true"] .dimensions {
   color: #978eb2;
+}
+/* line 262, ../sass/themes.scss */
+[theme='cabernet'] div.uploader span.action {
+  background: #552347;
 }
 
 /* Define Mixins */
@@ -5199,7 +5207,15 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
 .modal-footer[step="2"] .brochure-next-step {
   display: none;
 }
+<<<<<<< HEAD
 /* line 2951, ../sass/crm.scss */
+=======
+/* line 2833, ../sass/crm.scss */
+.modal-footer[step="2"][document-type="0"] .brochure-save-template {
+  display: none;
+}
+/* line 2836, ../sass/crm.scss */
+>>>>>>> origin/master
 .modal-footer[step="2"][document-type="0"] .brochure-preview-print {
   display: inline-block;
 }

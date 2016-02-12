@@ -6,7 +6,6 @@ var template = {
   },
   "imageasbackground": false,
   "multipleagents": true,         // for layouts with multiple agents (value: true or false)
-  "newtypemenu": true,            // use of another method to generate the menu
   "pdfsettings": {
     "page-height" : "11.13in",   //1449px
     "page-width" : "8.63in",     //1124px

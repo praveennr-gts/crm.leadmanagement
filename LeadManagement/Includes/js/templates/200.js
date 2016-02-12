@@ -6,86 +6,92 @@ var template = {
    },
    "imageasbackground": false,
    "multipleagents": false,
-   "layouts":[
-      {
-         "name":"header",
-         "layouts":[
-            {
-               "id":0,
-               "name":"logo left"
-            },
-            {
-               "id":1,
-               "name":"logo right"
-            }
-         ]
-      },{
-         "name":"image",
-         "layouts":''
-      },{
-         "name":"text",
-         "layouts":[
-            {
-               "id":0,
-               "name":"right"
-            },
-            {
-               "id":1,
-               "name":"left"
-            }
-         ]
-      },{
-         "name":"agent",
-         "layouts":[
-            {
-               "id":0,
-               "name":"default"
-            },
-            {
-               "id":1,
-               "name":"custom"
-            }
-         ],
-         "content":[
-            {
-               "id":0,
-               "name":"standard a"
-            },
-            {
-               "id":1,
-               "name":"standard b"
-            }
-         ]
-      },{
-         "name":"footer",
-         "layouts":[
-            {
-               "id":0,
-               "name":"centered"
-            },
-            {
-               "id":1,
-               "name":"left aligned"
-            }
-         ]
-      },{
-         "name":"theme",
-         "layouts":[
-            {
-               "id":0,
-               "name":"marine blue"
-            },
-            {
-               "id":1,
-               "name":"burgundy"
-            },
-            {
-               "id":2,
-               "name":"wine berry"
-            }
-         ]
-      }
-   ],
+   sections:[
+     {//header
+        "active":true,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"header", "name":"logo left"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"header", "name":"logo right"}
+              ]
+           }
+        ]
+     },
+     {//image
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     },
+     {//text
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"text", "name":"right"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"text", "name":"left"}
+              ]
+           }
+        ]
+     },
+     {//agent
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"default"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"custom"}
+              ]
+           },
+           {
+              "title":"content",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
+                 { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
+              ]
+           },
+           {
+              "title":"source",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
+                 { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
+              ]
+           }
+        ]
+     },
+     {//footer
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"footer", "name":"centered"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"footer", "name":"left aligned"}
+              ]
+           }
+        ]
+     },
+     {//themes
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
+                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
+              ]
+           }
+        ]
+     }
+  ],
   addData: function(generateBrochure, data) {
         var listingData = generateBrochure.listingData;
         var agentData = (data != undefined) ? data : generateBrochure.agentData;
@@ -145,12 +151,6 @@ var template = {
         el = main.find(".js-footer2");
         el.replaceWith(html);
     };
-
-
-        //compare and check the agent to make the logged user 
-        //add it last in the adddata
-        me.checkAgentData(me.template.multipleagents);
-        
     },
    "html": '<table class="js-main-table main-table" bgcolor="#FFFFFF" style="background-color:#FFF" border="0" cellpadding="0" cellspacing="0" width="100%">' + 
     '<tr>' + 

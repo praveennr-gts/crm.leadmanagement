@@ -7,36 +7,71 @@ var template = {
     "imageasbackground": false,
     "multipleagents": false,         // for layouts with multiple agents (value: true or false)
     "wordsnumber": false,            // when set to false we do not limit the words number; this can be false or a number
-    "layouts":[
-      {
-         "name":"header",
-         "layouts":''
-      },{
-         "name":"image",
-         "layouts":''
-      },{
-         "name":"text",
-         "layouts":''
-      },{
-         "name":"agent",
-         "layouts":'',
-         "content":[
-            {
-               "id":0,
-               "name":"standard a"
-            },
-            {
-               "id":1,
-               "name":"standard b"
-            }
-         ]
-      },{
-         "name":"footer",
-         "layouts":''
-      },{
-         "name":"theme",
-         "layouts":''
-      }
+    sections:[
+     {//header
+        "active":true,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     },
+     {//image
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     },
+     {//text
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     },
+     {//agent
+        "active":false,
+        "subsections":[
+           {
+              "title":"content",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
+                 { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
+              ]
+           },
+           {
+              "title":"source",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
+                 { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
+              ]
+           }
+        ]
+     },
+     {//footer
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     },
+     {//themes
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     }
     ],
     addData: function(generateBrochure, data) {
         var me = generateBrochure;
@@ -80,11 +115,6 @@ var template = {
 
         //adding footer logo
         me.companyLogo(me.agentData, ".js-footer-logo", "white");
-
-        //compare and check the agent to make the logged user 
-        //add it last in the adddata
-        me.checkAgentData(me.template.multipleagents);
-        
     },
  
    "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 

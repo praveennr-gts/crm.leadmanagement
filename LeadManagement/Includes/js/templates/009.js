@@ -12,36 +12,66 @@ var template = {
       "page-count" : 2
    },
    "wordsnumber": 130, 
-   "layouts":[
-      {
-         "name":"header",
-         "layouts":''
-      },{
-         "name":"image",
-         "layouts":''
-      },{
-         "name":"text",
-         "layouts":''
-      },{
-         "name":"agent",
-         "layouts":'',
-         "content":[
-            {
-               "id":0,
-               "name":"standard a"
-            },
-            {
-               "id":1,
-               "name":"standard b"
-            }
-         ]
-      },{
-         "name":"footer",
-         "layouts":''
-      },{
-         "name":"theme",
-         "layouts":''
-      }
+  sections:[
+     {//header
+        "active":true,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     },
+     {//image
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     },
+     {//text
+        "active":false,
+        "subsections":false
+     },
+     {//agent
+        "active":false,
+        "subsections":[
+           {
+              "title":"content",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
+                 { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
+              ]
+           },
+           {
+              "title":"source",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
+                 { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
+              ]
+           }
+        ]
+     },
+     {//footer
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     },
+     {//themes
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     }
    ],
    addData : function (generateBrochure, data) {
       var listingData = generateBrochure.listingData;
@@ -54,19 +84,13 @@ var template = {
       me.addCustomDetails(listingData);
 
      el = main.find(".js-property-address");
-    if (listingData.Address != '' && listingData.Address != null) el.text(listingData.Address);
-       
-    el = main.find(".js-message");
-    me.flyerContent.propertyDetail = el.html().replace(/<br\s*[\/]?>/gi, "\n").replace(/<\/?[^>]+(>|$)/g, "");
+      if (listingData.Address != '' && listingData.Address != null) el.text(listingData.Address);
+         
+      el = main.find(".js-message");
+      me.flyerContent.propertyDetail = el.html().replace(/<br\s*[\/]?>/gi, "\n").replace(/<\/?[^>]+(>|$)/g, "");
 
-    me.companyLogo(me.agentData, ".js-header-logo", "white",'400px');
-   //me.companyLogo(me.agentData, ".js-second-logo", "black");
-
-        //compare and check the agent to make the logged user 
-        //add it last in the adddata
-        me.checkAgentData(me.template.multipleagents);
-        
-
+      me.companyLogo(me.agentData, ".js-header-logo", "white",'400px');
+      //me.companyLogo(me.agentData, ".js-second-logo", "black");
    },
    textEditor : function (e, generateBrochure) {
         var me = generateBrochure,
@@ -102,45 +126,13 @@ var template = {
           $(".js-edit-box").remove();
         });
    },
-   generateTemplateContent : function(me){
-        var mainTable = $(".js-main-table:visible");
-        var flyer = false;
-
-        mainTable.after('<div class="js-final-template js-remove-main final-template">' + mainTable.parent().clone().html() + '</div>');
-        var source = $(".js-final-template");
-
-        //custom image handling for image flyer
-        if (source.find($(".js-agent-photo")).html() == ''){
-            source.find($(".js-agent-photo")).remove();
-        };
-
-        if (me.StepOne.selectedDocumentType == "0") {
-            //default width for email template is 640
-            var mainImageWidth = 1124,
-                mainImageHeight = 733;
-
-            source.find($(".js-multiple-page")).attr({"width": mainImageWidth,
-                                                      "height": "auto" });
-            var url = me.generateImage(mainImageWidth, mainImageHeight, source.find($(".js-big-image > div")).attr("originalImage"), false);
-            source.find($(".js-big-image"))
-            .empty()
-            .append('<img class="js-dropped-image" width="' + mainImageWidth + '" height="' + mainImageHeight + '" src="' + url + '"></img>')
-            .attr("height", mainImageHeight);
-
-            /*this.handleLogo(source.find($(".js-header-logo img")));
-            this.handleLogo(source.find($(".js-second-logo img")));*/
-        };
-
-        me.resizeAgentImage();
-        me.templateContent = source.html();
-   },
    "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
-   '<tr>' +
-    '<td>' +
-    '<table bgcolor="#FFF" class="js-main-container" align="center" width="1124" border="0" cellpadding="0" cellspacing="0">'+
-      '<tr>'+
-        '<td>' +
-         '<table class="js-multiple-page multiple-page" page-number="0" active="true" width="1124" height="733" border="0" cellpadding="0" cellspacing="0" style="background-color: #4CB9D4;">' + 
+     '<tr>' +
+      '<td>' +
+      '<table bgcolor="#FFF" class="js-main-container" align="center" width="1124" border="0" cellpadding="0" cellspacing="0">'+
+        '<tr>'+
+          '<td>' +
+           '<table class="js-multiple-page multiple-page" page-number="0" active="true" width="1124" height="733" border="0" cellpadding="0" cellspacing="0" style="background-color: #4CB9D4;">' + 
                   '<tr>' +
                      '<td class="js-big-image js-drop-zone" align="center" width="100%" height="100%" style="font-family:&#39;Fjalla One&#39;,&#39;sans-serif&#39;; color:#FFFFFF; font-size:14px;" bgcolor="#DDD">Drop image here'+
                     '</td>'+
@@ -154,7 +146,7 @@ var template = {
                 '</tr>' +
               '</table>' +
                 
-    '<table class="js-multiple-page multiple-page" page-number="1" active="false" align="center" width="1124" height="733" border="0" cellpadding="0" cellspacing="0"  style="background-color: #FFFFFF;">' + 
+        '<table class="js-multiple-page multiple-page" page-number="1" active="false" align="center" width="1124" height="733" border="0" cellpadding="0" cellspacing="0"  style="background-color: #FFFFFF;">' + 
         '<tr>' +
           '<td valign="top" style="padding:45px;">' +
 
@@ -219,13 +211,13 @@ var template = {
 
 
       '</td>' +
-    '</tr>' +
-  '</table>' + 
+          '</tr>' +
+            '</table>' + 
 
-   '</td>' +
-  '</tr>' +
-'</table>' + 
-'</td>' +
-'</tr>' +
-'</table>'
+             '</td>' +
+            '</tr>' +
+          '</table>' + 
+          '</td>' +
+          '</tr>' +
+      '</table>'
 }

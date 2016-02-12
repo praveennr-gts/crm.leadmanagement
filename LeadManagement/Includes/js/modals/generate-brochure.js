@@ -64,6 +64,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         me.listingData = listingData;
         me.agentData = agentData;
         me.agentDataCustom = agentDataCustom;
+        me.moveFirst(me.agentData, me.agentDataCustom);
         var modal = UIManager.loadModal('modal-brochure',
             {
                 id: agentData.IdWebsite,
@@ -84,10 +85,23 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             me.bindEvents();
             me.selectDocumentType();
         }
-
     };
 
-    generateBrochure.encodeImageURL = function (photos) {
+    generateBrochure.moveFirst = function(a, b){
+    //this method was designed to bring a certain element from an array to a certain position (in this case on the 1st position)
+    //example: we want to move 2 to the the first position in the array  [1, 2, 3] --> [2, 1, 3].
+        var me = this;
+        for (i=0; i< b.length; i++){
+            if (a.AgentName == b[i].AgentName){
+                var t = b[i];      //the element we move
+                b.splice(i,1);     //removing from the initial position
+                b.splice(0, 0, t); //moving to thte 1st position
+            }
+        };
+        me.agentDataCustom = b;
+    }; 
+
+    generateBrochure.encodeImageURL = function (photos){
         //fix to listing enhancement double encoding problem
         //lets not encode original images.-- Irina
         var temp = $.extend(true, [], photos);
@@ -133,18 +147,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         $($(".js-subheader-item")[i]).trigger('click');
     };
 
-    /*generateBrochure.privateTemplates = function (){
-    var me = this;
-    var subtype = $(".js-select-type");
-
-    subtype.each(function(index) {
-    if ($(this).attr("private") != undefined && $(this).attr("private") != me.agentData.IdWebsite){
-    $(this).hide();
-    }
-    })
-    };*/
-
-    generateBrochure.privateTemplates = function () {
+    generateBrochure.privateTemplates = function (){
         var me = this;
         var subtype = $(".js-select-type");
 
@@ -374,12 +377,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
     generateBrochure.generateLayoutOptions = function () {
         var me = this;
-        var layouts = me.template.layouts;
-        var suboptions = $(".js-document-suboptions");
-        var layoutsNumber;
-
-        //this was created with the intention to remove the old functionality which became hard to mantain
-        if (me.template.newtypemenu != undefined) var newMenu = me.template.newtypemenu;
+        var suboptions = me.modal.find(".js-document-suboptions");
 
         //make sure container is empty before adding new options
         suboptions.empty();
@@ -387,59 +385,10 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         //see if the current website is supposed to have a custom theme
         me.overrideTheme = ($.inArray(me.agentData.IdWebsite, me.themeIdOverride) != -1);
 
-        if (newMenu) {
-            var options = { sections: me.template.sections };
-            if (me.overrideTheme) options.sections[5].subsections[0].layouts = false; //remove any option available for the themes section
-            var html = Mustache.render($('#brochure-menu').html(), options);
-        } else {
-            var html = '', i, j;
+        var options = { sections: me.template.sections };
+        if (me.overrideTheme) options.sections[5].subsections[0].layouts = false; //remove any option available for the themes section
+        var html = Mustache.render($('#brochure-menu').html(), options);
 
-            for (i = 0; i < layouts.length; i++) {
-                html += '<ul class="document-suboption js-document-suboption"';
-                html += (i == 0) ? ' active="true">' : '>';
-                html += '<li class="title">Layouts:</li>';
-                if (layouts[i].layouts != '') {
-                    if (me.agentDataCustom.length < 2 && me.template.multipleagents == true && layouts[i].name == "agent") {
-                        html += '<li style="text-transform:lowercase">not available</li>';
-                    } else {
-                        layoutsNumber = (me.overrideTheme && layouts[i].name == "theme") ? 1 : layouts[i].layouts.length;
-                        for (j = 0; j < layoutsNumber; j++) {
-                            var active = (j == 0) ? 'active="true"' : '';
-                            if (me.overrideTheme && layouts[i].name == "theme") {
-                                html += '<li style="text-transform:lowercase">not available</li>';
-                            } else {
-                                html += '<li><a class="js-activate-suboption" layout="' + j + '" element="' + layouts[i].name + '"' + active + '>' + layouts[i].layouts[j].name + '</a></li>';
-                            }
-                        };
-                    }
-                } else {
-                    html += '<li style="text-transform:lowercase">not available</li>';
-                };
-                if (layouts[i].contentheader != '' && layouts[i].contentheader != undefined) {
-                    html += '<li class="title">Content:</li>';
-                    for (j = 0; j < layouts[i].contentheader.length; j++) {
-                        var active = (j == 0) ? 'active="true"' : '';
-                        html += '<li><a class="js-activate-suboption" layout="' + j + '" element="' + layouts[i].name + '"' + active + '>' + layouts[i].contentheader[j].name + '</a></li>';
-                    };
-                };
-                html += (layouts[i].name == "agent" && layouts[i].content != undefined) ?
-            '<li class="title">Content:</li>' +
-            '<li><a class="js-agent-content" layout="0" active="true">' + layouts[i].content[0].name + '</a></li>' +
-            '<li><a class="js-agent-content" layout="1">' + layouts[i].content[1].name + '</a></li>' : '';
-                if (layouts[i].name == "agent" && me.agentDataCustom != '') {
-                    html += '<li class="title">Source:</li>';
-                    if (me.agentDataCustom.length > 1 && me.template.multipleagents == false) {
-                        html += '<li><a class="js-agent-change" layout="0" active="true">Listing Agent 1</a></li>' +
-                            '<li><a class="js-agent-change" layout="1">Listing Agent 2</a></li>' +
-                            '<li><a class="js-agent-change" layout="2">Current Agent</a></li>';
-                    } else {
-                        html += '<li><a class="js-agent-change" layout="0" active="true">Listing Agent</a></li>' +
-                            '<li><a class="js-agent-change" layout="1">Current Agent</a></li>';
-                    }
-                };
-                html += '</ul>';
-            };
-        }
         suboptions.append(html);
 
         //TODO:rdumitrescu remove when this will be available for all types of documents 
@@ -447,7 +396,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             $(".hidden-option").show();
         }
     };
-
+        
     generateBrochure.initializeStepTwo = function () {
         var me = this,
             suboption = $(".js-document-suboption");
@@ -478,91 +427,6 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             me.modifySource($(this), me.menuOptions, "active");
             me.modifyTarget($(".js-document-suboption"), "active", me.menuOptions.index($(this)));
         });
-
-        //check agentname and currentuser name match //GaneshKumar
-        generateBrochure.checkAgentData = function (multipleagents) {
-
-            var me = this;
-            var main = $(".js-main-table:visible");
-
-            var len = (me.agentDataCustom).length;
-            len = (len > 2) ? 2 : len;
-            var _IsAgentExists = false, _agent_id = 0;
-
-
-            //check agentname and currentuser name match
-            //agentDataCustom > 0;
-            for (var i = 0; i < len; i++) {
-                //console.log( me.agentData.AgentName + "==" + me.agentDataCustom[i].AgentName );
-                if (me.agentData.AgentName == me.agentDataCustom[i].AgentName) {
-                    _IsAgentExists = true;
-                    _agent_id = i;
-                    //break;
-                }
-            }
-
-            //console.log( "checkAgentData>>>" + len);
-            if (len > 0) {
-
-                if (len == 1) {
-                    main.find(".js-right-agent").css("visibility", "hidden").addClass("js-hidden-empty");
-                    $(".js-activate-suboption[element='agent']").parent().hide();
-                    $($(".js-activate-suboption[element='agent']")[0]).parent().before('<li class="js-not-available" style="text-transform:lowercase">not available</li>');
-                } /*else{
-            $(".js-activate-suboption[element='agent']").parent().show();
-            $(".js-not-available").remove();
-        }*/
-
-                if (multipleagents) { //multipleagent == true
-
-                    for (var j = 0; j < len; j++) {
-
-                        if (_IsAgentExists) { //is Agent exists
-
-                            if (me.agentData.AgentName == me.agentDataCustom[j].AgentName)
-                                me.generateAgentValue(main.find(".js-left-agent"), me.agentDataCustom[j]);
-                            else
-                                me.generateAgentValue(main.find(".js-right-agent"), me.agentDataCustom[j]);
-
-                        } else {
-                            //if Agent Not exists
-                            if (j == 0)
-                                me.generateAgentValue(main.find(".js-left-agent"), me.agentDataCustom[j]);
-                            else
-                                me.generateAgentValue(main.find(".js-right-agent"), me.agentDataCustom[j]);
-                        }
-
-                    }
-
-                } else { //multipleagent == false
-
-                    if (main.find(".js-left-agent"))
-                        me.generateAgentValue(main.find(".js-left-agent"), me.agentDataCustom[_agent_id]);
-                    else
-                        me.generateAgentValue("undefined", me.agentDataCustom[_agent_id]);
-
-                }
-            } else {
-                console.log("checkAgentData._IsAgentExists>>>n0");
-                //agentDataCustom == 0;
-                var agentData = (me.agentDataCustom != '') ? me.agentDataCustom : me.agentData;
-                //me.addAgentData(agentData);
-                main.find(".js-right-agent").css("visibility", "hidden").addClass("js-hidden-empty");
-                $(".js-activate-suboption[element='agent']").parent().hide();
-                $($(".js-activate-suboption[element='agent']")[0]).parent().before('<li class="js-not-available" style="text-transform:lowercase">not available</li>');
-
-
-                if (multipleagents) { //multipleagent == true
-                    if (main.find(".js-left-agent"))
-                        me.generateAgentValue(main.find(".js-left-agent"), agentData);
-                    else
-                        me.generateAgentValue("undefined", agentData);
-                } else {
-                    me.addAgentData(agentData);
-                }
-            }
-
-        };
 
         //change layout of each configurable option
         $(".js-activate-suboption").on('click', function () {
@@ -647,29 +511,6 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                 me.textEditor(event);
             });
         });
-
-
-
-
-        generateBrochure.generateAgentValue = function (mainEl, data) {
-            var me = this;
-            console.log("generateAgentValue >>" + mainEl);
-            mainEl = (mainEl == "undefined") ? $(".js-main-table:visible") : mainEl;
-
-            el = mainEl.find($(".js-agent-photo"));
-            (data.AgentPhoto != '') ? el.empty().attr("width", 90).html("<img width='80' src='" + me.generateImage(80, 102, data.AgentPhoto, null, true) + "'/>") : el.empty().attr("width", 0);
-            el = mainEl.find(".photo");
-            (data.AgentPhoto != '') ? el.empty().attr("width", 90).html("<img width='80' src='" + me.generateImage(80, 102, data.AgentPhoto, null, true) + "'/>") : el.empty().attr("width", 0);
-            el = mainEl.find(".js-agent-name");
-            (data.AgentName != '' && data.AgentName != null) ? el.text(data.AgentName) : el.empty();
-            el = mainEl.find(".js-agent-email");
-            (data.AgentEmail != '' && data.AgentEmail != null) ? el.text(data.AgentEmail) : el.empty();
-            el = mainEl.find(".js-agent-phoneM");
-            (data.AgentPhonePrimary != '' && data.AgentPhonePrimary != null) ? el.text(data.AgentPhonePrimary) : el.empty();
-            el = mainEl.find(".js-agent-title");
-            (data.AgentTitle != '' && data.AgentTitle != null) ? el.text(data.AgentTitle) : el.empty();
-        };
-
 
         $(".js-agent-content").on('click', function () {
             var layout = $(this).attr("layout");
@@ -907,14 +748,11 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             main.find($(".js-property-description")).html(data);
         };
 
-        /*if (me.template.addAgentData != undefined && me.agentDataCustom[0] != '') {
-        me.template.addAgentData(me, 0);
+        if (me.template.addAgentData != undefined && me.agentDataCustom[0] != '') {
+            me.template.addAgentData(me, 0);
         } else {
-        me.addAgentData(agentData);
-        };*/
-
-        //compare and check the agent to make the logged user 
-        me.checkAgentData(me.template.multipleagents);
+            me.addAgentData(agentData);
+        };
     };
 
     generateBrochure.companyLogo = function (agentData, el, color, maxWidth, height) {
@@ -1165,7 +1003,6 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     };
 
     //TODO: rdumitrescu me.template.pdfsettings (conversion api call)
-
     ///TODO: IRINA - create function to read content and title as use the same code in 4 functions...
     generateBrochure.emailPdf = function () {
         var title = getListingTitle();
@@ -1456,10 +1293,8 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         };
         this.removeHidden();
         this.templateEmailSettings();
-        this.template.generateTemplateContent != undefined ? this.template.generateTemplateContent(this) : this.generateTemplateContent();
         this.addEditTags();
         this.rotatePage();
-        //this.addKerning(target);
     };
 
     generateBrochure.rotatePage = function () {
@@ -1500,79 +1335,6 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         templateEmailSettings.find("[name='Name']").val(name);
         templateEmailSettings.find("[name='Subject']").val(getListingTitle(" ").join(", "));
     };
-
-    generateBrochure.generateTemplateContent = function () {
-        var me = this;
-        var mainTable = $(".js-main-table:visible");
-        var flyer = false; //this is false because we don't use the flyer size since this is converted to an email template
-
-        mainTable.find($(".js-small-image:hidden")).remove();
-        mainTable.after('<div class="js-final-template js-remove-main final-template">' + mainTable.parent().clone().html() + '</div>');
-        var source = $(".js-final-template");
-        //custom image handling for image flyer
-        if (source.find($(".js-agent-photo")).html() == '') {
-            source.find($(".js-agent-photo")).remove();
-        };
-
-        if (me.StepOne.selectedDocumentType == "0") {
-            //default width for email template is 640
-            var mainImageWidth = 640,
-                mainImageHeight = 400,
-                smallImageHeight = 160,
-                smallImageWidth = 0,
-                logoMaxWidth = 310;
-
-            source.find($(".js-main-container")).attr("width", mainImageWidth);
-            source.find($(".js-big-image img")).attr({
-                "src": this.generateImage(mainImageWidth, mainImageHeight, source.find($(".js-big-image img")).attr("originalImage"), flyer),
-                "width": mainImageWidth,
-                "height": mainImageHeight
-            });
-            source.find($(".js-big-image")).attr("height", mainImageHeight);
-
-            //change svg to png, compatibility reasons
-            var el = source.find($(".js-header-logo img"));
-            if (el.attr("src")) {
-                el.attr("src", el.attr("src").substr(0, el.attr("src").lastIndexOf(".")) + ".png");
-            }
-            //process logo
-            if (el.width() > logoMaxWidth) {
-                var newHeight = (el.height() / el.width()) * logoMaxWidth;
-                el.attr("height", Math.floor(newHeight));
-            };
-
-            source.find($(".js-small-image > table")).attr("height", smallImageHeight);
-            if (source.find($(".js-small-image:visible")).length == 3) {
-                //number of small images is 3
-                smallImageWidth = Math.floor((mainImageWidth - 8) / 3);
-            } else {
-                //number of small images is 2
-                smallImageWidth = Math.floor((mainImageWidth - 4) / 2);
-            };
-
-            source.find($(".js-small-image img")).each(function () {
-                var url = me.generateImage(smallImageWidth, smallImageHeight, source.find($(this)).attr("originalImage"), flyer);
-                source.find($(this)).attr({
-                    "src": url,
-                    "width": smallImageWidth,
-                    "height": smallImageHeight
-                });
-            });
-        };
-
-        me.resizeAgentImage();
-
-        //TODO:rdumitrescu strip comments and hidden html elements
-        me.templateContent = source.html();
-
-    };
-
-    /*generateBrochure.addKerning = function (target) {
-    var multiple = target.find($(".js-multiple-page"));
-    if (multiple != undefined) {
-    multiple.last().before('<p class="js-extra-height" style="height:17px; margin:0; padding:0;"></p>');
-    }
-    };*/
 
     generateBrochure.generateImage = function (width, height, src, flyer, persist) {
         //flyer needs to have bigger images (2 x original size)
@@ -1715,7 +1477,8 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             me.modal.find(".js-brochure-step[active='true']").append(Mustache.render(template));
         }
     };
-    generateBrochure.renderSection = function (el, id, options, type) {
+
+    generateBrochure.renderSection =  function (el, id, options, type){
         var me = this;
         el.replaceWith(Mustache.render($(id).html(), options));
 
@@ -1731,7 +1494,8 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                 break;
         }
     };
-    generateBrochure.storeImages = function () {
+
+    generateBrochure.storeImages = function(){
         var me = this;
         var x = [], i = 0, j;
         var multiple = (me.modal.find(".js-multiple-page[active='true']:visible").length > 0) ? me.modal.find(".js-multiple-page[active='true']:visible") : false;

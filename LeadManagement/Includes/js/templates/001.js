@@ -6,7 +6,6 @@ var template = {
    },
    "imageasbackground": true,
    "multipleagents": false,
-   "newtypemenu": true,
    "pdfsettings": {
       "page-height" : "5.63in",
       "page-width" : "8.63in",
@@ -117,58 +116,6 @@ var template = {
          if (agentData.IdWebsite == 525) {
            main.find($(".js-header-address")).css("color","#000");
          }
-
-        //compare and check the agent to make the logged user 
-        //add it last in the adddata
-        me.checkAgentData(me.template.multipleagents);
-        
-        
-   },
-
-   generateTemplateContent : function(me){
-        var mainTable = $(".js-main-table:visible");
-        var flyer = false;
-
-        mainTable.after('<div class="js-final-template js-remove-main final-template">' + mainTable.parent().clone().html() + '</div>');
-        var source = $(".js-final-template");
-
-        //custom image handling for image flyer
-        if (source.find($(".js-agent-photo")).html() == ''){
-            source.find($(".js-agent-photo")).remove();
-        };
-
-        if (me.StepOne.selectedDocumentType == "0") {
-            //default width for email template is 640
-            var mainImageWidth = 640,
-                mainImageHeight = 400;
-
-            source.find($(".js-multiple-page")).attr({"width": mainImageWidth,
-                                                      "height": "auto" });
-            var url = me.generateImage(mainImageWidth, mainImageHeight, source.find($(".js-big-image > div")).attr("originalImage"), false);
-            source.find($(".js-big-image"))
-            .empty()
-            .append('<img class="js-dropped-image" width="' + mainImageWidth + '" height="' + mainImageHeight + '" src="' + url + '"></img>')
-            .attr("height", mainImageHeight);
-
-            this.handleLogo(source.find($(".js-header-logo img")));
-            this.handleLogo(source.find($(".js-second-logo img")));
-        };
-
-        me.resizeAgentImage();
-        me.templateContent = source.html();
-   },
-
-   handleLogo : function(el){
-        var logoMaxWidth = 280;
-        //change svg to png, compatibility reasons
-        if (el.attr("src")) {
-            el.attr("src", el.attr("src").substr(0, el.attr("src").lastIndexOf(".")) + ".png");
-        }
-        //process logo
-        if (el.width() > logoMaxWidth) {
-            var newHeight = (el.height() / el.width()) * logoMaxWidth;
-            el.attr("height", Math.floor(newHeight));
-        };
    },
    "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
    '<tr>' +

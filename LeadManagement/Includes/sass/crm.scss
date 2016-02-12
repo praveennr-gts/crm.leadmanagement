@@ -2953,6 +2953,9 @@ $brochure-width: 1200px;
             display:none; 
         }
         &[document-type="0"]{
+            .brochure-save-template {
+                display:none; 
+            }
             .brochure-preview-print { 
                 display:inline-block; 
             }

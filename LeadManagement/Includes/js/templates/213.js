@@ -6,7 +6,6 @@ var template = {
    },
    "imageasbackground": false,
    "multipleagents": true,
-   "newtypemenu": true,
    sections:[
      {
         "active":true,

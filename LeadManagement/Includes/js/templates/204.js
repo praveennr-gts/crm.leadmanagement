@@ -6,52 +6,81 @@ var template = {
     },
     "imageasbackground": false,
     "multipleagents": false, // for layouts with multiple agents (value: true or false)
-    "layouts": [{
-        "name": "header", // name of the option and the available layouts
-        "layouts": ''
-    }, {
-        "name": "image",
-        "layouts": ''
-    }, {
-        "name": "text",
-        "layouts": ''
-    }, {
-        "name": "agent",
-        "layouts": '',
-        "content":[
-            {
-               "id":0,
-               "name":"standard a"
-            },
-            {
-               "id":1,
-               "name":"standard b"
-            }
-         ]
-    }, {
-        "name": "footer",
-        "layouts": [{
-            "id": 0,
-            "name": "logo right"
-        }, {
-            "id": 1,
-            "name": "logo left"
-        }]
-    }, {
-        "name": "theme",
-        "layouts": [{
-            "id": 0,
-            "name": "white"
-        }, {
-            "id": 1,
-            "name": "burgundy"
-        }, {
-            "id": 2,
-            "name": "wine berry"
-        }]
-    }],
-    generateTemplateContent: function(me) {
-        //for "Save as template" case
+    sections:[
+     {//header
+        "active":true,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     },
+     {//image
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     },
+     {//text
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     },
+     {//agent
+        "active":false,
+        "subsections":[
+           {
+              "title":"content",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
+                 { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
+              ]
+           },
+           {
+              "title":"source",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
+                 { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
+              ]
+           }
+        ]
+     },
+     {//footer
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"footer", "name":"logo right"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"footer", "name":"logo left"}
+              ]
+           }
+        ]
+     },
+     {//themes
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"white"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
+                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
+              ]
+           }
+        ]
+     }
+   ],
+    /*this method was meant to be used only for flyer document types - that method was removed from generate-brochure.js*/
+    /*generateTemplateContent: function(me) {
         var mainTable = $(".js-main-table:visible");
 
         mainTable.after('<div class="js-final-template js-remove-main final-template">' + mainTable.parent().clone().html() + '</div>');
@@ -61,12 +90,8 @@ var template = {
         source.find(".js-big-image img").attr({
             "width": "603",
         });
-      
-        
-       // me.resizeAgentImage();
-        me.templateContent = source.html();
-     
-    },
+        me.templateContent = source.html();     
+    },*/
     addData: function(generateBrochure, data) {
         var listingData = generateBrochure.listingData;
         var agentData = (data != undefined) ? data : generateBrochure.agentData;
@@ -130,11 +155,6 @@ var template = {
         el = main.find(".js-footer2");
         el.replaceWith(html);
     };
-
-        //compare and check the agent to make the logged user 
-        //add it last in the adddata
-        me.checkAgentData(me.template.multipleagents);
-        
     },
     changeAgentLayout: function(layout, documentType) {
         var photo = $(".js-agent-photo:visible");
