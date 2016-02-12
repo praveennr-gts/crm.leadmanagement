@@ -108,10 +108,10 @@
                                         <a href="https://www.homepath.com" target="_blank">Fannie Mae</a>
                                     </li>
                                     <li>
-                                        <a href="http://www.hudhomestore.com">HUD</a>
+                                        <a href="http://www.hudhomestore.com" target="_blank">HUD</a>
                                     </li>
                                     <li>
-                                        <a href="http://www.myfloridahomesmls.com">Florida MLS </a>
+                                        <a href="http://www.myfloridahomesmls.com" target="_blank">Florida MLS </a>
                                     </li>
                                     <li>
                                         <a href="http://www.myfloridalicense.com" target="_blank">DBPR</a>
@@ -127,10 +127,10 @@
                                         <a href="http://www.mytotalhomesolution.com" target="_blank">Integrity Total Home Solutions</a>
                                     </li>
                                     <li>
-                                        <a href="#" target="_blank">Integrity Total Home Solutions - place work order </a>
+                                        <a href="https://s3.amazonaws.com/gtsmedia/[860be89f-5df2-46bc-9e64-1a6eb0e43ae3]ITHS%20Work%20Order.docx" target="_blank">Integrity Total Home Solutions - Work Order </a>
                                     </li>
                                     <li>
-                                        <a href="#" target="_blank">Transaction Management – place order</a>
+                                        <a href="#" target="_blank">Transaction Management</a>
                                     </li>
                                     <li>
                                         <a href="https://s3.amazonaws.com/gtsmedia/[1d734e0b-e8f9-4f30-8e08-994f8b28bbea]Seller%20Marketing%20Advantage.pdf" target="_blank">Seller Marketing Advantage</a> 

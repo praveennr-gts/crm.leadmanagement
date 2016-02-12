@@ -32,7 +32,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     generateBrochure.editTextButton = '<div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>';
     generateBrochure.paginationCurrentPage = '';
     generateBrochure.lastKnownHeight = '';
-    generateBrochure.themeIdOverride = [288, 514, 525, 170]; // id websites that need theme override -- 170 included for Olive Luxury Real Estate Demo
+    generateBrochure.themeIdOverride = [288,514,525,170,530];// id websites that need theme override -- 170 included for Olive Luxury Real Estate Demo
     generateBrochure.overrideTheme = false;
     generateBrochure.rotation = 0;
     generateBrochure.menuOptions = '';
@@ -1420,7 +1420,9 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                 color = '#002349';
                 changeColor();
                 break;
+            //BHHS
             case 514:
+            case 530:
                 color = '#4F1E42';
                 changeColor();
                 break;

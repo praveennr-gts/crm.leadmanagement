@@ -42,13 +42,6 @@ $linkcolor: #C8C8C8;
     padding: $x $y;
 }
 
-@mixin active-button {
-    color: #FFF;
-    border: 1px solid #3692bb;
-    @include box-shadow(0 1px 2px #81bfdb inset);
-    @include background(linear-gradient(#6db5d5, #4da5cc));
-}
-
 @mixin respond-to($val, $query) {
     @media ($val: $query) {
         @content
@@ -106,7 +99,6 @@ $linkcolor: #C8C8C8;
             font-size: 12px;
             li {
                 &.divider {
-                    background: #2E5374; 
                     margin: 5px 0;
                 }
                 a {
@@ -148,12 +140,6 @@ $linkcolor: #C8C8C8;
                     @include transparent;
                     color: #fff;
                 }
-                &:before {
-                    @include background(linear-gradient(left, transparent 0%, rgba(64, 83, 96, 0.8) 35%, #6F7B84 50%, rgba(64, 83, 96, 0.8) 65%, transparent 100%));
-                }
-                &:after {
-                    @include background(linear-gradient(left, transparent 0%, rgba(68, 91, 106, 0.8) 30%, #2B3C4D 50%, rgba(68, 91, 106, 0.8) 70%, transparent 100%));
-                }
                 i + span {
                     padding-left: 5px;
                 }
@@ -164,16 +150,12 @@ $linkcolor: #C8C8C8;
                 }
             }
         }
-        &:after {
-            @include background(linear-gradient(left, transparent 0%, rgba(73, 93, 105, 0.8) 35%, #436277 50%, rgba(73, 93, 105, 0.8) 65%, transparent 100%));
-        }
     }
     .dark-nav > ul { 
         @include transparent; 
         @include box-shadow(0 0 4px 1px rgba(0, 0, 0, 0.1) inset);
         li {
             a {
-                border-top: 1px solid #134366; 
                 border-bottom: none; 
                 color: $linkcolor; 
                 padding: 6px 5px 6px 62px;
@@ -406,12 +388,10 @@ $linkcolor: #C8C8C8;
     margin-left: 10px;
     width: 50%;
     display: inline-block;
-    .btn-default.active { @include active-button; }
     @include respond-to(max-width, 991px) {
         & { width: 100%; display: block; }
     }
 }
-
 
 /* Leads */
 #myLeads { 
@@ -833,13 +813,8 @@ $linkcolor: #C8C8C8;
 	}
 }
 
-.modal .btn-group .btn-default {
-    &:hover, &:focus, &:active, &.active { @include active-button; }
-}
-
-
 /* Listing Detail */
-#dataListing{
+#dataListing {
     .thumbnail {
         img { width: 100%; height: auto; }
         .col-md-4 {

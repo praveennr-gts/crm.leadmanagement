@@ -1,19 +1,58 @@
-/*-------- CRM Custom Stylesheet --------*/ 
 @import "compass";
  
- /* THEMES */
-$themes: (
+ //colors
+ $themes: (
   blue: #002c61,
   cabernet: #552347,
 );
 
+//mixins side bar
+@mixin sidebarGradient($name, $color){
+    @if $name == 'cabernet'{
+        @include sidebar($color, +66, +101, +69, null, null, null, false);
+    } @else {
+        @include sidebar($color, +64, +39,  +1,  +111, +79, +35,   true);
+    }
+}
+
+@mixin sidebar($color, $r, $g, $b, $r1, $g1, $b1, $multiple) {
+ @include background(linear-gradient(left, transparent 0%, 
+   adjust-color($color, $red: $r,  $green:$g,  $blue: $b, $alpha: -0.2) 35%, 
+   adjust-color($color, $red: if($multiple, $r1, $r), $green: if($multiple, $g1, $g), $blue: if($multiple, $b1, $b)) 50%,
+   adjust-color($color, $red: $r,  $green:$g,  $blue: $b, $alpha: -0.2) 65%, transparent 100%));
+}
+
+//other mixins
+@mixin btnDefault($name, $color){
+   cursor: default;
+   @if $name == 'cabernet'{
+        @include box-shadow(0px -1px 6px #ccc inset);
+        background: #e9e9e9;
+   } @else {
+        color: #FFF;
+        border: 1px solid adjust-color($color, $red: +54, $green:+102, $blue: +90);
+        @include box-shadow(0 1px 2px adjust-color($color, $red: +129, $green:+147, $blue: +122) inset);
+        @include background(linear-gradient(adjust-color($color, $red: +109, $green:+137, $blue: +116), adjust-color($color, $red: +77, $green:+121, $blue: +107)));
+   }
+}
+
 @mixin theme($name, $color) {
   [theme='#{$name}'] {
-    $light-color: adjust-color($color, $red: +66, $green:+107, $blue: +107);
+    $light-color:   adjust-color($color, $red: +66, $green:+107, $blue: +107);
+    $dark-color:    adjust-color($color, $red: +56, $green:+84,  $blue: +73);
+    $dark-cabernet: adjust-color($color, $red: -22, $green:-28,  $blue: -23);
+
+    //top navbar
     .navbar-inverse {
-       @include background(linear-gradient(lighten($color, 10%) 23%, $color));
+       @if $name == 'cabernet'{
+            @include background(linear-gradient($dark-cabernet 23%, $color));
+       } @else {
+            @include background(linear-gradient(lighten($color, 10%) 23%, $color));
+       }
+       .navbar-nav .dropdown-menu li.divider { background: adjust-color($color, $red: +46, $green:+39, $blue: +19); }
     }
 
+    //side navbar
     .sidebar-background { 
         background: $color;
         .primary-sidebar-background {
@@ -23,12 +62,75 @@ $themes: (
 
     .primary-sidebar { 
         background: $color;
+        .nav {
+            > li {
+                a {
+                    &:before,
+                    &:after {
+                        @include sidebarGradient($name, $color);
+                    }
+                }
+                &.active,
+                &:hover {
+                    .glow {
+                        background: adjust-color($color, $red: +66, $green:+101, $blue: +69);
+                        @include box-shadow(0 0 2px 1px adjust-color($color, $red: +123, $green:+156, $blue: +118) inset);
+                    }
+                }
+            }
+            &:after{
+                @include sidebarGradient($name, $color);
+            }
+        }
+
+        .dark-nav > ul li a {
+            border-top: 1px solid adjust-color($color, $red: +19, $green:+23, $blue: +5);
+        }
     }
 
+    .modal .btn-group .btn-default {
+        &:hover, &:focus, &:active, &.active { 
+            @include btnDefault($name, $color);
+        }
+    }
+
+    .chart-mode.btn-group .btn-default.active { 
+        @include btnDefault($name, $color);
+    }
+
+    .xchart { 
+        .color0 { 
+            rect, circle {
+                fill: $dark-color;
+            }
+            .fill {
+                fill: adjust-color($dark-color, $alpha: -0.9);
+            }
+            .line {
+                stroke: $dark-color;
+            }
+        }
+    }
+
+    .label-blue {
+        @include box-shadow(0 1px 2px adjust-color($color, $red: +110, $green:+132, $blue: +112) inset);
+        @include background(linear-gradient(top, adjust-color($color, $red: +91, $green:+121, $blue: +106), adjust-color($color, $red: +61, $green:+104, $blue: +95)));
+    }
+
+    .news .avatar.blue {
+        @if $name == 'cabernet'{
+            @include background(linear-gradient($dark-color, $dark-color));
+            border: none;
+        } @else {
+            @include background(linear-gradient(adjust-color($color, $red: +165, $green:+158, $blue: +128), adjust-color($color, $red: +127, $green:+135, $blue: +115)));
+            border: 1px solid adjust-color($color, $red: +96, $green:+117, $blue: +105);
+        }
+    }
+/*
     .dropdown-menu {
         background: $color; 
     }
-
+*/
     .fullscreen {
         .modal-header {
             background: $color;
@@ -37,38 +139,88 @@ $themes: (
 
     .login .btn-blue, 
     .login .box-header { 
-        @include background(linear-gradient(adjust-color($color, $red: +55, $green:+107, $blue: +109) 23%, adjust-color($color, $red: +38, $green:+72, $blue: +70)));
+        @if $name == 'cabernet'{
+            @include background(linear-gradient($dark-cabernet 23%, $color));
+        } @else {
+            @include background(linear-gradient(adjust-color($color, $red: +55, $green:+107, $blue: +109) 23%, adjust-color($color, $red: +38, $green:+72, $blue: +70)));
+        }
     }
 
     .login .box-header { 
         > div {
-            border: 1px solid adjust-color($color, $red: +90, $green:+127, $blue: +127);
+            @if $name == 'cabernet'{
+                border: 1px solid $dark-cabernet;
+            } @else {
+                border: 1px solid adjust-color($color, $red: +90, $green:+127, $blue: +127);
+            }
         }
     }
 
     .btn{
         &.btn-blue{
-            border: 1px solid adjust-color($color, $red: +51, $green:+80, $blue: +64);
-            @include box-shadow(0 1px 2px adjust-color($color, $red: +110, $green:+132, $blue: +112) inset);
-            @include background(linear-gradient(top, adjust-color($color, $red: +91, $green:+121, $blue: +106), adjust-color($color, $red: +61, $green:+104, $blue: +95)));
+            @if $name == 'cabernet'{
+                border: 1px solid $dark-cabernet;
+                @include box-shadow(0 1px 2px $dark-color inset);
+                @include background(linear-gradient(top, $dark-cabernet, $color));
+            } @else {
+                border: 1px solid adjust-color($color, $red: +51, $green:+80, $blue: +64);
+                @include box-shadow(0 1px 2px adjust-color($color, $red: +110, $green:+132, $blue: +112) inset);
+                @include background(linear-gradient(top, adjust-color($color, $red: +91, $green:+121, $blue: +106), adjust-color($color, $red: +61, $green:+104, $blue: +95)));
+            }
         }
     }
 
     /* Dashboard */
-    #breadcrumbs .breadcrumb-button { 
-        &.blue {
-            @include background(linear-gradient(adjust-color($color, $red: +55, $green:+103, $blue: +109), adjust-color($color, $red: +38, $green:+72, $blue: +70)));
-            .breadcrumb-arrow { 
-                span { 
-                    @include background(linear-gradient(-60deg, adjust-color($color, $red: +38, $green:+72, $blue: +70), adjust-color($color, $red: +55, $green:+103, $blue: +109)));
-                    @include box-shadow(1px -1px 0px adjust-color($color, $red: +117, $green:+109, $blue: +78), 1px -1px 1px adjust-color($color, $red: +69, $green:+124, $blue: +134));
+    #breadcrumbs .breadcrumb-button {
+        @if $name == 'cabernet'{
+            &.blue {
+                @include background(linear-gradient($color, $color));
+                .breadcrumb-arrow { 
+                    span { 
+                        @include background(linear-gradient($color, $color));
+                        @include box-shadow(1px -1px 0px $color, 1px -1px 1px $color);
+                    }
+                }
+                .breadcrumb-label {
+                    border-bottom: 1px solid $color;
+                    border-left: 1px solid $color;
+                    border-top: 1px solid $color;
                 }
             }
-            .breadcrumb-label {
-                border-bottom: 1px solid adjust-color($color, $red: +62, $green:+93, $blue: +88);
-                border-left: 1px solid adjust-color($color, $red: +96, $green:+117, $blue: +105);
-                border-top: 1px solid adjust-color($color, $red: +115, $green:+128, $blue: +111);
+        }@else{ 
+            &.blue {
+                @include background(linear-gradient(adjust-color($color, $red: +55, $green:+103, $blue: +109), adjust-color($color, $red: +38, $green:+72, $blue: +70)));
+                .breadcrumb-arrow { 
+                    span { 
+                        @include background(linear-gradient(-60deg, adjust-color($color, $red: +38, $green:+72, $blue: +70), adjust-color($color, $red: +55, $green:+103, $blue: +109)));
+                        @include box-shadow(1px -1px 0px adjust-color($color, $red: +117, $green:+109, $blue: +78), 1px -1px 1px adjust-color($color, $red: +69, $green:+124, $blue: +134));
+                    }
+                }
+                .breadcrumb-label {
+                    border-bottom: 1px solid adjust-color($color, $red: +62, $green:+93, $blue: +88);
+                    border-left: 1px solid adjust-color($color, $red: +96, $green:+117, $blue: +105);
+                    border-top: 1px solid adjust-color($color, $red: +115, $green:+128, $blue: +111);
+                }
             }
+        }
+    }
+
+    .dashboard-stats {
+        .glyph {
+            @if $name == 'cabernet'{
+                background: $dark-color;
+                border: 1px solid $dark-color;
+            } @else {
+                background: adjust-color($color, $red: +134, $green:+138, $blue: +121);
+                border: 1px solid adjust-color($color, $red: +95, $green:+115, $blue: +109);
+            }
+        }
+    }
+
+     @if $name == 'cabernet'{
+        .icheckbox_flat-aero,
+        .iradio_flat-aero {
+            background-image: url("../images/cabernet.png");
         }
     }
 
@@ -90,7 +242,7 @@ $themes: (
     .common-type {
         &:hover {
             figure {
-                background-color: adjust-color($light-color, $alpha: .8);
+                background-color: adjust-color($light-color, $alpha: -0.2);
             }
             .dimensions {
                 color: $light-color;
@@ -98,8 +250,8 @@ $themes: (
         }
         &[active="true"]{
             figure {
-                background-color: adjust-color($light-color, $alpha: .8);
-                @include box-shadow (0px 0px 8px adjust-color($light-color, $alpha: .8));
+                background-color: adjust-color($light-color, $alpha: -0.2);
+                @include box-shadow (0px 0px 8px adjust-color($light-color, $alpha: -0.2));
             }
             .dimensions {
                 color: $light-color;
