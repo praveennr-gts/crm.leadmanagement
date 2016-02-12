@@ -27,6 +27,7 @@ namespace LeadManagement
             ILoginUser curLoginUser = (context.Session["CRM_LoginUser"] != null) ? (ILoginUser)(context.Session["CRM_LoginUser"]) : null;
             string template = "";
             string configuration = "";
+
             if (!String.IsNullOrEmpty(context.Request["view"]))
             {
                 var config = new Dictionary<string, object>();
@@ -135,12 +136,18 @@ namespace LeadManagement
 
             }
 
+            // default theme is blue, add support for BHHS serials
+            string theme = "blue";
+
+            if (curLoginUser!=null)
+                if ((curLoginUser.Website.IdWebsite == 514) || (curLoginUser.Website.IdWebsite == 530))
+                theme = "cabernet";
+
             context.Response.Write(ProcessTemplate(template, new Dictionary<string, string>()
                                                                          {
-                                                                             {
-                                                                                 "options",
-                                                                                 configuration
-                                                                                 },{"version", BaseConfiguration.Version}
+                                                                             {"options",configuration},
+                                                                             {"version", BaseConfiguration.Version},
+                                                                             {"theme", theme}
                                                                          }, context));
             
         }
