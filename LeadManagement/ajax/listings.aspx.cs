@@ -331,6 +331,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.AddPocketListing:
                 case PageAction.DeletePocketListing:
                 case PageAction.UpdatePocketListing:
+                case PageAction.AppendRecordLookup:
                     {
                         result = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(result);

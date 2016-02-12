@@ -43,6 +43,10 @@
     dealManager.addDeal = function (settings, callback) {
 
         var modalCallback = function (formData, modalComplete) {
+            api.appendRecordLookup($.extend({}, formData, {"Title": formData.DisplayAddress}), function (result) {
+
+            });
+            
             api.addDeal($.extend({}, formData), function (data) {
                 modalComplete(data);
                 if (callback) callback(data);

@@ -254,7 +254,7 @@
                             "figure": type,
                             "color": color,
                             "name": name,
-                            "allowUpdate": wf.AllowUpdate, 
+                            "allowUpdate": wf.AllowUpdate,
                             "dripEmailDetails": dripEmailDetails
                         });
                     });
@@ -273,14 +273,14 @@
                     modal.modal("show");
                     if (!modal.loaded) {
 
-                        var active = function(active){
+                        var active = function (active) {
                             //hide or show edit panel
                             var one = modal.find(".js-one");
                             var two = modal.find(".js-two");
-                            if (active) { 
+                            if (active) {
                                 one.hide(); two.show();
                             } else {
-                                one.show(); two.hide(); 
+                                one.show(); two.hide();
                             };
                         }
 
@@ -288,24 +288,25 @@
                             var obj = dripMarketing.steps[this.id];
                             modal.find(".js-edit-page").empty().append(Mustache.render($('#tpl_edit').html(), obj));
                             active(true);
-                            if (obj.eventtype == 'email') { 
-                                CKEDITOR.replace("textarea-edit", { customConfig: '../ckeditor/config_generate-template.js'});
+                            if (obj.eventtype == 'email') {
+                                CKEDITOR.replace("textarea-edit", { customConfig: '../ckeditor/config_generate-template.js' });
                             }
                             api.setViewCache("currentEvent", obj);
-                         });
+                        });
 
                         modal.find(".js-back").on('click', function () {
                             active(false);
                         });
 
-                        modal.find(".js-save").on('click', function(){
+                        modal.find(".js-save").on('click', function () {
                             var o = api.getViewCache("currentEvent");
-                            if (o.eventtype == 'email'){
+                            if (o.eventtype == 'email') {
                                 var params = {
                                     "subject": modal.find('.js-subject').val(),
                                     "body": CKEDITOR.instances['textarea-edit'].getData(),
                                     "IdDripEmail": o.dripEmailDetails.IdDripEmail
-                                }
+                                };
+                                console.log()
                                 api.updateDripMarketingCampaign(params, function (result) {
                                     if (response.Status) {
                                         UIManager.promptResult({ Status: true }, "Updating campaign");

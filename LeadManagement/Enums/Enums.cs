@@ -253,7 +253,8 @@
         GetCampaingSocialCounts,
         UpdateDripMarketingCampaign,
         Test,
-        EnhanceListingMultimedia
+        EnhanceListingMultimedia,
+        AppendRecordLookup
     }
 
     

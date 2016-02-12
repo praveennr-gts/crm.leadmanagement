@@ -447,6 +447,10 @@ define(['config'], function (config) {
 
 
     //------------------------------LISTINGS details showings and instructions-------------------
+    api.appendRecordLookup = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listings.aspx", "AppendRecordLookup", params, callback);
+    };
     api.enhanceListingMultimedia = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "EnhanceListingMultimedia", params, callback);

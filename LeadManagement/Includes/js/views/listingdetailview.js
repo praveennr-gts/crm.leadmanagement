@@ -447,9 +447,22 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              });
          },
          addListingCalendarEvent: function () {
+             var formData = {
+                 idlisting: api.getViewCache("idListing"),
+                 Channel: api.getViewCache("channel"),
+                 Title: api.getViewCache("addressDisplay"),
+                 Thumbnail: api.getViewCache("propertyThumbnail")
+             };
+            
+            api.appendRecordLookup(formData, function (result) {
+
+            });
+             
              calendarManager.addEvent(
                $.proxy(this.getListingCalendarEvents, this),
-                { ListingTitle: api.getViewCache("addressDisplay"), IdListing: api.getViewCache("idListing") }
+                { ListingTitle: api.getViewCache("addressDisplay"), 
+                  IdListing: api.getViewCache("idListing")
+                }
             );
          },
          editListingExpenses: function () {
@@ -719,7 +732,15 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                              "wrappedDate": function () {
                                  return function (text, render) {
                                      //add the lond date and time...
-                                     var fullDate = new Date(render(text));
+                                     var fullDate = new Date();
+                                     var parts = render(text).split("-");
+
+                                     if (parts.length == 3) {
+                                         fullDate.setFullYear(parseInt(parts[0]));
+                                         fullDate.setMonth(parseInt(parts[1]) - 1);
+                                         fullDate.setDate(parseInt(parts[2]));                                         
+                                     }
+
                                      var monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
                                      return monthNames[fullDate.getMonth()] + ' ' + fullDate.getDate() + ', ' + fullDate.getFullYear();
                                  };
@@ -750,12 +771,20 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
          },
          addDripCampaign: function () {
              // callback - what do we do after workflow is added
-             if (!this.wofkflow_manager) {
-                 this.wofkflow_manager = new workflowManager({
+             if (!this.wofkflow_manager) {                 
+                 var formData = {
                      idlisting: api.getViewCache("idListing"),
                      Channel: api.getViewCache("channel"),
-                     DisplayAddress: api.getViewCache("addressDisplay"),
-                     PropertyThumbnail: api.getViewCache("propertyThumbnail"),
+                     Title: api.getViewCache("addressDisplay"),
+                     Thumbnail: api.getViewCache("propertyThumbnail")
+                 };
+
+                 api.appendRecordLookup(formData, function (result) {
+
+                 });
+                 
+                 this.wofkflow_manager = new workflowManager({
+                     idlisting: api.getViewCache("idListing"),                     
                      type: 60,
                      dripCampaigns: api.getViewCache("listingData").DripMarketingCampaigns
                  });

@@ -18,8 +18,6 @@ namespace Gabriels.CRM.LeadManagement
                             string IdListing,
                             int? IdDealStatus,
                             string DisplayAddress,
-                            string PropertyThumbnail,
-                            string Channel,
                             double ListingPrice,
                             string MLSId,
                             double ContractPrice,
@@ -34,16 +32,9 @@ namespace Gabriels.CRM.LeadManagement
             List<KeyValuePair<string, int>> leadcounts = new List<KeyValuePair<string, int>>();
             try
             {
-                SqlParameter[] parameters = new SqlParameter[]
-                                                {
-                                                    new SqlParameter("@IdRecord", IdListing),
-                                                    new SqlParameter("@PropertyThumbnail", PropertyThumbnail),
-                                                    new SqlParameter("@Channel", Channel),
-                                                    new SqlParameter("@Title", DisplayAddress )
-                                                };
                 int rowsAffected = 0;
-                DbHelperSQL.RunProcedure("usp_Utility_AppendRecordLookup", parameters, out rowsAffected);
-                parameters = new SqlParameter[]
+             
+                SqlParameter[] parameters  = new SqlParameter[]
                                                {
                                                    new SqlParameter("@IdLead", IdLead),
                                                    new SqlParameter("@IdAccount", IdAccount),

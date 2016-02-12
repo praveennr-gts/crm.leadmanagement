@@ -907,33 +907,48 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
 
+
+        public static bool AppendRecordLookup(string IdListing,
+                                            string Thumbnail,
+                                            string Channel,
+                                            string Title)
+        {
+            int rowsAffected = 0;
+
+            SqlParameter[] parameters = new SqlParameter[]
+                                                        {
+                                                            new SqlParameter("@IdRecord", IdListing),
+                                                            new SqlParameter("@Channel", Channel),
+                                                            new SqlParameter("@PropertyThumbnail", Thumbnail),
+                                                            new SqlParameter("@Title", Title )
+                                                        };
+            try
+            {                
+                DbHelperSQL.RunProcedure("usp_Utility_AppendRecordLookup", parameters, out rowsAffected);
+            }catch(Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("usp_Utility_AppendRecordLookup {0}", IdListing), ex));
+            }
+
+            return rowsAffected > 0;
+        }
+
         public static bool AddShowing(string IdListing,
                                             string StartDate,
                                             string EndDate,
                                             int IdContactShowingAgent,
                                             int IdShowingStatusOption,
                                             string Note,
-                                            string Thumbnail,
-                                            string Channel,
-                                            string Title,
                                             string IdListingAgent)
-        {
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdRecord", IdListing),
-                                                new SqlParameter("@Channel", Channel),
-                                                new SqlParameter("@PropertyThumbnail", Thumbnail),
-                                                new SqlParameter("@Title", Title )
-                                            };
+        {            
             try
             {
                 int rowsAffected = 0;
-                DbHelperSQL.RunProcedure("usp_Utility_AppendRecordLookup", parameters, out rowsAffected);
                 IdListingAgent = IdListingAgent.Contains("^") ? IdListingAgent.Split('^')[0] : IdListingAgent; //first agent 
                 //remove the client-a- part from idagent
                 IdListingAgent = IdListingAgent.ToLower().Contains("-a-")
                     ? IdListingAgent.Split(new string[] {"-a-"}, StringSplitOptions.None)[1]:IdListingAgent;
-                parameters = new SqlParameter[]
+                SqlParameter[]  parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdListing", IdListing),
                                                 new SqlParameter("@StartDate ", StartDate ),
@@ -956,6 +971,7 @@ namespace Gabriels.CRM.LeadManagement
             
             return false;
         }
+
         public static List<Showing> GetAllShowings(int IdAccount, int IdAccoungGroup)
         {
             List<Showing> listingShowings = new List<Showing>();

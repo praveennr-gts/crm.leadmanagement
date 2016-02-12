@@ -98,7 +98,7 @@
             "allowUpdate": false,
             "startTime": "9:00 AM",
             "endTime": "9:30 AM",
-            ListingTitle: "",
+            "ListingTitle": "",
             "IdListing":""
         }, modalOptions);
 

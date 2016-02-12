@@ -1656,9 +1656,6 @@ namespace Gabriels.CRM.LeadManagement
                                                                              IdUser,
                                                                              Parameters.GetString("StartDate"),
                                                                              Parameters.GetString("IdListing"),
-                                                                             Parameters.GetString("PropertyThumbnail"),
-                                                                             Parameters.GetString("Channel"),
-                                                                             Parameters.GetString("DisplayAddress"),
                                                                              IdAccount, 
                                                                              IdAccountGroup,
                                                                             (UserType==UserType.Broker)?"":IdUser,
@@ -2086,7 +2083,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                                 !Parameters.Exists("idcontact")
                                                                                     ? -1
                                                                                     : Parameters.GetInt("idcontact"),
-                                                                                UserType == UserType.Agent ? IdUser : null);
+                                                                                UserType == UserType.Agent ? IdUser : null,
+                                                                                 Parameters.GetString("idlisting"));
                             if (idCalendarEvent > 0)
                             {
                                 status = true;
@@ -2483,6 +2481,20 @@ namespace Gabriels.CRM.LeadManagement
 
                         #endregion
 
+                        #region AppendRecordLookup
+                        case PageAction.AppendRecordLookup:
+                            status = ListingController.AppendRecordLookup(Parameters.GetString("idlisting"),
+                                                                                     Parameters.GetString("thumbnail"),
+                                                                                     Parameters.GetString("channel"),
+                                                                                     Parameters.GetString("title"));
+                            return new ProcessActionResult
+                            {
+                                Status = status,
+                                Message = (status) ? "Success" : "Error"
+                            };
+                        
+                        #endregion  
+
                         #region AddShowing
 
                         case PageAction.AddShowing:
@@ -2505,9 +2517,6 @@ namespace Gabriels.CRM.LeadManagement
                                                                   idContact,
                                                                   Parameters.GetInt("status"),
                                                                   Parameters.GetString("note"),
-                                                                  Parameters.GetString("thumbnail"),
-                                                                  Parameters.GetString("channel"),
-                                                                  Parameters.GetString("title"),
                                                                   Parameters.GetString("IdListingAgent"));
                         }
                         else
@@ -2640,8 +2649,6 @@ namespace Gabriels.CRM.LeadManagement
                                                         Parameters.GetString("IdListing"),
                                                         Parameters.GetIntOrNull("IdDealStatus"),
                                                         Parameters.GetString("DisplayAddress"),
-                                                        Parameters.GetString("PropertyThumbnail"),
-                                                        Parameters.GetString("Channel"),
                                                         Parameters.GetDouble("ListingPrice"),
                                                         Parameters.GetString("MLSID"),
                                                         Parameters.GetDouble("ContractPrice"),

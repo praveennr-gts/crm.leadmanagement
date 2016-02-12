@@ -66,7 +66,8 @@ namespace Gabriels.CRM.LeadManagement
                                     int IdEventType = 10,
                                     int IdLead = -1, 
                                     int IdContact = -1, 
-                                    string IdAgent = null)
+                                    string IdAgent = null,
+                                    string IdListing = null)
         {
             
             SqlParameter[] parameters = new SqlParameter[]
@@ -82,7 +83,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@EndDate", EndDate),
                                                 new SqlParameter("@IsAllDay", IsAllDay),
                                                 new SqlParameter("@IdLead", IdLead ),
-                                                new SqlParameter("@IdContact", IdContact )
+                                                new SqlParameter("@IdContact", IdContact ),
+                                                new SqlParameter("@IdListing", IdListing )
                                                
                                             };
            try
