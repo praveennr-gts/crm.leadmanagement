@@ -43,26 +43,21 @@
         <div id="toolBar" class="col-md-12 action-nav-normal action-nav-line" style="width:100%">
             <div class="row action-nav-row">
                 {{#enableShowings}}
-                <div class="col-sm-2 action-nav-button">
-                    <a href="javascript:void(0);" id="btn_addShowing">                      
-                        <span>Schedule a Showing</span>
-                    </a>
-                    <span class="triangle-button orange"><i class="icon-plus"></i></span>
-                </div>
-				{{/enableShowings}}
-                <div class="col-sm-2 action-nav-button">
-                    <a href="javascript:void(0);" id="btn_addDeal">                      
-                        <span>Add Deal</span>
-                    </a>
-                    <span class="triangle-button blue"><i class="icon-plus-sign"></i></span>
-                </div>
-                {{#enableShowings}}
-                <div class="col-sm-2 action-nav-button">
-                    <a href="javascript:void(0);" id="btn_printShowing">                      
-                        <span>Print Showing List</span>
-                    </a>
-                    <span class="triangle-button green"><i class="icon-print"></i></span>
-                </div>
+                 <div class="col-sm-2 action-nav-button">
+                        <div class="dropdown-toggle" data-toggle="dropdown">
+                            <a href="javascript:void(0);">
+                                <span>Showings</span>
+                            </a>
+                            <span class="triangle-button orange"><i class="icon-time"></i></span>
+                        </div>
+                        <div class="dropdown-menu"> 
+                            <div class="arrow">&nbsp;</div>
+                            <ul>
+                                <li><a href="javascript:void(0);" id="btn_addShowing"><i class="icon-plus"></i> Schedule a Showing</a></li>
+                                <li><a href="javascript:void(0);" id="btn_printShowing"><i class="icon-print"></i> Print Showing List</a></li>
+                            </ul>
+                        </div>
+                    </div>
                 {{/enableShowings}}
                 <div class="col-sm-2 action-nav-button">
                     <a href="javascript:void(0);" id="btn_generateBrochure">                      
@@ -78,6 +73,14 @@
                     <span class="triangle-button blue"><i class="icon-home"></i></span>
                 </div>
                 {{/enablePropertyWebsite}}
+                {{#enableListingEnhancement}}
+                <div class="col-sm-2 action-nav-button">
+                    <a href="javascript:void(0);" id="btn_editListing">                      
+                        <span>Listing Enhancement</span>
+                    </a>
+                    <span class="triangle-button green"><i class="icon-edit"></i></span>
+                </div>
+                {{/enableListingEnhancement}}
                 <!--div class="col-sm-2 action-nav-button">
                     <a href="javascript:void(0);" id="btn_printSellerReport">                      
                         <span>Seller Report</span>
@@ -86,18 +89,23 @@
                 </div-->
                 
                 <div class="col-sm-2 action-nav-button">
-                    <a href="javascript:void(0);" id="btn_workflow">                      
-                        <span>Workflow</span>
-                    </a>
-                    <span class="triangle-button blue"><i class="icon-cogs"></i></span>
+                    <div class="dropdown-toggle" data-toggle="dropdown">
+                        <a href="javascript:void(0);">
+                            <span>More</span>
+                        </a>
+                        <span class="triangle-button grey"><i class="icon-plus"></i></span>
+                    </div>
+                    <div class="dropdown-menu"> 
+                        <div class="arrow">&nbsp;</div>
+                        <ul>
+                            <li><a href="javascript:void(0);" id="btn_addEvent"><i class="icon-calendar"></i> Add Event</a></li>
+                            <li><a href="javascript:void(0);" id="btn_workflow"><i class="icon-cogs"></i> Add Workflow</a></li>
+                            <li><a href="javascript:void(0);" id="btn_addDeal"><i class="icon-plus-sign"></i> Add Deal</a></li>
+                        </ul>
+                    </div>
                 </div>
+
                 
-                <div class="col-sm-2 action-nav-button">
-                    <a href="javascript:void(0);" id="btn_editListing">                      
-                        <span>Listing Enhancement</span>
-                    </a>
-                    <span class="triangle-button green"><i class="icon-edit"></i></span>
-                </div>
             </div>
         </div>
     </div>

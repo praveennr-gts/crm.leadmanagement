@@ -27,6 +27,7 @@
 'enableNewListingsWidget':false,
 'allowAgentDeleteLead':false,
 'allowAgentAccessBrokerListings':false,
+'enableListingEnhancement':false,
 		templates:{}
 	};
     config = $.extend({ }, config, {{{options}}});
