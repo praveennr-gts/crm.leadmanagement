@@ -57,6 +57,8 @@ define(["config", "api"], function (config, api) {
             init: function () {
             },
             setDefaultTemplateGroup: function () {
+            },
+            setDefaultSharedFilter:function () {
             }
         },
         reportmanagerview: {

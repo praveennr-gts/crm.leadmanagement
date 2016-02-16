@@ -129,7 +129,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                 ],
                 "columnDefs": [
                     { "type": "currency", "targets": [5] },
-                    { "orderable": false, "targets": [2, 9] },
+                    { "orderable": false, "targets": [1,  9] },
                     { "className": "center", "targets": [9] }
                 ],
                 "rowCallback": function (nRow, aData) {

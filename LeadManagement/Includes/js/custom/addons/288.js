@@ -3,11 +3,17 @@
     var listingmanagerview = {};
     var listingdetailview = {};
     var pocketlistingdetailview = {};
+    var templatemanagerview = {};
+
+   
+    templatemanagerview.setDefaultSharedFilter = function () {
+        $(".js-filter-shared a[data-statusdisplay='Shared']").parent().click();
+    };
 
     pocketlistingdetailview.init = function () {
         api.setViewCache("enableMapLookup", false);
     };
-    pocketlistingdetailview.getContactInfo = function(contactInfo) {
+    pocketlistingdetailview.getContactInfo = function (contactInfo) {
         return contactInfo;
     };
     listingmanagerview.loadDefaultFilter = function () {
@@ -119,6 +125,7 @@
         listingdetailview: listingdetailview,
         listingmanagerview: listingmanagerview,
         leaddetailview: leaddetailview,
-        pocketlistingdetailview: pocketlistingdetailview
+        pocketlistingdetailview: pocketlistingdetailview,
+        templatemanagerview: templatemanagerview
     };
 });

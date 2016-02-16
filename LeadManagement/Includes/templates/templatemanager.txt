@@ -89,10 +89,10 @@
                                             <span class="caret"></span>
                                         </button>
                                         <ul class="dropdown-menu">
-                                            <li><a><i class="icon-check-empty" value="Y"></i>Shared</a></li>
-                                            <li><a><i class="icon-check-empty" value="N"></i>Private</a></li>
+                                            <li><a data-statusdisplay="Shared"><i class="icon-check-empty" value="Y"></i>Shared</a></li>
+                                            <li><a data-statusdisplay="Private"><i class="icon-check-empty" value="N"></i>Private</a></li>
                                             <li class="divider"></li>
-                                            <li><a><i class="icon-check" value=""></i>All</a></li>
+                                            <li><a data-value="All"><i class="icon-check" value=""></i>All</a></li>
                                         </ul>
                                     </div>
     							</div>
