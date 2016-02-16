@@ -117,7 +117,7 @@
                 handleWidth: 30,
                 change: function ($input) {
                     var checked = $input.is(":checked") ? "Y" : "";
-                    listingTable.columns(3).search(checked).draw();
+                    listingTable.columns(4).search(checked).draw();
                 }
             });
 
@@ -257,6 +257,7 @@
                 handleWidth: 30,
                 change: function ($input) {
                     var checked = $input.is(":checked") ? "Y" : "";
+                    
                     listingTable.columns(3).search(checked).draw();
                 }
             });
