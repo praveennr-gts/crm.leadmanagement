@@ -4,7 +4,6 @@
         el: "#mainContentView",
 
         initialize: function (options) {
-
             var me = this;
             AddonManager.getAddon(options.view, options, function (addon) {
                 api.setViewCache("addon", addon);
@@ -14,8 +13,9 @@
                     api.setViewCache("action", "Update");
                 } else {
                     api.setViewCache("action", "Add");
-                    me.render(options);
+
                 }
+                me.render(options);
             });
 
 
@@ -37,75 +37,9 @@
 
             return this;
         },
-
-        processListing: function () {
-            var params = {};
-            var form = $("#frmListing");
-
-            if (!$("#Channel").val()) {
-                $("#selChannel").validationEngine('showPrompt', 'Channel is required!', 'load');
-                return false;
-            }
-            if (form.validationEngine("validate")) {
-                var formData = form.serializeObject();
-                params = $.extend({}, formData, { "Photos": api.getViewCache("photos").length ? api.getViewCache("photos").join('^') : "" });
-
-                if (params["Address"] == "" || params["AddrCity"] == "" || params["AddrCountry"] == "") {
-
-                    $("#Address").validationEngine('showPrompt', 'Incomplete property address. Please provide more details to the address field.', 'load');
-                    this.showHideAddressDetails("show");
-                    return false;
-                }
-                params = { listinginfo: JSON.stringify(params) };
-                if (api.getViewCache("action") == "Add") {
-                    api.addPocketListing(params, function (data) {
-                        if (data.Status) {
-                            api.setViewCache("idListing", data.Data);
-                            Growl.success({ title: "Add Pocket Listing", text: "Success Adding Pocket Listing" });
-                            window.setTimeout(function () {
-                                UIManager.navigateTo("PocketListingManager");
-                            }, 500);
-                        } else {
-                            Growl.error({ title: "Add Pocket Listing", text: "Error Adding Pocket Listing" });
-                        }
-                    });
-                } else if (api.getViewCache("action") == "Update") {
-                    params = $.extend({}, params, { IdListing: api.getViewCache("idListing") });
-                    api.updatePocketListing(params, function (data) {
-                        if (data.Status) {
-                            Growl.success({ title: "Edit Pocket Listing", text: "Success Editing Pocket Listing" });
-                            window.setTimeout(function () {
-                                UIManager.navigateTo("PocketListingManager");
-                            }, 500);
-                        } else {
-                            Growl.error({ title: "Edit Pocket Listing", text: "Error Editing Pocket Listing" });
-                        }
-                    });
-                }
-            } else {
-                this.showHideAddressDetails("show");
-            }
-            return false;
-        },
-        handleBtnAddressDetail: function (e) {
-            var isVisible = $('#addressDetail').is(':visible');
-            var action = isVisible ? "hide" : "show";
-            this.showHideAddressDetails(action);
-            return false;
-        },
-        showHideAddressDetails: function (action) {
-
-            var buttontitle = "Show Address Detail";
-            if (action == "show") {
-                buttontitle = "Hide Address Detail";
-                $('#addressDetail').show();
-            } else {
-                $('#addressDetail').hide();
-            }
-            $("#btn-addressDetail").html(buttontitle);
-            return false;
-        },
         renderBrowser: function (options) {
+            api.getViewCache("addon").init();
+
             var action = api.getViewCache("action");
             var self = this;
             var $el = this.$el;
@@ -130,9 +64,10 @@
                             filtercontext[key.replace(" ", "").toLowerCase()] = data.Filters[key];
                         }
                     }
-                    var templateData = $.extend({}, options, { title: title, ServiceUrl: data.ServiceUrl }, filtercontext);
+                    var templateData = $.extend({}, options, { enableMapLookup: api.getViewCache("enableMapLookup"), title: title, ServiceUrl: data.ServiceUrl }, filtercontext);
                     api.setViewCache("ServiceUrl", data.ServiceUrl);
-
+                    console.log(api.getViewCache("enableMapLookup"));
+                    console.log(templateData);
                     $el.html(UIManager.getTemplate({ template: "pocketlistingdetail", data: templateData }));
                     UIManager.formatView(self);
                     showHideAddressDetails("hide");
@@ -219,6 +154,74 @@
 
 
         },
+        processListing: function () {
+            var params = {};
+            var form = $("#frmListing");
+
+            if (!$("#Channel").val()) {
+                $("#selChannel").validationEngine('showPrompt', 'Channel is required!', 'load');
+                return false;
+            }
+            if (form.validationEngine("validate")) {
+                var formData = form.serializeObject();
+                params = $.extend({}, formData, { "Photos": api.getViewCache("photos").length ? api.getViewCache("photos").join('^') : "" });
+
+                if (params["Address"] == "" || params["AddrCity"] == "" || params["AddrCountry"] == "") {
+
+                    $("#Address").validationEngine('showPrompt', 'Incomplete property address. Please provide more details to the address field.', 'load');
+                    this.showHideAddressDetails("show");
+                    return false;
+                }
+                params = { listinginfo: JSON.stringify(params) };
+                if (api.getViewCache("action") == "Add") {
+                    api.addPocketListing(params, function (data) {
+                        if (data.Status) {
+                            api.setViewCache("idListing", data.Data);
+                            Growl.success({ title: "Add Pocket Listing", text: "Success Adding Pocket Listing" });
+                            window.setTimeout(function () {
+                                UIManager.navigateTo("PocketListingManager");
+                            }, 500);
+                        } else {
+                            Growl.error({ title: "Add Pocket Listing", text: "Error Adding Pocket Listing" });
+                        }
+                    });
+                } else if (api.getViewCache("action") == "Update") {
+                    params = $.extend({}, params, { IdListing: api.getViewCache("idListing") });
+                    api.updatePocketListing(params, function (data) {
+                        if (data.Status) {
+                            Growl.success({ title: "Edit Pocket Listing", text: "Success Editing Pocket Listing" });
+                            window.setTimeout(function () {
+                                UIManager.navigateTo("PocketListingManager");
+                            }, 500);
+                        } else {
+                            Growl.error({ title: "Edit Pocket Listing", text: "Error Editing Pocket Listing" });
+                        }
+                    });
+                }
+            } else {
+                this.showHideAddressDetails("show");
+            }
+            return false;
+        },
+        handleBtnAddressDetail: function (e) {
+            var isVisible = $('#addressDetail').is(':visible');
+            var action = isVisible ? "hide" : "show";
+            this.showHideAddressDetails(action);
+            return false;
+        },
+        showHideAddressDetails: function (action) {
+
+            var buttontitle = "Show Address Detail";
+            if (action == "show") {
+                buttontitle = "Hide Address Detail";
+                $('#addressDetail').show();
+            } else {
+                $('#addressDetail').hide();
+            }
+            $("#btn-addressDetail").html(buttontitle);
+            return false;
+        },
+
         generateImage: function (val, file) {
 
             //first lets try to upload the file data 
@@ -300,7 +303,7 @@
             });
         },
         loadGoogleMap: function () {
-            console.log("start loading maps...");
+            if (!api.getViewCache("enableMapLookup")) return;
 
             require(["goog!maps,3,other_params:sensor=false&libraries=places"], function () {
                 var map, marker;

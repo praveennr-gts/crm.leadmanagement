@@ -104,8 +104,7 @@ define(["config", "api"], function (config, api) {
         },
         pocketlistingdetailview: {
             init: function () {
-                api.setViewCache("ebableMapLookup", true);
-
+               api.setViewCache("enableMapLookup", true);
             }
         }
     };

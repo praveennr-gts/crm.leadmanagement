@@ -71,15 +71,16 @@ namespace Gabriels.CRM.LeadManagement
         #region EnhanceListing
         public static List<TypeMultimedia> GetListingMultimedia (string IdListing, int IdWebsite)
         {
-            IdListing = IdListing.Split(new string[] { "-l-" }, StringSplitOptions.None)[1];
             List<TypeMultimedia> photos = new List<TypeMultimedia>();
+            try
+            {
+            IdListing = IdListing.Split(new string[] { "-l-" }, StringSplitOptions.None)[1];
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                new SqlParameter("@IdListing", IdListing),
                                                new SqlParameter("@idWebsite", IdWebsite)
                                             };
-            try
-            {
+            
                 DataSet multimediaResult = DbHelperSQL.RunProcedure("usp_EnhanceListing_GetMultimedia", parameters, "Photos", BaseConfiguration.CRMListingsConnectionString);
                 if (multimediaResult != null && multimediaResult.Tables.Count > 0 && multimediaResult.Tables[0].Rows.Count > 0)
                 {
