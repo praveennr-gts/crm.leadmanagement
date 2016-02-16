@@ -118,11 +118,11 @@
 						    </div>
 						    <div class="form-group">
 						        <label for="Contact Name">Contact Name</label>
-						        <input type="text"  name="ContactName" id="ContactName" class="form-control required" tabindex="14"/>
+						        <input type="text" value="{{ContactName}}" name="ContactName" id="ContactName" class="form-control required" tabindex="14"/>
 						    </div>
                             <div class="form-group">
 								<label for="Contact Email">Contact Email</label>
-								<input type="text"  name="ContactEmail" id="ContactEmail" class="form-control required" tabindex="16"/>
+								<input type="text"  value="{{ContactEmail}}" name="ContactEmail" id="ContactEmail" class="form-control required" tabindex="16"/>
 							</div>
 						</div>
 						
@@ -177,7 +177,7 @@
 						    </div>
                             <div class="form-group">
 								<label for="Contact Phone">Contact Phone</label>
-								<input type="text"  name="ContactPhone" id="ContactPhone" class="form-control required" tabindex="15"/>
+								<input type="text"  value="{{ContactPhone}}" name="ContactPhone" id="ContactPhone" class="form-control required" tabindex="15"/>
 							</div>
                             
 						</div>

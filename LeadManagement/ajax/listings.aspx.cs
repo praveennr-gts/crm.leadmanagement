@@ -178,7 +178,11 @@ namespace LeadManagement.Includes.ajax
                                                         {
                                                             Listing = source,
                                                             Filters = filters,
-                                                            ServiceUrl = fileServiceUrl
+                                                            ServiceUrl = fileServiceUrl,
+                                                            ContactInfo = new { ContactName = curLoginUser.RenderContext["AgentName"], 
+                                                                                ContactPhone = curLoginUser.RenderContext["AgentPhonePrimary"],
+                                                                                ContactEmail = curLoginUser.RenderContext["AgentEmail"],
+                                                            }
                                                         }
                                          };
 

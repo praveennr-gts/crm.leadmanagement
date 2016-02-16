@@ -104,7 +104,10 @@ define(["config", "api"], function (config, api) {
         },
         pocketlistingdetailview: {
             init: function () {
-               api.setViewCache("enableMapLookup", true);
+                api.setViewCache("enableMapLookup", true);
+            },
+            getContactInfo: function (contactInfo) {
+                return { };
             }
         }
     };

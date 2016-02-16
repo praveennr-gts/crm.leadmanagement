@@ -7,6 +7,9 @@
     pocketlistingdetailview.init = function () {
         api.setViewCache("enableMapLookup", false);
     };
+    pocketlistingdetailview.getContactInfo = function(contactInfo) {
+        return contactInfo;
+    };
     listingmanagerview.loadDefaultFilter = function () {
 
         var recentFilters = api.loadSessionData("selectedFilters");

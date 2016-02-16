@@ -64,10 +64,18 @@
                             filtercontext[key.replace(" ", "").toLowerCase()] = data.Filters[key];
                         }
                     }
-                    var templateData = $.extend({}, options, { enableMapLookup: api.getViewCache("enableMapLookup"), title: title, ServiceUrl: data.ServiceUrl }, filtercontext);
+                    
+
+                   
+                        
+                    var templateData = $.extend({}, options, {
+                        enableMapLookup: api.getViewCache("enableMapLookup"),
+                        title: title,
+                        ServiceUrl: data.ServiceUrl
+                    }, filtercontext, api.getViewCache("addon").getContactInfo(data.ContactInfo));
+                    
                     api.setViewCache("ServiceUrl", data.ServiceUrl);
-                    console.log(api.getViewCache("enableMapLookup"));
-                    console.log(templateData);
+
                     $el.html(UIManager.getTemplate({ template: "pocketlistingdetail", data: templateData }));
                     UIManager.formatView(self);
                     showHideAddressDetails("hide");
@@ -162,16 +170,20 @@
                 $("#selChannel").validationEngine('showPrompt', 'Channel is required!', 'load');
                 return false;
             }
+
+
             if (form.validationEngine("validate")) {
                 var formData = form.serializeObject();
                 params = $.extend({}, formData, { "Photos": api.getViewCache("photos").length ? api.getViewCache("photos").join('^') : "" });
+                if (api.getViewCache("enableMapLookup")) {
+                    if (params["Address"] == "" || params["AddrCity"] == "" || params["AddrCountry"] == "") {
 
-                if (params["Address"] == "" || params["AddrCity"] == "" || params["AddrCountry"] == "") {
-
-                    $("#Address").validationEngine('showPrompt', 'Incomplete property address. Please provide more details to the address field.', 'load');
-                    this.showHideAddressDetails("show");
-                    return false;
+                        $("#Address").validationEngine('showPrompt', 'Incomplete property address. Please provide more details to the address field.', 'load');
+                        this.showHideAddressDetails("show");
+                        return false;
+                    }  
                 }
+               
                 params = { listinginfo: JSON.stringify(params) };
                 if (api.getViewCache("action") == "Add") {
                     api.addPocketListing(params, function (data) {
