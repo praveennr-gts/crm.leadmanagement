@@ -44,12 +44,13 @@
 
 
             if (isOfficeAccount) {
-                level = "2";
+                level = "20";
             } else if (isCorporateAccount) {
-                level = "1";
+                level = "10";
             } else if (isAgentAccount) {
-                level = "3";
+                level = "30";
             }
+
             api.setViewCache("level", level); //setting it for custom menu logic
 
             var customMenu = $.proxy(this.customMenu, this);
@@ -67,9 +68,9 @@
                                 return false;
                                 // prevent moving a file into non-folder element
                             }
-                            if (node.id == "1" ||
-                            node.id == "2" ||
-                            node.id == "3") return false;
+                            if (node.id == "10" ||
+                            node.id == "20" ||
+                            node.id == "30") return false;
                         }
                         if (operation === "move_node") {
                             if (!(parent.id == level || $.inArray(level, parent.parents) != -1)) return false;
@@ -113,33 +114,33 @@
                                     "FileType": "folder",
                                     "state": { "opened": true }
                                 },
-                                { "id": "1",
+                                { "id": "10",
                                     "parent": "0",
                                     "text": "Broker & Corporate",
                                     "type": "folder",
-                                    "IdFile": "1",
+                                    "IdFile": "10",
                                     "FileName": "Broker & Corporate",
                                     "Url": "",
                                     "DateCreated": "",
                                     "FileType": "folder",
                                     "state": { "opened": isCorporateAccount }
                                 },
-                                { "id": "2",
+                                { "id": "20",
                                     "parent": "0",
                                     "text": "Office",
                                     "type": "folder",
-                                    "IdFile": "2",
+                                    "IdFile": "20",
                                     "FileName": "Office",
                                     "Url": "",
                                     "DateCreated": "",
                                     "FileType": "folder",
                                     "state": { "opened": isOfficeAccount || isCorporateAccount }
                                 },
-                                { "id": "3",
+                                { "id": "30",
                                     "parent": "0",
                                     "text": "Agents",
                                     "type": "folder",
-                                    "IdFile": "3",
+                                    "IdFile": "30",
                                     "FileName": "Agents",
                                     "Url": "",
                                     "DateCreated": "",
@@ -317,7 +318,7 @@
                 };
             }
 
-            var rootfolders = ["0", "1", "2", "3"];
+            var rootfolders = ["0", "10", "20", "30"];
 
             var index = $.inArray(level, rootfolders);
             rootfolders.splice(index, 1);
