@@ -1293,6 +1293,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         };
         this.removeHidden();
         this.templateEmailSettings();
+        this.template.generateTemplateContent != undefined ? this.template.generateTemplateContent(this) : this.generateTemplateContent();
         this.addEditTags();
         this.rotatePage();
     };
@@ -1335,6 +1336,79 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         templateEmailSettings.find("[name='Name']").val(name);
         templateEmailSettings.find("[name='Subject']").val(getListingTitle(" ").join(", "));
     };
+
+    generateBrochure.generateTemplateContent = function () {
+        var me = this;
+        var mainTable = $(".js-main-table:visible");
+        var flyer = false; //this is false because we don't use the flyer size since this is converted to an email template
+
+        mainTable.find($(".js-small-image:hidden")).remove();
+        mainTable.after('<div class="js-final-template js-remove-main final-template">' + mainTable.parent().clone().html() + '</div>');
+        var source = $(".js-final-template");
+        //custom image handling for image flyer
+        if (source.find($(".js-agent-photo")).html() == '') {
+            source.find($(".js-agent-photo")).remove();
+        };
+
+        if (me.StepOne.selectedDocumentType == "0") {
+            //default width for email template is 640
+            var mainImageWidth = 640,
+                mainImageHeight = 400,
+                smallImageHeight = 160,
+                smallImageWidth = 0,
+                logoMaxWidth = 310;
+
+            source.find($(".js-main-container")).attr("width", mainImageWidth);
+            source.find($(".js-big-image img")).attr({
+                "src": this.generateImage(mainImageWidth, mainImageHeight, source.find($(".js-big-image img")).attr("originalImage"), flyer),
+                "width": mainImageWidth,
+                "height": mainImageHeight
+            });
+            source.find($(".js-big-image")).attr("height", mainImageHeight);
+
+            //change svg to png, compatibility reasons
+            var el = source.find($(".js-header-logo img"));
+            if (el.attr("src")) {
+                el.attr("src", el.attr("src").substr(0, el.attr("src").lastIndexOf(".")) + ".png");
+            }
+            //process logo
+            if (el.width() > logoMaxWidth) {
+                var newHeight = (el.height() / el.width()) * logoMaxWidth;
+                el.attr("height", Math.floor(newHeight));
+            };
+
+            source.find($(".js-small-image > table")).attr("height", smallImageHeight);
+            if (source.find($(".js-small-image:visible")).length == 3) {
+                //number of small images is 3
+                smallImageWidth = Math.floor((mainImageWidth - 8) / 3);
+            } else {
+                //number of small images is 2
+                smallImageWidth = Math.floor((mainImageWidth - 4) / 2);
+            };
+
+            source.find($(".js-small-image img")).each(function () {
+                var url = me.generateImage(smallImageWidth, smallImageHeight, source.find($(this)).attr("originalImage"), flyer);
+                source.find($(this)).attr({
+                    "src": url,
+                    "width": smallImageWidth,
+                    "height": smallImageHeight
+                });
+            });
+        };
+
+        me.resizeAgentImage();
+
+        //TODO:rdumitrescu strip comments and hidden html elements
+        me.templateContent = source.html();
+
+    };
+
+    /*generateBrochure.addKerning = function (target) {
+    var multiple = target.find($(".js-multiple-page"));
+    if (multiple != undefined) {
+    multiple.last().before('<p class="js-extra-height" style="height:17px; margin:0; padding:0;"></p>');
+    }
+    };*/
 
     generateBrochure.generateImage = function (width, height, src, flyer, persist) {
         //flyer needs to have bigger images (2 x original size)
