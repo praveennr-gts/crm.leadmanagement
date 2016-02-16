@@ -2,7 +2,7 @@
     <div class="row">
         <div class="area-top clearfix">
             <div class="pull-left header">
-                <h3 class="title"><i class="icon-dashboard"></i>Dashboard</h3>
+                <h3 class="title"><i class="icon-dashboard"></i>Market Center</h3>
                 <h5><span>Welcome <b>{{curUser}}</b><br/></span></h5>
             </div>
         </div>
@@ -24,7 +24,7 @@
 
             <div class="breadcrumb-button">
                 <span class="breadcrumb-label">
-                <i class="icon-dashboard"></i> Dashboard
+                <i class="icon-dashboard"></i> Market Center
                 </span>
                 <span class="breadcrumb-arrow"><span></span></span>
             </div>
