@@ -710,6 +710,7 @@
     <Content Include="Includes\templates\custom\misc\listing\352.txt" />
     <Content Include="Includes\templates\custom\misc\tagcount\479.txt" />
     <Content Include="Includes\templates\custom\modals\modal-contact\288.txt" />
+    <Content Include="Includes\templates\custom\modals\modal-contact\487.txt" />
     <Content Include="Includes\templates\custom\modals\modal-contact\513.txt" />
     <Content Include="Includes\templates\custom\modals\modal-filter-listings\288.txt" />
     <Content Include="Includes\templates\custom\modals\modal-filter-listings\328.txt" />

@@ -193,7 +193,8 @@
                     "LeadMode": modalOptions.LeadMode,
                     "showAgents": modalOptions.showAgents,
                     "showLeadFlag": modalOptions.showLeadFlag,
-                    "showUnsubscribe": (modalOptions.IdEmailPreference != -1)
+                    "showUnsubscribe": (modalOptions.IdEmailPreference != -1),
+                    "countries": COUNTRIES
                 }, modalOptions, modalCallback, true);
 
             modal.find(".unsubscribed").show();
@@ -276,6 +277,9 @@
         modal.find(".btn-green").removeClass("btn-green").addClass("btn-red").find("i").removeClass("icon-ok").addClass("icon-pencil");
         modal.find(".deleting").removeClass("deleting").end().find(".btn-delete").hide();
         modal.find(".extra").remove();
+        //custom logic for mauritius idwebsite=487 countries 
+        $("#countries").val("MUS");
+        $.uniform.update();
         try {
             $.each(extraInfo, function (ind, ele) {
                 ele.ptSelected = function () {
@@ -298,7 +302,12 @@
                         modal.find("#LeadFlag").append(" <label class='label label-red'>" + ele.othervalue + "%" + "</label>");
                     }
 
-                } 
+                }
+                //custom logic for mauritius idwebsite=487 countries 
+                else if (ele.control == "other" && ele.othername == "othercountry") {
+                    $("#countries").val(ele.othervalue);
+                    $.uniform.update();
+                }
                 //common logic for othername
                 else {
 
@@ -375,6 +384,14 @@
         //custom logic for custom modal idwebsite=288
 
         newContact.find(".otherpercentage").each(function () {
+            var other = $.extend($(this).serializeObjectById(), { "control": "other" });
+            if (other.othervalue !== '') {
+                other.othername = other.othername;
+                info.push(other);
+            }
+        });
+
+        newContact.find(".country").each(function () {
             var other = $.extend($(this).serializeObjectById(), { "control": "other" });
             if (other.othervalue !== '') {
                 other.othername = other.othername;

@@ -662,13 +662,19 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                                         console.log(extraInfo);
                                     }
 
-                                    result.ReferralPercentage = result.ExtraInfoOther.filter(function (ele) {
-                                        return ele.othername == "referralpercentage";
-                                    });
                                     var referralPercentage = 0;
-                                    if (result.ReferralPercentage.length > 0) {
-                                        referralPercentage = result.ReferralPercentage[0].othervalue;
+                                    try {
+                                        result.ReferralPercentage = result.ExtraInfoOther.filter(function (ele) {
+                                            return ele.othername == "referralpercentage";
+                                        });
+
+                                        if (result.ReferralPercentage.length > 0) {
+                                            referralPercentage = result.ReferralPercentage[0].othervalue;
+                                        }
+                                    } catch (ex) {
+                                        console.log(ex);
                                     }
+
 
                                     result.EmailPreference = (result.IdEmailPreference == -1) ? true : false;
                                     result.displayName = function () {
