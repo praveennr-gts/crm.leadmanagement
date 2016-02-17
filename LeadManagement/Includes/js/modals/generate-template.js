@@ -24,7 +24,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
 
         var setVariables = function(){
             api.setViewCache("generateTemplate", modal);
-            api.setViewCache("tag", "generate-template");
+            api.setViewCache("tag", "template_studio");
         };
 
         if (edit){

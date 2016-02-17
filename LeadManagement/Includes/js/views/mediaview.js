@@ -3,9 +3,9 @@ define(["uimanager", "addonmanager", "mustache", "api", "backbone"], function (U
         el: "#mainContentView",
 
         initialize: function (options) {
-          
-            var me = this;
 
+            var me = this;
+            console.log(options["id"]);
             AddonManager.getAddon(options.view, options, function (addon) {
                 api.setViewCache("addon", addon);
                 api.setViewCache("tag", options["id"]);
