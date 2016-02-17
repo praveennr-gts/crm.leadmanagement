@@ -55,13 +55,17 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
 				                        var result = response.Data.files;
 				                        var tags = response.Data.tags;
 				                        if (tags.length) {
-				                            var mediaTypeDropDown = "<div class='add-media-container'>Media Type: <select class='tags' data-domid='" + element.domId + "'>";
-				                            mediaTypeDropDown += "<option value=''>Default</option>";
-				                            for (var i = 0; i < tags.length; i++) {
-				                                mediaTypeDropDown += "<option value='" + tags[i] + "'>" + tags[i].replace("_"," ").toProperCase() + "</option>";
+
+				                            if ($(".add-media-container").length == 0) {
+				                                var mediaTypeDropDown = "<div class='add-media-container'>Media Type: <select class='tags' data-domid='" + element.domId + "'>";
+				                                mediaTypeDropDown += "<option value=''>Default</option>";
+				                                for (var i = 0; i < tags.length; i++) {
+				                                    mediaTypeDropDown += "<option value='" + tags[i] + "'>" + tags[i].replace("_", " ").toProperCase() + "</option>";
+				                                }
+				                                mediaTypeDropDown += "</select></div>";
+				                                $('#' + element.domId).find(".media-library").before(mediaTypeDropDown);
 				                            }
-				                            mediaTypeDropDown += "</select></div>";
-				                            $('#' + element.domId).find(".media-library").before(mediaTypeDropDown);
+				                            
 				                        }
 				                        var imgArr = '<div><ul class="attachments clearfix">';
 
@@ -145,6 +149,7 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
             });
 
             $dom.on("change.mediaUpload", "input[type='file']", function (e) {
+                
                 var types = ['image/jpeg', 'image/jpg', 'image/gif', 'image/png'];
                 //TODO: more types? 
                 $.each(e.target.files, function (key, value) {

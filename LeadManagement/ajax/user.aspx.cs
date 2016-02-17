@@ -218,8 +218,9 @@ namespace LeadManagement.Includes.ajax
                         
                         string tag = String.IsNullOrEmpty(ActionParameters.GetString("Tag")) ? "" : ActionParameters.GetString("Tag");
                         List<string> tags = result.Select(R => R.Tag).Distinct().ToList();
-                        tags.RemoveAll(String.IsNullOrEmpty);
+                        tags.RemoveAll(T => String.IsNullOrEmpty(T) || T.ToLower()=="undefined" );
 
+                        
                         result = result.Where(R => R.Tag == tag).ToList();
 
                         actionResult = new ProcessActionResult { Status = true, Data = new { files = result, tags = tags} };

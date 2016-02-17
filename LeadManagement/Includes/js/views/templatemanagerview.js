@@ -108,7 +108,9 @@
                 if (response.Status) {
                     api.setViewCache("templateGroups", response.Data.templateGroups);
                     initGroups();
+                    api.getViewCache("addon").setDefaultSharedFilter();
                     api.getViewCache("addon").setDefaultTemplateGroup();
+
                     UIManager.formatView(me);
                     var modal = UIManager.loadModal('modal-template-edit', { templateGroups: api.getViewCache("templateGroups") });
                     if (!modal.loaded) {
@@ -414,8 +416,8 @@
 
                     searchTemplate();
                 });
-
-                $(".js-filter-group li:first").click();
+                
+                $(".js-filter-group li:last").click();
             }
         }
 
