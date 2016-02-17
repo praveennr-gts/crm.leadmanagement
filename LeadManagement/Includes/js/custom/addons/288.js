@@ -5,10 +5,15 @@
     var pocketlistingdetailview = {};
     var templatemanagerview = {};
 
-   
+
     templatemanagerview.setDefaultSharedFilter = function () {
         $(".js-filter-shared a[data-statusdisplay='Shared']").parent().click();
     };
+
+    templatemanagerview.showAddTemplateButton = function (isAdminMode) {
+        return isAdminMode;
+    };
+
 
     pocketlistingdetailview.init = function () {
         api.setViewCache("enableMapLookup", false);

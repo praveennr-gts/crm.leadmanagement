@@ -54,10 +54,11 @@
                         });
                     }
                     api.setViewCache("tempatesLookup", result);
-
+                    var isAdminMode = (api.getUserType() == "Broker");
                     el.html(UIManager.getTemplate({
                         template: "templatemanager",
                         data: {
+                            "showAddButton": api.getViewCache("addon").showAddTemplateButton(isAdminMode),
                             "templates": result,
                             "wrapped": function () {
                                 return function (text, render) {
@@ -416,7 +417,7 @@
 
                     searchTemplate();
                 });
-                
+
                 $(".js-filter-group li:last").click();
             }
         }

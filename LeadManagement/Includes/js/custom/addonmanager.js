@@ -54,11 +54,14 @@ define(["config", "api"], function (config, api) {
             }
         },
         templatemanagerview: {
-            init: function () {
+            init : function () {
             },
-            setDefaultTemplateGroup: function () {
+            setDefaultTemplateGroup : function () {
             },
-            setDefaultSharedFilter:function () {
+            setDefaultSharedFilter : function () {
+            },
+            showAddTemplateButton : function (isAdminMode) {
+                return true;
             }
         },
         reportmanagerview: {
