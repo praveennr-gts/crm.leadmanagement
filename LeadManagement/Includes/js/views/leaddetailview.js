@@ -399,12 +399,13 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                             });
 
                             var allFlags = api.getLeadFlag();
-                            var iscompanylead = allFlags.filter(function(flag) {
+                            var iscompanylead = allFlags.filter(function (flag) {
                                 return flag.Value == "Company Lead";
                             });
+
                             allowAgentDeleteLead = ((api.getUserType() == "Agent") &&
                                 api.getViewCache("allowAgentDeleteLead") &&
-                                    (iscompanylead.length==0 )) || (api.getUserType() == "Broker");
+                                    (iscompanylead.length == 0)) || (api.getUserType() == "Broker");
 
 
 
@@ -637,8 +638,11 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                                                                 });
                                                             }
                                                         } else {
+                                                            if (control.othername.toLowerCase() == "referralpercentage") {
+                                                                result.ReferralPercentage = control.othervalue;
+                                                            }
                                                             result.ExtraInfoOther = $.grep(extraInfo, function (o) {
-                                                                return o.control == "other";
+                                                                return o.control == "other" && o.control.othername.toLowerCase() != "referralpercentage";
                                                             });
                                                         }
                                                         break;
@@ -657,7 +661,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                                         console.log(e);
                                         console.log(extraInfo);
                                     }
-
+                                    console.log(result);
                                     result.EmailPreference = (result.IdEmailPreference == -1) ? true : false;
                                     result.displayName = function () {
                                         return function (val, render) {
@@ -665,8 +669,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                                         };
                                     };
                                     var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: $.extend(result, { enableGTS: config.enableGTS, enableDripCampaign: config.enableDripCampaign }) });
-
                                     $("#dataLead").html(leadhtml).find(".tip").tooltip();
+                                    api.getViewCache("addon").displayReferralPercentage(result.DisplayFlag.length > 0, result.ReferralPercentage);
                                     displayCampaingsFilters();
                                     if (config.enableLeadDocuments) {
                                         var file = new protectedUpload({ IdSource: api.getViewCache("idLead"), IdFileType: FileTypeEnum.LEAD, "displayFilesEle": $("#dataLead").find("#Docs"), enableDelete: true });
@@ -733,8 +737,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                 var tableCampaigns = $("#myCampaigns");
                 var dataRows = tableCampaigns.find(".datarow");
 
-                if (dataRows.length > 0)
-                {
+                if (dataRows.length > 0) {
                     $.each(dataRows, function (ind, row) {
                         var filters = ($(row)).data("filters");
                         var displayFilters = {};

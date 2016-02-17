@@ -177,10 +177,14 @@
                                     }
                                 case "other":
                                     {
+                                        
+                                        if (control.othername.toLowerCase() == "referralpercentage") {
+                                            result.ReferralPercentage = control.othervalue;
+                                        }
                                         result.ExtraInfoOther = $.grep(extraInfo, function (o) {
-                                            return o.control == "other";
+                                            return o.control == "other" && o.control.othername.toLowerCase() != "referralpercentage";
                                         });
-                                        break;
+                                    break;
                                     }
                                 default:
                                     {

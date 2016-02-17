@@ -298,7 +298,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                  var jsonMultimedia = [];
 
                  $.each(api.getViewCache("photos"), function (ind, ele) {
-                     jsonMultimedia.push({ Path: ele, OrderNo: ind });
+                     jsonMultimedia.push({ Path: ele, OrderNo: ind + 1 });
                  });
                  var params = $.extend({}, { IdListing: api.getViewCache("idListing"), "multimedia": JSON.stringify(jsonMultimedia) });
                  //is this going to be only for multimedia or we might have the other things to update?

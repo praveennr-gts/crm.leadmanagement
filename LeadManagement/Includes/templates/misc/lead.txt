@@ -86,9 +86,9 @@
                         <td class="blue"><div>Agent Assigned</div></td>
                         <td><div>{{#AgentName}}{{AgentName}}{{/AgentName}}{{^AgentName}}[unassigned]{{/AgentName}}</div></td>                     
 						<td class="blue"><div class="bold">Lead Flags</div></td>
-                        <td><div>
+                        <td><div id="DisplayFlag">
                                 {{#DisplayFlag}} 
-									<label class='label {{Key}}'>{{Value}}</label> 
+									<label class='label {{Key}}'>{{Value}}</label>
                                 {{/DisplayFlag}}
                             </div>
 						</td>

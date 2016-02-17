@@ -51,16 +51,19 @@ define(["config", "api"], function (config, api) {
         leaddetailview: {
             init: function () {
                 api.setViewCache("curSymbol", "$");
+            },
+            displayReferralPercentage: function (boolDisplayFlag, referralPercentage) {
+                //do nothing
             }
         },
         templatemanagerview: {
-            init : function () {
+            init: function () {
             },
-            setDefaultTemplateGroup : function () {
+            setDefaultTemplateGroup: function () {
             },
-            setDefaultSharedFilter : function () {
+            setDefaultSharedFilter: function () {
             },
-            showAddTemplateButton : function (isAdminMode) {
+            showAddTemplateButton: function (isAdminMode) {
                 return true;
             }
         },
@@ -112,7 +115,7 @@ define(["config", "api"], function (config, api) {
                 api.setViewCache("enableMapLookup", true);
             },
             getContactInfo: function (contactInfo) {
-                return { };
+                return {};
             }
         }
     };

@@ -101,6 +101,10 @@
     leaddetailview.init = function () {
         initListingFilter();
     };
+    leaddetailview.displayReferralPercentage = function (boolDisplayFlag, referralPercentage) {
+        if (!boolDisplayFlag || referralPercentage == "" || referralPercentage == 0) return;
+        $("#DisplayFlag").append(" <label class='label label-red'>" + referralPercentage + "% </label>");
+    };
 
 
     function initListingFilter() {
@@ -132,5 +136,6 @@
         leaddetailview: leaddetailview,
         pocketlistingdetailview: pocketlistingdetailview,
         templatemanagerview: templatemanagerview
+
     };
 });

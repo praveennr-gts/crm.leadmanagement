@@ -81,7 +81,7 @@
  <ul class="nav navbar-collapse navbar-collapse-primary collapse">
         <li> 
             <span class="glow"></span>
-            <a data-ref="marketcenter">
+            <a data-ref="dashboard">
                 <i class="icon-dashboard icon-2x"></i>
                 <span>Market Center</span>
             </a>

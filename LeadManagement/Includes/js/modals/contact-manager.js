@@ -285,18 +285,28 @@
                 };
                 
                 //custom logic for custom modal idwebsite=513
-                if (ele.control == "other" && (ele.othername == "salesdate" ||
+                if (ele.control == "other" && (ele.othername == "salesdate" || 
                                                 ele.othername == "startdate" ||
                                                   ele.othername == "enddate")) {
-                    modal.find(".form-group-sales").find("input[value='" + ele.othername + "']").closest(".edit").find("[data-sid='othervalue']").val(ele.othervalue); 
-                } else {
+                    modal.find(".form-group-sales").find("input[value='" + ele.othername + "']").closest(".edit").find("[data-sid='othervalue']").val(ele.othervalue);
+                }
+                //custom logic for custom modal idwebsite = 288
+                else if (ele.control == "other" && ele.othername == "referralpercentage") {
+                    modal.find(".otherpercentage").find("input[value='" + ele.othername + "']").closest(".edit").find("[data-sid='othervalue']").val(ele.othervalue);
+
+                    if (modal.find("#LeadFlag").length > 0) {
+                        modal.find("#LeadFlag").append(" <label class='label label-red'>" + ele.othervalue + "%" + "</label>");
+                    }
+
+                } 
+                //common logic for othername
+                else {
+
                     var template = $("#tpl_" + ele.control).text();
                     var html = Mustache.render(template, ele);
                     modal.find(".btn-add[data-field='" + ele.control + "']").closest(".form-group").append(html).find(".uniform").uniform().end().find(".btn-delete").show();
 
                 }
-
-
             });
 
         }
@@ -352,9 +362,19 @@
                 info.push(other);
             }
         });
-        
+
         //custom logic for custom modal idwebsite=513
         newContact.find(".othersales").each(function () {
+            var other = $.extend($(this).serializeObjectById(), { "control": "other" });
+            if (other.othervalue !== '') {
+                other.othername = other.othername;
+                info.push(other);
+            }
+        });
+
+        //custom logic for custom modal idwebsite=288
+
+        newContact.find(".otherpercentage").each(function () {
             var other = $.extend($(this).serializeObjectById(), { "control": "other" });
             if (other.othervalue !== '') {
                 other.othername = other.othername;
