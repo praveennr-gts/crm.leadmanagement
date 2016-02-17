@@ -73,7 +73,7 @@
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label>Life Style:</label>
+                                <label>Life Style: <span style="font-size:x-small">(Selecting this may eliminate all MLS listings)</span></label>
                                 <select class="chzn-select" multiple="multiple" name="lifestyle" id="lifestyle" data-placeholder="Life Style">
                                     {{#lifestyle}}
                                     <option value="{{Value}}">
