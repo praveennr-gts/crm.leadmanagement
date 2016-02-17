@@ -638,12 +638,12 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                                                                 });
                                                             }
                                                         } else {
-                                                            if (control.othername.toLowerCase() == "referralpercentage") {
-                                                                result.ReferralPercentage = control.othervalue;
-                                                            }
+
                                                             result.ExtraInfoOther = $.grep(extraInfo, function (o) {
-                                                                return o.control == "other" && o.control.othername.toLowerCase() != "referralpercentage";
+                                                                return o.control == "other";
                                                             });
+
+
                                                         }
                                                         break;
                                                     }
@@ -661,7 +661,15 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                                         console.log(e);
                                         console.log(extraInfo);
                                     }
-                                    console.log(result);
+
+                                    result.ReferralPercentage = result.ExtraInfoOther.filter(function (ele) {
+                                        return ele.othername == "referralpercentage";
+                                    });
+                                    var referralPercentage = 0;
+                                    if (result.ReferralPercentage.length > 0) {
+                                        referralPercentage = result.ReferralPercentage[0].othervalue;
+                                    }
+
                                     result.EmailPreference = (result.IdEmailPreference == -1) ? true : false;
                                     result.displayName = function () {
                                         return function (val, render) {
@@ -670,7 +678,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                                     };
                                     var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: $.extend(result, { enableGTS: config.enableGTS, enableDripCampaign: config.enableDripCampaign }) });
                                     $("#dataLead").html(leadhtml).find(".tip").tooltip();
-                                    api.getViewCache("addon").displayReferralPercentage(result.DisplayFlag.length > 0, result.ReferralPercentage);
+                                    api.getViewCache("addon").displayReferralPercentage(result.DisplayFlag.length > 0, referralPercentage);
                                     displayCampaingsFilters();
                                     if (config.enableLeadDocuments) {
                                         var file = new protectedUpload({ IdSource: api.getViewCache("idLead"), IdFileType: FileTypeEnum.LEAD, "displayFilesEle": $("#dataLead").find("#Docs"), enableDelete: true });
