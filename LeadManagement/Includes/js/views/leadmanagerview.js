@@ -103,33 +103,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 var fullyLoaded = false;
 
                 this.$("#myLeads").append('<div class="overlay js-overlay"><div class="wrapper"><i class="icon-spinner icon-spin"></i><span> Loading...</span></div></div>');
+                var columns = api.getViewCache("addon").getLeadTableCustomColumns();
 
-                var columns = config.enableGTS ? [
-                    { "data": "Name", "title": "Name", "orderable": true },
-                    { "data": "Phone", "title": "Phone", "width": "146px", "orderable": false },
-                    { "data": "LeadStatusName", "width": "78px", "title": "Status", "orderable": true },
-                    { "data": "LastActive", "width": "103px", "title": "Last Active", "orderable": true },
-                    { "data": "AgentName", "title": "Sales", "orderable": true },
-                    { "data": "AgentCount", "width": "95px", "title": "# Agents", "orderable": true },
-                    { "data": null, "width": "70px", "title": "Action", "orderable": false },
-                    { "data": "Tag", "orderable": true },
-                    { "data": "LeadType", "orderable": true },
-                    { "data": "Flag", "orderable": true },
-                    { "data": "LeadStatus", "orderable": true }
-                ] :
-                    [
-                        { "data": "Name", "title": "Name", "orderable": true },
-                        { "data": "Phone", "title": "Phone", "width": "146px", "orderable": false },
-                        { "data": "LeadStatusName", "width": "78px", "title": "Status", "orderable": true },
-                        { "data": "LastActive", "width": "103px", "title": "Last Active", "orderable": true },
-                        { "data": "AgentName", "title": "Agent Name", "orderable": true },
-                        { "data": null, "width": "245px", "title": "Client Listing Portfolio", "orderable": false },
-                        { "data": null, "width": "70px", "title": "Action", "orderable": false },
-                        { "data": "Tag", "orderable": true },
-                        { "data": "LeadType", "orderable": true },
-                        { "data": "Flag", "orderable": true },
-                        { "data": "LeadStatus", "orderable": true }
-                    ];
 
                 var oTable = this.$("#myLeads table").DataTable({
                     "autoWidth": false,
@@ -154,27 +129,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                                 api.getLeads({}, function (result) {
                                     var leads = $.each(result.Data.leads, function (ind, ele) {
                                         ele.LeadType = paddingWithZeros(ele.LeadType);
-                                        if (config.enableGTS) {
-                                            ele["AgentCount"] = 0;
-                                            try {
-
-                                                if (ele["ExtraInfo"]) {
-                                                    var extraInfo = JSON.parse(ele["ExtraInfo"]);
-                                                    var extraInfoOther = $.grep(extraInfo, function (o) {
-                                                        return o.control == "other";
-                                                    });
-                                                    var agentcount = extraInfoOther.filter(function (o) {
-                                                        return o.othername.toLowerCase() == "agents";
-                                                    });
-                                                    if (agentcount.length > 0) {
-                                                        ele["AgentCount"] = parseInt(agentcount[0].othervalue);
-                                                    }
-                                                }
-
-                                            } catch (ex) {
-                                                console.log(ex);
-                                            }
-                                        }
+                                        api.getViewCache("addon").preProcessLeadEle(ele);
 
                                     });
 
@@ -322,12 +277,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 });
 
                 api.getViewCache("addon").sortDefaultByLeadStatus();
-                if (hideAgentColumn) oTable.column(4).visible(false); // hide agent column for agent login
-                oTable.column(7).visible(false); //Tag
-                oTable.column(8).visible(false); //LeadType
-                oTable.column(9).visible(false); //Flag
-                oTable.column(10).visible(false); //LeadStatus
-
+                api.getViewCache("addon").hideLeadTableColumns(hideAgentColumn, oTable);
 
                 $.each($(".show-browser th"), function (ind, oTh) {
                     $(oTh).html($("<div/>").html($(oTh).html()));
@@ -343,11 +293,15 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     $("#myLeads .table-header").append('<div id="agents" class="clearfix"><input type="hidden"/></div>');
                     this.loadAgentSelect(options.UserDetail.UserType);
                 }
+
+
+                //api.getViewCache("addon").appendCustomFilterControls($("#myLeads .table-header"), oTable);
                 $("#myLeads .table-header").append('<div id="contactTags" class="clearfix"><input type="hidden" /></div>');
                 this.loadContactTags();
 
                 $("#myLeads .table-header").append('<div id="Advanced"><button class="btn btn-sm btn-blue">Advanced</button></div><div id="Reset"><button class="btn btn-sm btn-blue">Reset</button></div>');
-                this.loadAdvancedSearch();
+                api.getViewCache("addon").loadCustomAdvancedSearch($("#myLeads .table-header"), oTable);
+
 
                 //TODO: add overlay on table header up until data is ready to prevent user from interactions...
                 /*$("#tableFilter").on('keyup change', 'input', function () {
@@ -386,9 +340,11 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                         $("#advancedSearch").hide();
                         $(this).children(".btn").text("Advanced");
                         showAdvanced = false;
+                        $(window).off("change.advanced");
                     }
                 });
                 api.getViewCache("addon").setDefaultFilterByLeadType();
+
                 $("#leadStatus").on('click', 'li', function () {
                     var status = $(this).find("a").data("status");
                     onLeadStatusChange(status);
@@ -408,19 +364,11 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     }
                 });
 
-                $("#leadType").on('change', 'select', function () {
-                    var typeVal = $(this).find("option:selected").val();
-                    if (typeVal !== "") oTable.column(8).search(paddingWithZeros(typeVal)).draw(); //assume column 5 holds the data of lead type
-                    else oTable.column(8).search("").draw();
 
-                });
-                $("#leadFlag").on('change', 'select', function () {
-                    var typeVal = $(this).find("option:selected").val();
-                    if (typeVal !== "") oTable.column(9).search(typeVal).draw();
-                    else oTable.column(9).search("").draw();
-                });
+
 
                 $("#Reset").on('click', function () {
+
                     if ($("#tableFilter").find("input").val() !== "") $("#tableFilter").find("input").val("");
                     if ($("#leadStatus").find(".title").text() !== "") {
                         $("#leadStatus").find(".title").text("").hide();
@@ -434,10 +382,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     if ($("#agents").find("input").select2("val") !== 0) $("#agents").find("input").select2("val", api.getViewCache("agentIdUser"));
 
                     if ($("#contactTags").find("input").select2("val") !== 0) $("#contactTags").find("input").select2("val", "");
-                    if ($("#leadType").find("select").val() !== "") {
-                        $("#leadType").find("select").val("");
-                        $.uniform.update();
-                    }
+                    
+                    api.getViewCache("addon").resetCustomFilters();
                     oTable.columns().search("").draw();
                 });
 
@@ -1131,11 +1077,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     api.getAgents(callback);
                 }
             },
-            loadAdvancedSearch: function () {
-                $("#Reset").after(Mustache.render($("#tpl_advanced").html(), { "leadtype": api.getLeadType(), "leadflag": api.getLeadFlag() }));
-                $("#myLeads .table-header").find(".uniform").uniform();
 
-            },
             loadContactTags: function () {
                 api.getTags(function (data) {
                     $("#myLeads .table-header").find("#contactTags > input").select2({ data: data, placeholder: "Select Tag" });
@@ -1333,27 +1275,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     });
 
                     aData["LeadType"] = paddingWithZeros(aData["LeadType"]);
-                    if (config.enableGTS) {
-                        aData["AgentCount"] = 0;
-                        try {
-
-                            if (aData["ExtraInfo"]) {
-                                var extraInfo = JSON.parse(aData["ExtraInfo"]);
-                                var extraInfoOther = $.grep(extraInfo, function (o) {
-                                    return o.control == "other";
-                                });
-                                var agentcount = extraInfoOther.filter(function (o) {
-                                    return o.othername.toLowerCase() == "agents";
-                                });
-                                if (agentcount.length > 0) {
-                                    aData["AgentCount"] = parseInt(agentcount[0].othervalue);
-                                }
-                            }
-
-                        } catch (ex) {
-
-                        }
-                    }
+                    api.getViewCache("addon").preProcessLeadEle(aData);
 
                     $("#myLeads table").DataTable().row(nRow).data(aData).draw();
                 };

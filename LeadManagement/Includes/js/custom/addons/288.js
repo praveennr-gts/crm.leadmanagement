@@ -4,8 +4,56 @@
     var listingdetailview = {};
     var pocketlistingdetailview = {};
     var templatemanagerview = {};
+    //var dashboardview = {};
+
+//    dashboardview.init = function () {
+//        initWidgets($("#widgets"));
+//    };
+//    function initWidgets(parentContainer) {
+//        var id = parentContainer.data("idwidgettemplate");
+//        api.getCustomWidgetConfigurationById({ idcustomwidgettemplate: id }, function (result) {
+//            //if (result.Status) {
+//            //TODO: later discuss with Brian custom template overloads and widget path...
+//            //                try {
+//            //                var templatepath = result.Data.widget.IdCustomTemplate;
+//            //                var widgetConfig = [];
+//            //                    widgetConfig = JSON.parse(result.Data.widget.WidgetConfiguration) || [];
+//            //                } catch (ex) {
+//            //                    console.log(ex);
+//            //                }
 
 
+
+
+//            var html = UIManager.getTemplate(
+//                    {
+//                        path: "renderwidget/",
+//                        template: id,
+//                        data: {
+//                            tabs: [
+//                                { "ind": "0", tabname: "tab_marketcenter_test_1", displayname: "Test 1", content: "this is the content of the tab" },
+//                                { "ind": "1", tabname: "tab_marketcenter_test_2", displayname: "Test 2", content: "this is the content of the second tab" }
+//                            ],
+//                            wrapperActive: function () {
+//                                return function (text, render) {
+//                                    if (render(text) == "0") {
+//                                        return "active";
+//                                    } else {
+//                                        return "";
+//                                    }
+//                                };
+//                            }
+//                        }
+//                    }
+//                );
+//            console.log(html);
+
+//            parentContainer.html(html);
+
+
+//            //}
+//        });
+//    };
     templatemanagerview.setDefaultSharedFilter = function () {
         $(".js-filter-shared a[data-statusdisplay='Shared']").parent().click();
     };
@@ -101,11 +149,26 @@
     leaddetailview.init = function () {
         initListingFilter();
     };
-    leaddetailview.displayReferralPercentage = function (boolDisplayFlag, referralPercentage) {
+    leaddetailview.addCustomLeadData = function (result) {
+        var boolDisplayFlag = (result.DisplayFlag.length > 0);
+        var referralPercentage = 0;
+        
+        try {
+            result.ReferralPercentage = result.ExtraInfoOther.filter(function (ele) {
+                return ele.othername == "referralpercentage";
+            });
+
+            if (result.ReferralPercentage.length > 0) {
+                referralPercentage = result.ReferralPercentage[0].othervalue;
+            }
+        } catch (ex) {
+            console.log(ex);
+        }
         if (!boolDisplayFlag || referralPercentage == "" || referralPercentage == 0) return;
         $("#DisplayFlag").append(" <label class='label label-red'>" + referralPercentage + "% </label>");
-    };
 
+    };
+    
 
     function initListingFilter() {
         api.setViewCache("filterDefaults", {
@@ -135,7 +198,7 @@
         listingmanagerview: listingmanagerview,
         leaddetailview: leaddetailview,
         pocketlistingdetailview: pocketlistingdetailview,
-        templatemanagerview: templatemanagerview
-
+        templatemanagerview: templatemanagerview//,
+        //dashboardview: dashboardview
     };
 });

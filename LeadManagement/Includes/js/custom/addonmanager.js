@@ -1,4 +1,4 @@
-define(["config", "api"], function (config, api) {
+define(["config", "api", "uimanager"], function (config, api, UIManager) {
     var AddonManager = {};
 
     var defaultAddon = {
@@ -46,14 +46,69 @@ define(["config", "api"], function (config, api) {
             setDefaultFilterByLeadType: function () {
             },
             sortDefaultByLeadStatus: function () {
+            },
+            preProcessLeadEle: function (ele) {
+                //do nothing
+            },
+            getLeadTableCustomColumns: function () {
+
+                return [
+                    { "data": "Name", "title": "Name", "orderable": true },
+                    { "data": "Phone", "title": "Phone", "width": "146px", "orderable": false },
+                    { "data": "LeadStatusName", "width": "78px", "title": "Status", "orderable": true },
+                    { "data": "LastActive", "width": "103px", "title": "Last Active", "orderable": true },
+                    { "data": "AgentName", "title": "Agent Name", "orderable": true },
+                    { "data": null, "width": "245px", "title": "Client Listing Portfolio", "orderable": false },
+                    { "data": null, "width": "70px", "title": "Action", "orderable": false },
+                    { "data": "Tag", "orderable": true },
+                    { "data": "LeadType", "orderable": true },
+                    { "data": "Flag", "orderable": true },
+                    { "data": "LeadStatus", "orderable": true }
+                ];
+            },
+            hideLeadTableColumns: function (hideAgentColumn, oTable) {
+                if (hideAgentColumn) oTable.column(4).visible(false); // hide agent column for agent login
+                oTable.column(7).visible(false); //Tag
+                oTable.column(8).visible(false); //LeadType
+                oTable.column(9).visible(false); //Flag
+                oTable.column(10).visible(false); //LeadStatus
+            },
+            //appendCustomFilterControls: function (leadsTableHeader, oTable) { },
+            
+            loadCustomAdvancedSearch: function (leadsTableHeader, oTable) {
+                var advancedSearchHtml = UIManager.getTemplate({ path: "misc/", template: "advancedfilters", data: { "leadtype": api.getLeadType(), "leadflag": api.getLeadFlag()} });
+                $("#Reset").after(advancedSearchHtml);
+                leadsTableHeader.find(".uniform").uniform();
+                //we aff from all change.advanced on #advanced click event
+                $("#leadType").on('change.advanced', 'select', function () {
+                    var typeVal = $(this).find("option:selected").val();
+                    if (typeVal !== "") oTable.column(8).search(paddingWithZeros(typeVal)).draw(); //assume column 5 holds the data of lead type
+                    else oTable.column(8).search("").draw();
+
+                });
+                $("#leadFlag").on('change.advanced', 'select', function () {
+                    var typeVal = $(this).find("option:selected").val();
+                    if (typeVal !== "") oTable.column(9).search(typeVal).draw();
+                    else oTable.column(9).search("").draw();
+                });
+            },
+            resetCustomFilters: function () {
+                if ($("#leadType").find("select").val() !== "") {
+                    $("#leadType").find("select").val("");
+                    $.uniform.update();
+                }
+                if ($("#leadFlag").find("select").val() !== "") {
+                    $("#leadFlag").find("select").val("");
+                    $.uniform.update();
+                }
             }
         },
         leaddetailview: {
             init: function () {
                 api.setViewCache("curSymbol", "$");
             },
-            displayReferralPercentage: function (boolDisplayFlag, referralPercentage) {
-                //do nothing
+           
+            addCustomLeadData:function(leadData) {
             }
         },
         templatemanagerview: {

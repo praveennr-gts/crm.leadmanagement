@@ -684,7 +684,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                                     };
                                     var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: $.extend(result, { enableGTS: config.enableGTS, enableDripCampaign: config.enableDripCampaign }) });
                                     $("#dataLead").html(leadhtml).find(".tip").tooltip();
-                                    api.getViewCache("addon").displayReferralPercentage(result.DisplayFlag.length > 0, referralPercentage);
+                                    
+                                    api.getViewCache("addon").addCustomLeadData(result);
+                                    
                                     displayCampaingsFilters();
                                     if (config.enableLeadDocuments) {
                                         var file = new protectedUpload({ IdSource: api.getViewCache("idLead"), IdFileType: FileTypeEnum.LEAD, "displayFilesEle": $("#dataLead").find("#Docs"), enableDelete: true });

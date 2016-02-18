@@ -83,7 +83,7 @@
                                         <select class="uniform" data-sid="othervalue" id="referralagents">
                                             <option value="">Select Referral Agent</option>
                                             {{#referralAgents}}
-                                            <option value="{{Value}}">{{Key}}</option>
+                                            <option value="{{Key}}">{{Key}}</option>
                                             {{/referralAgents}}
                                         </select>
                                     </div>

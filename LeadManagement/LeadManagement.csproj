@@ -703,6 +703,7 @@
     <Content Include="Includes\templates\custom\master\513.txt" />
     <Content Include="Includes\templates\custom\master\514.txt" />
     <Content Include="Includes\templates\custom\master\530.txt" />
+    <Content Include="Includes\templates\custom\misc\advancedfilters\487.txt" />
     <Content Include="Includes\templates\custom\misc\extrainfo\513.txt" />
     <Content Include="Includes\templates\custom\misc\floorduty\483.txt" />
     <Content Include="Includes\templates\custom\misc\followup\434.txt" />
@@ -721,6 +722,7 @@
     <Content Include="Includes\templates\custom\modals\modal-showing\483.txt" />
     <Content Include="Includes\templates\expiredlistingmanager.txt" />
     <Content Include="Includes\templates\media.txt" />
+    <Content Include="Includes\templates\misc\advancedfilters.txt" />
     <Content Include="Includes\templates\misc\chartwidget.txt" />
     <Content Include="Includes\templates\misc\impressions.txt" />
     <Content Include="Includes\templates\misc\listingevents.txt" />

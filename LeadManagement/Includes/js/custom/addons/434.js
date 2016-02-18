@@ -5,11 +5,49 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
 
     var dealmanagerview = {};
     var dealdetailview = {};
+    var leadmanagerview = {};
+    leadmanagerview.getLeadTableCustomColumns = function () {
+        return [
+            { "data": "Name", "title": "Name", "orderable": true },
+            { "data": "Phone", "title": "Phone", "width": "146px", "orderable": false },
+            { "data": "LeadStatusName", "width": "78px", "title": "Status", "orderable": true },
+            { "data": "LastActive", "width": "103px", "title": "Last Active", "orderable": true },
+            { "data": "AgentName", "title": "Sales", "orderable": true },
+            { "data": "AgentCount", "width": "95px", "title": "# Agents", "orderable": true },
+            { "data": null, "width": "70px", "title": "Action", "orderable": false },
+            { "data": "Tag", "orderable": true },
+            { "data": "LeadType", "orderable": true },
+            { "data": "Flag", "orderable": true },
+            { "data": "LeadStatus", "orderable": true }
+        ];
+
+    };
+    leadmanagerview.preProcessLeadEle = function (ele) {
+        ele["AgentCount"] = 0;
+        try {
+
+            if (ele["ExtraInfo"]) {
+                var extraInfo = JSON.parse(ele["ExtraInfo"]);
+                var extraInfoOther = $.grep(extraInfo, function (o) {
+                    return o.control == "other";
+                });
+                var agentcount = extraInfoOther.filter(function (o) {
+                    return o.othername.toLowerCase() == "agents";
+                });
+                if (agentcount.length > 0) {
+                    ele["AgentCount"] = parseInt(agentcount[0].othervalue);
+                }
+            }
+
+        } catch (ex) {
+            console.log(ex);
+        }
+    };
     dealdetailview.init = function () {
         initDealManager();
     };
     dealmanagerview.getCustomContent = function (aData) {
-        return "<a href='/CustomerDetail/" + aData.IdLead + "' class='btn-lead-detail' data-id='"+ aData.IdLead + "'>" + aData.LeadName + "</a>";
+        return "<a href='/CustomerDetail/" + aData.IdLead + "' class='btn-lead-detail' data-id='" + aData.IdLead + "'>" + aData.LeadName + "</a>";
     };
     dealmanagerview.init = function () {
         initDealManager();
@@ -374,6 +412,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
         leaddetailview: leaddetailview,
         reportmanagerview: reportmanagerview,
         dealmanagerview: dealmanagerview,
-        dealdetailview: dealdetailview
+        dealdetailview: dealdetailview,
+        leadmanagerview: leadmanagerview
     };
 });

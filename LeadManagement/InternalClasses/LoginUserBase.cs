@@ -539,9 +539,9 @@ namespace Gabriels.CRM.LeadManagement
             return ListingController.GetListingMultimedia(IdListing, this.Website.IdWebsite);
         }
 
-        public List<KeyValuePair<string, int>> GetReferralAgents()
+        public List<KeyValuePair<string, string>> GetReferralAgents()
         {
-            List<KeyValuePair<string, int>> agents = new List<KeyValuePair<string, int>>();
+            List<KeyValuePair<string, string>> agents = new List<KeyValuePair<string, string>>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                
@@ -551,7 +551,7 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet agentslist = DbHelperSQL.RunProcedure("usp_Custom_Mauritius_GetReferralAgentList", parameters, "referralAgents");
                 if (agentslist != null)
                 {
-                    agents.AddRange(from DataRow record in agentslist.Tables[0].Rows select new KeyValuePair<string, int>(Convert.ToString(record["Name"]), Convert.ToInt32(record["IdContact"])));
+                    agents.AddRange(from DataRow record in agentslist.Tables[0].Rows select new KeyValuePair<string, string>(Convert.ToString(record["Name"]), Convert.ToString(record["IdContact"])));
                 }
 
                

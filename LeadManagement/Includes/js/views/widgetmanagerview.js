@@ -162,16 +162,14 @@
                 var file = this.files[0];
                 generateImage(this, file);
             });
-            $("body").on('click', '.widget-name', function () {
-                if ($(this).hasClass("active")) return false;
-                else {
+            $("body").on('click', '.widget-name', function (e) {
+                
                     var idwidget = $(this).children().data("value");
                     var widgets = api.getViewCache("widgets");
                     var found = widgets.filter(function (ele) {
                         return ele.IdCustomWidget == idwidget;
                     });
                     if (found.length > 0) {
-                        $(this).addClass("active");
                         var widget = found[0];
                         api.setViewCache("widget", widget);
                         $("#widgetList").find("li").removeClass("active");
@@ -201,14 +199,16 @@
                             form.append(Mustache.render($(template).html(), section)).find(".uniform").uniform();
 
                         });
-                        form.after("<div class='save-wrapper'><button class='btn btn-blue'>Save Configuration</button></div>");
+                        if ($(".save-wrapper").length==0) {
+                            form.after("<div class='save-wrapper'><button class='btn btn-blue'>Save Configuration</button></div>"); 
+                        }
+                       
                     } else {
                         $("#widgetConfig").html("");
                         api.setViewCache("widget", null);
                     }
+               
 
-
-                }
             });
 
 
