@@ -286,6 +286,8 @@ namespace Gabriels.CRM.LeadManagement
 
             try
             {
+                string parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : null)).ToArray());
+           
                 DataSet drips = DbHelperSQL.RunProcedure("usp_CRM_GetCampaigns", parameters, "DripMarketing");
                 if (drips != null)
                 {
@@ -777,11 +779,11 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@CreatedBy", IdUser ),
                                                 new SqlParameter("@PreviewEmailHTML", PreviewEmailHTML ),
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup ),
-                                                new SqlParameter("@PreviewEmailHTML", PreviewEmailHTML ),
                                                 new SqlParameter("@PreviewEmailSubject", PreviewEmailSubject )
                                             };
             try
             {
+                string parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : null)).ToArray());
                 DataSet newCampaign = DbHelperSQL.RunProcedure("usp_CRM_CreateCampaign_MassEmail", parameters, "MassEmailCampaign");
                 if (newCampaign != null)
                 {
