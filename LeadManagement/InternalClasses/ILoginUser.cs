@@ -178,6 +178,8 @@ namespace Gabriels.CRM.LeadManagement
         bool EnhanceListingMultimedia(string IdListing, string IpAddress, string JsonMultimedia);
 
         List<TypeMultimedia> GetListingMultimedia(string IdListing);
+
+        List<KeyValuePair<string, int>> GetReferralAgents();
     }
 
     

@@ -89,6 +89,12 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
+                case PageAction.GetReferralAgents:
+                    {
+                        actionResult = new ProcessActionResult { Status = true, Data = new { referralAgents = curLoginUser.GetReferralAgents().ToArray() } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
                 case PageAction.GetBrokerAgents:
                     {
                         List<KeyValuePair<string, string>> myagents = curLoginUser.BrokerAgents.Select(A => new KeyValuePair<string, string>(A.AgentId, A.AgentName)).ToList();

@@ -539,6 +539,32 @@ namespace Gabriels.CRM.LeadManagement
             return ListingController.GetListingMultimedia(IdListing, this.Website.IdWebsite);
         }
 
+        public List<KeyValuePair<string, int>> GetReferralAgents()
+        {
+            List<KeyValuePair<string, int>> agents = new List<KeyValuePair<string, int>>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                               
+                                            };
+            try
+            {
+                DataSet agentslist = DbHelperSQL.RunProcedure("usp_Custom_Mauritius_GetReferralAgentList", parameters, "referralAgents");
+                if (agentslist != null)
+                {
+                    agents.AddRange(from DataRow record in agentslist.Tables[0].Rows select new KeyValuePair<string, int>(Convert.ToString(record["Name"]), Convert.ToInt32(record["IdContact"])));
+                }
+
+               
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException("CRM GetReferralAgents  {0} Error ", ex));
+
+            }
+            return agents;
+        }
+
         protected List<AgentInfo> GetAgentsByBrokerEndecaId(string BrokerEndecaId)
         {
 

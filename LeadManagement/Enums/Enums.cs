@@ -254,7 +254,8 @@
         UpdateDripMarketingCampaign,
         Test,
         EnhanceListingMultimedia,
-        AppendRecordLookup
+        AppendRecordLookup,
+        GetReferralAgents
     }
 
     

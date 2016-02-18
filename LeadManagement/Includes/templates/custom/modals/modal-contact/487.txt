@@ -73,6 +73,24 @@
                                 </select>
                             </div>
                             {{/showAgents}}
+                            
+                            {{#showReferralAgents}}
+                            <div class="form-group">
+                                <label>Referral Agents:</label>
+                                <div class="otherReferralAgent clearfix">
+                                    <div class="edit ">
+                                        <input type="hidden" data-sid="othername" value="otherreferralagents" class="tagname" placeholder="Other" />
+                                        <select class="uniform" data-sid="othervalue" id="referralagents">
+                                            <option value="">Select Referral Agent</option>
+                                            {{#referralAgents}}
+                                            <option value="{{Value}}">{{Key}}</option>
+                                            {{/referralAgents}}
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>  
+                            {{/showReferralAgents}}
+
                             {{#showLeadFlag}}
                             <div class="form-group">
                                 {{#adminMode}}

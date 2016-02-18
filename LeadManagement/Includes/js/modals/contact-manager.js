@@ -25,17 +25,22 @@
         };
         if (leadMode) {
             api.getAgents(function (result) {
-                modalOptions = $.extend({}, modalOptions, {
-                    "title": vendor ? "Add Vendor" : "Add Lead",
-                    "showAgents": { agents: result },
-                    "LastActive": getTodayDate(),
-                    "LeadStatus": vendor ? 2000 : api.getLeadStatus()[0].Value,
-                    "LeadType": api.getLeadType()[0].Value,
-                    "Flag": "",
-                    "idagent": "",
-                    "showLeadFlag": adminMode ? { "leadflag": api.getLeadFlag(), "adminMode": true} : null
+                api.getReferralAgents({}, function (response) {
+                    modalOptions = $.extend({}, modalOptions, {
+                        "title": vendor ? "Add Vendor" : "Add Lead",
+                        "showAgents": { agents: result },
+                        "showReferralAgents": { referralAgents: response },
+                        "LastActive": getTodayDate(),
+                        "LeadStatus": vendor ? 2000 : api.getLeadStatus()[0].Value,
+                        "LeadType": api.getLeadType()[0].Value,
+                        "Flag": "",
+                        "idagent": "",
+                        "showLeadFlag": adminMode ? { "leadflag": api.getLeadFlag(), "adminMode": true} : null
+
+                    });
+                    modalLoad(modalOptions, modalCallback, []);
                 });
-                modalLoad(modalOptions, modalCallback, []);
+
             });
         } else {
             modalLoad($.extend({}, modalOptions), modalCallback, []);
@@ -57,51 +62,54 @@
     contactManager.showEditLeadEditor = function (idLead, adminMode, enableGTS, callback) {
         loadExtraInfoTemplates();
         api.getLeadDetail(idLead, function (response) {
-            if (response.Status) {
-                var lead = response.Data.lead;
-                console.log(lead);
-                var vendor = (lead.LeadStatus >= 2000);
-                var extraInfo = [];
-                try {
-                    if (lead.ExtraInfo)
-                        extraInfo = JSON.parse(lead.ExtraInfo);
-                } catch (err) {
-                }
-                var modalCallback = function (formData, modalComplete) {
-                    var contactDetails = $("#contactDetails");
-                    var info = getContactInfo(contactDetails);
-                    //icheck multiple values are arrays, single value is string
-                    if (typeof (formData["LeadFlag"]) == "object") {
-                        formData["LeadFlag"] = formData["LeadFlag"].join(",");
+            api.getReferralAgents({}, function (result) {
+                if (response.Status) {
+                    var lead = response.Data.lead;
+                    console.log(lead);
+                    var vendor = (lead.LeadStatus >= 2000);
+                    var extraInfo = [];
+                    try {
+                        if (lead.ExtraInfo)
+                            extraInfo = JSON.parse(lead.ExtraInfo);
+                    } catch (err) {
                     }
-                    formData = $.extend({ "LeadFlag": "" }, formData, { "idcontact": lead.IdContact, "idlead": idLead, "LeadMode": true, "extraInfo": JSON.stringify(info) });
-                    api.updateContact(formData, function (result) {
-                        if (result.Status) {
-                            if (callback) callback(formData, result);
+                    var modalCallback = function (formData, modalComplete) {
+                        var contactDetails = $("#contactDetails");
+                        var info = getContactInfo(contactDetails);
+                        //icheck multiple values are arrays, single value is string
+                        if (typeof (formData["LeadFlag"]) == "object") {
+                            formData["LeadFlag"] = formData["LeadFlag"].join(",");
                         }
-                        modalComplete(result);
+                        formData = $.extend({ "LeadFlag": "" }, formData, { "idcontact": lead.IdContact, "idlead": idLead, "LeadMode": true, "extraInfo": JSON.stringify(info) });
+                        api.updateContact(formData, function (result) {
+                            if (result.Status) {
+                                if (callback) callback(formData, result);
+                            }
+                            modalComplete(result);
+                        });
+                    };
+                    var modalOptions = $.extend({}, {
+                        "title": vendor ? "Edit Vendor" : "Edit Lead",
+                        "Name": lead.Name,
+                        "Tag": lead.Tag,
+                        "Email": lead.Email,
+                        "Phone": lead.Phone,
+                        "IdContactGroup": lead.IdContactGroup,
+                        "IdEmailPreference": lead.IdEmailPreference,
+                        "ChildContact": false,
+                        "LeadMode": true,
+                        "LeadType": lead.LeadType,
+                        "LeadStatus": lead.LeadStatus,
+                        "LeadStatusName": lead.LeadStatusName,
+                        "Flag": lead.Flag,
+                        "showAgents": null,
+                        "showReferralAgents": { "referralAgents": result },
+                        "showLeadFlag": { "leadflag": api.getLeadFlag(), "adminMode": adminMode },
+                        "enableGTS": enableGTS
                     });
-                };
-                var modalOptions = $.extend({}, {
-                    "title": vendor ? "Edit Vendor" : "Edit Lead",
-                    "Name": lead.Name,
-                    "Tag": lead.Tag,
-                    "Email": lead.Email,
-                    "Phone": lead.Phone,
-                    "IdContactGroup": lead.IdContactGroup,
-                    "IdEmailPreference": lead.IdEmailPreference,
-                    "ChildContact": false,
-                    "LeadMode": true,
-                    "LeadType": lead.LeadType,
-                    "LeadStatus": lead.LeadStatus,
-                    "LeadStatusName": lead.LeadStatusName,
-                    "Flag": lead.Flag,
-                    "showAgents": null,
-                    "showLeadFlag": { "leadflag": api.getLeadFlag(), "adminMode": adminMode },
-                    "enableGTS": enableGTS
-                });
-                modalLoad(modalOptions, modalCallback, extraInfo);
-            }
+                    modalLoad(modalOptions, modalCallback, extraInfo);
+                }
+            });
         });
     };
     contactManager.showEditContactEditor = function (idContact, callback) {
@@ -180,7 +188,7 @@
             "enableGTS": false,
             "Flag": ""
         }, modalOptions);
-
+        
         api.getContactGroups({}, function (data) {
 
             var modal = UIManager.loadModal('modal-contact',
@@ -192,11 +200,12 @@
                     "leadtype": api.getLeadType(),
                     "LeadMode": modalOptions.LeadMode,
                     "showAgents": modalOptions.showAgents,
+                    "showReferralAgents": modalOptions.showReferralAgents,
                     "showLeadFlag": modalOptions.showLeadFlag,
                     "showUnsubscribe": (modalOptions.IdEmailPreference != -1),
                     "countries": COUNTRIES
                 }, modalOptions, modalCallback, true);
-
+            
             modal.find(".unsubscribed").show();
             $("#unsubscribe").iCheck("uncheck");
 
@@ -287,9 +296,9 @@
                         return (ele.phonetype == val) ? "selected" : "";
                     };
                 };
-                
+
                 //custom logic for custom modal idwebsite=513
-                if (ele.control == "other" && (ele.othername == "salesdate" || 
+                if (ele.control == "other" && (ele.othername == "salesdate" ||
                                                 ele.othername == "startdate" ||
                                                   ele.othername == "enddate")) {
                     modal.find(".form-group-sales").find("input[value='" + ele.othername + "']").closest(".edit").find("[data-sid='othervalue']").val(ele.othervalue);
@@ -306,6 +315,11 @@
                 //custom logic for mauritius idwebsite=487 countries 
                 else if (ele.control == "other" && ele.othername == "othercountry") {
                     $("#countries").val(ele.othervalue);
+                    $.uniform.update();
+                }
+                //custom logic for mauritius idwebsite=487 referralAgent 
+                else if (ele.control == "other" && ele.othername == "otherreferralagents") {
+                    $("#referralagents").val(ele.othervalue);
                     $.uniform.update();
                 }
                 //common logic for othername
@@ -373,32 +387,19 @@
         });
 
         //custom logic for custom modal idwebsite=513
-        newContact.find(".othersales").each(function () {
-            var other = $.extend($(this).serializeObjectById(), { "control": "other" });
-            if (other.othervalue !== '') {
-                other.othername = other.othername;
-                info.push(other);
-            }
-        });
-
         //custom logic for custom modal idwebsite=288
+        var customExtraInfos = [".othersales", ".otherpercentage", ".country", ".otheragent", ".otherReferralAgent"];
 
-        newContact.find(".otherpercentage").each(function () {
-            var other = $.extend($(this).serializeObjectById(), { "control": "other" });
-            if (other.othervalue !== '') {
-                other.othername = other.othername;
-                info.push(other);
-            }
-        });
-
-        newContact.find(".country").each(function () {
-            var other = $.extend($(this).serializeObjectById(), { "control": "other" });
-            if (other.othervalue !== '') {
-                other.othername = other.othername;
-                info.push(other);
-            }
-        });
-
+        for (var i = 0; i < customExtraInfos.length; i++) {
+            var cl = customExtraInfos[i];
+            newContact.find(cl).each(function () {
+                var other = $.extend($(this).serializeObjectById(), { "control": "other" });
+                if (other.othervalue !== '') {
+                    other.othername = other.othername;
+                    info.push(other);
+                }
+            });
+        }
         return info;
     };
 

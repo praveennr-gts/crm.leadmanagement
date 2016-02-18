@@ -1094,9 +1094,7 @@ define(['config'], function (config) {
         });
     };
     api.getAgents = function (callback) {
-        //apiRequest("/ajax/user.aspx", "ViewAll", { }, callback);
         if (!cache.Agents) {
-            console.log("here");
             apiRequest("/ajax/user.aspx", "ViewAll", {}, function (result) {
                 if (result.Status) {
                     cache.Agents = result.Data.agents;
@@ -1104,10 +1102,37 @@ define(['config'], function (config) {
                 }
             });
         } else {
-            console.log("calling again for agents");
             callback(cache.Agents);
         }
     };
+    api.getReferralAgents = function (formData, callback) {
+        var refresh = (typeof formData.forcerefresh === "underfined") ? false : formData.forcerefresh;
+        if (cache.ReferralAgents && !refresh) {
+            callback(cache.ReferralAgents);
+        } else {
+            apiRequest("/ajax/user.aspx", "GetReferralAgents", {}, function (result) {
+                if (result.Status) {
+                    cache.ReferralAgents = result.Data.referralAgents;
+                    callback(result.Data.referralAgents);
+                }
+            });
+        }
+    };
+    
+    /*api.getAgents = function (callback) {
+    var agents = api.loadSessionData(CacheTypeEnum.AGENTS);
+    if (agents) {
+    callback(agents);
+    } else {
+    apiRequest("/ajax/user.aspx", "ViewAll", {}, function (result) {
+    if (result.Status) {
+    api.saveSessionData(CacheTypeEnum.AGENTS, result.Data.agents);
+    callback(result.Data.agents);
+    }
+    });
+    }
+
+    };*/
     api.allowSiteSetup = function (idlead, callback) {
         apiRequest("/ajax/user.aspx", "AllowSiteSetup", { idlead: idlead }, callback);
     };
@@ -1143,20 +1168,7 @@ define(['config'], function (config) {
         }
     };
 
-    api.getAgents = function (callback) {
-        var agents = api.loadSessionData(CacheTypeEnum.AGENTS);
-        if (agents) {
-            callback(agents);
-        } else {
-            apiRequest("/ajax/user.aspx", "ViewAll", {}, function (result) {
-                if (result.Status) {
-                    api.saveSessionData(CacheTypeEnum.AGENTS, result.Data.agents);
-                    callback(result.Data.agents);
-                }
-            });
-        }
 
-    };
 
     api.getUserToken = function () {
 
