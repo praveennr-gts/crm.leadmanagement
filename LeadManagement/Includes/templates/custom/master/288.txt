@@ -266,53 +266,60 @@
          </a>
      </li>
      <li class="dark-nav">
-            <span class="glow"></span>
-            <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Links">
-                <i class="icon-cogs icon-2x"></i>
-                <span>Links<i class="icon-caret-down"></i></span>
-            </a>
-            <ul id="Links" class="collapse">
-                <li>
-                    <a data-ref="">
-                        Access/CREST
+         <span class="glow"></span>
+         <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Links">
+             <i class="icon-cogs icon-2x"></i>
+             <span>Links<i class="icon-caret-down"></i></span>
+         </a>
+         <ul id="Links" class="collapse">
+             <li>
+                 <a data-ref="">
+                     Access/CREST
+                 </a>
+             </li>
+             <li>
+                 <a data-ref="">
+                     BARIES MLS
+                 </a>
+             </li>
+             <li>
+                 <a data-ref="">
+                     CAR - Zipforms
+                 </a>
+             </li>
+             <li>
+                 <a data-ref="">
+                     Docusign
+                 </a>
+             </li>
+             <li>
+                 <a data-ref="">
+                     Dotloop
+                 </a>
+             </li>
+         </ul>
+     </li>
+     {{#AdminMode}}
+         <li class="dark-nav">
+             <span class="glow"></span>
+             <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Settings">
+                 <i class="icon-cogs icon-2x"></i>
+                 <span>Settings<i class="icon-caret-down"></i></span>
+             </a>
+             <ul id="Settings" class="collapse">
+                 <li>
+                     <a data-ref="usermanager">
+                         Users
+                     </a>
+                 </li>
+                 <li>
+                    <a data-ref="widgetmanager">
+                        Widgets 
                     </a>
-                </li>
-                <li>
-                    <a data-ref="">
-                        BARIES MLS
-                    </a>
-                </li>
-                <li>
-                    <a data-ref="">
-                        CAR - Zipforms
-                    </a>
-                </li>
-                <li>
-                    <a data-ref="">
-                        Docusign
-                    </a>
-                </li>
-                <li>
-                    <a data-ref="">
-                       Dotloop
-                    </a>
-                </li>
-            </ul>
-        </li>
-        <li class="dark-nav">
-            <span class="glow"></span>
-            <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Settings">
-                <i class="icon-cogs icon-2x"></i>
-                <span>Settings<i class="icon-caret-down"></i></span>
-            </a>
-            <ul id="Settings" class="collapse">
-               <li>
-                    <a data-ref="usermanager">
-                        Users
-                    </a>
-                </li>
-            </ul>
-        </li>
+               </li>
+             </ul>
+         </li>
+      {{/AdminMode}}
  </ul>
 	<div class="xcelerate-title">
         <div class="first">powered by</div>

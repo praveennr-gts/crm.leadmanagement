@@ -4527,12 +4527,24 @@ $brochure-width: 1200px;
     .video {
         input { width: 100%; }
     }
-    i { 
-        color: #FF0000;
+    .icon-remove-sign{
         position: absolute;
         top: 4px;
-        left: 70px;
+        left: 70px;  
+        color: #FF0000;        
         cursor: pointer;
+    }
+    
+    .edit {
+        margin-top:10px; 
+        margin-bottom:10px;
+        }
+    .htmlcontainer {height:300px;}
+    .tabscontainer {
+        margin-top:20px; 
+        margin-bottom:20px;
+        margin-left:20px; 
+        margin-right:20px; 
     }
     .control {  
         position: relative;

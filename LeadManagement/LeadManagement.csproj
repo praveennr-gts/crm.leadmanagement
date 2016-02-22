@@ -211,6 +211,7 @@
     <Content Include="Includes\js\libs\ckeditor\ckeditor.js" />
     <Content Include="Includes\js\libs\ckeditor\config.js" />
     <Content Include="Includes\js\libs\ckeditor\config_generate-template.js" />
+    <Content Include="Includes\js\libs\ckeditor\config_simple_source-mode.js" />
     <Content Include="Includes\js\libs\ckeditor\contents.css" />
     <Content Include="Includes\js\libs\ckeditor\config_simple.js" />
     <Content Include="Includes\js\libs\ckeditor\config_full.js" />
@@ -738,6 +739,7 @@
     <Content Include="Includes\templates\modals\modal-add-drip.txt" />
     <Content Include="Includes\templates\modals\modal-add-event.txt" />
     <Content Include="Includes\templates\modals\modal-delete.txt" />
+    <Content Include="Includes\templates\modals\modal-edit-content.txt" />
     <Content Include="Includes\templates\modals\modal-listing-enhancement.txt" />
     <Content Include="Includes\templates\modals\modal-message-center.txt" />
     <Content Include="Includes\templates\modals\modal-agents.txt" />

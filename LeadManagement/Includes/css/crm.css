@@ -7193,23 +7193,39 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   width: 100%;
 }
 /* line 4530, ../sass/crm.scss */
-.widget-wrapper i {
-  color: #FF0000;
+.widget-wrapper .icon-remove-sign {
   position: absolute;
   top: 4px;
   left: 70px;
+  color: #FF0000;
   cursor: pointer;
 }
-/* line 4537, ../sass/crm.scss */
+/* line 4538, ../sass/crm.scss */
+.widget-wrapper .edit {
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+/* line 4542, ../sass/crm.scss */
+.widget-wrapper .htmlcontainer {
+  height: 300px;
+}
+/* line 4543, ../sass/crm.scss */
+.widget-wrapper .tabscontainer {
+  margin-top: 20px;
+  margin-bottom: 20px;
+  margin-left: 20px;
+  margin-right: 20px;
+}
+/* line 4549, ../sass/crm.scss */
 .widget-wrapper .control {
   position: relative;
   margin-bottom: 10px;
 }
-/* line 4540, ../sass/crm.scss */
+/* line 4552, ../sass/crm.scss */
 .widget-wrapper .control input[type="text"] {
   width: 100%;
 }
-/* line 4543, ../sass/crm.scss */
+/* line 4555, ../sass/crm.scss */
 .widget-wrapper .control .image-container {
   float: left;
   width: 90px;
@@ -7218,7 +7234,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   margin-right: 5px;
   display: table;
 }
-/* line 4551, ../sass/crm.scss */
+/* line 4563, ../sass/crm.scss */
 .widget-wrapper .control .image-wrapper {
   text-align: center;
   display: table-cell;
@@ -7226,30 +7242,30 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   max-width: 100%;
   max-height: 100%;
 }
-/* line 4557, ../sass/crm.scss */
+/* line 4569, ../sass/crm.scss */
 .widget-wrapper .control .image-wrapper img {
   max-width: 100%;
   max-height: 70px;
 }
-/* line 4562, ../sass/crm.scss */
+/* line 4574, ../sass/crm.scss */
 .widget-wrapper .control .image-details {
   width: calc(100% - 95px);
   float: left;
 }
-/* line 4567, ../sass/crm.scss */
+/* line 4579, ../sass/crm.scss */
 .widget-wrapper .last {
   padding: 13px 15px;
   margin: 0 -15px -25px -15px;
   background-color: rgba(239, 239, 239, 0.5);
   border-top: 1px solid #EEE;
 }
-/* line 4573, ../sass/crm.scss */
+/* line 4585, ../sass/crm.scss */
 .widget-wrapper .save-wrapper {
   padding: 20px;
   text-align: center;
 }
 
-/* line 4581, ../sass/crm.scss */
+/* line 4593, ../sass/crm.scss */
 .group:after {
   clear: both;
   content: "";
@@ -7259,11 +7275,11 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   visibility: hidden;
 }
 
-/* line 4594, ../sass/crm.scss */
+/* line 4606, ../sass/crm.scss */
 .popover-container .popover {
   max-width: 100%;
 }
-/* line 4595, ../sass/crm.scss */
+/* line 4607, ../sass/crm.scss */
 .popover-container table tr {
   border-top: none;
 }

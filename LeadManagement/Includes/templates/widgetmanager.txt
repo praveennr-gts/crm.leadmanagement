@@ -119,3 +119,67 @@
 </script>
 <%={{ }}=%>
 
+
+{{=<% %>=}}
+<script type="text/mustache-template" id="tpl_tabs">
+   <div class="col-lg-8">
+        <div class="box tabs">
+    		<div class="box-header">
+    			<h5>{{section}}</h5>    		
+            </div>
+            <div class="box-content">
+                <div class="box tabscontainer">
+                    <div class="box-header">
+                        <ul class="nav nav-tabs nav-tabs-left" id="dashboardTabs">
+                            {{#tabs}}                
+                            <li class="{{active}}">
+                                <a href="#{{id}}" data-toggle="tab" class="tab {{id}}" >
+                                    <div>{{tabname}}</div>
+                                </a>
+                            </li>
+                            {{/tabs}}                    
+                        </ul>             
+                    </div>
+                    <div class="box-content padded">                                           
+                        <div class="tab-content">     
+                            {{#tabs}}               
+                                <div class="tab-pane {{active}}" id="{{id}}">
+                                    {{{content}}}                                   
+                                </div>                                           
+                            {{/tabs}}                                                                
+                        </div>
+                        {{#tabs}}               
+                            <input data-id="{{id}}" type='hidden' data-sid="content"  value="{{content}}" />           
+                        {{/tabs}}  
+                    </div>            
+                </div>
+            </div>
+            <div class="box-footer">
+                <center>                    
+                    <button class="btn btn-xs btn-blue edit tab"><i class="icon-pencil"></i> Edit</button>
+                </center>
+            </div>
+        </div>	
+    </div>	
+
+</script>
+<%={{ }}=%>
+
+{{=<% %>=}}
+<script type="text/mustache-template" id="tpl_html">
+  
+   <div class="col-lg-4">
+        <div class="html box">
+    		<div class="box-header">
+    			<h5>{{section}}</h5>
+    		</div>
+           <div class="box-content">
+            <div class='htmlcontainer'>{{{content}}}</div>
+            <input type='hidden' data-id="html" data-sid="content" value="{{content}}" />
+           </div>
+           <div class="box-footer"><center><button class="btn btn-xs btn-blue edit message"><i class="icon-pencil"></i> Edit</button></center></div>
+        </div>	
+    </div>
+
+</script>
+<%={{ }}=%>

@@ -322,7 +322,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                              return ele != $(e.currentTarget).data("url");
                          });
                          api.setViewCache("photos", temp);
-
                      }
                      $(e.currentTarget).parent().remove();
                  });

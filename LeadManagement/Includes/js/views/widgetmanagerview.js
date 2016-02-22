@@ -1,4 +1,4 @@
-﻿define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "backbone"], function (Mustache, UIManager, AddonManager, api, mobile, config) {
+﻿define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "backbone", "ckeditor-jquery"], function (Mustache, UIManager, AddonManager, api, mobile, config) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -42,7 +42,7 @@
                         var message = JSON.parse(xmlHttpRequest.responseText);
                         if (message.status) {
                             Growl.success({ title: message.title, text: message.text });
-                            container.find("input[type='hidden']").last().val(message.url);
+                            $(".image-details").last().find("input[type='hidden']").val(message.url);
                             container.find("input[type='file']").remove();
                             container.append('<input type="file" class="uploader"/>');
                         }
@@ -94,6 +94,7 @@
             reader.readAsDataURL(file);
             return false;
         },
+
         renderBrowser: function (options) {
             var generateImage = $.proxy(this.generateImage, this);
             var $el = this.$el;
@@ -108,10 +109,46 @@
             });
 
             UIManager.formatView(this);
+
             $("body").on('click', '.icon-remove-sign', function (e) {
                 $(this).parent().parent().remove();
             });
-            $("body").on('click', '.btn', function () {
+
+            $("body").on("click", "button.edit", function (e) {
+                var ele = null;
+                var dataid = '';
+                console.log($(e.currentTarget).hasClass("tab"));
+                if ($(e.currentTarget).hasClass("tab")) {
+                    //get content of the current tab
+                    ele = $(".tab-pane.active");
+                    dataid = $(".tab-pane.active").attr("id");
+                } else if ($(e.currentTarget).hasClass("message")) {
+                    //get content of the company message
+                    ele = $(".htmlcontainer");
+                    dataid = "html";
+                }
+                var content = ele.html();
+                var modal = UIManager.loadModal('modal-edit-content',
+                    {},
+                    {},
+                    function () {
+
+                        var newContent = CKEDITOR.instances["textarea-edit"].getData();
+                        ele.html(newContent);
+                        $('[data-id="' + dataid + '"]').val(newContent);
+                        modal.modal("hide");
+                    }, true);
+
+                var myEditor = CKEDITOR.replace("textarea-edit", {
+                    customConfig: '../ckeditor/config_simple_source-mode.js'
+                });
+                myEditor.setData(content);
+                //CKEDITOR.instances["textarea-edit"].getCommand('Source').Execute();           
+                myEditor.updateElement();
+                modal.modal("show");
+                return false;
+            });
+            $("body").on('click', '.save', function () {
                 var configs = [];
                 var defaults = [];
                 try {
@@ -126,6 +163,19 @@
                     return s.type == "video";
                 });
 
+                var tabsSection = defaults.filter(function (s) {
+                    return s.type == "tabs";
+                });
+
+                var htmlSection = defaults.filter(function (s) {
+                    return s.type == "html";
+                });
+
+                $("#widgetConfig").find(".html").each(function () {
+                    var section = $.extend({}, htmlSection[0], $(this).serializeObjectById());
+                    console.log(section);
+                    configs.push(section);
+                });
 
                 $("#widgetConfig").find(".video").each(function () {
                     var section = $.extend({}, videoSection[0], $(this).serializeObjectById());
@@ -148,7 +198,19 @@
                     var section = $.extend({}, bannerSection[0], { links: links });
                     configs.push(section);
                 });
+
+                $("#widgetConfig").find(".tabs").each(function (ind, ele) {
+                    var tabs = [];
+                    $(this).find("[type='hidden']").each(function (i, t) {
+                       var tab = $.extend({}, tabsSection[0].tabs[i], { content: $(this).val() });
+                        tabs.push(tab);
+                    });
+                    var section = $.extend({}, tabsSection[0], { tabs: tabs });
+                    configs.push(section);
+                });
                 var sections = { "sections": configs };
+                console.log(JSON.stringify(sections));
+                
                 api.updateCustomWidgetConfigurationById({ IdCustomWidget: idwidget, WidgetConfiguration: JSON.stringify(sections) }, function (result) {
                     if (result.Status) {
                         Growl.success({ title: "Success", text: "Success updating widget configuration" });
@@ -158,56 +220,58 @@
                 });
 
             });
+
+
             $("body").on('change', '.uploader', function (e) {
                 var file = this.files[0];
                 generateImage(this, file);
             });
             $("body").on('click', '.widget-name', function (e) {
-                
-                    var idwidget = $(this).children().data("value");
-                    var widgets = api.getViewCache("widgets");
-                    var found = widgets.filter(function (ele) {
-                        return ele.IdCustomWidget == idwidget;
-                    });
-                    if (found.length > 0) {
-                        var widget = found[0];
-                        api.setViewCache("widget", widget);
-                        $("#widgetList").find("li").removeClass("active");
-                        $("#widgetConfig > div").remove();
 
-                        var widgetConfig = [];
-                        var defaultConfig = [];
-                        try {
-                            widgetConfig = JSON.parse(widget.WidgetConfiguration).sections || [];
-                        } catch (ex) {
-                            console.log(ex);
-                        }
-
-                        try {
-                            defaultConfig = JSON.parse(widget.DefaultConfiguration).sections || [];
-                        } catch (ex) {
-                            console.log(ex);
-                        }
-                        console.log(defaultConfig);
-
-                        var settings = $.extend({}, defaultConfig, widgetConfig);
-                        console.log(settings);
-                        var form = $("#widgetConfig");
-                        $.each(settings, function (ind, section) {
-
-                            var template = "#tpl_" + section.type;
-                            form.append(Mustache.render($(template).html(), section)).find(".uniform").uniform();
-
-                        });
-                        if ($(".save-wrapper").length==0) {
-                            form.after("<div class='save-wrapper'><button class='btn btn-blue'>Save Configuration</button></div>"); 
-                        }
-                       
-                    } else {
-                        $("#widgetConfig").html("");
-                        api.setViewCache("widget", null);
+                var idwidget = $(this).children().data("value");
+                var widgets = api.getViewCache("widgets");
+                var found = widgets.filter(function (ele) {
+                    return ele.IdCustomWidget == idwidget;
+                });
+                if (found.length > 0) {
+                    var widget = found[0];
+                    api.setViewCache("widget", widget);
+                    $("#widgetList").find("li").removeClass("active");
+                    $("#widgetConfig > div").remove();
+                    console.log(widget.WidgetConfiguration);
+                    var widgetConfig = [];
+                    var defaultConfig = [];
+                    try {
+                        widgetConfig = JSON.parse(widget.WidgetConfiguration).sections || [];
+                    } catch (ex) {
+                        console.log(ex);
                     }
-               
+
+                    try {
+                        defaultConfig = JSON.parse(widget.DefaultConfiguration).sections || [];
+                    } catch (ex) {
+                        console.log(ex);
+                    }
+                    console.log(defaultConfig);
+
+                    var settings = $.extend({}, defaultConfig, widgetConfig);
+                    console.log(settings);
+                    var form = $("#widgetConfig");
+                    $.each(settings, function (ind, section) {
+
+                        var template = "#tpl_" + section.type;
+                        form.append(Mustache.render($(template).html(), section)).find(".uniform").uniform();
+
+                    });
+                    if ($(".save-wrapper").length == 0) {
+                        form.after("<div class='save-wrapper'><button class='btn btn-blue save'>Save Configuration</button></div>");
+                    }
+
+                } else {
+                    $("#widgetConfig").html("");
+                    api.setViewCache("widget", null);
+                }
+
 
             });
 
