@@ -826,6 +826,7 @@
     <Content Include="Includes\templates\misc\confirmselected.txt" />
     <Content Include="Includes\templates\contactmanager.txt" />
     <Content Include="Includes\templates\renderwidget\1000.txt" />
+    <Content Include="Includes\templates\renderwidget\2000.txt" />
     <Content Include="Includes\templates\reportmanager.txt" />
     <Content Include="Includes\templates\serviceproviderdetail.txt" />
     <Content Include="Includes\templates\serviceprovidermanager.txt" />

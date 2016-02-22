@@ -1,0 +1,332 @@
+﻿{{#widgetConfig}}
+<div class="row padded">
+    {{#companyMessage}}
+     <div class="col-lg-6">
+        <div class="box">
+    		<div class="box-header">
+    			<h5>{{section}}</h5>
+    		</div>
+           <div class="box-content">
+                <div class='htmlcontainer'>{{{content}}}</div>            
+           </div>           
+        </div>	
+    </div>
+    {{/companyMessage}}
+	{{#bannerCenter}}
+	  <div class="col-md-3">
+	     <div class="row">
+	        {{#links}}
+	            <div class="col-md-12 col-sm-6 col-xs-6">
+                <a href="{{url}}" target="_blank"><img src="{{imageUrl}}" alt="{{alt}}" style="width:100%;max-height:230px;"/></a></div>
+	        {{/links}}
+         </div>
+	    </div>
+	{{/bannerCenter}}	
+	{{#bannerRight}}
+	    <div class="col-md-3">
+	     <div class="row">
+	        {{#links}}
+	            <div class="col-md-12 col-sm-6 col-xs-6">
+                <a href="{{url}}" target="_blank"><img src="{{imageUrl}}" alt="{{alt}}" style="width:100%;max-height:230px;"/></a></div>
+	        {{/links}}
+         </div>
+	    </div>
+	{{/bannerRight}}
+</div>
+<div class="row padded">
+    <div class="col-md-12">
+        <div class="box">
+            <div class="box-header">
+                <ul class="nav nav-tabs nav-tabs-left" id="dashboardTabs">
+                    {{#tabs}}                
+                    <li class="{{active}}">
+                        <a href="#{{id}}" data-toggle="tab" class="tab {{id}}" >
+                            <div>{{tabname}}</div>
+                        </a>
+                    </li>
+                    {{/tabs}}                    
+                </ul>             
+            </div>
+            <div class="box-content padded">                                           
+                <div class="tab-content">     
+                    {{#tabs}}               
+                        <div class="tab-pane {{active}}" id="{{id}}">
+                            {{{content}}}                                   
+                        </div>                                           
+                    {{/tabs}}                                                                
+                </div>                        
+            </div>            
+        </div>
+    </div>
+</div>
+{{/widgetConfig}}
+
+
+
+<!--div class="row">
+    <div class="col-md-12">
+        <div class="box">
+            <div class="box-header">
+                <ul class="nav nav-tabs nav-tabs-left" id="dashboardTabs">
+                    <li class="active">
+                        <a href="#leadsummary" data-toggle="tab" class="tab activity">
+                            <div>Lead Summary</div>
+                        </a>
+                    </li>
+                   
+                    <li>
+                        <a href="#contacts" data-toggle="tab" class="tab contacts" >
+                            <div>Contacts</div>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#marketing" data-toggle="tab" class="tab marketing" >
+                            <div>Marketing</div>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#listings" data-toggle="tab" class="tab istings" >
+                            <div>Listings</div>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#transactions" data-toggle="tab" class="tab transactions" >
+                            <div>Transactions</div>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#policies" data-toggle="tab" class="tab policies" >
+                            <div>Policies</div>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#resources" data-toggle="tab" class="tab resources" >
+                            <div>Resources</div>
+                        </a>
+                    </li>
+                </ul>
+                {{#AdminMode}}
+                <div class="title" style="padding: 5px;" id="teams"></div>
+                {{/AdminMode}}
+            </div>
+            <div class="box-content padded">
+                <div class="tab-content">
+                    <div class="tab-pane" id="contacts">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <label>Contacts...</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane" id="marketing">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <label>Marketing</label>
+                                <ul class="dashboard-list">
+                                    <li>
+                                        <a data-ref="documentmanager">
+                                            Guidelines and Statndards
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a data-ref="documentmanager">
+                                            Logos and Collaterall
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a data-ref="templatemanager">
+                                            Marketing Templates
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="" target="_blank">
+                                            General Marketing
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane" id="listings">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <label>Listings...</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane" id="transactions">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <label>Transactions</label>
+                                <ul class="dashboard-list">
+                                    <li>
+                                        <a href="" target="_blank">
+                                            Policies
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a data-ref="documentmanager">
+                                            Checklists
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a data-ref="">
+                                            Forms
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a data-ref="documentmanager">
+                                            Leases/Rentals
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a data-ref="documentmanager">
+                                            Referrals
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a data-ref="dealmanager">
+                                            Deals
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane" id="policies">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <label>Policies...</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane" id="resources">
+                        <div class="row">
+                            <div class="col-md-3 col-xs-5">
+                                <label>Resources Links</label>
+                                <ul class="dashboard-list">
+                                    <li>
+                                        <a href="" target="_blank">
+                                            CREST/SIR
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="" target="_blank">
+                                            MLS
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="" target="_blank">
+                                            Zipforms
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="" target="_blank">
+                                            Docusign
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="" target="_blank">
+                                            Dotloop
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="" target="_blank">
+                                            Toolkit CMA
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="col-md-3 col-xs-5">
+                                <label>Resources</label>
+                                <ul class="dashboard-list">
+                                    <li>
+                                        <a data-ref="documentmanager">
+                                            Company Info
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a data-ref="documentmanager">
+                                            Company Contacts
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="" target="_blank">
+                                            MLS
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="" target="_blank">
+                                            Transaction Help
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="" target="_blank">
+                                            Training Calendar
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="" target="_blank">
+                                            Vendor List
+                                        </a>
+                                    </li> 
+                                </ul>
+                            </div>
+                            <div class="col-md-3 col-xs-5">
+                                <label>AgentInfo</label>
+                                <ul class="dashboard-list">
+                                    <li>
+                                        <a data-ref="documentmanager">
+                                            Forms
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="" target="_blank">
+                                            Instructions/Help
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="" target="_blank">
+                                            Training Calendar
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="" target="_blank">
+                                            New Agent
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="col-md-3 col-xs-5">
+                                <label>CMAs</label>
+                                <ul class="dashboard-list">
+                                    <li>
+                                        <a href="" target="_blank">
+                                            Order
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a data-ref="templatemanager">
+                                            Templates
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="" target="_blank">
+                                            Instructions
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a data-ref="documentmanager">
+                                            Materials
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div-->
