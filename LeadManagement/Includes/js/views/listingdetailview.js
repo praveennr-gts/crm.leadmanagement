@@ -80,7 +80,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: $.extend({}, {
                              enableShowings: (showingPermissions == PermissionsEnum.FULL),
                              enableListingWorkflow: enableListingWorkflow,
-                             enableListingNotes:enableListingNotes,
+                             enableListingNotes: enableListingNotes,
                              enablePropertyWebsite: api.getViewCache("addon").getPropertyWebsiteSettings((api.getUserType() == "Broker"), listingAgent),
                              sellers: api.getViewCache("addon").getListingSeller(),
                              dateavailable: api.getViewCache("addon").getListingRawDateAvailable
@@ -137,7 +137,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          api.getViewCache("addon").overridePrintBrochureSettings((api.getUserType() == "Broker"));
 
                          showingManager.render($("#dataListing"), $.extend({}, { Permissions: showingPermissions }, listingData));
-                         
+
                          //same permissions as for showings
                          notesManager.render($("#dataListing"), { permissions: showingPermissions, idListing: api.getViewCache("idListing") });
 
@@ -191,7 +191,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
 
              //console.log(options.enableListingEnhancement && api.getViewCache("listingType") == ListingTypeEnum.ACTIVE);
              this.$el.html(UIManager.getTemplate({ template: "listingdetail",
-                 data: $.extend({}, { enableListingEnhancement: (options.enableListingEnhancement && api.getViewCache("listingType") == ListingTypeEnum.ACTIVE), enableListingNotes:options.enableListingNotes, enableShowings: options.enableShowings, listingType: api.getViewCache("listingType"), wrappedTypeDisplay: function () {
+                 data: $.extend({}, { enableListingEnhancement: (options.enableListingEnhancement && api.getViewCache("listingType") == ListingTypeEnum.ACTIVE), enableListingNotes: options.enableListingNotes, enableShowings: options.enableShowings, listingType: api.getViewCache("listingType"), wrappedTypeDisplay: function () {
                      return function (text, render) {
                          var type = render(text);
                          if (type == 1) {
@@ -275,7 +275,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
 
          events: {
              "click #btn_addShowing": "processShowing",
-             "click #btn_addNote":"processNote",
+             "click #btn_addNote": "processNote",
              "click .btn-editShowing": "editShowing",
              "click .btn-editNote": "editNote",
              "click #btn_editInstruct": "editInstruct",
@@ -457,17 +457,20 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
 
              });
          },
-         addListingCalendarEvent: function () {
+         appendRecordLookup: function () {
              var formData = {
                  idlisting: api.getViewCache("idListing"),
                  Channel: api.getViewCache("channel"),
                  Title: api.getViewCache("addressDisplay"),
                  Thumbnail: api.getViewCache("propertyThumbnail")
              };
-
+             console.log("appending record lookup");
+             console.log(formData);
              api.appendRecordLookup(formData, function (result) {
-
              });
+         },
+         addListingCalendarEvent: function () {
+             this.appendRecordLookup();
 
              calendarManager.addEvent(
                $.proxy(this.getListingCalendarEvents, this),
@@ -783,16 +786,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
          addDripCampaign: function () {
              // callback - what do we do after workflow is added
              if (!this.wofkflow_manager) {
-                 var formData = {
-                     idlisting: api.getViewCache("idListing"),
-                     Channel: api.getViewCache("channel"),
-                     Title: api.getViewCache("addressDisplay"),
-                     Thumbnail: api.getViewCache("propertyThumbnail")
-                 };
-
-                 api.appendRecordLookup(formData, function (result) {
-
-                 });
+                 this.appendRecordLookup();
 
                  this.wofkflow_manager = new workflowManager({
                      idlisting: api.getViewCache("idListing"),
@@ -1074,7 +1068,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          }
                  }
              };
-
+             var appendRecordLookup = $.proxy(this.appendRecordLookup, this);
              api.getPropertyWebsite({ idlisting: idListing }, function (response) {
                  //if (response.Status) {
                  var siteData = response.Data.propertyWebsite;
@@ -1085,10 +1079,10 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          {},
                          function (formData, modalComplete) {
                              showSiteStatusSection({ ProcessStatus: 0 });
-
+                             appendRecordLookup();
+                             
                              api.createPropertyWebsite($.extend({}, { listingtype: api.getViewCache("listingType"), idlisting: idListing, createDedicatedDomain: modal.find(".icheck").prop('checked'), domainName: modal.find("#domainname").val() }, siteData), function (data) {
                                  showSiteStatusSection(data.Data.propertyWebsite, data.Data.Message);
-
                              });
                          });
                  showSiteStatusSection(siteData);
