@@ -49,7 +49,10 @@
        } @else {
             @include background(linear-gradient(lighten($color, 10%) 23%, $color));
        }
-       .navbar-nav .dropdown-menu li.divider { background: adjust-color($color, $red: +46, $green:+39, $blue: +19); }
+       .navbar-nav .dropdown-menu { 
+            background: $color;
+            li.divider { background: adjust-color($color, $red: +46, $green:+39, $blue: +19); }
+        }
     }
 
     //side navbar
@@ -126,11 +129,7 @@
             border: 1px solid adjust-color($color, $red: +96, $green:+117, $blue: +105);
         }
     }
-/*
-    .dropdown-menu {
-        background: $color; 
-    }
-*/
+
     .fullscreen {
         .modal-header {
             background: $color;
