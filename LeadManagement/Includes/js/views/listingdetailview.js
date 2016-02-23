@@ -464,10 +464,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                  Title: api.getViewCache("addressDisplay"),
                  Thumbnail: api.getViewCache("propertyThumbnail")
              };
-             console.log("appending record lookup");
-             console.log(formData);
-             api.appendRecordLookup(formData, function (result) {
-             });
+             api.appendRecordLookup(formData);
+             
          },
          addListingCalendarEvent: function () {
              this.appendRecordLookup();
@@ -1080,7 +1078,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          function (formData, modalComplete) {
                              showSiteStatusSection({ ProcessStatus: 0 });
                              appendRecordLookup();
-                             
+
                              api.createPropertyWebsite($.extend({}, { listingtype: api.getViewCache("listingType"), idlisting: idListing, createDedicatedDomain: modal.find(".icheck").prop('checked'), domainName: modal.find("#domainname").val() }, siteData), function (data) {
                                  showSiteStatusSection(data.Data.propertyWebsite, data.Data.Message);
                              });

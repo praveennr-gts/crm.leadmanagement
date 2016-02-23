@@ -447,8 +447,8 @@ define(['config'], function (config) {
 
 
     //------------------------------LISTINGS details showings and instructions-------------------
-    api.getListingNotes = function(formData, callback) {
-        var params = $.extend({ }, formData);
+    api.getListingNotes = function (formData, callback) {
+        var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "GetListingNotes", params, callback);
     };
     api.updateListingNote = function (formData, callback) {
@@ -459,10 +459,22 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "AddListingNote", params, callback);
     };
-    
-    api.appendRecordLookup = function (formData, callback) {
+
+    api.appendRecordLookup = function (formData) {
         var params = $.extend({}, formData);
-        apiRequest("/ajax/listings.aspx", "AppendRecordLookup", params, callback);
+        
+        var temp = JSON.stringify(params).toLowerCase();
+        var paramsLowercase = JSON.parse(temp);
+        
+        //cache is a page level storage. once the listing data is added to record lookup table we don't need to call db over and over again. 
+        //the form data is being passed from different places and keys are of a different case. 
+        
+        if (cache["appendRecordLookupId"] == paramsLowercase["idlisting"]) return;
+        apiRequest("/ajax/listings.aspx", "AppendRecordLookup", params, function (result) {
+            if (result.Status) {
+                cache["appendRecordLookupId"] = paramsLowercase["idlisting"];
+            }
+        });
     };
     api.enhanceListingMultimedia = function (formData, callback) {
         var params = $.extend({}, formData);
@@ -1131,7 +1143,7 @@ define(['config'], function (config) {
             });
         }
     };
-    
+
     /*api.getAgents = function (callback) {
     var agents = api.loadSessionData(CacheTypeEnum.AGENTS);
     if (agents) {

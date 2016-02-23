@@ -148,9 +148,7 @@
                 "extraInfo": JSON.stringify(extraInfo)
             });
             
-            api.appendRecordLookup(formData, function (result) {
-
-            });
+            api.appendRecordLookup(formData);
             
             api.addShowing(formData, function (result) {
                 modalComplete(result);
