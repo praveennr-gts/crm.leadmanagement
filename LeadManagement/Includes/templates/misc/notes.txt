@@ -15,7 +15,7 @@
                         <div class="avatar" >{{#AgentPhoto}}<img class="avatar-small" src="{{AgentPhoto}}" />{{/AgentPhoto}}{{^AgentPhoto}}<i class="icon-user icon-2x"></i>{{/AgentPhoto}}</div>
                         <ul>
                             <li class="note"><b>{{CreatedBy}}</b> on {{DateCreated}} </li>
-                            <li ><b><a href="javascript:void(0);" class="btn-editNote" data-id="{{IdNote}}">{{Note}}</a></b></li>
+                            <li ><b><!--a href="javascript:void(0);" class="btn-editNote" data-id="{{IdNote}}">{{Note}}</a-->{{Note}}</b></li>
                         </ul>
                     </div>
                 </div>
