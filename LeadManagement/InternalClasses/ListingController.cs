@@ -1411,6 +1411,83 @@ namespace Gabriels.CRM.LeadManagement
             return UpdatePocketListing(IdListing, AuthenticationToken, null, "N");
 
         }
+
+        public static bool UpdateListingNote(int IdNote, string Note, string IdAgent)
+        {
+            try
+            {
+                SqlParameter[] parameters = new SqlParameter[]
+                                                {
+                                                    new SqlParameter("@IdNote", IdNote),
+                                                    new SqlParameter("@Note", Note),
+                                                    new SqlParameter("@IdAgent", IdAgent)
+                                                };
+
+                string parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : null)).ToArray());
+
+                int RowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_UpdateListingNote", parameters, out RowsAffected);
+                return (RowsAffected > 0);
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("ListingController Update Listing Note {0}", IdNote), ex));
+            }
+            return false;
+        }
+        public static List<ListingNote> GetListingNotes (string IdListing)
+        {
+            List<ListingNote> result = new List<ListingNote>();
+            try
+            {
+                SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdListing", IdListing )
+                                            };
+
+                DataSet listingnotes = DbHelperSQL.RunProcedure("usp_CRM_GetListingNoteById", parameters, "listingnotes");
+
+                if (listingnotes != null && listingnotes.Tables.Count > 0)
+                {
+                    result.AddRange(from DataRow record in listingnotes.Tables[0].Rows select new ListingNote(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("ListingController GetListingNotes {0}", IdListing), ex));
+                return null;
+            }
+            return result;
+        }
+        public static ListingNote AddListingNote(string IdListing, string Note, string IdAgent)
+        {
+            try
+            {
+                SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdListing", IdListing ),
+                                                new SqlParameter("@Note", Note ),
+                                                new SqlParameter("@IdAgent", IdAgent)
+                                            };
+
+                DataSet listingnote = DbHelperSQL.RunProcedure("usp_CRM_CreateListingNote", parameters, "listingNote");
+
+                if (listingnote != null && listingnote.Tables.Count > 0 && listingnote.Tables[0].Rows.Count > 0)
+                {
+                    return new ListingNote(listingnote.Tables[0].Rows[0]);
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("ListingController AddListingNote {0}", IdListing), ex));
+            }
+            return null;
+        }
     }
 
 

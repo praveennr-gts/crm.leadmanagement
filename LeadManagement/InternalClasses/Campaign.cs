@@ -42,7 +42,6 @@ namespace Gabriels.CRM.LeadManagement
             DateCreated = Convert.ToDateTime(Record["DateCreated"]).ToShortDateString() + " " + Convert.ToDateTime(Record["DateCreated"]).ToShortTimeString();
             CreatedBy = Convert.ToString(Record["CreatedBy"]);
             Active = (Record.Table.Columns.Contains("Active")) ? Convert.ToString(Record["Active"]) : "";
-            
             EmailSent = (Record.Table.Columns.Contains("EmailSent")) ? Convert.ToInt32(Record["EmailSent"]) : 0;
             EmailOpened = (Record.Table.Columns.Contains("EmailOpened")) ? Convert.ToInt32(Record["EmailOpened"]) : 0;
             EmailUnsubscribed = (Record.Table.Columns.Contains("EmailUnsubscribed")) ? Convert.ToInt32(Record["EmailUnsubscribed"]) : 0;

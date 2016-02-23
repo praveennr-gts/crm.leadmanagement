@@ -46,8 +46,6 @@
             });
         //TODO: get the contact agents from contacts - agents in my area?
         //
-
-
         showingManager.renderShowings(parentNode.find("#Showings"));
         showingManager.renderInstruct(parentNode.find("#Instructs"));
     };

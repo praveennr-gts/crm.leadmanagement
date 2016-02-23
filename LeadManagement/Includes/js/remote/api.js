@@ -447,6 +447,19 @@ define(['config'], function (config) {
 
 
     //------------------------------LISTINGS details showings and instructions-------------------
+    api.getListingNotes = function(formData, callback) {
+        var params = $.extend({ }, formData);
+        apiRequest("/ajax/listings.aspx", "GetListingNotes", params, callback);
+    };
+    api.updateListingNote = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listings.aspx", "UpdateListingNote", params, callback);
+    };
+    api.addListingNote = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listings.aspx", "AddListingNote", params, callback);
+    };
+    
     api.appendRecordLookup = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "AppendRecordLookup", params, callback);

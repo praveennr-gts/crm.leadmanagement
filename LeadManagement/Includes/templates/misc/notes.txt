@@ -1,0 +1,33 @@
+﻿<!--Listing Notes -->
+
+<div class="box closable-chat-box">
+    <div class="box-header">
+        <span class="title">Listing Notes</span>
+        <!--ul class="box-toolbar">
+            <li><span id="mesNum" class="label label-green">-</span></li>
+        </ul-->
+    </div>
+    <div class="box-content padded" style="height: 400px; overflow-y: auto">
+        <div id="listingNotes" class="box-content scrollable" >
+            {{#notes}}
+                <div class="box padded">
+                    <div class="fields">
+                        <div class="avatar" >{{#AgentPhoto}}<img class="avatar-small" src="{{AgentPhoto}}" />{{/AgentPhoto}}{{^AgentPhoto}}<i class="icon-user icon-2x"></i>{{/AgentPhoto}}</div>
+                        <ul>
+                            <li class="note"><b>{{CreatedBy}}</b> on {{DateCreated}} </li>
+                            <li ><b><a href="javascript:void(0);" class="btn-editNote" data-id="{{IdNote}}">{{Note}}</a></b></li>
+                        </ul>
+                    </div>
+                </div>
+            {{/notes}}
+          </div>    
+      </div>
+  </div>
+
+
+
+
+
+
+
+

@@ -1,5 +1,5 @@
-define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "modals/calendar-manager", "modals/workflow-manager", "modals/showing-manager", "modals/generate-brochure", "modals/upload-protected-manager", "modals/deal-manager", "backbone", "sapling", "zabuto-calendar"],
- function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManager, workflowManager, showingManager, generateBrochure, protectedUpload, dealManager) {
+define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "modals/calendar-manager", "modals/workflow-manager", "modals/showing-manager", "modals/generate-brochure", "modals/upload-protected-manager", "modals/deal-manager", "modals/listing-notes", "backbone", "sapling", "zabuto-calendar"],
+ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManager, workflowManager, showingManager, generateBrochure, protectedUpload, dealManager, notesManager) {
      return Backbone.View.extend({
          el: "#mainContentView",
 
@@ -44,6 +44,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          var showingPermissions;
                          var enableListingWorkflow = false;
                          var adminOrListingAgent = false;
+                         var enableListingNotes = false;
                          var listingAgent = false;
                          if (listingResult.IdAgents && listingResult.IdAgents != '') {
                              listingAgent = listingResult.IdAgents.indexOf(api.getIdUser()) > -1;
@@ -63,6 +64,11 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                              $("#btn_workflow").parent().show();
                          }
 
+                         if (options.enableListingNotes && adminOrListingAgent) {
+                             enableListingNotes = true;
+                             $("#btn_notes").parent().show();
+                         }
+
                          if (api.getViewCache("listingType") == ListingTypeEnum.POCKET ||
                              api.getViewCache("listingType") == ListingTypeEnum.OFFLINE) {
                              showingPermissions = PermissionsEnum.NONE;
@@ -74,6 +80,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: $.extend({}, {
                              enableShowings: (showingPermissions == PermissionsEnum.FULL),
                              enableListingWorkflow: enableListingWorkflow,
+                             enableListingNotes:enableListingNotes,
                              enablePropertyWebsite: api.getViewCache("addon").getPropertyWebsiteSettings((api.getUserType() == "Broker"), listingAgent),
                              sellers: api.getViewCache("addon").getListingSeller(),
                              dateavailable: api.getViewCache("addon").getListingRawDateAvailable
@@ -130,6 +137,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                          api.getViewCache("addon").overridePrintBrochureSettings((api.getUserType() == "Broker"));
 
                          showingManager.render($("#dataListing"), $.extend({}, { Permissions: showingPermissions }, listingData));
+                         
+                         //same permissions as for showings
+                         notesManager.render($("#dataListing"), { permissions: showingPermissions, idListing: api.getViewCache("idListing") });
 
                          api.setViewCache("channel", listingResult.Channel);
                          api.setViewCache("addressDisplay", listingResult.AddressDisplay);
@@ -179,9 +189,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              });
              var timeArr = ["12:00 AM", "12:30 AM", "1:00 AM", "1:30 AM", "2:00 AM", "2:30 AM", "3:00 AM", "3:30 AM", "4:00 AM", "4:30 AM", "5:00 AM", "5:30 AM", "6:00 AM", "6:30 AM", "7:00 AM", "7:30 AM", "8:00 AM", "8:30 AM", "9:00 AM", "9:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM", "12:00 PM", "12:30 PM", "1:00 PM", "1:30 PM", "2:00 PM", "2:30 PM", "3:00 PM", "3:30 PM", "4:00 PM", "4:30 PM", "5:00 PM", "5:30 PM", "6:00 PM", "6:30 PM", "7:00 PM", "7:30 PM", "8:00 PM", "8:30 PM", "9:00 PM", "9:30 PM", "10:00 PM", "10:30 PM", "11:00 PM", "11:30 PM"];
 
-             console.log(options.enableListingEnhancement && api.getViewCache("listingType") == ListingTypeEnum.ACTIVE);
+             //console.log(options.enableListingEnhancement && api.getViewCache("listingType") == ListingTypeEnum.ACTIVE);
              this.$el.html(UIManager.getTemplate({ template: "listingdetail",
-                 data: $.extend({}, { enableListingEnhancement: (options.enableListingEnhancement && api.getViewCache("listingType") == ListingTypeEnum.ACTIVE), enableShowings: options.enableShowings, listingType: api.getViewCache("listingType"), wrappedTypeDisplay: function () {
+                 data: $.extend({}, { enableListingEnhancement: (options.enableListingEnhancement && api.getViewCache("listingType") == ListingTypeEnum.ACTIVE), enableListingNotes:options.enableListingNotes, enableShowings: options.enableShowings, listingType: api.getViewCache("listingType"), wrappedTypeDisplay: function () {
                      return function (text, render) {
                          var type = render(text);
                          if (type == 1) {
@@ -265,7 +275,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
 
          events: {
              "click #btn_addShowing": "processShowing",
+             "click #btn_addNote":"processNote",
              "click .btn-editShowing": "editShowing",
+             "click .btn-editNote": "editNote",
              "click #btn_editInstruct": "editInstruct",
              "click #btn_addDeal": "addDeal",
              "click #btn_printShowing": "printShowings",
@@ -452,15 +464,15 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                  Title: api.getViewCache("addressDisplay"),
                  Thumbnail: api.getViewCache("propertyThumbnail")
              };
-            
-            api.appendRecordLookup(formData, function (result) {
 
-            });
-             
+             api.appendRecordLookup(formData, function (result) {
+
+             });
+
              calendarManager.addEvent(
                $.proxy(this.getListingCalendarEvents, this),
-                { ListingTitle: api.getViewCache("addressDisplay"), 
-                  IdListing: api.getViewCache("idListing")
+                { ListingTitle: api.getViewCache("addressDisplay"),
+                    IdListing: api.getViewCache("idListing")
                 }
             );
          },
@@ -589,7 +601,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                              categoryGroups.push({ subtotal: subtotal, subtotalFormatted: formatMoney(subtotal, 0, '.', ',', '$'), category: allCategories[i], color: getValueByKey(colorArr, allCategories[i]) });
                          }
 
-                         console.log(categoryGroups);
+                         //console.log(categoryGroups);
 
                          var tooltipLookup = {};
                          categoryGroups.forEach(function (ele) {
@@ -737,7 +749,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                                      if (parts.length == 3) {
                                          fullDate.setFullYear(parseInt(parts[0]));
                                          fullDate.setMonth(parseInt(parts[1]) - 1);
-                                         fullDate.setDate(parseInt(parts[2]));                                         
+                                         fullDate.setDate(parseInt(parts[2]));
                                      }
 
                                      var monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -770,7 +782,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
          },
          addDripCampaign: function () {
              // callback - what do we do after workflow is added
-             if (!this.wofkflow_manager) {                 
+             if (!this.wofkflow_manager) {
                  var formData = {
                      idlisting: api.getViewCache("idListing"),
                      Channel: api.getViewCache("channel"),
@@ -781,9 +793,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                  api.appendRecordLookup(formData, function (result) {
 
                  });
-                 
+
                  this.wofkflow_manager = new workflowManager({
-                     idlisting: api.getViewCache("idListing"),                     
+                     idlisting: api.getViewCache("idListing"),
                      type: 60,
                      dripCampaigns: api.getViewCache("listingData").DripMarketingCampaigns
                  });
@@ -1147,7 +1159,24 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
          processShowing: function () {
              showingManager.showAddShowing();
          },
+         processNote: function () {
+             //do we need to call appendRecordLookup - is there be any other place we might want to show listing info and the notes?
+             /*var formData = {
+             idlisting: api.getViewCache("idListing"),
+             Channel: api.getViewCache("channel"),
+             Title: api.getViewCache("addressDisplay"),
+             Thumbnail: api.getViewCache("propertyThumbnail")
+             };
 
+             api.appendRecordLookup(formData, function (result) {
+
+             });*/
+             notesManager.showAddNote();
+         },
+         editNote: function (e) {
+             var id = $(e.currentTarget).data("id");
+             notesManager.editNote(id);
+         },
          editShowing: function (e) {
              var id = $(e.currentTarget).data("id");
              showingManager.editShowing(id);

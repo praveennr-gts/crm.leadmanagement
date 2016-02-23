@@ -255,7 +255,11 @@
         Test,
         EnhanceListingMultimedia,
         AppendRecordLookup,
-        GetReferralAgents
+        GetReferralAgents,
+        DeleteListingNote,
+        AddListingNote,
+        GetListingNotes,
+        UpdateListingNote
     }
 
     

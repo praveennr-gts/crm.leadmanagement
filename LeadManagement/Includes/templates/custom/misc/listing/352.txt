@@ -91,6 +91,7 @@
 		<div id="Impressions"></div>
 		<div id="Instructs"></div>
 	    <div id="Showings"></div>
+        <div id="Notes"></div>
 		{{^enableShowings}}
 			<div id="Docs"></div>
 		{{/enableShowings}}

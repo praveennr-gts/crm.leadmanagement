@@ -196,7 +196,48 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+                #region ListingNotes
+                case PageAction.UpdateListingNote:
+                    {
+                        if (ActionParameters.GetInt("IdNote") != 0)
+                        {
 
+                            bool status = ListingController.UpdateListingNote(ActionParameters.GetInt("IdNote"), 
+                                ActionParameters.GetString("Note"), curLoginUser.IdUser);
+                            result = new ProcessActionResult { Status = status, Data = null };
+                            returnValue = LeadManagementHelper.Serialize(result);
+                        }
+                        break;
+                    }
+
+                case PageAction.GetListingNotes:
+                    {
+                        if (!String.IsNullOrEmpty(ActionParameters.GetString("idlisting")))
+                        {
+
+                            List<ListingNote> notes =
+                                ListingController.GetListingNotes(ActionParameters.GetString("idlisting"));
+                            //for each note lookup agent name
+
+
+                            result = new ProcessActionResult { Status = (notes != null), Data = new { listingNotes = notes.ToArray()} };
+                            returnValue = LeadManagementHelper.Serialize(result);
+                        }
+                        break;
+                    }
+
+                case PageAction.AddListingNote:
+                    {
+                        ListingNote listingNote =
+                            ListingController.AddListingNote(ActionParameters.GetString("idlisting"), ActionParameters.GetString("Note"), curLoginUser.IdUser);
+                        
+                        result = new ProcessActionResult { Status = (listingNote != null), Data = new { listingNote = listingNote } };
+                        returnValue = LeadManagementHelper.Serialize(result);
+                        break;
+                    }
+
+
+                    #endregion
                 #region ListingExpense
                 case PageAction.DeleteListingExpense:
                     {
@@ -445,4 +486,6 @@ namespace LeadManagement.Includes.ajax
             Response.Write(returnValue);
         }
     }
+
+    
 }

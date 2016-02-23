@@ -26,7 +26,8 @@
         'enableNewListingsWidget': false,
         'allowAgentDeleteLead': false,
         'allowAgentAccessBrokerListings': false,
-        'enableListingEnhancement':false,
+        'enableListingEnhancement': false,
+        'enableListingNotes' : false,
         'templates' : []
     };
     return config;

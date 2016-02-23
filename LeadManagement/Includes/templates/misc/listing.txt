@@ -55,8 +55,11 @@
             </div>
         </div>
 		
-        
-        <div  id="statusDocs">
+        {{#enableListingNotes}}
+        <div id="Notes"></div>
+        {{/enableListingNotes}}
+                
+        <div id="statusDocs">
         </div>
 
         {{#enableShowings}}

@@ -564,6 +564,7 @@
     <Content Include="Includes\js\modals\deal-manager.js" />
     <Content Include="Includes\js\modals\generate-brochure.js" />
     <Content Include="Includes\js\modals\generate-template.js" />
+    <Content Include="Includes\js\modals\listing-notes.js" />
     <Content Include="Includes\js\modals\serviceprovider-manager.js" />
     <Content Include="Includes\js\modals\showing-manager.js" />
     <Content Include="Includes\js\modals\drip-email-new.js" />
@@ -728,6 +729,7 @@
     <Content Include="Includes\templates\misc\impressions.txt" />
     <Content Include="Includes\templates\misc\listingevents.txt" />
     <Content Include="Includes\templates\misc\messagequeueitem.txt" />
+    <Content Include="Includes\templates\misc\notes.txt" />
     <Content Include="Includes\templates\misc\printimpressions.txt" />
     <Content Include="Includes\templates\misc\printshowings.txt" />
     <Content Include="Includes\templates\misc\recommendedlistings.txt" />
@@ -741,6 +743,7 @@
     <Content Include="Includes\templates\modals\modal-delete.txt" />
     <Content Include="Includes\templates\modals\modal-edit-content.txt" />
     <Content Include="Includes\templates\modals\modal-listing-enhancement.txt" />
+    <Content Include="Includes\templates\modals\modal-listing-notes.txt" />
     <Content Include="Includes\templates\modals\modal-message-center.txt" />
     <Content Include="Includes\templates\modals\modal-agents.txt" />
     <Content Include="Includes\templates\modals\modal-appuser.txt" />
@@ -951,6 +954,7 @@
     <Compile Include="InternalClasses\GoogleSync.cs" />
     <Compile Include="InternalClasses\GTSCustomerLaunchStatus.cs" />
     <Compile Include="InternalClasses\ListingImpressionsReportData.cs" />
+    <Compile Include="InternalClasses\ListingNote.cs" />
     <Compile Include="InternalClasses\MassEmail.cs" />
     <Compile Include="InternalClasses\MessageCenterController.cs" />
     <Compile Include="InternalClasses\MessageQueueItem.cs" />

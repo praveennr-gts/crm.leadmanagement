@@ -101,6 +101,7 @@
                             <li><a href="javascript:void(0);" id="btn_addEvent"><i class="icon-calendar"></i> Add Event</a></li>
                             <li><a href="javascript:void(0);" id="btn_workflow"><i class="icon-cogs"></i> Add Workflow</a></li>
                             <li><a href="javascript:void(0);" id="btn_addDeal"><i class="icon-plus-sign"></i> Add Deal</a></li>
+                            {{#enableListingNotes}}<li><a href="javascript:void(0);" id="btn_addNote"><i class="icon-edit"></i> Add Note</a></li>{{/enableListingNotes}}
                         </ul>
                     </div>
                 </div>
