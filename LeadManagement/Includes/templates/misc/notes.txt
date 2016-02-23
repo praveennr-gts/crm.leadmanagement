@@ -7,7 +7,7 @@
             <li><span id="mesNum" class="label label-green">-</span></li>
         </ul-->
     </div>
-    <div class="box-content padded" style="height: 400px; overflow-y: auto">
+    <div class="box-content padded">
         <div id="listingNotes" class="box-content scrollable" >
             {{#notes}}
                 <div class="box padded">
