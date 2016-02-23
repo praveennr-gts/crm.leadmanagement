@@ -306,12 +306,13 @@
                                     "body": CKEDITOR.instances['textarea-edit'].getData(),
                                     "IdDripEmail": o.dripEmailDetails.IdDripEmail
                                 };
-                                console.log()
                                 api.updateDripMarketingCampaign(params, function (result) {
                                     if (response.Status) {
                                         UIManager.promptResult({ Status: true }, "Updating campaign");
+
                                         dripMarketing.steps[api.getViewCache("currentEvent").id].dripEmailDetails.Body = params.body;
                                         dripMarketing.steps[api.getViewCache("currentEvent").id].dripEmailDetails.Subject = params.subject;
+
                                     } else {
                                         UIManager.promptResult({ Status: false }, "Updating campaign");
                                     }
@@ -322,9 +323,18 @@
                                     "title": modal.find('.js-title').val(),
                                     "description": modal.find('.js-description').val()
                                 };
-                                console.log(params);
                                 api.editCalendarEvent(params, function (response) {
-                                    console.log(response);
+                                    
+                                    if (response.Status) {
+                                        UIManager.promptResult({ Status: true }, "Updating campaign");
+                                        $(".jstitle[data-id='" + api.getViewCache("currentEvent").id + "']").text(params.title);
+                                        $(".jsdescription[data-id='" + api.getViewCache("currentEvent").id + "']").text(params.description);
+
+                                        dripMarketing.steps[api.getViewCache("currentEvent").id].description = params.description;
+                                        dripMarketing.steps[api.getViewCache("currentEvent").id].name = params.title;
+                                        
+                                        console.log(dripMarketing.steps[api.getViewCache("currentEvent").id]);
+                                    }
                                 });
                             };
                             active(false);

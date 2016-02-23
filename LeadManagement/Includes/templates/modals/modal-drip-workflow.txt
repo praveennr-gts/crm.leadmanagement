@@ -37,18 +37,21 @@
                                     </figure>
                                 </div>
                                 <div class="event__summary-wrapper wrapper">
-                                    <div class="event__title">{{name}}
-                                    {{#allowUpdate}}
-                                        <i class="icon-edit {{figure}} js-edit-event" id="{{id}}"  {{#dripEmailDetails}}processstatus="{{ProcessStatus}}"{{/dripEmailDetails}}/>
-                                    {{/allowUpdate}}</div>
-                                    <div class="event__description clearfix">
+                                    <div class="event__title"  >
+                                        <span class="jstitle" data-id="{{id}}">{{name}}</span>
+                                        
+                                            {{#allowUpdate}}
+                                            <i class="icon-edit {{figure}} js-edit-event" id="{{id}}"  {{#dripEmailDetails}}processstatus="{{ProcessStatus}}"{{/dripEmailDetails}}/>
+                                            {{/allowUpdate}}
+                                    </div>
+                                    <div class="event__description clearfix" >
                                         <div class="title">Description:</div>
                                         <div class="description">
                                             {{#description}}
-                                                {{description}}
+                                               <span class="jsdescription" data-id="{{id}}"> {{description}}</span>
                                             {{/description}}
                                             {{^description}}
-                                                -
+                                               <span class="jsdescription" data-id="{{id}}"> - </span> 
                                             {{/description}}
                                         </div>
                                     </div>
