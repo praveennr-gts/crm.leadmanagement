@@ -197,6 +197,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                 p.addClass('active');
                 //load Mustache layouts
                 me.getLayouts(me.currentTemplateId);
+                me.flyerContent.multipleEdits = '';
 
                 //load template with AJAX
                 $.getScript("/includes/js/templates/" + me.currentTemplateId + '.js')
@@ -886,6 +887,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             };
             content = object.text.replace(reg2, "\n");
         } else {
+            if (id == undefined) id = 0;
             me.flyerContent.propertyDetail = me.flyerContent.multipleEdits != '' ? me.flyerContent.multipleEdits[id].data : me.flyerContent.propertyDetail;
 
             var agentDetail = me.flyerContent.agentDetail != '' ?
@@ -932,11 +934,13 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                 object.text = content; //we store this to continue editing from where we left
                 el.empty().html(html);
             } else {
-                var obj = me.template.layouts.filter(function (obj) {
-                    return obj.name == type;
+                var obj = me.template.sections.filter(function (obj) {
+                    if (obj.subsections[0].layouts[0] != undefined){
+                        return obj.subsections[0].layouts[0].type == type;
+                    }
                 });
                 if (me.template.wordsnumber !== false) //wordsnumber is set to false when we don't want to limit the words number
-                    var wordNumber = (me.template.wordsnumber !== undefined) ? me.template.wordsnumber : obj[0].layouts[me.template.templayouts[type]].wordsnumber;
+                    var wordNumber = (me.template.wordsnumber !== undefined) ? me.template.wordsnumber : obj[0].subsections[0].layouts[me.template.templayouts[type]].wordsnumber;
 
                 //add br tags to the html 
                 var content = $('.js-editing-textarea').val().replace(reg3, "<br/>");
@@ -981,10 +985,10 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
         //based on the layout change make sure the text doesn't go out of bounds
         var content = (type == "agent") ? me.flyerContent.agentDetail : me.flyerContent.propertyDetail;
-        var obj = me.template.layouts.filter(function (obj) {
-            return obj.name == type;
+        var obj = me.template.sections.filter(function (obj) {
+            return obj.subsections[0].layouts[0].type == type;
         });
-        $('.js-edit-text[data-type=' + type + ']').html(me.limitWords(content, obj[0].layouts[layout].wordsnumber - (me.occurrences(content, '<br/>', false) * 6)) + me.editTextButton);
+        $('.js-edit-text[data-type=' + type + ']').html(me.limitWords(content, obj[0].subsections[0].layouts[me.template.templayouts[type]].wordsnumber - (me.occurrences(content, '<br/>', false) * 6)) + me.editTextButton);
     };
 
     generateBrochure.limitWords = function (textToLimit, wordLimit) {
@@ -1293,7 +1297,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         };
         this.removeHidden();
         this.templateEmailSettings();
-        this.template.generateTemplateContent != undefined ? this.template.generateTemplateContent(this) : this.generateTemplateContent();
+        this.generateTemplateContent();
         this.addEditTags();
         this.rotatePage();
     };
@@ -1337,78 +1341,15 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         templateEmailSettings.find("[name='Subject']").val(getListingTitle(" ").join(", "));
     };
 
-    generateBrochure.generateTemplateContent = function () {
-        var me = this;
-        var mainTable = $(".js-main-table:visible");
-        var flyer = false; //this is false because we don't use the flyer size since this is converted to an email template
+    generateBrochure.generateTemplateContent = function() {
+        var me = this,
+            mainTable = $(".js-main-table:visible");
 
         mainTable.find($(".js-small-image:hidden")).remove();
-        mainTable.after('<div class="js-final-template js-remove-main final-template">' + mainTable.parent().clone().html() + '</div>');
-        var source = $(".js-final-template");
-        //custom image handling for image flyer
-        if (source.find($(".js-agent-photo")).html() == '') {
-            source.find($(".js-agent-photo")).remove();
-        };
-
-        if (me.StepOne.selectedDocumentType == "0") {
-            //default width for email template is 640
-            var mainImageWidth = 640,
-                mainImageHeight = 400,
-                smallImageHeight = 160,
-                smallImageWidth = 0,
-                logoMaxWidth = 310;
-
-            source.find($(".js-main-container")).attr("width", mainImageWidth);
-            source.find($(".js-big-image img")).attr({
-                "src": this.generateImage(mainImageWidth, mainImageHeight, source.find($(".js-big-image img")).attr("originalImage"), flyer),
-                "width": mainImageWidth,
-                "height": mainImageHeight
-            });
-            source.find($(".js-big-image")).attr("height", mainImageHeight);
-
-            //change svg to png, compatibility reasons
-            var el = source.find($(".js-header-logo img"));
-            if (el.attr("src")) {
-                el.attr("src", el.attr("src").substr(0, el.attr("src").lastIndexOf(".")) + ".png");
-            }
-            //process logo
-            if (el.width() > logoMaxWidth) {
-                var newHeight = (el.height() / el.width()) * logoMaxWidth;
-                el.attr("height", Math.floor(newHeight));
-            };
-
-            source.find($(".js-small-image > table")).attr("height", smallImageHeight);
-            if (source.find($(".js-small-image:visible")).length == 3) {
-                //number of small images is 3
-                smallImageWidth = Math.floor((mainImageWidth - 8) / 3);
-            } else {
-                //number of small images is 2
-                smallImageWidth = Math.floor((mainImageWidth - 4) / 2);
-            };
-
-            source.find($(".js-small-image img")).each(function () {
-                var url = me.generateImage(smallImageWidth, smallImageHeight, source.find($(this)).attr("originalImage"), flyer);
-                source.find($(this)).attr({
-                    "src": url,
-                    "width": smallImageWidth,
-                    "height": smallImageHeight
-                });
-            });
-        };
-
+        mainTable.after('<div class="js-final-template js-remove-main final-template">' + mainTable.parent().clone().html() + "</div>");
         me.resizeAgentImage();
-
-        //TODO:rdumitrescu strip comments and hidden html elements
-        me.templateContent = source.html();
-
+        me.templateContent = $(".js-final-template").html();
     };
-
-    /*generateBrochure.addKerning = function (target) {
-    var multiple = target.find($(".js-multiple-page"));
-    if (multiple != undefined) {
-    multiple.last().before('<p class="js-extra-height" style="height:17px; margin:0; padding:0;"></p>');
-    }
-    };*/
 
     generateBrochure.generateImage = function (width, height, src, flyer, persist) {
         //flyer needs to have bigger images (2 x original size)

@@ -1,3 +1,4 @@
+// Windows Card - warrenlewis
 var template = {
     "documenttype": "flyer", //specify document type (value: flyer or newsletter)
     "templayouts": {
@@ -159,7 +160,7 @@ var template = {
         el = main.find(".js-empty-this");
         var html = '';
         var br = '<br><br><br>';
-        var x = [listingData.AddrCity, listingData.AddrDisplay, listingData.Bedroom, listingData.BathsCombined];
+        var x = [listingData.AddrCity, listingData.AddrDisplay, listingData.BathsCombined, listingData.Bedroom];
         for (i=0; i<x.length; i++){
             if (x[i]!= '' && x[i]!= null){
                 if (i < 2) html += x[i] + br;
@@ -362,7 +363,7 @@ var template = {
                                                             '</tr>' +
                                                             //agent details
                                                             '<tr>' +
-                                                                '<td width="100%" style="padding:20px 0px 0 15px; word-break: break-all;">' +
+                                                                '<td width="100%" style="padding:20px 0px 0 10px; word-break: break-all;">' +
                                                                     '<table class="js-left-agent" align="left" width="50%" border="0" cellpadding="0" cellspacing="0">' +
                                                                         '<tr>' +
                                                                             '<td align="left" valign="middle">' +
@@ -372,13 +373,13 @@ var template = {
                                                                                     '</tr>' +
                                                                                 '</table>' +
                                                                             '</td>' +
-                                                                            '<td class="js-font" align="left" style="text-align:left; padding:0 15px;" valign="middle">' +
+                                                                            '<td class="js-font" align="left" style="text-align:left; padding:0 10px;" valign="middle">' +
                                                                                 '<div class="js-agent-name" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color:#000;"></div>' +
 
                                                                                  '<div class="js-agent-title js-hidden-empty" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color:#000; display: none;"></div>' +
 
                                                                                 '<div class="js-agent-phoneM" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color: #000;"></div>' +
-                                                                                '<div class="js-agent-email" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color: #000; word-break: break-word;"></div>' +
+                                                                                '<div class="js-agent-email" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 18px; color: #000; word-break: normal;"></div>' +
                                                                             '</td>' +
                                                                         '</tr>' +
                                                                     '</table>' +
@@ -392,13 +393,13 @@ var template = {
                                                                                     '</tr>' +
                                                                                 '</table>' +
                                                                             '</td>' +
-                                                                            '<td class="js-font" align="left" style="text-align:left; padding:0 15px;" valign="middle">' +
+                                                                            '<td class="js-font" align="left" style="text-align:left; padding:0 10px;" valign="middle">' +
                                                                                 '<div class="js-agent-name" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color:#000;"></div>' +
 
                                                                                  '<div class="js-agent-title js-hidden-empty" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color:#000; display: none;"></div>' +
                                                                                  
                                                                                 '<div class="js-agent-phoneM" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color: #000;"></div>' +
-                                                                                '<div class="js-agent-email" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color: #000; word-break: break-word;"></div>' +
+                                                                                '<div class="js-agent-email" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 18px; color: #000; word-break: normal;"></div>' +
                                                                             '</td>' +
                                                                         '</tr>' +
                                                                     '</table>' +

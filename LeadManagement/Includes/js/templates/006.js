@@ -43,8 +43,8 @@ var template = {
            {
               "title":"layouts",
               "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"text", "name":"wide"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"text", "name":"narrow"}
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"text", "name":"wide", "wordsnumber":120 },
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"text", "name":"narrow", "wordsnumber":75 }
               ]
            }
         ]

@@ -97,7 +97,9 @@
                                    <li>
                                         <a href="http://mfr.mlsmatrix.com" target="_blank">MFRMLS</a>
                                    </li>
-								
+                                    <li>
+                                        <a href="https://prudentialrr.appfolio.com" target="_blank">Appfolio </a>
+                                    </li>																	
                                 </ul>
                             </div>
                             <div class="col-md-4 col-xs-5">

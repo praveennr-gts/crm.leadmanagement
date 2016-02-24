@@ -1,3 +1,4 @@
+// Property Flyer
 var template = {
   "documenttype":"flyer",          //specify document type (value: flyer or newsletter)
   "templayouts": { 
@@ -204,6 +205,40 @@ var template = {
         }
       };
     },*/
+    addAgentData : function (generateBrochure, layout) {
+      var me = generateBrochure;
+      var main = $(".js-main-table:visible");
+
+      //TODO: rdumitrescu review and refactor
+      if (me.agentDataCustom.length > 1 && layout == 0){
+        generateAgentData(main.find(".js-left-agent"), me.agentDataCustom[0]);
+        generateAgentData(main.find(".js-right-agent"), me.agentDataCustom[1]);
+        if ($(".js-activate-suboption[layout='0'][element='agent']").attr("active") != undefined){
+          main.find(".js-right-agent").css("visibility", "visible").removeClass("js-hidden-empty");
+        };
+        $(".js-activate-suboption[element='agent']").parent().show();
+        $(".js-not-available").remove();
+      } else {
+        var agentData = (me.agentDataCustom != '' && layout == 0) ? me.agentDataCustom[0] : me.agentData;
+        generateAgentData(main.find($(".js-left-agent")), agentData);
+        main.find(".js-right-agent").css("visibility", "hidden").addClass("js-hidden-empty");
+        $(".js-activate-suboption[element='agent']").parent().hide();
+        $($(".js-activate-suboption[element='agent']")[0]).parent().before('<li class="js-not-available" style="text-transform:lowercase">not available</li>');
+      };
+
+      function generateAgentData(mainEl, data){
+        el = mainEl.find(".photo");
+        (data.AgentPhoto != '' && data.AgentPhoneOffice != null) ? el.empty().attr("width", 90).html("<img src='" + me.generateImage(100, 130, data.AgentPhoto) + "'/>") : el.empty().attr("width", 0);
+        el = mainEl.find(".js-agent-name");
+        (data.AgentName != '' && data.AgentName != null) ? el.text(data.AgentName) : el.empty();
+        el = mainEl.find(".js-agent-email");
+        (data.AgentEmail != '' && data.AgentEmail != null) ? el.text(data.AgentEmail) : el.empty();
+        el = mainEl.find(".js-agent-phoneM");
+        (data.AgentPhonePrimary != '' && data.AgentPhonePrimary != null) ? el.text(data.AgentPhonePrimary) : el.empty();
+      };
+
+      
+   },
     changeAgentLayout : function (layout, documentType) {
       var photo = $(".js-agent-photo:visible");
       var details = $(".js-agent-details:visible");
@@ -311,6 +346,7 @@ var template = {
                                         '<td>' +
                                           '<table border="0" cellspacing="0" cellspacing="0" width="100%">' + 
                                             '<tr>' +
+                                            // Left agent
                                               '<td class="js-left-agent" width="50%" style="padding-left:10px">' +
                                                 '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
                                                   '<tr>' +
@@ -326,6 +362,7 @@ var template = {
                                                   '</tr>' +
                                                 '</table>' + 
                                               '</td>' + 
+                                            // Right Agent
                                               '<td class="js-right-agent" width="50%" style="text-align:right; padding-right:10px" width="290">'+
                                                 '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
                                                   '<tr>' +

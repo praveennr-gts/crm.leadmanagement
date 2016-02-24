@@ -597,6 +597,7 @@
     <Content Include="Includes\js\templates\013.js" />
     <Content Include="Includes\js\templates\014.js" />
     <Content Include="Includes\js\templates\015.js" />
+    <Content Include="Includes\js\templates\016.js" />
     <Content Include="Includes\js\templates\200.js" />
     <Content Include="Includes\js\templates\201.js" />
     <Content Include="Includes\js\templates\202.js" />
@@ -620,6 +621,7 @@
     <Content Include="Includes\js\templates\components\013.txt" />
     <Content Include="Includes\js\templates\components\014.txt" />
     <Content Include="Includes\js\templates\components\015.txt" />
+    <Content Include="Includes\js\templates\components\016.txt" />
     <Content Include="Includes\js\templates\components\213.txt" />
     <Content Include="Includes\js\templates\components\219.txt" />
     <Content Include="Includes\js\views\calendarmanagerview.js" />

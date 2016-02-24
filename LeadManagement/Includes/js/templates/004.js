@@ -1,3 +1,4 @@
+//Show Sheet
 var template = {
    "documenttype":"flyer",
    "templayouts": { 
@@ -113,17 +114,17 @@ var template = {
           break;
         }
       },
-   addData : function (generateBrochure, data) {
-        var listingData = generateBrochure.listingData;
-        var agentData = (data != undefined) ? data : generateBrochure.agentData;
-        var main = $(".js-main-table:visible");
-        var el = undefined;
-        var me = generateBrochure;
+    addData : function (generateBrochure, data) {
+      var listingData = generateBrochure.listingData;
+      var agentData = (data != undefined) ? data : generateBrochure.agentData;
+      var main = $(".js-main-table:visible");
+      var el = undefined;
+      var me = generateBrochure;
 
-        me.addAgentData(agentData);
-        me.addCustomDetails(listingData);
+      me.addAgentData(agentData);
+      me.addCustomDetails(listingData);
 
-        main.find($(".js-property-details")).text("Visit " + listingData.SeoURL);
+      main.find($(".js-property-details")).text("Visit " + listingData.SeoURL);
 
       el = main.find(".js-property-address");
       if (listingData.Address != '' && listingData.Address != null) el.text(listingData.Address);
@@ -144,6 +145,9 @@ var template = {
       el = main.find(".js-property-neighborhood");
          (listingData.Neighborhood != '' && listingData.Neighborhood != null) ? el.text(listingData.Neighborhood) : el.remove();
 
+      el = main.find(".js-property-price");
+       (listingData.Price != '' && listingData.Price != null) ? el.text('Price : ' + listingData.Price) : el.remove();
+
       el = main.find(".js-property-taxes");
        (listingData.RealEstateTaxAnnual != '' && listingData.RealEstateTaxAnnual != null) ? el.text('Taxes : ' + listingData.RealEstateTaxAnnual) : el.remove();
 
@@ -151,13 +155,19 @@ var template = {
        (listingData.MonthlyCCMaintainence != '' && listingData.MonthlyCCMaintainence != null) ? el.text('Common Charges : ' + listingData.MonthlyCCMaintainence) : el.remove();
 
         //add property description
-        var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, "");
+        // var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, "");
+        //     me.flyerContent.propertyDetail = data;
+
+        if (listingData.CommentsLong != '' && listingData.CommentsLong != null) {
+            var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, ""); // used to remove all html tags
             me.flyerContent.propertyDetail = data;
+            main.find($(".js-property-description")).html('<div class="js-edit-text edit-text" data-type="text">' + me.limitWords(data, me.template.wordsnumber) + '</div>');
+        };
 
         /*if (me.StepOne.currentDocument == 0 && me.template.wordsnumber != undefined) {
             main.find($(".js-property-description")).html('<div class="js-edit-text edit-text" data-type="text">' + me.limitWords(data, me.template.wordsnumber) + '</div>');
         } else {*/
-            main.find($(".js-property-description")).html(data);
+            // main.find($(".js-property-description")).html(data);
         //};   
   
        var divheight = $(".js-property-description").height(); 
@@ -359,6 +369,7 @@ var template = {
                             '</table>' +
                           '</td>'+ 
                         '</tr>'+
+                        //agent-detail
                         '<tr>'+
                           '<td style="padding:0 20px;">' +
                               '<table border="0" cellpadding="0" cellspacing="0" width="40%">' +
