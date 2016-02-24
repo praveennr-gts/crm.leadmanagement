@@ -175,6 +175,7 @@
     <Content Include="Includes\icon\72x72.png" />
     <Content Include="Includes\images\32px.png" />
     <Content Include="Includes\images\40px.png" />
+    <Content Include="Includes\images\cabernet.png" />
     <Content Include="Includes\images\controls.png" />
     <Content Include="Includes\images\crm-logo.png" />
     <Content Include="Includes\images\default-placeholder.png" />
