@@ -86,8 +86,8 @@
                     { "data": null, "width": "100px" }
                 ],
                 "columnDefs": [
-                    { "orderable": false, "targets": [3, 7] },
-                    { "className": "center", "targets": [7] }
+                    { "orderable": false, "targets": [1, 2, 8] },
+                    { "className": "center", "targets": [8] }
                 ],
                 "rowCallback": function (nRow, aData) {
                     loadRowData(nRow, aData, options.isMobile);

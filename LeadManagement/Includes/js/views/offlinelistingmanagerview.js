@@ -105,12 +105,11 @@
                     { "data": "Price", "width": "150px" },
                     { "data": "Bedroom", "width": "70px" },
                     { "data": "BathsFull", "width": "80px" },
-                    
                     { "data": null, "width": "70px" }
                 ],
                 "columnDefs": [
                     { "type": "currency", "targets": [5] },
-                    { "orderable": false, "targets": [2, 8] },
+                    { "orderable": false, "targets": [1, 8] },
                     { "className": "center", "targets": [8] }
                 ],
                 "rowCallback": function (nRow, aData) {
