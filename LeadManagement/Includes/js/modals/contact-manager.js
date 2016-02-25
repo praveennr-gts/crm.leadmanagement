@@ -10,7 +10,6 @@
         var leadMode = modalOptions["LeadMode"] || false;
         var vendor = modalOptions["Vendor"] || false;
         var adminMode = modalOptions["adminMode"] || false;
-
         var modalCallback = function (formData, modalComplete) {
             var newContact = $("#contactDetails");
             var info = getContactInfo(newContact);
@@ -24,6 +23,13 @@
             });
         };
         if (leadMode) {
+            var flag = "";
+            if(adminMode) {
+                var temp = $.map(api.getLeadFlag(), function(ele) {
+                    return ele.Value;
+                });
+                flag = temp.join();
+            }
             api.getAgents(function (result) {
                 api.getReferralAgents({}, function (response) {
                     modalOptions = $.extend({}, modalOptions, {
@@ -33,10 +39,9 @@
                         "LastActive": getTodayDate(),
                         "LeadStatus": vendor ? 2000 : api.getLeadStatus()[0].Value,
                         "LeadType": api.getLeadType()[0].Value,
-                        "Flag": "",
+                        "Flag": flag ,
                         "idagent": "",
                         "showLeadFlag": adminMode ? { "leadflag": api.getLeadFlag(), "adminMode": true} : null
-
                     });
                     modalLoad(modalOptions, modalCallback, []);
                 });
@@ -188,7 +193,6 @@
             "enableGTS": false,
             "Flag": ""
         }, modalOptions);
-        
         api.getContactGroups({}, function (data) {
 
             var modal = UIManager.loadModal('modal-contact',
@@ -205,7 +209,7 @@
                     "showUnsubscribe": (modalOptions.IdEmailPreference != -1),
                     "countries": COUNTRIES
                 }, modalOptions, modalCallback, true);
-            
+
             modal.find(".unsubscribed").show();
             $("#unsubscribe").iCheck("uncheck");
 
@@ -253,15 +257,14 @@
                 var adminMode = modalOptions.showLeadFlag["adminMode"];
                 var allflags = modalOptions.showLeadFlag["leadflag"]; //account all flags 
                 var arrLeadFlags = modalOptions.Flag.split(","); //lead flag
-
                 $.each(arrLeadFlags, function (ind, ele) {
                     var foundflag = allflags.filter(function (f) {
                         return f.Value == ele;
                     });
-
                     if (foundflag.length > 0) {
                         if (adminMode) {
                             modal.find("[value='" + foundflag[0].Value + "']").iCheck("check");
+                            console.log("check the flag");
                         } else {
                             //var matches = foundflag[0].Value.match(/\b(\w)/g);
                             //var acronym = matches.join('');
