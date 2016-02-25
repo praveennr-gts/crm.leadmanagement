@@ -132,6 +132,7 @@
                                     <div class="edit ">
                                         <input type="hidden" data-sid="othername" value="othercountry" class="tagname" placeholder="Other" />
                                         <select class="uniform" data-sid="othervalue" id="countries">
+                                            <option value="" >Select Country</option>
                                             {{#countries}}
                                             <option value="{{value}}" >{{name}}</option>
                                             {{/countries}}

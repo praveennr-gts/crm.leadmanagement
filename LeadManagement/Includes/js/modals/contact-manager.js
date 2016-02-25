@@ -290,8 +290,8 @@
         modal.find(".deleting").removeClass("deleting").end().find(".btn-delete").hide();
         modal.find(".extra").remove();
         //custom logic for mauritius idwebsite=487 countries 
-        $("#countries").val("MUS");
-        $.uniform.update();
+        //$("#countries").val("MUS");
+        //$.uniform.update();
         try {
             $.each(extraInfo, function (ind, ele) {
                 ele.ptSelected = function () {
