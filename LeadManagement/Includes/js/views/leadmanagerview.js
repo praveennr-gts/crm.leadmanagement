@@ -1046,7 +1046,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
 
             loadSelect: function () {
                 var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span><i class="icon-magic"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
-                $.each(api.getLeadStatus(), function (ind, ele) {
+                var leadStatus = api.getLeadStatus();
+                $.each(leadStatus, function (ind, ele) {
                     r += '<li><a data-status="' + ele.Key + '"><i class="icon-check-empty"></i>' + ele.Key + '</a></li>';
                 });
                 return r + '<li class="divider"></li><li><a data-status=""><i class="icon-check"></i>All</a></li></ul></div>';

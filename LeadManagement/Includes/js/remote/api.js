@@ -462,13 +462,13 @@ define(['config'], function (config) {
 
     api.appendRecordLookup = function (formData) {
         var params = $.extend({}, formData);
-        
+
         var temp = JSON.stringify(params).toLowerCase();
         var paramsLowercase = JSON.parse(temp);
-        
+
         //cache is a page level storage. once the listing data is added to record lookup table we don't need to call db over and over again. 
         //the form data is being passed from different places and keys are of a different case. 
-        
+
         if (cache["appendRecordLookupId"] == paramsLowercase["idlisting"]) return;
         apiRequest("/ajax/listings.aspx", "AppendRecordLookup", params, function (result) {
             if (result.Status) {
@@ -876,22 +876,29 @@ define(['config'], function (config) {
         }
         var data = api.loadSessionData(idCacheType);
         console.log("calling get lead status mode=" + mode);
+
         if (data) {
             return data;
         } else {
             apiRequest("/ajax/stats.aspx", "GetLeadStatus", {}, function (response) {
                 if (response.Status) {
                     var result = response.Data.leadStatus;
-                    api.saveSessionData(CacheTypeEnum.LEADSTATUSTYPE, result.filter(function (status) {
+                    var leadStatus = result.filter(function(status) {
                         return status.Value < 1000;
-                    }));
-                    api.saveSessionData(CacheTypeEnum.CUSTOMERSTATUSTYPE, result.filter(function (status) {
+                    });
+                    var customerStatus = result.filter(function(status) {
                         return status.Value >= 1000;
-                    }));
+                    });
+                    api.saveSessionData(CacheTypeEnum.LEADSTATUSTYPE, leadStatus);
+                    api.saveSessionData(CacheTypeEnum.CUSTOMERSTATUSTYPE, customerStatus);
+
+                    if (mode == 1) {
+                        return leadStatus;
+                    } else {
+                        return customerStatus;
+                    }
                 }
             }, true);
-            data = api.loadSessionData(idCacheType);
-            return data;
         }
     };
 
