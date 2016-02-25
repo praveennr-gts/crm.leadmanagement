@@ -1,7 +1,6 @@
 ﻿<div id="advancedSearch" class="clearfix">
         <div id="leadType">
-            <label>Lead Type: </label>
-            <select class="uniform">
+            <select class="uniform" placeholder="Select Lead Type">
                 <option value="">All</option>
                 {{#leadtype}}
                 <option value="{{Value}}">{{Key}}</option>
@@ -9,9 +8,8 @@
             </select>
         </div>
 		<div id="leadFlag">
-            <label>Lead Flag: </label>
             <select class="uniform">
-                <option value="">All</option>
+                <option value="">All Lead Flags</option>
                 {{#leadflag}}
 					<option value="{{Value}}">{{Value}}</option>
                 {{/leadflag}}

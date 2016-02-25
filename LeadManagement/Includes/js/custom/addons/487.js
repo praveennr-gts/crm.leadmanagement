@@ -48,6 +48,7 @@
     };
     leadmanagerview.loadCustomAdvancedSearch = function (leadsTableHeader, oTable) {
         api.getReferralAgents({}, function (response) {
+            
             var advancedoptions = {
                 "leadtype": api.getLeadType(),
                 "leadflag": api.getLeadFlag(),

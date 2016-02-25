@@ -1,35 +1,31 @@
 ﻿<div id="advancedSearch" class="clearfix">
         <div id="leadType">
-            <label>Lead Type: </label>
             <select class="uniform">
-                <option value="">All</option>
+                <option value="">All Lead Types</option>
                 {{#leadtype}}
                 <option value="{{Value}}">{{Key}}</option>
                 {{/leadtype}}
             </select>
         </div>
     <div id="leadFlag">
-        <label>Lead Flag: </label>
         <select class="uniform">
-            <option value="">All</option>
+            <option value="">All Lead Flags</option>
             {{#leadflag}}
             <option value="{{Value}}">{{Value}}</option>
             {{/leadflag}}
         </select>
     </div>
     <div id="refAgents">
-        <label>Referral Agent: </label>
         <select class="uniform" id="referralagents">
-            <option value="">All</option>
+            <option value="">All Referral Agents</option>
             {{#referralAgents}}
             <option value="{{Key}}">{{Key}}</option>
             {{/referralAgents}}
         </select>
     </div>
     <div id="countries">
-        <label>Country: </label>
        <select class="uniform" data-sid="othervalue" id="countries">
-            <option value="">All</option>
+            <option value="">All Countries</option>
            {{#countries}}
             <option value="{{value}}">{{name}}</option>
             {{/countries}}
