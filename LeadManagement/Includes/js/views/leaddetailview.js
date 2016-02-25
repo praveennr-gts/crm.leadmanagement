@@ -4,7 +4,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
             el: "#mainContentView",
 
             initialize: function (options) {
-
+                api.getLeadStatus();
+                api.getLeadType();
                 var me = this;
                 AddonManager.getAddon(options.view, options, function (addon) {
                     api.setViewCache("addon", addon);
@@ -34,7 +35,13 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                         $(".add-listing").hide();
                     }
                 });
+                $("body").on("click", ".btn-addDoc", function () {
+                    api.getViewCache("file").showFileUpload();
+                });
 
+                $("body").on("refresh.protectedUpload", function () {
+                    api.getViewCache("file").getFiles();
+                });
                 return this;
             },
 
@@ -449,7 +456,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
 
 
                                 if (result.LeadStatus) {
-                                    result.LeadStatus = getKeyByValue(api.getLeadStatus(), result.LeadStatus);
+                                    //result.LeadStatus = getKeyByValue(api.getLeadStatus(), result.LeadStatus);
                                 }
                                 if (result.LeadType) {
 
@@ -684,9 +691,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                                     };
                                     var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: $.extend(result, { enableGTS: config.enableGTS, enableDripCampaign: config.enableDripCampaign }) });
                                     $("#dataLead").html(leadhtml).find(".tip").tooltip();
-                                    
+
                                     api.getViewCache("addon").addCustomLeadData(result);
-                                    
+
                                     displayCampaingsFilters();
                                     if (config.enableLeadDocuments) {
                                         var file = new protectedUpload({ IdSource: api.getViewCache("idLead"), IdFileType: FileTypeEnum.LEAD, "displayFilesEle": $("#dataLead").find("#Docs"), enableDelete: true });

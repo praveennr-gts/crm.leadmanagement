@@ -876,29 +876,29 @@ define(['config'], function (config) {
         }
         var data = api.loadSessionData(idCacheType);
         console.log("calling get lead status mode=" + mode);
-
         if (data) {
             return data;
         } else {
             apiRequest("/ajax/stats.aspx", "GetLeadStatus", {}, function (response) {
                 if (response.Status) {
                     var result = response.Data.leadStatus;
-                    var leadStatus = result.filter(function(status) {
+                    var leadStatus = result.filter(function (status) {
                         return status.Value < 1000;
                     });
-                    var customerStatus = result.filter(function(status) {
+                    var customerStatus = result.filter(function (status) {
                         return status.Value >= 1000;
                     });
                     api.saveSessionData(CacheTypeEnum.LEADSTATUSTYPE, leadStatus);
                     api.saveSessionData(CacheTypeEnum.CUSTOMERSTATUSTYPE, customerStatus);
-
                     if (mode == 1) {
                         return leadStatus;
-                    } else {
+                    } else if (mode == 2) {
                         return customerStatus;
                     }
                 }
+
             }, true);
+            
         }
     };
 
@@ -910,6 +910,7 @@ define(['config'], function (config) {
             apiRequest("/ajax/stats.aspx", "GetLeadType", {}, function (response) {
                 if (response.Status) {
                     api.saveSessionData(CacheTypeEnum.LEADTYPE, response.Data.leadType);
+                    return response.Data.leadType;
                 }
             }, true);
         }
@@ -1365,7 +1366,6 @@ define(['config'], function (config) {
                 console.log(ex);
             }
         }
-
         return null;
     };
     api.getSessionDataSignature = function (k) {
