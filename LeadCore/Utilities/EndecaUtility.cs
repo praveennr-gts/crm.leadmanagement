@@ -524,10 +524,22 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
             }
             
-            DateTime sevenDaysAgo = DateTime.Now.AddDays(-7);
-            double sevenDaysAgoLoaded = sevenDaysAgo.ToUniversalTime().Subtract(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
-            eneQuery.NavRangeFilters.Add(0, new RangeFilter(String.Format("DateLastLoaded|LTEQ {0}", Math.Round(sevenDaysAgoLoaded).ToString())));
-            
+            if(IdWebsite == 530)
+            {
+                DateTime date1 = DateTime.Now.AddDays(-3);
+                DateTime date2 = DateTime.Now.AddDays(-8);
+                double date1Loaded = date1.ToUniversalTime().Subtract(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
+                double date2Loaded = date2.ToUniversalTime().Subtract(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
+                string filter = String.Format("DateLastLoaded|BTWN {0} {1}", Math.Round(date2Loaded).ToString(), Math.Round(date1Loaded).ToString());
+                eneQuery.NavRangeFilters.Add(0, new RangeFilter(filter));
+               
+            }else
+            {
+                DateTime sevenDaysAgo = DateTime.Now.AddDays(-7);
+                double sevenDaysAgoLoaded = sevenDaysAgo.ToUniversalTime().Subtract(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
+                eneQuery.NavRangeFilters.Add(0, new RangeFilter(String.Format("DateLastLoaded|LTEQ {0}", Math.Round(sevenDaysAgoLoaded).ToString())));
+            }
+             
             eneQuery.NavERecSearches = erecSearchList;
             try
             {
