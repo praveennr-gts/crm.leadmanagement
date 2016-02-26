@@ -28,11 +28,12 @@
             //TODO
         },
         generateImage: function (val, file) {
-
+            var showHideUploader = $.proxy(this.showHideUploader, this);
             //first lets try to upload the file data 
             //if uploaded successfully lets then display it...
             //corresponding hidden control is 
             var container = $(val).parent();
+            console.log(container.parent());
             var xmlHttpRequest = new XMLHttpRequest();
             xmlHttpRequest.onreadystatechange = function (e) {
                 console.log(e);
@@ -42,7 +43,8 @@
                         var message = JSON.parse(xmlHttpRequest.responseText);
                         if (message.status) {
                             Growl.success({ title: message.title, text: message.text });
-                            $(".image-details").last().find("input[type='hidden']").val(message.url);
+                            container.parent().find(".image-details").last().find("input[type='hidden']").val(message.url);
+                            console.log(message.url);
                             container.find("input[type='file']").remove();
                             container.append('<input type="file" class="uploader"/>');
                         }
@@ -89,6 +91,7 @@
                     url: val.target.result
                 });
                 container.parent().find(".last").before(html);
+                showHideUploader();
             };
 
             reader.readAsDataURL(file);
@@ -97,14 +100,15 @@
 
         renderBrowser: function (options) {
             var generateImage = $.proxy(this.generateImage, this);
-            var $el = this.$el;
+            var showHideUploader = $.proxy(this.showHideUploader, this);
 
+            var $el = this.$el;
             api.getCustomWidgets({}, function (result) {
                 var widgets = result.Data.widgets;
                 api.setViewCache("widgets", widgets);
                 api.setViewCache("ServiceUrl", result.Data.ServiceUrl);
                 var data = $.extend({}, options, { widgets: widgets });
-                console.log(widgets);
+                //console.log(widgets);
                 $el.html(UIManager.getTemplate({ template: "widgetmanager", data: data }));
             });
 
@@ -112,6 +116,7 @@
 
             $("body").on('click', '.icon-remove-sign', function (e) {
                 $(this).parent().parent().remove();
+                showHideUploader();
             });
 
             $("body").on("click", "button.edit", function (e) {
@@ -132,7 +137,6 @@
                     {},
                     {},
                     function () {
-
                         var newContent = CKEDITOR.instances["textarea-edit"].getData();
                         ele.html(newContent);
                         $('[data-id="' + dataid + '"]').val(newContent);
@@ -202,7 +206,7 @@
                 $("#widgetConfig").find(".tabs").each(function (ind, ele) {
                     var tabs = [];
                     $(this).find("[type='hidden']").each(function (i, t) {
-                       var tab = $.extend({}, tabsSection[0].tabs[i], { content: $(this).val() });
+                        var tab = $.extend({}, tabsSection[0].tabs[i], { content: $(this).val() });
                         tabs.push(tab);
                     });
                     var section = $.extend({}, tabsSection[0], { tabs: tabs });
@@ -210,7 +214,7 @@
                 });
                 var sections = { "sections": configs };
                 console.log(JSON.stringify(sections));
-                
+
                 api.updateCustomWidgetConfigurationById({ IdCustomWidget: idwidget, WidgetConfiguration: JSON.stringify(sections) }, function (result) {
                     if (result.Status) {
                         Growl.success({ title: "Success", text: "Success updating widget configuration" });
@@ -238,7 +242,8 @@
                     api.setViewCache("widget", widget);
                     $("#widgetList").find("li").removeClass("active");
                     $("#widgetConfig > div").remove();
-                    console.log(widget.WidgetConfiguration);
+                    //console.log(widget.WidgetConfiguration);
+
                     var widgetConfig = [];
                     var defaultConfig = [];
                     try {
@@ -252,17 +257,32 @@
                     } catch (ex) {
                         console.log(ex);
                     }
-                    console.log(defaultConfig);
+
+                    var bannersDefaultSettings = defaultConfig.filter(function (s) {
+                        return s.type == "banner";
+                    });
+
+                    $.each(bannersDefaultSettings, function (ind, ele) {
+                        var widgetBanner = widgetConfig.filter(function (w) {
+                            return w.position == ele.position && w.type == "banner";
+                        });
+                        if (widgetBanner.length > 0) {
+                            var banner = widgetBanner[0];
+                            banner["maxCount"] = ele.links.length;
+                        }
+                    });
 
                     var settings = $.extend({}, defaultConfig, widgetConfig);
-                    console.log(settings);
+
+
+
                     var form = $("#widgetConfig");
                     $.each(settings, function (ind, section) {
-
                         var template = "#tpl_" + section.type;
                         form.append(Mustache.render($(template).html(), section)).find(".uniform").uniform();
 
                     });
+                    showHideUploader();
                     if ($(".save-wrapper").length == 0) {
                         form.after("<div class='save-wrapper'><button class='btn btn-blue save'>Save Configuration</button></div>");
                     }
@@ -276,7 +296,20 @@
             });
 
 
+        },
+        showHideUploader: function () {
+            var form = $("#widgetConfig");
+            $.each(form.find(".banner > ul"), function (ind, ele) {
+                var imageCount = $(ele).find(".image-details").length;
+                var maxImageCount = $(ele).data("maxcount")
+                if (imageCount < maxImageCount) {
+                    $(ele).find("li.last").show();
+                } else {
+                    $(ele).find("li.last").hide();
+                }
+            });
         }
+
 
     });
 });

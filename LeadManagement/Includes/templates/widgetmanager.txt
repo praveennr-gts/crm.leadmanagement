@@ -78,7 +78,7 @@
     		<div class="box-header">
     			<h5>{{section}}</h5>
     		</div>
-            <ul class="box-content padded">           
+            <ul class="box-content padded" data-maxcount='{{maxCount}}'>           
                 {{#links}}
                     {{#imageUrl}}
                         <li class="control clearfix">
@@ -94,8 +94,8 @@
                             </div>
                         </li>
                     {{/imageUrl}}
-                {{/links}} 
-                <li class="last"><input type="file" class="uploader" /></li>     
+                {{/links}}                 
+                <li class="last" ><input type="file" class="uploader" /></li>     
             </ul>
         </div>
     </div>	
