@@ -1351,17 +1351,23 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         me.templateContent = $(".js-final-template").html();
     };
 
-    generateBrochure.generateImage = function (width, height, src, flyer, persist) {
+    generateBrochure.generateImage = function (width, height, src, flyer, persist, target) {
+        var url;
         //flyer needs to have bigger images (2 x original size)
         if (flyer) {
             width += width;
             height += height;
         };
 
-        var url = 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=' + width + '&H=' + height + '&ImageUrl=' + src + '&BestFit=true';
-
         if (persist)
             url = 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=' + width + '&H=' + height + '&ImageUrl=' + src + '&Option=P';
+
+        //floor plan case
+        if (target != undefined && $(target).hasClass('js-floor-plan')){
+            url = decodeURIComponent(src);
+        } else {
+            url = 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=' + width + '&H=' + height + '&ImageUrl=' + src + '&BestFit=true';
+        }
 
         return url;
     };
@@ -1404,17 +1410,23 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         var width = $(target).width();
         var height = $(target).height();
 
-        var url = me.generateImage(width, height, me.imgTemp, flyer);
+        var url = me.generateImage(width, height, me.imgTemp, flyer, null, target);
         if (me.template.imageasbackground == true) {
-            $(target).append('<div originalImage="' + me.imgTemp + '" style="height: ' + height + 'px; width:' + width + 'px; overflow:hidden; background-size: contain; background-size: ' + width + 'px ' + height + 'px; background-repeat: no-repeat; background-image: url(&#39;' + url + '&#39;);"></div>');
+            if ($(target).hasClass('js-floor-plan')){
+                $(target).append('<div originalImage="' + me.imgTemp + '" style="height: auto; width:' + width + 'px; overflow:hidden; background-size: contain; background-size: ' + width + 'px auto; background-repeat: no-repeat; background-image: url(&#39;' + url + '&#39;);"></div>');
+            } else {
+                $(target).append('<div originalImage="' + me.imgTemp + '" style="height: ' + height + 'px; width:' + width + 'px; overflow:hidden; background-size: contain; background-size: ' + width + 'px ' + height + 'px; background-repeat: no-repeat; background-image: url(&#39;' + url + '&#39;);"></div>');
+            }
         } else {
-
+            //rdumitrescu: review
             if (me.currentTemplateId == "219") {
                 url = 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=' + width + '&H=' + height + '&ImageUrl=' + me.imgTemp + '&BestFit=true';
             }
-
-
-            $(target).attr('bgcolor', 'transparent').append('<img class="js-dropped-image" width="' + width + '" height="' + height + '" originalImage="' + me.imgTemp + '" src="' + url + '"></img>');
+            if ($(target).hasClass('js-floor-plan')){
+                $(target).attr('bgcolor', 'transparent').append('<img class="js-dropped-image" width="' + width + '" height="auto" originalImage="' + me.imgTemp + '" src="' + url + '"></img>');
+            } else {
+                $(target).attr('bgcolor', 'transparent').append('<img class="js-dropped-image" width="' + width + '" height="' + height + '" originalImage="' + me.imgTemp + '" src="' + url + '"></img>');
+            }
         }
     };
 

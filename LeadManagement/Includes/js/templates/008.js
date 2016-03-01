@@ -55,8 +55,8 @@ var template = {
            {
               "title":"layouts",
               "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"default"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"custom"}
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"Two Agents"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"One Agent"}
               ]
            },
            {
@@ -108,7 +108,7 @@ var template = {
         var el = undefined;
         var me = generateBrochure;
 
-        me.addAgentData(agentData);
+        //me.addAgentData(agentData);
         me.addCustomDetails(listingData);
 
         main.find($(".js-property-details")).text("Visit " + listingData.SeoURL);
@@ -141,10 +141,11 @@ var template = {
           if (listingData.Address != '' && listingData.Address != null) el.text(listingData.Address);
         
         el = main.find(".js-mlsid");
-        if (listingData.IdMLS != '' && listingData.IdMLS != null) el.text("MLS " + listingData.IdMLS);
+        if (listingData.IdMLS != '' && listingData.IdMLS != null && listingData.IdMLS !=0  && listingData.IdMLS !='0') el.text("MLS " + listingData.IdMLS);
+
 
          el = main.find(".js-listingid");
-        if (listingData.Price != '' && listingData.Price != null) el.text("Listed at " +listingData.Price+" FS");
+        if (listingData.Price != '' && listingData.Price != null && listingData.Price != 0 ) el.text("Listed at " +listingData.Price+" FS");
 
       el = main.find(".js-property-city");
         if (listingData.AddrCity != '' && listingData.AddrCity != null) el.text(listingData.AddrCity);
@@ -163,6 +164,7 @@ var template = {
 
         // $('.js-header-logo img').attr('width','180');
         $('.js-header-logo img').css('margin','0 10px');
+        me.template.addAgentData(me, 0)
    },
     textEditor : function (e, generateBrochure) {
         var me = generateBrochure,
@@ -198,6 +200,58 @@ var template = {
           $(".js-edit-box").remove();
         });
    },
+   addAgentData : function (generateBrochure, layout) {
+      var me = generateBrochure;
+      var main = $(".js-main-table:visible");
+
+      //TODO: rdumitrescu review and refactor
+      if (me.agentDataCustom.length > 1 && layout == 0){
+        generateAgentData(main.find(".js-left-agent"), me.agentDataCustom[0]);
+        generateAgentData(main.find(".js-right-agent"), me.agentDataCustom[1]);
+        if ($(".js-activate-suboption[layout='0'][element='agent']").attr("active") != undefined){
+          main.find(".js-right-agent").css("visibility", "visible").removeClass("js-hidden-empty");
+        };
+        $(".js-activate-suboption[element='agent']").parent().show();
+        $(".js-not-available").remove();
+      } else {
+        var agentData = (me.agentDataCustom != '' && layout == 0) ? me.agentDataCustom[0] : me.agentData;
+        generateAgentData(main.find($(".js-left-agent")), agentData);
+        main.find(".js-right-agent").css("visibility", "hidden").addClass("js-hidden-empty");
+        $(".js-activate-suboption[element='agent']").parent().hide();
+        $($(".js-activate-suboption[element='agent']")[0]).parent().before('<li class="js-not-available" style="text-transform:lowercase">not available</li>');
+      };
+
+      function generateAgentData(mainEl, data){
+        el = mainEl.find(".photo");
+        (data.AgentPhoto != '' && data.AgentPhoneOffice != null) ? el.empty().attr("width", 90).html("<img src='" + me.generateImage(100, 130, data.AgentPhoto) + "'/>") : el.empty().attr("width", 0);
+        el = mainEl.find(".js-agent-photo");
+        (data.AgentPhoto != '' && data.AgentPhoneOffice != null) ? el.empty().attr("width", 90).html("<img src='" + me.generateImage(100, 130, data.AgentPhoto) + "'/>") : el.empty().attr("width", 0);
+        el = mainEl.find(".js-agent-name");
+        (data.AgentName != '' && data.AgentName != null) ? el.text(data.AgentName) : el.empty();
+        el = mainEl.find(".js-agent-email");
+        (data.AgentEmail != '' && data.AgentEmail != null) ? el.text(data.AgentEmail) : el.empty();
+        el = mainEl.find(".js-agent-phoneM");
+        (data.AgentPhonePrimary != '' && data.AgentPhonePrimary != null) ? el.text(data.AgentPhonePrimary) : el.empty();
+      };
+      
+   },
+   changeAgentLayout : function (layout, documentType) {
+      var photo = $(".js-agent-photo:visible");
+      var details = $(".js-agent-details:visible");
+      var right = $(".js-right-agent");
+      var left = $(".js-left-agent");
+
+      switch (layout) {
+          case "0":
+              photo.before(details);
+              right.css("visibility", "visible").removeClass("js-hidden-empty");
+              break;
+          case "1":
+              details.before(photo);
+              right.css("visibility", "hidden").addClass("js-hidden-empty");
+              break;
+      }
+    },
    "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
    '<tr>' +
     '<td>' +
@@ -218,7 +272,7 @@ var template = {
                          ' <p><b>JUST Sold!</b></p><i><p class="js-edit-text edit-text" position="custom" type="custom" style="font-size: 19px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Sold first day on the market for above the asking price!</p></i>'+
                         ' </td>'+
                         ' <td valign="bottom" align="right" width="433" style="color:#57585A;padding-right:22px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">'+
-                           '<p style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"> <b> <span style="font-size: 32px;" class="js-property-addresscity"> </b> </span> <br /> <span style="font-size: 23px;" class="js-header-address">  </span> <br />  <span  style="font-size: 18px; class="js-listingid">Listing 0 </span> <br />  <span style="font-size: 18px; class="js-mlsid">MLS 0 </span> </p>'+
+                           '<p style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"> <b> <span style="font-size: 32px;" class="js-property-addresscity"> </b> </span> <br /> <span style="font-size: 23px;" class="js-header-address">  </span> <br />  <span  style="font-size: 18px; class="js-listingid"></span> <br />  <span style="font-size: 18px; class="js-mlsid"></span> </p>'+
                         ' </td>'+
                       ' </tr>'+
                     ' </tbody>'+
@@ -347,34 +401,51 @@ var template = {
              
                 ' <tr>'+
                   '<td style="padding-left: 17px;position:absolute;">'+
-                    '<table align="left" height="110" border="0" cellspacing="0" cellpadding="0">'+
-                      '<tr>'+                          
-                        
-                        '<td height="110" style="">'+
-                          '<table height="100%" align="right" border="0" cellspacing="0" cellpadding="0">'+
-                            '<tr>'+
-                                ' <td valign="middle" class="js-agent-photo" height="110" style="padding:2px 2px 2px 20px;">'+
-                                ' </td>'+
-                              '</tr>'+
-                            '</table>'+
-                           '</td>'+ 
-                                  
-                           '<td height="110" style="padding-left:5px;">'+
-                              '<table height="100%" align="left" border="0" cellspacing="0" cellpadding="0">'+
-                                '<tr>'+
-                                  ' <td valign="middle" class="js-font" style= color: #000;text-align:left;  padding:2px 2px 2px 10px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;font-size:16px;word-break: break-word;">'+ 
-                                      ' <div class="js-agent-name" style="font-weight:bold;"></div>'+
-                                      '<div class="js-agent-title js-hidden-empty" style="display: none;"></div>' +
-                                      ' <div class="js-agent-phoneM"></div>'+ 
-                                      ' <div class="js-agent-phoneO"></div>'+ 
-                                      ' <div class="js-agent-email"> </div>'+ 
-                                  ' </td>'+                                  
-                                '</tr>'+
-                              '</table>'+
-                            '</td>'+ 
+                    '<table valign="top" width="100%" border="0" cellpadding="0" cellspacing="0">' +
+                              '<tr>' +
+                                            '<td valign="top" width="100%" >' +
+                                              '<table class="js-left-agent" align="left" width="50%" border="0" cellpadding="0" cellspacing="0" >' +
+                                                  '<tr>' +
+                                                      '<td width="20%" align="left">' +
+                                                          '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
+                                                              '<tr>' +
+                                                                  '<td valign="top" class="js-agent-photo" align="left"></td>' +
+                                                              '</tr>' +
+                                                          '</table>' +
+                                                      '</td>' +
+                                                      '<td class="js-font" align="left" style="padding-left:25px;" valign="top">' +
+                                                          '<div class="js-agent-name" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 19px; color:#000000;"></div>' +
 
-                           ' </tr>'+
-                          '</table>'+
+                                                           '<div class="js-agent-title js-hidden-empty" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 19px; color: #000000;display: none;"></div>' +
+
+                                                          '<div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 19px; color: #000000;"></div>' +
+                                                          '<div class="js-agent-email" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:19px; color: #000000; word-break: break-word;"></div>' +
+                                                      '</td>' +
+                                                  '</tr>' +
+                                              '</table>' +
+
+                                               '<table class="js-right-agent" align="left" width="50%" border="0" cellpadding="0" cellspacing="0">' +
+                                                  '<tr>' +
+                                                      '<td width="36%" align="right">' +
+                                                          '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
+                                                              '<tr>' +
+                                                                  '<td valign="top" class="js-agent-photo" align="right"></td>' +
+                                                              '</tr>' +
+                                                          '</table>' +
+                                                      '</td>' +
+                                                      '<td class="js-font" align="left" style="padding-left:25px" valign="top">' +
+                                                          '<div class="js-agent-name" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 19px; color:#000000;"></div>' +
+
+                                                           '<div class="js-agent-title js-hidden-empty" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 19px; color: #000000;display: none;"></div>' +
+
+                                                          '<div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 19px; color: #000000;"></div>' +
+                                                          '<div class="js-agent-email" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:19px; color: #000000; word-break: break-word;"></div>' +
+                                                      '</td>' +
+                                                  '</tr>' +
+                                              '</table>' +
+                                          '</td>' +
+                                          '</tr>'+
+ '                          </table>' +
                         '</td>'+
                       ' </tr>'+ 
                       /**---**/

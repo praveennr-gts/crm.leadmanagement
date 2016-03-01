@@ -4089,20 +4089,11 @@ $brochure-width: 1200px;
             }
         }
     }
-    .theme-1 {
-        .placeholder{
-            background-image: url("../images/themes/001.jpg");
-        }
-    }
-    .theme-2 {
-        .placeholder{
-            background-image: url("../images/themes/002.jpg");
-        }
-    }
-    .theme-3 {
-        .placeholder{
-            background-image: url("../images/themes/003.jpg");
-        }
+    
+    @for $i from 1 to 10 {
+      .theme-#{$i} .placeholder{ 
+        background-image: url("../images/themes/00#{$i}.jpg");
+      }
     }
 
    .toolbar {

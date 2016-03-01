@@ -164,7 +164,7 @@ var template = {
         for (i=0; i<x.length; i++){
             if (x[i]!= '' && x[i]!= null){
                 if (i < 2) html += x[i] + br;
-                if (i == 2) html += x[i] + ' Bath / ' + x[i+1] + ' Bed';
+                if (i == 2) html += x[i+1] + ' Bed / ' + x[i] + ' Bath';
             }
         }
         el.append(html);

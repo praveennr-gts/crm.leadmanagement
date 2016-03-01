@@ -4,7 +4,7 @@
      <div class="col-lg-6">
         <div class="box">
     		<div class="box-header">
-    			<h5>{{section}}</h5>
+    			<span class="title">{{section}}</span>
     		</div>
            <div class="box-content">
                 <div class='htmlcontainer'>{{{content}}}</div>            

@@ -61,7 +61,7 @@
     <div class="col-lg-4">
         <div class="video box">
     		<div class="box-header">
-    			<h5>{{section}}</h5>
+    			<span class="title">{{section}}</span>
     		</div>
             <div class="box-content padded">         
     			<input type="text" placeholder="Video Link Address" value="{{url}}" data-sid="url" />           
@@ -76,7 +76,7 @@
     <div class="col-lg-4">
         <div class="banner box" data-position="{{position}}">
     		<div class="box-header">
-    			<h5>{{section}}</h5>
+    			<span class="title">{{section}}</span>
     		</div>
             <ul class="box-content padded" data-maxcount='{{maxCount}}'>           
                 {{#links}}
@@ -125,7 +125,7 @@
    <div class="col-lg-8">
         <div class="box tabs">
     		<div class="box-header">
-    			<h5>{{section}}</h5>    		
+    			<span class="title">{{section}}</span>
             </div>
             <div class="box-content">
                 <div class="box tabscontainer">
@@ -156,7 +156,7 @@
             </div>
             <div class="box-footer">
                 <center>                    
-                    <button class="btn btn-xs btn-blue edit tab"><i class="icon-pencil"></i> Edit</button>
+                    <button class="btn btn-sm btn-blue edit tab"><i class="icon-pencil"></i> Edit</button>
                 </center>
             </div>
         </div>	
@@ -171,13 +171,13 @@
    <div class="col-lg-4">
         <div class="html box">
     		<div class="box-header">
-    			<h5>{{section}}</h5>
+    			<span class="title">{{section}}</span>
     		</div>
            <div class="box-content">
             <div class='htmlcontainer'>{{{content}}}</div>
             <input type='hidden' data-id="html" data-sid="content" value="{{content}}" />
            </div>
-           <div class="box-footer"><center><button class="btn btn-xs btn-blue edit message"><i class="icon-pencil"></i> Edit</button></center></div>
+           <div class="box-footer"><center><button class="btn btn-sm btn-blue edit message"><i class="icon-pencil"></i> Edit</button></center></div>
         </div>	
     </div>
 
