@@ -11,7 +11,7 @@
             documentTypes: null,
             enableDelete: false
         }, defaults);
-
+        console.log(fileManagerDefaults);
         this.showFileUpload = function () {
             //TODO:@BRIAN do we enforce the password?
 
@@ -31,7 +31,7 @@
             } else {
                 api.getUtilityServiceContext({ IdFileType: fileManagerDefaults.IdFileType }, function (result) {
                     fileManagerContext = $.extend({}, fileManagerDefaults, result);
-                   
+
                     modal = UIManager.loadModal('modal-upload-protected',
                                                 { "ServiceUrl": fileManagerContext.ServiceUrl,
                                                     IdFileType: fileManagerDefaults.IdFileType,
@@ -46,8 +46,21 @@
                     modal.off(".protectedUpload");
                     modal.on("change.protectedUpload", "input[type='file']", function (e) {
                         var types = ['image/jpeg', 'image/jpg', 'image/gif', 'image/png', 'image/bmp', 'application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+
+                        var isMac = (navigator.platform.toLowerCase().indexOf('mac') != -1);
+
                         $.each(e.target.files, function (key, value) {
-                            if ($.inArray(value.type, types) == -1) {
+
+                            var isValidType = ($.inArray(value.type, types) == -1);
+                            //add additional checks for Mac
+                            if (isMac && !isValidType) { //&& value.type == "binary/octet-stream" ?? 
+                                var extension = (/[.]/.exec(value.name)) ? /[^.]+$/.exec(value.name) : undefined;
+                                if (extension) {
+                                    isValidType = ($.inArray(extension[0], ['txt', 'jpeg', 'jpg', 'gif', 'png', 'bmp', 'pdf', 'doc', 'docx']) == -1);
+                                }
+                            }
+
+                            if (isValidType) {
                                 modal.find(".error").html("* Only image/jpeg, image/jpg, image/gif, image/bmp, application/pdf, application/msword files are allowed").show();
                                 $("input[type = 'file']").val("");
                                 $.uniform.update();
@@ -55,6 +68,8 @@
                                 modal.find(".error").hide();
                             }
                         });
+
+
                     });
                     modal.find(".uniform").uniform();
                     modal.modal("show");
@@ -134,21 +149,21 @@
 
             api.getProtectedFiles(params, function (response) {
                 if (response.Status) {
-                    var data = response.Data.files;
+                    var datafiles = response.Data.files;
                     //api.setViewCache("totalUploads", data.length);
                     //var totalUploads = data.length;
-                    
-                    
-                    data.forEach(function (ele) {
+
+
+                    datafiles.forEach(function (ele) {
                         ele = processData(ele);
                     });
-
-                    var dochtml = UIManager.getTemplate({ path: "misc/", template: "docs", data: { "AdditionalDocs": data, "n": fileManagerDefaults.colNum, "enableDelete": fileManagerDefaults.enableDelete} });
+                    console.log(datafiles.length);
+                    var dochtml = UIManager.getTemplate({ path: "misc/", template: "docs", data: { "AdditionalDocs": datafiles, "n": fileManagerDefaults.colNum, "enableDelete": fileManagerDefaults.enableDelete} });
                     fileManagerDefaults.displayFilesEle.html(dochtml);
 
                     fileManagerDefaults.displayFilesEle.find(".tip").tooltip();
-                    
-                    
+
+
 
                     if (callback) {
                         callback(data.length);

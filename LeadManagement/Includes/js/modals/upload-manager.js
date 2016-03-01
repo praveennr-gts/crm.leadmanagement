@@ -41,9 +41,20 @@
                             types = ['image/jpeg', 'image/jpg', 'image/gif', 'image/png', 'image/bmp', 'application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/msword', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/vnd.ms-excel'];
                             typesPrompt = "* Only image/jpeg, image/jpg, image/gif, image/bmp, application/pdf, application/msword and application/excel files are allowed";
                         }
+                        var isMac = (navigator.platform.toLowerCase().indexOf('mac') != -1);
                         //TODO: more types? 
                         $.each(e.target.files, function (key, value) {
-                            if ($.inArray(value.type, types) == -1) {
+                            var isValidType = ($.inArray(value.type, types) == -1);
+                            
+                            //add additional checks for Mac
+                            if (isMac && !isValidType) { //&& value.type == "binary/octet-stream" ?? 
+                                var extension = (/[.]/.exec(value.name)) ? /[^.]+$/.exec(value.name) : undefined;
+                                if (extension) {
+                                    isValidType = ($.inArray(extension[0], ['txt', 'jpeg', 'jpg', 'gif', 'png', 'bmp', 'pdf', 'doc', 'docx']) == -1);
+                                }
+                            }
+
+                            if (isValidType) {
                                 modal.find(".error").html(typesPrompt).show();
                                 $("input[type = 'file']").val("");
                                 $.uniform.update();

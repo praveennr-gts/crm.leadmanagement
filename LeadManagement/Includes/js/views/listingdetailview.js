@@ -102,7 +102,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
 
                          var file = new protectedUpload({ IdSource: api.getViewCache("idListing"),
                              IdFileType: FileTypeEnum.LISTING,
-                             "displayFilesEle": $("#dataListing").find("#Docs")
+                             "displayFilesEle": $("#dataListing").find("#Docs"),
+                             enableDelete: true
                          });
                          api.setViewCache("file", file);
                          api.getViewCache("file").getFiles();
@@ -257,6 +258,26 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              $("body").on("click", ".btn-addDoc", function () {
                  api.getViewCache("file").showFileUpload();
              });
+             $("body").on("click", ".deletemode", function () {
+
+                 if ($(this).find("i").hasClass("icon-trash")) {
+                     $(this).find("i").removeClass("icon-trash").addClass("icon-remove");
+                     $.each($(".delete"), function (ind, ele) {
+                         $(ele).show();
+                     });
+
+                 } else {
+                     $(this).find("i").removeClass("icon-remove").addClass("icon-trash");
+                     $.each($("body").find(".delete"), function (ind, ele) {
+                         $(ele).hide();
+                     });
+                 }
+             });
+             $("body").on("click", ".delete", function () {
+                 var idlistingfile = $(this).data("id");
+                 api.getViewCache("file").deleteFile(idlistingfile, $(this).parent());
+
+             });
 
              $("body").on("refresh.protectedUpload", function () {
                  api.getViewCache("file").getFiles();
@@ -275,7 +296,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
 
          events: {
              "click #btn_addShowing": "processShowing",
-             "click #btn_addNote": "processNote",
+             "click #btn_addNote,.toolbar-link.notes": "processNote",
              "click .btn-editShowing": "editShowing",
              "click .btn-editNote": "editNote",
              "click #btn_editInstruct": "editInstruct",
@@ -465,7 +486,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                  Thumbnail: api.getViewCache("propertyThumbnail")
              };
              api.appendRecordLookup(formData);
-             
+
          },
          addListingCalendarEvent: function () {
              this.appendRecordLookup();
@@ -565,6 +586,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                  return ele.Key;
              });
              var editListingExpenses = $.proxy(this.editListingExpenses, this);
+             
              api.getListingExpense({ "idlisting": api.getViewCache("idListing") }, function (response) {
                  if (response.Status) {
                      api.setViewCache("listingExpenseData", response.Data);
@@ -639,6 +661,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
 
                      //add Edit button - admin login only
                      $(".toolbar-link.expenses").on("click", editListingExpenses);
+                     
                  };
              });
          },
@@ -1152,17 +1175,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              showingManager.showAddShowing();
          },
          processNote: function () {
-             //do we need to call appendRecordLookup - is there be any other place we might want to show listing info and the notes?
-             /*var formData = {
-             idlisting: api.getViewCache("idListing"),
-             Channel: api.getViewCache("channel"),
-             Title: api.getViewCache("addressDisplay"),
-             Thumbnail: api.getViewCache("propertyThumbnail")
-             };
-
-             api.appendRecordLookup(formData, function (result) {
-
-             });*/
              notesManager.showAddNote();
          },
          editNote: function (e) {

@@ -3,9 +3,11 @@
 <div class="box closable-chat-box">
     <div class="box-header">
         <span class="title">Listing Notes</span>
-        <!--ul class="box-toolbar">
-            <li><span id="mesNum" class="label label-green">-</span></li>
-        </ul-->
+        <ul class="box-toolbar">
+              <li class="toolbar-link notes">
+                <a href="javascript:void(0);" data-toggle="dropdown"><i class="icon-plus" ></i></a>                
+              </li>
+         </ul>
     </div>
     <div class="box-content padded">
         <div id="listingNotes" class="box-content scrollable" >
