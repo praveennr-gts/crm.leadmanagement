@@ -456,7 +456,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
 
 
                                 if (result.LeadStatus) {
-                                    //result.LeadStatus = getKeyByValue(api.getLeadStatus(), result.LeadStatus);
+                                    //result.LeadStatusName = getKeyByValue(api.getLeadStatus(), result.LeadStatus);
                                 }
                                 if (result.LeadType) {
 
@@ -689,12 +689,15 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                                             return render(val) ? render(val) : "[no name]";
                                         };
                                     };
+
+                                    console.log(result);
                                     var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: $.extend(result, { enableGTS: config.enableGTS, enableDripCampaign: config.enableDripCampaign }) });
                                     $("#dataLead").html(leadhtml).find(".tip").tooltip();
 
                                     api.getViewCache("addon").addCustomLeadData(result);
 
                                     displayCampaingsFilters();
+
                                     if (config.enableLeadDocuments) {
                                         var file = new protectedUpload({ IdSource: api.getViewCache("idLead"), IdFileType: FileTypeEnum.LEAD, "displayFilesEle": $("#dataLead").find("#Docs"), enableDelete: true });
                                         api.setViewCache("file", file);
