@@ -39,7 +39,7 @@
 
             this.$el.html(UIManager.getTemplate({ template: "expiredlistingmanager", data: options }));
 
-            UIManager.formatView(this);
+            //UIManager.formatView(this);
 
 
             var loadRowData = $.proxy(this.loadRowData, this);
@@ -104,7 +104,7 @@
 
             this.$el.html(UIManager.getTemplate({ template: "expiredlistingmanager", data: options }));
 
-            UIManager.formatView(this);
+            //UIManager.formatView(this);
             $('#myListings tr').click(function () {
                 $(this).toggleClass('row_selected');
             });
