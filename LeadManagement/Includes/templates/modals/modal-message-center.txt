@@ -30,7 +30,7 @@
                                         </ul>
                                     </div>
                                     <div class="chat-message-box">
-                                        <textarea name="MessageBody" id="MessageBody" rows="14" placeholder="add a comment"></textarea>
+                                        <textarea name="MessageBody" id="MessageBody" rows="14" placeholder="add a message"></textarea>
                                     </div>
                                     <div>
                                         <table class="attached" style="width:100%"/>
