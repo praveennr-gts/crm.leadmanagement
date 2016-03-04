@@ -317,7 +317,9 @@
                          { name: "CRM Tutorial - Upload Contacts", link: "http://screencast.com/t/ypGXrr822qpV" },
                          { name: "Feature Spotlight - Custom Listing Filter", link: "http://screencast.com/t/qjWIbM1fgwm" },
                          { name: "Feature Spotlight - Template Generation", link: "http://screencast.com/t/8uncYO38p" },
-                         { name: "Feature Spotlight - Campaign Social Share", link: "http://screencast.com/t/ddExT4Sva"}];
+                         { name: "Feature Spotlight - Campaign Social Share", link: "http://screencast.com/t/ddExT4Sva" },
+                         { name: "Webinar Video", link: "https://www.youtube.com/watch?v=XzEI_Lq02RA" },
+                         { name: "Webinar Notes", link: "https://my.visme.co/projects/xcelerate-webinar-introduction-to-xcelerate-crm-1569e884de63d8"}];
 
             var modal = UIManager.loadModal('modal-help', { items: items }, {}, function (formData, modalComplete) {
                 //do we need to do something here....
