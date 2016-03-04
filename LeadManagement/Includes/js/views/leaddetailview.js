@@ -39,6 +39,27 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                     api.getViewCache("file").showFileUpload();
                 });
 
+                $("body").on("click", ".deletemode", function () {
+
+                    if ($(this).find("i").hasClass("icon-trash")) {
+                        $(this).find("i").removeClass("icon-trash").addClass("icon-remove");
+                        $.each($(".delete"), function (ind, ele) {
+                            $(ele).show();
+                        });
+
+                    } else {
+                        $(this).find("i").removeClass("icon-remove").addClass("icon-trash");
+                        $.each($("body").find(".delete"), function (ind, ele) {
+                            $(ele).hide();
+                        });
+                    }
+                });
+                $("body").on("click", ".delete", function () {
+                    var idlistingfile = $(this).data("id");
+                    api.getViewCache("file").deleteFile(idlistingfile, $(this).parent());
+
+                });
+
                 $("body").on("refresh.protectedUpload", function () {
                     api.getViewCache("file").getFiles();
                 });

@@ -44,17 +44,17 @@
                         var isMac = (navigator.platform.toLowerCase().indexOf('mac') != -1);
                         //TODO: more types? 
                         $.each(e.target.files, function (key, value) {
-                            var isValidType = ($.inArray(value.type, types) == -1);
+                            var isInvalidType = ($.inArray(value.type, types) == -1);
                             
                             //add additional checks for Mac
-                            if (isMac && !isValidType) { //&& value.type == "binary/octet-stream" ?? 
+                            if (isMac && !isInvalidType) { //&& value.type == "binary/octet-stream" ?? 
                                 var extension = (/[.]/.exec(value.name)) ? /[^.]+$/.exec(value.name) : undefined;
                                 if (extension) {
-                                    isValidType = ($.inArray(extension[0], ['txt', 'jpeg', 'jpg', 'gif', 'png', 'bmp', 'pdf', 'doc', 'docx']) == -1);
+                                    isInvalidType = ($.inArray(extension[0], ['txt', 'jpeg', 'jpg', 'gif', 'png', 'bmp', 'pdf', 'doc', 'docx']) == -1);
                                 }
                             }
 
-                            if (isValidType) {
+                            if (isInvalidType) {
                                 modal.find(".error").html(typesPrompt).show();
                                 $("input[type = 'file']").val("");
                                 $.uniform.update();
