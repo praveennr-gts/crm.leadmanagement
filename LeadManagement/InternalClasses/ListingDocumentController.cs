@@ -1,0 +1,147 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
+using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.LeadCore.Utilities;
+
+namespace Gabriels.CRM.LeadManagement
+{
+    public static class ListingDocumentController
+    {
+        #region AddListingDocument
+        public static int AddListingDocument(string IdListing,
+                            string IdDocumentTemplate,
+                            int? IdDocumentType,
+                            string DocumentName,
+                            string DocumentContent,
+                            string DateCreated,
+                            string DateModified
+                            )
+        {
+
+            try
+            {
+                
+                SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdListing", IdListing),
+                                               new SqlParameter("@IdDocumentTemplate", IdDocumentTemplate),
+                                               new SqlParameter("@IdDocumentType", IdDocumentType),
+                                               new SqlParameter("@DocumentName", DocumentName),
+                                               new SqlParameter("@DocumentContent", DocumentContent),
+                                               new SqlParameter("@DateCreated", DateCreated),
+                                               new SqlParameter("@DateModified", DateModified)
+                                           };
+               
+
+                
+                DataSet newListing = DbHelperSQL.RunProcedure("usp_Listing_CreateListingDocument", parameters, "document");
+                if (newListing != null)
+                {
+                    DataRow row = newListing.Tables[0].Rows[0];
+                    return Convert.ToInt32(row["IdDocument"]);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("ListingDocumentController AddListingDocument  Error for idlisting[{0}]", IdListing), ex));
+
+            }
+            return -1;
+
+        }
+        #endregion
+        #region UpdateListingDocument
+
+        public static bool UpdateListingDocument(int IdDocument,
+                            string IdListing,
+                            string IdDocumentTemplate,
+                            int? IdDocumentType,
+                            string DocumentName,
+                            string DocumentContent,
+                            string DateCreated,
+                            string DateModified
+                            )
+        {
+
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdDocument", IdDocument),
+                                               new SqlParameter("@IdListing", IdListing),
+                                               new SqlParameter("@IdDocumentTemplate", IdDocumentTemplate),
+                                               new SqlParameter("@IdDocumentType", IdDocumentType),
+                                               new SqlParameter("@DocumentName", DocumentName),
+                                               new SqlParameter("@DocumentContent", DocumentContent),
+                                               new SqlParameter("@DateCreated", DateCreated),
+                                               new SqlParameter("@DateModified", DateModified)
+                                           };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_Listing_UpdateListingDocument", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("ListingDocumentController UpdateListingDocument  Error - IdDocument [{0}]", IdDocument), ex));
+
+            }
+            return false;
+
+        }
+        #endregion
+        #region GetListingDocument
+        public static List<ListingDocument> GetListingDocuments(string IdListing)
+        {
+            List<ListingDocument> listingDocuments = new List<ListingDocument>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdListing", IdListing)
+                                            };
+            try
+            {
+                DataSet listingDocumentsSet = DbHelperSQL.RunProcedure("usp_Listing_GetListingDocument", parameters, "listingdocuments");
+                if (listingDocumentsSet != null)
+                {
+                    listingDocuments.AddRange(from DataRow record in listingDocumentsSet.Tables[0].Rows select new ListingDocument(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM GetListingDocuments  for {0} Error ", IdListing), ex));
+
+            }
+            return listingDocuments;
+        }
+        #endregion
+        #region DeleteListingDocument
+        public static bool DeleteListingDocument(int IdDocument)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdDocument", IdDocument)
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_Listing_DeleteListingDocument", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("ListingDocumentController DeleteListingDocument  Error - IdDocument [{0}]", IdDocument), ex));
+
+            }
+            return false;
+        }
+        #endregion
+      
+    }
+}

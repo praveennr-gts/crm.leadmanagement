@@ -259,7 +259,10 @@
         DeleteListingNote,
         AddListingNote,
         GetListingNotes,
-        UpdateListingNote
+        UpdateListingNote,
+        AddListingDocument,
+        UpdateListingDocument,
+        DeleteListingDocument
     }
 
     

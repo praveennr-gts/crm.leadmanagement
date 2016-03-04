@@ -180,6 +180,8 @@ namespace Gabriels.CRM.LeadManagement
         List<TypeMultimedia> GetListingMultimedia(string IdListing);
 
         List<KeyValuePair<string, string>> GetReferralAgents();
+
+        List<ListingDocument> GetListingDocuments(string Idlisting);
     }
 
     

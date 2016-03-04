@@ -23,6 +23,28 @@ define(['config'], function (config) {
     };
 
 
+    //---------------------------LISTING DOCUMENTS-------------------------------------------
+    api.addListingDocument = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listingdocuments.aspx", "AddListingDocument", params, callback);
+    };
+    api.updateListingDocument = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listingdocuments.aspx", "UpdateListingDocument", params, callback);
+    };
+
+    api.getListingDocuments = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listingdocuments.aspx", "ViewAll", params, callback);
+    };
+
+    api.deleteListingDocument = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listingdocuments.aspx", "DeleteListingDocument", params, callback);
+    };
+    //---------------------------END LISTING DOCUMENTS---------------------------------------
+
+
     //---------------------------PAYMENTS-------------------------------------------
     api.getClientToken = function (callback) {
         apiRequest("/ajax/payment.aspx", "GetToken", {}, callback);

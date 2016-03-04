@@ -565,6 +565,11 @@ namespace Gabriels.CRM.LeadManagement
             return agents;
         }
 
+        public List<ListingDocument> GetListingDocuments(string Idlisting)
+        {
+            return ListingDocumentController.GetListingDocuments(Idlisting);
+        }
+
         protected List<AgentInfo> GetAgentsByBrokerEndecaId(string BrokerEndecaId)
         {
 
@@ -2869,6 +2874,69 @@ namespace Gabriels.CRM.LeadManagement
                         
                         #endregion
 
+
+
+
+                        #region Case Update Listing Document 
+
+                        case PageAction.UpdateListingDocument:
+                        status = ListingDocumentController.UpdateListingDocument(
+                                                                Parameters.GetInt("IdDocument"),
+                                                                Parameters.GetString("IdListing"),
+                                                                Parameters.GetString("IdDocumentTemplate"),
+                                                                Parameters.GetIntOrNull("IdDocumentTemplate"),
+                                                                Parameters.GetString("DocumentName"),
+                                                                Parameters.GetString("DocumentContent"),
+                                                                Parameters.GetString("DateCreated"),
+                                                                Parameters.GetString("DateModified"));
+
+                        return new ProcessActionResult
+                        {
+                            Status = status,
+                            Message =
+                                (status) ? "Success updating listing document" : "Error updating listing document"
+                        };
+
+                        #endregion
+
+                        #region Case Add Listing Document 
+                        case PageAction.AddListingDocument:
+                        int idlistingdocument = ListingDocumentController.AddListingDocument(
+                                                                Parameters.GetString("IdListing"),
+                                                                Parameters.GetString("IdDocumentTemplate"),
+                                                                Parameters.GetIntOrNull("IdDocumentTemplate"),
+                                                                Parameters.GetString("DocumentName"),
+                                                                Parameters.GetString("DocumentContent"),
+                                                                Parameters.GetString("DateCreated"),
+                                                                Parameters.GetString("DateModified"));
+
+
+                        if (idlistingdocument > 0)
+                            {
+                                status = true;
+                            }
+
+                            return new ProcessActionResult
+                                       {
+                                           Status = status,
+                                           Message = (status) ? "New listing document is added" : "Error adding new listing document",
+                                           Data = new { IdDocument = idlistingdocument }
+                                       };
+                   
+                        #endregion
+
+                        #region Case Delete Listing Document
+
+                        case PageAction.DeleteListingDocument:
+                        status = ListingDocumentController.DeleteListingDocument(Parameters.GetInt("IdDocument"));
+                        return new ProcessActionResult
+                        {
+                            Status = status,
+                            Message =
+                                (status) ? "Success deleting listing document" : "Error deleting listing document"
+                        };
+
+                        #endregion
 
                         
                 }

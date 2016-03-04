@@ -1,0 +1,37 @@
+﻿using System;
+using System.Data;
+using Gabriels.CRM.LeadCore.Exceptions;
+
+namespace Gabriels.CRM.LeadManagement
+{
+    public class ListingDocument
+    {
+        #region Fields and Properties
+
+        public int IdDocument { get; set; }
+        public string IdListing { get; set; }
+        public string IdDocumentTemplate { get; set; }
+        public int IdDocumentType { get; set; }
+        public string DocumentName { get; set; }
+        public string DocumentContent { get; set; }
+        public string DateCreated { get; set; }
+        public string DateModified { get; set;  }
+        
+
+        #endregion
+        #region constructor
+        public ListingDocument(DataRow Record)
+        {
+            IdDocument = (Record.Table.Columns.Contains("IdDocument")) ? Convert.ToInt32(Record["IdDocument"]) : 0;
+            IdListing = (Record.Table.Columns.Contains("IdListing")) ? Convert.ToString(Record["IdListing"]) : "";
+            IdDocumentTemplate = (Record.Table.Columns.Contains("IdDocumentTemplate")) ? Convert.ToString(Record["IdDocumentTemplate"]) : "";
+            IdDocumentType = (Record.Table.Columns.Contains("IdDocumentType")) ? Convert.ToInt32(Record["IdDocumentType"]) : 0;
+            DocumentName = (Record.Table.Columns.Contains("DocumentName")) ? Convert.ToString(Record["DocumentName"]) : "";
+            DocumentContent = (Record.Table.Columns.Contains("DocumentContent")) ? Convert.ToString(Record["DocumentContent"]) : "";
+            DateCreated = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToString(Record["DateCreated"]) : "";
+            DateModified = (Record.Table.Columns.Contains("DateModified")) ? Convert.ToString(Record["DateModified"]) : "";
+        }
+
+        #endregion
+    }
+}
