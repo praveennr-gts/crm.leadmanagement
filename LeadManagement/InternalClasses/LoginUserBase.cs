@@ -2882,7 +2882,6 @@ namespace Gabriels.CRM.LeadManagement
                         case PageAction.UpdateListingDocument:
                         status = ListingDocumentController.UpdateListingDocument(
                                                                 Parameters.GetInt("IdDocument"),
-                                                                Parameters.GetString("IdListing"),
                                                                 Parameters.GetString("IdDocumentTemplate"),
                                                                 Parameters.GetIntOrNull("IdDocumentTemplate"),
                                                                 Parameters.GetString("DocumentName"),

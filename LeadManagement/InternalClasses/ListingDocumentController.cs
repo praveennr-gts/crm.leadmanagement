@@ -57,7 +57,6 @@ namespace Gabriels.CRM.LeadManagement
         #region UpdateListingDocument
 
         public static bool UpdateListingDocument(int IdDocument,
-                            string IdListing,
                             string IdDocumentTemplate,
                             int? IdDocumentType,
                             string DocumentName,
@@ -70,7 +69,6 @@ namespace Gabriels.CRM.LeadManagement
             SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdDocument", IdDocument),
-                                               new SqlParameter("@IdListing", IdListing),
                                                new SqlParameter("@IdDocumentTemplate", IdDocumentTemplate),
                                                new SqlParameter("@IdDocumentType", IdDocumentType),
                                                new SqlParameter("@DocumentName", DocumentName),
