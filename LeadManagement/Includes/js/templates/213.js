@@ -1,3 +1,4 @@
+//Listing announcement
 var template = {
    "documenttype":"newsletter",
    "templayouts": { 
@@ -222,11 +223,13 @@ var template = {
   changeAgentLayout : function (layout, documentType, me) {
     var section = me.modal.find(".js-agents:visible");
     var d = (me.agentDataCustom != undefined && me.agentDataCustom!= '') ? me.agentDataCustom : me.agentData;
+    console.log("1: ",d[0].AgentPhoto);
+    console.log("2: ",d[1].AgentPhoto);
     switch (layout) {
         case "0":
           var options = {
            sections: {left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail,
-                              image: me.generateImage(100, 112, d[0].AgentPhoto, false),
+                              image: me.generateImage(100, 112, d[0].AgentPhoto, false) ,
                               containerwidth: "100%",
                               imagecontainerheight: 120,
                               imagecontainerwidth: 100,
@@ -270,7 +273,7 @@ var template = {
                                   image: false, 
                                   containerwidth: "50%"}}
           }; 
-          me.renderSection(section, "#agentlayout1", options, "agent");
+          me.renderSection(section, "#agentlayout3", options, "agent");
         break;
         case "4":
           var options = {
@@ -312,7 +315,7 @@ var template = {
         break;
     }
   },
-   "html": '<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
+  "html": '<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
     '<tr>'+
       '<td>'+
         '<table bgcolor="#FFF" class="js-main-container" width="700" align="center" border="0" cellpadding="0" cellspacing="0">'+
@@ -378,7 +381,7 @@ var template = {
             '</tr>'+
 
             '<tr>'+ 
-                '<td width="100%" style="vertical-align:top; padding:0 30px;">'+
+                '<td width="100%" style="vertical-align:top; padding:0 0px;">'+
                   '<table width="100%" border="0" cellspacing="0" cellpadding="0" >' +  
                     '<tr>'+ 
                       '<td valign="top" width="60%" style="color: #002B5E; font-weight:500; font-size: 18px; font-family: Verdana, Geneva, sans-serif; padding: 10px 0 0 0;" valign="right">'+ 
@@ -397,7 +400,7 @@ var template = {
               '<td width="100%">'+
                 '<table border="0" cellpadding="0" cellspacing="0">'+
                   '<tr>'+ 
-                    '<td width="100%" valign="top" style="padding:15px 30px; line-height: 16px; font-size: 14px; font-family: Verdana, Geneva, sans-serif; color: rgb(0, 43, 94); text-align:left;">' + 
+                    '<td width="100%" valign="top" style="padding:15px 0px; line-height: 16px; font-size: 14px; font-family: Verdana, Geneva, sans-serif; color: rgb(0, 43, 94); text-align:left;">' + 
                       '<div data-id="2" type="property-description" words="1000" wpl="20" class="js-new-edit"></div>' + 
                     '</td>'+
                   '</tr>' + 
@@ -406,7 +409,7 @@ var template = {
             '</tr>' +
 
             '<tr>' +
-              '<td style="vertical-align:top; padding:0 30px;" width="100%">' +
+              '<td style="vertical-align:top; padding:0 0px;" width="100%">' +
                 '<div data-id="3" edit-align="left" class="js-new-edit" style="color: #002B5E; font-size: 16px; font-family: Verdana, Geneva, sans-serif;">www.deckerbullocksir.com</div>' + 
               '</td>' +
             '</tr>' +

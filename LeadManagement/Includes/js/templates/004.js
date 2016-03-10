@@ -203,7 +203,7 @@ var template = {
         }
         main.find($(".js-property-description")).html('<div class="js-edit-text edit-text" data-type="text">'+desctext+'</div>');
       } else {
-          main.find($(".js-property-description")).html('<div>'+data+'</div>');
+          main.find($(".js-property-description")).html('<div class="js-edit-text edit-text" data-type="text">'+data+'</div>');
         }
 
         if (listingData.AddrDisplay != '' && listingData.AddrDisplay != null) {

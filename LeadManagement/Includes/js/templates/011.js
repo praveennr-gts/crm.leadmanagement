@@ -142,18 +142,27 @@ var template = {
 
       //add property details
       var content = '',x=[],y=[];
-       x = ['Price', 'Common Charges', 'Taxes', 'Size','Type','Neighborhood'];
+       x = ['Price', 'Common Charges', 'Taxes', 'Size'];
        y = [listingData.Price, listingData.MonthlyCCMaintainence,tmk_data, listingData.Bedroom+'Beds/'+listingData.BathsCombined+'Baths',listingData.DecodePropertyType,listingData.Neighborhood];
 
       for ( i=0; i < x.length; i++) {
-       content += (y[i] != '' && y[i] != null) ? '<td style="text-align:right; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#000000;font-size: 17px;">'+ x[i] +':</td><td style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 17px;font-weight:bold;color:#000000; padding-left:2px;word-break: break-word;">'+ y[i] +'</td>' : '';   
+       content += (y[i] != '' && y[i] != null) ? '<td style="text-align:right; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#000000;font-size: 21px;">'+ x[i] +':</td><td style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 21px;font-weight:bold;color:#000000; padding-left:2px;word-break: break-word;">'+ y[i] +'</td>' : '';   
 
       };
 
       main.find(".js-property-details").empty().html(content);
+       var content1 = '',x=[],y=[];
+       x = ['Type','Neighborhood'];
+       y = [listingData.DecodePropertyType,listingData.Neighborhood];
+
+      for ( i=0; i < x.length; i++) {
+       content1 += (y[i] != '' && y[i] != null) ? '<td style="text-align:right; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#000000;font-size: 21px;">'+ x[i] +':</td><td style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 21px;font-weight:bold;color:#000000; padding-left:2px;word-break: break-word;">'+ y[i] +'</td>' : '';   
+
+      };
+      main.find(".js-property-details1").empty().html(content1);
 
       //add agent details
-      me.addAgentData(agentData);
+       // me.addAgentData(agentData);
 
       //footer information
       el = main.find(".js-broker-name");
@@ -173,6 +182,8 @@ var template = {
         main.find(".js-content-body").attr("height", "1173px");
         el.replaceWith(html);
       };
+
+      me.template.addAgentData(me, 0);
    },
    
     textEditor : function (e, generateBrochure) {
@@ -182,7 +193,22 @@ var template = {
             listingData = me.listingData;
         var x = [], y = [], i = 0, j = 0;
 
-        $.each($(".js-property-details td:visible"), function(index, value ) {
+
+
+var class_name = $(".js-property-details td:visible");
+  var el_class =  $(".js-property-details1");
+
+
+if(el.attr('id') == "edit1"){
+  class_name = $(".js-property-details td:visible");
+  el_class =  $(".js-property-details");
+}
+  else if(el.attr('id') == "edit2"){
+     class_name = $(".js-property-details1 td:visible");
+      el_class =  $(".js-property-details1");
+   }
+
+        $.each(class_name, function(index, value ) {
           if(index%2 == 0)
           {
             x[j] = $(this).text();
@@ -193,6 +219,7 @@ var template = {
             j++;
           }
         });
+
 
         for ( i=0; i < x.length; i++) {
           content += '<div><i class="icon-move"></i><label>'+ x[i] +'</label><input type="text" value="'+ y[i] + '"/><i class="js-remove-item icon-minus-sign"></i></div>';
@@ -246,20 +273,20 @@ var template = {
               if ($(value).find('input').val() != ''){
                // console.log($(value).find('input').val());
                 x[index] = $(value).find('input').val();
-                y[index] = $(value).find('label').text().toUpperCase();
+                y[index] = $(value).find('label').text();
               };
             });
             $(".js-edit-box").remove();
             for ( i=0; i < x.length; i++) {
-              content += (x[i] != '' && x[i] != null) ? '<td style="text-align:right; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;font-weight:bold;color:#000000;font-size: 18px;">'+ y[i] +'</td><td style="text-align:left; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px;font-weight:bold;color:#000000; padding-left:2%;word-break: break-word;">'+ x[i] +'</td>' : '';   
+              content += (x[i] != '' && x[i] != null) ? '<td style="text-align:right; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#000000;font-size: 21px;">'+ y[i] +'</td><td style="text-align:left; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 21px;font-weight:bold;color:#000000; padding-left:2%;word-break: break-word;">'+ x[i] +'</td>' : '';   
             }
-            $(".js-property-details").empty().html(content);
+           el_class.empty().html(content);
         });
 
         $('.js-add-info').on('click', function () {
           if ($(".js-editing-textarea input").length < 10){
             $(".js-info-overlay").show();
-          }
+          } 
         });
 
         $('.js-add-input').on('click', function () {
@@ -301,24 +328,17 @@ var template = {
 
       function generateAgentData(mainEl, data){
         el = mainEl.find(".photo");
-        (data.AgentPhoto != '' && data.AgentPhoneOffice != null) ? el.empty().attr("width", 100).html("<img src='" + me.generateImage(100, 130, data.AgentPhoto) + "'/>") : el.empty().attr("width", 0);
+        (data.AgentPhoto != '' && data.AgentPhoneOffice != null) ? el.empty().attr("width", 90).html("<img src='" + me.generateImage(100, 130, data.AgentPhoto) + "'/>") : el.empty().attr("width", 0);
+        el = mainEl.find(".js-agent-photo");
+        (data.AgentPhoto != '' && data.AgentPhoneOffice != null) ? el.empty().attr("width", 90).html("<img src='" + me.generateImage(100, 130, data.AgentPhoto) + "'/>") : el.empty().attr("width", 0);
         el = mainEl.find(".js-agent-name");
         (data.AgentName != '' && data.AgentName != null) ? el.text(data.AgentName) : el.empty();
-        el = mainEl.find(".js-agent-title");
-        (data.AgentTitle != '' && data.AgentTitle != null) ? el.text(data.AgentTitle) : el.empty();
         el = mainEl.find(".js-agent-email");
         (data.AgentEmail != '' && data.AgentEmail != null) ? el.text(data.AgentEmail) : el.empty();
         el = mainEl.find(".js-agent-phoneM");
         (data.AgentPhonePrimary != '' && data.AgentPhonePrimary != null) ? el.text(data.AgentPhonePrimary) : el.empty();
       };
-
-      //add website
-      el = main.find($(".js-website"));
-      if (me.agentData.WebsiteURL != '' && el != undefined && me.agentData.WebsiteURL != null) {
-        el.find('a').attr("href", 'http://' + me.agentData.WebsiteURL).text(me.agentData.WebsiteURL);
-      };
-
-      me.companyLogo(me.agentData, ".js-header-logo", "black");
+      
    },
    changeHeaderLayout : function (layout, documentType) {
         var title = $(".js-header-title:visible"),
@@ -335,22 +355,22 @@ var template = {
         }
    },
    changeAgentLayout : function (layout, documentType) {
-        var photo = $(".js-agent-photo:visible");
-        var details = $(".js-agent-details:visible");
-        var right = $(".js-right-agent");
-        var left = $(".js-left-agent");
+      var photo = $(".js-agent-photo:visible");
+      var details = $(".js-agent-details:visible");
+      var right = $(".js-right-agent");
+      var left = $(".js-left-agent");
 
-        switch (layout) {
-            case "0":
-                photo.before(details);
-                right.css("visibility", "visible").removeClass("js-hidden-empty");
-                break;
-            case "1":
-                details.before(photo);
-                right.css("visibility", "hidden").addClass("js-hidden-empty");
-                break;
-        }
-   },
+      switch (layout) {
+          case "0":
+              photo.before(details);
+              right.css("visibility", "visible").removeClass("js-hidden-empty");
+              break;
+          case "1":
+              details.before(photo);
+              right.css("visibility", "hidden").addClass("js-hidden-empty");
+              break;
+      }
+    },
    "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
    '<tr>' +
     '<td>' +
@@ -388,14 +408,15 @@ var template = {
 '                     <tr>' +
 '                        <td width="65%" height="520" style="background:#ccc"  class="js-big-image js-drop-zone">' +
 '                        </td>' +
-  '                      <td width="2%">&nbsp;' +
-  '                    </td>' +
-'                        <td width="33%">' +
+'                        <td width="33%" style="padding-left:7px;">' +
 '                           <table width="100%" border="0" cellpadding="0" cellspacing="0">' +
 '                              <tr>' +
 '                                 <td  width="100%" height="260"  style="background:#ccc" class="js-big-image js-drop-zone">' +
 '                                 </td>' +
 '                              </tr>' +
+                               '<tr>'+
+                                '<td height="6" style="line-height:3px; font-size:3px;" width="100%"></td>'+
+                              '</tr>'+
 '                              <tr>' +
 '                                 <td style="padding-top:5px;background:#ccc" width="100%" height="260" class="js-big-image js-drop-zone">' +
 '                                 </td>' +
@@ -419,7 +440,7 @@ var template = {
 '               <td valign="top"  style="padding:0 30px;padding-top:10px">' +
 '                  <table  valign="top" width="100%" border="0" cellpadding="0" cellspacing="0" style="text-align:justify;font-size:20px">' +
 '                     <tr>' +
-'                        <td  valign="top" class="js-property-description">' +
+'                        <td style="line-height: 26px; font-size: 36px; color: #858585; font-family: &#39;Helvetica Neue&#39;,&#39;Helvetica, Arial, sans-serif&#39;; font: normal 22px &#39;Open Sans&#39;, HelveticaNeue, Helvetica, Arial;" valign="top" class="js-property-description">' +
 '                        </td>' +
 '                     </tr>' +
 '                  </table>' +
@@ -445,12 +466,30 @@ var template = {
       '            <table valign="top" width="100%" border="0" cellpadding="0" cellspacing="0">' +
       '               <tr>' +
       '                  <td>' +
-'                     <table class="js-edit-text edit-text" type="custom" valign="top" width="100%" border="0" cellpadding="0" cellspacing="0">' +
+'                     <table class="js-edit-text edit-text" type="custom" id="edit1" valign="top" width="100%" border="0" cellpadding="0" cellspacing="0">' +
                       '<tr class="js-property-details">'+
                       '</tr>'+
                       ' </table>'+
             '</td>' +
   '                   </tr>' +
+                          ' <tr>' +
+          '                  <td style="padding-top:46px">' +
+    '                         <table class="js-edit-text edit-text" type="custom" id="edit2" valign="top" width="100%" border="0" cellpadding="0" cellspacing="0">' +
+                             ' <tr>' +
+          '                  <td style="padding-left:182px;">' +
+    '                         <table  width="100%" border="0" cellpadding="0" cellspacing="0">' +
+                          
+                          '<tr class="js-property-details1" style="padding-left:70px">'+
+                          '</tr>'+
+                          ' </table>'+
+                          
+                '</td>' +
+      '                   </tr>' +
+
+                          ' </table>'+
+                          
+                '</td>' +
+      '                   </tr>' +
   '                            <tr>' +
 '                               <td>&nbsp;</td>' +
 '                            </tr>' +

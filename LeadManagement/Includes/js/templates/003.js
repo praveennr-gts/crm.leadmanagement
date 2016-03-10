@@ -257,6 +257,7 @@ var template = {
                     '<input class="js-radio-select" type="radio" name="option" option="0" value="In Contract"><label style="margin: 0 4px; vertical-align: text-bottom;">In Contract</label>' +
                     '<input class="js-radio-select" type="radio" name="option" option="1" value="Active"><label style="margin: 0 4px; vertical-align: text-bottom;">Active</label>' +
                     '<input class="js-radio-select" type="radio" name="option" option="2" value="Pending"><label style="margin: 0 4px; vertical-align: text-bottom;">Pending</label>' +
+                    '<input class="js-radio-select" type="radio" name="option" option="3" value="Sold"><label style="margin: 0 4px; vertical-align: text-bottom;">Sold</label>' +
                 '</div>' +
                 '<div class="wrap-btn">' +
                     '<button type="button" class="js-cancel-editing btn btn-default">Cancel</button>' +

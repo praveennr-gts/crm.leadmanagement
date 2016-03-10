@@ -183,7 +183,7 @@
 					  					<span class="inside-object text" style="margin-top: 0; width: 40%; height: 47%; float:left; margin-left: 1%; margin-top: 2%;"></span>
 				  					</div>
 					  				<span class="inside-object text" style="height: 22%;"></span>	
-				  				</figure>WarrenLewis
+				  				</figure>Show sheet 2
 				  				<div class="dimensions">11" x 17"</div>
 				  			</a>  			
 				  			
