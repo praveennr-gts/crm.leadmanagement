@@ -17,7 +17,8 @@ namespace Gabriels.CRM.LeadManagement
                             string DocumentName,
                             string DocumentContent,
                             string DateCreated,
-                            string DateModified
+                            string DateModified,
+                            string DocumentMetaData 
                             )
         {
 
@@ -32,7 +33,8 @@ namespace Gabriels.CRM.LeadManagement
                                                new SqlParameter("@DocumentName", DocumentName),
                                                new SqlParameter("@DocumentContent", DocumentContent),
                                                new SqlParameter("@DateCreated", DateCreated),
-                                               new SqlParameter("@DateModified", DateModified)
+                                               new SqlParameter("@DateModified", DateModified),
+                                               new SqlParameter("@DocumentMetaData", DocumentMetaData )
                                            };
                
 
@@ -62,7 +64,8 @@ namespace Gabriels.CRM.LeadManagement
                             string DocumentName,
                             string DocumentContent,
                             string DateCreated,
-                            string DateModified
+                            string DateModified,
+                            string DocumentMetaData
                             )
         {
 
@@ -74,7 +77,8 @@ namespace Gabriels.CRM.LeadManagement
                                                new SqlParameter("@DocumentName", DocumentName),
                                                new SqlParameter("@DocumentContent", DocumentContent),
                                                new SqlParameter("@DateCreated", DateCreated),
-                                               new SqlParameter("@DateModified", DateModified)
+                                               new SqlParameter("@DateModified", DateModified),
+                                               new SqlParameter("@DocumentMetaData", DocumentMetaData )
                                            };
             try
             {

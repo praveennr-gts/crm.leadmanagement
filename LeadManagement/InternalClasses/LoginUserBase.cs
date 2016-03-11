@@ -2887,7 +2887,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                 Parameters.GetString("DocumentName"),
                                                                 Parameters.GetString("DocumentContent"),
                                                                 Parameters.GetString("DateCreated"),
-                                                                Parameters.GetString("DateModified"));
+                                                                Parameters.GetString("DateModified"),
+                                                                    Parameters.GetString("DocumentMetaData"));
 
                         return new ProcessActionResult
                         {
@@ -2907,7 +2908,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                 Parameters.GetString("DocumentName"),
                                                                 Parameters.GetString("DocumentContent"),
                                                                 Parameters.GetString("DateCreated"),
-                                                                Parameters.GetString("DateModified"));
+                                                                Parameters.GetString("DateModified"),
+                                                                Parameters.GetString("DocumentMetaData"));
 
 
                         if (idlistingdocument > 0)

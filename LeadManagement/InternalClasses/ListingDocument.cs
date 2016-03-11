@@ -16,6 +16,7 @@ namespace Gabriels.CRM.LeadManagement
         public string DocumentContent { get; set; }
         public string DateCreated { get; set; }
         public string DateModified { get; set;  }
+        public string DocumentMetaData { get; set; }
         
 
         #endregion
@@ -30,6 +31,7 @@ namespace Gabriels.CRM.LeadManagement
             DocumentContent = (Record.Table.Columns.Contains("DocumentContent")) ? Convert.ToString(Record["DocumentContent"]) : "";
             DateCreated = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToString(Record["DateCreated"]) : "";
             DateModified = (Record.Table.Columns.Contains("DateModified")) ? Convert.ToString(Record["DateModified"]) : "";
+            DocumentMetaData = (Record.Table.Columns.Contains("DocumentMetaData")) ? Convert.ToString(Record["DocumentMetaData"]) : "";
         }
 
         #endregion
