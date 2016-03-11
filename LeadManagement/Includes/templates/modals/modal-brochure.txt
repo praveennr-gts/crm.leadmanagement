@@ -540,27 +540,32 @@
 	            <!-- STEP 3 -->
 	            <div class="brochure-step-three brochure-step js-brochure-step row" active="false">
 	            	<div class="col-md-6 step-three__left">
-	            		<div class="title">Template details:</div>
+	            		<div class="title">Document details:</div>
 
 						<form id="templateDetails">
 							<div id="templateEmailSettings">
 		                        <div class="row">
-			                        <div class="col-lg-6">
+			                        <div class="col-lg-12">
 			                            <div class="form-group">
-			                                <label>Name:</label>
+			                                <label>Document Name:</label>
 			                                <input type="text" placeholder="Template Name" name="Name" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Name is required!" />
 			                            </div>
 			                        </div>
-		                            <div class="col-lg-6">
-		                                <div class="form-group">
-		                                    <label>Subject:</label>
-		                                    <input type="text" placeholder="Subject" name="Subject" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Subject is required!" />
-		                                </div>
-		                            </div>
+		                            <input type="hidden" name="Subject"/>
 		                    	</div>    
 	                    	</div>
                     	</form>
-
+                    	<br>
+                    	<!--<div class="title">Output options:</div>-->
+                    	<div id="pdfRendered"></div>
+                    	<div class="output-options">
+                    		<button type="button" class="btn btn-default js-view-pdf" disabled>View PDF<span/></button>
+                    		<button type="button" class="btn btn-default js-email-pdf" disabled>Email PDF</button>
+                    		<button type="button" class="btn btn-default js-download-pdf">Download PDF<span/></button>
+                    		<button type="button" class="btn btn-default js-preview-print">View Proof</button>
+                    		<button type="button" class="btn btn-default" disabled>Email Proof</button>
+                    		{{#enablePremiumBrochureProcessing}}{{/enablePremiumBrochureProcessing}}
+                    	</div>
 	            	</div>
 	            	<div class="col-md-6 step-three__right">
 	            		<div class="preview js-preview-three"></div>
@@ -572,14 +577,7 @@
             <div class="modal-footer js-brochure-footer">
                 <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
                 <button type="button" class="btn btn-blue disabled brochure-next-step js-next-step">Next Step</button>
-                {{#enablePremiumBrochureProcessing}}
-                <button type="button" class="btn btn-blue brochure-preview-print js-download-pdf">Download PDF<span/></button>
-                <!--button type="button" class="btn btn-blue brochure-preview-print js-share-pdf">Share PDF<span/></button-->
-				<!--button type="button" class="btn btn-blue brochure-preview-print js-email-pdf">Email PDF<span/></button-->
-				{{/enablePremiumBrochureProcessing}}
-                {{^enablePremiumBrochureProcessing}}
-				<button type="button" class="btn btn-blue brochure-preview-print js-preview-print">Preview Print</button>
-				{{/enablePremiumBrochureProcessing}}
+                <button type="button" class="btn btn-blue brochure-save-document js-save-document">Save Document</button>
                 <button type="button" class="btn btn-blue btn-submit brochure-save-template js-save-template">Save as template</button>
             </div>
         </div>

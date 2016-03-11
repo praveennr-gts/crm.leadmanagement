@@ -42,6 +42,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     generateBrochure.textEditorStorage = '';
     generateBrochure.currentTemplateId = '';
     generateBrochure.keptSections = '';
+    generateBrochure.edit = false;
 
     //modal parameters
     var settings = '';
@@ -58,13 +59,15 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         });
     };
 
-    generateBrochure.render = function (listingData, agentData, agentDataCustom) {
+    generateBrochure.render = function (listingData, agentData, agentDataCustom, edit) {
         var me = this;
 
         me.listingData = listingData;
         me.agentData = agentData;
         me.agentDataCustom = agentDataCustom;
         me.moveFirst(me.agentData, me.agentDataCustom);
+
+        me.edit = (edit != undefined) ? true : false; 
         var modal = UIManager.loadModal('modal-brochure',
             {
                 id: agentData.IdWebsite,
@@ -260,6 +263,10 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
         $(".js-download-pdf").on('click', function () {
             me.downloadPdf();
+        });
+
+        $(".js-save-document").on('click', function () {
+            me.saveDocument();
         });
 
         $(".js-share-pdf").on('click', function (e) {
@@ -1068,6 +1075,30 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             } else {
                 //TODO for Radu: Add exclamation mark to the right of the bottom panel and display the error message.
             }
+        });
+    };
+
+    generateBrochure.saveDocument = function(){
+        var me = this;
+        var content = getBrochureContent();
+
+        api.addListingDocument({ 
+            idlisting: me.listingData.IdListing,
+            iddocumenttype: (me.StepOne.currentDocument == 0) ? 10 : 20, //0/10 flyer ,1/20 newsletter
+            iddocumenttemplate: me.currentTemplateId,
+            documentName: me.modal.find('input[name="Name"]').val(),
+            documentContent: content
+            }, function (data) {
+                if (data.Status) {
+                    Growl.success({ title: "Success", text: data.Message});
+                    //close modal
+                    me.modal.find('button.close').trigger('click');
+                    //update listing documents table
+                    var oTable = $(".js-listing-documents table").DataTable();
+                        oTable.ajax.reload();
+                } else {
+                    Growl.error({ title: "Error", text: data.Message});
+                };
         });
     };
 

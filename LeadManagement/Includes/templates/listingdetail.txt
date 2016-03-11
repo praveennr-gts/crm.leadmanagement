@@ -60,7 +60,7 @@
                     </div>
                 {{/enableShowings}}
                 <div class="col-sm-2 action-nav-button">
-                    <a href="javascript:void(0);" id="btn_generateBrochure">                      
+                    <a id="btn_generateBrochure">                      
                         <span>Generate Brochure</span>
                     </a>
                     <span class="triangle-button grey"><i class="icon-file"></i></span>
@@ -192,5 +192,15 @@
             {{/subsections}}
         </ul>
     {{/sections}}
+</script>
+<%={{ }}=%>
+
+{{=<% %>=}}
+<script type="text/mustache-template" id="order-print-list">
+    <ul class="order-details">
+    {{#items}}
+        <li class="row"><div class="name col-lg-3">{{name}} :</div><div class="value col-lg-9">{{value}}</div></li>
+    {{/items}}
+    </ul>
 </script>
 <%={{ }}=%>

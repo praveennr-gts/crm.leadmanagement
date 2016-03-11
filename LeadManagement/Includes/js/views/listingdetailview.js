@@ -1,5 +1,5 @@
-define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "modals/calendar-manager", "modals/workflow-manager", "modals/showing-manager", "modals/generate-brochure", "modals/upload-protected-manager", "modals/deal-manager", "modals/listing-notes", "backbone", "sapling", "zabuto-calendar"],
- function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManager, workflowManager, showingManager, generateBrochure, protectedUpload, dealManager, notesManager) {
+define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "modals/calendar-manager", "modals/workflow-manager", "modals/showing-manager", "modals/generate-brochure", "modals/order-prints", "modals/upload-protected-manager", "modals/deal-manager", "modals/listing-notes", "backbone", "sapling", "zabuto-calendar"],
+function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManager, workflowManager, showingManager, generateBrochure, orderPrints, protectedUpload, dealManager, notesManager) {
      return Backbone.View.extend({
          el: "#mainContentView",
 
@@ -34,6 +34,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              var getListingCalendarEvents = $.proxy(this.getListingCalendarEvents, this);
              var getListingImpressions = $.proxy(this.getListingImpressions, this);
              var showListingExpenses = $.proxy(this.showListingExpenses, this);
+             var showListingDocuments = $.proxy(this.showListingDocuments, this);
 
              api.getListing({ "idlisting": api.getViewCache("idListing"), type: api.getViewCache("listingType") }, function (response) {
                  if (response.Status) {
@@ -155,7 +156,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                              $('<img src="' + 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl=' + encodeURIComponent(listingResult.Photos[i].Value) + '"/>');
                          };
 
-
+                         showListingDocuments();
                      });
 
                  }
@@ -309,7 +310,11 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              "click #btn_workflow": "addDripCampaign",
              "click .edit-event": "editEvent",
              "click #btn_addEvent": "addListingCalendarEvent",
-             "click #btn_editListing": "editListing"
+             "click #btn_editListing": "editListing",
+             "click .js-delete-document": "deleteDocument",
+             "click .js-order-print": "orderPrints",
+             "click .js-edit-document": "generateBrochure"
+
          },
 
          editListing: function () {
@@ -393,8 +398,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
 
                  $('.js-sortable').sortable({ items: ".image" });
              }
-
-
          },
          generateImage: function (val, file) {
 
@@ -664,6 +667,59 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                      
                  };
              });
+         },
+         showListingDocuments: function(){
+            var listingData = UIManager.getTemplate({ path: "misc/", template: "listingdocuments", data: '' });
+            $("#Documents").html(listingData);
+
+            $("#Documents").find(".js-listing-documents table").DataTable({
+                "autoWidth": false,
+                "lengthChange": false,
+                "language": {
+                    "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                    "emptyTable": "<span> No listing documents found ...</span>"
+                },
+                "pagingType": "full_numbers",
+                "dom": "t<\"table-footer\"ip>",
+                "pageLength": 5,
+                "ajax": function (data, callback) {
+                    api.getListingDocuments({ idlisting:api.getViewCache("idListing")}, function (response) {
+                        if (response.Status) {
+                            var result = response.Data.listingDocuments;
+                            api.setViewCache("listingDocuments", result);
+                            callback({ "data": result });
+                        }
+                  })
+                },
+                "columns": [
+                    { "data": "DocumentName" },
+                    { "data": null }
+                ],
+                "columnDefs": [
+                    { "className": "actions-wrap", "orderable": false, "targets": [1] }
+                ],
+                "rowCallback": function (nRow, aData) {
+                    $('td:eq(0)', nRow).html(aData.DocumentName);
+                    $('td:eq(1)', nRow).html('<button class="tip btn btn-green js-edit-document" disabled title="Edit" data-id="' + aData.IdDocument + '"><i class="icon-edit"/></button>' + 
+                                             '<button class="tip btn btn-blue js-order-print" title="Order prints" data-id="' + aData.IdDocument + '"><i class="icon-print"></i></button>' +
+                                             '<button class="tip btn btn-red js-delete-document" title="Delete" data-id="' + aData.IdDocument + '"><i class="icon-trash"></i></button>');
+                },
+                "footerCallback": function (thead, data, start, end, display) {
+                    $(".js-document-count").html(display.length);
+                }
+            });
+         },
+         deleteDocument: function(e){
+            api.deleteListingDocument({ iddocument: $(e.currentTarget).data('id')}, function (data) {
+                if (data.Status) {
+                    Growl.success({ title: "Success", text: data.Message});
+                } else {
+                    Growl.error({ title: "Error", text: data.Message});
+                };
+            });
+            //update listing documents table
+            var oTable = $(".js-listing-documents table").DataTable();
+                oTable.ajax.reload();
          },
          editEvent: function (e) {
 
@@ -1205,9 +1261,24 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
              printShowingWindow.document.write(content);
          },
 
+         getDocumentData:function(e){
+            var id = $(e.currentTarget).data("id"), obj;
+            obj = void 0 != id ? api.getViewCache("listingDocuments").filter(function(i) {
+                return i.IdDocument == $(e.currentTarget).data("id") ? i : void 0
+            })[0] : void 0;
+            return obj;
+         },
 
-         generateBrochure: function () {
-             generateBrochure.render(api.getViewCache("listingData"), api.getViewCache("agentContactInfo"), api.getViewCache("agentContactInfoCustom"));
+         generateBrochure: function (e) {
+            var documentData = $.proxy(this.getDocumentData, this);
+            generateBrochure.render(api.getViewCache("listingData"), api.getViewCache("agentContactInfo"), api.getViewCache("agentContactInfoCustom"), documentData(e));
+            return false;
+         },
+
+         orderPrints: function (e) {
+            var documentData = $.proxy(this.getDocumentData, this);
+            orderPrints.render(documentData(e), api.getViewCache("agentContactInfo"));
+            return false;
          }
      });
  });

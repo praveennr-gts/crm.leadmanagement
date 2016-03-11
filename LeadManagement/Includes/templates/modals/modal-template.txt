@@ -135,6 +135,20 @@
                             </div>
                         </div>
                     </div>
+                    <div class="theme js-theme col-lg-4 col-md-6 col-sm-6 theme-4" data-id="004">
+                        <div class="row wrap-theme">
+                                <div class="col-lg-6">
+                                    <div class="placeholder js-theme-image"></div>
+                                </div>
+                                <div class="col-lg-6">
+                                    <div class="description-wrapper">
+                                        <h5 data-id="004">Art & Home</h5>
+                                        <div class="description"><b>Issue:</b> February 2016 - March 2016<br><b>Decription:</b> header, main section with photo and description, two sub-sections and footer</div>
+                                    </div>
+                                    <button type="button" class="btn btn-gray js-select-theme">Select</button>
+                                </div>
+                        </div>
+                    </div>
                     <div class="preview-panel aside">
                         <a class="collapse js-collapse">
                             <i class="icon-chevron-left"></i>
