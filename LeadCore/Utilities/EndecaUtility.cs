@@ -187,6 +187,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
                                                          Levels.Select(Level => String.Format("Level={0}", Level)).
                                                              ToArray()));
             string eqlLanguage = String.Format("(Language = \"{0}\")", Language.ToUpper());
+            string eqlTypeKey = "(TypeKey = \"R\")";
             string eqlMatchesTerm = String.Format("(endeca:matches(., \"SuggestFull\", \"{0}*\", \"all\"))",
                                                   Term.ToUpper().Replace(" ", "-"));
             
@@ -197,8 +198,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
             //string eqlExpression = String.Format("collection()/record[{0} and {1} and {2} and {3} and {4}]", eqlLevels,
             //                                     eqlLanguage, eqlMatchesTerm, eqlMatchesForExactBeg, eqlLimitByCountry);
 
-            string eqlExpression = String.Format("collection()/record[{0} and {1} and {2} and {3}]", eqlLevels,
-                                                 eqlLanguage, eqlMatchesTerm, eqlMatchesForExactBeg);
+            string eqlExpression = String.Format("collection()/record[{0} and {1} and {2} and {3} and {4}]", eqlLevels,
+                                                 eqlLanguage, eqlMatchesTerm, eqlMatchesForExactBeg, eqlTypeKey );
             try
             {
                  ENEQuery eneQuery = new ENEQuery
