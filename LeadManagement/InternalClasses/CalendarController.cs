@@ -124,6 +124,8 @@ namespace Gabriels.CRM.LeadManagement
                 if (eventResult != null)
                 {
                     events.AddRange(from DataRow record in eventResult.Tables[0].Rows select new CalendarEvent(record));
+                    //changes to Google Sync - now we return all events, for .net lets filter to only active events
+                    events = events.Where(R => R.IdEventStatus > 0).ToList();
                 }
 
             }
