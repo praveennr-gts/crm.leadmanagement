@@ -2687,7 +2687,8 @@ namespace Gabriels.CRM.LeadManagement
                                                         Parameters.GetInt("IdDealSide"),
                                                         Parameters.GetInt("IdAgentBuy"),
                                                         Parameters.GetString("IdAgentList"),
-                                                        IdUser
+                                                        IdUser,
+                                                        Parameters.GetIntOrNull("IdDealType")
 
                             );
                         return new ProcessActionResult
@@ -2714,7 +2715,8 @@ namespace Gabriels.CRM.LeadManagement
                                                            Parameters.GetString("IdAgentBuy"),
                                                            Parameters.GetString("IdAgentList"),
                                                            Parameters.GetDoubleOrNull("CommissionBuy"),
-                                                           Parameters.GetDoubleOrNull("CommissionList")
+                                                           Parameters.GetDoubleOrNull("CommissionList"),
+                                                           Parameters.GetIntOrNull("IdDealType")
                             );
                         return new ProcessActionResult
                                    {

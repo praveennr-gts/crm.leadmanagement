@@ -2,7 +2,7 @@
     var dealManager = {};
     var loaded = false;
     var dealStatus = api.getDealStatus();
-
+    var dealType = [{ "Key": "Sales", "Value": 10 }, { "Key": "Rentals", "Value": 20}];
     dealManager.editDeal = function (IdDeal, settings, callback) {
 
         var modalCallback = function (formData, modalComplete) {
@@ -27,7 +27,7 @@
             ClosingDate: ""
         };
         modalDefaults = $.extend({ title: "Edit Deal" }, modalDefaults, settings);
-
+        console.log(modalDefaults);
         loadModal(settings, modalDefaults, modalCallback);
 
         /*if (modalDefaults.idlead && modalDefaults.leadName) {
@@ -77,7 +77,7 @@
     };
 
     function loadModal(settings, modalDefaults, modalCallback) {
-        var modal = UIManager.loadModal('modal-add-deal', { status: dealStatus }, modalDefaults, modalCallback);
+        var modal = UIManager.loadModal('modal-add-deal', { status: dealStatus, type: dealType }, modalDefaults, modalCallback);
         modal.find(".uniform").uniform();
         if (!modal.loaded) {
             $('.form_datetime').datetimepicker('setStartDate', null);

@@ -25,7 +25,8 @@ namespace Gabriels.CRM.LeadManagement
                             int IdDealSide,
                             int IdAgentBuy,
                             string IdAgentList,
-                            string IdUser
+                            string IdUser,
+                            int? IdDealType
                             )
         {
             
@@ -49,7 +50,8 @@ namespace Gabriels.CRM.LeadManagement
                                                    new SqlParameter("@IdDealSide", IdDealSide),
                                                    new SqlParameter("@IdAgentBuy ", IdAgentBuy),
                                                    new SqlParameter("@IdAgentList", IdAgentList),
-                                                   new SqlParameter("@CreatedBy", IdUser)
+                                                   new SqlParameter("@CreatedBy", IdUser),
+                                                   new SqlParameter("@IdDealType", IdDealType)
                                                };
             
                 rowsAffected = 0;
@@ -81,7 +83,8 @@ namespace Gabriels.CRM.LeadManagement
                             string IdAgentBuy,
                             string IdAgentList,
                             double? CommissionBuy,
-                            double? CommissionList
+                            double? CommissionList,
+                            int? IdDealType
                             )
         {
 
@@ -109,6 +112,7 @@ namespace Gabriels.CRM.LeadManagement
                                                new SqlParameter("@AddressDisplay", DisplayAddress),
                                                new SqlParameter("@IdListing", IdListing),
                                                new SqlParameter("@IdDealStatus", IdDealStatus),
+                                               new SqlParameter("@IdDealType", IdDealType),
                                                new SqlParameter("@IdLead", IdLead),
                                                new SqlParameter("@ListingPrice", ListingPrice),
                                                new SqlParameter("@MLSId", MLSId),

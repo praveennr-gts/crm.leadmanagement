@@ -437,6 +437,7 @@
                         ContractPrice: formatMoney(dealInfo.ContractPrice, 0, ""),
                         ClosingDate: getShortDateString(new Date(dealInfo.ClosingDate)),
                         iddealstatus: dealInfo.IdDealStatus,
+                        iddealtype:dealInfo.IdDealType,
                         source: "dealdetailview"
                     };
                     dealManager.editDeal(api.getViewCache("idDeal"), settings, getDealData);

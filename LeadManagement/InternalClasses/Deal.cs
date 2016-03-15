@@ -32,7 +32,7 @@ namespace Gabriels.CRM.LeadManagement
        public string PropertyThumbnail { get; set; }
        public string SeoURL { get; set; }
        public int IdDealStatus { get; set; }
-
+       public int IdDealType { get; set; }
         #endregion
        #region constructor
            public Deal( DataRow Record, string WebsiteUrl)
@@ -49,6 +49,7 @@ namespace Gabriels.CRM.LeadManagement
                MLSId = (Record.Table.Columns.Contains("MLSId")) ? Convert.ToString(Record["MLSId"]) : "";
                PropertyThumbnail = (Record.Table.Columns.Contains("PropertyThumbnail")) ? Convert.ToString(Record["PropertyThumbnail"]) : "";
                IdDealSide = (Record.Table.Columns.Contains("IdDealSide")) ? Convert.ToInt32(Record["IdDealSide"]) : 0;
+               
                switch (IdDealSide)
                { 
                    case 1:
@@ -62,6 +63,7 @@ namespace Gabriels.CRM.LeadManagement
                        break;
 
                }
+               IdDealType = (Record.Table.Columns.Contains("IdDealType")) ? Convert.ToInt32(Record["IdDealType"]) : 10;
                IdDealStatus = (Record.Table.Columns.Contains("IdDealStatus")) ? Convert.ToInt32(Record["IdDealStatus"]) : 0;
                ClosingDate = (Record.Table.Columns.Contains("ClosingDate")) ? Convert.ToString(Record["ClosingDate"]) : "";
 
