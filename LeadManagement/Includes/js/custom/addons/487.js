@@ -48,7 +48,7 @@
     };
     leadmanagerview.loadCustomAdvancedSearch = function (leadsTableHeader, oTable) {
         api.getReferralAgents({}, function (response) {
-            
+
             var advancedoptions = {
                 "leadtype": api.getLeadType(),
                 "leadflag": api.getLeadFlag(),
@@ -143,6 +143,9 @@
     };
     //END LEADMANAGER
     var leaddetailview = {};
+    leaddetailview.init = function () {
+        api.setViewCache("showExtraInfoOtherFields", true);
+    };
     leaddetailview.addCustomLeadData = function (result) {
 
         var referralAgent = "";
@@ -181,6 +184,29 @@
                         '<td>' + country + '</td>' +
                             '</tr>';
         $(".dataTable").append(html);
+
+        var otherinfo = result.ExtraInfoOther.filter(function (ele) {
+            return ele.othername != "otherreferralagents" && ele.othername != "othercountry";
+        });
+
+        if (otherinfo.length > 0) {
+            html = "";
+            if (otherinfo.length % 2 == 1) {
+                otherinfo.push({ "othername": "", "othervalue": "" });
+            }
+
+            for (var i = 0; i < otherinfo.length; i += 2) {
+                html += '<tr>' +
+                            '<td class="blue"><div class="bold">' + otherinfo[i].othername + '</div></td>' +
+                            '<td><div>' + otherinfo[i].othervalue + '</div></td> ' +
+                            '<td class="blue"><div class="bold">' + otherinfo[i+1].othername + '</div></td>' +
+                            '<td>' + otherinfo[i+1].othervalue + '</td>' +
+                         '</tr>';
+                
+            }
+            $(".dataTable").append(html);
+        }
+
 
 
     };
