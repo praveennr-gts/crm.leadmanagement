@@ -87,7 +87,7 @@
                         <div class="col-lg-4">
                           <div class="form-group">
                             <label>Expiration Date</label>
-                            <input class="js-calendar full validate[required,future[now]]" type="text" name="Expiration Date" data-prompt-position="topLeft" data-errormessage-value-missing="Expiration date is required!"/>
+                            <input class="js-calendar full validate[required]" type="text" name="Expiration Date" data-prompt-position="topLeft" data-errormessage-value-missing="Expiration date is required!"/>
                           </div>
                         </div>
                         <div class="col-lg-2">
