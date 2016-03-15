@@ -6,6 +6,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Xml.Serialization;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using System.Data;
@@ -315,7 +316,34 @@ namespace Gabriels.CRM.LeadManagement
             }
             return null;
         }
-        
+
+
+        public static string ToXML<T>(T ObjectToSerialize)
+        {
+            var stringwriter = new System.IO.StringWriter();
+            Type t = typeof(T);
+            var serializer = new XmlSerializer(t);
+            serializer.Serialize(stringwriter, ObjectToSerialize);
+            return stringwriter.ToString();
+        }
+
+        public static string Serialize<T>(T ObjectToSerialize)
+        {
+            string serializedObject = "";
+            JavaScriptSerializer serializer = new JavaScriptSerializer { MaxJsonLength = Int32.MaxValue };
+            try
+            {
+                Type t = typeof(T);
+                serializedObject = serializer.Serialize(ObjectToSerialize);
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("LeadManagementHelper Serialize<{0}>", typeof(T).Name), ex));
+            }
+            return serializedObject;
+        }
+
         public static string Serialize<T>(T ObjectToSerialize, IEnumerable<string> PropNames)
         {
             string serializedObject = "";
@@ -323,7 +351,13 @@ namespace Gabriels.CRM.LeadManagement
             try
             {
                 Type t = typeof(T);
-                List<PropertyInfo> prop = PropNames.Select(t.GetProperty).ToList();
+                List<PropertyInfo> prop = t.GetProperties().ToList();
+                if(PropNames!=null)
+                {
+                    prop = PropNames.Select(t.GetProperty).ToList();
+                }
+                
+                
                 serializedObject = serializer.Serialize(prop.ToDictionary(P => P.Name, P => P.GetValue(ObjectToSerialize, null)));
 
             }

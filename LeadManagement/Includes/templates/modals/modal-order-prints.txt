@@ -20,7 +20,7 @@
                 <h5>{{title}}</h5>
             </div>
            <div class="modal-body">
-                  <form id="" class="">
+                  <form id="form_orderPrint">
                   <div class="row">
                     <div class="col-lg-6">
 
@@ -81,19 +81,19 @@
                         <div class="col-lg-6">
                           <div class="form-group">
                             <label>Card Number</label>
-                            <input class="full validate[required]" autocomplete="off" maxlength="16" type="text" name="Card Number" data-prompt-position="topLeft" data-errormessage-value-missing="Card Number is required!"/> 
+                            <input class="full validate[required,creditCard]" autocomplete="off" maxlength="16" type="text" name="Card Number" data-prompt-position="topLeft" data-errormessage-value-missing="Card Number is required!"/> 
                           </div>
                         </div>
                         <div class="col-lg-4">
                           <div class="form-group">
                             <label>Expiration Date</label>
-                            <input class="js-calendar full validate[required]" type="text" name="Expiration Date" data-prompt-position="topLeft" data-errormessage-value-missing="Expiration date is required!"/>
+                            <input class="js-calendar full validate[required,future[now]]" type="text" name="Expiration Date" data-prompt-position="topLeft" data-errormessage-value-missing="Expiration date is required!"/>
                           </div>
                         </div>
                         <div class="col-lg-2">
                           <div class="form-group">
                             <label>CVV</label>
-                            <input class="full validate[required]" autocomplete="off" maxlength="3" type="text" name="CVV" data-prompt-position="topLeft" data-errormessage-value-missing="CVV code is required!"/>
+                            <input class="full validate[required, minSize[3], maxSize[4]]" autocomplete="off" maxlength="4" type="text" name="CVV" data-prompt-position="topLeft" data-errormessage-value-missing="CVV code is required!"/>
                           </div>
                         </div>
                       </div>
@@ -191,26 +191,27 @@
                           <input class="full" type="text" name="Document ID" value="{{IdDocument}}" readOnly="true"/>  
                         </div>
                       </div>
-                      <div class="row">
-                        <div class="col-lg-4">
-                          <div class="form-group">
-                            <label>File Type</label>
-                            <input class="full" type="text" name="File Type" value=".pdf" readOnly="true"/>
-                          </div>
+                        <div class="row">
+                            <div class="col-lg-4">
+                                <div class="form-group">
+                                    <label>File Type</label>
+                                    <input class="full" type="text" name="File Type" value=".pdf" readOnly="true"/>
+                                </div>
+                            </div>
+                            <div class="col-lg-4">
+                                <div class="form-group">
+                                    <label>Pages</label>
+                                    <input class="full" type="text" name="Pages" value="undefined" readOnly="true"/>
+                                </div>
+                            </div>
+                            <div class="col-lg-4">
+                                <div class="form-group">
+                                    <label>Published</label>
+                                    <input class="full" type="text" name="Published" value="{{DateModified}}" readOnly="true"/>
+                                </div>
+                            </div>
                         </div>
-                        <div class="col-lg-4">
-                          <div class="form-group">
-                            <label>Pages</label>
-                            <input class="full" type="text" name="Pages" value="undefined" readOnly="true"/>
-                          </div>
-                        </div>
-                        <div class="col-lg-4">
-                          <div class="form-group">
-                            <label>Published</label>
-                            <input class="full" type="text" name="Published" value="{{DateModified}}" readOnly="true"/>
-                          </div>
-                        </div>
-                      </div>
+                        <input type="hidden" name="IdDocument" value = "{{IdDocument}}">
                       {{/documentDetails}}
                       <div class="row">
                         <div class="col-lg-12">

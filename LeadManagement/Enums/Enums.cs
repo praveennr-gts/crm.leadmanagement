@@ -262,7 +262,8 @@
         UpdateListingNote,
         AddListingDocument,
         UpdateListingDocument,
-        DeleteListingDocument
+        DeleteListingDocument,
+       ProcessPrintBrochurePayment
     }
 
     

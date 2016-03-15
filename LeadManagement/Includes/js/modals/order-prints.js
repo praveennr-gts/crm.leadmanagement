@@ -2,31 +2,51 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     var orderPrints = {};
 
     orderPrints.validation = false;
-
     //modal parameters
     var settings = '';
     var modalDefaults = '';
     var modalCallback = function (formData, modalComplete) {
-        //var params = $.extend({ "Body": '' }, formData);
+        var cvv = formData["CVV"];
+        var ccardNumber = formData["Card Number"];
+        var ccardExpDate = formData["Expiration Date"];
+        ccardExpDate = ccardExpDate.replace("/", "");
+        var ammount = 0.1 * formData["Ship Quantity"];
+        var idDocument = formData["IdDocument"];
 
-        /*api.test(params, function (result) {
+        delete formData["CVV"];
+        delete formData["Card Number"];
+        delete formData["Expiration Date"];
+
+
+        var params = { "Body": '',
+            "idDocument":idDocument,
+            "ccardCVV": cvv,
+            "ccardNumber": ccardNumber,
+            "ccardExpDate": ccardExpDate,
+            "ammount": ammount,
+            "orderMetaData": JSON.stringify(formData)
+        };
+        api.processPrintBrochurePayment(params, function (result) {
             modalComplete(result);
-            if (result.Status) {
 
-            }
+        });
+        /*api.test(params, function (result) {
+        modalComplete(result);
+        if (result.Status) {
+
+        }
         });*/
     };
 
     orderPrints.render = function (source, agent) {
         var me = this;
-
         var modal = UIManager.loadModal('modal-order-prints',
             {
                 title: 'Order Prints',
                 documentDetails: source,
                 agentInformation: agent
             },
-            modalDefaults, modalCallback);
+            modalDefaults, modalCallback, true);
 
         me.handleRadioButtons(modal);
         me.calendar(modal);
@@ -37,7 +57,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         }*/
     };
 
-    orderPrints.handleRadioButtons = function(modal){
+    orderPrints.handleRadioButtons = function (modal) {
         var radioOne = modal.find('.js-icheck-one'), val;
 
         //set default to 'business' for radio two
@@ -45,7 +65,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         radioOne.iCheck('disable');
 
         //enable and change radio state only when ship quantity is != from 0
-        modal.find('.js-ship-quantity').on('input change', function(){
+        modal.find('.js-ship-quantity').on('input change', function () {
             if ($(this).val() == 0) {
                 radioOne.iCheck('uncheck');
                 radioOne.iCheck('disable');
@@ -57,20 +77,20 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         });
 
         //we need to know if any radio button was clicked in order to set the default to #radio-1
-        radioOne.on('ifClicked', function(event){
+        radioOne.on('ifClicked', function (event) {
             val = true;
         });
     };
 
-    orderPrints.calendar = function(modal){
+    orderPrints.calendar = function (modal) {
         modal.find(".js-calendar").datetimepicker({
             format: "mm/yy",
-            startView: "year", 
+            startView: "year",
             minView: "year"
         });
     };
 
-    orderPrints.bindEvents = function(modal, source){
+    orderPrints.bindEvents = function (modal, source) {
         var me = this;
 
         modal.find(".js-view-proof").on('click', function () {
@@ -91,18 +111,21 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         w.document.write(source.DocumentContent);
     };
 
-    orderPrints.partialValidation = function(modal){
+    orderPrints.partialValidation = function (modal) {
         var me = this;
 
-        modal.find("form").validationEngine('attach', {
-          onValidationComplete: function(form, status){
-            if(status && me.validation == false){
-                var html = Mustache.render($('#order-print-list').html(), {'items': modal.find("form").serializeArray()});
-                modal.find(".js-order-details").empty().append(html);
-                modal.find(".js-cover").show(); 
-                me.validation = true;
+        var order = $("#form_orderPrint"); //modal.find("form:first");
+
+        order.validationEngine('attach', {
+            onValidationComplete: function (form, status) {
+                if (status && me.validation == false) {
+                    var html = Mustache.render($('#order-print-list').html(), { 'items': order.serializeArray() });
+                    modal.find(".js-order-details").empty().append(html);
+                    modal.find(".js-cover").show();
+                    me.validation = true;
+                }
+                return status;
             }
-          }  
         });
     };
 

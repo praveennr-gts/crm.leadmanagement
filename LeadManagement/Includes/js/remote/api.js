@@ -24,6 +24,11 @@ define(['config'], function (config) {
 
 
     //---------------------------LISTING DOCUMENTS-------------------------------------------
+    api.processPrintBrochurePayment = function (formData, callback) {
+        var params = $.extend({ }, formData);
+        console.log(params);
+        apiRequest("/ajax/processPayment.aspx", "ProcessPrintBrochurePayment", params, callback);
+    };
     api.addListingDocument = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listingdocuments.aspx", "AddListingDocument", params, callback);
@@ -920,7 +925,7 @@ define(['config'], function (config) {
                 }
 
             }, true);
-            
+
         }
     };
 
