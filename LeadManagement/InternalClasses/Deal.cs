@@ -63,7 +63,7 @@ namespace Gabriels.CRM.LeadManagement
                        break;
 
                }
-               IdDealType = (Record.Table.Columns.Contains("IdDealType")) ? Convert.ToInt32(Record["IdDealType"]) : 10;
+               IdDealType = (Record.Table.Columns.Contains("IdDealType")) ? Convert.ToInt32(Record["IdDealType"]) : 0;
                IdDealStatus = (Record.Table.Columns.Contains("IdDealStatus")) ? Convert.ToInt32(Record["IdDealStatus"]) : 0;
                ClosingDate = (Record.Table.Columns.Contains("ClosingDate")) ? Convert.ToString(Record["ClosingDate"]) : "";
 
