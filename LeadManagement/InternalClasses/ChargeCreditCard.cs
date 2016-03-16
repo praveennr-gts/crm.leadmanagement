@@ -249,11 +249,7 @@ namespace Gabriels.CRM.LeadManagement
 
                                               new PriceItem{Type="8.5x5.5", Range = "100-499", Price = 0.80M },
                                               new PriceItem{Type="8.5x5.5", Range = "500-2999", Price = 0.78M },
-                                              new PriceItem{Type="8.5x5.5", Range = "3000", Price = 0.76M },
-
-                                              new PriceItem{Type="Overnight", Range = "", Price = 15.0M },
-                                              new PriceItem{Type="FedExGround", Range = "", Price = 7.5M },
-                                              new PriceItem{Type="SaturdayFedEx", Range = "", Price = 60.0M },
+                                              new PriceItem{Type="8.5x5.5", Range = "3000", Price = 0.76M }
 
                                           };
 
@@ -261,7 +257,7 @@ namespace Gabriels.CRM.LeadManagement
             string range = "";
             int orderQty = Convert.ToInt32(orderSummary["Ship Quantity"]);
             string type = Convert.ToString(orderSummary["Item Description"]);
-
+            string shipping = Convert.ToString(orderSummary["Shiping Method"]);
             if(type.Contains("8.5\" × 11\"") || type.Contains("11\" × 8.5\""))
             {
                 type = "11x8.5";
@@ -283,11 +279,26 @@ namespace Gabriels.CRM.LeadManagement
                 else if (orderQty >= 100) range = "100-199";
                 else if (orderQty >= 50) range = "50-99";
             }
-
+            
             PriceItem priceItem = pricing.FirstOrDefault(P => P.Range == range && P.Type == type);
             if (!object.Equals(priceItem, default(PriceItem)))
             {
-                return orderQty * priceItem.Price; 
+                decimal subtotal = orderQty * priceItem.Price;
+                //must select shipping 
+                if (shipping.Contains("FedEx Ground"))
+                {
+                    subtotal += 15.0M;
+                }
+                else if (shipping.Contains("FedEx Overnight"))
+                {
+                    subtotal += 7.5M;
+                } else if (shipping.Contains("FedEx Saturday"))
+                {
+                     subtotal += 60.0M;
+                }
+
+                return subtotal;
+
             }
             return 0m;
 
