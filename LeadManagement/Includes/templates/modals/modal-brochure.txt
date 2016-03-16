@@ -204,7 +204,7 @@
 					  				<span class="inside-object text" style="height: 5%;margin-top:0;"></span>	
 				  				</figure>
 				  				<div class="js-name">Property Flyer (4 pages)</div>
-				  				<div class="dimensions">11" x 17"</div>
+				  				<div class="dimensions">11" x 17" (double sided)</div>
 				  			</a>
 
 				  			<a class="flyer-type common-type js-select-type" id="014" type="0" private="288">
@@ -213,7 +213,7 @@
 					  				<span class="inside-object text" style="height: 5%;margin-top:0;"></span>	
 				  				</figure>
 				  				<div class="js-name">Property Flyer (2 pages)</div>
-				  				<div class="dimensions">11" x 17"</div>
+				  				<div class="dimensions">11" x 8.5" (double sided)</div>
 				  			</a>
 				  			
 				  			<a class="flyer-type common-type js-select-type" id="013" type="0" private="288">
