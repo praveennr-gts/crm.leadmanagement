@@ -1,6 +1,5 @@
 ﻿
 using System;
-using Braintree;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadManagement;
 

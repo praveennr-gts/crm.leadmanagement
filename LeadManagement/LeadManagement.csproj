@@ -606,6 +606,7 @@
     <Content Include="Includes\js\templates\014.js" />
     <Content Include="Includes\js\templates\015.js" />
     <Content Include="Includes\js\templates\016.js" />
+    <Content Include="Includes\js\templates\019.js" />
     <Content Include="Includes\js\templates\200.js" />
     <Content Include="Includes\js\templates\201.js" />
     <Content Include="Includes\js\templates\202.js" />
@@ -630,6 +631,7 @@
     <Content Include="Includes\js\templates\components\014.txt" />
     <Content Include="Includes\js\templates\components\015.txt" />
     <Content Include="Includes\js\templates\components\016.txt" />
+    <Content Include="Includes\js\templates\components\019.txt" />
     <Content Include="Includes\js\templates\components\213.txt" />
     <Content Include="Includes\js\templates\components\219.txt" />
     <Content Include="Includes\js\views\calendarmanagerview.js" />
@@ -853,6 +855,7 @@
     <Content Include="Includes\templates\themes\001.txt" />
     <Content Include="Includes\templates\themes\002.txt" />
     <Content Include="Includes\templates\themes\003.txt" />
+    <Content Include="Includes\templates\themes\004.txt" />
     <Content Include="Includes\templates\themes\components\sections-003.txt" />
     <Content Include="Includes\templates\themes\components\sections-common.txt" />
     <Content Include="Includes\templates\themes\style.css" />
