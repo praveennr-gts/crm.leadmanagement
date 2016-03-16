@@ -10,7 +10,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         var ccardNumber = formData["Card Number"];
         var ccardExpDate = formData["Expiration Date"];
         ccardExpDate = ccardExpDate.replace("/", "");
-        var amount = 0.1 * formData["Ship Quantity"];
+        //var amount = 0.1 * formData["Ship Quantity"];
         var idDocument = formData["IdDocument"];
 
         delete formData["CVV"];
@@ -19,22 +19,21 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
 
         var params = { "Body": '',
-            "idDocument":idDocument,
+            "idDocument": idDocument,
             "ccardCVV": cvv,
             "ccardNumber": ccardNumber,
             "ccardExpDate": ccardExpDate,
-            "amount": amount,
+            //"amount": amount,
             "orderMetaData": JSON.stringify(formData)
         };
         api.processPrintBrochurePayment(params, function (result) {
             modalComplete(result);
-
         });
     };
 
     orderPrints.render = function (source, agent) {
         var me = this;
-        
+
         source.DocumentMetaData = JSON.parse(source.DocumentMetaData);
         var modal = UIManager.loadModal('modal-order-prints',
             {
@@ -113,13 +112,31 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
         var order = $("#form_orderPrint"); //modal.find("form:first");
 
+        var orderMetaData = $.extend({}, order.serializeObject());
+        delete orderMetaData["CVV"];
+        delete orderMetaData["Card Number"];
+        delete orderMetaData["Expiration Date"];
+
         order.validationEngine('attach', {
             onValidationComplete: function (form, status) {
                 if (status && me.validation == false) {
-                    var html = Mustache.render($('#order-print-list').html(), { 'items': order.serializeArray() });
-                    modal.find(".js-order-details").empty().append(html);
-                    modal.find(".js-cover").show();
-                    me.validation = true;
+
+                    api.calculatePrintOrderAmount({ "orderMetaData": JSON.stringify(orderMetaData) }, function (response) {
+                        if (response.Status) {
+                            var amount = response.Data.amount;
+                            var items = order.serializeArray();
+                            items.push({ name: "Order Total", value: formatMoney(amount, 0, "", ",", "$") });
+                            var html = Mustache.render($('#order-print-list').html(), { 'items': items });
+                            modal.find(".js-order-details").empty().append(html);
+                            modal.find(".js-cover").show();
+                            me.validation = true;
+                        } else {
+                            //what do we do here...
+                            me.validation = false;
+
+                        }
+
+                    });
                 }
                 return status;
             }

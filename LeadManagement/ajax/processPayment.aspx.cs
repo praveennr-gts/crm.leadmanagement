@@ -17,11 +17,17 @@ namespace LeadManagement.ajax
                 #region CalculatePrintOrderAmount
                 case PageAction.CalculatePrintOrderAmount:
                     {
-                        actionResult = new ProcessActionResult { Status = false, Data = null, Message = "Error processing order form" };
+                        actionResult = new ProcessActionResult { Status = false, Data = null, Message = "Error calculating charged amount. Please review your order form." };
                         try
                         {
                             //check if parameters are valid
-                            actionResult = AuthorizeCreditCard.CalculateChargedAmount(ActionParameters.GetString("orderMetaData"));
+                            decimal amount = AuthorizeCreditCard.CalculateChargedAmount(ActionParameters.GetString("orderMetaData"));
+                            if(amount > 0)
+                            {
+                                actionResult.Status = true;
+                                actionResult.Data = new {amount = amount};
+                                actionResult.Message = "";
+                            }
                         }
                         catch (Exception ex)
                         {

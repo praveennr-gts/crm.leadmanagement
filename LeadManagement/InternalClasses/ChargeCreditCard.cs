@@ -1,6 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
+using System.Linq;
 using AuthorizeNet.Api.Controllers;
 using AuthorizeNet.Api.Contracts.V1;
 using AuthorizeNet.Api.Controllers.Bases;
@@ -26,6 +28,7 @@ namespace Gabriels.CRM.LeadManagement
 
     }
 
+   
     public static class AuthorizeCreditCard
     {
         
@@ -229,9 +232,76 @@ namespace Gabriels.CRM.LeadManagement
 
         }
 
-        public decimal ProcessActionResult CalculateChargedAmount(string OrderMetaData)
+        public static decimal CalculateChargedAmount(string OrderMetaData)
         {
-           return 
+            //serialize into dictionary
+            Dictionary<string, object> orderSummary = (Dictionary<string, object>)LeadManagementHelper.Deserialize(OrderMetaData, typeof(Dictionary<string, object>));
+
+            List<PriceItem> pricing = new List<PriceItem>
+                                          {
+                                              new PriceItem{Type="11x8.5", Range = "50-99", Price = 0.90M },
+                                              new PriceItem{Type="11x8.5", Range = "100-199", Price = 0.78M },
+                                              new PriceItem{Type="11x8.5", Range = "200", Price = 0.70M },
+
+                                              new PriceItem{Type="11x17", Range = "50-99", Price = 2.0M },
+                                              new PriceItem{Type="11x17", Range = "100-199", Price = 1.80M },
+                                              new PriceItem{Type="11x17", Range = "200", Price = 1.60M },
+
+                                              new PriceItem{Type="8.5x5.5", Range = "100-499", Price = 0.80M },
+                                              new PriceItem{Type="8.5x5.5", Range = "500-2999", Price = 0.78M },
+                                              new PriceItem{Type="8.5x5.5", Range = "3000", Price = 0.76M },
+
+                                              new PriceItem{Type="Overnight", Range = "", Price = 15.0M },
+                                              new PriceItem{Type="FedExGround", Range = "", Price = 7.5M },
+                                              new PriceItem{Type="SaturdayFedEx", Range = "", Price = 60.0M },
+
+                                          };
+
+            
+            string range = "";
+            int orderQty = Convert.ToInt32(orderSummary["Ship Quantity"]);
+            string type = Convert.ToString(orderSummary["Item Description"]);
+
+            if(type.Contains("8.5\" × 11\"") || type.Contains("11\" × 8.5\""))
+            {
+                type = "11x8.5";
+                if (orderQty >= 200) range = "200";
+                else if (orderQty >= 100) range = "100-199";
+                else if (orderQty >= 50) range = "50-99";
+            }
+            if (type.Contains("8.5\" × 5.5\"") || type.Contains("5.5\" × 8.5\""))
+            {
+                type = "8.5x5.5";
+                if (orderQty >= 3000) range = "3000";
+                else if (orderQty >= 500) range = "500-2999";
+                else if (orderQty >= 100) range = "100-499";
+            }
+            if (type.Contains("11\" × 17\"") || type.Contains("17\" × 11\""))
+            {
+                type = "11x17";
+                if (orderQty >= 200) range = "200";
+                else if (orderQty >= 100) range = "100-199";
+                else if (orderQty >= 50) range = "50-99";
+            }
+
+            PriceItem priceItem = pricing.FirstOrDefault(P => P.Range == range && P.Type == type);
+            if (!object.Equals(priceItem, default(PriceItem)))
+            {
+                return orderQty * priceItem.Price; 
+            }
+            return 0m;
+
         }
+
+       
     }
+
+    public struct PriceItem
+    {
+        public string Type;
+        public string Range;
+        public decimal Price;
+       
+    }
+
 }

@@ -25,9 +25,13 @@ define(['config'], function (config) {
 
     //---------------------------LISTING DOCUMENTS-------------------------------------------
     api.processPrintBrochurePayment = function (formData, callback) {
-        var params = $.extend({ }, formData);
+        var params = $.extend({}, formData);
         console.log(params);
         apiRequest("/ajax/processPayment.aspx", "ProcessPrintBrochurePayment", params, callback);
+    };
+    api.calculatePrintOrderAmount = function (formData, callback) {
+        var params = $.extend({ }, formData);
+        apiRequest("/ajax/processPayment.aspx", "CalculatePrintOrderAmount", params, callback);
     };
     api.addListingDocument = function (formData, callback) {
         var params = $.extend({}, formData);
