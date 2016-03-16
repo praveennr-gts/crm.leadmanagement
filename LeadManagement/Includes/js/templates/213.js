@@ -223,8 +223,6 @@ var template = {
   changeAgentLayout : function (layout, documentType, me) {
     var section = me.modal.find(".js-agents:visible");
     var d = (me.agentDataCustom != undefined && me.agentDataCustom!= '') ? me.agentDataCustom : me.agentData;
-    console.log("1: ",d[0].AgentPhoto);
-    console.log("2: ",d[1].AgentPhoto);
     switch (layout) {
         case "0":
           var options = {

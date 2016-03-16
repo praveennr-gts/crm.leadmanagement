@@ -30,20 +30,16 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             modalComplete(result);
 
         });
-        /*api.test(params, function (result) {
-        modalComplete(result);
-        if (result.Status) {
-
-        }
-        });*/
     };
 
     orderPrints.render = function (source, agent) {
         var me = this;
+        source.DocumentMetaData = JSON.parse(source.DocumentMetaData);
         var modal = UIManager.loadModal('modal-order-prints',
             {
                 title: 'Order Prints',
                 documentDetails: source,
+                meta: source.DocumentMetaData,
                 agentInformation: agent
             },
             modalDefaults, modalCallback, true);

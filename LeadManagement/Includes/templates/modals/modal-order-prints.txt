@@ -25,14 +25,16 @@
                     <div class="col-lg-6">
 
                       <h6>Order Information</h6>
+                      {{#meta}}
                       <div class="row">
                         <div class="col-lg-4">
                           <label>Item Description</label>
                         </div>
                         <div class="col-lg-8">
-                          <input class="full" type="text" name="Item Description" value="undefined" title="test" readOnly="true"/>  
+                          <input class="full" type="text" name="Item Description" value="{{itemDescription}}" title="test" readOnly="true"/>  
                         </div>
                       </div>
+                      {{/meta}}
                       <div class="row">
                         <div class="col-lg-6">
                           <label class="half">Minimum to Ship</label>
@@ -198,12 +200,14 @@
                                     <input class="full" type="text" name="File Type" value=".pdf" readOnly="true"/>
                                 </div>
                             </div>
+                            {{#meta}}
                             <div class="col-lg-4">
                                 <div class="form-group">
                                     <label>Pages</label>
-                                    <input class="full" type="text" name="Pages" value="undefined" readOnly="true"/>
+                                    <input class="full" type="text" name="Pages" value="{{pages}}" readOnly="true"/>
                                 </div>
                             </div>
+                            {{/meta}}
                             <div class="col-lg-4">
                                 <div class="form-group">
                                     <label>Published</label>

@@ -42,6 +42,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     generateBrochure.textEditorStorage = '';
     generateBrochure.currentTemplateId = '';
     generateBrochure.keptSections = '';
+    generateBrochure.itemDescription = '';
     generateBrochure.edit = false;
 
     //modal parameters
@@ -597,6 +598,8 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
         //override default theme for certain website ids
         if (me.overrideTheme) me.useSpecificTheme(me.agentData.IdWebsite);
+
+        me.itemDescription = me.modal.find(".js-select-type[active=true] .js-name").text();
     };
 
     generateBrochure.bindEditButtonEvent = function () {
@@ -866,10 +869,28 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             el.append('M:' + agentData.AgentPhonePrimary);
         };
 
+        el = main.find($(".js-agent-phoneO"));
+        el.empty();
+        if (agentData.AgentPhoneOffice != '' && el != undefined && agentData.AgentPhoneOffice != null) {
+            el.append('Office:' + agentData.AgentPhoneOffice);
+        };
+
         el = main.find($(".js-agent-phone"));
         el.empty();
         if (agentData.AgentPhonePrimary != '' && el != undefined && agentData.AgentPhonePrimary != null) {
             el.append(agentData.AgentPhonePrimary);
+        };
+
+        el = main.find($(".js-agent-url"));
+        el.empty();
+        if (agentData.AgentUrl != '' && el != undefined && agentData.AgentUrl != null) {
+            el.append(agentData.AgentUrl);
+        };
+
+        el = main.find($(".js-agent-address"));
+        el.empty();
+        if (agentData.AgentAddress != '' && el != undefined && agentData.AgentAddress != null) {
+            el.append(agentData.AgentAddress);
         };
     };
 
@@ -1087,7 +1108,8 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             iddocumenttype: (me.StepOne.currentDocument == 0) ? 10 : 20, //0/10 flyer ,1/20 newsletter
             iddocumenttemplate: me.currentTemplateId,
             documentName: me.modal.find('input[name="Name"]').val(),
-            documentContent: content
+            documentContent: content,
+            documentMetaData: JSON.stringify({ 'itemDescription': me.itemDescription, 'pages': me.template.pdfsettings['page-count']})
             }, function (data) {
                 if (data.Status) {
                     Growl.success({ title: "Success", text: data.Message});
@@ -1515,7 +1537,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
         //this is available for template 013 for now but it can be used for other templates as well
         //refactor in order to avoid specifying template name
-        if (id == "013" || id == "012" || id == "014" || id == "016" || id == "219" || id == "213") {
+        if (id == "013" || id == "012" || id == "014" || id == "016" || id == "019" || id == "219" || id == "213") {
             var template;
             $.ajax({
                 url: "/includes/js/templates/components/" + id + ".txt?v=2.0.1",

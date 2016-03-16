@@ -2559,7 +2559,7 @@ $brochure-width: 1200px;
 
 .edit-box {
     position: absolute;
-    bottom: 15%;
+    top: 45%; //DECKERB-218
     height: initial;
     left: 10%;
     background-color: #FFF;
@@ -2969,6 +2969,11 @@ $brochure-width: 1200px;
             }
             .brochure-preview-print { 
                 display:inline-block; 
+            }
+        }
+        &[document-type="2"]{
+            .brochure-save-document {
+                display:none; 
             }
         }
     }

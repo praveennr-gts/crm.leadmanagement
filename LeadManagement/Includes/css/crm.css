@@ -4679,7 +4679,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
 /* line 2560, ../sass/crm.scss */
 .edit-box {
   position: absolute;
-  bottom: 15%;
+  top: 45%;
   height: initial;
   left: 10%;
   background-color: #FFF;
@@ -5228,6 +5228,10 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
 /* line 2970, ../sass/crm.scss */
 .modal-footer[step="2"][document-type="0"] .brochure-preview-print {
   display: inline-block;
+}
+/* line 2975, ../sass/crm.scss */
+.modal-footer[step="2"][document-type="2"] .brochure-save-document {
+  display: none;
 }
 
 /* line 2978, ../sass/crm.scss */
