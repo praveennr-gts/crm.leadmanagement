@@ -1,549 +1,549 @@
 define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "modals/calendar-manager", "modals/workflow-manager", "modals/showing-manager", "modals/generate-brochure", "modals/order-prints", "modals/upload-protected-manager", "modals/deal-manager", "modals/listing-notes", "backbone", "sapling", "zabuto-calendar"],
 function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManager, workflowManager, showingManager, generateBrochure, orderPrints, protectedUpload, dealManager, notesManager) {
-     return Backbone.View.extend({
-         el: "#mainContentView",
+    return Backbone.View.extend({
+        el: "#mainContentView",
 
-         initialize: function (options) {
-             api.setViewCache("options", options);
-             var me = this;
+        initialize: function (options) {
+            api.setViewCache("options", options);
+            var me = this;
 
-             this.once("googleInitComplete", this.renderListingDetail);
+            this.once("googleInitComplete", this.renderListingDetail);
 
-             require(["goog!visualization,1.1,{packages:[bar]"], function () {
-                 api.setViewCache("google", google);
-                 me.trigger("googleInitComplete", options);
-             });
+            require(["goog!visualization,1.1,{packages:[bar]"], function () {
+                api.setViewCache("google", google);
+                me.trigger("googleInitComplete", options);
+            });
 
-             AddonManager.getAddon(options.view, options, function (addon) {
-                 api.setViewCache("addon", addon);
-                 api.setViewCache("idListing", options["id"]);
-                 api.setViewCache("view", options["view"]);
-                 api.setViewCache("addressDisplay", null);
-                 api.setViewCache("channel", null);
-                 api.setViewCache("sumDoc", 0);
-                 api.setViewCache("agentContactInfo", null);
-                 api.setViewCache("agentContactInfoCustom", null);
-                 me.render(options);
-                 api.setViewCache("colorArr", [{ Key: "Direct Mail", Value: "#E8EEF1" }, { Key: "Website", Value: "#6BAED6" }, { Key: "Advertisement", Value: "#5198CB" }, { Key: "Property Flyer / Brochure", Value: "#A1D99B" }, { Key: "Open House", Value: "#4da944" }, { Key: "Miscellaneous", Value: "#d8efd6"}]);
+            AddonManager.getAddon(options.view, options, function (addon) {
+                api.setViewCache("addon", addon);
+                api.setViewCache("idListing", options["id"]);
+                api.setViewCache("view", options["view"]);
+                api.setViewCache("addressDisplay", null);
+                api.setViewCache("channel", null);
+                api.setViewCache("sumDoc", 0);
+                api.setViewCache("agentContactInfo", null);
+                api.setViewCache("agentContactInfoCustom", null);
+                me.render(options);
+                api.setViewCache("colorArr", [{ Key: "Direct Mail", Value: "#E8EEF1" }, { Key: "Website", Value: "#6BAED6" }, { Key: "Advertisement", Value: "#5198CB" }, { Key: "Property Flyer / Brochure", Value: "#A1D99B" }, { Key: "Open House", Value: "#4da944" }, { Key: "Miscellaneous", Value: "#d8efd6"}]);
 
-             });
-         },
+            });
+        },
 
-         renderListingDetail: function () {
-             var options = api.getViewCache("options");
-             var getListingCalendarEvents = $.proxy(this.getListingCalendarEvents, this);
-             var getListingImpressions = $.proxy(this.getListingImpressions, this);
-             var showListingExpenses = $.proxy(this.showListingExpenses, this);
-             var showListingDocuments = $.proxy(this.showListingDocuments, this);
+        renderListingDetail: function () {
+            var options = api.getViewCache("options");
+            var getListingCalendarEvents = $.proxy(this.getListingCalendarEvents, this);
+            var getListingImpressions = $.proxy(this.getListingImpressions, this);
+            var showListingExpenses = $.proxy(this.showListingExpenses, this);
+            var showListingDocuments = $.proxy(this.showListingDocuments, this);
 
-             api.getListing({ "idlisting": api.getViewCache("idListing"), type: api.getViewCache("listingType") }, function (response) {
-                 if (response.Status) {
-                     var listingResult = response.Data.listing;
-                     api.setViewCache("ServiceUrl", response.Data.ServiceUrl);
-                     api.getListingRawDataById({ "idlisting": api.getViewCache("idListing").indexOf("-expired") > 0 ? api.getViewCache("idListing").split("-expired")[0] : api.getViewCache("idListing") }, function (rawDataResponse) {
-                         api.setViewCache("rawData", rawDataResponse.Data);
-                         var showingPermissions;
-                         var enableListingWorkflow = false;
-                         var adminOrListingAgent = false;
-                         var enableListingNotes = false;
-                         var listingAgent = false;
-                         if (listingResult.IdAgents && listingResult.IdAgents != '') {
-                             listingAgent = listingResult.IdAgents.indexOf(api.getIdUser()) > -1;
-                             adminOrListingAgent = api.getUserType() == "Broker" || listingAgent;
-                         }
-                         if (api.getViewCache("addon").getPropertyWebsiteSettings((api.getUserType() == "Broker"), listingAgent))
-                             $("#btn_propertyWebsite").parent().show();
+            api.getListing({ "idlisting": api.getViewCache("idListing"), type: api.getViewCache("listingType") }, function (response) {
+                if (response.Status) {
+                    var listingResult = response.Data.listing;
+                    api.setViewCache("ServiceUrl", response.Data.ServiceUrl);
+                    api.getListingRawDataById({ "idlisting": api.getViewCache("idListing").indexOf("-expired") > 0 ? api.getViewCache("idListing").split("-expired")[0] : api.getViewCache("idListing") }, function (rawDataResponse) {
+                        api.setViewCache("rawData", rawDataResponse.Data);
+                        var showingPermissions;
+                        var enableListingWorkflow = false;
+                        var adminOrListingAgent = false;
+                        var enableListingNotes = false;
+                        var listingAgent = false;
+                        if (listingResult.IdAgents && listingResult.IdAgents != '') {
+                            listingAgent = listingResult.IdAgents.indexOf(api.getIdUser()) > -1;
+                            adminOrListingAgent = api.getUserType() == "Broker" || listingAgent;
+                        }
+                        if (api.getViewCache("addon").getPropertyWebsiteSettings((api.getUserType() == "Broker"), listingAgent))
+                            $("#btn_propertyWebsite").parent().show();
 
-                         if (options.enableShowings && (adminOrListingAgent || options.allowAgentAccessBrokerListings)) {
-                             showingPermissions = PermissionsEnum.FULL;
-                         } else {
-                             showingPermissions = PermissionsEnum.READONLY;
-                         }
+                        if (options.enableShowings && (adminOrListingAgent || options.allowAgentAccessBrokerListings)) {
+                            showingPermissions = PermissionsEnum.FULL;
+                        } else {
+                            showingPermissions = PermissionsEnum.READONLY;
+                        }
 
-                         if (options.enableListingWorkflow && adminOrListingAgent) {
-                             enableListingWorkflow = true;
-                             $("#btn_workflow").parent().show();
-                         }
+                        if (options.enableListingWorkflow && adminOrListingAgent) {
+                            enableListingWorkflow = true;
+                            $("#btn_workflow").parent().show();
+                        }
 
-                         if (options.enableListingNotes && adminOrListingAgent) {
-                             enableListingNotes = true;
-                             $("#btn_notes").parent().show();
-                         }
+                        if (options.enableListingNotes && adminOrListingAgent) {
+                            enableListingNotes = true;
+                            $("#btn_notes").parent().show();
+                        }
 
-                         if (api.getViewCache("listingType") == ListingTypeEnum.POCKET ||
+                        if (api.getViewCache("listingType") == ListingTypeEnum.POCKET ||
                              api.getViewCache("listingType") == ListingTypeEnum.OFFLINE) {
-                             showingPermissions = PermissionsEnum.NONE;
-                         }
-                         if (listingResult.AgentDirectoryNames) {
-                             listingResult.AgentDirectoryNames = listingResult.AgentDirectoryNames.join(", ");
-                         }
+                            showingPermissions = PermissionsEnum.NONE;
+                        }
+                        if (listingResult.AgentDirectoryNames) {
+                            listingResult.AgentDirectoryNames = listingResult.AgentDirectoryNames.join(", ");
+                        }
 
-                         var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: $.extend({}, {
-                             enableShowings: (showingPermissions == PermissionsEnum.FULL),
-                             enableListingWorkflow: enableListingWorkflow,
-                             enableListingNotes: enableListingNotes,
-                             enablePropertyWebsite: api.getViewCache("addon").getPropertyWebsiteSettings((api.getUserType() == "Broker"), listingAgent),
-                             sellers: api.getViewCache("addon").getListingSeller(),
-                             dateavailable: api.getViewCache("addon").getListingRawDateAvailable
-                         }, listingResult)
-                         });
+                        var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: $.extend({}, {
+                            enableShowings: (showingPermissions == PermissionsEnum.FULL),
+                            enableListingWorkflow: enableListingWorkflow,
+                            enableListingNotes: enableListingNotes,
+                            enablePropertyWebsite: api.getViewCache("addon").getPropertyWebsiteSettings((api.getUserType() == "Broker"), listingAgent),
+                            sellers: api.getViewCache("addon").getListingSeller(),
+                            dateavailable: api.getViewCache("addon").getListingRawDateAvailable
+                        }, listingResult)
+                        });
 
-                         $("#dataListing").html(listinghtml);
+                        $("#dataListing").html(listinghtml);
 
-                         if (config.enableListingImpression && showingPermissions == PermissionsEnum.FULL) {
-                             getListingImpressions(2); //initial mode...monthly impression data
-                         }
+                        if (config.enableListingImpression && showingPermissions == PermissionsEnum.FULL) {
+                            getListingImpressions(2); //initial mode...monthly impression data
+                        }
 
-                         if (options.enableListingExpense && (api.getUserType() == "Broker" ||
+                        if (options.enableListingExpense && (api.getUserType() == "Broker" ||
                                 (listingResult.IdAgents != "" && listingResult.IdAgents.indexOf(api.getIdUser()) > -1))) {
-                             showListingExpenses();
-                         }
+                            showListingExpenses();
+                        }
 
-                         api.getViewCache("addon").displayListingDetailCREST();
+                        api.getViewCache("addon").displayListingDetailCREST();
 
-                         var file = new protectedUpload({ IdSource: api.getViewCache("idListing"),
-                             IdFileType: FileTypeEnum.LISTING,
-                             "displayFilesEle": $("#dataListing").find("#Docs"),
-                             enableDelete: true
-                         });
-                         api.setViewCache("file", file);
-                         api.getViewCache("file").getFiles();
+                        var file = new protectedUpload({ IdSource: api.getViewCache("idListing"),
+                            IdFileType: FileTypeEnum.LISTING,
+                            "displayFilesEle": $("#dataListing").find("#Docs"),
+                            enableDelete: true
+                        });
+                        api.setViewCache("file", file);
+                        api.getViewCache("file").getFiles();
 
-                         var listingData = { Channel: listingResult.Channel,
-                             IdListing: api.getViewCache("idListing"),
-                             Thumbnail: listingResult.PropertyThumbnail,
-                             Title: listingResult.AddressDisplay,
-                             IdAgents: listingResult.IdAgents,
-                             ListingAgentEmail: listingResult.AgentDirectoryEmail
-                         };
+                        var listingData = { Channel: listingResult.Channel,
+                            IdListing: api.getViewCache("idListing"),
+                            Thumbnail: listingResult.PropertyThumbnail,
+                            Title: listingResult.AddressDisplay,
+                            IdAgents: listingResult.IdAgents,
+                            ListingAgentEmail: listingResult.AgentDirectoryEmail
+                        };
 
-                         listingResult = $.extend({}, api.getViewCache("addon").parseRawData(), listingResult);
+                        listingResult = $.extend({}, api.getViewCache("addon").parseRawData(), listingResult);
 
-                         if (showingPermissions != PermissionsEnum.FULL) {
-                             $("#btn_addShowing").parent().hide();
-                         }
-                         if (showingPermissions == PermissionsEnum.NONE) {
-                             $("#btn_printShowing").parent().hide();
-                         }
+                        if (showingPermissions != PermissionsEnum.FULL) {
+                            $("#btn_addShowing").parent().hide();
+                        }
+                        if (showingPermissions == PermissionsEnum.NONE) {
+                            $("#btn_printShowing").parent().hide();
+                        }
 
-                         // admin could print brochure for all properties
-                         // agents could print brochure for broker listings
-                         // for Warren Lewis etc, MLS listings might not be categorized as Broker Listings, so use IdAgents as backup
+                        // admin could print brochure for all properties
+                        // agents could print brochure for broker listings
+                        // for Warren Lewis etc, MLS listings might not be categorized as Broker Listings, so use IdAgents as backup
 
-                         if (showingPermissions == PermissionsEnum.FULL || listingResult.IsBrokerListing || (listingResult.IdAgents && listingResult.IdAgents != '')) {
-                             $("#btn_generateBrochure").parent().show();
-                         }
-
-
-                         //special case for BHHS Results
-                         api.getViewCache("addon").overridePrintBrochureSettings((api.getUserType() == "Broker"));
-
-                         showingManager.render($("#dataListing"), $.extend({}, { Permissions: showingPermissions }, listingData));
-
-                         //same permissions as for showings
-                         notesManager.render($("#dataListing"), { permissions: showingPermissions, idListing: api.getViewCache("idListing") });
-
-                         api.setViewCache("channel", listingResult.Channel);
-                         api.setViewCache("addressDisplay", listingResult.AddressDisplay);
-                         api.setViewCache("propertyThumbnail", listingResult.PropertyThumbnail);
-                         api.setViewCache("listingPrice", listingResult.PriceUnformatted);
-                         api.setViewCache("listingData", listingResult);
-                         api.setViewCache("agentContactInfoCustom", listingResult.ContactListingAgentInfo);
-
-                         getListingCalendarEvents();
-                         //preload images for "generate brochure"
-                         for (i = 0; i < listingResult.Photos.length; i++) {
-                             $('<img src="' + 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl=' + encodeURIComponent(listingResult.Photos[i].Value) + '"/>');
-                         };
-
-                         showListingDocuments();
-                     });
-
-                 }
-             });
-         },
-
-         render: function (options) {
-             api.getViewCache("addon").init();
-             var listingType = ListingTypeEnum.ACTIVE;
-             api.setViewCache("idListing", options["id"]);
-
-             if (options["id"].indexOf("expired") > -1) {
-                 listingType = ListingTypeEnum.EXPIRED;
-             } else if (options["id"].indexOf("pocket") > -1) {
-                 listingType = ListingTypeEnum.POCKET;
-                 api.setViewCache("idListing", options["id"].split("-pocket")[0]);
-             } else if (options["id"].indexOf("offline") > -1) {
-                 listingType = ListingTypeEnum.OFFLINE;
-                 api.setViewCache("offlinetype", "offline");
-                 api.setViewCache("idListing", options["id"].split("-offline")[0]);
-             }
-             api.setViewCache("listingType", listingType);
+                        if (showingPermissions == PermissionsEnum.FULL || listingResult.IsBrokerListing || (listingResult.IdAgents && listingResult.IdAgents != '')) {
+                            $("#btn_generateBrochure").parent().show();
+                        }
 
 
-             var getListingImpressions = $.proxy(this.getListingImpressions, this);
-             var getListingImpressionsChart = $.proxy(this.getListingImpressionsChart, this);
+                        //special case for BHHS Results
+                        api.getViewCache("addon").overridePrintBrochureSettings((api.getUserType() == "Broker"));
 
-             api.getAgentContactInfo({}, function (response) {
-                 if (response.Status) {
-                     api.setViewCache("agentContactInfo", response.Data.agentContactInfo);
-                 }
-             });
-             var timeArr = ["12:00 AM", "12:30 AM", "1:00 AM", "1:30 AM", "2:00 AM", "2:30 AM", "3:00 AM", "3:30 AM", "4:00 AM", "4:30 AM", "5:00 AM", "5:30 AM", "6:00 AM", "6:30 AM", "7:00 AM", "7:30 AM", "8:00 AM", "8:30 AM", "9:00 AM", "9:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM", "12:00 PM", "12:30 PM", "1:00 PM", "1:30 PM", "2:00 PM", "2:30 PM", "3:00 PM", "3:30 PM", "4:00 PM", "4:30 PM", "5:00 PM", "5:30 PM", "6:00 PM", "6:30 PM", "7:00 PM", "7:30 PM", "8:00 PM", "8:30 PM", "9:00 PM", "9:30 PM", "10:00 PM", "10:30 PM", "11:00 PM", "11:30 PM"];
+                        showingManager.render($("#dataListing"), $.extend({}, { Permissions: showingPermissions }, listingData));
 
-             //console.log(options.enableListingEnhancement && api.getViewCache("listingType") == ListingTypeEnum.ACTIVE);
-             this.$el.html(UIManager.getTemplate({ template: "listingdetail",
-                 data: $.extend({}, { enableListingEnhancement: (options.enableListingEnhancement && api.getViewCache("listingType") == ListingTypeEnum.ACTIVE), enableListingNotes: options.enableListingNotes, enableShowings: options.enableShowings, listingType: api.getViewCache("listingType"), wrappedTypeDisplay: function () {
-                     return function (text, render) {
-                         var type = render(text);
-                         if (type == 1) {
-                             return "Listings";
-                         } else if (type == 2) {
-                             return "Expired Listings";
-                         } else if (type == 3) {
-                             return "Pocket Listings";
-                         } else if (type == 4) {
-                             return "Offline Listings";
-                         }
-                     };
-                 },
-                     wrappedDataRef: function () {
-                         return function (text, render) {
-                             var type = render(text);
-                             if (type == 1) {
-                                 return "listingmanager";
-                             } else if (type == 2) {
-                                 return "expiredlistingmanager";
-                             } else if (type == 3) {
-                                 return "pocketlistingmanager";
-                             } else if (type == 4) {
-                                 return "offlinelistingmanager";
-                             }
-                         };
-                     }
+                        //same permissions as for showings
+                        notesManager.render($("#dataListing"), { permissions: showingPermissions, idListing: api.getViewCache("idListing") });
 
-                 },
+                        api.setViewCache("channel", listingResult.Channel);
+                        api.setViewCache("addressDisplay", listingResult.AddressDisplay);
+                        api.setViewCache("propertyThumbnail", listingResult.PropertyThumbnail);
+                        api.setViewCache("listingPrice", listingResult.PriceUnformatted);
+                        api.setViewCache("listingData", listingResult);
+                        api.setViewCache("agentContactInfoCustom", listingResult.ContactListingAgentInfo);
+
+                        getListingCalendarEvents();
+                        //preload images for "generate brochure"
+                        for (i = 0; i < listingResult.Photos.length; i++) {
+                            $('<img src="' + 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl=' + encodeURIComponent(listingResult.Photos[i].Value) + '"/>');
+                        };
+
+                        showListingDocuments();
+                    });
+
+                }
+            });
+        },
+
+        render: function (options) {
+            api.getViewCache("addon").init();
+            var listingType = ListingTypeEnum.ACTIVE;
+            api.setViewCache("idListing", options["id"]);
+
+            if (options["id"].indexOf("expired") > -1) {
+                listingType = ListingTypeEnum.EXPIRED;
+            } else if (options["id"].indexOf("pocket") > -1) {
+                listingType = ListingTypeEnum.POCKET;
+                api.setViewCache("idListing", options["id"].split("-pocket")[0]);
+            } else if (options["id"].indexOf("offline") > -1) {
+                listingType = ListingTypeEnum.OFFLINE;
+                api.setViewCache("offlinetype", "offline");
+                api.setViewCache("idListing", options["id"].split("-offline")[0]);
+            }
+            api.setViewCache("listingType", listingType);
+
+
+            var getListingImpressions = $.proxy(this.getListingImpressions, this);
+            var getListingImpressionsChart = $.proxy(this.getListingImpressionsChart, this);
+
+            api.getAgentContactInfo({}, function (response) {
+                if (response.Status) {
+                    api.setViewCache("agentContactInfo", response.Data.agentContactInfo);
+                }
+            });
+            var timeArr = ["12:00 AM", "12:30 AM", "1:00 AM", "1:30 AM", "2:00 AM", "2:30 AM", "3:00 AM", "3:30 AM", "4:00 AM", "4:30 AM", "5:00 AM", "5:30 AM", "6:00 AM", "6:30 AM", "7:00 AM", "7:30 AM", "8:00 AM", "8:30 AM", "9:00 AM", "9:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM", "12:00 PM", "12:30 PM", "1:00 PM", "1:30 PM", "2:00 PM", "2:30 PM", "3:00 PM", "3:30 PM", "4:00 PM", "4:30 PM", "5:00 PM", "5:30 PM", "6:00 PM", "6:30 PM", "7:00 PM", "7:30 PM", "8:00 PM", "8:30 PM", "9:00 PM", "9:30 PM", "10:00 PM", "10:30 PM", "11:00 PM", "11:30 PM"];
+
+            //console.log(options.enableListingEnhancement && api.getViewCache("listingType") == ListingTypeEnum.ACTIVE);
+            this.$el.html(UIManager.getTemplate({ template: "listingdetail",
+                data: $.extend({}, { enableListingEnhancement: (options.enableListingEnhancement && api.getViewCache("listingType") == ListingTypeEnum.ACTIVE), enableListingNotes: options.enableListingNotes, enableShowings: options.enableShowings, listingType: api.getViewCache("listingType"), wrappedTypeDisplay: function () {
+                    return function (text, render) {
+                        var type = render(text);
+                        if (type == 1) {
+                            return "Listings";
+                        } else if (type == 2) {
+                            return "Expired Listings";
+                        } else if (type == 3) {
+                            return "Pocket Listings";
+                        } else if (type == 4) {
+                            return "Offline Listings";
+                        }
+                    };
+                },
+                    wrappedDataRef: function () {
+                        return function (text, render) {
+                            var type = render(text);
+                            if (type == 1) {
+                                return "listingmanager";
+                            } else if (type == 2) {
+                                return "expiredlistingmanager";
+                            } else if (type == 3) {
+                                return "pocketlistingmanager";
+                            } else if (type == 4) {
+                                return "offlinelistingmanager";
+                            }
+                        };
+                    }
+
+                },
                 options)
-             }));
-             $("#btn_propertyWebsite").parent().hide();
-             $("#btn_generateBrochure").parent().hide();
-             $("#btn_workflow").parent().hide();
+            }));
+            $("#btn_propertyWebsite").parent().hide();
+            $("#btn_generateBrochure").parent().hide();
+            $("#btn_workflow").parent().hide();
 
-             UIManager.formatView(this);
+            UIManager.formatView(this);
 
-             $("body").on("change", "#Start", function () {
-                 var value = $(this).val();
-                 var index = timeArr.indexOf(value);
+            $("body").on("change", "#Start", function () {
+                var value = $(this).val();
+                var index = timeArr.indexOf(value);
 
-                 $("#End option").removeAttr("disabled").removeAttr("selected");
-                 for (var i = 0; i < index + 1; i++) {
-                     $("#End option").eq(i).attr("disabled", "disabled");
-                 }
-                 if (index == ($("#End option").length - 1)) $("#End option").eq(0).removeAttr('disabled').attr('selected', 'selected');
-                 else $("#End option").eq(index + 1).attr('selected', 'selected');
+                $("#End option").removeAttr("disabled").removeAttr("selected");
+                for (var i = 0; i < index + 1; i++) {
+                    $("#End option").eq(i).attr("disabled", "disabled");
+                }
+                if (index == ($("#End option").length - 1)) $("#End option").eq(0).removeAttr('disabled').attr('selected', 'selected');
+                else $("#End option").eq(index + 1).attr('selected', 'selected');
 
-                 $.uniform.update(".uniform");
-             });
-
-
-             $("body").on("mouseover", ".doc", function () {
-                 $(this).find(".download").show();
-             }).on("mouseout", ".doc", function () {
-                 $(this).find(".download").hide();
-             }).on("click", ".doc", function () {
-                 var idlistingfile = $(this).data("id");
-                 var isPasswordProtected = $(this).data("protected");
-                 api.getViewCache("file").getFile(idlistingfile, isPasswordProtected);
-             });
-
-             $("body").on("click", ".btn-addDoc", function () {
-                 api.getViewCache("file").showFileUpload();
-             });
-             $("body").on("click", ".deletemode", function () {
-
-                 if ($(this).find("i").hasClass("icon-trash")) {
-                     $(this).find("i").removeClass("icon-trash").addClass("icon-remove");
-                     $.each($(".delete"), function (ind, ele) {
-                         $(ele).show();
-                     });
-
-                 } else {
-                     $(this).find("i").removeClass("icon-remove").addClass("icon-trash");
-                     $.each($("body").find(".delete"), function (ind, ele) {
-                         $(ele).hide();
-                     });
-                 }
-             });
-             $("body").on("click", ".delete", function () {
-                 var idlistingfile = $(this).data("id");
-                 api.getViewCache("file").deleteFile(idlistingfile, $(this).parent());
-
-             });
-
-             $("body").on("refresh.protectedUpload", function () {
-                 api.getViewCache("file").getFiles();
-             });
-             $("body").on("click", ".chart-mode-option", function (e) {
-                 var mode = $(this).data("value");
-                 getListingImpressions(mode);
-             });
-
-             $("body").on("change", "#chartType", function () {
-                 getListingImpressionsChart(document.getElementById('ImpressionsChart'));
-             });
-
-             return this;
-         },
-
-         events: {
-             "click #btn_addShowing": "processShowing",
-             "click #btn_addNote,.toolbar-link.notes": "processNote",
-             "click .btn-editShowing": "editShowing",
-             "click .btn-editNote": "editNote",
-             "click #btn_editInstruct": "editInstruct",
-             "click #btn_addDeal": "addDeal",
-             "click #btn_printShowing": "printShowings",
-             "click #btn_printImpressions": "printImpressions",
-             "click #btn_generateBrochure": "generateBrochure",
-             "click #btn_propertyWebsite": "getPropertyWebsite",
-             "click #btn_printSellerReport": "printSellerReport",
-             "click #btn_workflow": "addDripCampaign",
-             "click .edit-event": "editEvent",
-             "click #btn_addEvent": "addListingCalendarEvent",
-             "click #btn_editListing": "editListing",
-             "click .js-delete-document": "deleteDocument",
-             "click .js-order-print": "orderPrints",
-             "click .js-edit-document": "generateBrochure"
-
-         },
-
-         editListing: function () {
-             var showListingPhotos = $.proxy(this.showListingPhotos, this);
-             var generateImage = $.proxy(this.generateImage, this);
-             var renderListingDetail = $.proxy(this.renderListingDetail, this);
-
-             var listingResult = api.getViewCache("listingData");
-             var photos = [];
-
-             if (listingResult.Photos.length > 0) {
-                 photos = $.map(listingResult.Photos, function (ele, ind) {
-                     return ele["Value"];
-                 });
-             }
-             api.setViewCache("photos", photos);
-
-             var editCallback = function (formData, modalComplete) {
-                 var jsonMultimedia = [];
-
-                 $.each(api.getViewCache("photos"), function (ind, ele) {
-                     jsonMultimedia.push({ Path: ele, OrderNo: ind + 1 });
-                 });
-                 var params = $.extend({}, { IdListing: api.getViewCache("idListing"), "multimedia": JSON.stringify(jsonMultimedia) });
-                 //is this going to be only for multimedia or we might have the other things to update?
-                 api.enhanceListingMultimedia(params, function (data) {
-                     if (data.Status) {
-                         //reload the entire page....
-                         renderListingDetail();
-                     }
-                     modalComplete(data);
-                 });
-             };
-             var modal = UIManager.loadModal("modal-listing-enhancement", {}, {}, editCallback);
-             showListingPhotos();
-             modal.modal("show");
-             if (!modal.loaded) {
-
-                 $(".drag-drop").on("click", ".js-remove-photo", function (e) {
-                     console.log($(e.currentTarget).data("url"));
-                     if ($(e.currentTarget).data("url")) {
-                         var temp = $.grep(api.getViewCache("photos"), function (ele) {
-                             return ele != $(e.currentTarget).data("url");
-                         });
-                         api.setViewCache("photos", temp);
-                     }
-                     $(e.currentTarget).parent().remove();
-                 });
-
-                 var imageDropZone = $(".js-dotted"), selectImage = $(".js-select-image");
-                 imageDropZone.on('drop dragdrop', function () {
-                     imageDropZone.removeClass("is-hovered");
-                     event.preventDefault();
-                     var file = event.dataTransfer.files[0];
-                     generateImage(event, file);
-                 });
-
-                 imageDropZone.on('dragleave', function () {
-                     imageDropZone.removeClass("is-hovered");
-                 });
-
-                 imageDropZone.on('dragover', function (event) {
-                     imageDropZone.addClass("is-hovered");
-                     event.preventDefault();
-                 });
-
-                 imageDropZone.on('ondragend', function (event) {
-                     event.preventDefault();
-                 });
-
-                 imageDropZone.on('click', function (event) {
-                     event.preventDefault();
-                     selectImage.trigger('click');
-                 });
-
-                 //browse and select image
-                 selectImage.on('change', function () {
-                     var file = this.files[0];
-                     generateImage(this, file);
-                 });
-
-                 $('.js-sortable').sortable({ items: ".image" });
-             }
-         },
-         generateImage: function (val, file) {
-
-             //first lets try to upload the file data 
-             //if uploaded successfully lets then display it...
-             var showListingPhotos = $.proxy(this.showListingPhotos, this);
-             var xmlHttpRequest = new XMLHttpRequest();
-             xmlHttpRequest.onreadystatechange = function (e) {
-                 console.log(e);
-                 //we cant access status or most of the xmlHttpRequest data...
-
-                 if (xmlHttpRequest.readyState == 4 && xmlHttpRequest.status == 200) {
-                     try {
-                         var message = JSON.parse(xmlHttpRequest.responseText);
-                         if (message.status) {
-                             Growl.success({ title: message.title, text: message.text });
-                             api.getViewCache("photos").push(message.url);
-                             showListingPhotos();
-                         }
-                         else {
-                             console.log(message.error);
-                             Growl.error({ title: message.title, text: message.text });
-                         }
+                $.uniform.update(".uniform");
+            });
 
 
-                     } catch (ex) {
-                         console.log(ex);
-                     }
+            $("body").on("mouseover", ".doc", function () {
+                $(this).find(".download").show();
+            }).on("mouseout", ".doc", function () {
+                $(this).find(".download").hide();
+            }).on("click", ".doc", function () {
+                var idlistingfile = $(this).data("id");
+                var isPasswordProtected = $(this).data("protected");
+                api.getViewCache("file").getFile(idlistingfile, isPasswordProtected);
+            });
 
-                 }
-             };
+            $("body").on("click", ".btn-addDoc", function () {
+                api.getViewCache("file").showFileUpload();
+            });
+            $("body").on("click", ".deletemode", function () {
 
-             var uploadListingUrl = api.getViewCache("ServiceUrl") + "/uploadmedia";
-             xmlHttpRequest.open("POST", uploadListingUrl, true);
-             var dashes = '--';
-             var boundary = 'crmlisting';
-             var crlf = '\r\n';
-             if (file.getAsBinary) { // Firefox
-                 var uploadeddata = dashes + boundary + crlf +
+                if ($(this).find("i").hasClass("icon-trash")) {
+                    $(this).find("i").removeClass("icon-trash").addClass("icon-remove");
+                    $.each($(".delete"), function (ind, ele) {
+                        $(ele).show();
+                    });
+
+                } else {
+                    $(this).find("i").removeClass("icon-remove").addClass("icon-trash");
+                    $.each($("body").find(".delete"), function (ind, ele) {
+                        $(ele).hide();
+                    });
+                }
+            });
+            $("body").on("click", ".delete", function () {
+                var idlistingfile = $(this).data("id");
+                api.getViewCache("file").deleteFile(idlistingfile, $(this).parent());
+
+            });
+
+            $("body").on("refresh.protectedUpload", function () {
+                api.getViewCache("file").getFiles();
+            });
+            $("body").on("click", ".chart-mode-option", function (e) {
+                var mode = $(this).data("value");
+                getListingImpressions(mode);
+            });
+
+            $("body").on("change", "#chartType", function () {
+                getListingImpressionsChart(document.getElementById('ImpressionsChart'));
+            });
+
+            return this;
+        },
+
+        events: {
+            "click #btn_addShowing": "processShowing",
+            "click #btn_addNote,.toolbar-link.notes": "processNote",
+            "click .btn-editShowing": "editShowing",
+            "click .btn-editNote": "editNote",
+            "click #btn_editInstruct": "editInstruct",
+            "click #btn_addDeal": "addDeal",
+            "click #btn_printShowing": "printShowings",
+            "click #btn_printImpressions": "printImpressions",
+            "click #btn_generateBrochure": "generateBrochure",
+            "click #btn_propertyWebsite": "getPropertyWebsite",
+            "click #btn_printSellerReport": "printSellerReport",
+            "click #btn_workflow": "addDripCampaign",
+            "click .edit-event": "editEvent",
+            "click #btn_addEvent": "addListingCalendarEvent",
+            "click #btn_editListing": "editListing",
+            "click .js-delete-document": "deleteDocument",
+            "click .js-order-print": "orderPrints",
+            "click .js-edit-document": "generateBrochure"
+
+        },
+
+        editListing: function () {
+            var showListingPhotos = $.proxy(this.showListingPhotos, this);
+            var generateImage = $.proxy(this.generateImage, this);
+            var renderListingDetail = $.proxy(this.renderListingDetail, this);
+
+            var listingResult = api.getViewCache("listingData");
+            var photos = [];
+
+            if (listingResult.Photos.length > 0) {
+                photos = $.map(listingResult.Photos, function (ele, ind) {
+                    return ele["Value"];
+                });
+            }
+            api.setViewCache("photos", photos);
+
+            var editCallback = function (formData, modalComplete) {
+                var jsonMultimedia = [];
+
+                $.each(api.getViewCache("photos"), function (ind, ele) {
+                    jsonMultimedia.push({ Path: ele, OrderNo: ind + 1 });
+                });
+                var params = $.extend({}, { IdListing: api.getViewCache("idListing"), "multimedia": JSON.stringify(jsonMultimedia) });
+                //is this going to be only for multimedia or we might have the other things to update?
+                api.enhanceListingMultimedia(params, function (data) {
+                    if (data.Status) {
+                        //reload the entire page....
+                        renderListingDetail();
+                    }
+                    modalComplete(data);
+                });
+            };
+            var modal = UIManager.loadModal("modal-listing-enhancement", {}, {}, editCallback);
+            showListingPhotos();
+            modal.modal("show");
+            if (!modal.loaded) {
+
+                $(".drag-drop").on("click", ".js-remove-photo", function (e) {
+                    console.log($(e.currentTarget).data("url"));
+                    if ($(e.currentTarget).data("url")) {
+                        var temp = $.grep(api.getViewCache("photos"), function (ele) {
+                            return ele != $(e.currentTarget).data("url");
+                        });
+                        api.setViewCache("photos", temp);
+                    }
+                    $(e.currentTarget).parent().remove();
+                });
+
+                var imageDropZone = $(".js-dotted"), selectImage = $(".js-select-image");
+                imageDropZone.on('drop dragdrop', function () {
+                    imageDropZone.removeClass("is-hovered");
+                    event.preventDefault();
+                    var file = event.dataTransfer.files[0];
+                    generateImage(event, file);
+                });
+
+                imageDropZone.on('dragleave', function () {
+                    imageDropZone.removeClass("is-hovered");
+                });
+
+                imageDropZone.on('dragover', function (event) {
+                    imageDropZone.addClass("is-hovered");
+                    event.preventDefault();
+                });
+
+                imageDropZone.on('ondragend', function (event) {
+                    event.preventDefault();
+                });
+
+                imageDropZone.on('click', function (event) {
+                    event.preventDefault();
+                    selectImage.trigger('click');
+                });
+
+                //browse and select image
+                selectImage.on('change', function () {
+                    var file = this.files[0];
+                    generateImage(this, file);
+                });
+
+                $('.js-sortable').sortable({ items: ".image" });
+            }
+        },
+        generateImage: function (val, file) {
+
+            //first lets try to upload the file data 
+            //if uploaded successfully lets then display it...
+            var showListingPhotos = $.proxy(this.showListingPhotos, this);
+            var xmlHttpRequest = new XMLHttpRequest();
+            xmlHttpRequest.onreadystatechange = function (e) {
+                console.log(e);
+                //we cant access status or most of the xmlHttpRequest data...
+
+                if (xmlHttpRequest.readyState == 4 && xmlHttpRequest.status == 200) {
+                    try {
+                        var message = JSON.parse(xmlHttpRequest.responseText);
+                        if (message.status) {
+                            Growl.success({ title: message.title, text: message.text });
+                            api.getViewCache("photos").push(message.url);
+                            showListingPhotos();
+                        }
+                        else {
+                            console.log(message.error);
+                            Growl.error({ title: message.title, text: message.text });
+                        }
+
+
+                    } catch (ex) {
+                        console.log(ex);
+                    }
+
+                }
+            };
+
+            var uploadListingUrl = api.getViewCache("ServiceUrl") + "/uploadmedia";
+            xmlHttpRequest.open("POST", uploadListingUrl, true);
+            var dashes = '--';
+            var boundary = 'crmlisting';
+            var crlf = '\r\n';
+            if (file.getAsBinary) { // Firefox
+                var uploadeddata = dashes + boundary + crlf +
                             "Content-Disposition: form-data;" +
                             "name=\"" + settings.name + "\";" +
                             "filename=\"" + unescape(encodeURIComponent(file.name)) + "\"" + crlf +
                             "Content-Type: application/octet-stream" + crlf + crlf +
                             file.getAsBinary() + crlf + dashes + boundary + dashes;
 
-                 xmlHttpRequest.setRequestHeader("Content-Type", "multipart/form-data;boundary=" + boundary);
-                 xmlHttpRequest.sendAsBinary(uploadeddata);
+                xmlHttpRequest.setRequestHeader("Content-Type", "multipart/form-data;boundary=" + boundary);
+                xmlHttpRequest.sendAsBinary(uploadeddata);
 
-             } else if (window.FormData) { // Chrome
+            } else if (window.FormData) { // Chrome
 
-                 var formData = new FormData();
-                 formData.append("file", file);
-                 xmlHttpRequest.send(formData);
-             }
+                var formData = new FormData();
+                formData.append("file", file);
+                xmlHttpRequest.send(formData);
+            }
 
-             var reader = new FileReader();
-             reader.onload = function (val) {
-                 var sortable = $(".js-sortable");
-                 sortable.append('<li class="image">' + '<a class="remove js-remove-photo" data-url=""></a>' + '<img src="' + val.target.result + '"/>' + '</li>');
-                 sortable.sortable({ items: ".image" });
-             };
-             reader.readAsDataURL(file);
-             return false;
-         },
-         appendListingPhoto: function (url) {
-             $(".js-sortable").append('<li class="image">' + '<a class="remove js-remove-photo" data-url="' + url + '"></a>' + '<img src="' + url + '"/>' + '</li>');
-         },
-         showListingPhotos: function () {
-             var appendListingPhoto = $.proxy(this.appendListingPhoto, this);
-             $(".js-sortable").html("");
-             $.each(api.getViewCache("photos"), function (ind, url) {
-                 appendListingPhoto(url);
-             });
+            var reader = new FileReader();
+            reader.onload = function (val) {
+                var sortable = $(".js-sortable");
+                sortable.append('<li class="image">' + '<a class="remove js-remove-photo" data-url=""></a>' + '<img src="' + val.target.result + '"/>' + '</li>');
+                sortable.sortable({ items: ".image" });
+            };
+            reader.readAsDataURL(file);
+            return false;
+        },
+        appendListingPhoto: function (url) {
+            $(".js-sortable").append('<li class="image">' + '<a class="remove js-remove-photo" data-url="' + url + '"></a>' + '<img src="' + url + '"/>' + '</li>');
+        },
+        showListingPhotos: function () {
+            var appendListingPhoto = $.proxy(this.appendListingPhoto, this);
+            $(".js-sortable").html("");
+            $.each(api.getViewCache("photos"), function (ind, url) {
+                appendListingPhoto(url);
+            });
 
-             //bind to the event imageDropped to update the photo array after sorting is done
-             $(".js-sortable").on("sortupdate", function () {
-                 var images = $(this).find('img');
-                 var temp = [];
-                 for (var i = 0; typeof (images[i]) != 'undefined'; temp.push(images[i++].getAttribute('src')));
-                 api.setViewCache("photos", temp);
+            //bind to the event imageDropped to update the photo array after sorting is done
+            $(".js-sortable").on("sortupdate", function () {
+                var images = $(this).find('img');
+                var temp = [];
+                for (var i = 0; typeof (images[i]) != 'undefined'; temp.push(images[i++].getAttribute('src')));
+                api.setViewCache("photos", temp);
 
-             });
-         },
-         appendRecordLookup: function () {
-             var formData = {
-                 idlisting: api.getViewCache("idListing"),
-                 Channel: api.getViewCache("channel"),
-                 Title: api.getViewCache("addressDisplay"),
-                 Thumbnail: api.getViewCache("propertyThumbnail")
-             };
-             api.appendRecordLookup(formData);
+            });
+        },
+        appendRecordLookup: function () {
+            var formData = {
+                idlisting: api.getViewCache("idListing"),
+                Channel: api.getViewCache("channel"),
+                Title: api.getViewCache("addressDisplay"),
+                Thumbnail: api.getViewCache("propertyThumbnail")
+            };
+            api.appendRecordLookup(formData);
 
-         },
-         addListingCalendarEvent: function () {
-             this.appendRecordLookup();
+        },
+        addListingCalendarEvent: function () {
+            this.appendRecordLookup();
 
-             calendarManager.addEvent(
+            calendarManager.addEvent(
                $.proxy(this.getListingCalendarEvents, this),
                 { ListingTitle: api.getViewCache("addressDisplay"),
                     IdListing: api.getViewCache("idListing")
                 }
             );
-         },
-         editListingExpenses: function () {
-             var showListingExpenses = $.proxy(this.showListingExpenses, this);
-             var data = api.getViewCache("listingExpenseData");
-             var listingExpense = data.listingExpense;
+        },
+        editListingExpenses: function () {
+            var showListingExpenses = $.proxy(this.showListingExpenses, this);
+            var data = api.getViewCache("listingExpenseData");
+            var listingExpense = data.listingExpense;
 
-             //             var placeHolderRowContent = "<tr data-id=0 style='font-style:italic'>" +
-             //                                        "<td>" + getTodayDate() + "</td>" +
-             //                                        "<td>Miscellaneous</td>" +
-             //                                        "<td>$0.01</td>" +
-             //                                        "<td>placeholder</td>" +
-             //                                        "<td> </td>" +
-             //                                    "</tr>";
+            //             var placeHolderRowContent = "<tr data-id=0 style='font-style:italic'>" +
+            //                                        "<td>" + getTodayDate() + "</td>" +
+            //                                        "<td>Miscellaneous</td>" +
+            //                                        "<td>$0.01</td>" +
+            //                                        "<td>placeholder</td>" +
+            //                                        "<td> </td>" +
+            //                                    "</tr>";
 
-             $.each(listingExpense, function (ind, ele) {
-                 ele["DisplayAmount"] = nFormatter(ele["Amount"], 0, '.', ',', '$');
-             });
+            $.each(listingExpense, function (ind, ele) {
+                ele["DisplayAmount"] = nFormatter(ele["Amount"], 0, '.', ',', '$');
+            });
 
-             var colorArr = api.getViewCache("colorArr");
-             var allCategories = colorArr.map(function (ele) {
-                 return ele.Key;
-             });
+            var colorArr = api.getViewCache("colorArr");
+            var allCategories = colorArr.map(function (ele) {
+                return ele.Key;
+            });
 
-             var modal = UIManager.loadModal("modal-listing-expense", { listingExpense: listingExpense, categories: allCategories }, {}, null, true);
-             modal.find(".form_datetime[name='date']").datetimepicker("setStartDate", null);
-             modal.find(".form_datetime[name='date']").datetimepicker("setDate", new Date());
+            var modal = UIManager.loadModal("modal-listing-expense", { listingExpense: listingExpense, categories: allCategories }, {}, null, true);
+            modal.find(".form_datetime[name='date']").datetimepicker("setStartDate", null);
+            modal.find(".form_datetime[name='date']").datetimepicker("setDate", new Date());
 
-             var table = modal.find(".dataTable tbody");
-             console.log(listingExpense.length);
-             //             if (listingExpense.length == 0) {
-             //                 table.append($(placeHolderRowContent));
-             //             }
-             modal.modal("show");
+            var table = modal.find(".dataTable tbody");
+            console.log(listingExpense.length);
+            //             if (listingExpense.length == 0) {
+            //                 table.append($(placeHolderRowContent));
+            //             }
+            modal.modal("show");
 
-             modal.on("click", ".btn-add", function () {
-                 var form = modal.find("form:first");
-                 var formdata = $.extend({}, { idlisting: api.getViewCache("idListing") }, form.serializeObject());
-                 api.addListingExpense(formdata, function (response) {
-                     var callback = (response.Status) ? showListingExpenses : null;
-                     UIManager.promptResult(response, "Add Listing Expense", callback);
-                     if (response.Status) {
-                         var recordData = response.Data.listingExpense;
-                         recordData["DisplayAmount"] = nFormatter(recordData["Amount"], 0, '.', ',', '$');
-                         var newRowContent = "<tr data-id=" + recordData.IdListingExpense + ">" +
+            modal.on("click", ".btn-add", function () {
+                var form = modal.find("form:first");
+                var formdata = $.extend({}, { idlisting: api.getViewCache("idListing") }, form.serializeObject());
+                api.addListingExpense(formdata, function (response) {
+                    var callback = (response.Status) ? showListingExpenses : null;
+                    UIManager.promptResult(response, "Add Listing Expense", callback);
+                    if (response.Status) {
+                        var recordData = response.Data.listingExpense;
+                        recordData["DisplayAmount"] = nFormatter(recordData["Amount"], 0, '.', ',', '$');
+                        var newRowContent = "<tr data-id=" + recordData.IdListingExpense + ">" +
                                         "<td>" + recordData.Date + "</td>" +
                                         "<td>" + recordData.Category + "</td>" +
                                         "<td>" + recordData.DisplayAmount + "</td>" +
@@ -551,124 +551,124 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                                         "<td><span class='btn btn-delete label label-red'>DELETE</span></i>" +
                                     "</tr>";
 
-                         table.append($(newRowContent));
-                         modal.find(".dataTable tbody > tr[data-id=0]").remove();
-                         modal.find(".uniform").val("");
-                         modal.find("input[name=amount]").val("");
-                         modal.find("input[name=comments]").val("");
-                         $.uniform.update(".uniform");
+                        table.append($(newRowContent));
+                        modal.find(".dataTable tbody > tr[data-id=0]").remove();
+                        modal.find(".uniform").val("");
+                        modal.find("input[name=amount]").val("");
+                        modal.find("input[name=comments]").val("");
+                        $.uniform.update(".uniform");
 
 
-                     }
-                 });
-             });
-             modal.on("click", ".btn-delete", function () {
-                 var removeRow = $(this).closest("tr");
-                 var idListingExpense = removeRow.data("id");
+                    }
+                });
+            });
+            modal.on("click", ".btn-delete", function () {
+                var removeRow = $(this).closest("tr");
+                var idListingExpense = removeRow.data("id");
 
-                 api.deleteListingExpense({ idListingExpense: idListingExpense }, function (response) {
-                     var callback = (response.Status) ? showListingExpenses : null;
-                     UIManager.promptResult(response, "Delete Listing Expense", callback);
-                     if (response.Status) {
-                         removeRow.remove();
-                         //                         if (modal.find(".dataTable tbody>tr").length == 0) {
-                         //                             table.append($(placeHolderRowContent));
-                         //                         }
-                     }
-                 });
-             });
-             /*
-             //http://stackoverflow.com/questions/12319171/how-to-handle-the-modal-closing-event-in-twitter-bootstrap
-             modal.on('hidden.bs.modal', function () {
-             showListingExpenses();
-             });*/
-         },
-         showListingExpenses: function () {
-             var colorArr = api.getViewCache("colorArr");
-             var allCategories = colorArr.map(function (ele) {
-                 return ele.Key;
-             });
-             var editListingExpenses = $.proxy(this.editListingExpenses, this);
-             
-             api.getListingExpense({ "idlisting": api.getViewCache("idListing") }, function (response) {
-                 if (response.Status) {
-                     api.setViewCache("listingExpenseData", response.Data);
-                     var result = response.Data.listingExpense;
-                     var categories = response.Data.categories;
+                api.deleteListingExpense({ idListingExpense: idListingExpense }, function (response) {
+                    var callback = (response.Status) ? showListingExpenses : null;
+                    UIManager.promptResult(response, "Delete Listing Expense", callback);
+                    if (response.Status) {
+                        removeRow.remove();
+                        //                         if (modal.find(".dataTable tbody>tr").length == 0) {
+                        //                             table.append($(placeHolderRowContent));
+                        //                         }
+                    }
+                });
+            });
+            /*
+            //http://stackoverflow.com/questions/12319171/how-to-handle-the-modal-closing-event-in-twitter-bootstrap
+            modal.on('hidden.bs.modal', function () {
+            showListingExpenses();
+            });*/
+        },
+        showListingExpenses: function () {
+            var colorArr = api.getViewCache("colorArr");
+            var allCategories = colorArr.map(function (ele) {
+                return ele.Key;
+            });
+            var editListingExpenses = $.proxy(this.editListingExpenses, this);
 
-                     if (result != null) {
-                         var categoryGroups = [];
-                         var values = result.map(function (ele) {
-                             return ele.Amount;
-                         });
-                         var total = 0.01;
-                         if (result.length > 0) {
-                             total = values.reduce(function (a, b) {
-                                 return a + b;
-                             });
-                         }
-                         for (var i = 0; i < allCategories.length; i++) {
-                             var catData = result.filter(function (ele) {
-                                 return ele.Category == allCategories[i];
-                             });
+            api.getListingExpense({ "idlisting": api.getViewCache("idListing") }, function (response) {
+                if (response.Status) {
+                    api.setViewCache("listingExpenseData", response.Data);
+                    var result = response.Data.listingExpense;
+                    var categories = response.Data.categories;
 
-                             var v = [0];
+                    if (result != null) {
+                        var categoryGroups = [];
+                        var values = result.map(function (ele) {
+                            return ele.Amount;
+                        });
+                        var total = 0.01;
+                        if (result.length > 0) {
+                            total = values.reduce(function (a, b) {
+                                return a + b;
+                            });
+                        }
+                        for (var i = 0; i < allCategories.length; i++) {
+                            var catData = result.filter(function (ele) {
+                                return ele.Category == allCategories[i];
+                            });
 
-                             if (catData.length > 0) {
-                                 v = catData.map(function (ele) {
-                                     return ele.Amount;
-                                 });
-                             } else if (catData.length == 0 && allCategories[i] == "Miscellaneous") {
-                                 v = [0.01];
-                             }
-                             var subtotal = v.reduce(function (a, b) {
-                                 return a + b;
-                             });
-                             categoryGroups.push({ subtotal: subtotal, subtotalFormatted: formatMoney(subtotal, 0, '.', ',', '$'), category: allCategories[i], color: getValueByKey(colorArr, allCategories[i]) });
-                         }
+                            var v = [0];
 
-                         //console.log(categoryGroups);
+                            if (catData.length > 0) {
+                                v = catData.map(function (ele) {
+                                    return ele.Amount;
+                                });
+                            } else if (catData.length == 0 && allCategories[i] == "Miscellaneous") {
+                                v = [0.01];
+                            }
+                            var subtotal = v.reduce(function (a, b) {
+                                return a + b;
+                            });
+                            categoryGroups.push({ subtotal: subtotal, subtotalFormatted: formatMoney(subtotal, 0, '.', ',', '$'), category: allCategories[i], color: getValueByKey(colorArr, allCategories[i]) });
+                        }
 
-                         var tooltipLookup = {};
-                         categoryGroups.forEach(function (ele) {
-                             tooltipLookup[ele.subtotal] = ele.category + " - " + formatMoney(ele.subtotal, 0, '.', ',', '$');
-                         });
-                         var categoryGroupsTotal = categoryGroups.map(function (ele) {
-                             return ele.subtotal;
-                         });
+                        //console.log(categoryGroups);
 
-                         var colors = categoryGroups.map(function (ele) {
-                             for (var i = 0; i < colorArr.length; i++) {
-                                 if ($.trim(ele.category) == $.trim(colorArr[i].Key)) return colorArr[i].Value;
-                             }
-                         });
+                        var tooltipLookup = {};
+                        categoryGroups.forEach(function (ele) {
+                            tooltipLookup[ele.subtotal] = ele.category + " - " + formatMoney(ele.subtotal, 0, '.', ',', '$');
+                        });
+                        var categoryGroupsTotal = categoryGroups.map(function (ele) {
+                            return ele.subtotal;
+                        });
+
+                        var colors = categoryGroups.map(function (ele) {
+                            for (var i = 0; i < colorArr.length; i++) {
+                                if ($.trim(ele.category) == $.trim(colorArr[i].Key)) return colorArr[i].Value;
+                            }
+                        });
 
 
-                         $("#statusDocs").html(Mustache.render($("#tpl_expenses").html(), { total: total, categories: categoryGroups }));
+                        $("#statusDocs").html(Mustache.render($("#tpl_expenses").html(), { total: total, categories: categoryGroups }));
 
-                     } else {
+                    } else {
 
-                     }
+                    }
 
-                     $("#countDown").sparkline(categoryGroupsTotal, {
-                         type: 'pie',
-                         offset: -90,
-                         width: 150,
-                         height: 150,
-                         sliceColors: colors,
-                         tooltipFormat: '<span style="color: {{color}}">&#9679;</span>{{value:names}} ({{percent.0}}%)',
-                         tooltipValueLookups: { names: tooltipLookup }
-                     });
+                    $("#countDown").sparkline(categoryGroupsTotal, {
+                        type: 'pie',
+                        offset: -90,
+                        width: 150,
+                        height: 150,
+                        sliceColors: colors,
+                        tooltipFormat: '<span style="color: {{color}}">&#9679;</span>{{value:names}} ({{percent.0}}%)',
+                        tooltipValueLookups: { names: tooltipLookup }
+                    });
 
-                     $("#countDown").append('<a class="js-edit-chart edit-chart" style="font-weight:bold;">' + formatMoney(total, 0, '.', ',', '$') + '</a>');
+                    $("#countDown").append('<a class="js-edit-chart edit-chart" style="font-weight:bold;">' + formatMoney(total, 0, '.', ',', '$') + '</a>');
 
-                     //add Edit button - admin login only
-                     $(".toolbar-link.expenses").on("click", editListingExpenses);
-                     
-                 };
-             });
-         },
-         showListingDocuments: function(){
+                    //add Edit button - admin login only
+                    $(".toolbar-link.expenses").on("click", editListingExpenses);
+
+                };
+            });
+        },
+        showListingDocuments: function () {
             var listingData = UIManager.getTemplate({ path: "misc/", template: "listingdocuments", data: '' });
             $("#Documents").html(listingData);
 
@@ -683,13 +683,13 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 "dom": "t<\"table-footer\"ip>",
                 "pageLength": 5,
                 "ajax": function (data, callback) {
-                    api.getListingDocuments({ idlisting:api.getViewCache("idListing")}, function (response) {
+                    api.getListingDocuments({ idlisting: api.getViewCache("idListing") }, function (response) {
                         if (response.Status) {
                             var result = response.Data.listingDocuments;
                             api.setViewCache("listingDocuments", result);
                             callback({ "data": result });
                         }
-                  })
+                    })
                 },
                 "columns": [
                     { "data": "DocumentName" },
@@ -700,457 +700,460 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 ],
                 "rowCallback": function (nRow, aData) {
                     $('td:eq(0)', nRow).html(aData.DocumentName);
-                    $('td:eq(1)', nRow).html('<button class="tip btn btn-green js-edit-document" disabled title="Edit" data-id="' + aData.IdDocument + '"><i class="icon-edit"/></button>' + 
-                                             '<button class="tip btn btn-blue js-order-print" title="Order prints" data-id="' + aData.IdDocument + '"><i class="icon-print"></i></button>' +
-                                             '<button class="tip btn btn-red js-delete-document" title="Delete" data-id="' + aData.IdDocument + '"><i class="icon-trash"></i></button>');
+                    //hide the js-order-print button
+                    var html = '<button class="tip btn btn-green js-edit-document" disabled title="Edit" data-id="' + aData.IdDocument + '"><i class="icon-edit"/></button>' +
+                               (config.enableListingDocumentPrintOrder ? '<button class="tip btn btn-blue js-order-print" title="Order prints" data-id="' + aData.IdDocument + '"><i class="icon-print"></i></button>':'') +
+                               '<button class="tip btn btn-red js-delete-document" title="Delete" data-id="' + aData.IdDocument + '"><i class="icon-trash"></i></button>';
+                    
+                    $('td:eq(1)', nRow).html(html);
                 },
                 "footerCallback": function (thead, data, start, end, display) {
                     $(".js-document-count").html(display.length);
                 }
             });
-         },
-         deleteDocument: function(e){
-            api.deleteListingDocument({ iddocument: $(e.currentTarget).data('id')}, function (data) {
+        },
+        deleteDocument: function (e) {
+            api.deleteListingDocument({ iddocument: $(e.currentTarget).data('id') }, function (data) {
                 if (data.Status) {
-                    Growl.success({ title: "Success", text: data.Message});
+                    Growl.success({ title: "Success", text: data.Message });
                 } else {
-                    Growl.error({ title: "Error", text: data.Message});
+                    Growl.error({ title: "Error", text: data.Message });
                 };
             });
             //update listing documents table
             var oTable = $(".js-listing-documents table").DataTable();
-                oTable.ajax.reload();
-         },
-         editEvent: function (e) {
+            oTable.ajax.reload();
+        },
+        editEvent: function (e) {
 
-             var idCalendarEvent = $(e.currentTarget).closest("tr").data("id");
-             var event = api.getViewCache("dripCalendarEvents").filter(function (ele) {
-                 return ele.IdCalendarEvent == idCalendarEvent;
-             });
-             if (event.length > 0) {
-                 var title = event[0].Title;
-                 var status = event[0].IdEventStatus;
-                 var description = event[0].Description;
-                 var idlead = event[0].IdLead;
-                 var leadname = event[0].LeadName || "";
-                 var isprivate = event[0].IsPrivate;
-                 var allowUpdate = event[0].AllowUpdate;
-                 var isallday = event[0].IsAllDay;
-                 var date = event[0].StartDate.split(" ")[0];
-                 var starttime = calendarManager.formatTime(event[0].StartDate);
-                 var endtime = calendarManager.formatTime(event[0].EndDate);
-                 var ListingTitle = event[0].ListingTitle;
-                 var IdListing = event[0].IdListing;
-                 var getListingCalendarEvents = $.proxy(this.getListingCalendarEvents, this);
+            var idCalendarEvent = $(e.currentTarget).closest("tr").data("id");
+            var event = api.getViewCache("dripCalendarEvents").filter(function (ele) {
+                return ele.IdCalendarEvent == idCalendarEvent;
+            });
+            if (event.length > 0) {
+                var title = event[0].Title;
+                var status = event[0].IdEventStatus;
+                var description = event[0].Description;
+                var idlead = event[0].IdLead;
+                var leadname = event[0].LeadName || "";
+                var isprivate = event[0].IsPrivate;
+                var allowUpdate = event[0].AllowUpdate;
+                var isallday = event[0].IsAllDay;
+                var date = event[0].StartDate.split(" ")[0];
+                var starttime = calendarManager.formatTime(event[0].StartDate);
+                var endtime = calendarManager.formatTime(event[0].EndDate);
+                var ListingTitle = event[0].ListingTitle;
+                var IdListing = event[0].IdListing;
+                var getListingCalendarEvents = $.proxy(this.getListingCalendarEvents, this);
 
-                 var modalOptions = {
-                     "title": "Edit/Delete Event",
-                     "eventTitle": title,
-                     "description": description,
-                     "date": date,
-                     "idLead": idlead,
-                     "leadname": leadname,
-                     "isPrivate": isprivate,
-                     "startTime": starttime,
-                     "endTime": endtime,
-                     "status": status,
-                     "isallday": isallday,
-                     "allowUpdate": allowUpdate == "N" ? false : true,
-                     "idevent": idCalendarEvent,
-                     "ListingTitle": ListingTitle || api.getViewCache("addressDisplay") //for the previously saved events we may not have the listing lookup entry for listing address....
-                 };
-                 var modal = calendarManager.editEvent(event, modalOptions, getListingCalendarEvents);
-             }
-         },
-         getListingCalendarEvents: function () {
-             $("#ListingCalendar").empty();
-             $("#ListingCalendarEvents").empty();
-             $("#ListingCalendarEvents").find(".tip").tooltip("destroy");
-             api.getListingCalendarEvents({ idlisting: api.getViewCache("idListing") }, function (response) {
-                 var dripCalendarEvents = response.Data.DripCalendarEvents || [];
-                 api.setViewCache("dripCalendarEvents", dripCalendarEvents);
-                 var eventDataMapped = $.map(dripCalendarEvents, function (ele, ind) {
-                     return { "badge": true,
-                         "title": ele.Title,
-                         "date": getShortDateString(new Date(ele.StartDate), "yyyy-mm-dd"),
-                         "eventData": ele
-                     };
-                 });
-                 var year = api.getViewCache("lastDateClickedYear") || (new Date()).getFullYear();
-                 var month = api.getViewCache("lastDateClickedMonth") || (new Date()).getMonth() + 1;
+                var modalOptions = {
+                    "title": "Edit/Delete Event",
+                    "eventTitle": title,
+                    "description": description,
+                    "date": date,
+                    "idLead": idlead,
+                    "leadname": leadname,
+                    "isPrivate": isprivate,
+                    "startTime": starttime,
+                    "endTime": endtime,
+                    "status": status,
+                    "isallday": isallday,
+                    "allowUpdate": allowUpdate == "N" ? false : true,
+                    "idevent": idCalendarEvent,
+                    "ListingTitle": ListingTitle || api.getViewCache("addressDisplay") //for the previously saved events we may not have the listing lookup entry for listing address....
+                };
+                var modal = calendarManager.editEvent(event, modalOptions, getListingCalendarEvents);
+            }
+        },
+        getListingCalendarEvents: function () {
+            $("#ListingCalendar").empty();
+            $("#ListingCalendarEvents").empty();
+            $("#ListingCalendarEvents").find(".tip").tooltip("destroy");
+            api.getListingCalendarEvents({ idlisting: api.getViewCache("idListing") }, function (response) {
+                var dripCalendarEvents = response.Data.DripCalendarEvents || [];
+                api.setViewCache("dripCalendarEvents", dripCalendarEvents);
+                var eventDataMapped = $.map(dripCalendarEvents, function (ele, ind) {
+                    return { "badge": true,
+                        "title": ele.Title,
+                        "date": getShortDateString(new Date(ele.StartDate), "yyyy-mm-dd"),
+                        "eventData": ele
+                    };
+                });
+                var year = api.getViewCache("lastDateClickedYear") || (new Date()).getFullYear();
+                var month = api.getViewCache("lastDateClickedMonth") || (new Date()).getMonth() + 1;
 
-                 $("#ListingCalendar").zabuto_calendar({
-                     show_previous: true,
-                     show_next: true,
-                     cell_border: true,
-                     today: true,
-                     show_days: true,
-                     weekstartson: 0,
-                     year: year,
-                     month: month,
-                     nav_icon: {
-                         prev: '<i class="icon-chevron-left"></i>',
-                         next: '<i class="icon-chevron-right"></i>'
-                     },
-                     data: eventDataMapped,
-                     action_nav: function () {
-                         var nav = $("#" + this.id).data("navigation");
-                         var to = $("#" + this.id).data("to");
-                         api.setViewCache("lastDateClickedYear", to.year);
-                         api.setViewCache("lastDateClickedMonth", to.month);
-                     },
-                     action: function () {
-                         var date = $("#" + this.id).data("date");
-                         api.setViewCache("lastDateClickedDay", date);
-                         //var title = $("#" + this.id).data("title");
-                         var hasevent = $("#" + this.id).data("hasEvent");
-                         var allevents = null;
-                         if (hasevent) {
-                             allevents = eventDataMapped.filter(function (e) {
-                                 return e.date == date;
-                             });
-                         } else {
-                             $("#ListingCalendarEvents").html('');
-                         }
-                         var html = UIManager.getTemplate({ path: "misc/", template: "listingevents", data: $.extend({}, { date: date, events: allevents,
-                             "wrappedTitle": function () {
-                                 return function (text, render) {
-                                     if (render(text).length > 50) {
-                                         return render(text).substring(0, 50) + "...";
-                                     } else return render(text);
-                                 };
-                             },
-                             "wrappedDate": function () {
-                                 return function (text, render) {
-                                     //add the lond date and time...
-                                     var fullDate = new Date();
-                                     var parts = render(text).split("-");
+                $("#ListingCalendar").zabuto_calendar({
+                    show_previous: true,
+                    show_next: true,
+                    cell_border: true,
+                    today: true,
+                    show_days: true,
+                    weekstartson: 0,
+                    year: year,
+                    month: month,
+                    nav_icon: {
+                        prev: '<i class="icon-chevron-left"></i>',
+                        next: '<i class="icon-chevron-right"></i>'
+                    },
+                    data: eventDataMapped,
+                    action_nav: function () {
+                        var nav = $("#" + this.id).data("navigation");
+                        var to = $("#" + this.id).data("to");
+                        api.setViewCache("lastDateClickedYear", to.year);
+                        api.setViewCache("lastDateClickedMonth", to.month);
+                    },
+                    action: function () {
+                        var date = $("#" + this.id).data("date");
+                        api.setViewCache("lastDateClickedDay", date);
+                        //var title = $("#" + this.id).data("title");
+                        var hasevent = $("#" + this.id).data("hasEvent");
+                        var allevents = null;
+                        if (hasevent) {
+                            allevents = eventDataMapped.filter(function (e) {
+                                return e.date == date;
+                            });
+                        } else {
+                            $("#ListingCalendarEvents").html('');
+                        }
+                        var html = UIManager.getTemplate({ path: "misc/", template: "listingevents", data: $.extend({}, { date: date, events: allevents,
+                            "wrappedTitle": function () {
+                                return function (text, render) {
+                                    if (render(text).length > 50) {
+                                        return render(text).substring(0, 50) + "...";
+                                    } else return render(text);
+                                };
+                            },
+                            "wrappedDate": function () {
+                                return function (text, render) {
+                                    //add the lond date and time...
+                                    var fullDate = new Date();
+                                    var parts = render(text).split("-");
 
-                                     if (parts.length == 3) {
-                                         fullDate.setFullYear(parseInt(parts[0]));
-                                         fullDate.setMonth(parseInt(parts[1]) - 1);
-                                         fullDate.setDate(parseInt(parts[2]));
-                                     }
+                                    if (parts.length == 3) {
+                                        fullDate.setFullYear(parseInt(parts[0]));
+                                        fullDate.setMonth(parseInt(parts[1]) - 1);
+                                        fullDate.setDate(parseInt(parts[2]));
+                                    }
 
-                                     var monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-                                     return monthNames[fullDate.getMonth()] + ' ' + fullDate.getDate() + ', ' + fullDate.getFullYear();
-                                 };
-                             },
-                             "wrappedCompleted": function () {
-                                 return function (text, render) {
-                                     if (render(text) != "10") {
-                                         return "line-through;";
-                                     } else return "none;";
-                                 };
-                             }
-                         })
-                         });
-                         $("#ListingCalendarEvents").html(html);
-                         $("#ListingCalendarEvents").find(".tip").tooltip();
-                         $("#ListingCalendarEvents").find('.icheck').iCheck({
-                             checkboxClass: 'icheckbox_flat-aero'
-                         });
-                         return true;
-                     }
-                 });
-                 var lastDateClickedDay = api.getViewCache("lastDateClickedDay") || getShortDateString(new Date(), "yyyy-mm-dd");
-                 var eleLastDateClickedDay = $("#ListingCalendar_" + lastDateClickedDay);
-                 eleLastDateClickedDay.trigger("click");
+                                    var monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+                                    return monthNames[fullDate.getMonth()] + ' ' + fullDate.getDate() + ', ' + fullDate.getFullYear();
+                                };
+                            },
+                            "wrappedCompleted": function () {
+                                return function (text, render) {
+                                    if (render(text) != "10") {
+                                        return "line-through;";
+                                    } else return "none;";
+                                };
+                            }
+                        })
+                        });
+                        $("#ListingCalendarEvents").html(html);
+                        $("#ListingCalendarEvents").find(".tip").tooltip();
+                        $("#ListingCalendarEvents").find('.icheck').iCheck({
+                            checkboxClass: 'icheckbox_flat-aero'
+                        });
+                        return true;
+                    }
+                });
+                var lastDateClickedDay = api.getViewCache("lastDateClickedDay") || getShortDateString(new Date(), "yyyy-mm-dd");
+                var eleLastDateClickedDay = $("#ListingCalendar_" + lastDateClickedDay);
+                eleLastDateClickedDay.trigger("click");
 
-             });
+            });
 
-         },
-         addDripCampaign: function () {
-             // callback - what do we do after workflow is added
-             if (!this.wofkflow_manager) {
-                 this.appendRecordLookup();
+        },
+        addDripCampaign: function () {
+            // callback - what do we do after workflow is added
+            if (!this.wofkflow_manager) {
+                this.appendRecordLookup();
 
-                 this.wofkflow_manager = new workflowManager({
-                     idlisting: api.getViewCache("idListing"),
-                     type: 60,
-                     dripCampaigns: api.getViewCache("listingData").DripMarketingCampaigns
-                 });
-             }
-             var getListingCalendarEvents = $.proxy(this.getListingCalendarEvents, this);
-             this.wofkflow_manager.addDripCampaign(getListingCalendarEvents, true);
-         },
-         getListingImpressionReportData: function (mode, template, callback) {
-             api.setViewCache("chartModeOption", mode);
-             var idlisting = api.getViewCache("idListing").indexOf("-expired") > 0 ? api.getViewCache("idListing").split("-expired")[0] : api.getViewCache("idListing");
+                this.wofkflow_manager = new workflowManager({
+                    idlisting: api.getViewCache("idListing"),
+                    type: 60,
+                    dripCampaigns: api.getViewCache("listingData").DripMarketingCampaigns
+                });
+            }
+            var getListingCalendarEvents = $.proxy(this.getListingCalendarEvents, this);
+            this.wofkflow_manager.addDripCampaign(getListingCalendarEvents, true);
+        },
+        getListingImpressionReportData: function (mode, template, callback) {
+            api.setViewCache("chartModeOption", mode);
+            var idlisting = api.getViewCache("idListing").indexOf("-expired") > 0 ? api.getViewCache("idListing").split("-expired")[0] : api.getViewCache("idListing");
 
-             api.getlistingImpressionsReportData({ IdListing: idlisting, Mode: mode }, function (response) {
-                 if (response.Status) {
-                     var listingImpressionsData = response.Data.listingImpressionsReportData.Impressions;
+            api.getlistingImpressionsReportData({ IdListing: idlisting, Mode: mode }, function (response) {
+                if (response.Status) {
+                    var listingImpressionsData = response.Data.listingImpressionsReportData.Impressions;
 
-                     var listingLeadData = response.Data.listingImpressionsReportData.LeadData;
-                     var leadCount = listingLeadData.length;
-                     $.each(listingLeadData, function (ind, ele) {
-                         ele["LeadStatusName"] = getKeyByValue(api.getLeadStatus(), ele["LeadStatus"]);
-                     });
+                    var listingLeadData = response.Data.listingImpressionsReportData.LeadData;
+                    var leadCount = listingLeadData.length;
+                    $.each(listingLeadData, function (ind, ele) {
+                        ele["LeadStatusName"] = getKeyByValue(api.getLeadStatus(), ele["LeadStatus"]);
+                    });
 
-                     var sites = response.Data.listingImpressionsReportData.Sites;
+                    var sites = response.Data.listingImpressionsReportData.Sites;
 
-                     var dates = response.Data.listingImpressionsReportData.reportDates;
+                    var dates = response.Data.listingImpressionsReportData.reportDates;
 
-                     var monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-                     var shortMonthNames = ["Jan", "Feb", "Mar", "Apr", "May", "June", "July", "Aug", "Sept", "Oct", "Nov", "Dec"];
+                    var monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+                    var shortMonthNames = ["Jan", "Feb", "Mar", "Apr", "May", "June", "July", "Aug", "Sept", "Oct", "Nov", "Dec"];
 
-                     var subtitleDateRange = "";
+                    var subtitleDateRange = "";
 
-                     if (dates.length > 0) {
-                         var reportFirstDate = new Date(dates[0]);
-                         var reportLastDate = new Date(dates[dates.length - 1]);
-                         var reportLastMonth = reportLastDate.getMonth();
-                         var reportPreviousMonth = reportLastDate.getMonth() == 0 ? 11 : reportLastDate.getMonth() - 1;
-                         var dayFirstDate = "";
-                         var dayLastDate = "";
+                    if (dates.length > 0) {
+                        var reportFirstDate = new Date(dates[0]);
+                        var reportLastDate = new Date(dates[dates.length - 1]);
+                        var reportLastMonth = reportLastDate.getMonth();
+                        var reportPreviousMonth = reportLastDate.getMonth() == 0 ? 11 : reportLastDate.getMonth() - 1;
+                        var dayFirstDate = "";
+                        var dayLastDate = "";
 
-                         if (mode == 3) {
-                             dayFirstDate = " " + reportFirstDate.getDate();
-                             dayLastDate = " " + reportLastDate.getDate();
-                         }
-                         if (dates.length == 1) {
-                             subtitleDateRange = monthNames[reportFirstDate.getMonth()] + dayFirstDate + ", " + reportFirstDate.getFullYear();
-                         } else {
-                             subtitleDateRange = monthNames[reportFirstDate.getMonth()] + dayFirstDate + ", " + reportFirstDate.getFullYear() + " - " + monthNames[reportLastDate.getMonth()] + dayLastDate + ", " + reportLastDate.getFullYear();
-                         }
-                     }
+                        if (mode == 3) {
+                            dayFirstDate = " " + reportFirstDate.getDate();
+                            dayLastDate = " " + reportLastDate.getDate();
+                        }
+                        if (dates.length == 1) {
+                            subtitleDateRange = monthNames[reportFirstDate.getMonth()] + dayFirstDate + ", " + reportFirstDate.getFullYear();
+                        } else {
+                            subtitleDateRange = monthNames[reportFirstDate.getMonth()] + dayFirstDate + ", " + reportFirstDate.getFullYear() + " - " + monthNames[reportLastDate.getMonth()] + dayLastDate + ", " + reportLastDate.getFullYear();
+                        }
+                    }
 
-                     var resultChartData = [];
-                     var detailChartData = [];
-                     sites.unshift('Report Date');
+                    var resultChartData = [];
+                    var detailChartData = [];
+                    sites.unshift('Report Date');
 
-                     var sitesLookup = {};
-                     $.each(sites, function (ind, ele) {
-                         sitesLookup[ele] = ind;
-                     });
-
-
-                     var columnNumber = sites.length;
-
-                     resultChartData.push(sites);
-                     detailChartData.push(sites);
-
-                     $.each(listingImpressionsData, function (ind, ele) {
-                         var d = new Date(ele["Date"]);
-                         if (mode == 3) {
-                             ele["DisplayDate"] = shortMonthNames[d.getMonth()] + " " + ordinal_suffix_of(d.getDate()) + ", " + d.getFullYear();
-                         } else {
-                             ele["DisplayDate"] = shortMonthNames[d.getMonth()] + ", " + d.getFullYear();
-                         }
-
-                         ele["ResultPageRateIncreased"] = (ele["ResultPageImpTotalRate"] > 0);
-                         ele["DetailPageRateIncreased"] = (ele["DetailPageImpTotalRate"] > 0);
-                         ele["ClickThroughsRateIncreased"] = (ele["ClickThroughsTotalRate"] > 0);
-
-                         var tempDetail = new Array(columnNumber);
-                         var tempResult = new Array(columnNumber);
-
-                         tempResult[0] = ele["DisplayDate"];
-
-                         $.each(ele["SitesResultPageImpressions"], function (ind, ele) {
-
-                             tempResult[sitesLookup[ele.Key.WebsiteName]] = ele.Value;
-                         });
-
-                         resultChartData.push(tempResult);
-
-                         tempDetail[0] = ele["DisplayDate"];
-                         $.each(ele["SitesDetailPageImpressions"], function (ind, ele) {
-                             tempDetail[sitesLookup[ele.Key.WebsiteName]] = ele.Value;
-                         });
-
-                         detailChartData.push(tempDetail);
-
-                     });
+                    var sitesLookup = {};
+                    $.each(sites, function (ind, ele) {
+                        sitesLookup[ele] = ind;
+                    });
 
 
-                     api.setViewCache("resultChart", {
-                         data: resultChartData,
-                         options: {
-                             chart: {
-                                 title: 'Total Views - Search Result',
-                                 subtitle: subtitleDateRange
-                             },
-                             legend: { position: 'none'} //top and bottom are not supported 
-                         }
-                     });
+                    var columnNumber = sites.length;
 
-                     api.setViewCache("detailChart", {
-                         data: detailChartData,
-                         options: {
-                             chart: {
-                                 title: 'Total Views - Details Page',
-                                 subtitle: subtitleDateRange
-                             },
-                             legend: { position: 'none'} //top and bottom are not supported 
-                         }
-                     });
+                    resultChartData.push(sites);
+                    detailChartData.push(sites);
 
-                     var impressions;
-                     var date;
-                     if (mode == 3) {
-                         //take last week (we have always completed week data - so simply take the last one)
-                         impressions = new Array(listingImpressionsData[listingImpressionsData.length - 1]);
-                         date = new Date(impressions[0]["Date"]);
-                         impressions[0]["DisplayDate"] = " the Week of " + shortMonthNames[date.getMonth()] + " " + ordinal_suffix_of(date.getDate()) + ", " + date.getFullYear();
-                     } else {
-                         impressions = listingImpressionsData.filter(function (ele) {
-                             if (reportLastMonth == (new Date()).getMonth() && dates.length > 1) {
-                                 //for active listings report that have more than one month of data we will take the completed (previous) month data
-                                 return (new Date(ele.Date)).getMonth() == reportPreviousMonth;
-                             } else {
-                                 //for active listings report that have one month of data or for expired listings with report data in past (all completed) we will always take the last report...
-                                 return (new Date(ele.Date)).getMonth() == reportLastMonth;
-                             }
+                    $.each(listingImpressionsData, function (ind, ele) {
+                        var d = new Date(ele["Date"]);
+                        if (mode == 3) {
+                            ele["DisplayDate"] = shortMonthNames[d.getMonth()] + " " + ordinal_suffix_of(d.getDate()) + ", " + d.getFullYear();
+                        } else {
+                            ele["DisplayDate"] = shortMonthNames[d.getMonth()] + ", " + d.getFullYear();
+                        }
 
-                         });
+                        ele["ResultPageRateIncreased"] = (ele["ResultPageImpTotalRate"] > 0);
+                        ele["DetailPageRateIncreased"] = (ele["DetailPageImpTotalRate"] > 0);
+                        ele["ClickThroughsRateIncreased"] = (ele["ClickThroughsTotalRate"] > 0);
 
-                         date = new Date(impressions[0]["Date"]);
-                         impressions[0]["DisplayDate"] = monthNames[date.getMonth()] + ", " + date.getFullYear();
-                     }
+                        var tempDetail = new Array(columnNumber);
+                        var tempResult = new Array(columnNumber);
 
-                     var html = UIManager.getTemplate({
-                         path: "misc/",
-                         template: template,
-                         data: {
-                             Leads: listingLeadData,
-                             LeadCount: leadCount,
-                             Impressions: impressions,
-                             ChartModeOption: [{ mode: 2, icon: (mode == 2 ? "icon-check" : "icon-check-empty"), label: "Monthly View" },
+                        tempResult[0] = ele["DisplayDate"];
+
+                        $.each(ele["SitesResultPageImpressions"], function (ind, ele) {
+
+                            tempResult[sitesLookup[ele.Key.WebsiteName]] = ele.Value;
+                        });
+
+                        resultChartData.push(tempResult);
+
+                        tempDetail[0] = ele["DisplayDate"];
+                        $.each(ele["SitesDetailPageImpressions"], function (ind, ele) {
+                            tempDetail[sitesLookup[ele.Key.WebsiteName]] = ele.Value;
+                        });
+
+                        detailChartData.push(tempDetail);
+
+                    });
+
+
+                    api.setViewCache("resultChart", {
+                        data: resultChartData,
+                        options: {
+                            chart: {
+                                title: 'Total Views - Search Result',
+                                subtitle: subtitleDateRange
+                            },
+                            legend: { position: 'none'} //top and bottom are not supported 
+                        }
+                    });
+
+                    api.setViewCache("detailChart", {
+                        data: detailChartData,
+                        options: {
+                            chart: {
+                                title: 'Total Views - Details Page',
+                                subtitle: subtitleDateRange
+                            },
+                            legend: { position: 'none'} //top and bottom are not supported 
+                        }
+                    });
+
+                    var impressions;
+                    var date;
+                    if (mode == 3) {
+                        //take last week (we have always completed week data - so simply take the last one)
+                        impressions = new Array(listingImpressionsData[listingImpressionsData.length - 1]);
+                        date = new Date(impressions[0]["Date"]);
+                        impressions[0]["DisplayDate"] = " the Week of " + shortMonthNames[date.getMonth()] + " " + ordinal_suffix_of(date.getDate()) + ", " + date.getFullYear();
+                    } else {
+                        impressions = listingImpressionsData.filter(function (ele) {
+                            if (reportLastMonth == (new Date()).getMonth() && dates.length > 1) {
+                                //for active listings report that have more than one month of data we will take the completed (previous) month data
+                                return (new Date(ele.Date)).getMonth() == reportPreviousMonth;
+                            } else {
+                                //for active listings report that have one month of data or for expired listings with report data in past (all completed) we will always take the last report...
+                                return (new Date(ele.Date)).getMonth() == reportLastMonth;
+                            }
+
+                        });
+
+                        date = new Date(impressions[0]["Date"]);
+                        impressions[0]["DisplayDate"] = monthNames[date.getMonth()] + ", " + date.getFullYear();
+                    }
+
+                    var html = UIManager.getTemplate({
+                        path: "misc/",
+                        template: template,
+                        data: {
+                            Leads: listingLeadData,
+                            LeadCount: leadCount,
+                            Impressions: impressions,
+                            ChartModeOption: [{ mode: 2, icon: (mode == 2 ? "icon-check" : "icon-check-empty"), label: "Monthly View" },
                                  { mode: 3, icon: (mode == 3 ? "icon-check" : "icon-check-empty"), label: "Weekly View"}],
-                             address: api.getViewCache("addressDisplay"),
-                             domain: window.document.domain,
-                             wrappedAddress: function () {
-                                 return function (text, render) {
-                                     var addressArr = render(text).split(",");
-                                     var content = "<ul>";
-                                     addressArr.forEach(function (ele, ind) {
-                                         if (ind == 0) content += ("<li>" + ele + "</li><li>");
-                                         else if (ind < addressArr.length - 2) content += (ele + ",");
-                                         else content += ele;
-                                     });
-                                     content += "</li></ul>";
-                                     return content;
-                                 };
-                             }
-                         }
-                     });
-                     callback(html);
-                 }
-             }, $("#Impressions"), $("<div class='overlay'/>").append("<div><i class='icon-spinner icon-spin'></i> Loading Listing Impressions...</div>"));
-         },
-         getListingImpressions: function (mode) {
-             var getListingImpressionsChart = $.proxy(this.getListingImpressionsChart, this);
+                            address: api.getViewCache("addressDisplay"),
+                            domain: window.document.domain,
+                            wrappedAddress: function () {
+                                return function (text, render) {
+                                    var addressArr = render(text).split(",");
+                                    var content = "<ul>";
+                                    addressArr.forEach(function (ele, ind) {
+                                        if (ind == 0) content += ("<li>" + ele + "</li><li>");
+                                        else if (ind < addressArr.length - 2) content += (ele + ",");
+                                        else content += ele;
+                                    });
+                                    content += "</li></ul>";
+                                    return content;
+                                };
+                            }
+                        }
+                    });
+                    callback(html);
+                }
+            }, $("#Impressions"), $("<div class='overlay'/>").append("<div><i class='icon-spinner icon-spin'></i> Loading Listing Impressions...</div>"));
+        },
+        getListingImpressions: function (mode) {
+            var getListingImpressionsChart = $.proxy(this.getListingImpressionsChart, this);
 
-             this.getListingImpressionReportData(mode, "impressions", function (html) {
-                 $("#Impressions").html(html);
-                 $(".uniform").uniform();
-                 getListingImpressionsChart(document.getElementById('ImpressionsChart'));
-             });
+            this.getListingImpressionReportData(mode, "impressions", function (html) {
+                $("#Impressions").html(html);
+                $(".uniform").uniform();
+                getListingImpressionsChart(document.getElementById('ImpressionsChart'));
+            });
 
 
-         },
-         printImpressions: function () {
-             var getListingImpressionsChart = $.proxy(this.getListingImpressionsChart, this);
-             this.getListingImpressionReportData(api.getViewCache("chartModeOption"), "printimpressions", function (html) {
-                 var printWindow = window.open("", 'printImpressions', "width=750, height=750, scrollbars=yes");
-                 printWindow.document.write(html);
-                 getListingImpressionsChart(printWindow.document.getElementById('ImpressionsChart'));
-             });
+        },
+        printImpressions: function () {
+            var getListingImpressionsChart = $.proxy(this.getListingImpressionsChart, this);
+            this.getListingImpressionReportData(api.getViewCache("chartModeOption"), "printimpressions", function (html) {
+                var printWindow = window.open("", 'printImpressions', "width=750, height=750, scrollbars=yes");
+                printWindow.document.write(html);
+                getListingImpressionsChart(printWindow.document.getElementById('ImpressionsChart'));
+            });
 
-         },
-         getListingImpressionsChart: function (container) {
-             var type = $("#chartType").val();
-             var chartData = api.getViewCache(type);
-             var google = api.getViewCache("google");
-             var chartDataFormatted = google.visualization.arrayToDataTable(chartData.data);
-             var chart = new google.charts.Bar(container);
-             chart.draw(chartDataFormatted, google.charts.Bar.convertOptions(chartData.options));
-         },
-         printSellerReport: function () {
-             var modal = UIManager.loadModal("modal-seller-report", {}, {});
-             modal.modal("show");
-         },
-         getPropertyWebsite: function () {
-             var modal = {};
-             var idListing = api.getViewCache("idListing");
-             var dispAddress = api.getViewCache("addressDisplay");
-             var tempParts = dispAddress.split(",");
-             var domainSuggested = "";
-             if (tempParts.length > 0) {
-                 domainSuggested = tempParts[0].replace(/\s+/g, "-").toLowerCase() + ".com";
-             }
-             //TODO: should we first validate the domain name?
-             var showSiteStatusSection = function (siteData, message) {
-                 console.log(siteData);
-                 console.log(message);
+        },
+        getListingImpressionsChart: function (container) {
+            var type = $("#chartType").val();
+            var chartData = api.getViewCache(type);
+            var google = api.getViewCache("google");
+            var chartDataFormatted = google.visualization.arrayToDataTable(chartData.data);
+            var chart = new google.charts.Bar(container);
+            chart.draw(chartDataFormatted, google.charts.Bar.convertOptions(chartData.options));
+        },
+        printSellerReport: function () {
+            var modal = UIManager.loadModal("modal-seller-report", {}, {});
+            modal.modal("show");
+        },
+        getPropertyWebsite: function () {
+            var modal = {};
+            var idListing = api.getViewCache("idListing");
+            var dispAddress = api.getViewCache("addressDisplay");
+            var tempParts = dispAddress.split(",");
+            var domainSuggested = "";
+            if (tempParts.length > 0) {
+                domainSuggested = tempParts[0].replace(/\s+/g, "-").toLowerCase() + ".com";
+            }
+            //TODO: should we first validate the domain name?
+            var showSiteStatusSection = function (siteData, message) {
+                console.log(siteData);
+                console.log(message);
 
-                 modal.find(".website-status").each(function () {
-                     $(this).hide();
-                 });
-                 var processStatus = siteData.ProcessStatus;
-                 modal.find(".btn-create").html("Create");
-                 modal.find(".btn-create").hide();
-                 switch (processStatus) {
-                     case -10:
-                         {
-                             modal.find("div[data-status='NO_SITE']").show();
-                             modal.find(".btn-create").show();
-                             break;
-                         }
-                     case -1:
-                         {
-                             modal.find("div[data-status='ERROR']").show();
-                             break;
-                         }
-                     case 0:
-                     case 2:
-                         {
-                             modal.find("div[data-status='IN_PROGRESS']").show();
-                             break;
-                         }
-                     case 1:
-                         {
+                modal.find(".website-status").each(function () {
+                    $(this).hide();
+                });
+                var processStatus = siteData.ProcessStatus;
+                modal.find(".btn-create").html("Create");
+                modal.find(".btn-create").hide();
+                switch (processStatus) {
+                    case -10:
+                        {
+                            modal.find("div[data-status='NO_SITE']").show();
+                            modal.find(".btn-create").show();
+                            break;
+                        }
+                    case -1:
+                        {
+                            modal.find("div[data-status='ERROR']").show();
+                            break;
+                        }
+                    case 0:
+                    case 2:
+                        {
+                            modal.find("div[data-status='IN_PROGRESS']").show();
+                            break;
+                        }
+                    case 1:
+                        {
 
-                             var websiteUrl = modal.find("a[name='WebsiteUrl']").first();
+                            var websiteUrl = modal.find("a[name='WebsiteUrl']").first();
 
-                             if (siteData.DedicatedDomain) {
-                                 websiteUrl.attr("href", "http://" + siteData.DedicatedDomain);
-                                 websiteUrl.text(siteData.DedicatedDomain);
-                                 modal.find("#customDomain").show();
+                            if (siteData.DedicatedDomain) {
+                                websiteUrl.attr("href", "http://" + siteData.DedicatedDomain);
+                                websiteUrl.text(siteData.DedicatedDomain);
+                                modal.find("#customDomain").show();
 
-                                 var internalUrl = modal.find("a[name='InternalUrl']").first();
-                                 internalUrl.attr("href", "http://" + siteData.WebsiteUrl);
-                                 internalUrl.text(siteData.WebsiteUrl);
-                             } else {
-                                 //                                 if (message.indexOf("CreateDedicatedDomainError") > -1) {
-                                 //                                     //the dedicated domain can be empty cause it was an error in utility (should we display an error...)
-                                 //                                     console.log(message);
-                                 //                                 }
-                                 modal.find("#customDomain").hide();
+                                var internalUrl = modal.find("a[name='InternalUrl']").first();
+                                internalUrl.attr("href", "http://" + siteData.WebsiteUrl);
+                                internalUrl.text(siteData.WebsiteUrl);
+                            } else {
+                                //                                 if (message.indexOf("CreateDedicatedDomainError") > -1) {
+                                //                                     //the dedicated domain can be empty cause it was an error in utility (should we display an error...)
+                                //                                     console.log(message);
+                                //                                 }
+                                modal.find("#customDomain").hide();
 
-                                 websiteUrl.attr("href", "http://" + siteData.WebsiteUrl);
-                                 websiteUrl.text(siteData.WebsiteUrl);
-                             }
+                                websiteUrl.attr("href", "http://" + siteData.WebsiteUrl);
+                                websiteUrl.text(siteData.WebsiteUrl);
+                            }
 
-                             modal.find("[name='Username']").text(siteData.Username);
-                             modal.find("[name='Password']").text(siteData.Password);
-                             modal.find("div[data-status='SITE']").show();
+                            modal.find("[name='Username']").text(siteData.Username);
+                            modal.find("[name='Password']").text(siteData.Password);
+                            modal.find("div[data-status='SITE']").show();
 
-                             modal.find(".btn-create").show();
-                             modal.find(".btn-create").html("Recreate");
+                            modal.find(".btn-create").show();
+                            modal.find(".btn-create").html("Recreate");
 
-                             break;
-                         }
-                 }
-             };
-             var appendRecordLookup = $.proxy(this.appendRecordLookup, this);
-             api.getPropertyWebsite({ idlisting: idListing }, function (response) {
-                 //if (response.Status) {
-                 var siteData = response.Data.propertyWebsite;
+                            break;
+                        }
+                }
+            };
+            var appendRecordLookup = $.proxy(this.appendRecordLookup, this);
+            api.getPropertyWebsite({ idlisting: idListing }, function (response) {
+                //if (response.Status) {
+                var siteData = response.Data.propertyWebsite;
 
-                 modal = UIManager.loadModal(
+                modal = UIManager.loadModal(
                          "modal-property-website",
                          $.extend({}, { title: "Property Website", IdListing: idListing, DisplayAddress: dispAddress, DomainName: domainSuggested }, siteData),
                          {},
@@ -1162,19 +1165,19 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                                  showSiteStatusSection(data.Data.propertyWebsite, data.Data.Message);
                              });
                          });
-                 showSiteStatusSection(siteData);
+                showSiteStatusSection(siteData);
 
-                 modal.find(".icheck").prop('checked', false);
-                 modal.find(".icheck").iCheck('update');
-                 modal.find("#checkDomainAvailability").hide();
-                 modal.find("#availabilityStatus").hide();
-                 if (!modal.loaded) {
-                     var buttonDisplayed = false;
-                     modal.on("click", ".btn-check-availability", function () {
-                         var domainName = modal.find("#domainname").val();
+                modal.find(".icheck").prop('checked', false);
+                modal.find(".icheck").iCheck('update');
+                modal.find("#checkDomainAvailability").hide();
+                modal.find("#availabilityStatus").hide();
+                if (!modal.loaded) {
+                    var buttonDisplayed = false;
+                    modal.on("click", ".btn-check-availability", function () {
+                        var domainName = modal.find("#domainname").val();
 
-                         modal.find("#availabilityStatus").show();
-                         api.checkDomainNames({ "domainname": domainName },
+                        modal.find("#availabilityStatus").show();
+                        api.checkDomainNames({ "domainname": domainName },
                                  $("#availabilityStatus"),
                                  $("<i class='icon-spinner icon-spin'></i>"),
                                  function (data) {
@@ -1200,85 +1203,85 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                                          }
                                      }
                                  });
-                     });
+                    });
 
-                     modal.on("click", "#domainname", function (e) {
-                         //this.value = "";
-                         modal.find("#availabilityStatus").html("");
-                         modal.find(".btn-check-availability").hide();
-                         modal.find(".btn-create").addClass("disabled");
-                         modal.find(".btn-check-availability").show();
-                         buttonDisplayed = false;
-                     });
+                    modal.on("click", "#domainname", function (e) {
+                        //this.value = "";
+                        modal.find("#availabilityStatus").html("");
+                        modal.find(".btn-check-availability").hide();
+                        modal.find(".btn-create").addClass("disabled");
+                        modal.find(".btn-check-availability").show();
+                        buttonDisplayed = false;
+                    });
 
-                     modal.on('ifChecked', '.icheck', function (e) {
-                         modal.find(".btn-create").addClass("disabled");
-                         modal.find("#checkDomainAvailability").show();
-                         modal.find(".btn-check-availability").show();
-                     });
-                     modal.on('ifUnchecked', '.icheck', function (e) {
-                         modal.find(".btn-create").removeClass("disabled");
-                         modal.find("#checkDomainAvailability").hide();
-                     });
+                    modal.on('ifChecked', '.icheck', function (e) {
+                        modal.find(".btn-create").addClass("disabled");
+                        modal.find("#checkDomainAvailability").show();
+                        modal.find(".btn-check-availability").show();
+                    });
+                    modal.on('ifUnchecked', '.icheck', function (e) {
+                        modal.find(".btn-create").removeClass("disabled");
+                        modal.find("#checkDomainAvailability").hide();
+                    });
 
-                 }
-                 modal.modal("show");
-                 //}
-             });
-         },
+                }
+                modal.modal("show");
+                //}
+            });
+        },
 
-         processShowing: function () {
-             showingManager.showAddShowing();
-         },
-         processNote: function () {
-             notesManager.showAddNote();
-         },
-         editNote: function (e) {
-             var id = $(e.currentTarget).data("id");
-             notesManager.editNote(id);
-         },
-         editShowing: function (e) {
-             var id = $(e.currentTarget).data("id");
-             showingManager.editShowing(id);
-         },
+        processShowing: function () {
+            showingManager.showAddShowing();
+        },
+        processNote: function () {
+            notesManager.showAddNote();
+        },
+        editNote: function (e) {
+            var id = $(e.currentTarget).data("id");
+            notesManager.editNote(id);
+        },
+        editShowing: function (e) {
+            var id = $(e.currentTarget).data("id");
+            showingManager.editShowing(id);
+        },
 
-         editInstruct: function () {
-             showingManager.editInstruct();
-         },
+        editInstruct: function () {
+            showingManager.editInstruct();
+        },
 
-         addDeal: function () {
-             dealManager.addDeal({ Channel: api.getViewCache("channel"), DisplayAddress: api.getViewCache("addressDisplay"),
-                 IdListing: api.getViewCache("idListing"),
-                 PropertyThumbnail: api.getViewCache("propertyThumbnail"),
-                 ListingPrice: api.getViewCache("listingPrice"),
-                 source: "listingdetailview"
-             });
-         },
+        addDeal: function () {
+            dealManager.addDeal({ Channel: api.getViewCache("channel"), DisplayAddress: api.getViewCache("addressDisplay"),
+                IdListing: api.getViewCache("idListing"),
+                PropertyThumbnail: api.getViewCache("propertyThumbnail"),
+                ListingPrice: api.getViewCache("listingPrice"),
+                source: "listingdetailview"
+            });
+        },
 
-         printShowings: function () {
-             var content = showingManager.printShowings(api.getViewCache("addressDisplay"), window.document.domain);
-             var printShowingWindow = window.open("", 'printShowing', "width=750, height=750, scrollbars=yes");
-             printShowingWindow.document.write(content);
-         },
+        printShowings: function () {
+            var content = showingManager.printShowings(api.getViewCache("addressDisplay"), window.document.domain);
+            var printShowingWindow = window.open("", 'printShowing', "width=750, height=750, scrollbars=yes");
+            printShowingWindow.document.write(content);
+        },
 
-         getDocumentData:function(e){
+        getDocumentData: function (e) {
             var id = $(e.currentTarget).data("id"), obj;
-            obj = void 0 != id ? api.getViewCache("listingDocuments").filter(function(i) {
+            obj = void 0 != id ? api.getViewCache("listingDocuments").filter(function (i) {
                 return i.IdDocument == $(e.currentTarget).data("id") ? i : void 0
             })[0] : void 0;
             return obj;
-         },
+        },
 
-         generateBrochure: function (e) {
+        generateBrochure: function (e) {
             var documentData = $.proxy(this.getDocumentData, this);
             generateBrochure.render(api.getViewCache("listingData"), api.getViewCache("agentContactInfo"), api.getViewCache("agentContactInfoCustom"), documentData(e));
             return false;
-         },
+        },
 
-         orderPrints: function (e) {
+        orderPrints: function (e) {
             var documentData = $.proxy(this.getDocumentData, this);
             orderPrints.render(documentData(e), api.getViewCache("agentContactInfo"));
             return false;
-         }
-     });
- });
+        }
+    });
+});

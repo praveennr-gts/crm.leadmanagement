@@ -29,6 +29,7 @@
 'allowAgentAccessBrokerListings':false,
 'enableListingEnhancement':false,
 'enableListingNotes' : false,
+'enableListingDocumentPrintOrder':false,
 		templates:{}
 	};
     config = $.extend({ }, config, {{{options}}});
