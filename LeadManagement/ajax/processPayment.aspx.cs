@@ -52,7 +52,6 @@ namespace LeadManagement.ajax
                                 ActionParameters.GetString("ccardNumber"),
                                 ActionParameters.GetString("ccardExpDate"),
                                 ActionParameters.GetString("ccardCVV"),
-                                ActionParameters.GetDecimal("ammount"), 
                                 ActionParameters.GetString("orderMetaData"));
                         }
                         catch(Exception ex)

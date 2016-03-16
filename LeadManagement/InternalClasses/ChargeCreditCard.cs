@@ -120,11 +120,17 @@ namespace Gabriels.CRM.LeadManagement
             string CCardNumber, 
             string CCardExpDate, 
             string CCardCode, 
-            decimal Amount, 
             string OrderMetaData)
         {
             try
             {
+                decimal amount = CalculateChargedAmount(OrderMetaData);
+                if (amount <= 0) return new ProcessActionResult()
+                {
+                    Status = false,
+                    Message = "Invalid Amount",
+                    Data = null
+                };
                 ApiOperationBase<ANetApiRequest, ANetApiResponse>.RunEnvironment = AuthorizeNet.Environment.SANDBOX;
 
                 // define the merchant information (authentication / transaction id)
@@ -151,7 +157,7 @@ namespace Gabriels.CRM.LeadManagement
                 var transactionRequest = new transactionRequestType
                 {
                     transactionType = transactionTypeEnum.authCaptureTransaction.ToString(),    //charge the card
-                    amount = Amount,
+                    amount = amount,
                     payment = paymentType,
                     lineItems = lineItems
                 };
@@ -296,7 +302,6 @@ namespace Gabriels.CRM.LeadManagement
                 {
                      subtotal += 60.0M;
                 }
-
                 return subtotal;
 
             }
