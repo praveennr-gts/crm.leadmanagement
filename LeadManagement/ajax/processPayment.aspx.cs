@@ -14,7 +14,26 @@ namespace LeadManagement.ajax
             ProcessActionResult actionResult;
             switch (Action)
             {
-                #region GetForm
+                #region CalculatePrintOrderAmount
+                case PageAction.CalculatePrintOrderAmount:
+                    {
+                        actionResult = new ProcessActionResult { Status = false, Data = null, Message = "Error processing order form" };
+                        try
+                        {
+                            //check if parameters are valid
+                            actionResult = AuthorizeCreditCard.CalculateChargedAmount(ActionParameters.GetString("orderMetaData"));
+                        }
+                        catch (Exception ex)
+                        {
+                            ExceptionLogger.LogException(new CRMException("AuthorizeCreditCard.ChargeCreditCard try/catch error", ex));
+
+                        }
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+
+                    }
+                #endregion
+                #region ProcessPrintBrochurePayment
                 case PageAction.ProcessPrintBrochurePayment:
                     {
                         actionResult = new ProcessActionResult {Status = false, Data = null, Message = "Error processing order form"};

@@ -10,7 +10,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         var ccardNumber = formData["Card Number"];
         var ccardExpDate = formData["Expiration Date"];
         ccardExpDate = ccardExpDate.replace("/", "");
-        var ammount = 0.1 * formData["Ship Quantity"];
+        var amount = 0.1 * formData["Ship Quantity"];
         var idDocument = formData["IdDocument"];
 
         delete formData["CVV"];
@@ -23,7 +23,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             "ccardCVV": cvv,
             "ccardNumber": ccardNumber,
             "ccardExpDate": ccardExpDate,
-            "ammount": ammount,
+            "amount": amount,
             "orderMetaData": JSON.stringify(formData)
         };
         api.processPrintBrochurePayment(params, function (result) {
@@ -34,6 +34,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
     orderPrints.render = function (source, agent) {
         var me = this;
+        
         source.DocumentMetaData = JSON.parse(source.DocumentMetaData);
         var modal = UIManager.loadModal('modal-order-prints',
             {

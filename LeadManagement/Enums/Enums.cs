@@ -263,7 +263,8 @@
         AddListingDocument,
         UpdateListingDocument,
         DeleteListingDocument,
-       ProcessPrintBrochurePayment
+       ProcessPrintBrochurePayment,
+        CalculatePrintOrderAmount
     }
 
     

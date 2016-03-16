@@ -32,7 +32,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     generateBrochure.editTextButton = '<div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>';
     generateBrochure.paginationCurrentPage = '';
     generateBrochure.lastKnownHeight = '';
-    generateBrochure.themeIdOverride = [288,514,525,170,530];// id websites that need theme override -- 170 included for Olive Luxury Real Estate Demo
+    generateBrochure.themeIdOverride = [288, 514, 525, 170, 530]; // id websites that need theme override -- 170 included for Olive Luxury Real Estate Demo
     generateBrochure.overrideTheme = false;
     generateBrochure.rotation = 0;
     generateBrochure.menuOptions = '';
@@ -68,7 +68,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         me.agentDataCustom = agentDataCustom;
         me.moveFirst(me.agentData, me.agentDataCustom);
 
-        me.edit = (edit != undefined) ? true : false; 
+        me.edit = (edit != undefined) ? true : false;
         var modal = UIManager.loadModal('modal-brochure',
             {
                 id: agentData.IdWebsite,
@@ -91,21 +91,21 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         }
     };
 
-    generateBrochure.moveFirst = function(a, b){
-    //this method was designed to bring a certain element from an array to a certain position (in this case on the 1st position)
-    //example: we want to move 2 to the the first position in the array  [1, 2, 3] --> [2, 1, 3].
+    generateBrochure.moveFirst = function (a, b) {
+        //this method was designed to bring a certain element from an array to a certain position (in this case on the 1st position)
+        //example: we want to move 2 to the the first position in the array  [1, 2, 3] --> [2, 1, 3].
         var me = this;
-        for (i=0; i< b.length; i++){
-            if (a.AgentName == b[i].AgentName){
+        for (i = 0; i < b.length; i++) {
+            if (a.AgentName == b[i].AgentName) {
                 var t = b[i];      //the element we move
-                b.splice(i,1);     //removing from the initial position
+                b.splice(i, 1);     //removing from the initial position
                 b.splice(0, 0, t); //moving to thte 1st position
             }
         };
         me.agentDataCustom = b;
-    }; 
+    };
 
-    generateBrochure.encodeImageURL = function (photos){
+    generateBrochure.encodeImageURL = function (photos) {
         //fix to listing enhancement double encoding problem
         //lets not encode original images.-- Irina
         var temp = $.extend(true, [], photos);
@@ -151,7 +151,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         $($(".js-subheader-item")[i]).trigger('click');
     };
 
-    generateBrochure.privateTemplates = function (){
+    generateBrochure.privateTemplates = function () {
         var me = this;
         var subtype = $(".js-select-type");
 
@@ -405,7 +405,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             $(".hidden-option").show();
         }
     };
-        
+
     generateBrochure.initializeStepTwo = function () {
         var me = this,
             suboption = $(".js-document-suboption");
@@ -580,8 +580,8 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             var flyerHeight = 1449; //for a height of 11.13 inch and page width of 8.63inch we have 1124 by 1449 px
 
             var newHeight = (container.height() > flyerHeight) ?
-            textContainer.height() - (container.height() - flyerHeight) :
-            textContainer.height() + (flyerHeight - container.height())
+                textContainer.height() - (container.height() - flyerHeight) :
+                textContainer.height() + (flyerHeight - container.height());
             textContainer.attr("height", newHeight);
         };
 
@@ -598,8 +598,9 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
         //override default theme for certain website ids
         if (me.overrideTheme) me.useSpecificTheme(me.agentData.IdWebsite);
-
-        me.itemDescription = me.modal.find(".js-select-type[active=true] .js-name").text();
+        //change for Radu to review.. 
+        //$(".js-select-type[active=true] .js-name").text() returned blank....
+        me.itemDescription = me.modal.find(".js-select-type[active=true]").text().replace(/\s+/g, ' ').trim();
     };
 
     generateBrochure.bindEditButtonEvent = function () {
@@ -963,7 +964,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                 el.empty().html(html);
             } else {
                 var obj = me.template.sections.filter(function (obj) {
-                    if (obj.subsections[0].layouts[0] != undefined){
+                    if (obj.subsections[0].layouts[0] != undefined) {
                         return obj.subsections[0].layouts[0].type == type;
                     }
                 });
@@ -1099,28 +1100,28 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         });
     };
 
-    generateBrochure.saveDocument = function(){
+    generateBrochure.saveDocument = function () {
         var me = this;
         var content = getBrochureContent();
 
-        api.addListingDocument({ 
+        api.addListingDocument({
             idlisting: me.listingData.IdListing,
             iddocumenttype: (me.StepOne.currentDocument == 0) ? 10 : 20, //0/10 flyer ,1/20 newsletter
             iddocumenttemplate: me.currentTemplateId,
             documentName: me.modal.find('input[name="Name"]').val(),
             documentContent: content,
-            documentMetaData: JSON.stringify({ 'itemDescription': me.itemDescription, 'pages': me.template.pdfsettings['page-count']})
-            }, function (data) {
-                if (data.Status) {
-                    Growl.success({ title: "Success", text: data.Message});
-                    //close modal
-                    me.modal.find('button.close').trigger('click');
-                    //update listing documents table
-                    var oTable = $(".js-listing-documents table").DataTable();
-                        oTable.ajax.reload();
-                } else {
-                    Growl.error({ title: "Error", text: data.Message});
-                };
+            documentMetaData: JSON.stringify({ 'itemDescription': me.itemDescription, 'pages': me.template.pdfsettings['page-count'], 'pdfsettings': me.template.pdfsettings })
+        }, function (data) {
+            if (data.Status) {
+                Growl.success({ title: "Success", text: data.Message });
+                //close modal
+                me.modal.find('button.close').trigger('click');
+                //update listing documents table
+                var oTable = $(".js-listing-documents table").DataTable();
+                oTable.ajax.reload();
+            } else {
+                Growl.error({ title: "Error", text: data.Message });
+            };
         });
     };
 
@@ -1274,19 +1275,19 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             wineberry = '#4F1E42';
 
         switch (layout) {
-            //marine blue 
+            //marine blue  
             case "0":
                 backgroundModifier.attr("bgcolor", blue).css("background-color", blue);
                 textModifier.css("color", blue);
                 borderModifier.css("border-color", blue);
                 break;
-            //burgundy 
+            //burgundy  
             case "1":
                 backgroundModifier.attr("bgcolor", burgundy).css("background-color", burgundy);
                 textModifier.css("color", burgundy);
                 borderModifier.css("border-color", burgundy);
                 break;
-            //wine berry 
+            //wine berry  
             case "2":
                 backgroundModifier.attr("bgcolor", wineberry).css("background-color", wineberry);
                 textModifier.css("color", wineberry);
@@ -1309,12 +1310,12 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         };
 
         switch (websiteId) {
-            //DBSIRBlue 
+            //DBSIRBlue  
             case 288:
                 color = '#002349';
                 changeColor();
                 break;
-            //BHHS
+            //BHHS 
             case 514:
             case 530:
                 color = '#4F1E42';
@@ -1394,7 +1395,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         templateEmailSettings.find("[name='Subject']").val(getListingTitle(" ").join(", "));
     };
 
-    generateBrochure.generateTemplateContent = function() {
+    generateBrochure.generateTemplateContent = function () {
         var me = this,
             mainTable = $(".js-main-table:visible");
 
@@ -1416,7 +1417,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             url = 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=' + width + '&H=' + height + '&ImageUrl=' + src + '&Option=P';
 
         //floor plan case
-        if (target != undefined && $(target).hasClass('js-floor-plan')){
+        if (target != undefined && $(target).hasClass('js-floor-plan')) {
             url = decodeURIComponent(src);
         } else {
             url = 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=' + width + '&H=' + height + '&ImageUrl=' + src + '&BestFit=true';
@@ -1465,7 +1466,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
         var url = me.generateImage(width, height, me.imgTemp, flyer, null, target);
         if (me.template.imageasbackground == true) {
-            if ($(target).hasClass('js-floor-plan')){
+            if ($(target).hasClass('js-floor-plan')) {
                 $(target).append('<div originalImage="' + me.imgTemp + '" style="height: auto; width:' + width + 'px; overflow:hidden; background-size: contain; background-size: ' + width + 'px auto; background-repeat: no-repeat; background-image: url(&#39;' + url + '&#39;);"></div>');
             } else {
                 $(target).append('<div originalImage="' + me.imgTemp + '" style="height: ' + height + 'px; width:' + width + 'px; overflow:hidden; background-size: contain; background-size: ' + width + 'px ' + height + 'px; background-repeat: no-repeat; background-image: url(&#39;' + url + '&#39;);"></div>');
@@ -1475,7 +1476,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             if (me.currentTemplateId == "219") {
                 url = 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=' + width + '&H=' + height + '&ImageUrl=' + me.imgTemp + '&BestFit=true';
             }
-            if ($(target).hasClass('js-floor-plan')){
+            if ($(target).hasClass('js-floor-plan')) {
                 $(target).attr('bgcolor', 'transparent').append('<img class="js-dropped-image" width="' + width + '" height="auto" originalImage="' + me.imgTemp + '" src="' + url + '"></img>');
             } else {
                 $(target).attr('bgcolor', 'transparent').append('<img class="js-dropped-image" width="' + width + '" height="' + height + '" originalImage="' + me.imgTemp + '" src="' + url + '"></img>');
@@ -1558,7 +1559,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         }
     };
 
-    generateBrochure.renderSection =  function (el, id, options, type){
+    generateBrochure.renderSection = function (el, id, options, type) {
         var me = this;
         el.replaceWith(Mustache.render($(id).html(), options));
 
@@ -1575,7 +1576,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         }
     };
 
-    generateBrochure.storeImages = function(){
+    generateBrochure.storeImages = function () {
         var me = this;
         var x = [], i = 0, j;
         var multiple = (me.modal.find(".js-multiple-page[active='true']:visible").length > 0) ? me.modal.find(".js-multiple-page[active='true']:visible") : false;

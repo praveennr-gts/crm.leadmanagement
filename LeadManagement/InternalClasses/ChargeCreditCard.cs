@@ -52,19 +52,52 @@ namespace Gabriels.CRM.LeadManagement
 
 
         }
-        private static bool SaveTransactionResponse(int IdDocument, createTransactionResponse Response, string OrderMetaData)
+        private static void SaveTransactionErrorResponse(int IdDocument, createTransactionResponse Response, string OrderMetaData)
+        {
+            
+            string serializedResponse = "";
+            try
+            {
+                if (Response != null)
+                {
+                    //save the transaction and error in the log file in the log file 
+                    SaveTransactionErrorResponse(IdDocument, Response, OrderMetaData);
+                    if (Response.transactionResponse != null)
+                    {
+                        serializedResponse =
+                         LeadManagementHelper.Serialize<transactionResponse>(Response.transactionResponse);
+
+
+                    }
+                    else
+                    {
+                        serializedResponse = Response.messages.message[0].code + "  " +
+                                             Response.messages.message[0].text;
+
+                    }
+                }
+                ExceptionLogger.LogException(new CRMException(String.Format("ChargeCreditCard TRANSACTION ERROR DATA IdDocument {0} {1} {2}", IdDocument, serializedResponse, OrderMetaData)));
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("ChargeCreditCard.SaveTransactionErrorResponse IdDocument {0} {1} {2}", IdDocument, serializedResponse, OrderMetaData), ex));
+            }
+            
+        }
+        private static bool CreateOrderAndSaveTransactionSuccessResponse(int IdDocument, createTransactionResponse Response, string OrderMetaData)
         {
             //string serializedResponse = LeadManagementHelper.ToXML<transactionResponse>(Response.transactionResponse);
-            string serializedResponse = LeadManagementHelper.Serialize<transactionResponse> (Response.transactionResponse);
-            SqlParameter[] parameters = new SqlParameter[]
+            string serializedResponse = "";
+            try
+            {
+                serializedResponse = LeadManagementHelper.Serialize<transactionResponse>(Response.transactionResponse);
+                SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdDocument", IdDocument),
                                                 new SqlParameter("@TransactionLog", serializedResponse),
                                                 new SqlParameter("@OrderMetaData", OrderMetaData)
                                               
                                             };
-            try
-            {
                 int rowsAffected = 0;
                 DbHelperSQL.RunProcedure("usp_Listing_CreatePrintOrder", parameters, out rowsAffected);
                 return (rowsAffected > 0);
@@ -72,7 +105,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("ChargeCreditCard.SaveTransactionResponse IdDocument {0} {1} {2}", IdDocument, serializedResponse, OrderMetaData), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("ChargeCreditCard.CreateOrderAndSaveTransactionSuccessResponse IdDocument {0} {1} {2}", IdDocument, serializedResponse, OrderMetaData), ex));
             }
             return false;
             
@@ -87,228 +120,118 @@ namespace Gabriels.CRM.LeadManagement
             decimal Amount, 
             string OrderMetaData)
         {
-            ApiOperationBase<ANetApiRequest, ANetApiResponse>.RunEnvironment = AuthorizeNet.Environment.SANDBOX;
-
-            // define the merchant information (authentication / transaction id)
-            AuthorizeNetAuthenticationConfig merchantAuthentication = GetAuthentication(IdAccount, IdAccountGroup);
-            ApiOperationBase<ANetApiRequest, ANetApiResponse>.RunEnvironment = merchantAuthentication.Environment;
-            ApiOperationBase<ANetApiRequest, ANetApiResponse>.MerchantAuthentication = new merchantAuthenticationType()
+            try
             {
-                name = merchantAuthentication.ApiLoginId,
-                ItemElementName = ItemChoiceType.transactionKey,
-                Item = merchantAuthentication.TransactionKey,
-            };
-            var creditCard = new creditCardType
-            {
-                cardNumber = CCardNumber,
-                expirationDate = CCardExpDate,
-                cardCode = CCardCode
-            };
+                ApiOperationBase<ANetApiRequest, ANetApiResponse>.RunEnvironment = AuthorizeNet.Environment.SANDBOX;
 
-            //TODO: Should we pass document object, how to make all calculations? Name, quatity and amount? ....
-
-            var paymentType = new paymentType { Item = creditCard };
-            var lineItems = new lineItemType[1];
-            lineItems[0] = new lineItemType { itemId = IdDocument.ToString(), name = "Print Order", quantity = 100, unitPrice = new Decimal(0.10) };
-            var transactionRequest = new transactionRequestType
-            {
-                transactionType = transactionTypeEnum.authCaptureTransaction.ToString(),    //charge the card
-                amount = Amount,
-                payment = paymentType,
-                lineItems = lineItems
-            };
-           
-            var request = new createTransactionRequest { transactionRequest = transactionRequest };
-
-            // instantiate the contoller that will call the service
-            var controller = new createTransactionController(request);
-            controller.Execute();
-
-            // get the response from the service (errors contained if any)
-            var response = controller.GetApiResponse();
-            
-            //save response to DB
-            bool saveSuccess = SaveTransactionResponse(IdDocument, response, OrderMetaData);
-
-            if (response != null && response.messages.resultCode == messageTypeEnum.Ok)
-            {
-                if (response.transactionResponse != null)
+                // define the merchant information (authentication / transaction id)
+                AuthorizeNetAuthenticationConfig merchantAuthentication = GetAuthentication(IdAccount, IdAccountGroup);
+                ApiOperationBase<ANetApiRequest, ANetApiResponse>.RunEnvironment = merchantAuthentication.Environment;
+                ApiOperationBase<ANetApiRequest, ANetApiResponse>.MerchantAuthentication = new merchantAuthenticationType()
                 {
-                    return new ProcessActionResult
+                    name = merchantAuthentication.ApiLoginId,
+                    ItemElementName = ItemChoiceType.transactionKey,
+                    Item = merchantAuthentication.TransactionKey,
+                };
+                var creditCard = new creditCardType
+                {
+                    cardNumber = CCardNumber,
+                    expirationDate = CCardExpDate,
+                    cardCode = CCardCode
+                };
+
+                //TODO: Should we pass document object, how to make all calculations? Name, quatity and amount? ....
+
+                var paymentType = new paymentType { Item = creditCard };
+                var lineItems = new lineItemType[1];
+                lineItems[0] = new lineItemType { itemId = IdDocument.ToString(), name = "Print Order", quantity = 100, unitPrice = new Decimal(0.10) };
+                var transactionRequest = new transactionRequestType
+                {
+                    transactionType = transactionTypeEnum.authCaptureTransaction.ToString(),    //charge the card
+                    amount = Amount,
+                    payment = paymentType,
+                    lineItems = lineItems
+                };
+
+                var request = new createTransactionRequest { transactionRequest = transactionRequest };
+
+                // instantiate the contoller that will call the service
+                var controller = new createTransactionController(request);
+                controller.Execute();
+
+                // get the response from the service (errors contained if any)
+                var response = controller.GetApiResponse();
+
+
+
+                if (response != null && response.messages.resultCode == messageTypeEnum.Ok)
+                {
+                    if (response.transactionResponse != null)
                     {
-                        Status = true,
-                        Message = "Success" ,
-                        Data = new { authCode = response.transactionResponse.authCode }
-                    };
+                        //save response to DB
+                        bool saveSuccess = CreateOrderAndSaveTransactionSuccessResponse(IdDocument, response, OrderMetaData);
+                        //that creates order
+                        return new ProcessActionResult
+                        {
+                            Status = true,
+                            Message = "Success",
+                            Data = new { authCode = response.transactionResponse.authCode }
+                        };
 
-                }
-            }
-            else if (response != null)
-            {
-                //Console.WriteLine("Error: " + response.messages.message[0].code + "  " + response.messages.message[0].text);
-                if (response.transactionResponse != null)
+                    }
+                }else
                 {
-                    return new ProcessActionResult
-                               {
-                                   Status = false,
-                                   Message =
-                                       response.transactionResponse.errors[0].errorCode + " " +
-                                       response.transactionResponse.errors[0].errorText,
-                                   Data = null
-                               };
-                    
+                    SaveTransactionErrorResponse(IdDocument, response, OrderMetaData);
+                    if (response != null)
+                    {
+                        //save the transaction and error in the log file in the log file 
+                        
+                        if (response.transactionResponse != null)
+                        {
+                            return new ProcessActionResult
+                            {
+                                Status = false,
+                                Message =
+                                    response.transactionResponse.errors[0].errorCode + " " +
+                                    response.transactionResponse.errors[0].errorText,
+                                Data = null
+                            };
 
-                } else {
-                    return new ProcessActionResult
-                               {
-                                   Status = false,
-                                   Message =
-                                       response.messages.message[0].code + "  " + response.messages.message[0].text,
-                                   Data = null
-                               };
-                    
+                        }
+                        else
+                        {
+                            return new ProcessActionResult
+                            {
+                                Status = false,
+                                Message =
+                                    response.messages.message[0].code + "  " + response.messages.message[0].text,
+                                Data = null
+                            };
+
+                        }
+                    }
+
                 }
+                
+                return new ProcessActionResult
+                {
+                    Status = false,
+                    Message = "Error",
+                    Data = null
+                };
             }
-
-            return new ProcessActionResult
+            catch (Exception ex)
             {
-                Status = false,
-                Message = "Error",
-                Data = null
-            };
+                ExceptionLogger.LogException(new CRMException(String.Format("ChargeCreditCard Try/Catch Error: Account[{0}-{1}] IdDocument[{2}],OrderMetaData [{3}]", IdAccountGroup, IdAccount,IdDocument , OrderMetaData),  ex));
+                return new ProcessActionResult() { Status = false, Message = "Error" };
+            }
+            
 
         }
 
-        /*public static ANetApiResponse Run(String ApiLoginID, String ApiTransactionKey, decimal amount)
+        public decimal ProcessActionResult CalculateChargedAmount(string OrderMetaData)
         {
-            Console.WriteLine("Charge Credit Card Sample");
-
-            ApiOperationBase<ANetApiRequest, ANetApiResponse>.RunEnvironment = AuthorizeNet.Environment.SANDBOX;
-
-            // define the merchant information (authentication / transaction id)
-            ApiOperationBase<ANetApiRequest, ANetApiResponse>.MerchantAuthentication = new merchantAuthenticationType()
-            {
-                name = ApiLoginID,
-                ItemElementName = ItemChoiceType.transactionKey,
-                Item = ApiTransactionKey,
-            };
-
-            var creditCard = new creditCardType
-            {
-                cardNumber = "4111111111111111",
-                expirationDate = "0718",
-                cardCode = "123"
-            };
-
-            var billingAddress = new customerAddressType
-            {
-                firstName = "John",
-                lastName = "Doe",
-                address = "123 My St",
-                city = "OurTown",
-                zip = "98004"
-            };
-
-            //standard api call to retrieve response
-            var paymentType = new paymentType { Item = creditCard };
-
-            // Add line Items
-            var lineItems = new lineItemType[2];
-            lineItems[0] = new lineItemType { itemId = "1", name = "t-shirt", quantity = 2, unitPrice = new Decimal(15.00) };
-            lineItems[1] = new lineItemType { itemId = "2", name = "snowboard", quantity = 1, unitPrice = new Decimal(450.00) };
-
-            var transactionRequest = new transactionRequestType
-            {
-                transactionType = transactionTypeEnum.authCaptureTransaction.ToString(),    // charge the card
-
-                amount = amount,
-                payment = paymentType,
-                billTo = billingAddress,
-                lineItems = lineItems
-            };
-            
-            var request = new createTransactionRequest { transactionRequest = transactionRequest };
-            
-            // instantiate the contoller that will call the service
-            var controller = new createTransactionController(request);
-            controller.Execute();
-            
-            // get the response from the service (errors contained if any)
-            var response = controller.GetApiResponse();
-
-            if (response != null && response.messages.resultCode == messageTypeEnum.Ok)
-            {
-                if (response.transactionResponse != null)
-                {
-                    Console.WriteLine("Success, Auth Code : " + response.transactionResponse.authCode);
-                }
-            }
-            else if(response != null)
-            {
-                Console.WriteLine("Error: " + response.messages.message[0].code + "  " + response.messages.message[0].text);
-                if (response.transactionResponse != null)
-                {
-                    Console.WriteLine("Transaction Error : " + response.transactionResponse.errors[0].errorCode + " " + response.transactionResponse.errors[0].errorText);
-                }
-            }
-
-            return response;
-        }*/
-        /*public static ANetApiResponse Run(String ApiLoginID, String ApiTransactionKey, decimal Amount)
-        {
-            ApiOperationBase<ANetApiRequest, ANetApiResponse>.RunEnvironment = AuthorizeNet.Environment.SANDBOX;
-
-            // define the merchant information (authentication / transaction id)
-            ApiOperationBase<ANetApiRequest, ANetApiResponse>.MerchantAuthentication = new merchantAuthenticationType()
-            {
-                name = ApiLoginID,
-                ItemElementName = ItemChoiceType.transactionKey,
-                Item = ApiTransactionKey,
-            };
-
-            var creditCard = new creditCardType
-            {
-                cardNumber = "4111111111111111",
-                expirationDate = "0718"
-            };
-
-            //standard api call to retrieve response
-            var paymentType = new paymentType { Item = creditCard };
-
-            var transactionRequest = new transactionRequestType
-            {
-                transactionType = transactionTypeEnum.authOnlyTransaction.ToString(),    // authorize only
-                amount = Amount,
-                payment = paymentType
-            };
-
-            var request = new createTransactionRequest { transactionRequest = transactionRequest };
-
-            // instantiate the contoller that will call the service
-            var controller = new createTransactionController(request);
-            controller.Execute();
-
-            // get the response from the service (errors contained if any)
-            var response = controller.GetApiResponse();
-
-            //validate
-            if (response != null && response.messages.resultCode == messageTypeEnum.Ok)
-            {
-                if (response.transactionResponse != null)
-                {
-                    //Console.WriteLine("Success, Auth Code : " + response.transactionResponse.authCode);
-                }
-            }
-            else if (response != null)
-            {
-                Console.WriteLine("Error: " + response.messages.message[0].code + "  " + response.messages.message[0].text);
-                if (response.transactionResponse != null)
-                {
-                    //Console.WriteLine("Transaction Error : " + response.transactionResponse.errors[0].errorCode + " " + response.transactionResponse.errors[0].errorText);
-                }
-            }
-
-            return response;
-        }*/
+           return 
+        }
     }
 }
