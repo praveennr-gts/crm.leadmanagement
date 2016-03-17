@@ -681,6 +681,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 },
                 "pagingType": "full_numbers",
                 "dom": "t<\"table-footer\"ip>",
+                "bPaginate": false,
                 "pageLength": 5,
                 "ajax": function (data, callback) {
                     api.getListingDocuments({ idlisting: api.getViewCache("idListing") }, function (response) {

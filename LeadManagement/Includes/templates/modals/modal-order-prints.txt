@@ -50,7 +50,7 @@
                       <div class="row">
                         <div class="col-lg-6">
                           <label class="half">Ship Quantity</label>
-                          <input class="js-ship-quantity half" type="text" placeholder="0" name="Ship Quantity"/>  
+                          <input class="js-ship-quantity half validate[required]" type="text" value="50" name="Ship Quantity" data-prompt-position="topLeft" data-errormessage-value-missing="Ship Quantity is required!"/>  
                         </div>
                       </div>
                       <div class="row">
@@ -215,7 +215,6 @@
                                 </div>
                             </div>
                         </div>
-                        <input type="hidden" name="IdDocument" value = "{{IdDocument}}">
                       {{/documentDetails}}
                       <div class="row">
                         <div class="col-lg-12">

@@ -7311,7 +7311,12 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   padding: 4px 7px;
 }
 
-/* line 4590, ../sass/crm.scss */
+/* line 4596, ../sass/crm.scss */
+.listing-documents .table-footer {
+  display: none;
+}
+
+/* line 4601, ../sass/crm.scss */
 .order-prints {
   width: 950px;
 }

@@ -4604,6 +4604,12 @@ $brochure-width: 1200px;
     }
 }
 
+.listing-documents {
+    .table-footer {
+        display:none;
+    }
+}
+
 .order-prints {
     width: 950px;
     @include respond-to(max-width, 900px) {

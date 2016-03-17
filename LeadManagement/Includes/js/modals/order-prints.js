@@ -11,7 +11,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         var ccardExpDate = formData["Expiration Date"];
         ccardExpDate = ccardExpDate.replace("/", "");
         //var amount = 0.1 * formData["Ship Quantity"];
-        var idDocument = formData["IdDocument"];
+        var idDocument = formData["Document ID"];
 
         delete formData["CVV"];
         delete formData["Card Number"];
@@ -34,7 +34,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     orderPrints.render = function (source, agent) {
         var me = this;
 
-        source.DocumentMetaData = JSON.parse(source.DocumentMetaData);
+        source.DocumentMetaData = (typeof(source.DocumentMetaData) == "object") ? source.DocumentMetaData : JSON.parse(source.DocumentMetaData);
         var modal = UIManager.loadModal('modal-order-prints',
             {
                 title: 'Order Prints',
@@ -57,8 +57,9 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         var radioOne = modal.find('.js-icheck-one'), val;
 
         //set default to 'business' for radio two
-        modal.find('#radio-4').iCheck('check');
-        radioOne.iCheck('disable');
+        modal.find('#radio-4, #radio-1').iCheck('check');
+        //modal.find('#radio-1').iCheck('check');
+        /*radioOne.iCheck('disable');
 
         //enable and change radio state only when ship quantity is != from 0
         modal.find('.js-ship-quantity').on('input change', function () {
@@ -75,7 +76,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         //we need to know if any radio button was clicked in order to set the default to #radio-1
         radioOne.on('ifClicked', function (event) {
             val = true;
-        });
+        });*/
     };
 
     orderPrints.calendar = function (modal) {
