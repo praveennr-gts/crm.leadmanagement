@@ -302,7 +302,8 @@ namespace Gabriels.CRM.LeadManagement
                 {
                      subtotal += 60.0M;
                 }
-                return subtotal;
+
+                return Decimal.Round(subtotal, 2);
 
             }
             return 0m;
