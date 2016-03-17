@@ -87,7 +87,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             
         }
-        private static bool CreateOrderAndSaveTransactionSuccessResponse(int IdDocument, createTransactionResponse Response, string OrderMetaData)
+        private static bool CreateOrderAndSaveTransactionSuccessResponse(int IdDocument, createTransactionResponse Response, string OrderMetaData, decimal Amount)
         {
             //string serializedResponse = LeadManagementHelper.ToXML<transactionResponse>(Response.transactionResponse);
             string serializedResponse = "";
@@ -98,8 +98,8 @@ namespace Gabriels.CRM.LeadManagement
                                             {
                                                 new SqlParameter("@IdDocument", IdDocument),
                                                 new SqlParameter("@TransactionLog", serializedResponse),
-                                                new SqlParameter("@OrderMetaData", OrderMetaData)
-                                              
+                                                new SqlParameter("@OrderMetaData", OrderMetaData),
+                                                new SqlParameter("@TransactionAmount", Amount),
                                             };
                 int rowsAffected = 0;
                 DbHelperSQL.RunProcedure("usp_Listing_CreatePrintOrder", parameters, out rowsAffected);
@@ -178,7 +178,7 @@ namespace Gabriels.CRM.LeadManagement
                     if (response.transactionResponse != null)
                     {
                         //save response to DB
-                        bool saveSuccess = CreateOrderAndSaveTransactionSuccessResponse(IdDocument, response, OrderMetaData);
+                        bool saveSuccess = CreateOrderAndSaveTransactionSuccessResponse(IdDocument, response, OrderMetaData, amount);
                         //that creates order
                         return new ProcessActionResult
                         {
@@ -245,17 +245,17 @@ namespace Gabriels.CRM.LeadManagement
 
             List<PriceItem> pricing = new List<PriceItem>
                                           {
-                                              new PriceItem{Type="11x8.5", Range = "50-99", Price = 0.90M },
-                                              new PriceItem{Type="11x8.5", Range = "100-199", Price = 0.78M },
-                                              new PriceItem{Type="11x8.5", Range = "200", Price = 0.70M },
+                                              new PriceItem{Type="11x8.5", Range = "50-99", Price = 0.90D },
+                                              new PriceItem{Type="11x8.5", Range = "100-199", Price = 0.78D },
+                                              new PriceItem{Type="11x8.5", Range = "200", Price = 0.70D },
 
-                                              new PriceItem{Type="11x17", Range = "50-99", Price = 2.0M },
-                                              new PriceItem{Type="11x17", Range = "100-199", Price = 1.80M },
-                                              new PriceItem{Type="11x17", Range = "200", Price = 1.60M },
+                                              new PriceItem{Type="11x17", Range = "50-99", Price = 2.0D },
+                                              new PriceItem{Type="11x17", Range = "100-199", Price = 1.80D },
+                                              new PriceItem{Type="11x17", Range = "200", Price = 1.60D },
 
-                                              new PriceItem{Type="8.5x5.5", Range = "100-499", Price = 0.80M },
-                                              new PriceItem{Type="8.5x5.5", Range = "500-2999", Price = 0.78M },
-                                              new PriceItem{Type="8.5x5.5", Range = "3000", Price = 0.76M }
+                                              new PriceItem{Type="8.5x5.5", Range = "100-499", Price = 0.80D },
+                                              new PriceItem{Type="8.5x5.5", Range = "500-2999", Price = 0.78D },
+                                              new PriceItem{Type="8.5x5.5", Range = "3000", Price = 0.76D }
 
                                           };
 
@@ -289,7 +289,7 @@ namespace Gabriels.CRM.LeadManagement
             PriceItem priceItem = pricing.FirstOrDefault(P => P.Range == range && P.Type == type);
             if (!object.Equals(priceItem, default(PriceItem)))
             {
-                decimal subtotal = orderQty * priceItem.Price;
+                decimal subtotal = Convert.ToDecimal(orderQty * priceItem.Price * 1.0875);
                 //must select shipping 
                 if (shipping.Contains("FedEx Ground"))
                 {
@@ -316,7 +316,7 @@ namespace Gabriels.CRM.LeadManagement
     {
         public string Type;
         public string Range;
-        public decimal Price;
+        public double Price;
        
     }
 
