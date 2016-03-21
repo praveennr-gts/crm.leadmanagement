@@ -13,6 +13,7 @@ var template = {
       "page-count" : 2
    },
    "wordsnumber": 225, 
+   "fonts": [{name: 'Minion', file: 'MinionProRegular.otf'},{name: 'PalatinoItalic', file: 'PalatinoItalic.ttf'}],
    sections:[
      {//header
         "active":true,
@@ -147,8 +148,6 @@ var template = {
       if (listingData.tmk_data != '' && listingData.tmk_data != null)
       el.text(listingData.tmk_data)
 
-      me.addAgentData(agentData);
-
       //footer information
       el = main.find(".js-broker-name");
       if (me.agentData.BrokerName != '' && me.agentData.BrokerName != null) el.text(me.agentData.BrokerName);
@@ -185,7 +184,7 @@ var template = {
             units = '';
         };
 
-         content += (y[i] != '' && y[i] != null) ? '<tr><td style="text-align:left; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;" width="30%">'+ x[i] +':</td><td style="text-align:left; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 20px; color: #000; padding-left:2%;word-break: break-word;" width="68%">'+ y[i] + ' ' + units +'</td></tr>' : '';   
+         content += (y[i] != '' && y[i] != null) ? '<tr><td style="text-align:left; font-family: Minion; font-size: 18px; color: #000;" width="30%">'+ x[i] +':</td><td style="text-align:left; font-family: Minion; font-size: 20px; color: #000; padding-left:2%;word-break: break-word;" width="68%">'+ y[i] + ' ' + units +'</td></tr>' : '';   
 
       };
       var html = '<table class="js-property-details js-edit-text edit-text" type="custom" width="100%" border="0" cellpadding="0" cellspacing="0" style="word-break: break-all">' +
@@ -257,12 +256,12 @@ var template = {
             $.each($(".js-editing-textarea > div"), function(index, value ) {
               if ($(value).find('input').val() != ''){
                 x[index] = $(value).find('input').val();
-                y[index] = $(value).find('label').text().toUpperCase();
+                y[index] = $(value).find('label').text();
               };
             });
             $(".js-edit-box").remove();
             for ( i=0; i < x.length; i++) {
-              content += (x[i] != '' && x[i] != null) ? '<tr><td style="text-align:left; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;" width="30%">'+ y[i] +'</td><td style="text-align:left; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 20px; color: #000; padding-left:2%;word-break: break-word;" width="68%">'+ x[i] + '</td></tr>' : '';
+              content += (x[i] != '' && x[i] != null) ? '<tr><td style="text-align:left; font-family: Minion; font-size: 18px; color: #000;" width="30%">'+ y[i] +'</td><td style="text-align:left; font-family: Minion; font-size: 20px; color: #000; padding-left:2%;word-break: break-word;" width="68%">'+ x[i] + '</td></tr>' : '';
             };
             $(".js-property-details tbody").empty().html(content);
         });
@@ -278,7 +277,7 @@ var template = {
           var name = overlay.find("input[name='name']").val();
           var value = overlay.find("input[name='value']").val();
           if (name != '') {
-            $(".js-editing-textarea").append('<div><i class="icon-move"></i><label style="text-transform: uppercase;">'+ name +' :</label><input type="text" value="'+ value + '"/><i class="js-remove-item icon-minus-sign"></i></div>')
+            $(".js-editing-textarea").append('<div><i class="icon-move"></i><label>'+ name +' :</label><input type="text" value="'+ value + '"/><i class="js-remove-item icon-minus-sign"></i></div>')
           };
           overlay.find("input").val('');
           overlay.hide();
@@ -327,7 +326,7 @@ var template = {
                                             '<td valign="top" height="80">'+
                                                 '<table valign="top" width="100%" border="0" cellpadding="0" cellspacing="0">'+
                                                     '<tr>'+
-                                                        '<td width="100%" valign="top" style="text-align: center; font-size: 26px; color: #626EA3; text-transform: uppercase; padding:0 10px; color:#626EA3">'+
+                                                        '<td width="100%" valign="top" style="text-align: center; font-size: 26px; color: #626EA3; text-transform: uppercase; padding:0 10px; color:#626EA3;">'+
                                                           '<div data-id="0" edit-align="center" class="js-address-display js-new-edit" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width:1445px;"></div>' +
                                                         '</td>'+ 
                                                     '</tr>'+
@@ -339,10 +338,10 @@ var template = {
                                             '<td valign="top" height="323" style="padding:0 70px;">'+
                                                 '<table valign="top" width="100%" border="0" cellpadding="0" cellspacing="0" >'+
                                                     '<tr>'+
-                                                        '<td width="50%" valign="top" style="padding:0 10px 0 20px; color: #000; text-align:justify; font-size:15px;">'+
+                                                        '<td width="50%" valign="top" style="padding:0 10px 0 20px; color: #000; text-align:justify; font-size:14pt; line-height: 16pt; font-family: Minion;">'+
                                                           '<div data-id="1" edit-align="center" type="property-description" words="120" wpl="11" class="js-new-edit"></div>' + 
                                                         '</td>'+
-                                                        '<td width="50%" valign="top" style="padding:0 20px 0 10px; color: #000; text-align:justify; font-size:15px;">'+
+                                                        '<td width="50%" valign="top" style="padding:0 20px 0 10px; color: #000; text-align:justify; font-size:14pt; line-height: 16pt; font-family: Minion;">'+
                                                           '<div data-id="2" edit-align="center" type="property-description" words="120" wpl="11" class="js-new-edit"></div>' + 
                                                         '</td>'+
                                                     '</tr>'+
@@ -354,7 +353,7 @@ var template = {
                                             '<td valign="top" height="170" style="padding:40px 0">'+
                                                 '<table valign="top" width="100%" border="0" cellpadding="0" cellspacing="0">'+
                                                     '<tr>'+
-                                                        '<td width="100%" valign="top" style="text-align: center; font-size: 26px; color: #626EA3; padding:0 10px; color:#626EA3; font-family:&#39;Palatino Linotype&#39;, &#39;Book Antiqua&#39;, Palatino, serif; font-style: italic;">'+
+                                                        '<td width="100%" valign="top" style="text-align: center; font-size: 26px; color: #626EA3; padding:0 10px; color:#626EA3; font-family: PalatinoItalic, Palatino, serif; font-style: italic;">'+
                                                           '<div data-id="3" edit-align="center" class="js-property-address js-new-edit" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width:1445px;"></div>' +
                                                         '</td>'+ 
                                                     '</tr>'+
@@ -411,18 +410,18 @@ var template = {
                                         '</tr>'+
 
                                         '<tr>'+
-                                          '<td valign="top" style="padding:0 30px;">'+
-                                            '<table align="left" border="0" cellpadding="10" cellspacing="10" width="100%" style="color:#000; text-align:justify">'+
+                                          '<td valign="top" style="padding:0 60px;">'+
+                                            '<table align="left" border="0" cellpadding="0" cellspacing="0" width="100%" style="color:#000; text-align:justify">'+
                                               '<tr>'+
-                                                '<td valign="top" width="442" style="color: #000; padding:0px 40px 0; font-size:16px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">'+
+                                                '<td valign="top" width="462" style="color: #000; padding:0 40px 0 0; font-size:14pt; line-height: 15pt; font-family: Minion;">'+
                                                   '<div data-id="5" edit-align="center" words="140" wpl="8" type="other" class="js-new-edit">When entering through the arches in Station Square you walk across cobbled stone streets into a turn of the century village, known as Forest Hills Gardens, with old English styled lamp posts, well kept gardens and English Tudor and Colonial homes. Architecturally, these homes have a distinctive charm, which has been preserved by covenants agreed upon by residents of the community. These guidelines are designed to preserve the beauty and uniqueness of the area. As a result, Forest Hills Gardens and its surrounding neighborhoods have continued to be one of the most stable and beautiful communities in the United States with homes of full masonry construction and red tile roofs, planned to combine a timeless beauty with structural integrity &amp; stability.</div>' + 
                                                 '</td>'+
-                                                '<td valign="top" width="441" style="color: #000; padding: 0; font-size:16px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">'+
+                                                '<td valign="top" width="461" style="color: #000; padding: 0; font-size:14pt; line-height: 15pt; font-family: Minion;">'+
                                                   '<div data-id="6" edit-align="center" words="140" wpl="8" type="other" class="js-new-edit">Forest Hills Gardens is a unique historic community of curving streets and private parks with gracious homes built according to strict architectural standards in classic Tudor and Colonial style. Designed by architect, Grosvenor Atterbury, and landscape architect, Frederick Law Olmsted, Jr., the community was built by the Russell Sage Foundation as a bold experiment in city planning and one of the country’s first planned communities. Embraced by an arc of forested parkland, it is replete with golf courses, horseback riding and other recreational opportunities. As home to the renowned West Side Tennis Club, Forest Hills offers its residents a country club setting complete with world class tennis facilities, an Olympic sized pool &amp; dining overlooking grass courts and the iconic West Side Tennis Club Stadium.</div>' + 
                                                 '</td>'+
-                                                '<td valign="top" width="442" style="color: #000; padding:0 0 0 40px; font-size:16px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">'+
+                                                '<td valign="top" width="462" style="color: #000; padding:0 0 0 40px; font-size:14pt; line-height: 15pt; font-family: Minion;">'+
                                                   '<div data-id="7" edit-align="center" words="80" wpl="8" type="other" class="js-new-edit">Forest Hills Gardens combines the best of urban &amp; suburban living! Situated only thirteen minutes by commuter rail from mid-town Manhattan it remains today a privately incorporated village and the only residential area within New York City offering estate quality homes within a verdant, suburban-like setting. The combination of these two factors is what makes Forest Hills Gardens an ideal community in which to live and raise a family.</div>' + 
-                                                  '<div data-id="8" edit-align="center" words="30" wpl="5" type="other" class="js-new-edit" style="text-align:center; color:#626EA3; font-size:25px; margin-top:40px; font-family:&#39;Palatino Linotype&#39;, &#39;Book Antiqua&#39;, Palatino, serif; font-style: italic;">Terrace Sotheby&#8217;s International Realty, located in Station Square, has a long established family tradition serving our community and its real estate needs</div>' + 
+                                                  '<div data-id="8" edit-align="center" words="30" wpl="5" type="other" class="js-new-edit" style="text-align:center; color:#626EA3; font-size:25px; margin-top:110px; line-height: 24pt; font-family: PalatinoItalic; font-style: italic;">Terrace Sotheby&#8217;s International Realty, located in Station Square, has a long established family tradition serving our community and its real estate needs</div>' + 
                                                 '</td>'+
                                               '</tr>'+
                                             '</table>'+
@@ -448,23 +447,23 @@ var template = {
                                                       '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
 
                                                         '<tr>' +
-                                                          '<td style="padding-bottom:40px; font-size:22px; color:#626EA3; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">' + 
-                                                            '<div data-id="9" edit-align="left" class="js-address-display js-new-edit" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width:600px;"></div>' +
+                                                          '<td style="padding-bottom:40px; font-size:22px; color:#626EA3;">' + 
+                                                            '<div data-id="9" edit-align="left" class="js-new-edit" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width:600px;">ON EMBASSY ROW</div>' +
                                                           '</td>' +
                                                         '</tr>' +
 
                                                         '<tr>' +
-                                                          '<td width="100%" valign="top" style="padding-bottom:60px; font-size: 17px; line-height: 22px; color:#000;">'+
-                                                            '<div data-id="10" edit-align="center" type="property-description" words="70" wpl="11" class="js-new-edit"></div>' + 
+                                                          '<td width="100%" valign="top" style="padding-bottom:60px; color:#000; font-size:14pt; line-height: 16pt; font-family: Minion;">'+
+                                                            '<div data-id="10" edit-align="center" type="other" words="90" wpl="11" class="js-new-edit">The property is located in Forest Hills Gardens, a residential community within New York City. It is convenient to highways, 15 minutes midway between La Guardia and Kennedy Airports, a short walk from express bus and subway transportation and a short 13 minute trip by Long Island Railroad commuter train to midtown Manhattan. Nearby is a wide selection of restaurants, shopping, fine schools, both public and private, and houses of worship</div>' + 
                                                           '</td>'+
                                                         '</tr>'+
 
                                                         '<tr>' +
-                                                          '<td class="js-full-address" style="text-transform:uppercase; padding-bottom:40px; font-size:25px; color:#000; font-family:&#39;Palatino Linotype&#39;, &#39;Book Antiqua&#39;, Palatino, serif;"></td>' +
+                                                          '<td class="js-full-address" style="text-transform:uppercase; padding-bottom:40px; font-size:25px; color:#000; font-family: PalatinoItalic;"></td>' +
                                                         '</tr>' +
  
                                                         '<tr><td style="padding:40px 0; border-top:1px solid #000; border-bottom:1px solid #000;">' +
-                                                          '<table class="js-property-details" width="100%" border="0" cellpadding="0" cellspacing="0" style="word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">' +
+                                                          '<table class="js-property-details" width="100%" border="0" cellpadding="0" cellspacing="0" style="word-break: break-all; font-family: Minion;">' +
                                                             //content goes here
                                                           '</table>' +
                                                         '</tr></td>' +
@@ -474,12 +473,11 @@ var template = {
                                                           '<td style="padding-top:40px;">' +
                                                             '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
                                                               '<tr>'+
-                                                                '<td style="padding-right:5px;" class="js-agent-photo"></td>' +
                                                                 '<td>'+
-                                                                  '<div class="js-agent-name" valign="top" style="padding-top:10px; color:#000; font-size:18px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>'+
-                                                                  '<div class="js-agent-address" valign="top" style="color:#000; font-size:18px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>'+
-                                                                  '<div class="js-agent-url" valign="top" style="color:#626EA3; font-size:18px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>'+
-                                                                  '<div class="js-agent-phoneO" valign="top" style="padding-top:10px; color:#626EA3; font-size:18px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>'+
+                                                                  '<div valign="top" style="padding-top:10px; color:#000; font-size:18px; font-family: Minion;">TERRACE SOTHEBY’S INTERNATIONAL REALTY</div>'+
+                                                                  '<div valign="top" style="color:#000; font-size:18px; font-family: Minion;">16 Station Square Forest Hills, New York 11375</div>'+
+                                                                  '<div valign="top" style="color:#626EA3; font-size:18px; font-family: Minion;">www.foresthillsrealestate.com</div>'+
+                                                                  '<div valign="top" style="padding-top:10px; color:#626EA3; font-size:18px; font-family: Minion;">Office: 718.268.1045</div>'+
                                                                 '</td>'+
                                                               '</tr>'+
                                                             '</table>'+
@@ -507,7 +505,7 @@ var template = {
                                                   '<td align="left" width="50%">'+
                                                     '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="border:none;">'+
                                                       '<tr>'+
-                                                        '<td valign="middle" width="100%" align="left" style="font-size:12px; border:none; color:#FFFFFF; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Sotheby’s International Realty and the Sotheby’s International Realty logo are registered (or unregistered) service marks used with permission. Sotheby’s International Realty Affiliates LLC fully supports the principles of the Fair Housing Act and the Equal Opportunity Act. Each Office Is Independently Owned And Operated. If your property is listed with a real estate broker, please disregard. It is not our intention to solicit the offerings of other real estate brokers. We are happy to work with them and cooperate fully.</td>'+
+                                                        '<td valign="middle" width="100%" align="left" style="font-size:12px; border:none; color:#FFFFFF; font-family: Minion;">Sotheby’s International Realty and the Sotheby’s International Realty logo are registered (or unregistered) service marks used with permission. Sotheby’s International Realty Affiliates LLC fully supports the principles of the Fair Housing Act and the Equal Opportunity Act. Each Office Is Independently Owned And Operated. If your property is listed with a real estate broker, please disregard. It is not our intention to solicit the offerings of other real estate brokers. We are happy to work with them and cooperate fully.</td>'+
                                                       '</tr>'+
                                                      '</table>'+
                                                    '</td>'+

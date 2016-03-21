@@ -284,11 +284,16 @@
                             <td width="{{width}}" valign="top">
                               <table border="0" cellspacing="0" cellspacing="0" width="100%">
                                 <tr>
-                                  {{#image}}
-                                      <td width="{{container}}" align="left" valign="top" class="photo" valign="top" style="padding-right:20px">
-                                        <div style="background-image: url({{image}}); background-size: 100%; width:130px; height: 145px; overflow:hidden;"></div>
-                                      </td>
-                                  {{/image}}
+                                    {{#image}}
+                                        <td width="{{container}}" align="left" valign="top" class="photo" valign="top" style="padding-right:20px">
+                                            <div style="background-image: url({{image}}); background-size: 100%; width:130px; height: 145px; overflow:hidden;"></div>
+                                        </td>
+                                    {{/image}}
+                                    {{^image}}
+                                        <td width="{{container}}" height="145" align="left" valign="bottom" class="photo" >
+                                        
+                                        </td>
+                                    {{/image}}
                                   <td align="left" valign="bottom" width="auto">
                                     <div style="word-break: break-all; color:#002B5E; font-size: 17pt; line-height: 21pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{name}}</div>
                                     <div style="word-break: break-all; color:#002B5E; font-size: 15pt; line-height: 15pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{phone}}</div>
@@ -313,6 +318,10 @@
                                       <td width="{{container}}" align="right" valign="top" class="photo" valign="top" style="padding-left:20px">
                                         <div style="background-image: url({{image}}); background-size: 100%; width:130px; height: 145px; overflow:hidden;"></div>
                                       </td>
+                                  {{/image}}
+                                  {{^image}}
+                                    <td height="145" align="left" valign="bottom" class="photo" >
+                                    </td>
                                   {{/image}}
                                 </tr>
                               </table>
@@ -356,6 +365,67 @@
                            </tr>
                           </table>
                         </td>
+                    {{/sections}}
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </script>
+<%={{ }}=%>
+
+{{=<% %>=}}
+    <script type="text/mustache-template" id="agentlayout3" class="js-template-remove">
+       <tr class="js-agents">
+        <td width="100%" valign="top">
+          <table border="0" cellpadding="0" cellspacing="0" width="100%">
+            <tr>
+              <td valign="top" style="padding:10px 30px;">
+                <table border="0" cellspacing="0" cellspacing="0" width="100%"> 
+                  <tr>
+                    {{#sections}}
+                        {{#left}}
+                            <td width="{{width}}" valign="top">
+                              <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                                <tr>
+                                    {{#image}}
+                                        <td width="{{container}}" align="left" valign="top" class="photo" valign="top" style="padding-right:20px">
+                                            <div style="background-image: url({{image}}); background-size: 100%; width:130px; height: 145px; overflow:hidden;"></div>
+                                        </td>
+                                    {{/image}}
+                                    
+                                  <td align="left" valign="bottom" width="auto">
+                                    <div style="word-break: break-all; color:#002B5E; font-size: 17pt; line-height: 21pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{name}}</div>
+                                    <div style="word-break: break-all; color:#002B5E; font-size: 15pt; line-height: 15pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{phone}}</div>
+                                    <div style="word-break: break-all; color:#002B5E; font-size: 12pt; line-height: 15pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{title}}</div>
+                                    <div style="word-break: break-all; color: #333; font-size: 12pt; line-height: 12pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
+                                  </td>
+                               </tr>
+                              </table>
+                            </td>
+                        {{/left}}
+                        {{#right}}
+                            <td width="{{width}}" valign="top">
+                              <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                                <tr>
+                                  <td align="right" valign="bottom" width="auto">
+                                    <div style="word-break: break-all; color:#002B5E; font-size: 17pt; line-height: 21pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{name}}</div>
+                                    <div style="word-break: break-all; color:#002B5E; font-size: 15pt; line-height: 15pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{phone}}</div>
+                                    <div style="word-break: break-all; color:#002B5E; font-size: 12pt; line-height: 15pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{title}}</div>
+                                    <div style="word-break: break-all; color: #333; font-size: 12pt; line-height: 12pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
+                                  </td>
+                                  {{#image}}
+                                      <td width="{{container}}" align="right" valign="top" class="photo" valign="top" style="padding-left:20px">
+                                        <div style="background-image: url({{image}}); background-size: 100%; width:130px; height: 145px; overflow:hidden;"></div>
+                                      </td>
+                                  {{/image}}
+                                  
+                                </tr>
+                              </table>
+                            </td>
+                        {{/right}}
                     {{/sections}}
                   </tr>
                 </table>

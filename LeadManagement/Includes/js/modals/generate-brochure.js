@@ -561,10 +561,8 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         //add data to the template 
         if (!me.StepTwo.visited) {
             if (me.template.documenttype == "flyer" || me.template.documenttype == "newsletter") {
-                //load html structure
-                me.modal.find(".js-html-template").empty().append(me.template.html);
-                var fonts = (me.template.fonts != undefined) ? me.template.fonts : '';
-                me.modal.find(".js-main-table:visible").append('<style>' + fonts + '</style>');
+                //load html structure - load custom fonts, if any available
+                me.modal.find(".js-html-template").empty().append('<style>' + me.font(me.template.fonts) + '</style>' + me.template.html);
             };
 
             //if the data needs to be handled in a different way call the addData method from the current template file
@@ -870,28 +868,10 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             el.append('M:' + agentData.AgentPhonePrimary);
         };
 
-        el = main.find($(".js-agent-phoneO"));
-        el.empty();
-        if (agentData.AgentPhoneOffice != '' && el != undefined && agentData.AgentPhoneOffice != null) {
-            el.append('Office:' + agentData.AgentPhoneOffice);
-        };
-
         el = main.find($(".js-agent-phone"));
         el.empty();
         if (agentData.AgentPhonePrimary != '' && el != undefined && agentData.AgentPhonePrimary != null) {
             el.append(agentData.AgentPhonePrimary);
-        };
-
-        el = main.find($(".js-agent-url"));
-        el.empty();
-        if (agentData.AgentUrl != '' && el != undefined && agentData.AgentUrl != null) {
-            el.append(agentData.AgentUrl);
-        };
-
-        el = main.find($(".js-agent-address"));
-        el.empty();
-        if (agentData.AgentAddress != '' && el != undefined && agentData.AgentAddress != null) {
-            el.append(agentData.AgentAddress);
         };
     };
 
@@ -1038,8 +1018,9 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     //TODO: rdumitrescu me.template.pdfsettings (conversion api call)
     ///TODO: IRINA - create function to read content and title as use the same code in 4 functions...
     generateBrochure.emailPdf = function () {
+        var me = this;
         var title = getListingTitle();
-        var content = getBrochureContent();
+        var content = me.getBrochureContent();
 
 
         api.emailPdfBrochure({ "content": encodeURIComponent(content),
@@ -1059,8 +1040,9 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     };
 
     generateBrochure.sharePdf = function () {
+        var me = this;
         var title = getListingTitle();
-        var content = getBrochureContent();
+        var content = me.getBrochureContent();
 
         api.sharePdfBrochure({ "content": encodeURIComponent(content),
             title: title.join("-"),
@@ -1079,8 +1061,9 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     };
 
     generateBrochure.downloadPdf = function () {
+        var me = this;
         var title = getListingTitle();
-        var content = getBrochureContent();
+        var content = me.getBrochureContent();
 
         api.processPdfBrochure({ "content": encodeURIComponent(content),
             title: title.join("-"),
@@ -1102,7 +1085,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
     generateBrochure.saveDocument = function () {
         var me = this;
-        var content = getBrochureContent();
+        var content = me.getBrochureContent();
 
         api.addListingDocument({
             idlisting: me.listingData.IdListing,
@@ -1126,7 +1109,8 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     };
 
     generateBrochure.printableFlyer = function () {
-        var content = getBrochureContent();
+        var me = this;
+        var content = me.getBrochureContent();
         var printShowingWindow = window.open("", 'printFlyer', "width=800, height=500, scrollbars=yes");
         printShowingWindow.document.write(content);
     };
@@ -1501,8 +1485,20 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         el.attr("step", me.Step.currentStep);
         el.attr("document-type", me.StepOne.selectedDocumentType);
     };
+
+    generateBrochure.font = function(font, remote){
+        if (font != undefined){
+            var html = '';
+            for (i=0; i<font.length; i++){
+                var url = document.location.origin + '/includes/js/templates/fonts/'+ font[i].file;
+                html += ('@font-face {font-family: "'+font[i].name+'"; src: url("'+url+'");}');
+            };
+            return html;
+        }
+    };
+
     //helper functions
-    function getBrochureContent() {
+    generateBrochure.getBrochureContent = function() {
         var me = this;
         var content = '';
         var html = $(".js-main-table:visible").html();
@@ -1512,8 +1508,9 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             '<head>' +
                 '<link href="http://fonts.googleapis.com/css?family=Open+Sans:400italic,700italic,400,700" rel="stylesheet" type="text/css">' +
                 '<style type="text/css">' +
+                    me.font(me.template.fonts) + 
                     'table {font-family: "Open Sans", Helvetica, Garamond, sans-serif}' +
-                    'body {margin:0px; padding: 0px;}' + fonts +
+                    'body {margin:0px; padding: 0px;}' +
                 '</style>' +
             '</head>' +
             '<body>' + html + '</body>' +

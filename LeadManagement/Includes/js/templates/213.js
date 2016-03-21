@@ -271,7 +271,7 @@ var template = {
                                   image: false, 
                                   containerwidth: "50%"}}
           }; 
-          me.renderSection(section, "#agentlayout3", options, "agent");
+          me.renderSection(section, "#agentlayout1", options, "agent");
         break;
         case "4":
           var options = {
