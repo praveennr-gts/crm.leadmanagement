@@ -2906,7 +2906,7 @@ namespace Gabriels.CRM.LeadManagement
                         int idlistingdocument = ListingDocumentController.AddListingDocument(
                                                                 Parameters.GetString("IdListing"),
                                                                 Parameters.GetString("IdDocumentTemplate"),
-                                                                Parameters.GetIntOrNull("IdDocumentTemplate"),
+                                                                Parameters.GetIntOrNull("IdDocumentType"),
                                                                 Parameters.GetString("DocumentName"),
                                                                 Parameters.GetString("DocumentContent"),
                                                                 Parameters.GetString("DateCreated"),
