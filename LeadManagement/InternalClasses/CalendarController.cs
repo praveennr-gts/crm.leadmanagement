@@ -38,7 +38,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@AuthenticationToken", AuthenticationToken)                                               
                                             };
 
-            string parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}',", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
+            string parametersValues = String.Join(",", parameters.Select(P => String.Format(" {0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
             try
             {
                 int rowsAffected = 0;
@@ -47,7 +47,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("CreateCalendarEvent", ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("UpdateCalendarEvent [{0}]", parametersValues), ex));
             }
             return false;
 

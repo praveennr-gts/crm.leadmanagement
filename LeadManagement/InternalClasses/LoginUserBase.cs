@@ -2888,9 +2888,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                 Parameters.GetIntOrNull("IdDocumentTemplate"),
                                                                 Parameters.GetString("DocumentName"),
                                                                 Parameters.GetString("DocumentContent"),
-                                                                Parameters.GetString("DateCreated"),
-                                                                Parameters.GetString("DateModified"),
-                                                                    Parameters.GetString("DocumentMetaData"));
+                                                                Parameters.GetString("DocumentMetaData"));
 
                         return new ProcessActionResult
                         {
@@ -2909,8 +2907,6 @@ namespace Gabriels.CRM.LeadManagement
                                                                 Parameters.GetIntOrNull("IdDocumentType"),
                                                                 Parameters.GetString("DocumentName"),
                                                                 Parameters.GetString("DocumentContent"),
-                                                                Parameters.GetString("DateCreated"),
-                                                                Parameters.GetString("DateModified"),
                                                                 Parameters.GetString("DocumentMetaData"));
 
 
