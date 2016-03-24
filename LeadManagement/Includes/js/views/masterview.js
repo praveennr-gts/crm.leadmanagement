@@ -24,15 +24,16 @@
             var myview = "views/" + options.view;
 
             var me = this;
+            var setupNavbarCompleted = false;
 
             require([myview], function (View) {
                 var subview = new View(options);
                 me.listenTo(subview, "onSubviewRenderCompleted", function () {
-                    console.log("onSubviewRenderCompleted Start");
-                    UIManager.setupNavbar(subview, options.view, options.id, options.RestrictedViews);
-                    UIManager.setupNavbarCompleted();
-                    console.log("onSetupNavbarCompleted End");
-                    UIManager.formatNavbar();
+                    if (!setupNavbarCompleted) {
+                        UIManager.setupNavbar(subview, options.view, options.id, options.RestrictedViews);
+                        UIManager.formatNavbar();
+                        setupNavbarCompleted = true;
+                    }
                 });
             });
 

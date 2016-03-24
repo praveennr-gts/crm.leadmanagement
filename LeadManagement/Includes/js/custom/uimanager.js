@@ -34,10 +34,6 @@
             $("#breadcrumbs .breadcrumb-button a").last().find(".breadcrumb-label").text(label);
         }
     };
-    var onSubviewRenderCompletedTriggered = false;
-    UIManager.setupNavbarCompleted = function () {
-        onSubviewRenderCompletedTriggered = true;
-    };
     
     UIManager.formatView = function (view) {
         view.$(".uniform").uniform();
@@ -47,10 +43,7 @@
             radioClass: 'iradio_flat-aero'
         });
         view.$(".editable").editable();
-        if (!onSubviewRenderCompletedTriggered) {
-            view.trigger("onSubviewRenderCompleted");
-        }
-
+        view.trigger("onSubviewRenderCompleted");
     };
 
     UIManager.setNotification = function (notification) {
