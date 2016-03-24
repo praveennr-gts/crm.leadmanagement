@@ -28,9 +28,10 @@
             require([myview], function (View) {
                 var subview = new View(options);
                 me.listenTo(subview, "onSubviewRenderCompleted", function () {
-                    console.log("onSubviewRenderCompleted");
+                    console.log("onSubviewRenderCompleted Start");
                     UIManager.setupNavbar(subview, options.view, options.id, options.RestrictedViews);
-                    console.log("onSetupNavbarCompleted");
+                    UIManager.setupNavbarCompleted();
+                    console.log("onSetupNavbarCompleted End");
                     UIManager.formatNavbar();
                 });
             });

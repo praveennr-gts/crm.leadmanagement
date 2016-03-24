@@ -34,7 +34,11 @@
             $("#breadcrumbs .breadcrumb-button a").last().find(".breadcrumb-label").text(label);
         }
     };
-
+    var onSubviewRenderCompletedTriggered = false;
+    UIManager.setupNavbarCompleted = function () {
+        onSubviewRenderCompletedTriggered = true;
+    };
+    
     UIManager.formatView = function (view) {
         view.$(".uniform").uniform();
         view.$(".chzn-select").select2();
@@ -42,9 +46,11 @@
             checkboxClass: 'icheckbox_flat-aero',
             radioClass: 'iradio_flat-aero'
         });
-
         view.$(".editable").editable();
-        view.trigger("onSubviewRenderCompleted");
+        if (!onSubviewRenderCompletedTriggered) {
+            view.trigger("onSubviewRenderCompleted");
+        }
+
     };
 
     UIManager.setNotification = function (notification) {
@@ -247,11 +253,11 @@
                         console.log("email" + $(this).prop("checked"));
                         if ($(this).prop("checked")) {
                             $("#IdNotificationPreference").val(parseInt($("#IdNotificationPreference").val()) + 1);
-                            
+
                         } else {
-                            $("#IdNotificationPreference").val(parseInt($("#IdNotificationPreference").val()) -1);
+                            $("#IdNotificationPreference").val(parseInt($("#IdNotificationPreference").val()) - 1);
                         }
-                        console.log( $("#IdNotificationPreference").val());
+                        console.log($("#IdNotificationPreference").val());
 
                     });
                     modal.on("ifChanged", "#sms", function () {
@@ -318,7 +324,7 @@
                          { name: "Feature Spotlight - Custom Listing Filter", link: "http://screencast.com/t/qjWIbM1fgwm" },
                          { name: "Feature Spotlight - Template Generation", link: "http://screencast.com/t/8uncYO38p" },
                          { name: "Feature Spotlight - Campaign Social Share", link: "http://screencast.com/t/ddExT4Sva" },
-                         { name: "Xcelerate CRM Webinar - Introduction to Xcelerate CRM", link: "https://www.youtube.com/watch?v=XzEI_Lq02RA" }];
+                         { name: "Xcelerate CRM Webinar - Introduction to Xcelerate CRM", link: "https://www.youtube.com/watch?v=XzEI_Lq02RA"}];
 
             var modal = UIManager.loadModal('modal-help', { items: items }, {}, function (formData, modalComplete) {
                 //do we need to do something here....
