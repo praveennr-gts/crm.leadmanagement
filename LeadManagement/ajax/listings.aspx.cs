@@ -400,9 +400,11 @@ namespace LeadManagement.Includes.ajax
                 #region Property Website Logic
                 case PageAction.GetPropertyWebsite:
                     {
-                        if (!String.IsNullOrEmpty(ActionParameters.GetString("idlisting")))
+                        string idListing = ActionParameters.GetString("idlisting");
+                        if (!String.IsNullOrEmpty(idListing))
                         {
-                            PropertyWebsite propertWebsite = curLoginUser.GetPropertyWebsite(ActionParameters.GetString("idlisting"));
+                            idListing = idListing.Replace("-offline", "").Replace("-expired", "");
+                            PropertyWebsite propertWebsite = curLoginUser.GetPropertyWebsite(idListing);
                             
                             returnValue =
                             LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { propertyWebsite = propertWebsite }, Message = "", Status = (propertWebsite.ProcessStatus != -1) });
