@@ -1118,10 +1118,15 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                         {
 
                             var websiteUrl = modal.find("a[name='WebsiteUrl']").first();
-
+                            var websiteUrlUnbranded = modal.find("a[name='WebsiteUrlUnbranded']").first();
                             if (siteData.DedicatedDomain) {
                                 websiteUrl.attr("href", "http://" + siteData.DedicatedDomain);
                                 websiteUrl.text(siteData.DedicatedDomain);
+
+                                websiteUrlUnbranded.attr("href", "http://" + siteData.DedicatedDomain + "/?unbranded");
+                                websiteUrlUnbranded.text("http://" + siteData.DedicatedDomain + "/?unbranded");
+                               
+                               
                                 modal.find("#customDomain").show();
 
                                 var internalUrl = modal.find("a[name='InternalUrl']").first();
@@ -1136,6 +1141,9 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
 
                                 websiteUrl.attr("href", "http://" + siteData.WebsiteUrl);
                                 websiteUrl.text(siteData.WebsiteUrl);
+
+                                websiteUrlUnbranded.attr("href", "http://" + siteData.WebsiteUrl  + "/?unbranded");
+                                websiteUrlUnbranded.text("http://" + siteData.WebsiteUrl + "/?unbranded");
                             }
 
                             modal.find("[name='Username']").text(siteData.Username);
