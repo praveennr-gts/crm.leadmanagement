@@ -2,48 +2,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     var generateBrochure = {};
 
     generateBrochure.documentTypes = [{ Title: "Print Marketing", Subtitle: "Property Flyer, Brochure, Postcards" },
-    //{ Title: "Property Brochure", Subtitle: "Folding Print" },
-                                      {Title: "Email Marketing", Subtitle: "Property Campaign, HTML Newsletter"}];
-
-    generateBrochure.menu = [{ option: "Header", class: "option-header" },
-                             { option: "Image", class: "option-images" },
-                             { option: "Text", class: "option-text" },
-                             { option: "Agent", class: "option-agent" },
-                             { option: "Footer", class: "option-footer" },
-                             { option: "Theme", class: "option-theme"}];
-
-    generateBrochure.steps = [{ value: "Select document type" },
-                              { value: "Customize document" },
-                              { value: "Print/Email document"}];
-
-    generateBrochure.Step = { currentStep: 0 }; //set first step to 0 as default  
-    generateBrochure.StepOne = { currentDocument: 0, enableNext: false, selectedDocumentType: '' }; //enableNext is true if user can proceed to the next step
-    generateBrochure.StepTwo = { enableNext: false, visited: false }; //use this to load listing and agent data only once
-
-    generateBrochure.template = ''; //storing the current template e.g 001.js
-    generateBrochure.imgTemp = '';  //store current dragged image
-    generateBrochure.navigationCreated = false;
-    generateBrochure.templateContent = '';
-    generateBrochure.listingData = '';
-    generateBrochure.agentData = '';
-    generateBrochure.agentDataCustom = '';
-    //multipleEdits will have inside an array which will be used to store the value of the edited text; structure [{id: 0, data: "data"},{id: 1, data: "data"}] 
-    generateBrochure.flyerContent = { agentDetail: '', propertyDetail: '', multipleEdits: '' };
-    generateBrochure.editTextButton = '<div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>';
-    generateBrochure.paginationCurrentPage = '';
-    generateBrochure.lastKnownHeight = '';
-    generateBrochure.themeIdOverride = [288, 514, 525, 170, 530]; // id websites that need theme override -- 170 included for Olive Luxury Real Estate Demo
-    generateBrochure.overrideTheme = false;
-    generateBrochure.rotation = 0;
-    generateBrochure.menuOptions = '';
-    generateBrochure.modal = '';
-    generateBrochure.cachedImages = '';
-    //similar to multipleEdits; this stores all type of text (it's not limited only to property description); structure [{id: 0, data: "data"},{id: 1, data: "data"}]
-    generateBrochure.textEditorStorage = '';
-    generateBrochure.currentTemplateId = '';
-    generateBrochure.keptSections = '';
-    generateBrochure.itemDescription = '';
-    generateBrochure.edit = false;
+                                      { Title: "Email Marketing", Subtitle: "Property Campaign, HTML Newsletter"}];
 
     //modal parameters
     var settings = '';
@@ -63,12 +22,15 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     generateBrochure.render = function (listingData, agentData, agentDataCustom, edit) {
         var me = this;
 
+        me.loadDefaultValues();
         me.listingData = listingData;
         me.agentData = agentData;
         me.agentDataCustom = agentDataCustom;
         me.moveFirst(me.agentData, me.agentDataCustom);
 
-        me.edit = (edit != undefined) ? true : false;
+        me.edit = (edit != undefined) ? true : false; //true when editing a document created with generate brochure
+        me.editData = edit; 
+
         var modal = UIManager.loadModal('modal-brochure',
             {
                 id: agentData.IdWebsite,
@@ -77,18 +39,66 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                 steps: me.steps,
                 options: me.menu,
                 photos: me.encodeImageURL(me.listingData.Photos),
-                enablePremiumBrochureProcessing: config.enablePremiumBrochureProcessing
+                enablePremiumBrochureProcessing: config.enablePremiumBrochureProcessing,
+                edit: me.edit
             },
-            modalDefaults, modalCallback);
+            modalDefaults, modalCallback, true);
 
         me.modal = modal;
         modal.modal("show");
-        if (!modal.loaded) {
-            me.selectStep();
-            me.privateTemplates();
-            me.bindEvents();
-            me.selectDocumentType();
-        }
+
+        modal.on('hidden.bs.modal', function () {
+            me.loadDefaultValues(); //we need to reset all the variables when the modal is closed so we can have a fresh start when modal is reopened
+        });
+
+        //if (!modal.loaded) {
+            if (me.edit) {
+                modal.on('shown.bs.modal', function () {
+                    me.initializeStepTwoEdit(); //we need to wait for modal content to be shown, so we can scale the document
+                });
+            } else {
+                me.selectStep();
+                me.privateTemplates();
+                me.bindEvents();
+                me.selectDocumentType();
+            }
+        //}
+    };
+
+    //TODO: rdumitrescu see if we can define these as modalDefaults
+    generateBrochure.loadDefaultValues = function(){
+        var me = this;
+        var defaults = {
+            menu: [{ option: "Header", class: "option-header" }, { option: "Image", class: "option-images" }, { option: "Text", class: "option-text"  },
+                   { option: "Agent", class: "option-agent"   }, { option: "Footer", class: "option-footer"}, { option: "Theme", class: "option-theme"}],
+            steps: [{ value: "Select document type" }, { value: "Customize document" }, { value: "Print/Email document"}],
+            Step: { currentStep: 0 }, //set first step to 0 as default  
+            StepOne: { currentDocument: 0, enableNext: false, selectedDocumentType: '' }, //enableNext is true if user can proceed to the next step
+            StepTwo: { enableNext: false, visited: false }, //use this to load listing and agent data only once
+            template: '', //storing the current template e.g 001.js
+            imgTemp: '',  //store current dragged image
+            navigationCreated: false,
+            templateContent: '',
+            listingData: '',
+            agentData: '',
+            agentDataCustom: '',
+            flyerContent: { agentDetail: '', propertyDetail: '', multipleEdits: '' }, // multipleEdits will have inside an array which will be used to store the value of the edited text; structure [{id: 0, data: "data"},{id: 1, data: "data"}] 
+            editTextButton: '<div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>',
+            paginationCurrentPage: '',
+            lastKnownHeight: '',
+            themeIdOverride: [288, 514, 525, 170, 530], // id websites that need theme override -- 170 included for Olive Luxury Real Estate Demo
+            overrideTheme: false,
+            rotation: 0,
+            menuOptions: '',
+            modal: '',
+            cachedImages: '', //similar to multipleEdits; this stores all type of text (it's not limited only to property description); structure [{id: 0, data: "data"},{id: 1, data: "data"}]
+            textEditorStorage: '',
+            currentTemplateId: '',
+            keptSections: '',
+            itemDescription: '',
+            edit: false
+        };
+        $.extend(me, defaults);
     };
 
     generateBrochure.moveFirst = function (a, b) {
@@ -179,47 +189,15 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         var me = this;
         var subtype = $(".js-select-type"); //document type subcategory
 
-        $(".js-subheader-item").on('click', function () {
-            //test if first step is completed 
-            if (me.StepOne.enableNext == true || me.StepTwo.enableNext == true) {
-                var index = $(".js-brochure-subheader").children().index($(this).parent());
-                me.selectStep(index);
-            } else {
-                //display error message 
-                $(".js-step-error").attr('visible', 'true');
-            };
-        });
+        me.bindNextButtonEvent();
 
         $(".js-document-type").on('click', function () {
             me.selectDocumentType($(".js-document-types").children().index($(this).parent().parent()));
         });
 
-        $(".js-next-step").on('click', function () {
-            if ((me.StepOne.enableNext == true && me.Step.currentStep == 0)) {
-                var p = me.modal.find(".js-preloader");
-                //show overlay
-                p.addClass('active');
-                //load Mustache layouts
-                me.getLayouts(me.currentTemplateId);
-                me.flyerContent.multipleEdits = '';
-
-                //load template with AJAX
-                $.getScript("/includes/js/templates/" + me.currentTemplateId + '.js')
-                    .done(function (data, textStatus, jqxhr) {
-                        me.template = template;
-                        //hide overlay
-                        p.removeClass('active');
-                        //go to the next step
-                        me.triggerMenuClick(1);
-                    })
-                    .fail(function (jqxhr, settings, exception) {
-                        p.removeClass('active');
-                        Growl.error({ title: "Error", text: "Template is not available at this time" });
-                    });
-            }
-            if ((me.StepTwo.enableNext == true && me.Step.currentStep == 1)) {
-                me.triggerMenuClick(2);
-            }
+        me.modal.find(".js-next-step").on('click', function () {
+            me.StepOne.enableNext == true && me.Step.currentStep == 0 && me.loadTemplate(), 
+            me.StepTwo.enableNext == true && me.Step.currentStep == 1 && me.triggerMenuClick(2);
         });
 
         //select one document
@@ -228,13 +206,11 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
             /*  example id == 234   2-- represents the document type, in this case newsletter
             -34 represents the newsletter #34 */
-            me.StepTwo.visited = false; //make sure listing data is loaded again if another document type is selected
-            me.navigationCreated = false; //make sure option layouts are created again
+            me.StepTwo.visited = me.navigationCreated = false; //make sure listing data is loaded again if another document type is selected, make sure option layouts are created again
             me.active(subtype, $(this));
 
             //reset pagination value
-            me.paginationCurrentPage = '';
-            me.lastKnownHeight = '';
+            me.paginationCurrentPage = me.lastKnownHeight = '';
 
             //enable next step    
             me.StepOne.enableNext = true;
@@ -254,31 +230,62 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             $(".js-step-error").removeAttr('visible');
         });
 
-        $(".js-close-error").on('click', function () {
+        me.modal.find(".js-close-error").on('click', function () {
             $(this).parent().removeAttr('visible');
         });
+        me.bindActionButtonEvent();
+    };
 
-        $(".js-preview-print").on('click', function () {
-            me.printableFlyer();
-        });
+    generateBrochure.bindNextButtonEvent = function(){
+        var me = this;
 
-        $(".js-download-pdf").on('click', function () {
-            me.downloadPdf();
+        me.modal.find(".js-subheader-item").on('click', function () {
+            //test if first step is completed 
+            if (me.StepOne.enableNext == true || me.StepTwo.enableNext == true) {
+                var index = me.modal.find(".js-brochure-subheader").children().index($(this).parent());
+                me.selectStep(index);
+            } else {
+                //display error message 
+                me.modal.find(".js-step-error").attr('visible', 'true');
+            };
         });
+    };
 
-        $(".js-save-document").on('click', function () {
-            me.saveDocument();
-        });
+    generateBrochure.bindActionButtonEvent = function(){
+        var me = this;
 
-        $(".js-share-pdf").on('click', function (e) {
-            if (e.target !== this)
-                return;
-            me.sharePdf();
-        });
+        me.modal.find(".js-preview-print").on('click', function () { me.printableFlyer() }),
+        me.modal.find(".js-download-pdf").on('click', function () { me.downloadPdf() }),
+        me.modal.find(".js-save-document").on('click', function () { me.saveDocument() }),
+        me.modal.find(".js-email-pdf").on('click', function () { me.emailPdf() }),
+        me.modal.find(".js-share-pdf").on('click', function (e) { /*if (e.target !== this) return; me.sharePdf();*/});
+    };
 
-        $(".js-email-pdf").on('click', function () {
-            me.emailPdf();
-        });
+    generateBrochure.loadTemplate = function(){
+        var me = this;
+
+        var p = me.modal.find(".js-preloader");
+        //show overlay
+        p.addClass('active');
+        //load Mustache layouts
+        me.getLayouts(me.currentTemplateId);
+        me.flyerContent.multipleEdits = '';
+
+        //load template with AJAX
+        $.getScript("/includes/js/templates/" + me.currentTemplateId + '.js')
+            .done(function (data, textStatus, jqxhr) {
+                me.template = template;
+                p.removeClass('active'); //hide loader overlay
+                if(me.edit) {
+                    me.selectStep(1); //jump to step 2
+                } else {
+                    me.triggerMenuClick(1); //go to the next step
+                }
+            })
+            .fail(function (jqxhr, settings, exception) {
+                p.removeClass('active');
+                Growl.error({ title: "Error", text: "Template is not available at this time" });
+            });
     };
 
     generateBrochure.modifyTarget = function (target, targetAttr, index) {
@@ -329,7 +336,6 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             width = parseInt(container.attr("width")),
             newsletterWidth = (me.Step.currentStep == 1) ? 600 : 552; //this should not be hardcoded
         scale = (me.StepOne.selectedDocumentType == 2) ? 'scale(' + newsletterWidth / width + ')' : 'scale(' + me.modal.find(".js-size-wrapper:visible").width() / width + ')';
-
         main.css({ "webkitTransform": scale, "MozTransform": scale, "msTransform": scale, "OTransform": scale, "transform": scale });
     };
 
@@ -397,13 +403,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         var options = { sections: me.template.sections };
         if (me.overrideTheme) options.sections[5].subsections[0].layouts = false; //remove any option available for the themes section
         var html = Mustache.render($('#brochure-menu').html(), options);
-
         suboptions.append(html);
-
-        //TODO:rdumitrescu remove when this will be available for all types of documents 
-        if (me.StepOne.currentDocument == 2 && me.agentDataCustom != '') {
-            $(".hidden-option").show();
-        }
     };
 
     generateBrochure.initializeStepTwo = function () {
@@ -560,27 +560,29 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
         //add data to the template 
         if (!me.StepTwo.visited) {
-            if (me.template.documenttype == "flyer" || me.template.documenttype == "newsletter") {
-                //load html structure - load custom fonts, if any available
-                me.modal.find(".js-html-template").empty().append('<style>' + me.font(me.template.fonts) + '</style>' + me.template.html);
-            };
+            var el = me.modal.find(".js-html-template");
+            var x = (me.template.documenttype == "flyer") ? 0 : 1;
+            //create html structure
+            var html = (me.edit) ? '<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF"><tr><td>' + $.parseHTML(me.editData.DocumentContent)[2].outerHTML + '</td></tr></table>' : me.template.html;
+            // load custom fonts, if any available; add html structure
+            $(el[x]).empty().append('<style>' + me.font(me.template.fonts) + '</style>' + html);
 
             //if the data needs to be handled in a different way call the addData method from the current template file
             var data = (me.agentDataCustom != '') ? me.agentDataCustom[0] : me.agentData;
             me.template.addData != undefined ? me.template.addData(me, data) : this.addData();
             me.StepTwo.visited = true;
-        };
 
-        //limit the size of the flyer
-        if (me.StepOne.selectedDocumentType == "0") {
-            var container = $(".js-main-container:visible");
-            var textContainer = $(".js-agent");
-            var flyerHeight = 1449; //for a height of 11.13 inch and page width of 8.63inch we have 1124 by 1449 px
+            if (me.edit){
+                //bind event for the next button 
+                me.modal.find(".js-next-step").on('click', function () {
+                    if ((me.StepTwo.enableNext == true && me.Step.currentStep == 1)) {
+                        me.triggerMenuClick(2);
+                    }
+                });
 
-            var newHeight = (container.height() > flyerHeight) ?
-                textContainer.height() - (container.height() - flyerHeight) :
-                textContainer.height() + (flyerHeight - container.height());
-            textContainer.attr("height", newHeight);
+                me.bindNextButtonEvent();
+                me.bindActionButtonEvent();
+            }
         };
 
         me.bindEditButtonEvent();
@@ -596,9 +598,25 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
         //override default theme for certain website ids
         if (me.overrideTheme) me.useSpecificTheme(me.agentData.IdWebsite);
-        //change for Radu to review.. 
-        //$(".js-select-type[active=true] .js-name").text() returned blank....
+        //we use this to generate item description for order print
         me.itemDescription = me.modal.find(".js-select-type[active=true]").text().replace(/\s+/g, ' ').trim();
+    };
+
+    generateBrochure.initializeStepTwoEdit = function(){
+        //this is similar to initializeStepTwo - we edit saved documents instead of creating new ones
+        var me = this;
+
+        me.currentTemplateId = me.editData.IdDocumentTemplate;
+        me.StepTwo.visited = me.navigationCreated = false ; 
+        me.paginationCurrentPage = me.lastKnownHeight = '';
+        me.StepOne.enableNext = true;
+        me.modal.find(".js-next-step").removeClass("disabled");
+        me.modal.find(".js-brochure-subheader").addClass("edit");
+        me.StepOne.selectedDocumentType = "0";
+
+        var p = me.modal.find(".js-preloader");
+        p.addClass('active');
+        me.loadTemplate();        
     };
 
     generateBrochure.bindEditButtonEvent = function () {
@@ -1083,18 +1101,19 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         });
     };
 
-    generateBrochure.saveDocument = function () {
+    generateBrochure.saveDocument = function(){
+        //this method handles both saving a new document and updating an old one
         var me = this;
-        var content = me.getBrochureContent();
 
-        api.addListingDocument({
-            idlisting: me.listingData.IdListing,
+        var params = {
             iddocumenttype: (me.StepOne.currentDocument == 0) ? 10 : 20, //0/10 flyer ,1/20 newsletter
             iddocumenttemplate: me.currentTemplateId,
             documentName: me.modal.find('input[name="Name"]').val(),
-            documentContent: content,
-            documentMetaData: JSON.stringify({ 'itemDescription': me.itemDescription, 'pages': me.template.pdfsettings['page-count'], 'pdfsettings': me.template.pdfsettings })
-        }, function (data) {
+            documentContent: me.getBrochureContent(),
+            documentMetaData: (me.edit) ? me.editData.DocumentMetaData : JSON.stringify({ 'itemDescription': me.itemDescription, 'pages': me.template.pdfsettings['page-count'], 'pdfsettings': me.template.pdfsettings })
+        };
+
+        var callback = function(data) {
             if (data.Status) {
                 Growl.success({ title: "Success", text: data.Message });
                 //close modal
@@ -1105,7 +1124,14 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             } else {
                 Growl.error({ title: "Error", text: data.Message });
             };
-        });
+        };
+        if (me.edit) {
+            $.extend(params, {iddocument: me.editData.IdDocument});
+            api.updateListingDocument(params, callback);
+        } else { 
+            $.extend(params, {idlisting: me.listingData.IdListing});
+            api.addListingDocument(params, callback);
+        }
     };
 
     generateBrochure.printableFlyer = function () {
@@ -1367,16 +1393,19 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     };
 
     generateBrochure.templateEmailSettings = function () {
+        var me = this;
+        //TODO:rdumitrescu review and refactor
         var templateEmailSettings = $("#templateEmailSettings");
         var parts = getListingTitle();
         var name = "Listing Template";
         if (parts.length > 0) {
             name += " [" + getListingTitle(" ").join(", ") + "] ";
-        }
+        };
         name += " - " + getTodayDate();
+        var n = (me.edit) ? me.editData.DocumentName : name;
 
-        templateEmailSettings.find("[name='Name']").val(name);
-        templateEmailSettings.find("[name='Subject']").val(getListingTitle(" ").join(", "));
+        templateEmailSettings.find("[name='Name']").val(n);
+        templateEmailSettings.find("[name='Subject']").val(getListingTitle(" ").join(", ")); //this was hidden as of edit document was implemented
     };
 
     generateBrochure.generateTemplateContent = function () {

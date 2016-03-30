@@ -141,7 +141,7 @@
                                         <a href="https://s3.amazonaws.com/gtsmedia/[c3e33a19-df00-4c93-a43d-bdb4d4d0f0a0]Menu%20of%20Services-a%20la%20carte.pdf" target="_blank">Menu of Services</a>
                                     </li>
                                     <li>
-                                        <a href="https://s3.amazonaws.com/gtsmedia/[0a58f463-78b1-4d25-993a-10fdddbdc2e3]Comm.%20Req%20for%20Closing.xlsx" target="_blank">
+                                        <a href="https://s3.amazonaws.com/gtsmedia/[3b6b6f72-3f86-4896-8528-bc281239fad7]Comm.%20Req%20for%20Closing_03252016.xlsx" target="_blank">
                                         Commission Request
                                         </a>
                                     </li>

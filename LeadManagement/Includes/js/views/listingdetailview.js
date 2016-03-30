@@ -702,7 +702,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 "rowCallback": function (nRow, aData) {
                     $('td:eq(0)', nRow).html(aData.DocumentName);
                     //hide the js-order-print button
-                    var html = '<button class="tip btn btn-green js-edit-document" disabled title="Edit" data-id="' + aData.IdDocument + '"><i class="icon-edit"/></button>' +
+                    var html = '<button class="tip btn btn-green js-edit-document" title="Edit" data-id="' + aData.IdDocument + '"><i class="icon-edit"/></button>' +
                                (config.enableListingDocumentPrintOrder ? '<button class="tip btn btn-blue js-order-print" title="Order prints" data-id="' + aData.IdDocument + '"><i class="icon-print"></i></button>':'') +
                                '<button class="tip btn btn-red js-delete-document" title="Delete" data-id="' + aData.IdDocument + '"><i class="icon-trash"></i></button>';
                     

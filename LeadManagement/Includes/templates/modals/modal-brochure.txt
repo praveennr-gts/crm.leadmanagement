@@ -508,7 +508,18 @@
 				  				<div class="js-name">DE - Newsletter</div>
 				  				<div class="dimensions">Newsletter</div>
 				  			</a> 
-				  			
+				  			<a class="newsletter-type common-type js-select-type" id="222" type="2" private="533">
+				  				<figure>
+				  					<span class="inside-object text" style="height: 5%; margin-top: 10%;"></span>
+				  					<span class="inside-object image" style="margin-top: 0;"></span>
+				  					
+				  					<span class="inside-object text" style="margin-top: 0; height:3%;"></span>
+				  					<span class="inside-object text" style="margin-top: 0; height:5%;"></span>
+				  					<span class="inside-object text" style="margin-top: 0; height:5%;"></span>
+				  				</figure>
+				  				<div class="js-name">Warburg Listing Announcement</div>
+				  				<div class="dimensions">Letter (2 pages)</div>
+				  			</a>
 				  		</div>
 				  	</div>
 				  	<div class="note">* please select your option from the list above</div>
@@ -619,11 +630,10 @@
 	            </div>
             </div>
 
-
             <div class="modal-footer js-brochure-footer">
                 <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
                 <button type="button" class="btn btn-blue disabled brochure-next-step js-next-step">Next Step</button>
-                <button type="button" class="btn btn-blue brochure-save-document js-save-document">Save Document</button>
+                <button type="button" class="btn btn-blue brochure-save-document js-save-document">{{#edit}}Update Document{{/edit}}{{^edit}}Save Document{{/edit}}</button>
                 <button type="button" class="btn btn-blue btn-submit brochure-save-template js-save-template">Save as template</button>
             </div>
         </div>

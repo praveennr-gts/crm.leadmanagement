@@ -561,12 +561,13 @@
                 </div>
             </div>
             <div class="image-container__wrap">
-                <div class="icon-wrapper js-select-photo">
-                    <a class="js-select-photo" title="Select" data-id="{{IdFile}}">
+                <a class="bait js-select-photo" data-id="{{IdFile}}"></a>
+                <div class="icon-wrapper">
+                    <a title="Select">
                         <i class="icon-arrow-up"></i>
                     </a>
                 </div>
-                <div class="photo-name js-select-photo">
+                <div class="photo-name">
                     <div class="name js-name">{{FileName}}</div>
                 </div>
                 <div class="icon-wrapper">

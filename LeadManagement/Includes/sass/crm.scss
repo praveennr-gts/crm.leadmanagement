@@ -2115,6 +2115,16 @@ $brochure-width: 1200px;
     background: #f5f5f5;
     margin: 0;
     border-bottom: 1px solid #eaeaea;
+    &.edit { 
+        .brochure-subheader__item { 
+            @media screen and (min-width: 600px) {
+                width: 50%; 
+            }
+            &:first-child {
+                display: none;
+            }
+        }
+    }
 }
 
 .brochure-subheader__item {
@@ -2212,6 +2222,12 @@ $brochure-width: 1200px;
         }
         &[website-id="288"]{
             .flyer-type {
+                display: none;
+                &[private="288"] {
+                    display:inline-block;
+                }
+            }
+            .newsletter-type {
                 display: none;
                 &[private="288"] {
                     display:inline-block;
@@ -2392,9 +2408,6 @@ $brochure-width: 1200px;
         }
         > li { 
         margin-bottom: 5px;
-        }
-        .hidden-option {
-            display: none;
         }
     }
 
@@ -4358,6 +4371,7 @@ $brochure-width: 1200px;
             height: 92px;
             float: left;
             cursor: pointer;
+            text-align:center; // changed for CLM-1908 TODO:rdumitrescu review if this is causing issues on other pages
         }
         .dotted-text {
             display: block;
@@ -4386,19 +4400,20 @@ $brochure-width: 1200px;
             bottom: 0;
             text-align: center;
             word-wrap: break-word;
+        .bait {
+            height: 65px;
+            position: absolute;
+            width: 100%;
+        }
         .photo-name { 
             cursor: pointer;
             padding: 5px;
-            height: 42px;
+            height: 35px;
             color: #000;
-            display: table;
             font-size: 10px;
             width: 100%;
             text-align: center;
-            .name {
-                vertical-align: middle;
-                display: table-cell;
-            }
+            overflow: hidden;
         }
         .icon-wrapper {
             width: 100%;
@@ -4447,11 +4462,10 @@ $brochure-width: 1200px;
             }   
             .icon-spinner {
                 color: #FFF;
-                position: absolute;
                 z-index: 1;
                 font-size: 35px;
-                left: 29px;
-                top: 29px;
+                position: relative;
+                top: 25px;
             } 
         }
         .listing-layouts { 

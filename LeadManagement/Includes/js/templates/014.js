@@ -1,4 +1,3 @@
-//height per page 1031px - 4 pages //after refactoring 1)1027px, 2)1028px 3)1027px 4)tbd
 var template = {
   "documenttype":"flyer",          //specify document type (value: flyer or newsletter)
   "templayouts": { 
@@ -8,9 +7,9 @@ var template = {
   "imageasbackground": true,
   "multipleagents": true,         // for layouts with multiple agents (value: true or false)
   "pdfsettings": {
-    "page-height" : "11.13in",
-    "page-width" : "8.63in",
-    "page-count" : 1
+    "page-height" : "8.63in",    
+    "page-width" : "11.13in",
+    "page-count" : 2
   },
  "fonts": [{name: 'BentonSans-Book', file: 'BentonSans-Book.otf'}],
   sections:[
@@ -297,7 +296,7 @@ var template = {
                       '<td valign="top">'+
                         '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
                           '<tr>'+
-                            '<td class="js-big-image js-drop-zone" height="893" width="100%" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">'+
+                            '<td class="js-big-image js-drop-zone" height="901" width="100%" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">'+
                               'Drop image here'+
                             '</td>'+
                           '</tr>'+
@@ -431,7 +430,7 @@ var template = {
                       '<td valign="top">' +
                         '<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">' +
                           '<tr class="js-theme-modifier" modifier-type="background" bgcolor="#002B5E">'+
-                              '<td valign="middle" style="padding: 15px 30px 15px;">'+
+                              '<td valign="middle" style="padding: 17px 30px;">'+
                                   '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
                                       '<tr style="font-size:16px;">'+
                                           '<td valign="middle" width="50%" align="left" style="border:none;color:#788CB0;font-size:8pt; line-height: 10pt;">'+

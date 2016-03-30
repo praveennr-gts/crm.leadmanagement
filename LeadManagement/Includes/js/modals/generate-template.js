@@ -12,7 +12,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
     generateTemplate.dragType = '';
     generateTemplate.dragEl = undefined;
     generateTemplate.preview = false;
-    generateTemplate.access = config.enableTemplateStudio;
+    generateTemplate.access = true; //config.enableTemplateStudio;
     generateTemplate.ln = 0; //listings number per section
     generateTemplate.lastListing = '';
     generateTemplate.themeId = ''; 
@@ -559,7 +559,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         });
 
         //change image source
-        modal.on('click', '.js-select-photo', function(){
+        modal.on('click', '.js-select-photo', function(event){
             var id = $(event.currentTarget).attr("data-id");
             var el = iframe.find(".js-editable-section.active");
             var newImg = $(this).closest('li').find('img');
@@ -1286,7 +1286,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                         var message = JSON.parse(xmlHttpRequest.responseText);
                         if (message.status) {
                             var eleImg = me.createEle(message, true);
-                            imageContainer.find("li").last().before($(eleImg));
+                            imageContainer.find("li").last().before(eleImg);
                             imageContainer.find("li img").last().on("load", function () {
                                 imageContainer.find(".js-loader").remove();
                                 Growl.success({ title: message.title, text: message.text });

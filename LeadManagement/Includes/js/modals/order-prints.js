@@ -126,7 +126,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                         if (response.Status) {
                             var amount = response.Data.amount;
                             var items = order.serializeArray();
-                            items.push({ name: "Order Total", value: formatMoney(amount, 2, "", ",", "$") });
+                            items.push({ name: "Order Total", value: formatMoney(amount, 2, ".", ",", "$") });
                             var html = Mustache.render($('#order-print-list').html(), { 'items': items });
                             modal.find(".js-order-details").empty().append(html);
                             modal.find(".js-cover").show();
