@@ -194,6 +194,8 @@
     <Content Include="Includes\images\themes\002.jpg" />
     <Content Include="Includes\images\themes\003.jpg" />
     <Content Include="Includes\images\themes\004.jpg" />
+    <Content Include="Includes\images\themes\008.jpg" />
+    <Content Include="Includes\images\themes\009.jpg" />
     <Content Include="Includes\images\throbber.gif" />
     <Content Include="Includes\images\xcellerate.png" />
     <Content Include="Includes\index.html" />
@@ -626,6 +628,7 @@
     <Content Include="Includes\js\templates\217.js" />
     <Content Include="Includes\js\templates\218.js" />
     <Content Include="Includes\js\templates\219.js" />
+    <Content Include="Includes\js\templates\222.js" />
     <Content Include="Includes\js\templates\components\012.txt" />
     <Content Include="Includes\js\templates\components\013.txt" />
     <Content Include="Includes\js\templates\components\014.txt" />
@@ -856,6 +859,8 @@
     <Content Include="Includes\templates\themes\002.txt" />
     <Content Include="Includes\templates\themes\003.txt" />
     <Content Include="Includes\templates\themes\004.txt" />
+    <Content Include="Includes\templates\themes\008.txt" />
+    <Content Include="Includes\templates\themes\009.txt" />
     <Content Include="Includes\templates\themes\components\sections-003.txt" />
     <Content Include="Includes\templates\themes\components\sections-common.txt" />
     <Content Include="Includes\templates\themes\style.css" />
@@ -1145,6 +1150,15 @@
     <None Include="Includes\js\templates\components\fonts\BentonSans\BentonSans-Book.woff" />
     <None Include="Includes\js\templates\components\fonts\BentonSans\BentonSans-Medium.ttf" />
     <None Include="Includes\js\templates\components\fonts\BentonSans\BentonSans-Medium.woff" />
+    <None Include="Includes\js\templates\fonts\BentonSans-Book.otf">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Include="Includes\js\templates\fonts\MinionProRegular.otf">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Include="Includes\js\templates\fonts\PalatinoItalic.ttf">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Include="Includes\sass\crm.scss" />
     <None Include="Includes\sass\ie.scss" />
     <None Include="Includes\sass\print.scss" />
