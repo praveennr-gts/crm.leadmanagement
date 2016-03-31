@@ -508,6 +508,20 @@
 				  				<div class="js-name">DE - Newsletter</div>
 				  				<div class="dimensions">Newsletter</div>
 				  			</a> 
+				  			<a class="newsletter-type common-type js-select-type" id="221" type="2" private="533">
+				  				<figure>
+				  					<span class="inside-object text" style="height: 5%; margin-top: 10%;"></span>
+				  					<span class="inside-object image" style="margin-top: 0;"></span>
+				  					<div style="height: 20%;margin-left: 11.5%; margin-right: 11.5%; margin-top: -9%;">
+					  					<span class="inside-object text" style="width: 58%; float:left; height: 100%;"></span>
+					  					<span class="inside-object text" style="width: 40%; float:left; height: 100%;margin-left: 1%;"></span>
+				  					</div>
+				  					<span class="inside-object text" style="margin-top: 0; height:3%;"></span>
+				  					<span class="inside-object text" style="margin-top: 0; height:3%;"></span>
+				  				</figure>
+				  				<div class="js-name">Warburg Listing Showsheet</div>
+				  				<div class="dimensions">Letter (2 pages)</div>
+				  			</a>
 				  			<a class="newsletter-type common-type js-select-type" id="222" type="2" private="533">
 				  				<figure>
 				  					<span class="inside-object text" style="height: 5%; margin-top: 10%;"></span>

@@ -12,7 +12,7 @@ var template = {
         "page-width": "8.63in",  //1124px
         "page-count": 1
     },
-    "wordsnumber": 200,
+    "wordsnumber": 160,
     sections:[
      {//header
         "active":true,
@@ -326,7 +326,7 @@ var template = {
                                         '<td>' +
                                             '<table width="100%" border="0" cellpadding="0" cellspacing="0"> ' +
                                                 '<tr>' +
-                                                    '<td width="22%" style="padding:10px 20px 10px 0; font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; text-align: right; border-right:2px solid #000" valign="top">' +
+                                                    '<td width="25%" style="padding:10px 20px 10px 0; font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; text-align: right; border-right:2px solid #000" valign="top">' +
                                                         '<table width="100%" border="0" cellpadding="0" cellspacing="0"> ' +
                                                             '<tr> ' +
                                                                 '<td align="right" style="font-size: 20px; color: #000;">' +
@@ -334,7 +334,7 @@ var template = {
                                                                     '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; text-align: right; font-size: 26px; color: #000;">'+
                                                                         '<tr>' +
                                                                             '<td class="js-edit-text edit-text" type="custom">' +
-                                                                                '<div class="js-empty-this" style="text-align: right;"></div>' +
+                                                                                '<div class="js-empty-this" style="text-align: right; width:100%"></div>' +
                                                                             '</td>' +
                                                                         '</tr>' +
                                                                         '<tr>' +
@@ -364,18 +364,21 @@ var template = {
                                                             '</tr>' +
                                                             //agent details
                                                             '<tr>' +
-                                                                '<td width="100%" style="padding:20px 0px 0 10px; word-break: break-all;">' +
+                                                                '<td width="100%" style="padding:0px 0px 0 10px; word-break: break-all;">' +
+                                                                '<table cellspacing="0" cellpadding="0">' +
+                                                                '<tr>' +
+                                                                '<td>' +
                                                                     '<table class="js-left-agent" align="left" width="50%" border="0" cellpadding="0" cellspacing="0">' +
                                                                         '<tr>' +
                                                                             '<td align="left" valign="middle">' +
                                                                                 '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
                                                                                     '<tr>' +
-                                                                                        '<td class="photo" align="left" valign="middle" style="padding:0;"></td>' +
+                                                                                        '<td class="photo" align="left" valign="middle" style="padding:0 0 0 0;"></td>' +
                                                                                     '</tr>' +
                                                                                 '</table>' +
                                                                             '</td>' +
                                                                             '<td class="js-font" align="left" style="text-align:left; padding:0 10px;" valign="middle">' +
-                                                                                '<div class="js-agent-name" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color:#000;"></div>' +
+                                                                                '<div class="js-agent-name" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 20px; color:#000;"></div>' +
 
                                                                                  '<div class="js-agent-title js-hidden-empty" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color:#000; display: none;"></div>' +
 
@@ -384,10 +387,14 @@ var template = {
                                                                             '</td>' +
                                                                         '</tr>' +
                                                                     '</table>' +
-
-                                                                    '<table class="js-right-agent" style="padding-left:5px;" align="left" width="50%" border="0" cellpadding="0" cellspacing="0">' +
+                                                                    '</td>' +
+                                                                    '<td>' +
+                                                                    '<table align="right" cellspacing="0" cellpadding="0">' +
+                                                                    '<tr>' +
+                                                                    '<td valign="middle">' +
+                                                                    '<table class="js-right-agent" align="left" width="50%" border="0" cellpadding="0" cellspacing="0">' +
                                                                         '<tr>' +
-                                                                            '<td align="left" valign="middle">' +
+                                                                            '<td align="left" valign="middle" style="padding-left:150px">' +
                                                                                 '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
                                                                                     '<tr>' +
                                                                                         '<td class="photo" align="left" valign="middle" style="padding:0;"></td>' +
@@ -395,7 +402,7 @@ var template = {
                                                                                 '</table>' +
                                                                             '</td>' +
                                                                             '<td class="js-font" align="left" style="text-align:left; padding:0 10px;" valign="middle">' +
-                                                                                '<div class="js-agent-name" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color:#000;"></div>' +
+                                                                                '<div class="js-agent-name" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 20px; color:#000;"></div>' +
 
                                                                                  '<div class="js-agent-title js-hidden-empty" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color:#000; display: none;"></div>' +
                                                                                  
@@ -403,6 +410,12 @@ var template = {
                                                                                 '<div class="js-agent-email" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 18px; color: #000; word-break: normal;"></div>' +
                                                                             '</td>' +
                                                                         '</tr>' +
+                                                                    '</table>' +
+                                                                       '</td>' +
+                                                                        '</tr>' +
+                                                                    '</table>' +
+                                                                    '</td>' +
+                                                                    '</tr>' +
                                                                     '</table>' +
                                                                 '</td>' +
                                                             '</tr>' +

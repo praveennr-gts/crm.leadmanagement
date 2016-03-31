@@ -1564,7 +1564,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
         //this is available for template 013 for now but it can be used for other templates as well
         //refactor in order to avoid specifying template name
-        if (id == "013" || id == "012" || id == "014" || id == "016" || id == "019" || id == "219" || id == "213") {
+        if (id == "013" || id == "012" || id == "014" || id == "016" || id == "019" || id == "219" || id == "213"|| id == "221") {
             var template;
             $.ajax({
                 url: "/includes/js/templates/components/" + id + ".txt?v=2.0.1",

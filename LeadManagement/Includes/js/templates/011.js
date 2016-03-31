@@ -11,7 +11,7 @@ var template = {
       "page-width" : "8.63in",
       "page-count" : 2
    },
-   "wordsnumber": 225, 
+   "wordsnumber": 130, 
    sections:[
      {//header
         "active":true,
@@ -403,23 +403,29 @@ if(el.attr('id') == "edit1"){
 '                      </td>' +
 '                   </tr>' +
 '            <tr>' +
-'               <td  style="padding:0 30px;padding-top:20px">' +
-'                  <table width="100%" border="0" cellpadding="0" cellspacing="0" style="padding: 6px;">' +
+'               <td style="padding:0 30px;padding-top:20px">' +
+'                  <table width="100%" border="0" cellpadding="0" cellspacing="0">' +
 '                     <tr>' +
-'                        <td width="65%" height="520" style="background:#ccc"  class="js-big-image js-drop-zone">' +
-'                        </td>' +
-'                        <td width="33%" style="padding-left:7px;">' +
+'                        <td width="705" height="520" style="background:#ccc" class="js-big-image js-drop-zone"></td>' +
+'                        <td width="359" style="padding-left:7px;">' +
 '                           <table width="100%" border="0" cellpadding="0" cellspacing="0">' +
 '                              <tr>' +
-'                                 <td  width="100%" height="260"  style="background:#ccc" class="js-big-image js-drop-zone">' +
-'                                 </td>' +
+'                                 <td height="260">' +
+'                                  <table  width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">' +
+'                                   <tr>' +
+'                                     <td class="js-small-image js-drop-zone" width="100%" height="100%" style="background:#ccc;"></td>'+
+'                                   </tr>' +
+'                                  </table>' +
+'                                </td>' +
 '                              </tr>' +
-                               '<tr>'+
-                                '<td height="6" style="line-height:3px; font-size:3px;" width="100%"></td>'+
-                              '</tr>'+
 '                              <tr>' +
-'                                 <td style="padding-top:5px;background:#ccc" width="100%" height="260" class="js-big-image js-drop-zone">' +
-'                                 </td>' +
+'                                 <td height="260" style="padding-top: 7px;">' +
+'                                  <table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">' +
+'                                   <tr>' +
+'                                     <td class="js-small-image js-drop-zone" width="100%" height="100%" style="background:#ccc;"></td>'+
+'                                   </tr>' +
+'                                  </table>' +
+'                                </td>' +
 '                              </tr>' +
 '                           </table>' +
 '                        </td>' +
@@ -516,8 +522,8 @@ if(el.attr('id') == "edit1"){
                                             '<td valign="top" width="100%" >' +
                                               '<table class="js-left-agent" align="left" width="50%" border="0" cellpadding="0" cellspacing="0" >' +
                                                   '<tr>' +
-                                                      '<td width="20%" align="left">' +
-                                                          '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
+                                                      '<td width="20%" align="left" valign="top">' +
+                                                          '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="position:absolute">' +
                                                               '<tr>' +
                                                                   '<td valign="top" class="js-agent-photo" align="left"></td>' +
                                                               '</tr>' +
@@ -536,14 +542,14 @@ if(el.attr('id') == "edit1"){
 
                                                '<table class="js-right-agent" align="left" width="50%" border="0" cellpadding="0" cellspacing="0">' +
                                                   '<tr>' +
-                                                      '<td width="32%" align="right">' +
+                                                      '<td width="35%" align="left" valign="top" style="padding-left:110px">' +
                                                           '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
                                                               '<tr>' +
-                                                                  '<td valign="top" class="js-agent-photo" align="right"></td>' +
+                                                                  '<td valign="top" class="js-agent-photo" align="right" style="position:absolute;"></td>' +
                                                               '</tr>' +
                                                           '</table>' +
                                                       '</td>' +
-                                                      '<td class="js-font" align="left" style="padding-left:25px" valign="top">' +
+                                                      '<td class="js-font" align="left" style="padding-left:30px" valign="top">' +
                                                           '<div class="js-agent-name" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 19px; color:#000000;"></div>' +
 
                                                            '<div class="js-agent-title js-hidden-empty" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 19px; color: #000000;display: none;"></div>' +
@@ -567,16 +573,16 @@ if(el.attr('id') == "edit1"){
 '    </table>' +
          // <!-- 2nd Page -->
     '<table class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="1" align="center" bgcolor="#FFF" width="100%" height="1449" border="0" cellpadding="0" cellspacing="0">' + 
-        '<tr>'+
-          '<td align="center" width="100%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">'+
-              '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="1449" width="1124">'+
-                  '<tr>'+
-                      '<td valign="middle" class="js-big-image js-drop-zone js-floor-plan" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
-                  '</tr>'+
-              '</table>'+
-            '</td>'+
-         '</tr>' +
-      '</table>' +
+                    '<tr>'+
+                      '<td align="center" width="100%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;padding-top:60px">'+
+                          '<table border="0" cellpadding="0" cellspacing="0" height="1449" width="1124">'+
+                              '<tr>'+
+                                  '<td valign="middle" class="js-big-image js-drop-zone js-floor-plan" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
+                              '</tr>'+
+                          '</table>'+
+                        '</td>'+
+                     '</tr>' +
+                  '</table>' + 
 // <!--2nd page end-->
 
       '</td>' +
