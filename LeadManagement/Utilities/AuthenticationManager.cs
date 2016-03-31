@@ -137,6 +137,44 @@ namespace Gabriels.CRM.LeadManagement
             return new KeyValuePair<bool, string>(false, "Error updating the profile.");
         }
 
+
+        private static Dictionary<string, string> GetAgentByIdWebsite(int IdWebsite, string AgentName, string AgentEmail)
+        {
+            Dictionary<string, string> record = new Dictionary<string, string>();
+            List<Dictionary<string, string>> agents = new List<Dictionary<string, string>>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdWebsite", IdWebsite)                
+                                           };
+
+            try
+            {
+                DataSet ds = DbHelperSQL.RunProcedure("usp_CRM_GetAgentsByIdWebsite", parameters, "agents");
+                if(ds != null && ds.Tables.Count > 0)
+                {
+                    foreach(DataRow row in ds.Tables[0].Rows)
+                    {
+                        Dictionary<string, string> temp = new Dictionary<string, string>();
+                        temp.Add("IdAccount", Convert.ToString(row["IdAccount"]));
+                        temp.Add("IdAccountGroup", Convert.ToString(row["IdAccountGroup"]));
+                        temp.Add("IdAgent", Convert.ToString(row["IdAgent"]));
+                        temp.Add("AgentEmail", Convert.ToString(row["AgentEmail"]));
+                        temp.Add("AgentName", String.Format("{0} {1}", Convert.ToString(row["AgentNameFirst"]), Convert.ToString(row["AgentNameLast"])));
+                        agents.Add(temp);
+
+                    }
+                    record = agents.FirstOrDefault(A => A["AgentName"] == AgentName && A["AgentEmail"] == AgentEmail);
+                    return record;
+
+                }
+                
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("DB GetAgentByIdWebsite "), ex));
+            }
+            return null;
+        }
         //returns the success and the reason (if sign up fails)
         public static KeyValuePair<int, string> CreateAppUser(ActionParams ActionParameters)
         {
@@ -168,7 +206,6 @@ namespace Gabriels.CRM.LeadManagement
                 ExceptionLogger.LogException(new CRMException(String.Format("DB Get Website by Website URL {0}", websiteurl), ex));
             }
             //FOR DEV environement hardcode the IdWebsite here 
-            
             //IF ALREADY REGISTERED
             if (GetUserCountByEmail(email))
                 return new KeyValuePair<int, string>(-1, "User has been already registered.");
@@ -179,33 +216,31 @@ namespace Gabriels.CRM.LeadManagement
             string tempPwd = Guid.NewGuid().ToString("d").Substring(1, 7);
             string tempPwdEncrypted = GenerateMD5Hash(tempPwd);
 
-            
+
+            /*
             List<Dictionary<string, string>> foundAgents = EndecaUtility.GetRecordsBySearchTerm(idWebsite, username, "SI_AgentName", RecordType.Agent,
                                                     new List<string>
                                                      {
                                                          "IdClient, IdListing, Agent1Email, Agent1Email2, Agent1Name, Agent1NameLast"
                                                      });
+
+
             //IF NOT FOUND IN ENDECA
             if(foundAgents.Count == 0) return new KeyValuePair<int, string>(-1, "User not found");
             
-            
             Dictionary<string, string> eneAgent = foundAgents[0];
+             */
+
+            Dictionary<string, string> eneAgent = GetAgentByIdWebsite(idWebsite, username, email);
+            if (eneAgent == null) return new KeyValuePair<int, string>(-1, "User not found");
 
             idAccount = Convert.ToInt32(eneAgent["IdAccount"]);
             idAccountGroup = Convert.ToInt32(eneAgent["IdAccountGroup"]);
-            if (eneAgent.ContainsKey("Agent1Email") && email == Convert.ToString(eneAgent["Agent1Email"]).ToLower())
-            {
-                string[] parts = Convert.ToString(eneAgent["IdListing"]).Split('-');
-                idRecord = (parts.Length > 3) ? String.Format("{0}-{1}", parts[2], parts[3]) : "";
-            }
-            if (eneAgent.ContainsKey("Agent1Email2") && email == Convert.ToString(eneAgent["Agent1Email2"]).ToLower())
-            {
-                string[] parts = Convert.ToString(eneAgent["IdListing"]).Split('-');
-                idRecord = (parts.Length > 3) ? String.Format("{0}-{1}", parts[2], parts[3]) : "";
-            }
+            idRecord = eneAgent["IdAgent"];
 
             //IF PROVIDED EMAIL IS NOT MATCHING WITH THE ONE ON THE ENDECA RECORD FOUND BY A NAME
             if(string.IsNullOrEmpty( idRecord)) return new KeyValuePair<int, string>(-1, "Email does not match");
+            
             var appUserCreateStatus = SaveAppUser(email, ActionParameters.GetString("firstname"),
                                                                          ActionParameters.GetString("lastname"),
                                                                          tempPwdEncrypted, idRecord, idAccount,
