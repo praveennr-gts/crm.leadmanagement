@@ -2885,7 +2885,7 @@ namespace Gabriels.CRM.LeadManagement
                         status = ListingDocumentController.UpdateListingDocument(
                                                                 Parameters.GetInt("IdDocument"),
                                                                 Parameters.GetString("IdDocumentTemplate"),
-                                                                Parameters.GetIntOrNull("IdDocumentTemplate"),
+                                                                Parameters.GetIntOrNull("IdDocumentType"),
                                                                 Parameters.GetString("DocumentName"),
                                                                 Parameters.GetString("DocumentContent"),
                                                                 Parameters.GetString("DocumentMetaData"));
