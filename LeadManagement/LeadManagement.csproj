@@ -628,6 +628,7 @@
     <Content Include="Includes\js\templates\217.js" />
     <Content Include="Includes\js\templates\218.js" />
     <Content Include="Includes\js\templates\219.js" />
+    <Content Include="Includes\js\templates\221.js" />
     <Content Include="Includes\js\templates\222.js" />
     <Content Include="Includes\js\templates\components\012.txt" />
     <Content Include="Includes\js\templates\components\013.txt" />
@@ -637,6 +638,7 @@
     <Content Include="Includes\js\templates\components\019.txt" />
     <Content Include="Includes\js\templates\components\213.txt" />
     <Content Include="Includes\js\templates\components\219.txt" />
+    <Content Include="Includes\js\templates\components\221.txt" />
     <Content Include="Includes\js\views\calendarmanagerview.js" />
     <Content Include="Includes\js\views\campaigndetailview.js" />
     <Content Include="Includes\js\views\campaignmanagerview.js" />
@@ -1150,9 +1152,17 @@
     <None Include="Includes\js\templates\components\fonts\BentonSans\BentonSans-Book.woff" />
     <None Include="Includes\js\templates\components\fonts\BentonSans\BentonSans-Medium.ttf" />
     <None Include="Includes\js\templates\components\fonts\BentonSans\BentonSans-Medium.woff" />
+    <None Include="Includes\js\templates\components\fonts\Freight\FreigDisProMed.otf" />
+    <None Include="Includes\js\templates\components\fonts\Freight\FreigSanMed.otf" />
+    <None Include="Includes\js\templates\components\fonts\Freight\FreigSanMedSC.otf" />
+    <None Include="Includes\js\templates\components\fonts\Freight\FreigTexProBook.otf" />
+    <None Include="Includes\js\templates\components\fonts\Freight\FreigTexProBookIt.otf" />
     <None Include="Includes\js\templates\fonts\BentonSans-Book.otf">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Include="Includes\js\templates\fonts\FreigSanMed.otf" />
+    <None Include="Includes\js\templates\fonts\FreigSanMedSC.otf" />
+    <None Include="Includes\js\templates\fonts\FreigTexProBook.otf" />
     <None Include="Includes\js\templates\fonts\MinionProRegular.otf">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>

@@ -208,7 +208,7 @@ var template = {
     addAgentData : function (generateBrochure, layout) {
       var me = generateBrochure;
       var main = $(".js-main-table:visible");
-
+      console.log(me.agentDataCustom.length);
       //TODO: rdumitrescu review and refactor
       if (me.agentDataCustom.length > 1 && layout == 0){
         generateAgentData(main.find(".js-left-agent"), me.agentDataCustom[0]);
@@ -411,21 +411,33 @@ var template = {
                             '<td valign="top" height="179" style="padding:10px 30px;">'+
                               '<table border="0" cellspacing="0" cellspacing="0" width="100%">' + 
                                 '<tr>' +
-                                  '<td class="js-left-agent" width="50%" style="padding-left:10px">' +
+                                  '<td class="js-left-agent" width="50%" style="padding-left:10px;">' +
                                     '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
                                       '<tr>' +
-                                        '<td align="left" class="photo" valign="top" width="80" height="102" style="padding-right:10px;"></td>' +
-                                        '<td class="left" align="left" valign="top" width="auto" style="padding-left:6px">' +
+                                      '<td valign="top">' +
+                                      '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
+                                      '<tr>' +
+                                        '<td align="left" class="photo" valign="top" width="80" height="102" style="padding-right:10px;position:absolute;"></td>' +
+                                        '</tr>' +
+                                        '</table>' +
+                                        '</td>' +
+                                        '<td>' +
+                                        '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
+                                        '<tr>' +
+                                        '<td class="left" align="left" valign="top" width="auto" style="padding-left:105px">' +
                                           '<div class="js-agent-name" style="color:#002B5E; font-weight:bold; font-size: 15px; ont-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
                                            '<div class="js-agent-title js-hidden-empty" style="color: #333; font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
                                           '<div class="js-agent-email" style="color: #333; font-size: 15px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
                                           '<div class="js-agent-phoneM" style="color: #333; font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
                                           '<div class="js-agent-phoneO" style="color: #333; font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
                                         '</td>' +
+                                        '</tr>' +
+                                        '</table>' +
+                                        '</td>' +
                                       '</tr>' +
                                     '</table>' + 
                                   '</td>' + 
-                                  '<td class="js-right-agent" width="50%" style="text-align:right; padding-right:10px" width="290">'+
+                                  '<td class="js-right-agent" width="50%" style="text-align:right; padding-right:125px" width="290">'+
                                     '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
                                       '<tr>' +
                                         '<td align="right" valign="top" width="auto" style="padding-right:6px">' +
@@ -435,7 +447,7 @@ var template = {
                                           '<div class="js-agent-phoneM" style="color: #333; font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
                                           '<div class="js-agent-phoneO" style="color: #333; font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
                                         '</td>' +
-                                        '<td align="right" class="photo" valign="top" width="80" height="102" style="padding-right:10px;"></td>' +
+                                        '<td align="right" class="photo" valign="top" width="80" height="102" style="padding-right:40px;position:absolute"></td>' +
                                       '</tr>' +
                                     '</table>' + 
                                   '</td>' +
