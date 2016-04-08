@@ -368,7 +368,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-                #region UpdateInstructions,UpdateShowing,AddShowing,DeleteShowing
+                #region UpdateInstructions,UpdateShowing,AddShowing,DeleteShowing,AddPocketListing,DeletePocketListing,UpdatePocketListing,AppendRecordLookup
                 case PageAction.UpdateInstructions:
                 case PageAction.UpdateShowing:
                 case PageAction.AddShowing:
@@ -454,15 +454,14 @@ namespace LeadManagement.Includes.ajax
                     }
                 #endregion
 
-                #region EnhanceListingMultimedia
-                case PageAction.EnhanceListingMultimedia:
+                #region EnhanceListing
+                case PageAction.EnhanceListing:
                     {
                         string idListing = ActionParameters.GetString("idlisting");
                         if (!String.IsNullOrEmpty(idListing))
                         {
 
-                            var status = curLoginUser.EnhanceListingMultimedia(idListing, Request.UserHostAddress,
-                                                                  ActionParameters.GetString("multimedia"));
+                            var status = curLoginUser.EnhanceListing(idListing, Request.UserHostAddress,ActionParameters);
                             
                             result = new ProcessActionResult { Status = status,Message = status?"Error updating listing multimedia":"Success updating listing multimedia"};
                             returnValue = LeadManagementHelper.Serialize(result);

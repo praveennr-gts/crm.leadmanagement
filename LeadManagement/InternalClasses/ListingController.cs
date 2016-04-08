@@ -54,6 +54,7 @@ namespace Gabriels.CRM.LeadManagement
         public string Path { get; set; }
         public int? OrderNo { get; set; }
         public string Caption { get; set; }
+        public int? Type { get; set; }
 
         public TypeMultimedia()
         {
@@ -63,7 +64,55 @@ namespace Gabriels.CRM.LeadManagement
             Path = Convert.ToString(Record["Path"]);
             OrderNo = Record["OrderNo"] is DBNull ? (int?)null : Convert.ToInt32(Record["OrderNo"]);
             Caption = Record["Caption"] is DBNull ? null: Convert.ToString(Record["Caption"]);
+            Type = !Record.Table.Columns.Contains("Type") ||  Record["Type"] is DBNull ? (int?)null: Convert.ToInt32(Record["Type"]);
         }
+    }
+
+    public class TypeListingInfo
+    {
+         public int IdAccountGroup { get; set; }
+         public int IdAccount { get; set; }
+         public string IdListing { get; set; }
+         public DateTime SearchLastUpdate { get; set; }
+         public string CommentsLong { get; set; }
+         public string CommentsShort { get; set; }
+         public int? OpenHouse { get; set; }
+         public string OpenHouse1Date { get; set; }
+         public string OpenHouse2Date { get; set; }
+         public string OpenHouse3Date { get; set; }
+         public string OpenHouse4Date { get; set; }
+         public string OpenHouse1Time { get; set; }
+         public string OpenHouse2Time { get; set; }
+         public string OpenHouse3Time { get; set; }
+         public string OpenHouse4Time { get; set; }
+         public bool Defined { get; set; }
+
+        public TypeListingInfo()
+        {
+            Defined = false;
+        }
+        public TypeListingInfo(DataRow Record)
+        {
+            
+            IdAccountGroup = Convert.ToInt32(Record["IdAccountGroup"]);
+            IdAccount = Convert.ToInt32(Record["IdAccount"]);
+            IdListing = Convert.ToString(Record["IdListing"]);
+            SearchLastUpdate = Convert.ToDateTime(Record["SearchLastUpdate"]);
+            CommentsLong = Record["CommentsLong"] is DBNull ? Convert.ToString(Record["CommentsLong"]) : null;
+            CommentsShort = Record["CommentsShort"] is DBNull ? Convert.ToString(Record["CommentsShort"]) : null;
+            OpenHouse = Record["OpenHouse"] is DBNull ? (int?)null: Convert.ToInt32(Record["OpenHouse"]);
+            OpenHouse1Date = Record["OpenHouse1Date"] is DBNull ? null : Convert.ToDateTime(Record["OpenHouse1Date"]).ToShortDateString();
+            OpenHouse2Date = Record["OpenHouse2Date"] is DBNull ? null : Convert.ToDateTime(Record["OpenHouse2Date"]).ToShortDateString();
+            OpenHouse3Date = Record["OpenHouse3Date"] is DBNull ? null : Convert.ToDateTime(Record["OpenHouse3Date"]).ToShortDateString();
+            OpenHouse4Date = Record["OpenHouse4Date"] is DBNull ? null : Convert.ToDateTime(Record["OpenHouse4Date"]).ToShortDateString();
+            OpenHouse1Time = Record["OpenHouse1Time"] is DBNull ? null : Convert.ToString(Record["OpenHouse1Time"]);
+            OpenHouse2Time = Record["OpenHouse2Time"] is DBNull ? null : Convert.ToString(Record["OpenHouse2Time"]);
+            OpenHouse3Time = Record["OpenHouse3Time"] is DBNull ? null : Convert.ToString(Record["OpenHouse3Time"]);
+            OpenHouse4Time = Record["OpenHouse4Time"] is DBNull ? null : Convert.ToString(Record["OpenHouse4Time"]);
+            Defined = true;
+        }
+       
+    
     }
 
     public static class ListingController
@@ -78,7 +127,7 @@ namespace Gabriels.CRM.LeadManagement
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                new SqlParameter("@IdListing", IdListing),
-                                               new SqlParameter("@idWebsite", IdWebsite)
+                                               new SqlParameter("@IdWebsite", IdWebsite)
                                             };
             
                 DataSet multimediaResult = DbHelperSQL.RunProcedure("usp_EnhanceListing_GetMultimedia", parameters, "Photos", BaseConfiguration.CRMListingsConnectionString);
@@ -96,14 +145,53 @@ namespace Gabriels.CRM.LeadManagement
 
             return photos;
         }
-        public static bool EnhanceListingMultimedia(string IpAddress, 
+
+        public static TypeListingInfo GetListingInfo(string IdListing, int IdWebsite)
+        {
+           
+            try
+            {
+                IdListing = IdListing.Split(new string[] { "-l-" }, StringSplitOptions.None)[1];
+                SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                               new SqlParameter("@IdListing", IdListing),
+                                               new SqlParameter("@IdWebsite", IdWebsite)
+                                            };
+
+                DataSet multimediaResult = DbHelperSQL.RunProcedure("usp_EnhanceListing_GetListingInfo", parameters, "ListingInfo", BaseConfiguration.CRMListingsConnectionString);
+                if (multimediaResult != null && multimediaResult.Tables.Count > 0 && multimediaResult.Tables[0].Rows.Count > 0)
+                {
+
+                    List<TypeListingInfo> temp = new List<TypeListingInfo>( );
+                    temp.AddRange(from DataRow record in multimediaResult.Tables[0].Rows select new TypeListingInfo(record));
+                    //get the latest updated..
+                    TypeListingInfo listingInfo = temp.OrderByDescending(T => T.SearchLastUpdate).FirstOrDefault();
+                    if(listingInfo != null)
+                    {
+                        return listingInfo;
+                    }
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM Retrieving listing info - enhance listing -  for {0} Error ", IdListing), ex));
+
+            }
+
+            return new TypeListingInfo(); 
+        }
+        public static bool EnhanceListing(string IpAddress, 
                                                     int IdAccountGroup, 
                                                     int IdAccount, 
                                                     string IdListing, 
-                                                    string JsonMultimedia)
+                                                    ActionParams Parameters)
         {
-            List<TypeMultimedia> listingMultimedia = (List<TypeMultimedia>)LeadManagementHelper.Deserialize(JsonMultimedia, typeof(List<TypeMultimedia>));
+            string jsonMultimedia = Parameters.GetString("multimedia");
+            string commentsLong = Parameters.GetString("CommentsLong");
+            List<TypeMultimedia> listingMultimedia = (List<TypeMultimedia>)LeadManagementHelper.Deserialize(jsonMultimedia, typeof(List<TypeMultimedia>));
             DataTable lm = ConvertToDataTable<TypeMultimedia>(listingMultimedia);
+
             IdListing = IdListing.Split(new string[] { "-l-" }, StringSplitOptions.None)[1];
             string idAccountListing = IdListing.Split(new string[] { "-" }, StringSplitOptions.None)[0];
             try
@@ -114,9 +202,22 @@ namespace Gabriels.CRM.LeadManagement
                                                     new SqlParameter("@IpAddress", IpAddress),
                                                     new SqlParameter("@IdAccountgroup", IdAccountGroup),
                                                     new SqlParameter("@IdAccount", idAccountListing),
-                                                    new SqlParameter("@IdListing", IdListing)
+                                                    new SqlParameter("@IdListing", IdListing),
+                                                    new SqlParameter("@CommentsLong", Parameters.GetString("CommentsLong")),
+                                                    new SqlParameter("@OpenHouse", Parameters.GetIntOrNull("OpenHouse")),
+                                                    new SqlParameter("@OpenHouse1Date", Parameters.GetShortDateStringOrNull("OpenHouseDate")),
+                                                    new SqlParameter("@OpenHouse2Date", Parameters.GetShortDateStringOrNull("OpenHouseDate2")),
+                                                    new SqlParameter("@OpenHouse3Date", Parameters.GetShortDateStringOrNull("OpenHouseDate3")),
+                                                    new SqlParameter("@OpenHouse4Date", Parameters.GetShortDateStringOrNull("OpenHouseDate4")),
+                                                    new SqlParameter("@OpenHouse1Time", Parameters.GetString("OpenHouse1Time")),
+                                                    new SqlParameter("@OpenHouse2Time", Parameters.GetString("OpenHouse2Time")),
+                                                    new SqlParameter("@OpenHouse3Time", Parameters.GetString("OpenHouse3Time")),
+                                                    new SqlParameter("@OpenHouse4Time", Parameters.GetString("OpenHouse4Time"))
+                                                   
                                                 };
-
+                //string parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
+                //ExceptionLogger.LogException(
+                //    new CRMException(String.Format("ListingController.EnhanceListingMultimedia procedure call usp_EnhanceListing_Multimedia {0}", parametersValues)));
                 SqlParameter tableLM = new SqlParameter("@LM", lm)
                                                           {SqlDbType = SqlDbType.Structured};
 

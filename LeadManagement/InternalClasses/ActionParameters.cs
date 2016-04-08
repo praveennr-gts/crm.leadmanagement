@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Collections.Specialized;
+using System.Data;
 using System.Linq;
 
 namespace Gabriels.CRM.LeadManagement
@@ -166,6 +167,33 @@ namespace Gabriels.CRM.LeadManagement
             try
             {
                 return Convert.ToDouble(parameters[Key.ToLower()]);
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
+        }
+
+        public DateTime? GetDateTimeOrNull(string Key)
+        {
+            try
+            {
+                DateTime temp;
+                bool success = DateTime.TryParse(Convert.ToString(parameters[Key.ToLower()]), out temp);
+                return success ? temp : (DateTime?)null; ;
+            }
+            catch (Exception ex)
+            {
+                return (DateTime?) null;
+            }
+        }
+        public string GetShortDateStringOrNull(string Key)
+        {
+            try
+            {
+                DateTime temp;
+                bool success = DateTime.TryParse(Convert.ToString(parameters[Key.ToLower()]), out temp);
+                return success ? temp.ToShortDateString()  : null; 
             }
             catch (Exception ex)
             {

@@ -292,6 +292,8 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 getListingImpressionsChart(document.getElementById('ImpressionsChart'));
             });
 
+
+
             return this;
         },
 
@@ -318,6 +320,26 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
         },
 
         editListing: function () {
+            //helper functions
+            var setTimeStartEnd = function (ind, timestartsAndEnds) {
+                try {
+                    var idStart = "#OpenHouseTimeStart" + ind;
+                    var idEnd = "#OpenHouseTimeEnd" + ind;
+                    var timeParts = timestartsAndEnds.split("-");
+                    if (timeParts.length > 0) {
+                        $(idStart).val(timeParts[0].trim());
+                       
+                    }
+                    if (timeParts.length > 1) {
+                        $(idEnd).val(timeParts[1].trim());
+                       
+                    }
+                    $.uniform.update();
+                } catch (ex) {
+                    //console.log(ex);
+                }
+            };
+
             var showListingPhotos = $.proxy(this.showListingPhotos, this);
             var generateImage = $.proxy(this.generateImage, this);
             var renderListingDetail = $.proxy(this.renderListingDetail, this);
@@ -331,27 +353,100 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 });
             }
             api.setViewCache("photos", photos);
+            //TODO: do we need them stored in cache?
+
 
             var editCallback = function (formData, modalComplete) {
                 var jsonMultimedia = [];
 
                 $.each(api.getViewCache("photos"), function (ind, ele) {
-                    jsonMultimedia.push({ Path: ele, OrderNo: ind + 1 });
+                    jsonMultimedia.push({ Path: ele, OrderNo: ind + 1, Type: 1 });
                 });
-                var params = $.extend({}, { IdListing: api.getViewCache("idListing"), "multimedia": JSON.stringify(jsonMultimedia) });
+                if (formData["VirtualTour"]) {
+                    jsonMultimedia.push({ Path: formData["VirtualTour"], OrderNo: 1, Type: 16 });
+                }
+                if (formData["VideoTour"]) {
+                    jsonMultimedia.push({ Path: formData["VideoTour"], OrderNo: 1, Type: 32 });
+                }
+
+
+
+                //TODO: how do we validate open house the data?
+                var obj = {};
+               
+                if (formData["OpenHouseDate"]) {
+                    formData["OpenHouse1Time"] = formData["OpenHouseTimeStart1"] + "-" + formData["OpenHouseTimeEnd1"];
+                    formData["OpenHouse"] = 1;
+                }
+                if (formData["OpenHouseDate2"]) {
+                    formData["OpenHouse2Time"] = formData["OpenHouseTimeStart2"] + "-" + formData["OpenHouseTimeEnd2"];
+                    formData["OpenHouse"] = 1;
+                }
+                if (formData["OpenHouseDate3"]) {
+                    formData["OpenHouse3Time"] = formData["OpenHouseTimeStart3"] + "-" + formData["OpenHouseTimeEnd3"];
+                    formData["OpenHouse"] = 1;
+                }
+                if (formData["OpenHouseDate4"]) {
+                    formData["OpenHouse4Time"] = formData["OpenHouseTimeStart4"] + "-" + formData["OpenHouseTimeEnd4"];
+                    formData["OpenHouse"] = 1;
+                }
+
+                //class="deal-info formatMoney validate[required, custom[number]]" data-prompt-position="topLeft"
+
+                var params = $.extend({}, formData, { "IdListing": api.getViewCache("idListing"), "multimedia": JSON.stringify(jsonMultimedia) });
+                //console.log(params);
                 //is this going to be only for multimedia or we might have the other things to update?
-                api.enhanceListingMultimedia(params, function (data) {
+
+                api.enhanceListing(params, function (data) {
                     if (data.Status) {
                         //reload the entire page....
                         renderListingDetail();
                     }
                     modalComplete(data);
                 });
+
+
             };
-            var modal = UIManager.loadModal("modal-listing-enhancement", {}, {}, editCallback);
+            var modal = UIManager.loadModal("modal-listing-enhancement", { time: TIME },
+                { "CommentsLong": listingResult.CommentsLong,
+                    "VideoTour": listingResult.VideoTour,
+                    "VirtualTour": listingResult.VirtualTour,
+                    "OpenHouseDate": listingResult.OpenHouseDate,
+                    "OpenHouseDate2": listingResult.OpenHouseDate2,
+                    "OpenHouseDate3": listingResult.OpenHouseDate3,
+                    "OpenHouseDate4": listingResult.OpenHouseDate4
+                }, editCallback);
             showListingPhotos();
             modal.modal("show");
             if (!modal.loaded) {
+
+                $(".js-openhousetime").on("change", function () {
+                    $('#frmListing').validationEngine('hideAll');
+                });
+                $(".form_datetime").on("change", function () {
+                    $('#frmListing').validationEngine('hideAll');
+                });
+                if (listingResult.OpenHouse.length > 0) {
+
+                    //TODO: this means that listing's at lease one date for open house is defined - from endeca or enhancement - 
+                    //TODO:and we should set open house date controls...
+                    //TODO: define helper function
+
+                    if (listingResult.OpenHouseTime) {
+                        setTimeStartEnd(1, listingResult.OpenHouseTime);
+                    } 
+                    if (listingResult.OpenHouseTime2) {
+                        setTimeStartEnd(2, listingResult.OpenHouseTime2);
+                    } 
+                    if (listingResult.OpenHouseTime3) {
+                        setTimeStartEnd(3, listingResult.OpenHouseTime3);
+                    } 
+                    if (listingResult.OpenHouseTime4) {
+                        setTimeStartEnd(4, listingResult.OpenHouseTime4);
+
+                    }
+                }
+                $('.form_datetime').datetimepicker('update');
 
                 $(".drag-drop").on("click", ".js-remove-photo", function (e) {
                     console.log($(e.currentTarget).data("url"));
@@ -534,6 +629,8 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             //             }
             modal.modal("show");
 
+
+
             modal.on("click", ".btn-add", function () {
                 var form = modal.find("form:first");
                 var formdata = $.extend({}, { idlisting: api.getViewCache("idListing") }, form.serializeObject());
@@ -703,9 +800,9 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                     $('td:eq(0)', nRow).html(aData.DocumentName);
                     //hide the js-order-print button
                     var html = '<button class="tip btn btn-green js-edit-document" title="Edit" data-id="' + aData.IdDocument + '"><i class="icon-edit"/></button>' +
-                               (config.enableListingDocumentPrintOrder ? '<button class="tip btn btn-blue js-order-print" title="Order prints" data-id="' + aData.IdDocument + '"><i class="icon-print"></i></button>':'') +
+                               (config.enableListingDocumentPrintOrder ? '<button class="tip btn btn-blue js-order-print" title="Order prints" data-id="' + aData.IdDocument + '"><i class="icon-print"></i></button>' : '') +
                                '<button class="tip btn btn-red js-delete-document" title="Delete" data-id="' + aData.IdDocument + '"><i class="icon-trash"></i></button>';
-                    
+
                     $('td:eq(1)', nRow).html(html);
                 },
                 "footerCallback": function (thead, data, start, end, display) {
@@ -1125,8 +1222,8 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
 
                                 websiteUrlUnbranded.attr("href", "http://" + siteData.DedicatedDomain + "/?unbranded");
                                 websiteUrlUnbranded.text("http://" + siteData.DedicatedDomain + "/?unbranded");
-                               
-                               
+
+
                                 modal.find("#customDomain").show();
 
                                 var internalUrl = modal.find("a[name='InternalUrl']").first();
@@ -1142,7 +1239,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                                 websiteUrl.attr("href", "http://" + siteData.WebsiteUrl);
                                 websiteUrl.text(siteData.WebsiteUrl);
 
-                                websiteUrlUnbranded.attr("href", "http://" + siteData.WebsiteUrl  + "/?unbranded");
+                                websiteUrlUnbranded.attr("href", "http://" + siteData.WebsiteUrl + "/?unbranded");
                                 websiteUrlUnbranded.text("http://" + siteData.WebsiteUrl + "/?unbranded");
                             }
 

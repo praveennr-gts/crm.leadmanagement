@@ -207,6 +207,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             //FOR DEV environement hardcode the IdWebsite here 
             //IF ALREADY REGISTERED
+            //TODO - use hardcoded value for idWebsite = 533; if testing locally.
             if (GetUserCountByEmail(email))
                 return new KeyValuePair<int, string>(-1, "User has been already registered.");
 

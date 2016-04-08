@@ -253,7 +253,6 @@
         GetCampaingSocialCounts,
         UpdateDripMarketingCampaign,
         Test,
-        EnhanceListingMultimedia,
         AppendRecordLookup,
         GetReferralAgents,
         DeleteListingNote,
@@ -264,7 +263,8 @@
         UpdateListingDocument,
         DeleteListingDocument,
        ProcessPrintBrochurePayment,
-        CalculatePrintOrderAmount
+        CalculatePrintOrderAmount,
+        EnhanceListing
     }
 
     

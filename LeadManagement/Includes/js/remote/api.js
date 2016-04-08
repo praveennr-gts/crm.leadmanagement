@@ -507,9 +507,9 @@ define(['config'], function (config) {
             }
         });
     };
-    api.enhanceListingMultimedia = function (formData, callback) {
+    api.enhanceListing = function (formData, callback) {
         var params = $.extend({}, formData);
-        apiRequest("/ajax/listings.aspx", "EnhanceListingMultimedia", params, callback);
+        apiRequest("/ajax/listings.aspx", "EnhanceListing", params, callback);
     };
     api.getRecommendedListings = function (formData, callback, spinnerTarget, spinnerEle) {
         var params = $.extend({}, formData);

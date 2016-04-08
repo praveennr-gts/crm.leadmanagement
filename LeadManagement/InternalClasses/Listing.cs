@@ -286,7 +286,15 @@ namespace Gabriels.CRM.LeadManagement
         {
             get
             {
-                return _commentsLong ?? ((!_EneListing.ContainsKey("CommentsLong")) ? "" : Convert.ToString(_EneListing["CommentsLong"]));
+                if(this._ListingInfo.Defined && this._commentsLong != null)
+                {
+                    return  this._ListingInfo.CommentsLong;
+
+                }else
+                {
+                    return _commentsLong ?? ((!_EneListing.ContainsKey("CommentsLong")) ? "" : Convert.ToString(_EneListing["CommentsLong"]));
+                }
+                
                 
             }
             set { _commentsLong = value; }
@@ -361,16 +369,30 @@ namespace Gabriels.CRM.LeadManagement
         {
             get
             {
-                double date1 = ((!_EneListing.ContainsKey("OpenHouse1Date")) ? 0 : Convert.ToDouble(_EneListing["OpenHouse1Date"]));
-                return GetOpenHouseDateTime(date1, "");
+                if (this._ListingInfo.OpenHouse == 1 )
+                {
+                    return this._ListingInfo.OpenHouse1Date;
+                }else
+                {
+                    double date1 = ((!_EneListing.ContainsKey("OpenHouse1Date")) ? 0 : Convert.ToDouble(_EneListing["OpenHouse1Date"]));
+                    return GetOpenHouseDateTime(date1, "");
+                }
+                
             }
         }
         public string OpenHouseDate2
         {
             get
             {
-                double date2 = ((!_EneListing.ContainsKey("OpenHouse2Date")) ? 0 : Convert.ToDouble(_EneListing["OpenHouse2Date"]));
-                return GetOpenHouseDateTime(date2, "");
+                if (this._ListingInfo.OpenHouse == 1)
+                {
+                    return this._ListingInfo.OpenHouse2Date;
+                }else
+                {
+                    double date2 = ((!_EneListing.ContainsKey("OpenHouse2Date")) ? 0 : Convert.ToDouble(_EneListing["OpenHouse2Date"]));
+                    return GetOpenHouseDateTime(date2, "");
+                }
+               
             }
         }
 
@@ -378,26 +400,63 @@ namespace Gabriels.CRM.LeadManagement
         {
             get
             {
-                double date3 = ((!_EneListing.ContainsKey("OpenHouse3Date")) ? 0 : Convert.ToDouble(_EneListing["OpenHouse3Date"]));
-                return GetOpenHouseDateTime(date3, "");
+                if (this._ListingInfo.OpenHouse == 1)
+                {
+                    return this._ListingInfo.OpenHouse3Date;
+                }else
+                {
+                    double date3 = ((!_EneListing.ContainsKey("OpenHouse3Date")) ? 0 : Convert.ToDouble(_EneListing["OpenHouse3Date"]));
+                    return GetOpenHouseDateTime(date3, "");
+                }
+                
             }
         }
+        public string OpenHouseDate4
+        {
+            get
+            {
+                if (this._ListingInfo.OpenHouse == 1 )
+                {
+                    return this._ListingInfo.OpenHouse4Date;
+                }else
+                {
+                    double date4 = ((!_EneListing.ContainsKey("OpenHouse4Date")) ? 0 : Convert.ToDouble(_EneListing["OpenHouse4Date"]));
+                    return GetOpenHouseDateTime(date4, "");
+                }
+                
+            }
+        }
+
         public string OpenHouseTime
         {
             get
             {
-                return ((!_EneListing.ContainsKey("OpenHouse1Time"))
-                            ? ""
-                            : Convert.ToString(_EneListing["OpenHouse1Time"]));
+                if (this._ListingInfo.OpenHouse == 1)
+                {
+                    return this._ListingInfo.OpenHouse1Time;
+                }else
+                {
+                    return ((!_EneListing.ContainsKey("OpenHouse1Time"))
+                           ? ""
+                           : Convert.ToString(_EneListing["OpenHouse1Time"]));
+                }
+               
             }
         }
         public string OpenHouseTime2
         {
             get
             {
-                return ((!_EneListing.ContainsKey("OpenHouse2Time"))
-                            ? ""
-                            : Convert.ToString(_EneListing["OpenHouse2Time"]));
+                if (this._ListingInfo.OpenHouse == 1)
+                {
+                    return this._ListingInfo.OpenHouse2Time;
+                }
+                else
+                {
+                    return ((!_EneListing.ContainsKey("OpenHouse2Time"))
+                                ? ""
+                                : Convert.ToString(_EneListing["OpenHouse2Time"]));
+                }
             }
         }
 
@@ -405,9 +464,32 @@ namespace Gabriels.CRM.LeadManagement
         {
             get
             {
-                return ((!_EneListing.ContainsKey("OpenHouse3Time"))
-                            ? ""
-                            : Convert.ToString(_EneListing["OpenHouse3Time"]));
+                if (this._ListingInfo.OpenHouse == 1)
+                {
+                    return this._ListingInfo.OpenHouse3Time;
+                }
+                else
+                {
+                    return ((!_EneListing.ContainsKey("OpenHouse3Time"))
+                                ? ""
+                                : Convert.ToString(_EneListing["OpenHouse3Time"]));
+                }
+            }
+        }
+        public string OpenHouseTime4
+        {
+            get
+            {
+                if (this._ListingInfo.OpenHouse == 1)
+                {
+                    return this._ListingInfo.OpenHouse4Time;
+                }
+                else
+                {
+                    return ((!_EneListing.ContainsKey("OpenHouse4Time"))
+                                ? ""
+                                : Convert.ToString(_EneListing["OpenHouse4Time"]));
+                }
             }
         }
 
@@ -416,23 +498,40 @@ namespace Gabriels.CRM.LeadManagement
             get
             {
                 List<string> datestimes = new List<string>();
-                double date1 = ((!_EneListing.ContainsKey("OpenHouse1Date")) ? 0 : Convert.ToDouble(_EneListing["OpenHouse1Date"]));
-                string time1 = ((!_EneListing.ContainsKey("OpenHouse1Time")) ? "" : " " + Convert.ToString(_EneListing["OpenHouse1Time"]));
-                string dt1 = GetOpenHouseDateTime(date1, time1);
-                
-                datestimes.Add(dt1);
-                
-                double date2 = ((!_EneListing.ContainsKey("OpenHouse2Date")) ? 0 : Convert.ToDouble(_EneListing["OpenHouse2Date"]));
-                string time2 = ((!_EneListing.ContainsKey("OpenHouse2Time")) ? "" : " " + Convert.ToString(_EneListing["OpenHouse2Time"]));
-                string dt2 = GetOpenHouseDateTime(date2, time2);
-                
-                datestimes.Add(dt2);
-                
-                double date3 = ((!_EneListing.ContainsKey("OpenHouse3Date")) ? 0 : Convert.ToDouble(_EneListing["OpenHouse3Date"]));
-                string time3 = ((!_EneListing.ContainsKey("OpenHouse3Time")) ? "" : " " + Convert.ToString(_EneListing["OpenHouse3Time"]));
-                string dt3 = GetOpenHouseDateTime(date3, time3);
-                
-                datestimes.Add(dt3);
+                if(this._ListingInfo.OpenHouse==1)
+                {
+                    datestimes.Add(string.Format("{0} {1}", this._ListingInfo.OpenHouse1Date, this._ListingInfo.OpenHouse1Time));
+                    datestimes.Add(string.Format("{0} {1}", this._ListingInfo.OpenHouse2Date, this._ListingInfo.OpenHouse2Time));
+                    datestimes.Add(string.Format("{0} {1}", this._ListingInfo.OpenHouse3Date, this._ListingInfo.OpenHouse3Time));
+                    datestimes.Add(string.Format("{0} {1}", this._ListingInfo.OpenHouse4Date, this._ListingInfo.OpenHouse4Time));
+                }
+                else
+                {
+                    double date1 = ((!_EneListing.ContainsKey("OpenHouse1Date")) ? 0 : Convert.ToDouble(_EneListing["OpenHouse1Date"]));
+                    string time1 = ((!_EneListing.ContainsKey("OpenHouse1Time")) ? "" : " " + Convert.ToString(_EneListing["OpenHouse1Time"]));
+                    string dt1 = GetOpenHouseDateTime(date1, time1);
+
+                    datestimes.Add(dt1);
+
+                    double date2 = ((!_EneListing.ContainsKey("OpenHouse2Date")) ? 0 : Convert.ToDouble(_EneListing["OpenHouse2Date"]));
+                    string time2 = ((!_EneListing.ContainsKey("OpenHouse2Time")) ? "" : " " + Convert.ToString(_EneListing["OpenHouse2Time"]));
+                    string dt2 = GetOpenHouseDateTime(date2, time2);
+
+                    datestimes.Add(dt2);
+
+                    double date3 = ((!_EneListing.ContainsKey("OpenHouse3Date")) ? 0 : Convert.ToDouble(_EneListing["OpenHouse3Date"]));
+                    string time3 = ((!_EneListing.ContainsKey("OpenHouse3Time")) ? "" : " " + Convert.ToString(_EneListing["OpenHouse3Time"]));
+                    string dt3 = GetOpenHouseDateTime(date3, time3);
+
+                    datestimes.Add(dt3);
+
+
+                    double date4 = ((!_EneListing.ContainsKey("OpenHouse4Date")) ? 0 : Convert.ToDouble(_EneListing["OpenHouse4Date"]));
+                    string time4 = ((!_EneListing.ContainsKey("OpenHouse4Time")) ? "" : " " + Convert.ToString(_EneListing["OpenHouse4Time"]));
+                    string dt4 = GetOpenHouseDateTime(date4, time4);
+
+                    datestimes.Add(dt4);
+                }
 
                 return datestimes.Where(S => !string.IsNullOrWhiteSpace(S)).Distinct().ToArray();
             }
@@ -528,6 +627,32 @@ namespace Gabriels.CRM.LeadManagement
             set { }
         }
 
+        public string VideoTour
+        {
+            get
+            {
+                var tour = this._Multimedia.FirstOrDefault(M => M.Type == 32);
+                if (tour != null)
+                {
+                    return tour.Path;
+                }
+                return !_EneListing.ContainsKey("VideoTour") ? "" : Convert.ToString(_EneListing["VideoTour"]);
+            }
+            set { }
+        }
+        public string VirtualTour
+        {
+            get
+            {
+                var tour = this._Multimedia.FirstOrDefault(M => M.Type == 16);
+                if (tour != null)
+                {
+                    return tour.Path;
+                }
+                return !_EneListing.ContainsKey("VirtualTour") ? "" : Convert.ToString(_EneListing["VirtualTour"]);
+            }
+            set { }
+        }
         public List<KeyValuePair< int, string>> Photos
         {
             get
@@ -541,7 +666,7 @@ namespace Gabriels.CRM.LeadManagement
 
                 if (_NumberOfPhotos == int.MaxValue) //overriding the photos only when passign unlimitted photos 
                 {
-                    List<TypeMultimedia> photos = ListingController.GetListingMultimedia(this.IdListing, this.IdWebsite);
+                    List<TypeMultimedia> photos = this._Multimedia.Where(M => M.Type == 1).ToList();
                                 if(photos.Count>0)
                                 {
                                     _photos =  new List<KeyValuePair<int, string>>();
@@ -626,6 +751,8 @@ namespace Gabriels.CRM.LeadManagement
         
 
         private int _NumberOfPhotos = 6;
+        private List<TypeMultimedia> _Multimedia = new List<TypeMultimedia>();
+        private TypeListingInfo _ListingInfo = new TypeListingInfo();
         public List<DripMarketingCampaign> DripMarketingCampaigns = new List<DripMarketingCampaign>();
         public Listing(Dictionary<string, string> EneListingRecord, Website Website = null, int NOfPhotos = 6, bool UsePriceLocal = false)
         {
@@ -634,8 +761,15 @@ namespace Gabriels.CRM.LeadManagement
             this.WebsiteUrl  = Website != null ? Website.WebsiteUrl : "";
             this.IdWebsite = Website != null ? Website.IdWebsite : -1;
             this._UsePriceLocal = UsePriceLocal;
-            
             _NumberOfPhotos = NOfPhotos;
+            if (_NumberOfPhotos == int.MaxValue) //detail view
+            {
+                this._Multimedia = ListingController.GetListingMultimedia(this.IdListing, this.IdWebsite);
+                this._ListingInfo = ListingController.GetListingInfo(this.IdListing, this.IdWebsite);
+                //here we will also get openhouse and comments...
+            }
+            
+
            
         }
 

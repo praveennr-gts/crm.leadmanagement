@@ -525,13 +525,9 @@ namespace Gabriels.CRM.LeadManagement
             return MessageCenterController.GetAllMessageQueueItem(IdAccount, IdAccountGroup);
         }
 
-        public bool EnhanceListingMultimedia(string IdListing, string IpAddress, string JsonMultimedia)
+        public bool EnhanceListing(string IdListing, string IpAddress,  ActionParams Parameters)
         {
-            return ListingController.EnhanceListingMultimedia(IpAddress,
-                                                              IdAccountGroup,
-                                                              IdAccount,
-                                                              IdListing,
-                                                              JsonMultimedia);
+            return ListingController.EnhanceListing(IpAddress,IdAccountGroup,IdAccount,IdListing, Parameters);
         }
 
         public List<TypeMultimedia> GetListingMultimedia(string IdListing)

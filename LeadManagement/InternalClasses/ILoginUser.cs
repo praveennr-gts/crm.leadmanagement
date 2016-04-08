@@ -175,7 +175,7 @@ namespace Gabriels.CRM.LeadManagement
 
         List<MessageQueueItem> GetAllMessageQueueItem();
 
-        bool EnhanceListingMultimedia(string IdListing, string IpAddress, string JsonMultimedia);
+        bool EnhanceListing(string IdListing, string IpAddress, ActionParams Parameters);
 
         List<TypeMultimedia> GetListingMultimedia(string IdListing);
 
