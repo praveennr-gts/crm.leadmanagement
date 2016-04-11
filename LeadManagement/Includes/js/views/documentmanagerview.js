@@ -102,13 +102,14 @@
                             if (response.Status) {
                                 //api.setViewCache("documents", result);
                                 var result = response.Data.files;
-
+                                var rootName = response.Data.root;
+                                //console.log(rootName);
                                 result.splice(0, 0, { "id": "0",
                                     "parent": "#",
-                                    "text": "Root",
+                                    "text": rootName,
                                     "type": "folder",
                                     "IdFile": "0",
-                                    "FileName": "Root",
+                                    "FileName": rootName,
                                     "Url": "",
                                     "DateCreated": "",
                                     "FileType": "folder",

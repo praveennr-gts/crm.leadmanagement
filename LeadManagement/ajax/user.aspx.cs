@@ -229,7 +229,7 @@ namespace LeadManagement.Includes.ajax
                         
                         result = result.Where(R => R.Tag == tag).ToList();
 
-                        actionResult = new ProcessActionResult { Status = true, Data = new { files = result, tags = tags} };
+                        actionResult = new ProcessActionResult { Status = true, Data = new { files = result, tags = tags, root= curLoginUser.RenderContext["BrokerName"] + " Documents"} };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
