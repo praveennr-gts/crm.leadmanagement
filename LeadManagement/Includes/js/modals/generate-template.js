@@ -17,6 +17,10 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
     generateTemplate.lastListing = '';
     generateTemplate.themeId = ''; 
     generateTemplate.sectionPosition = false; //false above, true under
+    generateTemplate.listingSettings = [{width: 173, height: 115, containerWidth: 183, padding: 5},
+                                        {width: 260, height: 152, containerWidth: 275, padding: 7.5},
+                                        {width: 520, height: 303, containerWidth: 550, padding: 15}];
+    generateTemplate.listingsNumber = 3; //3 is the number of listings shown by default
 
     generateTemplate.render = function (IdWebsite, edit, param, html) {
         var me = this;
@@ -236,12 +240,13 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
     generateTemplate.dragEvent = function(ev){
         var me = this;
         var p = api.getViewCache("iframe").find(".js-placeholder");
+        var c = api.getViewCache("iframe").find('.js-drop-zone'); //the drop container is vertical aligned in the middle; we need to take this in consideration 
         var e = $(ev.currentTarget).find(".js-editable-section");
 
         //place the placeholder before as a default
         if (p.length == 0) e.before('<div class="js-placeholder placeholder">Drop content here</div>');
 
-        if (ev.originalEvent.pageY < (ev.currentTarget.clientHeight / 2 + ev.currentTarget.offsetTop)) {
+        if (ev.originalEvent.pageY < (ev.currentTarget.clientHeight / 2 + ev.currentTarget.offsetTop + c.offset().top)) {
             e.before(p); //position = true (above)
             me.sectionPosition = false;
         } else { 
@@ -251,18 +256,23 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
     };
 
     generateTemplate.dropEvent = function(ev, type, movedEl, empty){
-        var me = this;
-        var modal = api.getViewCache("generateTemplate");
-        var placeholder = (empty) ? api.getViewCache("iframe").find(".js-no-content") : api.getViewCache("iframe").find(".js-placeholder");
-        var targetPlace = (empty) ? placeholder : placeholder.closest(".js-drop-item");
-        var html = '', d;
+        var me = this,
+            modal = api.getViewCache("generateTemplate"),
+            placeholder = (empty) ? api.getViewCache("iframe").find(".js-no-content") : api.getViewCache("iframe").find(".js-placeholder"),
+            targetPlace = (empty) ? placeholder : placeholder.closest(".js-drop-item"),
+            html = '', d, 
+            w = me.listingSettings[0].width,
+            h = me.listingSettings[0].height,
+            c = me.listingSettings[0].width + 10;
 
         var template = "#"+type;
         switch (type){
             case "multiple-listings-new":
                 html = Mustache.render($(template).html(), { 
                     // we add three images as default
-                    images : [{container: 183, width: 173, number: 1}, {container: 183, width: 173, number: 2}, {container: 183, width: 173, number: 3}] 
+                    images : [{container: c, width: w, height: h, number: 1},
+                              {container: c, width: w, height: h, number: 2},
+                              {container: c, width: w, height: h, number: 3}] 
                 });
             break;
             case "reposition":
@@ -830,11 +840,11 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         modal.find(".js-listing-layout").on('click', function(){
             var n = parseInt($(this).attr("number")); //x is the number of desired listings
             if (n > me.ln){
-                var addListing = function(i, w, p){
+                var addListing = function(i, w, h, p){
                     var html = '';
                     for (j=1; j<=i; j++){
                         html += Mustache.render($("#listing-new-predefined").html(), { 
-                            listing : { width: w, number: me.ln + j, container: w + p * 2, padding: p} 
+                            listing : { width: w, height: h, number: me.ln + j, container: w + p * 2, padding: p} 
                         });
                     }
                     me.ln += i;
@@ -844,10 +854,10 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 var i = n - me.ln;
                 switch (n){
                     case 2: 
-                        addListing(i, 275, 7.5);
+                        addListing(i, me.listingSettings[1].containerWidth, me.listingSettings[1].padding);
                     break;
                     case 3: 
-                        addListing(i, 183, 5);
+                        addListing(i, me.listingSettings[0].containerWidth, me.listingSettings[0].padding);
                     break;
                 };
             };
@@ -857,17 +867,20 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 case 1: 
                     me.selectiveDeletion('hideShow', '.js-listing-number',                      [true , false, false], false); //hide $('.js-listing-number')[1] and [2]
                     me.selectiveDeletion('hideShow', '.js-editable-section.active .js-listing', [true , false, false], true );
-                    me.changeListingWidth(550, 15);
+                    me.changeListingSize(me.listingSettings[2]);
+                    me.listingsNumber = 1;
                 break;
                 case 2: 
                     me.selectiveDeletion('hideShow', '.js-listing-number',                      [true , true , false], false);
                     me.selectiveDeletion('hideShow', '.js-editable-section.active .js-listing', [true , true , false], true );
-                    me.changeListingWidth(275, 7.5);
+                    me.changeListingSize(me.listingSettings[1]);
+                    me.listingsNumber = 2;
                 break;
                 case 3: 
                     me.selectiveDeletion('hideShow', '.js-listing-number',                      [true , true,  true ], false);
                     me.selectiveDeletion('hideShow', '.js-editable-section.active .js-listing', [true , true,  true ], true );
-                    me.changeListingWidth(183, 5);
+                    me.changeListingSize(me.listingSettings[0]);
+                    me.listingsNumber = 3;
                 break;
             };
             modal.find('.js-listing-number[number="1"]').trigger("click");
@@ -891,27 +904,28 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                     if (result != ''){
                         $.each(result, function (i, l) {
                             html += Mustache.render($("#search-listing").html(), { 
-                                listing : {id: i, image:l.PropertyThumbnail , address:l.AddressDisplay ,price:l.Price ,link:l.SeoURL}
+                                listing : {id: i, URL:me.generateImageURL(l.PropertyThumbnail, 120, 86), address:l.AddressDisplay ,price:l.Price ,link:l.SeoURL}
                             });
                         })
                         api.setViewCache("listings", result);
                         resultsContainer.empty().show().html(html);
                         modal.find(".js-select-listing").on('click', function(){
-                            var selectedListing = api.getViewCache("listings")[this.id];
-                            var el = $(editZone.find('.js-listing')[currentSelection - 1]);
+                            var l = api.getViewCache("listings")[this.id]; //selected listing
+                            var s = me.listingSettings[Math.abs(me.listingsNumber-3)]; //current settings based on the number of listings
                             html = Mustache.render($("#listing-new").html(), { 
                                 listing : { 
-                                    width: el.find('img').attr('width'),
+                                    width: s.width,
+                                    height: s.height,
                                     number: currentSelection,
-                                    image: selectedListing.PropertyThumbnail,
-                                    address: selectedListing.AddressDisplay,
-                                    price: selectedListing.Price,
-                                    link: selectedListing.SeoURL,
-                                    container: parseInt(el.find('img').attr('width')) + parseInt(el.css('padding-left')) * 2,
-                                    padding: el.css('padding-left')
+                                    imageURL: me.generateImageURL(l.PropertyThumbnail, s.width, s.height),
+                                    address: l.AddressDisplay,
+                                    price: l.Price,
+                                    link: l.SeoURL,
+                                    container: s.containerWidth,
+                                    padding: s.padding
                                 } 
                             });
-                            el.replaceWith(html);
+                            $(editZone.find('.js-listing')[currentSelection - 1]).replaceWith(html);
                         })
                     } else {
                         resultsContainer.empty().show().html('<p>No results</p>');
@@ -953,13 +967,27 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         }
     };
 
-    generateTemplate.changeListingWidth = function (width, padding){
-        var iframe = api.getViewCache("generateTemplate").find(".js-edit-zone").contents();
-        iframe.find(".js-listing-size").attr("width", width);
-        iframe.find(".js-listing img").attr("width", width - padding*2);
-        iframe.find(".js-listing").css({
-            "padding-left": padding,
-            "padding-right": padding
+    generateTemplate.changeListingSize = function (s){
+        var me = this;
+        //TODO:rdumitrescu worst selector ever: modify
+        var el = api.getViewCache("generateTemplate").find(".js-edit-zone").contents().find('.js-editable-section.active');
+        //TODO:rdumitrescu you need to request bigger images for one image layout
+        el.find(".js-listing-size").attr("width", s.containerWidth);
+        el.find(".js-listing img").attr("style", 'max-width:'+s.width+'px;max-height:'+s.height+'px;');
+        el.find(".js-listing").css({
+            "padding-left": s.padding,
+            "padding-right": s.padding
+        });
+
+        me.getNewImages(el, s);
+    };
+
+    generateTemplate.getNewImages = function(el, s){
+        var me = this;
+        el.find('img').each(function(){
+            var str = $(this).attr('src'),
+                url = (str.split('ImageUrl=')[1] != undefined) ? str.split('ImageUrl=')[1] : 'https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg';
+                $(this).attr('src', me.generateImageURL(url, s.width, s.height)); 
         })
     };
 
@@ -1265,6 +1293,11 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         var imageWidth = Img.width;
 
         return imageWidth;
+    };
+
+    generateTemplate.generateImageURL = function(u, w, h){
+        var url = 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W='+w+'&H='+h+'&Option=P&BestFit=true&ImageUrl='+u;
+        return url;
     };
 
     generateTemplate.generateImage = function(e, file){

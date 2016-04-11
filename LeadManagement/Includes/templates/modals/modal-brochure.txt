@@ -632,7 +632,7 @@
                     	<div class="output-options">
                     		<button type="button" class="btn btn-default js-view-pdf" disabled>View PDF<span/></button>
                     		<button type="button" class="btn btn-default js-email-pdf" disabled>Email PDF</button>
-                    		<button type="button" class="btn btn-default js-download-pdf">Download PDF<span/></button>
+                    		<button type="button" class="btn btn-primary js-download-pdf">Download PDF<span/></button>
                     		<button type="button" class="btn btn-default js-preview-print">View Proof</button>
                     		<button type="button" class="btn btn-default" disabled>Email Proof</button>
                     		{{#enablePremiumBrochureProcessing}}{{/enablePremiumBrochureProcessing}}

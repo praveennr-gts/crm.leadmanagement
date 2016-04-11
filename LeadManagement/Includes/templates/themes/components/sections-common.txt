@@ -217,7 +217,7 @@
                     <table width="100%" border="0" cellpadding="0" cellspacing="0" align="center">
                         <tr>
                             <td>
-                                <a href="#"><img alt="" border="0" src="http://www.lisasellsdenver.com/wp-content/uploads/2012/10/placeholder.jpg" width="600"> </a>
+                                <a href="#"><img alt="" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg" width="600"></a>
                             </td>
                         </tr>
                     </table>
@@ -242,7 +242,7 @@
                                             <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                                 <tr class="js-image-section">
                                                     <td>
-                                                        <a href=""><img alt="" border="0" src="http://www.lisasellsdenver.com/wp-content/uploads/2012/10/placeholder.jpg" width="260"> </a>
+                                                        <a href=""><img alt="" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg" style="max-width:260px"> </a>
                                                     </td>
                                                 </tr>
                                             </table>
@@ -333,7 +333,7 @@
                 <tr class="js-image-section">
                     <td align="center">
                         <a href="{{link}}">
-                            <img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W={{width}}&Option=P&ImageUrl={{image}}" width="{{width}}"></img>
+                            <img src="{{{imageURL}}}" style="max-width:{{width}}px; max-height:{{height}}px"></img>
                         </a>
                     </td>
                 </tr>
@@ -355,7 +355,7 @@
                 <table width="100%" cellspacing="0" cellpadding="0" border="0">
                     <tr class="js-image-section">
                         <td align="center">
-                            <a href=""><img class="js-listing-size" alt="" border="0" src="http://www.lisasellsdenver.com/wp-content/uploads/2012/10/placeholder.jpg" width="{{width}}"> </a>
+                            <a href=""><img alt="" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg" style="max-width:{{width}}px;"> </a>
                         </td>
                     </tr>
                     <tr class="js-text-section">
@@ -435,7 +435,7 @@
                                 <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                     <tr class="js-image-section">
                                         <td align="center">
-                                            <a href=""><img class="js-listing-size" alt="" border="0" src="http://www.lisasellsdenver.com/wp-content/uploads/2012/10/placeholder.jpg" width="{{width}}"> </a>
+                                            <a href=""><img alt="" border="0" src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W={{width}}&H={{height}}&Option=P&BestFit=true&ImageUrl=https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg" style="max-width:{{width}}px"> </a>
                                         </td>
                                     </tr>
                                     <tr class="js-text-section">
@@ -460,7 +460,7 @@
     <script type="text/mustache-template" id="search-listing" class="js-template-section">
         {{#listing}}
             <li id="{{id}}" class="js-select-listing select-listing clearfix">
-                <img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=120&H=86&Option=P&ImageUrl={{image}}"></img>
+                <img src="{{URL}}"></img>
                 <div class="listing-details">
                     <div>{{address}}</div>
                     <div>Price: {{price}}</div>

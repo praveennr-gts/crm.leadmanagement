@@ -1,0 +1,234 @@
+<html>  
+ <head>
+    <meta charset="utf-8">
+    <title>007</title>
+    <link rel="stylesheet" type="text/css" href="../includes/templates/themes/style.css">
+  </head> 
+  <body style="padding:0; margin:0;">
+    <div class="js-main">      
+  <table align="center" width="600" cellpadding="0" cellspacing="0">
+        <tr>
+          <td valign="top">
+            <table theme="007" class="js-drop-zone" width="100%" align="center" cellspacing="0" cellpadding="0" border="0" style="background-color:#F9F8F6;padding-top:10px;">
+             <!-- logo -->
+              <tr class="js-drop-item" draggable="true">
+                <td>
+                  <div class="js-editable-section editable-section" type="image-text">
+                    <table width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#7B716F;">
+                      <tr>
+                        <td valign="top" style="font-family: helvetica,arial,sans-serif; padding:20px; 0px; 20px; 0px">
+                          <table  width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
+                           <tr class="js-text-section">
+                           <td>
+                          <p><span style="font-size:25px;color:#fff;font-weight:bold">The Hutchings Report</span><br>
+                            <span style="font-size:14px;color:#fff;padding-top:10px">February 2016</span>
+                          </p>
+                          </td>
+                        </tr>
+                      </table>
+                          </td>
+                        <td rowspan="2" valign="top" align="right" style="font-family: helvetica,arial,sans-serif; padding:20px; 0px; 20px 20px;">
+                          <table  width="100%" cellpadding="0" cellspacing="0">
+                           <tr class="js-image-section">
+                            <td align="right">
+                             <img width="140" height="62" src="https://xcelerate-us.s3.amazonaws.com/logos/bright/Hutching.png">
+                            </td>
+                          </tr>
+                        </table>
+                        </td>
+                      </tr>
+                    </table>
+                  </div>
+                </td>
+              </tr>
+                      <tr class="js-drop-item" draggable="true">
+                        <td>
+                          <div class="js-editable-section editable-section" type="text">
+                            <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                        <td valign="top" align="center" style="padding-top:15px">
+                          <div style="font-size:25px;color:#7B716F">A Dream Home In The Sky</div>
+                          <div style="color:#7B716F;padding-top:5px">1965 Broadway, Apt. 22AB | $9,000,000</div>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+                      <tr class="js-drop-item" draggable="true">
+                        <td valign="top">
+                         <div class="js-editable-section editable-section" type="image">     
+                    <table border="0" cellpadding="0" cellspacing="0">
+                                      <!-- first image -->
+                      <tr class="js-image-section">
+                        <td style="padding: 10px 10px">
+                          <a href="javascript:void(0);" target="_blank">
+                            <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/70.jpg" width="580px" height="364px" /></a>
+                        </td>
+                      </tr>
+                    </table> 
+                    </div>  
+                        </td>
+                      </tr>
+                    </table>
+                  </div>
+                </td>
+              </tr>
+              <tr class="js-drop-item" draggable="true">
+                <td>
+                  <div class="js-editable-section editable-section" type="text">
+                    <table width="100%" align="center" cellspacing="0" cellpadding="0" border="0">
+                      <tr>
+                        <td valign="top" align="left" style="padding-left:10px;padding-right:10px;font-size:14px;color:#7B716F;">
+                          <div style="padding-top:15px;">
+                              Imagine you could create the apartment of your dreams. What would it look like? For starters it would need to be in the right location, be of the right size, and have the right proportions. And then there is the view. It would need to be spectacular. Sunrise. Sunset. Skyline. No matter the time or day, regardless of the season, the view would remain splendid.
+                            </div>        
+                          <div style="padding-top:15px">
+                              Welcome to Apartment #22AB where all this is possible. Currently configured as a 9-room home with 5 bedrooms and 4.5 bathrooms, the layout options are ample. The 10-foot high ceilings add to the drama and elegance of the space. This residence overlooks Lincoln Center and while you can&#8217;t hear the performances from the windows or terraces you can feel the energy and excitement of the streetscape below. You won&#8217;t find this combination of view, location, and layout flexibility elsewhere. This is a rare offering for a buyer that refuses to settle.
+                          </div>                          
+                          <div style="padding-top:15px;padding-bottom:10px">
+                              For more information on this exclusive listing, visit it on our website <span style="color:#2200FE;text-decoration: underline;">here.</span>
+                          </div>  
+                        </td>
+                      </tr>
+                    </table>
+                  </div>
+                </td>
+              </tr>
+              <tr class="js-drop-item" draggable="true">
+                <td>
+                  <div class="js-editable-section editable-section" type="image-text">
+                    <table align="center" cellspacing="0" cellpadding="0" border="0" style="border-top:1px solid #7B716F;border-bottom:1px solid #7B716F;color:#7B716F;font-size:14px">
+                      <tr>
+                        <td valign="top" align="left" style="line-height:20px;padding-top:10px;padding-bottom:10px;padding-left:10px;padding-right:10px;">
+                          <table align="left" cellspacing="0" cellpadding="0" border="0" width="100%">
+                      <tr class="js-image-section">
+                        <td valign="top" align="left" style="line-height:20px;padding-top:10px;padding-bottom:10px;padding-left:10px;padding-right:10px; ">
+                      <img alt="" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/71.jpg" /></td>
+                    </tr>
+                  </table>
+                        </td>
+                        <td valign="top" style="line-height:20px;padding-top:10px;padding-bottom:10px;padding-left:10px;padding-right:10px;">
+                        <table cellspacing="0" cellpadding="0" style="color:#7B716F;font-size:14px">
+                          <tr class="js-text-section">
+                        <td valign="middle" style="padding-top:10px;">
+                          <div style="text-align:center;font-size:20px;font-weight:bold">Noteworthy Contract Of The Month</div>
+                          <div>A movie star worthy apartment! This amazing property owned by Cameron Diaz was recently put into contract, thanks to super broker Rebecca Edwardson of Warburg.</div>
+                          <div style="padding-top:15px;padding-bottom:15px;">A jewel box filled with color and texture creating a contemporary take on old Hollywood glamour, this two-bedroom home was designed by the famed Kelly Wearstler, and published as the <span style="color:#2200FE;text-decoration: underline;">feature cover story in Elle Decor</span>. Every room, surface, fixture, and furnishing is a work of art in itself, all custom, all artisan, and all painstakingly crafted. All rooms enjoy sun-filled south exposures, while looking onto the quiet, and highly coveted tree-lined block of West 12th Street in the &#8220;Gold Coast&#8221; section of Greenwich Village.</div>   
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                      </tr>
+                    </table>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td valign="top">
+                  <div>
+                    <table align="center" width="600" cellspacing="0" cellpadding="0" border="0" style="color:#7B716F;font-size:14px;border-bottom:1px solid #7B716F;">
+                      <tr class="js-drop-item" draggable="true">
+                        <td valign="top" align="center" style="padding-top:20px;border-right:1px solid #7B716F;color:#7B716F;">
+                          <div class="js-editable-section editable-section" type="text">
+                          <table cellpadding="0" cellspacing="0" style="color:#7B716F;font-size:14px">
+                            <tr>
+                              <td>
+                              <table cellpadding="0" cellspacing="0" style="color:#7B716F;font-size:14px">
+                                <tr class="js-text-section">
+                                  <td valign="top">
+                            <div style="font-size:20px;font-weight:bold;padding-right:20px;text-align:center">Q4 Facts &amp; Figures</div>
+                            <div style="padding-right:20px;text-align:center">Warburg President Frederick Peters reviews 2015's last quarter, and shares his predictions for the new year in his latest market report.</div>
+                          </td>
+                        </tr>
+                      </table>            
+                       <br>
+                  <table cellspacing="0" cellpadding="0" style="color:#7B716F;">
+                    <tr>
+                      <td valign="top">
+                        <table cellspacing="0" cellpadding="0" style="color:#7B716F;">
+                          <tr class="js-image-section">
+                            <td>
+                              <table>
+                                <tr>
+                                  <td>
+                          <img alt="" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/72.jpg" width="240" height="140" />
+                        </td>
+                      </tr>
+                      </table>
+                        </td>
+                      </tr>
+                    </table>
+                       </td>
+                        </tr>
+                      </table>
+                  </div>
+                          </td>
+                        </tr>
+                      </table>     
+                        </td>
+                        <td valign="top" align="right">
+                          <table cellspacing="0" cellpadding="0" style="color:#7B716F;font-size:14px">
+                            <tr class="js-drop-item" draggable="true">
+                              <td style="padding-left:10px;padding-top:15px">
+                                 <div class="js-editable-section editable-section" type="text">
+                                <table cellspacing="0" cellpadding="0" style="color:#7B716F;font-size:14px">
+                                  <tr>
+                                    <td valign="top">
+                                      <table cellspacing="0" cellpadding="0" style="color:#7B716F;font-size:14px">
+                                        <tr class="js-text-section">
+                                          <td valign="top">
+                                <div style="font-size:20px;text-align:center;font-weight:bold">
+                          Leslie's Book Choices</div>
+                          <div><span style="color:#2200FE;text-decoration: underline;">The Wall Street Journal Book Club</span> is currently reading <span style="font-weight:bold;text-decoration: underline;">The Long Goodbye</span> by Raymond Chandler, selection by Michael Connelly.</div>
+                          <div style="padding-top:10px">Some of my personal recommendations are <span style="font-weight:bold;text-decoration: underline;">Station 11</span> by Emily St. John Mandel, an ode to what survived of the music and plays performed for wasteland communities by a roving Shakespeare troupe, whose members formed a wounded family of sorts. This story takes place 20 years after a flu epidemic wiped out the world as we knew it.</div>
+                          <div style="padding-top:10px">And for travelers, Janice Y.K. Lee. explores with devastating poignancy the emotions, identities, and relationships of three very different American women living in the same small expat community in Hong Kong in <span style="font-weight:bold;text-decoration: underline;">The Expatriates</span>.</div>
+                          <div style="padding-top:10px;padding-bottom:15px">More to come next month!</div>
+                        </td>
+                      </tr>
+                    </table>
+                        </td>
+                      </tr>
+                    </table>
+                          </td>
+                          </tr>
+                        </table>
+                        </td>
+                      </tr>
+                    </table>
+                  </div>
+                </td>
+              </tr>
+              <tr class="js-drop-item" draggable="true">
+                <td>                
+                    <table align="center" width="600" cellspacing="0" cellpadding="0" border="0" style="color:#7B716F;">
+                      <tr class="js-text-section">
+                        <td valign="top" style="font-size:12px;padding-top:12px;width:400px">
+                         <table align="center" width="600" cellspacing="0" cellpadding="0" border="0" style="color:#7B716F;font-size:12px;width:400px">
+                          <tr>
+                            <td style="padding-top:12px;">
+                          <span>Warburg Realty Partnership LTD, as the Exclusive Agent, represents the seller of this property. All information in this document is from sources deemed reliable but is subject to errors, omissions, or changes without prior notice. No representation is made as to the accuracy of any information, including, without limitation, any description, amenities, floor plans, measurements or square footage. All information should be independently confirmed and any reliance is solely at buyer's own risk. Real estate brokers and salespeople affiliated with Warburg Realty are independent contractors and are not employees of Warburg Realty. Equal Housing Opportunity.</span>
+                           </td>
+                         </tr>
+                       </table>
+                        </td>
+                        <td valign="top">
+                          <div class="js-editable-section editable-section" type="text">
+                          <table cellspacing="0" cellpadding="0" border="0" style="color:#7B716F;">
+                            <tr class="js-text-section">
+                        <td valign="top" style="padding-top:20px;line-height:17px;padding-left:10px">
+                          <div style="color:#D8515C;">Leslie Hutchings</div>
+                          <div style="font-size:10px">LIC. REAL ESTATE SALESPERSON</div>
+                          <div style="font-size:10px">212.327.9606</div>
+                          <div style="font-size:10px"><span style="color:#2200FE;text-decoration: underline;">lhutchings@warburgrealty.com</span></div>
+                        </td>
+                      </tr>
+                    </table>
+                      </div>
+                  </td>
+                </tr>
+            </table>        
+                 </td>
+                </tr>
+            </table>
+  </div>
+  </body>
+</html>
