@@ -1,6 +1,5 @@
 /*-------- CRM Custom Stylesheet --------*/ 
 @import "compass";
-@import "themes";
 
 /* Define Mixins */
 $linkcolor: #C8C8C8;
@@ -3974,24 +3973,6 @@ $brochure-width: 1200px;
                 right: 0px;
                 @include transition(all 1s ease-out);
             }
-            &[id-website="510"] {
-                .theme {
-                    display: none;
-                    &[private="510"]{
-                        display: block;
-                    }
-                    &[data-id="000"]{
-                        display: block;
-                    }
-                }
-            }
-            &[id-website="other"] {
-                .theme {
-                    &[private="510"]{
-                        display: none;
-                    }
-                }
-            }
         }
         .searchbar-wrapper {
             position: relative;
@@ -4124,12 +4105,6 @@ $brochure-width: 1200px;
         }
     }
     
-    @for $i from 1 to 10 {
-      .theme-#{$i} .placeholder{ 
-        background-image: url("../images/themes/00#{$i}.jpg");
-      }
-    }
-
    .toolbar {
         background-color: #002C61;
         width: 100%;

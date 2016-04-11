@@ -406,40 +406,42 @@ if(el.attr('id') == "edit1"){
 '               <td style="padding:0 30px;padding-top:20px">' +
 '                  <table width="100%" border="0" cellpadding="0" cellspacing="0">' +
 '                     <tr>' +
-'                        <td width="705" height="520" style="background:#ccc" class="js-big-image js-drop-zone"></td>' +
+'                        <td width="705" height="520" style="background:#ccc" class="js-big-image js-drop-zone">' +
+'                        </td>' +
 '                        <td width="359" style="padding-left:7px;">' +
 '                           <table width="100%" border="0" cellpadding="0" cellspacing="0">' +
 '                              <tr>' +
 '                                 <td height="260">' +
-'                                  <table  width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">' +
-'                                   <tr>' +
-'                                     <td class="js-small-image js-drop-zone" width="100%" height="100%" style="background:#ccc;"></td>'+
-'                                   </tr>' +
-'                                  </table>' +
-'                                </td>' +
-'                              </tr>' +
+'                                 <table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">' +
 '                              <tr>' +
-'                                 <td height="260" style="padding-top: 7px;">' +
-'                                  <table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">' +
-'                                   <tr>' +
-'                                     <td class="js-small-image js-drop-zone" width="100%" height="100%" style="background:#ccc;"></td>'+
-'                                   </tr>' +
-'                                  </table>' +
-'                                </td>' +
-'                              </tr>' +
-'                           </table>' +
-'                        </td>' +
+'                                <td class="js-small-image js-drop-zone" style="background:#ccc" width="100%" height="100%" >' +
+'                         </td>' +
+'                      </tr>' +
+'                             </table>' +
+'                           </td>' +
+'                         </tr>' +
+'              <tr>' +
+'                 <td height="260" style="padding-top: 7px;">' +
+'                    <table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">' +
+'                      <tr>' +
+'                        <td class="js-small-image js-drop-zone" style="background:#ccc" width="100%" height="100%" ></td>' +
 '                     </tr>' +
-'                  </table>' +
-'               </td>' +
-'            </tr>' +
-'                   <tr>' +
-  '                      <td>' +
-  '                         <table width="100%" border="0" cellpadding="0" cellspacing="0">' +
-  '                            <tr>' +
-  '                               <td>&nbsp;</td>' +
-  '                            </tr>' +
-  '                         </table>' +
+'                           </table>' +
+'                          </td>' +
+'                     </tr>  ' +
+'                           </table>' +
+'                          </td>' +
+'                      </tr>' +
+'                           </table>' +
+'                          </td>' +
+'                     </tr>' +
+'                     <tr>' +
+  '                <td>' +
+  '                   <table width="100%" border="0" cellpadding="0" cellspacing="0">' +
+  '                      <tr>' +
+  '                        <td>&nbsp;</td>' +
+  '                    </tr>' +
+  '                              </table>' +
   '                      </td>' +
   '                   </tr>' +
 '            <tr>' +
@@ -572,9 +574,10 @@ if(el.attr('id') == "edit1"){
  '      </tr>' +
 '    </table>' +
          // <!-- 2nd Page -->
-    '<table class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="1" align="center" bgcolor="#FFF" width="100%" height="1449" border="0" cellpadding="0" cellspacing="0">' + 
+    '<table class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="1" align="center" bgcolor="#FFF" width="100%" height="1449" border="0" cellpadding="0" cellspacing="0">' +
+
                     '<tr>'+
-                      '<td align="center" width="100%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;padding-top:60px">'+
+                      '<td align="center" width="100%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;padding-top:30px">'+
                           '<table border="0" cellpadding="0" cellspacing="0" height="1449" width="1124">'+
                               '<tr>'+
                                   '<td valign="middle" class="js-big-image js-drop-zone js-floor-plan" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+

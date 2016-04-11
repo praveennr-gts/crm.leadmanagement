@@ -1,0 +1,21 @@
+﻿@import '../_base';
+
+//theme name
+$name: 'mandy';
+
+//base colors
+$color-primary:	  #C03331;	//base
+$color-secondary: #E05957; 	//light
+$color-lighter:   #f8877a;  //lighter
+$color-lightest:  #FCC0BA;  //lightest
+
+@include login             ($color-lighter, $color-secondary, $color-lightest);                   //log in form
+@include navbar            ($color-primary, $color-secondary);                                    //top navbar
+@include side-navbar       ($color-primary, $name);                                               //side navbar
+@include dashboard         ($color-lighter);                                                      //dash
+@include charts            ($name, $color-primary, $color-lighter);                               //charts
+@include generate-brochure ($color-primary, $color-lighter);                                      //generate brochure
+@include inputs            ($name);                                                               //inputs background image
+@include blue-button       ($color-primary, $color-lightest, $color-lighter, $color-secondary);   //blue button
+@include buttons           ($color-primary, $color-secondary, $color-lighter, $color-lightest);   //buttons
+@include miscellaneous     ($color-primary);                                                      //other

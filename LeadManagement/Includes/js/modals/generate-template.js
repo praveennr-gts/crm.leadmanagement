@@ -17,11 +17,10 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
     generateTemplate.lastListing = '';
     generateTemplate.themeId = ''; 
     generateTemplate.sectionPosition = false; //false above, true under
-    generateTemplate.listingSettings = [{width: 173, height: 115, containerWidth: 183, padding: 5},
-                                        {width: 260, height: 152, containerWidth: 275, padding: 7.5},
-                                        {width: 520, height: 303, containerWidth: 550, padding: 15}];
+    generateTemplate.listingSettings = [{width: 173, height: 115, containerWidth: 183, padding: 5}, {width: 260, height: 152, containerWidth: 275, padding: 7.5}, {width: 520, height: 303, containerWidth: 550, padding: 15}];
     generateTemplate.listingsNumber = 3; //3 is the number of listings shown by default
-
+    generateTemplate.affiliates = [180,288,225,401,479,286,295,395,243,453,222,467,452,397,279,242,280,469,258,223,375,499,274,198,478,328,272,310,338,391,398,352,451,436,458,470,449,487,488]; //SIR Affiliates
+    generateTemplate.themes = '';
     generateTemplate.render = function (IdWebsite, edit, param, html) {
         var me = this;
         var modal;
@@ -50,8 +49,15 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             me.jumpToStep(html);
         } else {
             modal = UIManager.getModal(
-                'modal-template',
-                { "title": "Add Template", "Name": "", "IdEmailTemplateGroup": 0, "DefaultCC": "", "DefaultBCC": "", "Subject": "", IsShared: api.getUserType() == "Broker" ? "Y" : "N" },
+                'modal-template',{ 
+                  "title": "Add Template",
+                  "Name": "", 
+                  "IdEmailTemplateGroup": 0, 
+                  "DefaultCC": "", 
+                  "DefaultBCC": "", 
+                  "Subject": "", 
+                  IsShared: api.getUserType() == "Broker" ? "Y" : "N"
+                },
                 function (formData, modalComplete) {
 
                     var params = $.extend({ "Body": "", IsShared: $('.isShared').prop('checked') ? "Y" : "N" }, formData);
@@ -82,24 +88,45 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             modal.find(".js-write").prop('checked', true);
             modal.find('.icheck').iCheck('update');
             
-            var b =  modal.find(".js-create-button");
-            var g = modal.find(".js-generate");
+            var b = modal.find(".js-create-button"), 
+                g = modal.find(".js-generate"),
+                p = 'nonsir'; //private group
             modal.find(".js-write").on('ifChecked',function(){
                 b.addClass("btn-submit");
             });
             g.on('ifChecked', function(){
                 b.removeClass("btn-submit");
+                //get themes - we are getting only the thumbnails, description etc, not the whole theme
+                $.getJSON("/includes/templates/themes/components/themes.json", function(data){
+                    me.themes = data;
+                }).fail(function() {
+                    Growl.error({ title: 'Error', text: 'Failed to load themes'});
+                })
             });
-            //make template available only for id 510
-            modal.find(".js-themes-wrapper").attr("id-website", (IdWebsite == 510) ? 510 : 'other');
+
             //template name
             var name = modal.find('input[name="Name"]');
             //check if template name is defined
             b.on('click', function(){
+                //filter themes based on privateGroup, privateID
+                var html = function(){
+                    var t=[], i=0;
+                    me.affiliates.filter(function(o){
+                        o == IdWebsite && (p="sir"); //check to see if the current user is a SIR affiliate
+                    });
+                    me.themes.filter(function(o){ 
+                        //we have 3 main categories (sir, nonsir, general) and we have themes that are available for certain website IDs
+                        (o.privateGroup==p || o.privateID==IdWebsite || void 0==o.privateID && "general"==o.privateGroup) && (t[i]=o, i++);
+                    });
+                    html = Mustache.render($('#theme_thumb').html(), {"themes": t});
+                    return html;
+                };
+
                 if (g.prop('checked')){
                     if (name.val()== ''){
                         name.validationEngine('showPrompt', 'Name is required!', 'load');
                     } else {
+                        modal.find(".js-themes-placeholder").replaceWith(html);
                         me.settings.name = name.val();
                         me.chooseTheme();
                     }
