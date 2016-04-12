@@ -11,6 +11,32 @@ using Gabriels.CRM.LeadCore.Utilities;
 
 namespace Gabriels.CRM.LeadManagement
 {
+    public class PaymentDetails
+    {
+        private decimal _amount;
+        public decimal Amount
+        {
+            get { return _amount; }
+        }
+        private decimal _shipping;
+        public decimal ShippingAndHandling
+        {
+            get { return _shipping; }
+        }
+        private decimal _tax;
+        public decimal Tax
+        {
+            get { return _tax; }
+        }
+        
+        public PaymentDetails (decimal Amount, decimal Ship, decimal Tax)
+        {
+            _amount = Amount;
+            _shipping = Ship;
+            _tax = Tax;
+        }
+    }
+
     public class AuthorizeNetAuthenticationConfig
     {
         public string ApiLoginId { get; set; }
@@ -116,7 +142,8 @@ namespace Gabriels.CRM.LeadManagement
 
         public static ProcessActionResult ChargeCreditCard(int IdDocument, 
             int IdAccount, 
-            int IdAccountGroup, 
+            int IdAccountGroup,
+            string LoginUserEmail,
             string CCardNumber, 
             string CCardExpDate, 
             string CCardCode, 
@@ -124,42 +151,86 @@ namespace Gabriels.CRM.LeadManagement
         {
             try
             {
-                decimal amount = CalculateChargedAmount(OrderMetaData);
-                if (amount <= 0) return new ProcessActionResult()
-                {
-                    Status = false,
-                    Message = "Invalid Amount",
-                    Data = null
-                };
+                PaymentDetails paymentDetails = CalculateChargedAmount(OrderMetaData);
+                decimal amount = paymentDetails.Amount;
+                decimal tax = paymentDetails.Tax;
+                decimal shippingandhandling = paymentDetails.ShippingAndHandling;
+
+                if (amount <= 0)
+                    return new ProcessActionResult()
+                               {
+                                   Status = false,
+                                   Message = "Invalid Amount",
+                                   Data = null
+                               };
                 ApiOperationBase<ANetApiRequest, ANetApiResponse>.RunEnvironment = AuthorizeNet.Environment.SANDBOX;
 
                 // define the merchant information (authentication / transaction id)
                 AuthorizeNetAuthenticationConfig merchantAuthentication = GetAuthentication(IdAccount, IdAccountGroup);
                 ApiOperationBase<ANetApiRequest, ANetApiResponse>.RunEnvironment = merchantAuthentication.Environment;
-                ApiOperationBase<ANetApiRequest, ANetApiResponse>.MerchantAuthentication = new merchantAuthenticationType()
-                {
-                    name = merchantAuthentication.ApiLoginId,
-                    ItemElementName = ItemChoiceType.transactionKey,
-                    Item = merchantAuthentication.TransactionKey,
-                };
+                ApiOperationBase<ANetApiRequest, ANetApiResponse>.MerchantAuthentication = new merchantAuthenticationType
+                    ()
+                                                                                               {
+                                                                                                   name =
+                                                                                                       merchantAuthentication
+                                                                                                       .ApiLoginId,
+                                                                                                   ItemElementName =
+                                                                                                       ItemChoiceType.
+                                                                                                       transactionKey,
+                                                                                                   Item =
+                                                                                                       merchantAuthentication
+                                                                                                       .TransactionKey,
+                                                                                               };
                 var creditCard = new creditCardType
-                {
-                    cardNumber = CCardNumber,
-                    expirationDate = CCardExpDate,
-                    cardCode = CCardCode
-                };
+                                     {
+                                         cardNumber = CCardNumber,
+                                         expirationDate = CCardExpDate,
+                                         cardCode = CCardCode
+                                     };
 
                 //TODO: Should we pass document object, how to make all calculations? Name, quatity and amount? ....
 
-                var paymentType = new paymentType { Item = creditCard };
+                var paymentType = new paymentType {Item = creditCard};
+
                 var lineItems = new lineItemType[1];
-                lineItems[0] = new lineItemType { itemId = IdDocument.ToString(), name = "Print Order", quantity = 100, unitPrice = new Decimal(0.10) };
-                var transactionRequest = new transactionRequestType
+                lineItems[0] = new lineItemType
+                                   {
+                                       itemId = IdDocument.ToString(),
+                                       name = "Print Order",
+                                       quantity = 100,
+                                       unitPrice = new Decimal(0.10)
+                                   };
+
+                extendedAmountType t = new extendedAmountType {amount = tax, description = "tax", name = "tax"};
+                extendedAmountType s = new extendedAmountType
+                                           {
+                                               amount = shippingandhandling,
+                                               description = "shipping and handling",
+                                               name = "shipping and handling"
+                                           };
+
+                Dictionary<string, object> orderSummary = (Dictionary<string, object>)LeadManagementHelper.Deserialize(OrderMetaData, typeof(Dictionary<string, object>));
+                nameAndAddressType shipDetail = new nameAndAddressType();
+                shipDetail.firstName = orderSummary["Name"].ToString();
+                shipDetail.lastName = orderSummary["Name"].ToString();
+                shipDetail.address  = orderSummary["Address"].ToString();
+                shipDetail.city = orderSummary["City"].ToString();
+                shipDetail.state  = orderSummary["State"].ToString();
+                shipDetail.zip = orderSummary["Zip"].ToString();
+
+                //TODO:ask Brian what else should we pass about CRM user...
+                userField[] userData = new userField[] { new userField { name = "Crm User Email", value = LoginUserEmail } };
+                
+               var transactionRequest = new transactionRequestType
                 {
                     transactionType = transactionTypeEnum.authCaptureTransaction.ToString(),    //charge the card
                     amount = amount,
                     payment = paymentType,
-                    lineItems = lineItems
+                    lineItems = lineItems,
+                    tax = t,
+                    shipping = s,
+                    shipTo = shipDetail,
+                    userFields = userData
                 };
 
                 var request = new createTransactionRequest { transactionRequest = transactionRequest };
@@ -238,7 +309,7 @@ namespace Gabriels.CRM.LeadManagement
 
         }
 
-        public static decimal CalculateChargedAmount(string OrderMetaData)
+        public static PaymentDetails CalculateChargedAmount(string OrderMetaData)
         {
             //serialize into dictionary
             Dictionary<string, object> orderSummary = (Dictionary<string, object>)LeadManagementHelper.Deserialize(OrderMetaData, typeof(Dictionary<string, object>));
@@ -291,24 +362,30 @@ namespace Gabriels.CRM.LeadManagement
             PriceItem priceItem = pricing.FirstOrDefault(P => P.Range == range && P.Type == type);
             if (!object.Equals(priceItem, default(PriceItem)))
             {
-                decimal subtotal = Convert.ToDecimal(orderQty * priceItem.Price * 1.0875);
+                decimal  subtotal = Convert.ToDecimal(orderQty * priceItem.Price * 1.0875);
+                decimal tax = Convert.ToDecimal(orderQty * priceItem.Price * 0.0875);
+                decimal shippingAndHandling = 0M;
                 //must select shipping 
                 if (shipping.Contains("FedEx Ground"))
                 {
+                    shippingAndHandling = 15.0M;
                     subtotal += 15.0M;
                 }
                 else if (shipping.Contains("FedEx Overnight"))
                 {
+                    shippingAndHandling = 7.5M;
                     subtotal += 7.5M;
                 } else if (shipping.Contains("FedEx Saturday"))
                 {
+                    shippingAndHandling = 60.0M;
                      subtotal += 60.0M;
                 }
 
-                return Decimal.Round(subtotal, 2);
+
+                return new PaymentDetails(Decimal.Round(subtotal, 2), Decimal.Round(shippingAndHandling, 2), Decimal.Round(tax, 2));
 
             }
-            return 0m;
+            return new PaymentDetails(0m, 0m, 0m);
 
         }
 

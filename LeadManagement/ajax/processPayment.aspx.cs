@@ -1,5 +1,6 @@
 ﻿
 using System;
+using AuthorizeNet;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadManagement;
 
@@ -21,11 +22,11 @@ namespace LeadManagement.ajax
                         try
                         {
                             //check if parameters are valid
-                            decimal amount = AuthorizeCreditCard.CalculateChargedAmount(ActionParameters.GetString("orderMetaData"));
-                            if(amount > 0)
+                            PaymentDetails amount = AuthorizeCreditCard.CalculateChargedAmount(ActionParameters.GetString("orderMetaData"));
+                            if(amount.Amount > 0)
                             {
                                 actionResult.Status = true;
-                                actionResult.Data = new {amount = amount};
+                                actionResult.Data = new {amount = amount.Amount, tax = amount.Tax, shipping = amount.ShippingAndHandling};
                                 actionResult.Message = "";
                             }
                         }
@@ -45,10 +46,10 @@ namespace LeadManagement.ajax
                         actionResult = new ProcessActionResult {Status = false, Data = null, Message = "Error processing order form"};
                         try
                         {
-                           //check if parameters are valid
                            actionResult = AuthorizeCreditCard.ChargeCreditCard(ActionParameters.GetInt("idDocument"),
                                 curLoginUser.IdAccount, 
-                                curLoginUser.IdAccountGroup, 
+                                curLoginUser.IdAccountGroup,
+                                curLoginUser.Email ,
                                 ActionParameters.GetString("ccardNumber"),
                                 ActionParameters.GetString("ccardExpDate"),
                                 ActionParameters.GetString("ccardCVV"),
