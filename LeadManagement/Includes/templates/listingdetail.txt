@@ -199,7 +199,7 @@
 <script type="text/mustache-template" id="order-print-list">
     <ul class="order-details">
     {{#items}}
-        <li class="row"><div class="name col-lg-3">{{name}} :</div><div class="value col-lg-9">{{value}}</div></li>
+        <li class="row {{style}}"><div class="name col-lg-3">{{name}} :</div><div class="value col-lg-9">{{value}}</div></li>
     {{/items}}
     </ul>
 </script>

@@ -155,6 +155,7 @@
 
         },
         loadRowData: function (nRow, aData, isMobile) {
+            var allowUpdate = (aData["AllowUpdate"] == 'Y');
             var checked = "";
             var idPocketListing = aData.IdListing + "-pocket";
             var match = $.grep(api.getViewCache("selectedListingIds"), function (e) { return e == aData.IdListing; });
@@ -172,6 +173,7 @@
                 contactInfo.push(aData.ContactEmail);
                 contactInfo.push(aData.ContactPhone);
                 $('td:eq(2)', nRow).html(contactInfo.join());
+                //TODO: ask Brian should we disable the details button if allowUpdate = false?
                 actionhtml = "<button class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + aData.IdListing + "'><i class='icon-book'></i></button>";
                 $('td:eq(2)', nRow).html(actionhtml);
                 $(nRow).find(".tip").tooltip("destroy").tooltip();
@@ -191,20 +193,22 @@
 
                     contactInfo.push(aData.ContactName);
                     contactInfo.push(aData.ContactEmail);
-                    contactInfo.push(aData.ContactPhone);//should we format?
-                    
+                    contactInfo.push(aData.ContactPhone); //should we format?
+
                     contactInfo = contactInfo.filter(function (c) {
                         return c !== null && c !== '' && typeof (c) !== "undefined";
                     });
-                    $('td:eq(3)', nRow).html(contactInfo.join(", ")||"N/A");
+                    $('td:eq(3)', nRow).html(contactInfo.join(", ") || "N/A");
                     $('td:eq(4)', nRow).html(aData.DecodePropertyType);
                     $('td:eq(5)', nRow).html(aData.Price);
                     $('td:eq(6)', nRow).html(aData.Bedroom);
                     $('td:eq(7)', nRow).html(aData.BathsFull);
 
                     var detailUrl = "/ListingDetail/" + aData.IdListing + "-pocket" + "?referer=" + location.pathname.replace('/', '');
+                    //TODO: ask Brian should we disable the details button if allowUpdate = false? and use Details instead of Edit tip?
+                    var title = allowUpdate ? "Edit" : "Details";
                     actionhtml = "<a href='" + detailUrl + "' class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + idPocketListing + "'><i class='icon-book'></i></a> ";
-                    actionhtml += " <button class='tip btn btn-gold btn-listing-detail' title='Edit' data-id='" + aData.IdListing + "'><i class='icon-edit'></i></button>";
+                    actionhtml += " <button class='tip btn btn-gold btn-listing-detail' title='" + title + "' data-id='" + aData.IdListing + "'><i class='icon-edit'></i></button>";
 
                     $('td:eq(8)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();

@@ -14,7 +14,7 @@ namespace Gabriels.CRM.LeadManagement
         private Dictionary<string, string> _EneListing = new Dictionary<string, string>();
         private Dictionary<string, string> _Source = new Dictionary<string, string>();
         private bool _UsePriceLocal = false;
-        
+       
         
         //"AgentDirectoryNames",
         //"AgentDirectoryEmails",
@@ -32,6 +32,7 @@ namespace Gabriels.CRM.LeadManagement
             get { return !_EneListing.ContainsKey("ContactPhone") ? "" : Convert.ToString(_EneListing["ContactPhone"]); }
             set { }
         }
+   
         public string ContactEmail
         {
             get { return !_EneListing.ContainsKey("ContactEmail") ? "" : Convert.ToString(_EneListing["ContactEmail"]); }
@@ -773,7 +774,7 @@ namespace Gabriels.CRM.LeadManagement
            
         }
 
-        public Listing(string JsonListingInfo, string IdPocketListing, string Type, int NOfPhotos = 6)
+        public Listing(string JsonListingInfo, string IdPocketListing, string Type, int NOfPhotos = 6, string AllowUpdate = null)
         {
             _NumberOfPhotos = NOfPhotos;
             try
@@ -786,6 +787,7 @@ namespace Gabriels.CRM.LeadManagement
                 //! propertytype
                 data["IdListing"] = IdPocketListing;
                 this._Source = new Dictionary<string, string>(data);
+                this._Source.Add("AllowUpdate", AllowUpdate);
                 data["RecordType"] = Type;
                 //should we also think of agent info?
                 if (data.ContainsKey("PropertyType"))

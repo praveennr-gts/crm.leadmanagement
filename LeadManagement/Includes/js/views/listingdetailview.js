@@ -39,6 +39,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             api.getListing({ "idlisting": api.getViewCache("idListing"), type: api.getViewCache("listingType") }, function (response) {
                 if (response.Status) {
                     var listingResult = response.Data.listing;
+
                     api.setViewCache("ServiceUrl", response.Data.ServiceUrl);
                     api.getListingRawDataById({ "idlisting": api.getViewCache("idListing").indexOf("-expired") > 0 ? api.getViewCache("idListing").split("-expired")[0] : api.getViewCache("idListing") }, function (rawDataResponse) {
                         api.setViewCache("rawData", rawDataResponse.Data);
@@ -143,10 +144,20 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                         //same permissions as for showings
                         notesManager.render($("#dataListing"), { permissions: showingPermissions, idListing: api.getViewCache("idListing") });
 
+                        var appendRecordLookupTitleParts = [];
+                        appendRecordLookupTitleParts.push(listingResult.AddressDisplay);
+                        appendRecordLookupTitleParts.push(listingResult.Price);
+                        appendRecordLookupTitleParts.push(listingResult.BathsFull + " ba" + " / " + listingResult.Bedroom + " bd");
+
+                        appendRecordLookupTitleParts = appendRecordLookupTitleParts.filter(function (ele) {
+                            return ele && ele != '';
+                        });
                         api.setViewCache("channel", listingResult.Channel);
                         api.setViewCache("addressDisplay", listingResult.AddressDisplay);
                         api.setViewCache("propertyThumbnail", listingResult.PropertyThumbnail);
                         api.setViewCache("listingPrice", listingResult.PriceUnformatted);
+                        api.setViewCache("lookupTitle", appendRecordLookupTitleParts.join(", "));
+
                         api.setViewCache("listingData", listingResult);
                         api.setViewCache("agentContactInfoCustom", listingResult.ContactListingAgentInfo);
 
@@ -320,6 +331,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
         },
 
         editListing: function () {
+
             //helper functions
             var setTimeStartEnd = function (ind, timestartsAndEnds) {
                 try {
@@ -328,11 +340,11 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                     var timeParts = timestartsAndEnds.split("-");
                     if (timeParts.length > 0) {
                         $(idStart).val(timeParts[0].trim());
-                       
+
                     }
                     if (timeParts.length > 1) {
                         $(idEnd).val(timeParts[1].trim());
-                       
+
                     }
                     $.uniform.update();
                 } catch (ex) {
@@ -373,7 +385,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
 
                 //TODO: how do we validate open house the data?
                 var obj = {};
-               
+
                 if (formData["OpenHouseDate"]) {
                     formData["OpenHouse1Time"] = formData["OpenHouseTimeStart1"] + "-" + formData["OpenHouseTimeEnd1"];
                     formData["OpenHouse"] = 1;
@@ -434,13 +446,13 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
 
                     if (listingResult.OpenHouseTime) {
                         setTimeStartEnd(1, listingResult.OpenHouseTime);
-                    } 
+                    }
                     if (listingResult.OpenHouseTime2) {
                         setTimeStartEnd(2, listingResult.OpenHouseTime2);
-                    } 
+                    }
                     if (listingResult.OpenHouseTime3) {
                         setTimeStartEnd(3, listingResult.OpenHouseTime3);
-                    } 
+                    }
                     if (listingResult.OpenHouseTime4) {
                         setTimeStartEnd(4, listingResult.OpenHouseTime4);
 
@@ -580,7 +592,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             var formData = {
                 idlisting: api.getViewCache("idListing"),
                 Channel: api.getViewCache("channel"),
-                Title: api.getViewCache("addressDisplay"),
+                Title: api.getViewCache("lookupTitle"),
                 Thumbnail: api.getViewCache("propertyThumbnail")
             };
             api.appendRecordLookup(formData);
@@ -1379,12 +1391,14 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
         },
 
         generateBrochure: function (e) {
+            this.appendRecordLookup();
             var documentData = $.proxy(this.getDocumentData, this);
             generateBrochure.render(api.getViewCache("listingData"), api.getViewCache("agentContactInfo"), api.getViewCache("agentContactInfoCustom"), documentData(e));
             return false;
         },
 
         orderPrints: function (e) {
+            this.appendRecordLookup();
             var documentData = $.proxy(this.getDocumentData, this);
             orderPrints.render(documentData(e), api.getViewCache("agentContactInfo"));
             return false;

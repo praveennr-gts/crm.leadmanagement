@@ -217,9 +217,13 @@ namespace Gabriels.CRM.LeadManagement
                 shipDetail.city = orderSummary["City"].ToString();
                 shipDetail.state  = orderSummary["State"].ToString();
                 shipDetail.zip = orderSummary["Zip"].ToString();
-
+                
                 //TODO:ask Brian what else should we pass about CRM user...
-                userField[] userData = new userField[] { new userField { name = "Crm User Email", value = LoginUserEmail } };
+                userField[] userData = new userField[]
+                                           {
+                                               new userField {name = "Email", value = orderSummary["E-mail"].ToString()},
+                                               new userField {name = "Phone", value = orderSummary["Phone"].ToString()}
+                                           };
                 
                var transactionRequest = new transactionRequestType
                 {
@@ -232,7 +236,7 @@ namespace Gabriels.CRM.LeadManagement
                     shipTo = shipDetail,
                     userFields = userData
                 };
-
+                
                 var request = new createTransactionRequest { transactionRequest = transactionRequest };
 
                 // instantiate the contoller that will call the service

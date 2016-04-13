@@ -11,9 +11,10 @@
                 api.setViewCache("photos", []);
                 if (options.id > 0) {
                     api.setViewCache("action", "Update");
-                } else {
+                } else if (options.id < 0) {
                     api.setViewCache("action", "Add");
-
+                } else {
+                    api.setViewCache("action", "Detail");
                 }
                 me.render(options);
             });
@@ -23,6 +24,7 @@
 
         events: {
             "click .submit": "processListing",
+            "click .button-delete":"deleteListing",
             "click #btn-addressDetail": "handleBtnAddressDetail"
 
         },
@@ -47,8 +49,10 @@
 
             if (action == "Update") {
                 title = "Edit Listing";
-            } else {
+            } else if (action == "Add") {
                 title = "New Listing";
+            }else {
+                title = "View Details";
             }
 
             var loadGoogleMap = $.proxy(this.loadGoogleMap, this);
@@ -64,18 +68,16 @@
                             filtercontext[key.replace(" ", "").toLowerCase()] = data.Filters[key];
                         }
                     }
-                    
 
-                   
-                        
                     var templateData = $.extend({}, options, {
                         enableMapLookup: api.getViewCache("enableMapLookup"),
                         title: title,
+                        allowUpdate:(data.Listing.AllowUpdate=="Y"),
                         ServiceUrl: data.ServiceUrl
                     }, filtercontext, api.getViewCache("addon").getContactInfo(data.ContactInfo));
-                    
-                    api.setViewCache("ServiceUrl", data.ServiceUrl);
 
+                    api.setViewCache("ServiceUrl", data.ServiceUrl);
+                    
                     $el.html(UIManager.getTemplate({ template: "pocketlistingdetail", data: templateData }));
                     UIManager.formatView(self);
                     showHideAddressDetails("hide");
@@ -162,6 +164,19 @@
 
 
         },
+        deleteListing: function () {
+            api.updatePocketListing({ IdListing: api.getViewCache("idListing"), active:'N' }, function (data) {
+                if (data.Status) {
+                    Growl.success({ title: "Delete Pocket Listing", text: "Success Deleting Pocket Listing" });
+                    window.setTimeout(function () {
+                        UIManager.navigateTo("PocketListingManager");
+                    }, 500);
+                } else {
+                    Growl.error({ title: "Delete Pocket Listing", text: "Error Deleting Pocket Listing" });
+                }
+            });
+            return false;
+        },
         processListing: function () {
             var params = {};
             var form = $("#frmListing");
@@ -181,9 +196,9 @@
                         $("#Address").validationEngine('showPrompt', 'Incomplete property address. Please provide more details to the address field.', 'load');
                         this.showHideAddressDetails("show");
                         return false;
-                    }  
+                    }
                 }
-               
+
                 params = { listinginfo: JSON.stringify(params) };
                 if (api.getViewCache("action") == "Add") {
                     api.addPocketListing(params, function (data) {

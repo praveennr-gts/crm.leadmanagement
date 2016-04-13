@@ -278,9 +278,11 @@
 				        <div id="listingPhotos"></div>
 				    </div>
 				</div>
-					
-				<button class="btn btn-blue submit" >Submit</button>
-				{{#showDeleteButton}}<a class="btn btn-danger button delete" >Delete</a>{{/showDeleteButton}}	
+				
+                {{#allowUpdate}}	
+				    <button class="btn btn-blue submit" >Submit</button>
+				    <button class="btn btn-danger button-delete" >Delete</button>
+                {{/allowUpdate}}	
 				</div>
 			</div>			
 					
