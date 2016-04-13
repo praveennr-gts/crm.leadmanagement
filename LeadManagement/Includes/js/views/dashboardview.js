@@ -590,9 +590,9 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                 },
                 "columns": [
                 { "data": null },
-                { "data": null, "width": "84px" },
-                { "data": null, "width": "300px" },
-                { "data": null, "width": "100px" }
+                { "data": null, "width": "80px" },
+                { "data": null, "width": "254px" },
+                { "data": null, "width": "150px" }
             ], "columnDefs": [
                     { "orderable": false, "targets": [1, 2, 3] }
                 ],
@@ -614,8 +614,8 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                     cityzipstate = cityzipstate.filter(function (p) {
                         return p !== null && p !== "" && typeof (p) !== "undefined";
                     });
-                    listingDetail.push("<strong>" + aData.AddressFormatted + "<br/>" + cityzipstate.join(", ") + "</strong>");
-                    listingDetail.push("<p style='margin-top:10px;'><label class='label label-blue'>" + aData.DecodePropertyType + "</label></p><strong>" + aData.Price + "</strong>" + (aData.Bedroom ? " / " + aData.Bedroom + " bd" : "") + (aData.BathsFull ? " / " + aData.BathsFull + " ba" : ""));
+                    listingDetail.push("<strong>" + aData.AddressFormatted + ", " + cityzipstate.join(", ") + "</strong>");
+                    listingDetail.push("<p style='margin-top:10px;'><label class='label label-blue'>" + aData.DecodePropertyType + "</label> <strong>" + aData.Price + "</strong>" + (aData.Bedroom ? " / " + aData.Bedroom + " bd" : "") + (aData.BathsFull ? " / " + aData.BathsFull + " ba" : "") + "</p>");
 
                     if (aData.OpenHouse.length > 0) {
                         listingDetail.push("<i class='icon-home icon-xsmall' style='color:#6eb056'></i> " + aData.OpenHouse.join("<br/>"));
@@ -626,11 +626,11 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
 
                     var listingAgent = [];
                     for (var j = 0; j < aData.AgentDirectoryEmails.length; j++) {
-                        listingAgent.push(aData.AgentDirectoryNames[j] + "<br/>" + aData.AgentDirectoryEmails[j] + "<br/>");
+                        listingAgent.push("<a href='mailto:" + aData.AgentDirectoryEmails[j] + "' target='_blank' ><i class='icon-envelope'/></a> " + aData.AgentDirectoryNames[j] );
                     }
 
 
-                    $('td:eq(1)', nRow).html(listingDetail.join("<br/>"));
+                    $('td:eq(1)', nRow).html(listingDetail.join(" "));
                     $('td:eq(2)', nRow).html(listingAgent.join("<br/>"));
                 }
             });
