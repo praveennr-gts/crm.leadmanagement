@@ -74,6 +74,7 @@
                         <tr>
                             <th></th>
                             <th><div>Address</div></th>
+                            <th><div>Category</div></th>
                             <th><div>Action</div></th>
                         </tr>
                     </thead>
@@ -88,6 +89,7 @@
                         <th><div>Price</div></th>
                         <th><div>Beds</div></th>
                         <th><div>Baths</div></th>
+                        <th><div>Category</div></th>
                         <th><div>Action</div></th>
                     </thead>
                     {{/isMobile}}

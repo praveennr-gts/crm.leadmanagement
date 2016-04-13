@@ -78,11 +78,12 @@
                     { "data": null, "width": "40px" },
                     { "data": "PropertyThumbnail", "width": "84px" },
                     { "data": "AddrCity" },
-                    { "data": null, "width": "250px" },
+                    { "data": null, "width": "230px" },
                     { "data": "DecodePropertyType", "width": "150px" },
                     { "data": "Price", "width": "150px" },
                     { "data": "Bedroom", "width": "70px" },
                     { "data": "BathsFull", "width": "80px" },
+                    { "data": "Category", "width": "100px" },
                     { "data": null, "width": "100px" }
                 ],
                 "columnDefs": [
@@ -141,6 +142,7 @@
                 "columns": [
                     { "data": null, "width": "40px" },
                     { "data": "AddressDisplay" },
+                    { "data": "Category" },
                     { "data": null, "width": "70px" }
                 ],
                 "rowCallback": function (nRow, aData) {
@@ -175,7 +177,7 @@
                 $('td:eq(2)', nRow).html(contactInfo.join());
                 //TODO: ask Brian should we disable the details button if allowUpdate = false?
                 actionhtml = "<button class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + aData.IdListing + "'><i class='icon-book'></i></button>";
-                $('td:eq(2)', nRow).html(actionhtml);
+                $('td:eq(3)', nRow).html(actionhtml);
                 $(nRow).find(".tip").tooltip("destroy").tooltip();
             } else {
 
@@ -210,7 +212,7 @@
                     actionhtml = "<a href='" + detailUrl + "' class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + idPocketListing + "'><i class='icon-book'></i></a> ";
                     actionhtml += " <button class='tip btn btn-gold btn-listing-detail' title='" + title + "' data-id='" + aData.IdListing + "'><i class='icon-edit'></i></button>";
 
-                    $('td:eq(8)', nRow).html(actionhtml);
+                    $('td:eq(9)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
                 }
 
