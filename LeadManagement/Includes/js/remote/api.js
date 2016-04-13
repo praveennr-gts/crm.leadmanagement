@@ -30,7 +30,7 @@ define(['config'], function (config) {
         apiRequest("/ajax/processPayment.aspx", "ProcessPrintBrochurePayment", params, callback);
     };
     api.calculatePrintOrderAmount = function (formData, callback) {
-        var params = $.extend({ }, formData);
+        var params = $.extend({}, formData);
         apiRequest("/ajax/processPayment.aspx", "CalculatePrintOrderAmount", params, callback);
     };
     api.addListingDocument = function (formData, callback) {
@@ -1089,9 +1089,15 @@ define(['config'], function (config) {
             });
         }
     };
+    
     api.sendFeedback = function (comments, callback) {
         apiRequest("/ajax/user.aspx", "SendFeedback", { "comments": comments }, callback);
     };
+    
+    api.getUserAdminSSOLoginToken = function(callback) {
+        apiRequest("/ajax/user.aspx", "GetUserAdminSSOLoginToken",{},  callback);
+    };
+    
     api.getUtilityServiceContext = function (formData, callback) {
         if (!cache.UtilityServiceContext) {
             apiRequest("/ajax/user.aspx", "GetUtilityServiceContext", {}, function (response) {
@@ -1595,21 +1601,21 @@ define(['config'], function (config) {
 
     //-----------------------END REALPLUS----------------------------------------------------------
 
-    function apiUpload(params, filedata, callback) {
+
+    api.apiUpload = function (params, filedata, callback) {
         $.ajax({
-            url: 'UploadHandler.ashx?' + $.param(params),
+            //url: 'UploadHandler.ashx?' + $.param(params),
+            url: 'http://localhost:9411/processZillowTechConnectNotification',
             type: 'POST',
             data: filedata,
             dataType: 'json',
-            processData: false,
-            contentType: false,
             success: function (response) {
                 callback(response);
             }
         }).error(function (err, ajaxOptions, thrownError) {
-            //file upload error handler
+            console.log(err);
         });
-    }
+    };
 
     function apiDeserialize(result) {
         var start = new Date().getTime();

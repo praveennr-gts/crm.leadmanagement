@@ -17,7 +17,9 @@
                 template += "_" + options.platform;
             else {
                 if (options["UserDetail"])
-                    options = $.extend({}, options, { "enableMessageCenter": (config.enableMessageCenter && options.UserDetail.UserType == "Broker"), "AdminMode": (options.UserDetail.UserType == "Broker"), "TemplateHeaderLogo": options.UserDetail.TemplateHeaderLogo });
+                    options = $.extend({}, options, { "enableMessageCenter": (config.enableMessageCenter && options.UserDetail.UserType == "Broker"),
+                                                      "enableAdminV4SSO": (config.enableAdminV4SSO && options.UserDetail.UserType == "Broker"), "AdminMode": (options.UserDetail.UserType == "Broker"), "TemplateHeaderLogo": options.UserDetail.TemplateHeaderLogo
+                    });
             }
 
             this.$el.html(UIManager.getTemplate({ template: template, data: options }));

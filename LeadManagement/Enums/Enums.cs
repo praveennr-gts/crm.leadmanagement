@@ -264,7 +264,8 @@
         DeleteListingDocument,
        ProcessPrintBrochurePayment,
         CalculatePrintOrderAmount,
-        EnhanceListing
+        EnhanceListing,
+        GetUserAdminSSOLoginToken
     }
 
     

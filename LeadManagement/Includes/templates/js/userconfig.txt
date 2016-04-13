@@ -30,6 +30,8 @@
 'enableListingEnhancement':false,
 'enableListingNotes' : false,
 'enableListingDocumentPrintOrder':false,
+'enableMassEmailAudit':false,
+'enableAdminV4SSO':false,
 		templates:{}
 	};
     config = $.extend({ }, config, {{{options}}});

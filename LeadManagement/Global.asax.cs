@@ -28,6 +28,7 @@ namespace Gabriels.CRM.LeadManagement
             LeadManagementHelper.FileServiceUrl = HttpContext.Current.IsDebuggingEnabled ? "http://localhost:9411" : LeadManagementHelper.GetEnvironmentVariable("FileServiceUrl");
             LeadManagementHelper.EmailServiceUrl = LeadManagementHelper.GetEnvironmentVariable("EmailServiceUrl");
             LeadManagementHelper.XcelerateConnectUrl = LeadManagementHelper.GetEnvironmentVariable("XcelerateConnectUrl");
+            LeadManagementHelper.AdminV4SSOUrl = LeadManagementHelper.GetEnvironmentVariable("AdminV4SSOUrl");
             try
             {
 

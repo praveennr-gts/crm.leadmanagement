@@ -1,8 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Mail;
+using System.Text;
 using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
@@ -298,6 +300,72 @@ namespace LeadManagement.Includes.ajax
                         List<KeyValuePair<string, int>> types = curLoginUser.GetCustomerDocumentTypes();
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = true, Data = new { customerDocumentTypes = types.ToArray() } });
                         break;
+                    }
+                case PageAction.GetUserAdminSSOLoginToken:
+                    {
+
+                        String url = "http://" + LeadManagementHelper.AdminV4SSOUrl + "/SSOProvider.ashx";
+                        
+                        String postData = "provider=xcelerate"+
+                                          "&action=getToken"+
+                                          "&username=" + curLoginUser.Email + 
+                                          "&email=" + curLoginUser.Email + 
+                                          "&idAccountGroup=" + curLoginUser.IdAccountGroup + 
+                                          "&idAccount=" + curLoginUser.IdAccount + 
+                                          "&idWebsite=" + curLoginUser.Website.IdWebsite;
+                        url +=  "?" + postData;
+                        HttpWebRequest httpWReq = (HttpWebRequest)WebRequest.Create(url);
+
+                        httpWReq.UserAgent = "Xcelerate";
+                        httpWReq.Timeout = 300000;
+                        httpWReq.Method = "GET";
+                       
+                        try
+                        {
+                           
+
+                            HttpWebResponse response = (HttpWebResponse)httpWReq.GetResponse();
+                            string adminV4SSOToken = response.GetResponseHeader("Token");
+                            string adminV4SSOBaseUrl = response.GetResponseHeader("BaseUrl");
+
+                            if(String.IsNullOrEmpty(adminV4SSOToken) || string.IsNullOrEmpty(adminV4SSOBaseUrl))
+                            {
+                                returnValue =
+                                   LeadManagementHelper.Serialize(new ProcessActionResult()
+                                   {
+                                       Status = false,
+                                       Message = "Error.",
+                                       Data = null
+                                   });
+                                
+                            }else
+                            {
+                                string ssoredirecturl = adminV4SSOBaseUrl +
+                                                        "/realestate-listings?&SSO=true&SSOProvider=xcelerate&SSOToken=" +
+                                                        adminV4SSOToken;
+                                returnValue =
+                                    LeadManagementHelper.Serialize(new ProcessActionResult()
+                                    {
+                                        Status = true,
+                                        Message = "",
+                                        Data = new { ssoredirecturl = ssoredirecturl }
+                                    });
+                            }
+                           
+                        }
+                        catch (Exception ex)
+                        {
+                            ExceptionLogger.LogException(new CRMException(String.Format("AdminV4SSOLogin error {0} for {1}", url, postData), ex));
+                            returnValue =
+                                    LeadManagementHelper.Serialize(new ProcessActionResult()
+                                    {
+                                        Status = false,
+                                        Message = "Error.",
+                                        Data = null
+                                    });
+                        }
+                        break;
+                        
                     }
                     
 

@@ -28,7 +28,9 @@
         'allowAgentAccessBrokerListings': false,
         'enableListingEnhancement': false,
         'enableListingNotes': false,
-        'enableListingDocumentPrintOrder':false,
+        'enableListingDocumentPrintOrder': false,
+        'enableMassEmailAudit': false,
+        'enableAdminV4SSO':false,
         'templates' : []
     };
     return config;

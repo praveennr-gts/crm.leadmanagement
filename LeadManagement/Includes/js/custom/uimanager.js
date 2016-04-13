@@ -34,7 +34,7 @@
             $("#breadcrumbs .breadcrumb-button a").last().find(".breadcrumb-label").text(label);
         }
     };
-    
+
     UIManager.formatView = function (view) {
         view.$(".uniform").uniform();
         view.$(".chzn-select").select2();
@@ -209,7 +209,21 @@
             modal.modal("show");
         });
 
-        $("#Profile").on("click", function () {
+        $("#admin4sso").on("click", function () {
+            console.log("click");
+            api.getUserAdminSSOLoginToken(function (result) {
+                if (result.Status) {
+                    window.open(result.Data.ssoredirecturl);
+                    //should we show successful authentication?
+                } else {
+                    Growl.error({
+                        title: "Admin Login Error",
+                        text: "User Login failed. Please retry."
+                    });
+                }
+            });
+        });
+        $("#Profile ").on("click", function () {
 
             api.getUserDetail(function (result) {
 
