@@ -29,7 +29,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         me.moveFirst(me.agentData, me.agentDataCustom);
 
         me.edit = (edit != undefined) ? true : false; //true when editing a document created with generate brochure
-        me.editData = edit; 
+        me.editData = edit;
 
         var modal = UIManager.loadModal('modal-brochure',
             {
@@ -52,25 +52,25 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         });
 
         //if (!modal.loaded) {
-            if (me.edit) {
-                modal.on('shown.bs.modal', function () {
-                    me.initializeStepTwoEdit(); //we need to wait for modal content to be shown, so we can scale the document
-                });
-            } else {
-                me.selectStep();
-                me.privateTemplates();
-                me.bindEvents();
-                me.selectDocumentType();
-            }
+        if (me.edit) {
+            modal.on('shown.bs.modal', function () {
+                me.initializeStepTwoEdit(); //we need to wait for modal content to be shown, so we can scale the document
+            });
+        } else {
+            me.selectStep();
+            me.privateTemplates();
+            me.bindEvents();
+            me.selectDocumentType();
+        }
         //}
     };
 
     //TODO: rdumitrescu see if we can define these as modalDefaults
-    generateBrochure.loadDefaultValues = function(){
+    generateBrochure.loadDefaultValues = function () {
         var me = this;
         var defaults = {
-            menu: [{ option: "Header", class: "option-header" }, { option: "Image", class: "option-images" }, { option: "Text", class: "option-text"  },
-                   { option: "Agent", class: "option-agent"   }, { option: "Footer", class: "option-footer"}, { option: "Theme", class: "option-theme"}],
+            menu: [{ option: "Header", class: "option-header" }, { option: "Image", class: "option-images" }, { option: "Text", class: "option-text" },
+                   { option: "Agent", class: "option-agent" }, { option: "Footer", class: "option-footer" }, { option: "Theme", class: "option-theme"}],
             steps: [{ value: "Select document type" }, { value: "Customize document" }, { value: "Print/Email document"}],
             Step: { currentStep: 0 }, //set first step to 0 as default  
             StepOne: { currentDocument: 0, enableNext: false, selectedDocumentType: '' }, //enableNext is true if user can proceed to the next step
@@ -196,7 +196,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         });
 
         me.modal.find(".js-next-step").on('click', function () {
-            me.StepOne.enableNext == true && me.Step.currentStep == 0 && me.loadTemplate(), 
+            me.StepOne.enableNext == true && me.Step.currentStep == 0 && me.loadTemplate(),
             me.StepTwo.enableNext == true && me.Step.currentStep == 1 && me.triggerMenuClick(2);
         });
 
@@ -236,7 +236,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         me.bindActionButtonEvent();
     };
 
-    generateBrochure.bindNextButtonEvent = function(){
+    generateBrochure.bindNextButtonEvent = function () {
         var me = this;
 
         me.modal.find(".js-subheader-item").on('click', function () {
@@ -251,17 +251,18 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         });
     };
 
-    generateBrochure.bindActionButtonEvent = function(){
+    generateBrochure.bindActionButtonEvent = function () {
         var me = this;
 
         me.modal.find(".js-preview-print").on('click', function () { me.printableFlyer() }),
         me.modal.find(".js-download-pdf").on('click', function () { me.downloadPdf() }),
+         me.modal.find(".js-view-pdf").on('click', function () { me.downloadPdf(true) }),
         me.modal.find(".js-save-document").on('click', function () { me.saveDocument() }),
         me.modal.find(".js-email-pdf").on('click', function () { me.emailPdf() }),
-        me.modal.find(".js-share-pdf").on('click', function (e) { /*if (e.target !== this) return; me.sharePdf();*/});
+        me.modal.find(".js-share-pdf").on('click', function (e) { /*if (e.target !== this) return; me.sharePdf();*/ });
     };
 
-    generateBrochure.loadTemplate = function(){
+    generateBrochure.loadTemplate = function () {
         var me = this;
 
         var p = me.modal.find(".js-preloader");
@@ -276,7 +277,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             .done(function (data, textStatus, jqxhr) {
                 me.template = template;
                 p.removeClass('active'); //hide loader overlay
-                if(me.edit) {
+                if (me.edit) {
                     me.selectStep(1); //jump to step 2
                 } else {
                     me.triggerMenuClick(1); //go to the next step
@@ -572,7 +573,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             me.template.addData != undefined ? me.template.addData(me, data) : this.addData();
             me.StepTwo.visited = true;
 
-            if (me.edit){
+            if (me.edit) {
                 //bind event for the next button 
                 me.modal.find(".js-next-step").on('click', function () {
                     if ((me.StepTwo.enableNext == true && me.Step.currentStep == 1)) {
@@ -602,12 +603,12 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         me.itemDescription = me.modal.find(".js-select-type[active=true]").text().replace(/\s+/g, ' ').trim();
     };
 
-    generateBrochure.initializeStepTwoEdit = function(){
+    generateBrochure.initializeStepTwoEdit = function () {
         //this is similar to initializeStepTwo - we edit saved documents instead of creating new ones
         var me = this;
 
         me.currentTemplateId = me.editData.IdDocumentTemplate;
-        me.StepTwo.visited = me.navigationCreated = false ; 
+        me.StepTwo.visited = me.navigationCreated = false;
         me.paginationCurrentPage = me.lastKnownHeight = '';
         me.StepOne.enableNext = true;
         me.modal.find(".js-next-step").removeClass("disabled");
@@ -616,7 +617,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
         var p = me.modal.find(".js-preloader");
         p.addClass('active');
-        me.loadTemplate();        
+        me.loadTemplate();
     };
 
     generateBrochure.bindEditButtonEvent = function () {
@@ -1077,23 +1078,32 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             }
         });
     };
+    
+    generateBrochure.downloadPdf = function (viewInBrowser) {
 
-    generateBrochure.downloadPdf = function () {
+        viewInBrowser = viewInBrowser || false;
         var me = this;
         var title = getListingTitle();
         var content = me.getBrochureContent();
-
+        
         api.processPdfBrochure({ "content": encodeURIComponent(content),
             title: title.join("-"),
             pdfsettings: JSON.stringify(generateBrochure.template.pdfsettings) //!IMPORTANT stringify
         }, $(".js-download-pdf > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (response) {
 
             if (response.Status) {
+
                 api.getUtilityServiceContext({}, function (data) {
-                    $("<iframe/>").attr({
-                        src: data.ServiceUrl + "/pdf/" + response.Data,
-                        style: "visibility:hidden;display:none"
-                    }).appendTo('body');
+                    if (viewInBrowser) {
+                        var url = data.ServiceUrl + "/viewPdf?file=" + response.Data;
+                        window.open(url);
+                    } else {
+                        $("<iframe/>").attr({
+                            src: data.ServiceUrl + "/pdf/" + response.Data,
+                            style: "visibility:hidden;display:none"
+                        }).appendTo('body');
+                    }
+
                 });
             } else {
                 //TODO for Radu: Add exclamation mark to the right of the bottom panel and display the error message.
@@ -1101,7 +1111,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         });
     };
 
-    generateBrochure.saveDocument = function(){
+    generateBrochure.saveDocument = function () {
         //this method handles both saving a new document and updating an old one
         var me = this;
 
@@ -1113,7 +1123,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             documentMetaData: (me.edit) ? me.editData.DocumentMetaData : JSON.stringify({ 'itemDescription': me.itemDescription, 'pages': me.template.pdfsettings['page-count'], 'pdfsettings': me.template.pdfsettings })
         };
 
-        var callback = function(data) {
+        var callback = function (data) {
             if (data.Status) {
                 Growl.success({ title: "Success", text: data.Message });
                 //close modal
@@ -1126,10 +1136,10 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             };
         };
         if (me.edit) {
-            $.extend(params, {iddocument: me.editData.IdDocument});
+            $.extend(params, { iddocument: me.editData.IdDocument });
             api.updateListingDocument(params, callback);
-        } else { 
-            $.extend(params, {idlisting: me.listingData.IdListing});
+        } else {
+            $.extend(params, { idlisting: me.listingData.IdListing });
             api.addListingDocument(params, callback);
         }
     };
@@ -1285,19 +1295,19 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             wineberry = '#4F1E42';
 
         switch (layout) {
-            //marine blue  
+            //marine blue      
             case "0":
                 backgroundModifier.attr("bgcolor", blue).css("background-color", blue);
                 textModifier.css("color", blue);
                 borderModifier.css("border-color", blue);
                 break;
-            //burgundy  
+            //burgundy      
             case "1":
                 backgroundModifier.attr("bgcolor", burgundy).css("background-color", burgundy);
                 textModifier.css("color", burgundy);
                 borderModifier.css("border-color", burgundy);
                 break;
-            //wine berry  
+            //wine berry      
             case "2":
                 backgroundModifier.attr("bgcolor", wineberry).css("background-color", wineberry);
                 textModifier.css("color", wineberry);
@@ -1320,12 +1330,12 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         };
 
         switch (websiteId) {
-            //DBSIRBlue  
+            //DBSIRBlue      
             case 288:
                 color = '#002349';
                 changeColor();
                 break;
-            //BHHS 
+            //BHHS     
             case 514:
             case 530:
                 color = '#4F1E42';
@@ -1515,19 +1525,19 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         el.attr("document-type", me.StepOne.selectedDocumentType);
     };
 
-    generateBrochure.font = function(font, remote){
-        if (font != undefined){
+    generateBrochure.font = function (font, remote) {
+        if (font != undefined) {
             var html = '';
-            for (i=0; i<font.length; i++){
-                var url = document.location.origin + '/includes/js/templates/fonts/'+ font[i].file;
-                html += ('@font-face {font-family: "'+font[i].name+'"; src: url("'+url+'");}');
+            for (i = 0; i < font.length; i++) {
+                var url = document.location.origin + '/includes/js/templates/fonts/' + font[i].file;
+                html += ('@font-face {font-family: "' + font[i].name + '"; src: url("' + url + '");}');
             };
             return html;
         }
     };
 
     //helper functions
-    generateBrochure.getBrochureContent = function() {
+    generateBrochure.getBrochureContent = function () {
         var me = this;
         var content = '';
         var html = $(".js-main-table:visible").html();
@@ -1537,7 +1547,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             '<head>' +
                 '<link href="http://fonts.googleapis.com/css?family=Open+Sans:400italic,700italic,400,700" rel="stylesheet" type="text/css">' +
                 '<style type="text/css">' +
-                    me.font(me.template.fonts) + 
+                    me.font(me.template.fonts) +
                     'table {font-family: "Open Sans", Helvetica, Garamond, sans-serif}' +
                     'body {margin:0px; padding: 0px;}' +
                 '</style>' +
@@ -1564,7 +1574,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
         //this is available for template 013 for now but it can be used for other templates as well
         //refactor in order to avoid specifying template name
-        if (id == "013" || id == "012" || id == "014" || id == "016" || id == "019" || id == "219" || id == "213"|| id == "221") {
+        if (id == "013" || id == "012" || id == "014" || id == "016" || id == "019" || id == "219" || id == "213" || id == "221") {
             var template;
             $.ajax({
                 url: "/includes/js/templates/components/" + id + ".txt?v=2.0.1",

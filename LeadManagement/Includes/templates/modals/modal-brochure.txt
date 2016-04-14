@@ -630,7 +630,7 @@
                     	<!--<div class="title">Output options:</div>-->
                     	<div id="pdfRendered"></div>
                     	<div class="output-options">
-                    		<button type="button" class="btn btn-default js-view-pdf" disabled>View PDF<span/></button>
+                    		<button type="button" class="btn btn-default js-view-pdf" >View PDF<span/></button>
                     		<button type="button" class="btn btn-default js-email-pdf" disabled>Email PDF</button>
                     		<button type="button" class="btn btn-primary js-download-pdf">Download PDF<span/></button>
                     		<button type="button" class="btn btn-default js-preview-print">View Proof</button>
