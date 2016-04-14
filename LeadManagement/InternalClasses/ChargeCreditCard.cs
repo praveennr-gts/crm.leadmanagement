@@ -224,7 +224,9 @@ namespace Gabriels.CRM.LeadManagement
                                                new userField {name = "Email", value = orderSummary["E-mail"].ToString()},
                                                new userField {name = "Phone", value = orderSummary["Phone"].ToString()}
                                            };
-                
+                customerAddressType billto = new customerAddressType
+                                                 {firstName = orderSummary["Name"].ToString() , lastName = orderSummary["Name"].ToString()};
+
                var transactionRequest = new transactionRequestType
                 {
                     transactionType = transactionTypeEnum.authCaptureTransaction.ToString(),    //charge the card
@@ -234,9 +236,10 @@ namespace Gabriels.CRM.LeadManagement
                     tax = t,
                     shipping = s,
                     shipTo = shipDetail,
-                    userFields = userData
+                    userFields = userData,
+                    billTo = billto
                 };
-                
+            
                 var request = new createTransactionRequest { transactionRequest = transactionRequest };
 
                 // instantiate the contoller that will call the service
