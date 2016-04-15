@@ -182,6 +182,8 @@ namespace Gabriels.CRM.LeadManagement
         List<KeyValuePair<string, string>> GetReferralAgents();
 
         List<ListingDocument> GetListingDocuments(string Idlisting);
+
+        List<PrintOrder> GetPrintOrders();
     }
 
     

@@ -141,9 +141,9 @@
                      My Private
                  </a>
              </li>
-              <li>
+             <li>
                  <a data-ref="dbofflinelistingmanager" data-id="DBPrivate" >
-                    DB Private
+                     DB Private
                  </a>
              </li>
              <li>
@@ -176,6 +176,15 @@
                 
          </ul>
      </li>
+     {{#enableListingDocumentPrintOrder}}
+     <li>
+         <span class="glow"></span>
+         <a data-ref="printmanager">
+             <i class="icon-print icon-2x"></i>
+             <span>Print Orders</span>
+         </a>
+     </li>
+     {{/enableListingDocumentPrintOrder}}
      <li class="dark-nav">
             <span class="glow"></span>
             <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Marketing">

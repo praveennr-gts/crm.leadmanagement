@@ -566,6 +566,11 @@ namespace Gabriels.CRM.LeadManagement
             return ListingDocumentController.GetListingDocuments(Idlisting);
         }
 
+        public List<PrintOrder> GetPrintOrders()
+        {
+            return PrintController.GetPrintOrders(IdAccount, IdAccountGroup, UserType == UserType.Agent ? IdUser : null);
+        }
+
         protected List<AgentInfo> GetAgentsByBrokerEndecaId(string BrokerEndecaId)
         {
 
@@ -2694,7 +2699,18 @@ namespace Gabriels.CRM.LeadManagement
                                    };
 
                         #endregion
+                      
+#region Case UpdatePrintOrderStatus
 
+                    case PageAction.UpdatePrintOrderStatus:
+                        status = PrintController.UpdatePrintOrderStatus(Parameters.GetInt("IdPrintOrder"));
+                        return new ProcessActionResult
+                                   {
+                                       Status = status,
+                                       Message = (status) ? "Print order was resent" : "Error resending print order"
+                                   };
+
+                        #endregion
                         #region Case UpdateDeal
 
                     case PageAction.UpdateDeal:

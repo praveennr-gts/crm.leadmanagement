@@ -153,13 +153,22 @@
             </ul>
         </li>
         {{#enableContactManager}}
-        <li>
-            <span class="glow"></span>
-            <a data-ref="contactmanager">
-                <i class="icon-phone icon-2x"></i>
-                <span>Contacts</span>
-            </a>
-        </li>
+ 	    <li>
+ 	        <span class="glow"></span>
+ 	        <a data-ref="contactmanager">
+ 	            <i class="icon-phone icon-2x"></i>
+ 	            <span>Contacts</span>
+ 	        </a>
+ 	    </li>
+         {{#enableListingDocumentPrintOrder}}
+         <li>
+             <span class="glow"></span>
+             <a data-ref="printmanager">
+                 <i class="icon-print icon-2x"></i>
+                 <span>Print Orders</span>
+             </a>
+         </li>
+         {{/enableListingDocumentPrintOrder}}
         {{/enableContactManager}}
         <li class="dark-nav">
             <span class="glow"></span>

@@ -93,6 +93,7 @@
     <Content Include="ajax\misc.aspx" />
     <Content Include="ajax\mobile.aspx" />
     <Content Include="ajax\notifications.aspx" />
+    <Content Include="ajax\printorders.aspx" />
     <Content Include="ajax\processPayment.aspx" />
     <Content Include="ajax\reports.aspx" />
     <Content Include="ajax\serviceproviders.aspx" />
@@ -658,6 +659,7 @@
     <Content Include="Includes\js\views\offlinelistingmanagerview.js" />
     <Content Include="Includes\js\views\pocketlistingdetailview.js" />
     <Content Include="Includes\js\views\pocketlistingmanagerview.js" />
+    <Content Include="Includes\js\views\printmanagerview.js" />
     <Content Include="Includes\js\views\realplusleadmanagerview.js" />
     <Content Include="Includes\js\views\realplusleaddetailview.js" />
     <Content Include="Includes\js\views\dealdetailview.js" />
@@ -830,6 +832,7 @@
     <Content Include="Includes\templates\offlinelistingmanager.txt" />
     <Content Include="Includes\templates\pocketlistingdetail.txt" />
     <Content Include="Includes\templates\pocketlistingmanager.txt" />
+    <Content Include="Includes\templates\printmanager.txt" />
     <Content Include="Includes\templates\realplusleadmanager.txt" />
     <Content Include="Includes\templates\realplusleaddetail.txt" />
     <Content Include="Includes\templates\dealdetail.txt" />
@@ -928,6 +931,10 @@
       <DependentUpon>notifications.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="ajax\printorders.aspx.cs">
+      <DependentUpon>printorders.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
     <Compile Include="ajax\processPayment.aspx.cs">
       <DependentUpon>processPayment.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -1010,6 +1017,7 @@
     <Compile Include="InternalClasses\MessageQueueItem.cs" />
     <Compile Include="InternalClasses\MyPortfolioUser.cs" />
     <Compile Include="InternalClasses\NotificationController.cs" />
+    <Compile Include="InternalClasses\PrintController.cs" />
     <Compile Include="InternalClasses\PropertyWebsite.cs" />
     <Compile Include="InternalClasses\ReportController.cs" />
     <Compile Include="InternalClasses\ReportData.cs" />

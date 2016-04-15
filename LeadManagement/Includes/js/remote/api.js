@@ -21,8 +21,15 @@ define(['config'], function (config) {
     api.getViewCache = function (key) {
         return cache[key];
     };
-
-
+    //---------------------------PRINT ORDERS-------------------------------------------
+    api.getPrintOrders = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/printOrders.aspx", "ViewAll", params, callback);
+    };
+    api.updatePrintOrderStatus = function(formData, callback) {
+        var params = $.extend({ }, formData);
+        apiRequest("/ajax/printOrders.aspx", "UpdatePrintOrderStatus", params, callback);
+    };
     //---------------------------LISTING DOCUMENTS-------------------------------------------
     api.processPrintBrochurePayment = function (formData, callback) {
         var params = $.extend({}, formData);
@@ -1089,15 +1096,15 @@ define(['config'], function (config) {
             });
         }
     };
-    
+
     api.sendFeedback = function (comments, callback) {
         apiRequest("/ajax/user.aspx", "SendFeedback", { "comments": comments }, callback);
     };
-    
-    api.getUserAdminSSOLoginToken = function(callback) {
-        apiRequest("/ajax/user.aspx", "GetUserAdminSSOLoginToken",{},  callback);
+
+    api.getUserAdminSSOLoginToken = function (callback) {
+        apiRequest("/ajax/user.aspx", "GetUserAdminSSOLoginToken", {}, callback);
     };
-    
+
     api.getUtilityServiceContext = function (formData, callback) {
         if (!cache.UtilityServiceContext) {
             apiRequest("/ajax/user.aspx", "GetUtilityServiceContext", {}, function (response) {

@@ -265,7 +265,8 @@
        ProcessPrintBrochurePayment,
         CalculatePrintOrderAmount,
         EnhanceListing,
-        GetUserAdminSSOLoginToken
+        GetUserAdminSSOLoginToken,
+        UpdatePrintOrderStatus
     }
 
     

@@ -142,7 +142,15 @@
                 {{/enablePocketListing}}
             </ul>
         </li>
-       
+        {{#enableListingDocumentPrintOrder}}
+         <li>
+             <span class="glow"></span>
+             <a data-ref="printmanager">
+                 <i class="icon-print icon-2x"></i>
+                 <span>Print Orders</span>
+             </a>
+         </li>
+         {{/enableListingDocumentPrintOrder}}
         <li class="dark-nav">
             <span class="glow"></span>
             <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Campaigns">
