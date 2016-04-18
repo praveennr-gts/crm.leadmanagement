@@ -398,6 +398,7 @@ namespace LeadManagement.Includes.ajax
 
                     #endregion
                 #region Property Website Logic
+                    
                 case PageAction.GetPropertyWebsite:
                     {
                         string idListing = ActionParameters.GetString("idlisting");
@@ -405,9 +406,9 @@ namespace LeadManagement.Includes.ajax
                         {
                             idListing = idListing.Replace("-offline", "").Replace("-expired", "");
                             PropertyWebsite propertWebsite = curLoginUser.GetPropertyWebsite(idListing);
-                            
-                            returnValue =
-                            LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { propertyWebsite = propertWebsite }, Message = "", Status = (propertWebsite.ProcessStatus != -1) });
+                            List<KeyValuePair<int, string>> themes = curLoginUser.GetPropertyWebsiteThemes();
+                                returnValue =
+                            LeadManagementHelper.Serialize(new ProcessActionResult { Data = new {themes=themes.ToArray(),  propertyWebsite = propertWebsite }, Message = "", Status = (propertWebsite.ProcessStatus != -1) });
                         }
                         
                         break;

@@ -267,7 +267,9 @@ namespace LeadManagement.Includes.ajax
                         int processStatus = ActionParameters.GetInt("ProcessStatus");
                         bool createDedicatedDomain = ActionParameters.GetBool("createDedicatedDomain");
                         string domainName = ActionParameters.GetString("domainName");
-
+                        int idTemplate = ActionParameters.Exists("IdTemplate")
+                                             ? ActionParameters.GetInt("IdTemplate")
+                                             : -1;
                         if (!String.IsNullOrEmpty(idListing))
                         {
                             int idPropertyWebsite = ActionParameters.GetInt("IdPropertyWebsite") > 0 ?
@@ -289,7 +291,11 @@ namespace LeadManagement.Includes.ajax
                                 //----------------------------------------------------------------------------------------------------
                                 string propertyWebsiteUrl = curLoginUser.PropertyWebsiteURL;
                                 string serviceurl = propertyWebsiteUrl + idListing;
-                                
+                               
+                                if(idTemplate > 0)
+                                {
+                                    serviceurl += "&IdTemplate=" + idTemplate;
+                                }
                                 if(listingType==4) //offline listing
                                 {
                                     serviceurl = propertyWebsiteUrl + idListing + "-offline";
@@ -301,6 +307,7 @@ namespace LeadManagement.Includes.ajax
                                     {
                                         serviceurl += "&recreate=1";
                                     }
+
                                     HttpWebRequest httpWReq = (HttpWebRequest)WebRequest.Create(serviceurl);
                                     httpWReq.Timeout = 300000;
                                     httpWReq.Method = "GET";

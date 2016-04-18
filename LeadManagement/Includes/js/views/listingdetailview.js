@@ -1270,16 +1270,23 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             api.getPropertyWebsite({ idlisting: idListing }, function (response) {
                 //if (response.Status) {
                 var siteData = response.Data.propertyWebsite;
-
+                var themes = response.Data.themes;
+                var enableThemes = false;
+                if (themes.length > 0) {
+                    enableThemes = true;
+                }
                 modal = UIManager.loadModal(
                          "modal-property-website",
-                         $.extend({}, { title: "Property Website", IdListing: idListing, DisplayAddress: dispAddress, DomainName: domainSuggested }, siteData),
+                         $.extend({}, { themes: themes, enableThemes: enableThemes, title: "Property Website", IdListing: idListing, DisplayAddress: dispAddress, DomainName: domainSuggested }, siteData),
                          {},
                          function (formData, modalComplete) {
                              showSiteStatusSection({ ProcessStatus: 0 });
                              appendRecordLookup();
-
-                             api.createPropertyWebsite($.extend({}, { listingtype: api.getViewCache("listingType"), idlisting: idListing, createDedicatedDomain: modal.find(".icheck").prop('checked'), domainName: modal.find("#domainname").val() }, siteData), function (data) {
+                             var params = $.extend({}, {  listingtype: api.getViewCache("listingType"), idlisting: idListing, createDedicatedDomain: modal.find(".icheck").prop('checked'), domainName: modal.find("#domainname").val() }, siteData);
+                             if (enableThemes) {
+                                 params = $.extend({}, params, {IdTemplate: modal.find("#IdTemplate").val()});
+                             }
+                             api.createPropertyWebsite(params, function (data) {
                                  showSiteStatusSection(data.Data.propertyWebsite, data.Data.Message);
                              });
                          });

@@ -571,6 +571,34 @@ namespace Gabriels.CRM.LeadManagement
             return PrintController.GetPrintOrders(IdAccount, IdAccountGroup, UserType == UserType.Agent ? IdUser : null);
         }
 
+        public List<KeyValuePair<int, string>> GetPropertyWebsiteThemes()
+        {
+            List<KeyValuePair<int, string>> themes = new List<KeyValuePair<int, string>>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdWebsite", this.Website.IdWebsite)
+                                           };
+            try
+            {
+                DataSet dsThemes = DbHelperSQL.RunProcedure("usp_Listing_GetPropertyWebsiteTheme", parameters, "themes");
+                if (dsThemes != null  && dsThemes.Tables.Count > 0 && dsThemes.Tables[0].Rows.Count > 0)
+                {
+
+                    themes.AddRange(from DataRow record in dsThemes.Tables[0].Rows
+                                    select new KeyValuePair<int, string>(Convert.ToInt32(record["IdPropertyWebsiteTheme"]),
+                                                              Convert.ToString(record["ThemeName"].ToString())));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetPropertyWebsiteThemes  Error IdWebsit {0} ", this.Website.IdWebsite), ex));
+
+            }
+
+            return themes;
+        }
+
         protected List<AgentInfo> GetAgentsByBrokerEndecaId(string BrokerEndecaId)
         {
 
@@ -712,6 +740,8 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ListingController.GetPropertyWebsite(IdListing);
         }
+
+       
         public int CreatePropertyWebsite(string IdListing)
         {
             return ListingController.CreatePropertyWebsite(IdListing);

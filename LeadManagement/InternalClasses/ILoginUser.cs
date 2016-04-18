@@ -184,6 +184,8 @@ namespace Gabriels.CRM.LeadManagement
         List<ListingDocument> GetListingDocuments(string Idlisting);
 
         List<PrintOrder> GetPrintOrders();
+
+        List<KeyValuePair<int, string>> GetPropertyWebsiteThemes();
     }
 
     

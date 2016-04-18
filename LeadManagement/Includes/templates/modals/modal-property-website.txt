@@ -8,8 +8,20 @@
           <div class="modal-body">
                 <div data-status="NO_SITE" class="website-status">
                     No property website for {{IdListing}} - {{DisplayAddress}} exists.
-                    Please click Create to generate website. 
-					<div class="row" style="margin-top:10px;">
+                    Please click Create to generate website.
+                     {{#enableThemes}} 
+                        <div class="row" style="margin-top:10px;">
+                            <div class="col-lg-4 form-group">
+                          
+                                <select class="uniform" name="IdTemplate" id="IdTemplate">
+                                    {{#themes}}
+                                        <option value="{{Key}}">{{Value}}</option>
+                                    {{/themes}}
+                                </select>
+                            </div>
+                        </div> 
+                    {{/enableThemes}} 
+                    <div class="row" style="margin-top:10px;">
                         <div class="col-lg-12">
                             <input type="checkbox" class="icheck"  />
                             <label class="text-info">Dedicated Domain</label>
