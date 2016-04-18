@@ -1,0 +1,118 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
+using System.Text.RegularExpressions;
+using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.LeadCore.Utilities;
+
+namespace Gabriels.CRM.LeadManagement
+{
+  public static class PrintController
+    {
+
+        #region UpdatePrintOrderStatus
+
+        public static bool UpdatePrintOrderStatus(int IdPrintOrder)
+        {
+
+
+            List<SqlParameter> parameters = new List<SqlParameter>
+                                                {
+                                                    new SqlParameter("@IdPrintOrder", IdPrintOrder)
+
+                                                };
+            SqlParameter processstatus = new SqlParameter
+                                             {
+                                                 ParameterName = "@ProcessStatus",
+                                                 SqlDbType = SqlDbType.SmallInt,
+                                                 Value = 0
+                                             };
+            parameters.Add(processstatus);
+
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_Utility_UpdateListingPrintOrderStatus", parameters.ToArray(),
+                                         out rowsAffected);
+                return (rowsAffected > 0);
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(
+                        String.Format("PrintController UpdatePrintOrderStatus  Error - IdPrintOrder [{0}]", IdPrintOrder),
+                        ex));
+
+            }
+            return false;
+
+        }
+
+        #endregion
+
+        #region GetPrintOrders
+
+        public static List<PrintOrder> GetPrintOrders(int IdAccount, int IdAccountGroup, string IdUser)
+        {
+            List<PrintOrder> orders = new List<PrintOrder>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAgent", IdUser),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@IdAccount", IdAccount)
+                                            };
+            try
+            {
+                DataSet dsorders = DbHelperSQL.RunProcedure("usp_Listing_GetPrintOrder", parameters, "orders");
+                if (dsorders != null)
+                {
+                    orders.AddRange(from DataRow record in dsorders.Tables[0].Rows select new PrintOrder(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(
+                        String.Format("GetPrintOrders {0}-{1}-{2} Error ", IdAccount, IdAccountGroup,
+                                      String.IsNullOrEmpty(IdUser) ? "" : IdUser), ex));
+
+            }
+            return orders;
+        }
+        #endregion
+    }
+
+   
+
+
+public class PrintOrder{
+        public int IdPrintOrder { get; set; }
+        public string IdPrintOrderDisplay { get; set; }
+        public int ProcessStatus { get; set; }
+        public string TransactionAmount { get; set; }
+        public int IdDocument { get; set; }
+        public string IdListing { get; set; }
+        public string DocumentContent { get; set; }
+        public string DocumentName { get; set; }
+        public string Date { get; set; }
+        
+        public PrintOrder(DataRow Record)
+        {
+            IdPrintOrder = Convert.ToInt32(Record["IdPrintOrder"]);
+            ProcessStatus = Convert.ToInt32(Record["ProcessStatus"]);
+            IdPrintOrderDisplay = Convert.ToString(Record["IdPrintOrderDisplay"]);
+            TransactionAmount = Convert.ToString(Record["TransactionAmount"]);
+            IdDocument = Convert.ToInt32(Record["IdDocument"]);
+            DocumentContent = Convert.ToString(Record["DocumentContent"]);
+            DocumentName = Convert.ToString(Record["DocumentName"]);
+            Date = Convert.ToDateTime(Record["DateCreated"]).ToShortDateString();
+            IdListing = Convert.ToString(Record["IdListing"]);
+        }
+
+
+    }
+}
