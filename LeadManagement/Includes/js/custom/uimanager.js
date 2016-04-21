@@ -227,7 +227,7 @@
         $("#Profile ").on("click", function () {
 
             api.getUserDetail(function (result) {
-                console.log($.extend(result, { isAdmin: result.UserType == "Broker" }, config, { allowGoogleSync: (result.allowGoogleSync && result.UserType != "Broker") }));
+                
                 var modal = UIManager.loadModal(
                     'modal-profile',
                     $.extend(result, { isAdmin: result.UserType == "Broker" }, config, { allowGoogleSync: (result.allowGoogleSync && result.UserType != "Broker") }),
