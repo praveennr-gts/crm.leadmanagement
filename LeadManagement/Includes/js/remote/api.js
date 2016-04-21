@@ -1222,6 +1222,10 @@ define(['config'], function (config) {
         params = $.extend({}, params);
         apiRequest("/ajax/user.aspx", "GetTeamAgentsByTeamId", params, callback);
     };
+    api.deleteTeam = function(formData, callback)
+    {var params = $.extend({}, formData);
+        apiRequest("/ajax/user.aspx", "DeleteTeam", params, callback);
+    }
     api.getTeams = function (callback) {
         //todo - IMPLEMENT CACHING MAKE SURE THE FORCERELOAD IS SENT FROM TEAMS PAGE...
         apiRequest("/ajax/user.aspx", "GetTeams", {}, callback);

@@ -99,7 +99,27 @@ namespace Gabriels.CRM.LeadManagement
 
         }
         #endregion
+        #region Delete
+        public static bool DeleteTeam(int IdTeam)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdTeam", IdTeam)
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_DeleteAgentTeam", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("DeleteTeam {0}", IdTeam), ex));
+            }
+            return false;
 
+        }
+        #endregion
         public static List<AgentInfo> GetTeamAgentsByTeamId(int IdTeam)
         {
             // either one parameter is null - if you pass idlisting the files would be retrieved for idlisting

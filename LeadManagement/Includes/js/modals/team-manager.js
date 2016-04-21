@@ -11,11 +11,11 @@
             } else {
                 initAgents = agents;
             }
-            
+
             var modal = UIManager.loadModal(
                 "modal-team",
                 { initagents: initAgents },
-                { "Name": "", title:"Add Team"  },
+                { "Name": "", title: "Add Team" },
                 function (formData, modalComplete) {
                     //lets get idAgentList
                     var idAgentList;
@@ -24,11 +24,11 @@
                     });
 
                     var params = $.extend(formData, { "IdAgentList": idAgentList.join(",") });
-                   
+
                     api.createTeam(params, function (result) {
                         if (result.Status) {
-                        modalComplete(result);
-                        callback();
+                            modalComplete(result);
+                            callback();
                         }
 
                     });
@@ -45,30 +45,30 @@
 
     };
 
-    teamManager.showEditTeamEditor = function (idTeam, teamName, callback) {
-        api.getAgentsByIdTeam({ idTeam: idTeam }, function (result) {
-           
-            api.getAgents(function (response) {
+    teamManager.showEditTeamEditor = function(idTeam, teamName, callback) {
+        api.getAgentsByIdTeam({ idTeam: idTeam }, function(result) {
+
+            api.getAgents(function(response) {
                 agents = $.extend([], response);
                 if (agents.length > 100) {
                     initAgents = agents.slice(0, 100);
                 } else {
                     initAgents = agents;
                 }
-                
+
                 var modal = UIManager.loadModal(
                     "modal-team",
                     { initagents: initAgents },
-                    { "Name": teamName, title:"Edit Team" },
-                    function (formData, modalComplete) {
+                    { "Name": teamName, title: "Edit Team" },
+                    function(formData, modalComplete) {
                         var idAgentList;
-                        idAgentList = $.map(modal.find(".agents .tag.agent"), function (ele) {
+                        idAgentList = $.map(modal.find(".agents .tag.agent"), function(ele) {
                             return $(ele).data("id");
                         });
 
-                        var params = $.extend(formData, { "IdAgentList": idAgentList.join(","), "IdTeam":idTeam });
-                       
-                        api.updateTeam(params, function (result) {
+                        var params = $.extend(formData, { "IdAgentList": idAgentList.join(","), "IdTeam": idTeam });
+
+                        api.updateTeam(params, function(result) {
                             if (result.Status) {
                                 modalComplete(result);
                                 callback();
@@ -82,9 +82,9 @@
                     initModal(modal);
                     modal.find(".modal-dialog").addClass("team-modal");
                 }
-                var preselectContact = function (teamAgents) {
+                var preselectContact = function(teamAgents) {
                     // create & append contacts to contact list
-                    var rec = agents.filter(function (ele, ind) {
+                    var rec = agents.filter(function(ele, ind) {
                         for (var i = 0; i < teamAgents.length; i++) {
                             if (ele.Key == teamAgents[i]) {
                                 return true;
@@ -95,7 +95,7 @@
                     $(addMoreTags(rec)).find(".add").removeClass("add").addClass("remove").find("i").removeClass("icon-circle-arrow-right").addClass("icon-remove-sign").end().parent(".tag").appendTo("#agent .agents");
 
                     // update array contacts
-                    agents = agents.filter(function (ele, ind) {
+                    agents = agents.filter(function(ele, ind) {
                         for (var i = 0; i < teamAgents.length; i++) {
                             if (ele.Key == teamAgents[i]) {
                                 return false;
@@ -105,7 +105,7 @@
                     });
 
                     // update ui contact list
-                    modal.find("#idagents > .agent").each(function (ind) {
+                    modal.find("#idagents > .agent").each(function(ind) {
                         for (var i = 0; i < initAgents.length; i++) {
                             if ($(this).data("id") == teamAgents[i]) {
                                 $(this).remove();
@@ -121,8 +121,20 @@
                 modal.modal("show");
             });
         });
-    }
-
+    };
+    teamManager.showDeleteTeamEditor = function (idTeam, teamName, callback) {
+        var params = $.extend({}, { idTeam: idTeam });
+        var modal = UIManager.loadModal('modal-delete', { "title": "Delete Team", prompt: "Delete '" + teamName + "' ?" }, {},
+                function (formData, modalComplete) {
+                    api.deleteTeam(params, function (result) {
+                        modalComplete(result);
+                        if (result.Status) {
+                            callback();
+                        }
+                    });
+                }, true);
+        modal.modal("show");
+    };
     function initModal(modal) {
 
 
@@ -221,7 +233,7 @@
             } else {
                 modal.find(".btn-submit").removeClass("disabled");
             }
-            
+
         });
 
 

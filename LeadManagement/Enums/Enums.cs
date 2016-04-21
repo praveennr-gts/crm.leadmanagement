@@ -267,7 +267,8 @@
         EnhanceListing,
         GetUserAdminSSOLoginToken,
         UpdatePrintOrderStatus,
-        UpdateDripEmailStatus
+        UpdateDripEmailStatus,
+        DeleteTeam
     }
 
     

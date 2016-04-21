@@ -24,6 +24,7 @@
         events: {
             "click #btnAdd": "createTeam",
             "click .btn-edit": "editTeam",
+            "click .btn-delete": "deleteTeam",
             "keyup .js-search-team": "searchTeam"
         },
 
@@ -62,6 +63,13 @@
             var getTeams = $.proxy(this.getTeams, this);
 
             teamManager.showEditTeamEditor(id, name, getTeams);
+        },
+        deleteTeam: function (e) {
+            var id = $(e.currentTarget).data("id");
+            var name = $(e.currentTarget).data("title");
+            var getTeams = $.proxy(this.getTeams, this);
+
+            teamManager.showDeleteTeamEditor(id, name, getTeams);
         },
         searchTeam: function (e) {
             var text = $(e.target).val().toLowerCase();

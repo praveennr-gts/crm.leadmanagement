@@ -1236,7 +1236,19 @@ namespace Gabriels.CRM.LeadManagement
                         };
 
 
-                    #endregion  
+                    #endregion 
+                    #region Case DeleteTeam
+                    case PageAction.DeleteTeam:
+                        status = TeamController.DeleteTeam(Parameters.GetInt("IdTeam"));
+                        return new ProcessActionResult
+                        {
+                            Data = null,
+                            Status = status,
+                            Message = status ? "Error Deleting Team" : "Success Deleting Team"
+                        };
+
+
+                    #endregion
 
                     #region Case AddServiceProvider
                     case PageAction.AddServiceProvider:

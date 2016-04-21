@@ -130,11 +130,9 @@ namespace LeadManagement.Includes.ajax
                     }
                 case PageAction.CreateTeam:
                 case PageAction.UpdateTeam:
+                case PageAction.DeleteTeam:
                         returnValue = LeadManagementHelper.Serialize(curLoginUser.ProcessAction(Action, ActionParameters));
                         break;
-                
-                 
-               
                 #endregion
                 #region User
                 case PageAction.Detail:
