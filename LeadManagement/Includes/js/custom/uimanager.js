@@ -90,7 +90,7 @@
             "templatemanagerview": "Template Manager",
             "widgetmanagerview": "Widget Manager",
             "usermanagerview": "User Manager",
-            "printmanagerview":"Print Manager"
+            "printmanagerview": "Print Manager"
         };
 
         if (viewname.toLowerCase().indexOf("customer") > -1 && id && id.toLowerCase().indexOf("vendor") > -1) {
@@ -227,10 +227,10 @@
         $("#Profile ").on("click", function () {
 
             api.getUserDetail(function (result) {
-
+                console.log($.extend(result, { isAdmin: result.UserType == "Broker" }, config, { allowGoogleSync: (result.allowGoogleSync && result.UserType != "Broker") }));
                 var modal = UIManager.loadModal(
                     'modal-profile',
-                    $.extend(result, { isAdmin: result.UserType == "Broker" }, config),
+                    $.extend(result, { isAdmin: result.UserType == "Broker" }, config, { allowGoogleSync: (result.allowGoogleSync && result.UserType != "Broker") }),
                     { password: "", LeadRoutingEnabled: result.LeadRoutingEnabled, IdNotificationPreference: result.IdNotificationPreference },
                     function (formData, modalComplete) {
                         if ($("#txtPassword").val().length > 0 && $("#txtPassword").val().length < 7) {
