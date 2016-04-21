@@ -90,8 +90,9 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                         });
 
                         $("#dataListing").html(listinghtml);
-
-                        if (config.enableListingImpression && showingPermissions == PermissionsEnum.FULL) {
+                       
+                        if (config.enableListingImpression && (adminOrListingAgent || options.allowAgentAccessBrokerListings)) {
+                            console.log("getting listing impressions");
                             getListingImpressions(2); //initial mode...monthly impression data
                         }
 
@@ -1227,7 +1228,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                         {
 
                             var websiteUrl = modal.find("a[name='WebsiteUrl']").first();
-                            
+
                             var unbrandedUrl = "";
                             if (siteData.DedicatedDomain) {
                                 websiteUrl.attr("href", "http://" + siteData.DedicatedDomain);
@@ -1249,7 +1250,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                                 websiteUrl.attr("href", "http://" + siteData.WebsiteUrl);
                                 websiteUrl.text(siteData.WebsiteUrl);
                                 unbrandedUrl = "http://" + siteData.WebsiteUrl + "/?unbranded";
-                               
+
                             }
 
                             api.getViewCache("addon").addWebsiteUrlUnbrandedLink(unbrandedUrl);

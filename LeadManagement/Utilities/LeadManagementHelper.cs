@@ -20,6 +20,7 @@ namespace Gabriels.CRM.LeadManagement
         public int IdWebsite;
         public string WebsiteUrl;
         public string WebsiteName;
+        public string WebsiteDisplayName;
         public Website(int IdWeb, string WebUrl, string WebName)
         {
             IdWebsite = IdWeb;
@@ -258,7 +259,8 @@ namespace Gabriels.CRM.LeadManagement
                 {
                     IdWebsite = Int32.Parse(row["IdWebsite"].ToString()),
                     WebsiteUrl = row["WebsiteUrl"].ToString(),
-                    WebsiteName = websitename
+                    WebsiteName = websitename,
+                    WebsiteDisplayName = row["WebsiteName"].ToString()
                 };
             }
 
