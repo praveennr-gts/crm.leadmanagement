@@ -26,7 +26,19 @@ namespace LeadManagement.Includes.ajax
 
             switch (Action)
             {
+                #region ApproveReject
+                case PageAction.UpdateDripEmailStatus:
+                    {
+                        int processStatus = Convert.ToInt32(ActionParameters.GetInt("ProcessStatus"));
+                        bool statusApproved = CampaignController.UpdateDripEmailStatus(ActionParameters.GetInt("IdDripEmail"), processStatus);
+                        actionResult = new ProcessActionResult { Status = statusApproved };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                
+                #endregion
                 #region ViewAll
+
                 case PageAction.ViewAll:
                     {
                         if(type == CampaignType.ListingSearch)

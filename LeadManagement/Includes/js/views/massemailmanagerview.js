@@ -64,9 +64,47 @@
                 "order": [[1, 'desc']],
                 "rowCallback": function (nRow, aData) {
                     //aData.PublicAccessToken
+                    var displayStatus = [];
+                    var csscls = [];
+                    var status = (aData.ProcessStatus == 100 && aData.ScheduledDateTime != "") ? 110 : aData.ProcessStatus;
+                    switch (status) {
+                        case 0:
+                            displayStatus.push("Queued");
+                            csscls.push("default");
+                            break;
+                        case 1:
+                            displayStatus.push("Completed");
+                            csscls.push("default");
+                            break;
+                        case 2:
+                            displayStatus.push("Processing");
+                            csscls.push("default");
+                            break;
+                        case 10:
+                            displayStatus.push("Scheduled");
+                            csscls.push("blue");
+                            break;
+                        case 100:
+                            displayStatus.push("Pending Review");
+                            csscls.push("warning");
+                            break;
+                        case 110:
+                            displayStatus.push("Scheduled");
+                            csscls.push("blue");
+                            displayStatus.push("Pending Review");
+                            csscls.push("warning");
+                            break;
+                    }
+                    var statusDisplay = "";
+                    for (var i = 0; i < displayStatus.length; i++) {
+                        statusDisplay += " <div class='pull-right'><span  class='label label-" + csscls[i] + "'>" + displayStatus[i] + "</span></div>";
+                    }
+                    $('td:eq(0)', nRow).html(aData.Name + statusDisplay);
+                    //$('td:eq(0)', nRow).html(aData.Name + '<span class="pull-right label label-blue">' + aData.ScheduleStatus + '</span> ' + ' <span class="pull-right label label-warning">' + aData.PendingStatus + '</span>');
+
                     var openedratio = ((aData.EmailOpened / aData.EmailSent) * 100).toFixed();
                     var clickedratio = ((aData.EmailClicked / aData.EmailSent) * 100).toFixed();
-                    $('td:eq(0)', nRow).html(aData.Name + '<span class="pull-right label label-blue">' + aData.ScheduleStatus + '</span>');
+
                     $('td:eq(2)', nRow).html('<div class="progress tip" title="' + aData.EmailOpened + ' Opened, ' + aData.EmailClicked + ' Clicked"><div class="progress-bar progress-blue" data-percent="' + openedratio + '" style="width: ' + openedratio + '%"></div><div class="progress-bar progress-orange" data-percent="' + clickedratio + '" style="width: ' + clickedratio + '%"></div></div><div class="stats-label">' + (aData.EmailSent) + ' Sent</div>');
 
                     var actionhtml = "<button class='tip btn-massemail-detail btn btn-blue' title='Details' data-id='" + aData.Id + "'><i class='icon-book'></i></button>";

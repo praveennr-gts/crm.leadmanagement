@@ -67,7 +67,29 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         #endregion
-
+        #region UpdateDripEmailStatus - approve/reject
+        public static bool UpdateDripEmailStatus(int IdDripEmail, int ProcessStatus)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdDripEmail", IdDripEmail),
+                                                new SqlParameter("@ProcessStatus",ProcessStatus)
+                                            };
+           
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_Utility_UpdateDripEmailStatus", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Update Drip Status (approve or reject) {0}", IdDripEmail), ex));
+            }
+            return false;
+            
+        }
+        #endregion
         #region Update Campaign
         /// <summary>
         /// updates Campaign Name

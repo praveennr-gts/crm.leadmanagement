@@ -26,8 +26,8 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/printOrders.aspx", "ViewAll", params, callback);
     };
-    api.updatePrintOrderStatus = function(formData, callback) {
-        var params = $.extend({ }, formData);
+    api.updatePrintOrderStatus = function (formData, callback) {
+        var params = $.extend({}, formData);
         apiRequest("/ajax/printOrders.aspx", "UpdatePrintOrderStatus", params, callback);
     };
     //---------------------------LISTING DOCUMENTS-------------------------------------------
@@ -700,6 +700,11 @@ define(['config'], function (config) {
     //------------------------------end LISTINGS details showings and instructions------------
 
     //---------------------------------CAMPAIGNS-------------------------------------------
+    api.updateDripEmailStatus = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/campaigns.aspx", "UpdateDripEmailStatus", params, callback);
+    };
+   
     api.addDripMarketingCampaign = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/campaigns.aspx", "AddDripMarketingCampaign", params, callback);

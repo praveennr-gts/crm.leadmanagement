@@ -40,8 +40,8 @@
 {{/isMobile}}
 
 <div class="container" id="massEmailInfo">
-    <div class="action-nav-normal action-nav-line">
-        <div class="row action-nav-row">
+    <div>
+        <div class="row">
             <div class="col-sm-5">
                 <div class="box" style="text-align: left">
                     <div class="box-header">
@@ -67,58 +67,72 @@
                             </label>
                             {{value}}
                             {{/groups}} 
-                        </div>                        
+                        </div> 
+                        <div>
+                            <label>
+                                Status:
+                            </label>
+                            {{#wrappedStatus}}{{{CampaignStatus}}}{{/wrappedStatus}}
+                            {{#showApproveRejectButtons}}
+                            <i class="icon-cog" id="btnConfirmApproveReject" style="cursor: pointer; font-size: 1.8em;"></i>
+                            {{/showApproveRejectButtons}}
+                        </div>                      
                         <!--
-                        <div class="row social-count">
-                            <div class="col-md-2">
-                                <i class="icon-facebook icon-2x"></i>
-                                <span id="facebook"></span>                                
+                            <div class="row social-count">
+                                <div class="col-md-2">
+                                    <i class="icon-facebook icon-2x"></i>
+                                    <span id="facebook"></span>                                
+                                </div>
+                                <div class="col-md-2">
+                                    <i class="icon-twitter icon-2x"></i>
+                                    <span id="twitter"></span>                             
+                                </div>
+                                <div class="col-md-2">
+                                    <i class="icon-linkedin icon-2x"></i>
+                                    <span id="linkedin"></span>   
+                                </div>
+                                <div class="col-md-2">
+                                    <i class="icon-google-plus icon-2x"></i>
+                                    <span id="googleplus"></span>
+                                </div>
+                                <div class="col-md-2">
+                                    <i class="icon-pinterest icon-2x"></i>
+                                    <span id="pinterest"></span>
+                                </div>                            
                             </div>
-                            <div class="col-md-2">
-                                <i class="icon-twitter icon-2x"></i>
-                                <span id="twitter"></span>                             
-                            </div>
-                            <div class="col-md-2">
-                                <i class="icon-linkedin icon-2x"></i>
-                                <span id="linkedin"></span>   
-                            </div>
-                            <div class="col-md-2">
-                                <i class="icon-google-plus icon-2x"></i>
-                                <span id="googleplus"></span>
-                            </div>
-                            <div class="col-md-2">
-                                <i class="icon-pinterest icon-2x"></i>
-                                <span id="pinterest"></span>
-                            </div>                            
-                        </div>
-                        -->
+                            -->
                         <div style="text-align:right;">
+                            
                             <button class="btn btn-blue" id="btnViewCampaign" data-token="{{token}}">View Campaign</button>   
                         </div>  
                     </div>
                 </div>
             </div>
-            <div class="col-sm-3 action-nav-button">
-                <a class="email-sent" data-email="{{#wrapped}}{{total}}{{/wrapped}}" data-value="{{total}}">                
-                {{total}}<span>Emails Sent Totally</span>       
-                </a>
-                <span class="label label-green"><i class="icon-ok"></i></span>
-            </div>
-            <div class="col-sm-2 action-nav-button">
-                <a class="email-opened" data-email="{{#wrapped}}{{opened}}{{/wrapped}}" data-value="{{opened}}">{{opened}}<span>Emails Opened</span></a>
-                <span class="label label-green"><i class="icon-ok"></i></span>
-            </div>
-            <div class="col-sm-2 action-nav-button">
-                <a class="email-clicked" data-email="{{#wrapped}}{{clicked}}{{/wrapped}}" data-value="{{clicked}}">{{clicked}}<span>Email Clicked</span></a>
-                <span class="label label-green"><i class="icon-ok"></i></span>
-            </div>
-            <div class="col-sm-2 action-nav-button">
-                <a class="email-bounced" data-email="{{#wrapped}}{{bounced}}{{/wrapped}}" data-value="{{bounced}}">{{bounced}}<span>Emails Bounced</span></a>
-                <span class="label label-green"><i class="icon-ok"></i></span>
-            </div>
-            <div class="col-sm-2 action-nav-button">
-                <a class="email-unsubscribed" data-email="{{#wrapped}}{{unsubscribed}}{{/wrapped}}" data-value="{{unsubscribed}}">{{unsubscribed}}<span>Emails Unsubscribed</span></a>
-                <span class="label label-green"><i class="icon-ok"></i></span>
+            <div class="col-sm-7 action-nav-normal action-nav-line">
+                <div class="row action-nav-row">
+                    <div class="col-sm-6 action-nav-button">
+                        <a class="email-sent" data-email="{{#wrapped}}{{total}}{{/wrapped}}" data-value="{{total}}">                
+                            {{total}}<span>Emails Sent Totally</span>       
+                        </a>
+                        <span class="label label-green"><i class="icon-ok"></i></span>
+                    </div>
+                    <div class="col-sm-3 action-nav-button">
+                        <a class="email-opened" data-email="{{#wrapped}}{{opened}}{{/wrapped}}" data-value="{{opened}}">{{opened}}<span>Emails Opened</span></a>
+                        <span class="label label-green"><i class="icon-ok"></i></span>
+                    </div>
+                    <div class="col-sm-3 action-nav-button">
+                        <a class="email-clicked" data-email="{{#wrapped}}{{clicked}}{{/wrapped}}" data-value="{{clicked}}">{{clicked}}<span>Email Clicked</span></a>
+                        <span class="label label-green"><i class="icon-ok"></i></span>
+                    </div>
+                    <div class="col-sm-3 action-nav-button">
+                        <a class="email-bounced" data-email="{{#wrapped}}{{bounced}}{{/wrapped}}" data-value="{{bounced}}">{{bounced}}<span>Emails Bounced</span></a>
+                        <span class="label label-green"><i class="icon-ok"></i></span>
+                    </div>
+                    <div class="col-sm-3 action-nav-button">
+                        <a class="email-unsubscribed" data-email="{{#wrapped}}{{unsubscribed}}{{/wrapped}}" data-value="{{unsubscribed}}">{{unsubscribed}}<span>Emails Unsubscribed</span></a>
+                        <span class="label label-green"><i class="icon-ok"></i></span>
+                    </div>
+                </div>
             </div>
         </div>   
         

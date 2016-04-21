@@ -6,7 +6,8 @@ namespace Gabriels.CRM.LeadManagement
     {
         #region Fields and Properties
 
-        public string ScheduleStatus { get; set; }
+        public int ProcessStatus { get; set; }
+        public string ScheduledDateTime { get; set; }
         public string PublicAccessToken { get; set; } //for social share link 
 
         #endregion
@@ -20,7 +21,8 @@ namespace Gabriels.CRM.LeadManagement
 
         public MassEmailCampaign(DataRow Record):base(Record, CampaignType.MassEmail)
         {
-           ScheduleStatus = (Record.Table.Columns.Contains("ScheduleStatus") ) ? Convert.ToString(Record["ScheduleStatus"]):"";
+           ProcessStatus = Convert.ToInt32(Record["ProcessStatus"]);
+           ScheduledDateTime = (Record.Table.Columns.Contains("ScheduledDateTime")) ? Convert.ToString(Record["ScheduledDateTime"]) : "";
            PublicAccessToken = (Record.Table.Columns.Contains("PublicAccessToken")) ? Convert.ToString(Record["PublicAccessToken"]) : "";
         }
 

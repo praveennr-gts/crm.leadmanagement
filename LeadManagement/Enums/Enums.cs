@@ -266,7 +266,8 @@
         CalculatePrintOrderAmount,
         EnhanceListing,
         GetUserAdminSSOLoginToken,
-        UpdatePrintOrderStatus
+        UpdatePrintOrderStatus,
+        UpdateDripEmailStatus
     }
 
     

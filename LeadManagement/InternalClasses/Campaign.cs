@@ -77,6 +77,7 @@ namespace Gabriels.CRM.LeadManagement
        public string IdContactGroups { get; set; }
        public string IdTagGroups { get; set; }
        public int ProcessStatus { get; set; }
+       public string ScheduledDateTime { get; set; }
        public string DateCreated { get; set; }
 
        public string CampaignName { get; set; }
@@ -92,6 +93,7 @@ namespace Gabriels.CRM.LeadManagement
            IdContactGroups = (Record.Table.Columns.Contains("IdContactGroups")) ? Convert.ToString(Record["IdContactGroups"]) : "";
            IdTagGroups = (Record.Table.Columns.Contains("IdTagGroups")) ? Convert.ToString(Record["IdTagGroups"]) : "";
            ProcessStatus = (Record.Table.Columns.Contains("ProcessStatus")) ? Convert.ToInt32(Record["ProcessStatus"]) : 0;
+           ScheduledDateTime = (Record.Table.Columns.Contains("ScheduledDateTime")) ? Convert.ToString(Record["ScheduledDateTime"]) : "";
            DateCreated = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToString(Record["DateCreated"]) : "";
            CampaignName = (Record.Table.Columns.Contains("CampaignName")) ? Convert.ToString(Record["CampaignName"]) : "";
            CampaignEmailSubject = (Record.Table.Columns.Contains("CampaignEmailSubject")) ? Convert.ToString(Record["CampaignEmailSubject"]) : "";

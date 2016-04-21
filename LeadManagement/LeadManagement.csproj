@@ -771,6 +771,7 @@
     <Content Include="Includes\templates\modals\modal-add-deal.txt" />
     <Content Include="Includes\templates\modals\modal-add-drip.txt" />
     <Content Include="Includes\templates\modals\modal-add-event.txt" />
+    <Content Include="Includes\templates\modals\modal-approve-reject.txt" />
     <Content Include="Includes\templates\modals\modal-delete.txt" />
     <Content Include="Includes\templates\modals\modal-edit-content.txt" />
     <Content Include="Includes\templates\modals\modal-listing-enhancement.txt" />

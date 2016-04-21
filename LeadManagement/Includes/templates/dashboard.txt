@@ -187,7 +187,7 @@
                                
                 <div class="col-sm-6 action-nav-button">
                     <a href="javascript:void(0);" id="btn_test">                      
-                        <span>Test Custom Sql Type</span>
+                        <span>Test Custom Function</span>
                     </a>
                     <span class="triangle-button orange"><i class="icon-plus"></i></span>
                 </div>

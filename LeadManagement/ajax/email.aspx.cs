@@ -51,6 +51,7 @@ namespace LeadManagement.Includes.ajax
                                 "",
                                 "",
                                 "",
+                                0,
                                 false);
                            ProcessActionResult result = new ProcessActionResult() { Status = true };
                            Response.Write(LeadManagementHelper.Serialize(result));
@@ -93,7 +94,9 @@ namespace LeadManagement.Includes.ajax
                     string idRecords = String.IsNullOrEmpty(ActionParameters.GetString("idRecords"))
                                                  ? ""
                                                  : ActionParameters.GetString("idRecords");
-
+                    int numberofrecipients = ActionParameters.GetIntOrNull("numberofrecipients") == null
+                                                  ? 0
+                                                  : ActionParameters.GetInt("numberofrecipients");
                     if (ActionParameters.Exists("childContactsOnly"))
                             childContactsOnly = ActionParameters.GetBool("childContactsOnly");
                         
@@ -122,12 +125,19 @@ namespace LeadManagement.Includes.ajax
 
 
                         int campaignId = 0;
+                        
                         if (ActionParameters.Exists("savecampaign") && 
                             ActionParameters.GetString("savecampaign")=="on" &&
                             !String.IsNullOrEmpty(ActionParameters.GetString("campaignname")))
                         {
                             campaignId =
                             curLoginUser.AddMassEmailCampaign(ActionParameters.GetString("campaignname"), body, subject);
+                        }
+                        else if(numberofrecipients > 5 && curLoginUser.Configuration.GetBool("enableMassEmailAudit"))
+                        {
+                            string campaignName = "[" + templateName + "]" + DateTime.Now.ToShortDateString();
+                            campaignId =
+                            curLoginUser.AddMassEmailCampaign(campaignName, body, subject);
                         }
                     string auth_token = curLoginUser.Token;
 
@@ -160,6 +170,7 @@ namespace LeadManagement.Includes.ajax
                                 bcc,
                                 idRecords,
                                 scheduledDateTime,
+                                numberofrecipients,
                                 childContactsOnly);
                     ProcessActionResult result = new ProcessActionResult() { Status = true };
                     Response.Write(LeadManagementHelper.Serialize(result));
@@ -211,13 +222,14 @@ namespace LeadManagement.Includes.ajax
                                             0,
                                             ActionParameters.GetString("SurveyResponse"),
                                             surveyTemplate.Body.Replace("{{SurveyResponse}}",
-                                                                        ActionParameters.GetString("SurveyResponse")),
+                                            ActionParameters.GetString("SurveyResponse")),
                                             surveyTemplate.Subject,
                                             surveyTemplate.DefaultFrom,
                                             surveyTemplate.DefaultCC,
                                             surveyTemplate.DefaultBCC,
                                             "",
                                             "",
+                                            0,
                                             true);
                     ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                     Response.Write(LeadManagementHelper.Serialize(actionResult));
@@ -242,7 +254,8 @@ namespace LeadManagement.Includes.ajax
                                             string CC,
                                             string BCC,
                                             string IdRecords,
-                                            string ScheduledDateTime, 
+                                            string ScheduledDateTime,
+                                            int NumberOfReciepients,
                                             bool IncludeChildrenContactsOnly = false)
         {
             if(!String.IsNullOrEmpty(ScheduledDateTime))
@@ -279,6 +292,10 @@ namespace LeadManagement.Includes.ajax
             if(!String.IsNullOrEmpty(ScheduledDateTime))
             {
                 parameters.Add(new SqlParameter("@ScheduledDateTime", ScheduledDateTime));
+            }
+            if (NumberOfReciepients > 5 && curLoginUser.Configuration.GetBool("enableMassEmailAudit") && Convert.ToInt32(IdCampaign)>0)
+            {
+                parameters.Add(new SqlParameter("@ProcessStatus", 100));
             }
             string parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}',", P.ParameterName, (P.Value!=null)?P.Value.ToString():"null")).ToArray());
             try

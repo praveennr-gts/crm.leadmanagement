@@ -22,12 +22,11 @@
                     if (response.Status) {
                         api.getMassEmailReciepientGroups({ idcampaign: api.getViewCache("id") }, function (responseData) {
                             var result = response.Data.massEmailStats;
-
                             var impressions = response.Data.impressions;
                             var impressionlinks = response.Data.impressionlinks;
                             var impressioncontacts = response.Data.impressioncontacts;
                             var openedContacts = response.Data.opened;
-                            
+
                             var statsdata = {};
 
                             statsdata["Impressions"] = [];
@@ -169,10 +168,13 @@
 
 
                                 // end getting reciepient groups
+                                api.setViewCache("idDripEmail", groups.IdDripEmail);
                                 var data = $.extend({}, options, statsdata,
                                     {
                                         total: total,
                                         CampaignName: groups.CampaignName,
+                                        CampaignStatus: (groups.ProcessStatus == 100 && groups.ScheduledDateTime != '') ? 110 : groups.ProcessStatus,
+                                        showApproveRejectButtons: (groups.ProcessStatus == 100 ? true : false),
                                         CampaignEmailSubject: groups.CampaignEmailSubject,
                                         token: groups.CampaignPublicAccessToken,
                                         opened: opened,
@@ -186,7 +188,51 @@
                                                 text = Math.round(text / total * 100) + "%";
                                                 return text;
                                             };
+                                        },
+                                        wrappedStatus: function () {
+                                            return function (text, render) {
+                                                var status = parseInt(render(text));
+                                                var displayStatus = [];
+                                                var csscls = [];
+
+                                                switch (status) {
+                                                    case 0:
+                                                        displayStatus.push("Queued");
+                                                        csscls.push("default");
+                                                        break;
+                                                    case 1:
+                                                        displayStatus.push("Completed");
+                                                        csscls.push("default");
+                                                        break;
+                                                    case 2:
+                                                        displayStatus.push("Processing");
+                                                        csscls.push("default");
+                                                        break;
+                                                    case 10:
+                                                        displayStatus.push("Scheduled");
+                                                        csscls.push("blue");
+                                                        break;
+                                                    case 100:
+                                                        displayStatus.push("Pending Review");
+                                                        csscls.push("warning");
+                                                        break;
+                                                    case 110:
+                                                        displayStatus.push("Scheduled");
+                                                        csscls.push("blue");
+                                                        displayStatus.push("Pending Review");
+                                                        csscls.push("warning");
+                                                        break;
+                                                }
+
+                                                var statusDisplay = "";
+                                                for (var i = 0; i < displayStatus.length; i++) {
+                                                    statusDisplay += " <span id='status' class='label label-" + csscls[i] + "' >" + displayStatus[i] + "</span>";
+                                                }
+
+                                                return statusDisplay;
+                                            };
                                         }
+
                                     });
 
                                 api.setViewCache("totalEmail", total);
@@ -197,15 +243,15 @@
                                 $("#impressions").hide();
                                 $(".contactimpressions").hide();
 
-                                api.getCampaingSocialCounts({ campaignPublicAccessToken: groups.CampaignPublicAccessToken }, function (respData) {
-                                    var socialShareCounts = respData.Data;
-                                    console.log(socialShareCounts);
-                                    $("#facebook").html((socialShareCounts["facebook"] || 0) + " total likes");
-                                    $("#twitter").html((socialShareCounts["twitter"] || 0) + " total tweets");
-                                    $("#linkedin").html((socialShareCounts["linkedin"] || 0) + " total shares");
-                                    $("#pinterest").html((socialShareCounts["pinterest"] || 0) + " total pins");
-                                    $("#googleplus").html((socialShareCounts["googleplus"] || 0) + " total  +1's");
-                                });
+                                /*api.getCampaingSocialCounts({ campaignPublicAccessToken: groups.CampaignPublicAccessToken }, function (respData) {
+                                var socialShareCounts = respData.Data;
+                                console.log(socialShareCounts);
+                                $("#facebook").html((socialShareCounts["facebook"] || 0) + " total likes");
+                                $("#twitter").html((socialShareCounts["twitter"] || 0) + " total tweets");
+                                $("#linkedin").html((socialShareCounts["linkedin"] || 0) + " total shares");
+                                $("#pinterest").html((socialShareCounts["pinterest"] || 0) + " total pins");
+                                $("#googleplus").html((socialShareCounts["googleplus"] || 0) + " total  +1's");
+                                });*/
 
 
                                 $(".easy-pie-chart").easyPieChart({
@@ -233,7 +279,47 @@
             "click .action-nav-button": "emailDetail",
             "click #btnToCSV": "downloadCSV",
             "click #btnViewCampaign": "viewCampaign",
-            "click .rd-impressions": "showContactImpressions"
+            "click .rd-impressions": "showContactImpressions",
+            "click #btnConfirmApproveReject": "showApproveRejectDialog"
+        },
+        showApproveRejectDialog: function () {
+            var processStatus = 0;
+            var me = this;
+            var modal = UIManager.loadModal(
+                'modal-approve-reject',
+                { title: "Pending Review", prompt: "This campaign email is currently pending review. Please review and click 'Approve' or 'Reject' to proceed." },
+                {},
+                function (formData, modalComplete) {
+                    if (formData.submittype == "approve") {
+                        processStatus = 0;
+                        me.render();
+                        UIManager.formatView(me);
+                    }
+                    else {
+                        processStatus = -1;
+                    }
+                    console.log({ IdDripEmail: api.getViewCache("idDripEmail"), "ProcessStatus": processStatus });
+                    var params = { IdDripEmail: api.getViewCache("idDripEmail"), "ProcessStatus": processStatus };
+
+                    api.updateDripEmailStatus(params, function (response) {
+                        if (response.Status) {
+                            console.log(processStatus);
+                            if (processStatus == 0) {
+                                window.setTimeout(function () {
+                                    UIManager.navigateTo("MassEmailDetail", { id: api.getViewCache("id") });
+                                }, 100);
+
+                            } else {
+                                //TODO:Ask Brian
+                                window.setTimeout(function () {
+                                    UIManager.navigateTo("MassEmailManager");
+                                }, 500);
+                            }
+                        }
+                        modalComplete(response);
+                    });
+                });
+            modal.modal("show");
         },
         showContactImpressions: function (e) {
 
@@ -306,13 +392,13 @@
                 $(".contactimpressions").hide();
                 $(".email-clicked .col-sm-3").show();
                 $(".btn-lead-detail").parent().show();
-                
-                if(name=="email-opened") {
+
+                if (name == "email-opened") {
                     $(".contactopen").show();
                 } else {
                     $(".contactopen").show();
                 }
-                
+
             }
 
             var html = $target.find("a").data("email");

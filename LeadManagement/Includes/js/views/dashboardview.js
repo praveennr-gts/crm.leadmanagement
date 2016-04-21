@@ -40,7 +40,8 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
 
             require(["goog!visualization,1,packages:[corechart]"], function () {
                 options = $.extend({}, config, options, { AdminMode: adminMode });
-
+                //
+                //options["test"] = true;
                 $el.html(UIManager.getTemplate({ template: "dashboard", data: options }));
 
                 getUpcomingEvents();
@@ -114,14 +115,73 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
             "click #dashboardTabs li > a": "loadTab",
             "click .events": "loadEvents",
             "click #btnCompleted": "completeEvent",
-            "click #btn_test": "testCustomSqlType"
+            "click #btn_test": "testZillowConnect"//"testCustomSqlType"
 
         },
-//        testCustomSqlType: function () {
-//            api.testTableValueParam(function(response) {
-//                console.log(response);
+//        testZillowConnect: function () {
+//            var contact = {
+//                "Source": "zillow",
+//                "ContactMessage":
+//                {
+//                    "ContactInfo":
+//                        {
+//                            "PartnerAgentIdentifier": "acutter@grouponesir.com",
+//                            "ZillowAgentID": "xgfef23423",
+//                            "ClientGUID": "43523454",
+//                            "ContactName": "Richard Homebuyer",
+//                            "ContactPhone": "949-555-3434",
+//                            "ContactEmail": "richard.homebuyer@gmail.com",
+//                            "ContactMessage": "I am interested in the home at 321 Main Street",
+//                            "ContactDateTime": "2013-02-12T19:20:30+01:00",
+//                            "ZillowAgentProfileURL": "",
+//                            "ZillowAgentWebsiteURL": "http://www.hello.com",
+//                            "Brokerage": "ABC Broker",
+//                            "CommunicationGUID": "123123123123",
+//                            "Test": false,
+//                            "Update": false
+//                        },
+//                    "PropertyInfo":
+//                        {
+//                            "ZillowPropertyURL": "http://www.zillow.com/homedetails/2226-W-DouglasAve-Wichita-KS-67203/77336855_zpid/",
+//                            "MLSNumber": "241434",
+//                            "StreetAddress": "321 Main Street",
+//                            "City": "Irvine",
+//                            "State": "CA",
+//                            "Zip": "92691",
+//                            "Beds": "3",
+//                            "Baths": "1.5",
+//                            "ListingPrice": "499500",
+//                            "ListingStatus": "For Sale",
+//                            "PhotoURL": "http://www.zillow.com/photos/45443543543.jpg"
+//                        },
+//                    "SearchCriteria":
+//                        {
+//                            "City": "Irvine",
+//                            "State": "CA",
+//                            "Zip": "92691",
+//                            "MinBeds": 1,
+//                            "MinBaths": 1,
+//                            "MinPrice": 300000,
+//                            "MaxPrice": 500000,
+//                            "MinSqFt": 1600,
+//                            "MaxSqFt": 2000,
+//                            "MinLotSize": 4000,
+//                            "MaxLotSize": 7000,
+//                            "MinYearBuilt": 1965,
+//                            "MaxYearBuilt": null,
+//                            "PropertyTypes": "SingleFamily,CondoApartment"
+//                        }
+//                }
+//            };
+//            api.apiUpload({}, contact, function (data) {
+//                console.log(data);
 //            });
 //        },
+        //        testCustomSqlType: function () {
+        //            api.testTableValueParam(function(response) {
+        //                console.log(response);
+        //            });
+        //        },
         loadTab: function (e) {
             //TODO: change the logic the click happens before the class is changed...
             var tab = (e) ? $(e.currentTarget).attr("href") : $("#dashboardTabs li.active > a").attr("href");
@@ -626,7 +686,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
 
                     var listingAgent = [];
                     for (var j = 0; j < aData.AgentDirectoryEmails.length; j++) {
-                        listingAgent.push("<a href='mailto:" + aData.AgentDirectoryEmails[j] + "' target='_blank' ><i class='icon-envelope'/></a> " + aData.AgentDirectoryNames[j] );
+                        listingAgent.push("<a href='mailto:" + aData.AgentDirectoryEmails[j] + "' target='_blank' ><i class='icon-envelope'/></a> " + aData.AgentDirectoryNames[j]);
                     }
 
 
