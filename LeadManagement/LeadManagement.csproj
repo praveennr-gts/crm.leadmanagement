@@ -621,6 +621,7 @@
     <Content Include="Includes\js\templates\015.js" />
     <Content Include="Includes\js\templates\016.js" />
     <Content Include="Includes\js\templates\019.js" />
+    <Content Include="Includes\js\templates\020.js" />
     <Content Include="Includes\js\templates\200.js" />
     <Content Include="Includes\js\templates\201.js" />
     <Content Include="Includes\js\templates\202.js" />
@@ -640,7 +641,6 @@
     <Content Include="Includes\js\templates\217.js" />
     <Content Include="Includes\js\templates\218.js" />
     <Content Include="Includes\js\templates\219.js" />
-    <Content Include="Includes\js\templates\221.js" />
     <Content Include="Includes\js\templates\222.js" />
     <Content Include="Includes\js\templates\components\012.txt" />
     <Content Include="Includes\js\templates\components\013.txt" />
@@ -648,9 +648,9 @@
     <Content Include="Includes\js\templates\components\015.txt" />
     <Content Include="Includes\js\templates\components\016.txt" />
     <Content Include="Includes\js\templates\components\019.txt" />
+    <Content Include="Includes\js\templates\components\020.txt" />
     <Content Include="Includes\js\templates\components\213.txt" />
     <Content Include="Includes\js\templates\components\219.txt" />
-    <Content Include="Includes\js\templates\components\221.txt" />
     <Content Include="Includes\js\views\calendarmanagerview.js" />
     <Content Include="Includes\js\views\campaigndetailview.js" />
     <Content Include="Includes\js\views\campaignmanagerview.js" />
@@ -885,9 +885,15 @@
     <Content Include="Includes\templates\themes\009.txt" />
     <Content Include="Includes\templates\themes\010.txt" />
     <Content Include="Includes\templates\themes\011.txt" />
-    <Content Include="Includes\templates\themes\components\sections-003.txt" />
-    <Content Include="Includes\templates\themes\components\sections-006.txt" />
-    <Content Include="Includes\templates\themes\components\sections-common.txt" />
+    <Content Include="Includes\templates\themes\components\sections-003.txt">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Includes\templates\themes\components\sections-006.txt">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Includes\templates\themes\components\sections-common.txt">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
     <Content Include="Includes\templates\themes\style.css" />
     <Content Include="Includes\templates\usermanager.txt" />
     <Content Include="Includes\templates\vendordetail.txt" />
@@ -1208,7 +1214,9 @@
     <None Include="Includes\sass\print.scss" />
     <None Include="Includes\sass\screen.scss" />
     <Content Include="packages.config" />
-    <None Include="Includes\templates\themes\components\themes.json" />
+    <Content Include="Includes\templates\themes\components\themes.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" />
