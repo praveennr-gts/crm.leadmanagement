@@ -53,7 +53,7 @@
                     { "data": "TransactionAmount", "width": "100px" },
                     { "data": "Date", "width": "130px" },
                     { "data": "DocumentName" },
-                    { "data": null, "width": "80px" }
+                    { "data": null, "width": "120px" }
                 ],
                     "columnDefs": [
                     { "orderable": false, "targets": [4] },
@@ -103,9 +103,10 @@
                 }
                 $('td:eq(0)', nRow).html(aData.IdPrintOrderDisplay + " <span class='"+ cssclass +"'>" + displayStatus + "</span>");
                 $('td:eq(1)', nRow).html(formatMoney(aData.TransactionAmount, 2, ".", ",", "$"));
-                $('td:eq(3)', nRow).html("<a href='javascript:void(0)' class='viewproof label label-blue' data-id='" + aData.IdPrintOrder + "'>View</a> " + aData.DocumentName);
+                $('td:eq(3)', nRow).html(aData.DocumentName);
 
-                var actionhtml = "<button class='tip btn btn-blue resend' title='Resend' data-id='" + aData.IdPrintOrder + "'><i class='icon-upload-alt'></i></button>";
+                var actionhtml = "<button class='tip btn btn-blue viewproof' title='View' data-id='" + aData.IdPrintOrder + "'><i class='icon-eye-open'></i></button>" +
+                    " <button class='tip btn btn-blue resend' title='Resend' data-id='" + aData.IdPrintOrder + "'><i class=' icon-retweet'></i></button>";
                 $('td:eq(4)', nRow).html(actionhtml);
                 $(nRow).find(".tip").tooltip("destroy").tooltip();
             },
