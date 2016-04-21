@@ -45,10 +45,8 @@
                 <div data-status="SITE" class="website-status form-group">
                     <label>Website URL:</label>
 						<a name="WebsiteUrl" target="_blank" style="color:#3d94c0; text-decoration:underline"></a>
-                    <br/> 
-                    <label>Website URL (Unbranded):</label>
-						<a name="WebsiteUrlUnbranded" target="_blank" style="color:#3d94c0; text-decoration:underline"></a>
-                    <br/> 
+                    <br/>
+                    <span id="unbranded"></span>
                     <div id="customDomain">
 						<label >Website Url:</label>
 						<a name="InternalUrl" target="_blank" style="color:#3d94c0; text-decoration:underline"></a>

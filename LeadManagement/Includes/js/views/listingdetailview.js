@@ -1227,15 +1227,13 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                         {
 
                             var websiteUrl = modal.find("a[name='WebsiteUrl']").first();
-                            var websiteUrlUnbranded = modal.find("a[name='WebsiteUrlUnbranded']").first();
+                            
+                            var unbrandedUrl = "";
                             if (siteData.DedicatedDomain) {
                                 websiteUrl.attr("href", "http://" + siteData.DedicatedDomain);
                                 websiteUrl.text(siteData.DedicatedDomain);
 
-                                websiteUrlUnbranded.attr("href", "http://" + siteData.DedicatedDomain + "/?unbranded");
-                                websiteUrlUnbranded.text("http://" + siteData.DedicatedDomain + "/?unbranded");
-
-
+                                unbrandedUrl = "http://" + siteData.DedicatedDomain + "/?unbranded";
                                 modal.find("#customDomain").show();
 
                                 var internalUrl = modal.find("a[name='InternalUrl']").first();
@@ -1250,10 +1248,11 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
 
                                 websiteUrl.attr("href", "http://" + siteData.WebsiteUrl);
                                 websiteUrl.text(siteData.WebsiteUrl);
-
-                                websiteUrlUnbranded.attr("href", "http://" + siteData.WebsiteUrl + "/?unbranded");
-                                websiteUrlUnbranded.text("http://" + siteData.WebsiteUrl + "/?unbranded");
+                                unbrandedUrl = "http://" + siteData.WebsiteUrl + "/?unbranded";
+                               
                             }
+
+                            api.getViewCache("addon").addWebsiteUrlUnbrandedLink(unbrandedUrl);
 
                             modal.find("[name='Username']").text(siteData.Username);
                             modal.find("[name='Password']").text(siteData.Password);
@@ -1282,9 +1281,9 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                          function (formData, modalComplete) {
                              showSiteStatusSection({ ProcessStatus: 0 });
                              appendRecordLookup();
-                             var params = $.extend({}, {  listingtype: api.getViewCache("listingType"), idlisting: idListing, createDedicatedDomain: modal.find(".icheck").prop('checked'), domainName: modal.find("#domainname").val() }, siteData);
+                             var params = $.extend({}, { listingtype: api.getViewCache("listingType"), idlisting: idListing, createDedicatedDomain: modal.find(".icheck").prop('checked'), domainName: modal.find("#domainname").val() }, siteData);
                              if (enableThemes) {
-                                 params = $.extend({}, params, {IdTemplate: modal.find("#IdTemplate").val()});
+                                 params = $.extend({}, params, { IdTemplate: modal.find("#IdTemplate").val() });
                              }
                              api.createPropertyWebsite(params, function (data) {
                                  showSiteStatusSection(data.Data.propertyWebsite, data.Data.Message);

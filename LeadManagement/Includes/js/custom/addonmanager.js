@@ -74,7 +74,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                 oTable.column(10).visible(false); //LeadStatus
             },
             //appendCustomFilterControls: function (leadsTableHeader, oTable) { },
-            
+
             loadCustomAdvancedSearch: function (leadsTableHeader, oTable) {
                 var advancedSearchHtml = UIManager.getTemplate({ path: "misc/", template: "advancedfilters", data: { "leadtype": api.getLeadType(), "leadflag": api.getLeadFlag()} });
                 $("#Reset").after(advancedSearchHtml);
@@ -107,8 +107,8 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             init: function () {
                 api.setViewCache("curSymbol", "$");
             },
-           
-            addCustomLeadData:function(leadData) {
+
+            addCustomLeadData: function (leadData) {
             }
         },
         templatemanagerview: {
@@ -144,6 +144,9 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
         listingdetailview: {
             init: function (id) {
                 api.setViewCache("curSymbol", "$");
+            },
+            addWebsiteUrlUnbrandedLink: function (url) {
+                return null;
             },
             parseRawData: function () {
                 return null;
