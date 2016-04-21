@@ -704,7 +704,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/campaigns.aspx", "UpdateDripEmailStatus", params, callback);
     };
-   
+
     api.addDripMarketingCampaign = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/campaigns.aspx", "AddDripMarketingCampaign", params, callback);
@@ -1106,8 +1106,8 @@ define(['config'], function (config) {
         apiRequest("/ajax/user.aspx", "SendFeedback", { "comments": comments }, callback);
     };
 
-    api.getUserAdminSSOLoginToken = function (callback) {
-        apiRequest("/ajax/user.aspx", "GetUserAdminSSOLoginToken", {}, callback);
+    api.getUserAdminSSOLoginToken = function (callback, spinnerTarget, spinnerEl) {
+        apiRequest("/ajax/user.aspx", "GetUserAdminSSOLoginToken", {}, callback, false, spinnerTarget, spinnerEl);
     };
 
     api.getUtilityServiceContext = function (formData, callback) {
@@ -1657,6 +1657,7 @@ define(['config'], function (config) {
         if (spinnerTarget && spinnerEl) {
             spinnerTarget.append(spinnerEl);
         }
+        
         return $.ajax({
             async: (sync) ? false : true,
             url: host + url,

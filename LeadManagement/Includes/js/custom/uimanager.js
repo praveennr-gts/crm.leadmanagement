@@ -222,7 +222,7 @@
                         text: "User Login failed. Please retry."
                     });
                 }
-            });
+            }, $("#admin4sso"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
         });
         $("#Profile ").on("click", function () {
 

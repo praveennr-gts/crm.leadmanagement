@@ -23,7 +23,7 @@
     <div class="collapse navbar-collapse navbar-collapse-top">
         <div class="navbar-right">
            
-                <ul class="nav navbar-nav navbar-left tools">
+               <ul class="nav navbar-nav navbar-left tools">
                  {{#enableMessageCenter}}
                     <li class="messages">
                         <a id="Messages" class="tip active" title="Message Center" ><i class="icon-comments-alt"></i></a>
@@ -39,11 +39,11 @@
                     <span class="badge badge-dark-red"></span>
                 </li-->
                 <li class="help">
-                    <a id="Help" class="tip" title="Help"><i class="icon-question-sign"></i></a>
+                    <a id="Help" class="tip active" title="Help"><i class="icon-question-sign"></i></a>
                 </li>
                 {{#enableAdminV4SSO}}
                 <li>
-                    <a id="admin4sso" href="javascript:void(0);" class="tip" title="Admin Tool" ><i class="icon-cog" ></i></a>
+                    <a id="admin4sso" href="javascript:void(0);" class="tip active" title="Admin Tool" ><i class="icon-cog" ></i></a>
                 </li>
                 {{/enableAdminV4SSO}}
             </ul>
