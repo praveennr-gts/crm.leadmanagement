@@ -76,9 +76,8 @@
                                         <div class="buttons-placeholder">
                                             <div class="buttons-wrapper">
                                                 <div class="team-actions">
-                                                    
-                                                    <button class="btn btn-edit btn-green tip" data-id="{{IdTeam}}" data-title="{{Name}}" title="Edit Team"><i class="icon-edit"/></button>
-                                                    <button class="btn btn-delete btn-red tip" data-id="{{IdTeam}}" data-title="{{Name}}" title="Delete Team"><i class="icon-remove"/></button>
+                                                    <button class="btn btn-edit btn-default tip" data-id="{{IdTeam}}" data-title="{{Name}}" title="Edit Team">Edit</button>
+
                                                 </div>
                                             </div>
                                         </div>

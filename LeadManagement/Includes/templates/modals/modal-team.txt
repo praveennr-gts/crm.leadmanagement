@@ -48,9 +48,10 @@
                 
                 </form>
             </div>
-			<div class="modal-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-blue btn-submit">Save changes</button>
-           </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-red  btn-submit" data-submittype="delete" style="float:left;">Delete</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-blue btn-submit" data-submittype="update">Save changes</button>
+            </div>
     </div>
 </div>

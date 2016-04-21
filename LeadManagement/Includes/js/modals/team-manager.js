@@ -60,21 +60,32 @@
                     "modal-team",
                     { initagents: initAgents },
                     { "Name": teamName, title: "Edit Team" },
-                    function(formData, modalComplete) {
+                    function (formData, modalComplete) {
+                       
                         var idAgentList;
                         idAgentList = $.map(modal.find(".agents .tag.agent"), function(ele) {
                             return $(ele).data("id");
                         });
 
                         var params = $.extend(formData, { "IdAgentList": idAgentList.join(","), "IdTeam": idTeam });
-
-                        api.updateTeam(params, function(result) {
-                            if (result.Status) {
+                        if (formData.submittype == "delete") {
+                            api.deleteTeam(params, function (result) {
                                 modalComplete(result);
-                                callback();
-                            }
+                                if (result.Status) {
+                                    callback();
+                                }
+                            });
+                            
+                        }else if(formData.submittype =="update") {
+                            api.updateTeam(params, function(result) {
+                                if (result.Status) {
+                                    modalComplete(result);
+                                    callback();
+                                }
 
-                        });
+                            });
+                        }
+                        
                     }, true);
 
                 if (!modal.loaded)  //end event bindings
@@ -122,19 +133,7 @@
             });
         });
     };
-    teamManager.showDeleteTeamEditor = function (idTeam, teamName, callback) {
-        var params = $.extend({}, { idTeam: idTeam });
-        var modal = UIManager.loadModal('modal-delete', { "title": "Delete Team", prompt: "Delete '" + teamName + "' ?" }, {},
-                function (formData, modalComplete) {
-                    api.deleteTeam(params, function (result) {
-                        modalComplete(result);
-                        if (result.Status) {
-                            callback();
-                        }
-                    });
-                }, true);
-        modal.modal("show");
-    };
+  
     function initModal(modal) {
 
 
