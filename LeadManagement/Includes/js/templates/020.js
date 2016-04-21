@@ -1,6 +1,6 @@
 //Warburg Listing Showsheet
 var template = {
-  "documenttype":"newsletter",
+  "documenttype":"flyer",
   "templayouts": { 
     "agent": 0,
     "text": 0 
@@ -13,7 +13,7 @@ var template = {
     "page-count" : 2
   },
   "fonts": [{name: 'FreigTexProBook', file: 'FreigTexProBook.otf'},{name: 'FreigSanMedSC', file: 'FreigSanMedSC.otf'}],
-   // "wordsnumber": 235, 
+   "wordsnumber": 270, 
     sections:[
      {//header
         "active":true,
@@ -81,14 +81,16 @@ var template = {
       var listingData = me.listingData;
       var agentData = (data != undefined) ? data : me.agentData;
       var main = $(".js-main-table:visible");
-
+      console.log(me.agentData);
+      console.log(me.agentDataCustom);
       //     me.template.addAgentData(me);
       me.addCustomDetails(listingData);
       me.template.addAgentData(me);
       //add property description
-        if (listingData.CommentsLong != '' && listingData.CommentsLong != null) {
-          var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, ""); // used to remove all html tags
-          main.find($(".js-property-description")).text(data);
+       if (listingData.CommentsLong != '' && listingData.CommentsLong != null) {
+            var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, ""); // used to remove all html tags
+            me.flyerContent.propertyDetail = data;
+            main.find($(".js-property-description")).html('<div>' + me.limitWords(data, me.template.wordsnumber) + '</div>');
         };
 
         el = main.find(".js-header-address1");
@@ -135,7 +137,7 @@ var template = {
         el.empty();
         (listingData.DecodePropertyType != '' && listingData.DecodePropertyType != null) ? el.text( listingData.DecodePropertyType) : el.empty();
 
-    me.companyLogo(me.agentData, ".js-header-logo", "black");
+    me.companyLogo(me.agentData, ".js-header-logo", "black",400,150);
     
   }, 
 
@@ -145,7 +147,6 @@ var template = {
     //we should add options to let the user choose which agent info to select
     var d = (me.agentDataCustom != undefined && me.agentDataCustom!= '') ? me.agentDataCustom : me.agentData;
     var n = (me.agentDataCustom != undefined && me.agentDataCustom!= '') ? d.length *2 : d.length, i;
-
     var el = me.modal.find(".js-activate-suboption[element='agent']");
     //based on the number of agents we hide the unavailable options
     for (i = 0; i < el.length; i++){
@@ -155,11 +156,18 @@ var template = {
     };
 
     var options = {
-       sections: {left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail,
-                          image: (d[0].AgentPhoto == undefined || d[0].AgentPhoto == '') ? false : me.generateImage(130, 145, d[0].AgentPhoto, true), width: "100%" }, 
+       sections: {left: { name:  d.AgentName, phone: d.AgentPhonePrimary.replace(/\+1/g,""), title: d.AgentTitle, email: d.AgentEmail,
+                          image: (d.AgentPhoto == undefined || d.AgentPhoto == '') ? false : me.generateImage(130, 145, d.AgentPhoto, true), width: "100%" }, 
                   right: false }
     }; 
     me.renderSection(section, "#agentlayout1", options, "agent");
+
+    // var options = {
+    //    sections: {left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail,
+    //                       image: (d[0].AgentPhoto == undefined || d[0].AgentPhoto == '') ? false : me.generateImage(130, 145, d[0].AgentPhoto, true), width: "100%" }, 
+    //               right: false }
+    // }; 
+    // me.renderSection(section, "#agentlayout1", options, "agent");
   },  
   changeAgentLayout : function (layout, documentType, me) {
     var section = me.modal.find(".js-agents:visible");
@@ -226,29 +234,28 @@ var template = {
   },
 
 "html": '<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
-   '<tr>' +
+  '<tr>' +
     '<td>' +
       '<table bgcolor="#FFF" class="js-main-container" width="1124" border="0" cellpadding="0" cellspacing="0">'+
-        '<tr>'+
-          '<td>' +
+        '<tr><td>' +
             '<table class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="0" active="true" align="center" bgcolor="#FFF" width="100%" border="0" cellpadding="0" cellspacing="0">' + 
               '<tr>' +
                 '<td valign="top">' +
                   '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
                     '<tr><td valign="middle" height="105"></td></tr>'+
                     '<tr >'+
-                      '<td class="js-header-logo" valign="middle" width="200" align="middle" style="border:none;color:#FFFFFF;"></td>'+
+                      '<td class="js-header-logo" valign="middle" width="400" align="middle" style="border:none;color:#FFFFFF;"></td>'+
                     '</tr>' + 
                     '<tr><td valign="middle" height="50"></td></tr>'+
                     '<tr>'+
                       '<td align="center" valign="top" style="padding:55px">'+
                         '<table bgcolor="#fff" valign="top" align="center" border="0" cellpadding="0" cellspacing="0" style="position:relative" width="100%">'+
                           '<tbody>'+
-                            ' <tr>'+
-                              '<td class="js-drop-zone js-big-image" valign="top" height="1070" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:16px;">Drop image here</td>' + 
+                            '<tr>'+
+                              '<td class="js-drop-zone js-big-image" valign="top" height="975" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:16px;">Drop image here</td>' + 
                             '</tr>'+
                             '<tr>'+
-                              '<td class="TextOverImage" style="background: rgba(0, 0, 0, 0.7);color:#FFFFFF; font-size:35px;padding: 25px 0px 25px 0px;position: absolute;bottom: 10%;width: 100%;display:block;line-height:20pt"><span style="color:#FFFFFF; font-size:28px;display:block;padding-left:40px;font-family:FreigTexProBook" class="js-header-address1"></span></br><span style="color:#FFFFFF; font-size:55px;display:block;padding-left:40px;font-family:FreigTexProBook" class="js-header-address2"></span></td>'+
+                              '<td class="TextOverImage" style="background: rgba(0, 0, 0, 0.7);color:#FFFFFF; font-size:35px;padding: 25px 0px 25px 0px;position: absolute;bottom: 10%;width: 100%;display:block;line-height:20pt"><span style="color:#FFFFFF; font-size:28px;display:block;padding-left:40px;font-family:FreigTexProBook" class="js-header-address1"></span></br><span style="color:#FFFFFF; font-size:55px;display:block;padding-left:40px;font-family:FreigTexProBook;line-height: 35pt;" class="js-header-address2"></span></td>'+
                             '</tr>'+
                           '</tbody>'+
                         '</table>'+
@@ -264,56 +271,56 @@ var template = {
                 '<td valign="top" width="100%">' +
                   '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
                     '<tr>'+
-                      '<td width="70%" style="padding:50px 50px 0" valign="top" >'+
+                      '<td width="65%" style="padding:50px 50px 0" valign="top" >'+
                         '<table border="0" cellpadding="0" cellspacing="0" width="100%" >' +
                           '<tr>'+
-                            '<td class="js-drop-zone js-big-image" width="100%" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;background:#DDDDDD;height:600px;">Drop Image here</td>' +
+                            '<td class="js-drop-zone js-big-image" width="100%" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;background:#DDDDDD;height:500px;">Drop Image here</td>' +
                           '</tr>'+
                           '<tr><td valign="middle" height="10"></td></tr>'+
                           '<tr>'+
-                            '<td class="js-drop-zone js-big-image" width="100%" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;background:#DDDDDD;height:350px;">Drop Image here</td>' +
+                            '<td class="js-drop-zone js-big-image" width="100%" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;background:#DDDDDD;height:325px;">Drop Image here</td>' +
                           '</tr>'+
                           '<tr><td valign="middle" height="20"></td></tr>'+
                           '<tr bgcolor="#796F6E"><td valign="middle" height="3"></td></tr>'+
                           '<tr><td valign="middle" height="20"></td></tr>'+
                         '</table>' +
                       '</td>'+
-                      '<td width="40%" style="padding:50px 50px 0 0" valign="top">'+
+                      '<td width="35%" style="padding:50px 50px 0 0" valign="top">'+
                         '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
                           '<tr>'+
                             '<td align="right" class="js-property-description" style="font-size:16px;font-family:FreigTexProBook;color: #796F6E;text-align:left"></td>' +
                           '</tr>'+
                           '<tr><td valign="middle" height="10"></td></tr>'+
                           '<tr>'+
-                            '<td align="right" style="font-size:12px;font-family:FreigSanMedSC;color: #796F6E;text-align:center;text-transform: uppercase;letter-spacing: 2px;">'+
+                            '<td align="right" style="font-size:12px;font-family:FreigSanMedSC;color: #796F6E;text-align:center;text-transform: uppercase;">'+
                               '<table border="0" cellpadding="3" cellspacing="3" width="100%">' +
                                 '<tr bgcolor="#796F6E" height="20">'+
-                                  '<td style="font-size:12px;color:#fff;padding: 10px;text-align:center;" > Bedroom</td>'+
-                                  '<td style="font-size:12px;color:#fff;padding: 10px;text-align:center;"> Baths</td>'+
+                                  '<td style="font-size:12px;color:#fff;padding: 10px;text-align:center;width:50%" > Bedroom</td>'+
+                                  '<td style="font-size:12px;color:#fff;padding: 10px;text-align:center;width:50%"> Baths</td>'+
                                 '</tr>'+
                                 '<tr bgcolor="#958A88" height="100" style="font-size:60px">'+
-                                  '<td style="font-family:FreigTexProBook;color:#fff;padding: 10px;text-align:center;" class="js-property-bedroom"></td>'+
-                                  '<td style="font-family:FreigTexProBook;color:#fff;padding: 10px;text-align:center;" class="js-property-bathroom"> </td>'+
+                                  '<td style="font-family:FreigTexProBook;color:#fff;padding: 10px;text-align:center;width:50%" class="js-property-bedroom"></td>'+
+                                  '<td style="font-family:FreigTexProBook;color:#fff;padding: 10px;text-align:center;width:50%" class="js-property-bathroom"> </td>'+
                                 '</tr>'+
                                 '<tr bgcolor="#796F6E" height="20">'+
-                                  '<td style="font-size:12px;color:#fff;padding: 10px;text-align:left;" >Price</td>'+
+                                  '<td style="font-size:12px;color:#fff;padding: 10px;text-align:left;width:50%width:50%" >Price</td>'+
                                   '<td style="font-family:FreigTexProBook;color:#fff;padding: 10px;text-align:left;" class="js-property-price"></td>'+
                                 '</tr>'+
                                 '<tr bgcolor="#958A88" height="20">'+
-                                  '<td style="font-size:12px;color:#fff;padding: 10px;text-align:left;">common chgs.</td>'+
-                                  '<td style="font-family:FreigTexProBook;color:#fff;padding: 10px;text-align:left;" class="js-property-cc"> </td>'+
+                                  '<td style="font-size:12px;color:#fff;padding: 10px;text-align:left;width:50%">common chgs.</td>'+
+                                  '<td style="font-family:FreigTexProBook;color:#fff;padding: 10px;text-align:left;width:50%" class="js-property-cc"> </td>'+
                                 '</tr>'+
                                 '<tr bgcolor="#796F6E" height="20">'+
-                                  '<td style="font-size:12px;color:#fff;padding: 10px;text-align:left;" >Type</td>'+
-                                  '<td style="font-family:FreigTexProBook;color:#fff;padding: 10px;text-align:left;" class="js-property-propertyType"></td>'+
+                                  '<td style="font-size:12px;color:#fff;padding: 10px;text-align:left;width:50%" >Type</td>'+
+                                  '<td style="font-family:FreigTexProBook;color:#fff;padding: 10px;text-align:left;width:50%" class="js-property-propertyType"></td>'+
                                 '</tr>'+
                                 '<tr bgcolor="#958A88" height="20">'+
-                                  '<td style="font-size:12px;color:#fff;padding: 10px;text-align:left;">sq. feet</td>'+
-                                  '<td style="font-family:FreigTexProBook;color:#fff;padding: 10px;text-align:left;" class="js-property-sqft"> </td>'+
+                                  '<td style="font-size:12px;color:#fff;padding: 10px;text-align:left;width:50%">sq. feet</td>'+
+                                  '<td style="font-family:FreigTexProBook;color:#fff;padding: 10px;text-align:left;width:50%" class="js-property-sqft"> </td>'+
                                 '</tr>'+
                                 '<tr bgcolor="#796F6E" height="20">'+
-                                  '<td style="font-size:12px;color:#fff;padding: 10px;text-align:left;" > mls</td>'+
-                                  '<td style="font-family:FreigTexProBook;color:#fff;padding: 10px;text-align:left;" class="js-property-mls"></td>'+
+                                  '<td style="font-size:12px;color:#fff;padding: 10px;text-align:left;width:50%" > mls</td>'+
+                                  '<td style="font-family:FreigTexProBook;color:#fff;padding: 10px;text-align:left;width:50%" class="js-property-mls"></td>'+
                                 '</tr>'+
                                 '<tr><td valign="middle" height="20"></td></tr>'+
                                 
@@ -323,25 +330,24 @@ var template = {
                         '</table>' +
                       '</td>'+
                     '</tr>'+
-                    
                   '</table>' +
                 '</td>' +
-
               '</tr>' +
               '<tr>'+
-                '<td valign="top" width="100%">' +
+                '<td valign="bottom" width="100%">' +
                   '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
                     '<tr>'+
-                      '<td width="70%" style="padding:0 50px" valign="top" >'+
+                      '<td width="65%" style="padding:0 50px 25px" valign="bottom" >'+
                         '<table border="0" cellpadding="0" cellspacing="0" width="100%" >' +
                           '<tr class="js-agents"></tr>'+
-                          '<tr ><td style="font-family:FreigTexProBook;font-size:45px;color:#796F6E">Your view is our command.</td></tr>'+
+                          '<tr><td valign="middle" height="10"></td></tr>'+
+                          '<tr ><td valign="bottom" style="font-family:FreigTexProBook;font-size:45px;color:#796F6E">Your view is our command.</td></tr>'+
                         '</table>' +
                       '</td>'+
-                      '<td width="40%" style="padding:50px 50px 50px 0" valign="bottom">'+
+                      '<td width="35%" style="padding:50px 50px 25px 0" valign="bottom">'+
                         '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
                           '<tr>'+
-                            '<td class="js-header-logo" valign="middle" width="100" align="middle" style="border:none;color:#E35857;"></td>'+
+                            '<td valign="bottom" class="js-header-logo" valign="middle" width="100%" align="middle" style="border:none;color:#E35857;"></td>'+
                           '</tr>' +
                         '</table>' +
                       '</td>'+
@@ -353,8 +359,7 @@ var template = {
                 '<td width="100%" valign="top"  style="padding:0 50px;font-family:FreigTexProBook;font-size:10px;color:#796F6E">Warburg Realty Partnership LTD, as the Exclusive Agent, represents the seller of this property. All information in this document is from sources deemed reliable but is subject to errors, omissions, or changes without prior notice. No representation is made as to the accuracy of any information, including, without limitation, any description, amenities, floor plans, measurements or square footage. All information should be independently confirmed and any reliance is solely at buyer’s own risk. Real estate brokers and salespeople affiliated with Warburg Realty are independent contractors and are not employees of Warburg Realty. Equal Housing Opportunity</td>'+
               '</tr>'+
             '</table>' + 
-          '</td>' +
-        '</tr>' + 
+        '</td></tr>' + 
       '</table>' +
     '</td>' +
   '</tr>' +

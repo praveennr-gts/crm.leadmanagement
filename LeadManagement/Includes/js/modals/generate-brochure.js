@@ -86,7 +86,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             editTextButton: '<div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>',
             paginationCurrentPage: '',
             lastKnownHeight: '',
-            themeIdOverride: [288, 514, 525, 170, 530], // id websites that need theme override -- 170 included for Olive Luxury Real Estate Demo
+            themeIdOverride: [288, 514, 525, 170, 529, 530], // id websites that need theme override -- 170 included for Olive Luxury Real Estate Demo
             overrideTheme: false,
             rotation: 0,
             menuOptions: '',
@@ -256,7 +256,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
         me.modal.find(".js-preview-print").on('click', function () { me.printableFlyer() }),
         me.modal.find(".js-download-pdf").on('click', function () { me.downloadPdf() }),
-         me.modal.find(".js-view-pdf").on('click', function () { me.downloadPdf(true) }),
+        me.modal.find(".js-view-pdf").on('click', function () { me.downloadPdf(true) }),
         me.modal.find(".js-save-document").on('click', function () { me.saveDocument() }),
         me.modal.find(".js-email-pdf").on('click', function () { me.emailPdf() }),
         me.modal.find(".js-share-pdf").on('click', function (e) { /*if (e.target !== this) return; me.sharePdf();*/ });
@@ -570,7 +570,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
             //if the data needs to be handled in a different way call the addData method from the current template file
             var data = (me.agentDataCustom != '') ? me.agentDataCustom[0] : me.agentData;
-            me.template.addData != undefined ? me.template.addData(me, data) : this.addData();
+            if(!me.edit){ me.template.addData != undefined ? me.template.addData(me, data) : this.addData()};
             me.StepTwo.visited = true;
 
             if (me.edit) {
@@ -661,7 +661,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         button.off('click').on('click', function () {
             if (fp.find('img').length > 0) {
                 me.rotation = (me.rotation == 0) ? 270 : me.rotation - 90;
-                fp.attr('style', '-webkit-transform: rotate(' + me.rotation + 'deg); -moz-transform: rotate(' + me.rotation + 'deg); -ms-transform: rotate(' + me.rotation + 'deg); -o-transform: rotate(' + me.rotation + 'deg); transform: rotate(' + me.rotation + 'deg);');
+                fp.find('img').attr('style', '-webkit-transform: rotate(' + me.rotation + 'deg); -moz-transform: rotate(' + me.rotation + 'deg); -ms-transform: rotate(' + me.rotation + 'deg); -o-transform: rotate(' + me.rotation + 'deg); transform: rotate(' + me.rotation + 'deg);');
             }
         });
     };
@@ -1349,6 +1349,11 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                 color = '#6A747C';
                 changeColor();
                 break;
+            // hgchristie                
+            case 529:
+                color = '#171717';
+                changeColor();
+                break;
         };
     };
 
@@ -1574,7 +1579,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
         //this is available for template 013 for now but it can be used for other templates as well
         //refactor in order to avoid specifying template name
-        if (id == "013" || id == "012" || id == "014" || id == "016" || id == "019" || id == "219" || id == "213" || id == "221") {
+        if (id == "013" || id == "012" || id == "014" || id == "016" || id == "019" || id == "219" || id == "213" || id == "020") {
             var template;
             $.ajax({
                 url: "/includes/js/templates/components/" + id + ".txt?v=2.0.1",

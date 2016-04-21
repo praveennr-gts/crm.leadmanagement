@@ -12,14 +12,13 @@
             <tr>
                 <td align="center">
                     <table theme="001" class="js-drop-zone" align="center" bgcolor="#ffffff" border="0" cellpadding="0" cellspacing="0" width="600">
-                        <!-- logo -->
                         <tr class="js-drop-item" draggable="true">
                             <td>
                                 <div class="js-editable-section editable-section" type="image">
                                     <table border="0" cellpadding="0" cellspacing="0" width="100%">
                                         <tr>
                                             <td style="padding:30px; text-align:center;">
-                                                <a href="" target="_blank"><img border="0" width="180" height="62" src="https://xcelerate-us.s3.amazonaws.com/logos/dark/sircorp.png"> </a>
+                                                <a href="javascript:void(0);"><img border="0" width="180" height="62" src="https://xcelerate-us.s3.amazonaws.com/logos/dark/sircorp.png"> </a> 
                                             </td>
                                         </tr>
                                     </table>
@@ -27,7 +26,6 @@
                             </td>
                         </tr>
 
-                        <!-- header subsection -->
                         <tr class="js-drop-item" draggable="true">
                             <td>
                                 <div class="js-editable-section editable-section" type="text">
@@ -45,14 +43,13 @@
                             </td>
                         </tr>
 
-                        <!-- image section -->
                         <tr class="js-drop-item" draggable="true">
                             <td>
                                 <div class="js-editable-section editable-section" type="image">
                                     <table width="100%" border="0" cellpadding="0" cellspacing="0">
                                         <tr>
                                             <td>
-                                                <a href="javascript:void(0);" target="_blank">
+                                                <a href="javascript:void(0);">
                                                     <img alt="cover" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/10.jpg" width="600">
                                                 </a>
                                             </td>
@@ -61,7 +58,7 @@
                                 </div>
                             </td>
                         </tr>
-                        <!-- content-->
+
                         <tr class="js-drop-item" draggable="true">
                             <td valign="top" align="center">
                                 <div class="js-editable-section editable-section" type="text">
@@ -70,7 +67,7 @@
                                             <td align="left" style="color: #555555; font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px; padding-top: 30px;">
                                                 <div><span style="color:#002349"><strong><span style="font-family:times new roman,times,serif; font-size:18px">Explore the November Issue</span> </strong> </span></div>
 
-                                                <div><span style="color:#555555; font-family:arial,helvetica,sans-serif; font-size:12px">Enjoy exclusive content from our luxury magazine in <a target="_blank" href="">print</a>, <a href="">online</a> or on your <a href="" target="_blank">iPad</a> or <a target="_blank" href="">Android</a> tablet. </span></div>
+                                                <div><span style="color:#555555; font-family:arial,helvetica,sans-serif; font-size:12px">Enjoy exclusive content from our luxury magazine in <a href="javascript:void(0);">print</a>, <a href="javascript:void(0);">online</a> or on your <a href="javascript:void(0);">iPad</a> or <a href="javascript:void(0);">Android</a> tablet. </span></div>
 
                                                 <div><span style="color:#555555; font-family:arial,helvetica,sans-serif; font-size:12px"><em>Compliments of&nbsp;Sotheby's International Realty</em> </span></div>
                                                 <br>
@@ -118,7 +115,7 @@
                             <td>
                                 <div class="js-editable-section editable-section" type="image-text" layout="vertical">
                                     <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
-                                        <!-- first image -->
+                                        <!-- Second image -->
                                         <tr class="js-image-section">
                                             <td>
                                                 <table width="100%" cellspacing="0" cellpadding="0" border="0">
@@ -132,7 +129,7 @@
                                                 </table>
                                             </td>
                                         </tr>
-                                        <!-- first article -->
+                                        <!-- Second article -->
                                         <tr class="js-text-section">
                                             <td align="left" style="color: #555555; font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px; padding-top:10px; padding-bottom: 40px;">
                                                 <div><span style="color: #002349;"><strong><span style="font-family: 'times new roman', times, serif; font-size: 18px;">A Home for Art</span> </strong>
@@ -160,7 +157,7 @@
                                                             <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                                                 <tr class="js-image-section">
                                                                     <td>
-                                                                        <a target="_blank" href=""><img alt="" border="0" src="http://www.lisasellsdenver.com/wp-content/uploads/2012/10/placeholder.jpg" width="260"> </a>
+                                                                        <a href="javascript:void(0);"><img alt="" border="0" src="http://www.lisasellsdenver.com/wp-content/uploads/2012/10/placeholder.jpg" width="260"> </a>
                                                                     </td>
                                                                 </tr>
                                                             </table>
@@ -174,7 +171,7 @@
                                                                             </span>
                                                                         </div>
                                                                         <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;">Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s</span></div>
-                                                                        <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;"><a target="_blank" href="#"><em>Read Article &gt;&gt;</em> </a> </span></div>
+                                                                        <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;"><a href="javascript:void(0);"><em>Read Article &gt;&gt;</em> </a> </span></div>
                                                                     </td>
                                                                 </tr>
                                                             </table>
@@ -187,6 +184,7 @@
                                 </div>
                             </td>
                         </tr>
+
                         <tr class="js-drop-item" draggable="true">
                             <td>
                                 <div class="js-editable-section editable-section" type="image-text">
@@ -200,7 +198,7 @@
                                                             <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                                                 <tr class="js-image-section">
                                                                     <td>
-                                                                        <a target="_blank" href=""><img alt="" border="0" src="http://www.lisasellsdenver.com/wp-content/uploads/2012/10/placeholder.jpg" width="260"> </a>
+                                                                        <a href="javascript:void(0);"><img alt="" border="0" src="http://www.lisasellsdenver.com/wp-content/uploads/2012/10/placeholder.jpg" width="260"> </a>
                                                                     </td>
                                                                 </tr>
                                                             </table>
@@ -214,7 +212,7 @@
                                                                             </span>
                                                                         </div>
                                                                         <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;">Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s</span></div>
-                                                                        <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;"><a target="_blank" href="#"><em>Read Article &gt;&gt;</em> </a> </span></div>
+                                                                        <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;"><a href="javascript:void(0);"><em>Read Article &gt;&gt;</em> </a> </span></div>
                                                                     </td>
                                                                 </tr>
                                                             </table>
@@ -228,7 +226,6 @@
                             </td>
                         </tr>
 
-                        <!-- footer -->
                         <tr class="js-drop-item" draggable="true">
                             <td>
                                 <table border="0" cellpadding="0" cellspacing="0" width="100%" bgcolor="#f0f0f0">

@@ -210,11 +210,13 @@ var template = {
           main.find(".js-property-addressdisp").html('<div>' + listingData.AddrDisplay + '</div>');
         }
 
-       me.companyLogo(me.agentData, ".js-header-logo", "black");
-      // companyLogo(me.agentData, ".js-second-logo", "black");
-
-         main.find($(".js-header-logo img").attr("height", "120px"));
+       main.find($(".js-header-logo img").attr("height", "120px"));
        // main.find($(".js-second-logo img").attr("height", "120px"));
+
+     if (agentData.IdWebsite == 529) 
+        me.companyLogo(me.agentData, ".js-header-logo", "white",400);
+      else
+        me.companyLogo(me.agentData, ".js-header-logo", "black",400);
 
      me.template.addAgentData(me, 0);
     

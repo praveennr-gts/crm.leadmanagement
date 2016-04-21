@@ -9,18 +9,18 @@
          <table align="center" width="600" cellpadding="0" cellspacing="0">
             <tr>
                <td>
-                  <table theme="005" width="100%" cellpadding="0" cellspacing="0" style="background:#F9F8F6;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#7B716F">
+                  <table theme="005" width="100%" cellpadding="0" cellspacing="0" style="background:#F9F8F6;font-family:Georgia, serif;color:#7B716F">
                      <tr class="js-drop-item" draggable="true" style="background:#7B716F" >
                         <td style="padding:15px;">
                            <div class="js-editable-section editable-section" type="image-text">
                               <table width="100%" cellpadding="0" cellspacing="0" style="background:#7B716F;color:#ffffff">
                                  <tr>
                                     <td align="left" width="50%" >
-                                       <table  width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
+                                       <table  width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family:Georgia, serif;line-height:1.5">
                                           <tr class="js-text-section">
                                              <td>
                                                 <p> <span style="font-size:37px;">Camille Duvall </span><br>
-                                                   <span style="font-size:20px;font-weight:italic">Sales Director, Flatiron<br>
+                                                   <span style="font-size:20px;font-style:italic">Sales Director, Flatiron<br>
                                                    Winter 2016</span>
                                                 </p>
                                              </td>
@@ -56,9 +56,9 @@
                         </td>
                      </tr>
                      <tr class="js-drop-item" draggable="true">
-                        <td>
+                        <td valign="top" style="padding-top:15px">
                            <div class="js-editable-section editable-section" type="text">
-                              <table width="100%" cellpadding="0" cellspacing="0">
+                              <table width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1.5">
                                  <tr class="js-text-section">
                                     <td>
                                        <p style="color:#7B716F"><b>It has been an amazing first year in my new role as Sales Director at Warburg&#39;s new Flatiron location. My position allows me to provide you with an even higher level of service, backed by a team of the city&#39;s most talented brokers.</b><br><br>
@@ -88,7 +88,7 @@
                            <div class="js-editable-section editable-section" type="image-text">
                               <table width="100%" cellpadding="0" cellspacing="0">
                                  <tr>
-                                    <td>
+                                    <td valign="top">
                                        <table  width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
                                           <tr class="js-image-section">
                                              <td valign="top" width="65%">
@@ -98,13 +98,13 @@
                                        </table>
                                     </td>
                                     <td width="35%">
-                                       <table  width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
+                                       <table  width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family:Georgia, serif;">
                                           <tr class="js-text-section">
                                              <td>
                                                 <p style="text-align:center;color:#D8515C;font-weight:bold;font-size:31px;">
                                                    Rebecca Edwardson sells Dakota Apartment
                                                 </p>
-                                                <span style="font-size:13px;color:#7B716F">The grand apartment at the landmark Dakota where Lauren Bacall called home for more than half a century,filling its nine commodious rooms with an eclectic mix of artwork, antiques and countless mementos, many of them from her fabled Hollywood career, sold for $21,000,000 and was the most expensive closed sale in the 4th week of November according to city records.<br>
+                                                <span style="font-size:13px;color:#7B716F;line-height:1.5">The grand apartment at the landmark Dakota where Lauren Bacall called home for more than half a century,filling its nine commodious rooms with an eclectic mix of artwork, antiques and countless mementos, many of them from her fabled Hollywood career, sold for $21,000,000 and was the most expensive closed sale in the 4th week of November according to city records.<br>
                                                 <a href="#"><span style="color:#4A21FB">READ MORE</span></a></span>
                                              </td>
                                           </tr>
@@ -148,15 +148,15 @@
                                                       </td>
                                                    </tr>
                                                    <tr>
-                                                      <td>
-                                                         <table  width="100%" cellpadding="0" cellspacing="0">
+                                                      <td valign="top" style="padding-top:15px">
+                                                         <table width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1.5">
                                                             <tr class="js-text-section">
                                                                <td>
                                                                   <p style="text-align:center;color:#D8515C;font-weight:bold;">New Development:<br>
                                                                      315 Seventh Avenue
                                                                   </p>
                                                                   <p  style="color:#7B716F;font-size:14px;padding:0px 5px">
-                                                                     lead agent for our new development at 315 Seventh Avenue, introduces Penthouse A/B, a stunning corner duplex partment with a 552SF private terrace and open, unobstructed views facing west to the Hudson River and beyond to New Jersey. Listed for $3,500,000.<br /><br />
+                                                                     Joel Moss, lead agent for our new development at 315 Seventh Avenue, introduces Penthouse A/B, a stunning corner duplex partment with a 552SF private terrace and open, unobstructed views facing west to the Hudson River and beyond to New Jersey. Listed for $3,500,000.<br /><br />
                                                                      Join us at this special property for a unique Vodka Vault tasting event, Feb. 25th 6-8pm. RSVP to <a href="mailto:events@warburgrealty.com">events@warburgrealty.com</a> <br>
                                                                      <a href="#"><span style="color:#4A21FB">READ MORE</span></a>
                                                                   </p>
@@ -189,8 +189,8 @@
                                                       </td>
                                                    </tr>
                                                    <tr>
-                                                      <td>
-                                                         <table  width="100%" cellpadding="0" cellspacing="0">
+                                                      <td valign="top" style="padding-top:15px">
+                                                         <table  width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1.5">
                                                             <tr class="js-text-section">
                                                                <td>
                                                                   <p style="text-align:center;color:#D8515C;font-weight:bold;">WARBURG Moves to Flatiron</p>
@@ -229,8 +229,8 @@
                                                       </td>
                                                    </tr>
                                                    <tr>
-                                                      <td>
-                                                         <table  width="100%" cellpadding="0" cellspacing="0">
+                                                      <td valign="top" style="padding-top:15px">
+                                                         <table width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1.5">
                                                             <tr class="js-text-section">
                                                                <td>
                                                                   <p style="text-align:center;color:#D8515C;font-weight:bold;">Partnering with MetaProp</p>
@@ -267,11 +267,11 @@
                         </td>
                      </tr>
                      <tr class="js-drop-item" draggable="true">
-                        <td style="border-bottom:1px solid #D8C8C5;border-top:1px solid #D8C8C5;">
+                        <td valign="top" style="border-bottom:1px solid #D8C8C5;border-top:1px solid #D8C8C5;">
                            <div class="js-editable-section editable-section" type="text">
-                              <table width="100%" cellpadding="0" cellspacing="0">
-                                 <tr  class="js-text-section">
-                                    <td style="color:#7B716F;font-size:14px;padding:0px 5px">
+                              <table width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1.5">
+                                 <tr class="js-text-section">
+                                    <td style="color:#7B716F;font-size:14px;padding:20px 5px; 0px; 5px">
                                        <p style="color:#D8515C;text-align:center;font-size:20px"><b>150 Charles Street<br>
                                           Apartment M-9</b>
                                        </p>
@@ -312,11 +312,11 @@
                         </td>
                      </tr>
                      <tr>
-                        <td style="border-bottom:1px solid #F9F8F6;">
+                        <td valign="top" style="border-bottom:1px solid #F9F8F6;padding-top:20px">
                            <table width="100%" cellpadding="0" cellspacing="0">
                               <tr>
                                  <td width="60%">
-                                    <table align="left" width="100%" cellpadding="0" cellspacing="0">
+                                    <table align="left" width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1.5">
                                        <tr>
                                           <td valign="middle" align="left">
                                              <p style="font-size:10px;color:#7B716F;">Warburg Realty Partnership LTD, as the Exclusive Agent, represents the seller of this property. All information in this document is from sources deemed reliable but is subject to errors, omissions, or changes without prior notice. No representation is made as to the accuracy of any information, including, without limitation, any description,amenities, floor plans, measurements or square footage. All information should be independently confirmed and any reliance is solely at buyer&#39;s own risk. Real estate brokers and salespeople affiliated with Warburg Realty are independent contractors and are not employees of Warburg Realty. Equal Housing Opportunity.</p>
@@ -329,7 +329,7 @@
                                        <tr class="js-drop-item" draggable="true">
                                           <td>
                                              <div class="js-editable-section editable-section" type="text">
-                                                <table  width="100%" cellpadding="0" cellspacing="0">
+                                                <table  width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1.5">
                                                    <tr class="js-text-section">
                                                       <td align="left">
                                                          <p><span style="color:#D8515C;font-size:15px"><b>Camille Duvall</b></span><br>

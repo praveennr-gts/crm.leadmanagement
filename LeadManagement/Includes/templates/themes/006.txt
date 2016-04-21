@@ -6,28 +6,28 @@
    </head>
    <body style="padding:0; margin:0;">
       <div class="js-main">
-         <table style="padding:0 0 0 0; margin:0; height:100%;" bgcolor="#7F7F7F" border="0" cellpadding="0" cellspacing="0" width="100%">
+         <table style="padding:0 0 0 0; margin:0; height:100%; font-family:Georgia, serif" bgcolor="#7F7F7F" border="0" cellpadding="0" cellspacing="0" width="100%">
          <tr>
             <td>
-               <table theme="006" class="js-drop-zone" width="600" align="center" cellspacing="0" cellpadding="0" border="0" style="background-color:#fff;padding:30px; 40px; 0px; 40px;">
+               <table theme="006" class="js-drop-zone" width="600" align="center" cellspacing="0" cellpadding="0" border="0" style="background-color:#fff;padding:30px; 40px; 0px; 40px; font-family:Georgia, serif">
                   <tr>
                      <td style="padding:15px;">
-                        <table cellspacing="0" cellpadding="0" border="0" style="background-color:#fff;">
+                        <table cellspacing="0" cellpadding="0" border="0" style="background-color:#fff; font-family:Georgia, serif">
                            <tr>
                               <td>
-                                 <table cellspacing="0" cellpadding="0" border="0" style="background-color:#fff;">
+                                 <table cellspacing="0" cellpadding="0" border="0" style="background-color:#fff; font-family:Georgia, serif">
                                     <tr class="js-drop-item" draggable="true">
                                        <td>
                                           <div class="js-editable-section editable-section" type="image-text">
-                                             <table width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#fff;">
+                                             <table width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#fff; font-family:Georgia, serif">
                                                 <tr>
                                                    <td valign="top">
-                                                      <table width="100%" cellspacing="0" cellpadding="0" border="0" style="padding-left:40px;background-color:#fff;">
+                                                      <table width="100%" cellspacing="0" cellpadding="0" border="0" style="padding-left:40px;background-color:#fff; font-family:Georgia, serif">
                                                          <tr class="js-image-section">
                                                             <td align="left">
-                                                               <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#fff;">
+                                                               <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#fff; font-family:Georgia, serif">
                                                                   <tr>
-                                                                     <td valign="top" width="50%" align="left" style="font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 65px;padding-left:0px;">
+                                                                     <td valign="top" width="50%" align="left" style="font-family: Georgia, serif; font-size: 12px; line-height: 65px;padding-left:0px;">
                                                                         <img border="0" width="140" height="62" src="https://xcelerate-us.s3.amazonaws.com/logos/dark/warburgagent.png">
                                                                      </td>
                                                                   </tr>
@@ -46,12 +46,12 @@
                            <tr class="js-drop-item" draggable="true">
                               <td valign="top" align="center">
                                  <div class="js-editable-section editable-section" type="text">
-                                    <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
+                                    <table width="540" cellspacing="0" cellpadding="0" border="0" align="center" style="font-family:Georgia, serif">
                                        <tr>
                                           <td align="center">
                                              <br>
                                              <br>
-                                             <div style="color:#6E6F71; font-family: helvetica,arial,sans-serif; font-size: 40px; line-height: 22px;"><b>WELCOME</b>
+                                             <div style="color:#6E6F71; font-family: Georgia, serif; font-size: 40px; line-height: 22px;"><b>WELCOME</b>
                                              </div>
                                              <br>
                                           </td>
@@ -63,12 +63,12 @@
                            <tr class="js-drop-item" draggable="true">
                               <td>
                                  <div class="js-editable-section editable-section" type="agent">
-                                    <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
+                                    <table width="540" cellspacing="0" cellpadding="0" border="0" align="center" style="font-family:Georgia, serif">
                                        <tr>
                                           <td>
                                              <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                                 <tr>
-                                                   <td align="center" style="padding-bottom: 30px; color: #6E6F71; font-family: helvetica,arial,sans-serif; font-size: 40px; font-weight:bold;">AGENT NAME</td>
+                                                   <td align="center" style="padding-bottom: 30px; color: #6E6F71; font-family: Georgia, serif; font-size: 40px; font-weight:bold;">AGENT NAME</td>
                                                 </tr>
                                                 <tr>
                                                    <td align="center" style="padding-bottom:10px;">
@@ -85,7 +85,7 @@
                            <tr class="js-drop-item" draggable="true">
                               <td>
                                  <div class="js-editable-section editable-section" type="text">
-                                    <table width="600" cellspacing="0" cellpadding="0" border="0" style="margin-right:50px">
+                                    <table width="600" cellspacing="0" cellpadding="0" border="0" style="margin-right:50px; font-family:Georgia, serif;line-height:1.5">
                                        <tr>
                                           <td valign="top" align="left" style="padding-left:50px;padding-top:40px;color:#7F7F7F;font-size:13px">
                                              <div>
@@ -132,7 +132,7 @@
                            <tr class="js-drop-item" draggable="true">
                               <td>
                                  <div class="js-editable-section editable-section" type="text">
-                                    <table cellspacing="0" cellpadding="0" border="0" width="600">
+                                    <table cellspacing="0" cellpadding="0" border="0" width="600" style="font-family:Georgia, serif">
                                        <tr>
                                           <td valign="top" align="left" style="padding-left:50px;line-height:20px;padding-top:20px;color:#7F7F7F;font-size:13px">
                                              <div>
@@ -172,7 +172,7 @@
                            <tr class="js-drop-item" draggable="true">
                               <td>
                                  <div class="js-editable-section editable-section" type="text">
-                                    <table width="600" cellspacing="0" cellpadding="0" border="0">
+                                    <table width="600" cellspacing="0" cellpadding="0" border="0" style="font-family:Georgia, serif;line-height:1.5">
                                        <tr>
                                           <td valign="top" align="left" style="padding-left:50px;padding-top:20px;color:#7F7F7F;font-size:13px">
                                              <div>

@@ -6,17 +6,17 @@
    </head>
    <body style="padding:0; margin:0;">
       <div class="js-main">
-         <table align="center" width="600" cellpadding="0" cellspacing="0">
+         <table align="center" width="600" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif">
             <tr>
                <td>
-                  <table theme="008" width="100%" cellpadding="0" cellspacing="0" style="background:#F9F8F6;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#7B716F">
+                  <table theme="008" width="100%" cellpadding="0" cellspacing="0" style="background:#F9F8F6;font-family:Georgia, serif;color:#7B716F">
                      <tr class="js-drop-item" draggable="true" style="background:#7B716F" >
                         <td style="padding:15px;">
                            <div class="js-editable-section editable-section" type="image-text">
-                              <table width="100%" cellpadding="0" cellspacing="0" style="background:#7B716F;color:#ffffff">
+                              <table width="100%" cellpadding="0" cellspacing="0" style="background:#7B716F;color:#ffffff;font-family:Georgia, serif">
                                  <tr>
                                     <td valign="top" align="left" width="50%">
-                                       <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
+                                       <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff; font-family:Georgia, serif;line-height:1.5">
                                           <tr class="js-text-section">
                                              <td>
                                                 <p><span style="font-size:37px;">Jane Sample</span><br>
@@ -57,7 +57,7 @@
                      <tr class="js-drop-item" draggable="true">
                         <td style="padding:20px; 20px; 20px; 20px">
                            <div class="js-editable-section editable-section" type="text">
-                              <table width="100%" cellpadding="0" cellspacing="0">
+                              <table width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1.5">
                                  <tr class="js-text-section">
                                     <td>
                                        <p style="color:#88716F;font-size:15px">Introductory text goes here charming high floor apartment faces south over 51st Street, with beautiful East River views from both the living room and master bedroom. The elegant foyer welcomes with the warmth of prewar detail, beamed ceilings, moldings and hardwood floors. The foyer leads to a separate dining area with built-in cabinets and wine rack.
@@ -94,7 +94,7 @@
                                        </table>
                                     </td>
                                     <td width="35%" style="padding-top:20px">
-                                       <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
+                                       <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family:Georgia, serif;line-height:1.5">
                                           <tr class="js-text-section">
                                              <td valign="top" style="padding-left:10px;padding-right:20px;line-height:18px">
                                                 <div style="text-align:left;color:#7B716F;font-weight:bold;font-size:20px;margin-bottom:10px;line-height:24px">
@@ -134,7 +134,7 @@
                                                 </tr>
                                                 <tr>
                                                    <td style="padding-left:20px" width="33%">
-                                                      <table cellpadding="0" cellspacing="0" style="color:#ffffff">
+                                                      <table cellpadding="0" cellspacing="0" style="color:#ffffff;font-family:Georgia, serif;line-height:1.5">
                                                          <tr class="js-text-section">
                                                             <td style="color:#7B716F;font-size:14px;padding:0px 0px;width:33%;line-height:18px">
                                                                <p><span style="text-align:left;color:#D8515C;font-weight:bold;">SMALL HEADING</span><br>Lorum ipsum luptas quiabor Udi bea nobit molorenullendant, ut unt inis eaquidquat quo enitis natque vollit.<br>
@@ -173,7 +173,7 @@
                                                          </tr>
                                                          <tr>
                                                             <td style="padding-left:20px">
-                                                               <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
+                                                               <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family:Georgia, serif;line-height:1.5">
                                                                   <tr class="js-text-section">
                                                                      <td style="color:#7B716F;font-size:14px;padding:20px 0px 0px 0px;line-height:18px">
                                                                         <p><span style="text-align:left;color:#D8515C;font-weight:bold;">SMALL HEADING</span><br>Lorum ipsum luptas reroommoluptas essenim quiabor Udi bea nobit molorenullendant, ut unt inis eaquidquat quo enitis natque vollit.<br>
@@ -215,7 +215,7 @@
                                                          </tr>
                                                          <tr>
                                                             <td style="padding-left:20px">
-                                                               <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
+                                                               <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family:Georgia, serif;line-height:1.5">
                                                                   <tr class="js-text-section">
                                                                      <td style="color:#7B716F;font-size:14px;padding:20px 0px 0px 0px;line-height:18px">
                                                                         <p><span style="text-align:left;color:#D8515C;font-weight:bold;">SMALL HEADING</span><br>Lorum ipsum luptas reroommoluptas essenim quiabor Udi bea nobit molorenullendant, ut unt inis eaquidquat quo enitis natque vollit.<br>
@@ -245,7 +245,7 @@
                               <table width="100%" cellpadding="0" cellspacing="0" style="background-color:background-color:#F9F8F6">
                                  <tr class="js-text-section">
                                     <td width="35%" style="padding-top:20px">
-                                       <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
+                                       <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family:Georgia, serif;line-height:1.5">
                                           <tr>
                                              <td valign="top" style="padding-left:20px;padding-right:10px;line-height:18px">
                                                 <p style="text-align:left;color:#7B716F;font-weight:bold;font-size:23px;margin-bottom:0px;line-height:24px">
@@ -277,7 +277,7 @@
                            <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#F9F8F6">
                               <tr>
                                  <td style="padding-left:20px" style="line-height:18px">
-                                    <table width="100%" cellpadding="0" cellspacing="0">
+                                    <table width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1.5">
                                        <tr class="js-text-section">
                                           <td valign="middle" width="60%" align="left">
                                              <p style="font-size:10px;color:#7B716F;">Warburg Realty Partnership LTD, as the Exclusive Agent, represents the seller of this property. All information in this document is from sources deemed reliable but is subject to errors, omissions, or changes without prior notice. No representation is made as to the accuracy of any information, including, without limitation, any description,amenities, floor plans, measurements or square footage. All information should be independently confirmed and any reliance is solely at buyer&#39;s own risk. Real estate brokers and salespeople affiliated with Warburg Realty are independent contractors and are not employees of Warburg Realty. Equal Housing Opportunity.</p>
@@ -288,7 +288,7 @@
                                  <td width="5%">&nbsp;</td>
                                  <td valign="top" width="35%" style="line-height:20px">
                                     <div class="js-editable-section editable-section" type="text">
-                                       <table width="100%" cellpadding="0" cellspacing="0">
+                                       <table width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1.5">
                                           <tr class="js-text-section">
                                              <td align="left" style="line-height:20px">
                                                 <p><span style="color:#D8515C;font-size:15px"><b>Jane Sample</b></span><br>

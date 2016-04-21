@@ -12,7 +12,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
     generateTemplate.dragType = '';
     generateTemplate.dragEl = undefined;
     generateTemplate.preview = false;
-    generateTemplate.access = true; //config.enableTemplateStudio;
+    generateTemplate.access = config.enableTemplateStudio;
     generateTemplate.ln = 0; //listings number per section
     generateTemplate.lastListing = '';
     generateTemplate.themeId = ''; 
@@ -48,21 +48,10 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             //jump to step 3
             me.jumpToStep(html);
         } else {
-            modal = UIManager.getModal(
-                'modal-template',{ 
-                  "title": "Add Template",
-                  "Name": "", 
-                  "IdEmailTemplateGroup": 0, 
-                  "DefaultCC": "", 
-                  "DefaultBCC": "", 
-                  "Subject": "", 
-                  IsShared: api.getUserType() == "Broker" ? "Y" : "N"
-                },
+            modal = UIManager.getModal('modal-template',{ "title": "Add Template", "Name": "", "IdEmailTemplateGroup": 0, "DefaultCC": "", "DefaultBCC": "", "Subject": "", "IsShared": api.getUserType() == "Broker" ? "Y" : "N"},
                 function (formData, modalComplete) {
-
                     var params = $.extend({ "Body": "", IsShared: $('.isShared').prop('checked') ? "Y" : "N" }, formData);
-                        params.Subject = name.val();
-
+                        params.Subject = n.val();
                     if (modal.find('.js-write').prop('checked')){
                         api.addTemplate(params, function (result) {
                             modalComplete(result);
@@ -88,48 +77,30 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             modal.find(".js-write").prop('checked', true);
             modal.find('.icheck').iCheck('update');
             
-            var b = modal.find(".js-create-button"), 
-                g = modal.find(".js-generate"),
-                p = 'nonsir'; //private group
-            modal.find(".js-write").on('ifChecked',function(){
-                b.addClass("btn-submit");
-            });
-            g.on('ifChecked', function(){
-                b.removeClass("btn-submit");
-                //get themes - we are getting only the thumbnails, description etc, not the whole theme
-                $.getJSON("/includes/templates/themes/components/themes.json", function(data){
+            var w = modal.find(".js-write"),    //selects write your own template
+                g = modal.find(".js-generate"), //selects generate template with Template Studio
+                b = modal.find(".js-create"),   //based on the selected action from above takes you to details page(w) or to Template Studio(g)
+                p = 'nonsir',                   //default private group
+                n = modal.find('input[name="Name"]');
+
+            w.on('ifChecked', function(){ b.addClass   ("btn-submit") });
+            g.on('ifChecked', function(){ b.removeClass("btn-submit"),
+                $.getJSON("/includes/templates/themes/components/themes.json", function(data){ //we are getting only the thumbnail image, description etc, not the whole theme
                     me.themes = data;
-                }).fail(function() {
-                    Growl.error({ title: 'Error', text: 'Failed to load themes'});
-                })
+                }).fail(function() { Growl.error({ title: 'Error', text: 'Failed to load themes'})});
             });
-
-            //template name
-            var name = modal.find('input[name="Name"]');
-            //check if template name is defined
             b.on('click', function(){
-                //filter themes based on privateGroup, privateID
-                var html = function(){
-                    var t=[], i=0;
-                    me.affiliates.filter(function(o){
-                        o == IdWebsite && (p="sir"); //check to see if the current user is a SIR affiliate
+                if (n.val()==''){
+                    n.validationEngine("showPrompt","Name is required!","load")
+                } else if (g.prop("checked")){
+                    var t=[];
+                    if (me.affiliates.indexOf(IdWebsite) != -1) p = 'sir'; //check to see if we have a SIR affiliate 
+                    me.themes.filter(function(o){ //filter themes based on privateGroup, privateID; we have themes that are available only for privateIDs
+                        (o.privateGroup==p || o.privateID==IdWebsite || void 0==o.privateID && void 0==o.privateGroup) && t.push(o);
                     });
-                    me.themes.filter(function(o){ 
-                        //we have 3 main categories (sir, nonsir, general) and we have themes that are available for certain website IDs
-                        (o.privateGroup==p || o.privateID==IdWebsite || void 0==o.privateID && "general"==o.privateGroup) && (t[i]=o, i++);
-                    });
-                    html = Mustache.render($('#theme_thumb').html(), {"themes": t});
-                    return html;
-                };
-
-                if (g.prop('checked')){
-                    if (name.val()== ''){
-                        name.validationEngine('showPrompt', 'Name is required!', 'load');
-                    } else {
-                        modal.find(".js-themes-placeholder").replaceWith(html);
-                        me.settings.name = name.val();
-                        me.chooseTheme();
-                    }
+                    modal.find(".js-themes-placeholder").replaceWith(Mustache.render($('.js-theme-thumbnail').html(),{"themes": t})),
+                    me.settings.name=n.val(),
+                    me.chooseTheme();
                 }
             });
         };

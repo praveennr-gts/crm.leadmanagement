@@ -105,11 +105,7 @@
                                     </li>
 									<li>
                                         <a href="http://solutioncenter.realtor.com/ControlPanel/Login.aspx" target="_blank">Realtor.com Agent Control Panel</a> 
-                                    </li>
-                                    <li>
-                                        <a href="http://www.mflearn.com/" target="_blank">Matthew Ferrara Learning Network</a>
-                                    </li>
-								
+                                    </li>								
                                 </ul>
                             </div>
                             <div class="col-md-4 col-xs-5">
@@ -168,9 +164,6 @@
                                     </li>
                                     <li>
                                         <a href="http://rs.prosws.com/RELOSPEC/SQL/ReferralSubmit.asp?Company=BHHSNJ&amp;Name=" target="_blank">Outgoing Referral Form</a>
-                                    </li>
-                                    <li>
-                                      <a href="https://rewardsandmoregiftcards.com/giftcards/index.aspx" target="_blank">SSK Rewards and More Gift Cards</a>
                                     </li>
 									 <li>
                                         <a href="https://www20.state.nj.us/DOBI_LicSearch/recSearch.jsp" target="_blank">NJDOBI (RE License Verification) - Managers Only</a>

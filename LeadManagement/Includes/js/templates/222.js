@@ -93,9 +93,9 @@ var template = {
         var el = undefined;
 
         el = main.find(".js-property-address1");
-        if (listingData.Address != '' && listingData.Address != null) el.text(listingData.Address);
+        if (listingData.Neighborhood != '' && listingData.Neighborhood != null) el.text(listingData.Neighborhood);
         el = main.find(".js-property-address2");
-        if (listingData.AddrCity != '' && listingData.AddrCity != null) el.text(listingData.AddrCity+", "+listingData.AddrStateAbbr+", "+listingData.AddrZip);
+        if (listingData.Address != '' && listingData.Address != null) el.text(listingData.Address);
 
         $(".two-column").before("<!--[if !mso]><!-->");
         $(".two-column").after("<!--<![endif]-->");
@@ -147,7 +147,9 @@ var template = {
         el.empty();
         el.append('<a href="' +  listingData.SeoURL + '" target="_blank">WEBSITE</a>');
         // (listingData.SeoURLSeoURL != '' && listingData.SeoURL != null) ? el.text( '<a href="' + 'http://' + listingData.SeoURL + '" target="_blank">WEBSITE</a>') : el.text('WEBSITE');
-        
+        el = main.find(".js-property-floor");
+        el.empty();
+        el.append('<a href="' +  listingData.SeoURL + '" target="_blank">FLOOR PLAN</a>');
  
         el = main.find(".js-property-retax");
         el.empty();
@@ -198,28 +200,28 @@ var template = {
     }, 
     
 
-   "html":'<table class="main-table js-main-table" style="background-color:#F9F8F6" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#F9F8F6">' + 
+   "html":'<table class="main-table js-main-table" style="background-color:#FFFFFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
       '<tr>'+
-        '<td>'+
+        '<td width="100%" >'+
             '<table bgcolor="#F9F8F6" class="js-main-container" width="600" align="center" border="0" cellpadding="0" cellspacing="0">'+
 
                 '<tr class="js-theme-modifier" modifier-type="background" bgcolor="#7B716F">'+
                     '<td valign="middle" style="padding:20px;">'+
                         '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
                             '<tr style="font-size:15px;">'+
-                              '<td valign="middle" width="50%"align="left" style="border:none;color:#FFFFFF;font-size:40px;font-family:FreigTexProBook;" class="newListing">New Listing.'+
+                              '<td valign="middle" width="50%"align="left" style="border:none;color:#FFFFFF;font-size:40px;font-family:Georgia, serif;" class="newListing">New Listing.'+
                               '</td>'+
                               
                               '<td align="right"  width="50%">'+
                                 '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="border:none;">'+
                                   '<tr>'+
-                                    '<td class="js-property-address1" valign="middle" width="100%" align="left" style="font-family:FreigTexProBook;font-size:16px;border:none;color:#FFFFFF;"></td>'+
+                                    '<td class="js-property-address1" valign="middle" width="100%" align="left" style="font-family:Georgia, serif;font-size:14px;border:none;color:#bebcb3;"></td>'+
                                   '</tr>'+
                                   '<tr>'+
-                                    '<td class="js-property-address2" valign="middle" width="100%" align="left" style="font-family:FreigTexProBook;font-size:20px;border:none;color:#FFFFFF;"></td>'+
+                                    '<td class="js-property-address2" valign="middle" width="100%" align="left" style="font-family:Georgia, serif;font-size:20px;border:none;color:#FFFFFF;"></td>'+
                                  '</tr>'+
                                  '<tr>'+
-                                    '<td class="js-property-openhouse" valign="middle" width="100%" align="left" style="font-family:FreigTexProBook;font-size:18px;border:none;color:#FFFFFF;display:none"></td>'+
+                                    '<td class="js-property-openhouse" valign="middle" width="100%" align="left" style="font-family:Georgia, serif;font-size:18px;border:none;color:#FFFFFF;display:none"></td>'+
                                  '</tr>'+
                                 '</table>'+
                               '</td>'+
@@ -257,33 +259,33 @@ var template = {
                               '</td>'+
                             '</tr>'+
                             '<tr bgcolor="#958A88" height="80" style="font-size:25px">'+
-                              '<td style=" border-right: 1px solid #fff;font-family:FreigTexProBook;color:#fff;padding: 10px;text-align:center;" class="js-property-rooms">Rooms'+
+                              '<td style=" border-right: 1px solid #fff;font-family:Georgia, serif;color:#fff;padding: 10px;text-align:center;" class="js-property-rooms">Rooms'+
                               '</td>'+
-                              '<td style=" border-right: 1px solid #fff;font-family:FreigTexProBook;color:#fff;padding: 10px;text-align:center;" class="js-property-bedroom">Beds'+
+                              '<td style=" border-right: 1px solid #fff;font-family:Georgia, serif;color:#fff;padding: 10px;text-align:center;" class="js-property-bedroom">Beds'+
                               '</td>'+
-                              '<td style=" border-right: 1px solid #fff;font-family:FreigTexProBook;color:#fff;padding: 10px;text-align:center;" class="js-property-bathroom"></td>'+
-                              '<td style=" border-right: 1px solid #fff;font-family:FreigTexProBook;color:#fff;padding: 10px;text-align:center;" class="js-property-sqft"></td>'+
+                              '<td style=" border-right: 1px solid #fff;font-family:Georgia, serif;color:#fff;padding: 10px;text-align:center;" class="js-property-bathroom"></td>'+
+                              '<td style=" border-right: 1px solid #fff;font-family:Georgia, serif;color:#fff;padding: 10px;text-align:center;" class="js-property-sqft"></td>'+
                             '</tr>'+
                           '</table>'+
                         '</td>'+
                         '<td width="50"></td>'+
-                        '<td width="200" valign="top" style="font-family:FreigTexProBook;">'+
+                        '<td width="200" valign="top" style="font-family:Georgia, serif;">'+
                           '<table width="100%" border="0" cellpadding="10" cellspacing="0">'+
                             '<tr height="30" style="border-bottom: thin solid #fff;">'+
-                              '<td bgcolor="#796F6E" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left;">Price</td>'+
-                              '<td bgcolor="#958A88" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left;" class="js-property-price"></td>'+
+                              '<td bgcolor="#796F6E" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left;    border-bottom: 1px solid #fff;">Price</td>'+
+                              '<td bgcolor="#958A88" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left;    border-bottom: 1px solid #fff;" class="js-property-price"></td>'+
                             '</tr>'+
                             '<tr height="30" style="border-bottom: thin solid #fff;">'+
-                              '<td bgcolor="#796F6E" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left;">Maint/CC</td>'+
-                              '<td bgcolor="#958A88" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left;" class="js-property-cc"></td>'+
+                              '<td bgcolor="#796F6E" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left;    border-bottom: 1px solid #fff;">Maint/CC</td>'+
+                              '<td bgcolor="#958A88" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left;    border-bottom: 1px solid #fff;" class="js-property-cc"></td>'+
                             '</tr>'+
                             '<tr height="30" style="border-bottom: thin solid #fff;">'+
-                              '<td bgcolor="#796F6E" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left;">R.E. Tax</td>'+
-                              '<td bgcolor="#958A88" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left;" class="js-property-retax"></td>'+
+                              '<td bgcolor="#796F6E" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left;    border-bottom: 1px solid #fff;">R.E. Tax</td>'+
+                              '<td bgcolor="#958A88" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left;    border-bottom: 1px solid #fff;" class="js-property-retax"></td>'+
                             '</tr>'+
                             '<tr height="30" style="border-bottom: thin solid #fff;">'+
-                              '<td bgcolor="#796F6E" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left;">Type</td>'+
-                              '<td bgcolor="#958A88" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left;" class="js-property-propertyType"></td>'+
+                              '<td bgcolor="#796F6E" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left;    border-bottom: 1px solid #fff;">Type</td>'+
+                              '<td bgcolor="#958A88" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left;    border-bottom: 1px solid #fff;" class="js-property-propertyType"></td>'+
                             '</tr>'+
                           '</table>'+
                         '</td>'+
@@ -295,7 +297,7 @@ var template = {
 
                 '<tr bgcolor="#F9F8F6">'+ 
                  
-                    '<td style="vertical-align:top; padding: 10px 20px 0 20px;font-family:FreigTexProBook;">'+
+                    '<td style="vertical-align:top; padding: 10px 20px 0 20px;font-family:Georgia, serif;">'+
                       '<table width="100%" border="0" cellspacing="0" cellpadding="0" >' +  
                         '<tr>'+ 
                           '<td width="400" class="js-property-addressdisp" valign="top"  style="text-align: left; color: #BEBCB3; font-weight:600; font-size: 26px;"></td>'+ 
@@ -306,7 +308,7 @@ var template = {
                               '</tr>'+
                               '<tr height="5"></tr>'+
                               '<tr height="30" style="border-bottom: thin solid #fff;">'+
-                                '<td style="font-size:14px;padding-left: 5px;color: #796F6E; border: 1px solid #796F6E;text-align: center;">FLOOR PLAN</td>'+
+                                '<td style="font-size:14px;padding-left: 5px;color: #796F6E; border: 1px solid #796F6E;text-align: center;" class="js-property-floor">FLOOR PLAN</td>'+
                               '</tr>'+
                             '</table>'+
                           '</td>'+
@@ -358,7 +360,7 @@ var template = {
                 '</tr>'+
                 
                 '<tr bgcolor="#F9F8F6">'+
-                          '<td width="100%" valign="top"  style="font-family:FreigTexProBook;font-size:8px;color:#796F6E">Warburg Realty Partnership LTD, as the Exclusive Agent, represents the seller of this property. All information in this document is from sources deemed reliable but is subject to errors, omissions, or changes without prior notice. No representation is made as to the accuracy of any information, including, without limitation, any description, amenities, floor plans, measurements or square footage. All information should be independently confirmed and any reliance is solely at buyer’s own risk. Real estate brokers and salespeople affiliated with Warburg Realty are independent contractors and are not employees of Warburg Realty. Equal Housing Opportunity</td>'+
+                          '<td width="100%" valign="top"  style="font-family:Georgia, serif;font-size:8px;color:#796F6E">Warburg Realty Partnership LTD, as the Exclusive Agent, represents the seller of this property. All information in this document is from sources deemed reliable but is subject to errors, omissions, or changes without prior notice. No representation is made as to the accuracy of any information, including, without limitation, any description, amenities, floor plans, measurements or square footage. All information should be independently confirmed and any reliance is solely at buyer’s own risk. Real estate brokers and salespeople affiliated with Warburg Realty are independent contractors and are not employees of Warburg Realty. Equal Housing Opportunity</td>'+
                         '</tr>'+
             '</table>'+
         '</td>'+ 

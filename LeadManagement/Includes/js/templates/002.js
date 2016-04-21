@@ -162,7 +162,7 @@ var template = {
       if (me.agentData.BrokerName != '' && me.agentData.BrokerName != null) el.text(me.agentData.BrokerName);
       el = main.find(".js-broker-website");
       (me.agentData.WebsiteURL != '' && me.agentData.WebsiteURL != null) ? el.find('a').attr("href", 'http://' + me.agentData.WebsiteURL).text(me.agentData.WebsiteURL) : el.empty();
-      if (agentData.IdWebsite == 479) {
+       if (agentData.IdWebsite == 479) {
         html = '<td class="js-footer js-font-bottom" valign="top" style="padding: 20px 50px 25px; font-size:15px; text-align:center">' +
                 '<div style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 16px; font-weight:bold; padding-bottom:10px;">KAHALA OFFICE: 4211 Waialae Avenue, Suite 100 | Honolulu, HI 96816 | t 808.735.2411 | f 808.739.4411</div>' +
                 '<div style="padding-bottom:10px">' +
@@ -174,18 +174,17 @@ var template = {
         main.find(".js-content-footer").attr("height", "141px");
         main.find(".js-content-body").attr("height", "1173px");
         el.replaceWith(html);
-
-        if (agentData.IdWebsite == 525) {
-          main.find($(".js-content-section js-content-footer js-theme-modifier")).css("color","#000");
-           main.find($(".js-footer js-font-bottom")).css("color","#000");
-           main.find($(".js-broker-website")).css("color","#000");
-
-         }
-         else{
-          main.find($(".js-content-section js-content-footer js-theme-modifier")).css("color","#fff");
-          main.find($(".js-broker-website")).css("color","#FFF");
-         }
       };
+      if (agentData.IdWebsite == 525) {
+        main.find($(".js-content-section js-content-footer js-theme-modifier")).css("color","#000");
+        main.find($(".js-footer js-font-bottom")).css("color","#000");
+        main.find($(".js-broker-website")).css("color","#000");
+      }
+      else {
+        main.find($(".js-content-section js-content-footer js-theme-modifier")).css("color","#fff");
+        main.find($(".js-broker-website")).css("color","#FFF");
+        main.find($(".js-footer")).css("color","#FFFFFF");
+      }
    },
    textEditor : function (e, generateBrochure) {
         var me = generateBrochure,

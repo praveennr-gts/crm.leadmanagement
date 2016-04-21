@@ -62,7 +62,7 @@
                     </form>
                     <div class="buttons-wrapper">
                         <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-                        <button type="button" class="btn btn-blue btn-submit js-create-button">Create</button>
+                        <button type="button" class="btn btn-blue btn-submit js-create">Create</button>
                     </div>
                     </div>
                 </div>

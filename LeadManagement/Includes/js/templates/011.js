@@ -573,11 +573,11 @@ if(el.attr('id') == "edit1"){
  '       </td>' +
  '      </tr>' +
 '    </table>' +
-         // <!-- 2nd Page -->
+    //second page
     '<table class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="1" align="center" bgcolor="#FFF" width="100%" height="1449" border="0" cellpadding="0" cellspacing="0">' +
 
                     '<tr>'+
-                      '<td align="center" width="100%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;padding-top:30px">'+
+                      '<td align="center" width="100%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">'+
                           '<table border="0" cellpadding="0" cellspacing="0" height="1449" width="1124">'+
                               '<tr>'+
                                   '<td valign="middle" class="js-big-image js-drop-zone js-floor-plan" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
@@ -586,8 +586,6 @@ if(el.attr('id') == "edit1"){
                         '</td>'+
                      '</tr>' +
                   '</table>' + 
-// <!--2nd page end-->
-
       '</td>' +
         '</tr>' +
       '</table>' + 

@@ -21,7 +21,7 @@
                                     </figure>
                                 </div>
                                 <div class="event__summary-wrapper wrapper">
-                                    <div class="event__title" color="green">start drip</div>
+                                    <div class="event__title" color="green">start workflow</div>
                                 </div>
                             </li>
 
@@ -70,7 +70,7 @@
                                     </figure>
                                 </div>
                                 <div class="event__summary-wrapper wrapper">
-                                    <div class="event__title" color="red">end drip</div>
+                                    <div class="event__title" color="red">end workflow</div>
                                 </div>
                             </li>
                         </ul>
