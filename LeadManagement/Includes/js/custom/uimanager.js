@@ -227,10 +227,9 @@
         $("#Profile ").on("click", function () {
 
             api.getUserDetail(function (result) {
-                
-                var modal = UIManager.loadModal(
+                 var modal = UIManager.loadModal(
                     'modal-profile',
-                    $.extend(result, { isAdmin: result.UserType == "Broker" }, config, { allowGoogleSync: (result.allowGoogleSync && result.UserType != "Broker") }),
+                    $.extend(result, { isAdmin: result.UserType == "Broker" }, config, { allowGoogleSync: (config.allowGoogleSync && result.UserType != "Broker") }),
                     { password: "", LeadRoutingEnabled: result.LeadRoutingEnabled, IdNotificationPreference: result.IdNotificationPreference },
                     function (formData, modalComplete) {
                         if ($("#txtPassword").val().length > 0 && $("#txtPassword").val().length < 7) {
