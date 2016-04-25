@@ -141,74 +141,81 @@ namespace LeadManagement.Includes.ajax
 
                             foreach (int i in ids)
                             {
+                                try
+                                {
+
                                 
-                                List<DataRow> rows = lstRows.Where(R => Convert.ToInt32(R["IdCampaignEmail"]) == i).ToList();
-                              
-                                List<ListingImpressions> campaignListingImpressions = impressionsData
-                                    .Where(R => Convert.ToInt32(R["IdCampaignEmail"]) == i) //take only records for corresponding IdCampaignEmail
-                                    .Select(M => new ListingImpressions{IdRecord = Convert.ToString(M["ClickThroughURL"]).Split(new string[] {"/id/"}, StringSplitOptions.None)[1],
-                                                                        DateLogged  = Convert.ToString(M["DateLogged"])}) //create listingImpressions object
-                                    .GroupBy(I => I.IdRecord) //group same objects by IdRecord
-                                    .Select(G => new ListingImpressions
-                                                     {
-                                                         IdRecord = G.Key,
-                                                         DateLogged = String.Join(",", G.Select(D => D.DateLogged).ToArray()) //join the dates each listing was clicked by ,
-                                                     }).ToList();
+                                    List<DataRow> rows = lstRows.Where(R => Convert.ToInt32(R["IdCampaignEmail"]) == i).ToList();
+                                
+                                    List<ListingImpressions> campaignListingImpressions = impressionsData
+                                        .Where(R => Convert.ToInt32(R["IdCampaignEmail"]) == i) //take only records for corresponding IdCampaignEmail
+                                        .Select(M => new ListingImpressions{IdRecord = Convert.ToString(M["ClickThroughURL"]).Split(new string[] {"/id/"}, StringSplitOptions.None)[1],
+                                                                            DateLogged  = Convert.ToString(M["DateLogged"])}) //create listingImpressions object
+                                        .GroupBy(I => I.IdRecord) //group same objects by IdRecord
+                                        .Select(G => new ListingImpressions
+                                                         {
+                                                             IdRecord = G.Key,
+                                                             DateLogged = String.Join(",", G.Select(D => D.DateLogged).ToArray()) //join the dates each listing was clicked by ,
+                                                         }).ToList();
 
                                
                                 
-                                var campaignEmail = new
-                                {
-                                    IdCampaignEmail = i,
-                                    DateCreated =
-                                        rows[0].Table.Columns.Contains("DateCreated")
-                                            ? Convert.ToString(rows[0]["DateCreated"])
-                                            : "",
-                                    IdRecords =
-                                        rows[0].Table.Columns.Contains("IdRecords")
-                                            ? Convert.ToString(rows[0]["IdRecords"])
-                                            : "",
-                                    Status =
-                                        rows[0].Table.Columns.Contains("ValidationStatus")
-                                            ? Enum.GetName(typeof(ValidationStatus),
-                                                           Convert.ToInt32(
-                                                               rows[0]["ValidationStatus"]))
-                                            : "",
-                                    DateValidated =
-                                        rows[0].Table.Columns.Contains("DateValidated")
-                                            ? Convert.ToString(rows[0]["DateValidated"])
-                                            : "",
-                                    ValidationGuid =
-                                        rows[0].Table.Columns.Contains("ValidationGuid")
-                                            ? Convert.ToString(rows[0]["ValidationGuid"])
-                                            : "",
-                                    Listings = new List<object>()
+                                    var campaignEmail = new
+                                    {
+                                        IdCampaignEmail = i,
+                                        DateCreated =
+                                            rows[0].Table.Columns.Contains("DateCreated")
+                                                ? Convert.ToString(rows[0]["DateCreated"])
+                                                : "",
+                                        IdRecords =
+                                            rows[0].Table.Columns.Contains("IdRecords")
+                                                ? Convert.ToString(rows[0]["IdRecords"])
+                                                : "",
+                                        Status =
+                                            rows[0].Table.Columns.Contains("ValidationStatus")
+                                                ? Enum.GetName(typeof(ValidationStatus),
+                                                               Convert.ToInt32(
+                                                                   rows[0]["ValidationStatus"]))
+                                                : "",
+                                        DateValidated =
+                                            rows[0].Table.Columns.Contains("DateValidated")
+                                                ? Convert.ToString(rows[0]["DateValidated"])
+                                                : "",
+                                        ValidationGuid =
+                                            rows[0].Table.Columns.Contains("ValidationGuid")
+                                                ? Convert.ToString(rows[0]["ValidationGuid"])
+                                                : "",
+                                        Listings = new List<object>()
 
-                                };
+                                    };
 
-                                var listing =
-                                    rows.Select(
-                                        L =>
-                                        new CampaignEmailListing
-                                        {
-                                            IdRecord = Convert.ToString(L["IdRecord"]),
-                                            Title = Convert.ToString(L["Title"]),
-                                            SEOUrl =
-                                        String.Format("http://{0}/id/{1}", curLoginUser.Website.WebsiteUrl,
-                                                      Convert.ToString(L["IdRecord"])),
-                                            Thumbnail = Convert.ToString(L["PropertyThumbnail"]),
-                                            DateLogged = campaignListingImpressions
-                                            .Where(R => R.IdRecord == Convert.ToString(L["IdRecord"]))
-                                            .Select(M => String.IsNullOrEmpty(M.DateLogged) ? new string[]{""} : M.DateLogged.Split(','))
-                                            .FirstOrDefault()
+                                    var listing =
+                                        rows.Select(
+                                            L =>
+                                            new CampaignEmailListing
+                                            {
+                                                IdRecord = Convert.ToString(L["IdRecord"]),
+                                                Title = Convert.ToString(L["Title"]),
+                                                SEOUrl =
+                                            String.Format("http://{0}/id/{1}", curLoginUser.Website.WebsiteUrl,
+                                                          Convert.ToString(L["IdRecord"])),
+                                                Thumbnail = Convert.ToString(L["PropertyThumbnail"]),
+                                                DateLogged = campaignListingImpressions
+                                                .Where(R => R.IdRecord == Convert.ToString(L["IdRecord"]))
+                                                .Select(M => String.IsNullOrEmpty(M.DateLogged) ? new string[]{""} : M.DateLogged.Split(','))
+                                                .FirstOrDefault()
                                             
                                            
-                                        });
+                                            });
 
-                                campaignEmail.Listings.AddRange(listing);
-                               
-                                
-                                campaignEmails.Add(campaignEmail);
+                                    campaignEmail.Listings.AddRange(listing);
+                                    campaignEmails.Add(campaignEmail);
+                                }
+                                catch (Exception ex)
+                                {
+                                    //
+                                }
+
                             }
                             actionResult = new ProcessActionResult
                                                {Status = true, Data = new {campaignEmails = campaignEmails.ToArray()}};
