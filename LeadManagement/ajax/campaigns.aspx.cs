@@ -141,6 +141,10 @@ namespace LeadManagement.Includes.ajax
 
                             foreach (int i in ids)
                             {
+                                try
+                                {
+
+                                
                                 List<ListingImpressions> campaignListingImpressions = new List<ListingImpressions>();
                                 List<DataRow> rows = lstRows.Where(R => Convert.ToInt32(R["IdCampaignEmail"]) == i).ToList();
                                     try
@@ -213,7 +217,11 @@ namespace LeadManagement.Includes.ajax
 
                                     campaignEmail.Listings.AddRange(listing);
                                     campaignEmails.Add(campaignEmail);
-                               
+                                }
+                                catch (Exception ex)
+                                {
+                                    //
+                                }
 
                             }
                             actionResult = new ProcessActionResult
