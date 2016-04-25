@@ -141,24 +141,27 @@ namespace LeadManagement.Includes.ajax
 
                             foreach (int i in ids)
                             {
-                                try
-                                {
-
+                                List<ListingImpressions> campaignListingImpressions = new List<ListingImpressions>();
+                                List<DataRow> rows = lstRows.Where(R => Convert.ToInt32(R["IdCampaignEmail"]) == i).ToList();
+                                    try
+                                    {
                                 
-                                    List<DataRow> rows = lstRows.Where(R => Convert.ToInt32(R["IdCampaignEmail"]) == i).ToList();
-                                
-                                    List<ListingImpressions> campaignListingImpressions = impressionsData
-                                        .Where(R => Convert.ToInt32(R["IdCampaignEmail"]) == i) //take only records for corresponding IdCampaignEmail
-                                        .Select(M => new ListingImpressions{IdRecord = Convert.ToString(M["ClickThroughURL"]).Split(new string[] {"/id/"}, StringSplitOptions.None)[1],
-                                                                            DateLogged  = Convert.ToString(M["DateLogged"])}) //create listingImpressions object
-                                        .GroupBy(I => I.IdRecord) //group same objects by IdRecord
-                                        .Select(G => new ListingImpressions
-                                                         {
-                                                             IdRecord = G.Key,
-                                                             DateLogged = String.Join(",", G.Select(D => D.DateLogged).ToArray()) //join the dates each listing was clicked by ,
-                                                         }).ToList();
+                                        campaignListingImpressions = impressionsData
+                                            .Where(R => Convert.ToInt32(R["IdCampaignEmail"]) == i && Convert.ToInt32(R["ValidationStatus"]) == 10 && Convert.ToString(R["ClickThroughURL"]).IndexOf("/id/")>-1) //take only records for corresponding IdCampaignEmail
+                                            .Select(M => new ListingImpressions{IdRecord = Convert.ToString(M["ClickThroughURL"]).Split(new string[] {"/id/"}, StringSplitOptions.None)[1],
+                                                                                DateLogged  = Convert.ToString(M["DateLogged"])}) //create listingImpressions object
+                                            .GroupBy(I => I.IdRecord) //group same objects by IdRecord
+                                            .Select(G => new ListingImpressions
+                                                             {
+                                                                 IdRecord = G.Key,
+                                                                 DateLogged = String.Join(",", G.Select(D => D.DateLogged).ToArray()) //join the dates each listing was clicked by ,
+                                                             }).ToList();
 
-                               
+                                    }
+                                    catch (Exception ex)
+                                    {
+                                        //
+                                    }
                                 
                                     var campaignEmail = new
                                     {
@@ -210,11 +213,7 @@ namespace LeadManagement.Includes.ajax
 
                                     campaignEmail.Listings.AddRange(listing);
                                     campaignEmails.Add(campaignEmail);
-                                }
-                                catch (Exception ex)
-                                {
-                                    //
-                                }
+                               
 
                             }
                             actionResult = new ProcessActionResult
