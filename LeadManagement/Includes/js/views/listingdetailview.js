@@ -1229,12 +1229,12 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
 
                             var websiteUrl = modal.find("a[name='WebsiteUrl']").first();
 
-                            var unbrandedUrl = "";
+                            
+                            
                             if (siteData.DedicatedDomain) {
                                 websiteUrl.attr("href", "http://" + siteData.DedicatedDomain);
                                 websiteUrl.text(siteData.DedicatedDomain);
 
-                                unbrandedUrl = "http://" + siteData.DedicatedDomain + "/?unbranded";
                                 modal.find("#customDomain").show();
 
                                 var internalUrl = modal.find("a[name='InternalUrl']").first();
@@ -1249,11 +1249,11 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
 
                                 websiteUrl.attr("href", "http://" + siteData.WebsiteUrl);
                                 websiteUrl.text(siteData.WebsiteUrl);
-                                unbrandedUrl = "http://" + siteData.WebsiteUrl + "/?unbranded";
 
                             }
-
-                            api.getViewCache("addon").addWebsiteUrlUnbrandedLink(unbrandedUrl);
+                            
+                           
+                            api.getViewCache("addon").addWebsiteUrlUnbrandedLink(siteData.WebsiteUrl);
 
                             modal.find("[name='Username']").text(siteData.Username);
                             modal.find("[name='Password']").text(siteData.Password);
