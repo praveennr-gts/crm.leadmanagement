@@ -140,8 +140,19 @@ namespace LeadManagement
             string theme = "blue";
 
             if (curLoginUser!=null)
-                if ((curLoginUser.Website.IdWebsite == 514) || (curLoginUser.Website.IdWebsite == 530))
-                theme = "cabernet";
+                switch (curLoginUser.Website.IdWebsite)
+                {
+                    case 514:
+                    case 530:
+                        theme = "cabernet"; // BHHS
+                        break;
+                    case 533:
+                        theme = "mandy"; // Warburg
+                        break;
+                    default:
+                        theme = "blue";
+                        break;
+                }
 
             context.Response.Write(ProcessTemplate(template, new Dictionary<string, string>()
                                                                          {
