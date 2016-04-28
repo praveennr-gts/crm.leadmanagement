@@ -201,11 +201,13 @@
     <Content Include="Includes\images\themes\003.jpg" />
     <Content Include="Includes\images\themes\004.jpg" />
     <Content Include="Includes\images\themes\005.jpg" />
+    <Content Include="Includes\images\themes\006.jpg" />
     <Content Include="Includes\images\themes\007.jpg" />
     <Content Include="Includes\images\themes\008.jpg" />
     <Content Include="Includes\images\themes\009.jpg" />
     <Content Include="Includes\images\themes\010.jpg" />
     <Content Include="Includes\images\themes\011.jpg" />
+    <Content Include="Includes\images\themes\012.jpg" />
     <Content Include="Includes\images\throbber.gif" />
     <Content Include="Includes\images\xcellerate.png" />
     <Content Include="Includes\index.html" />
@@ -642,6 +644,7 @@
     <Content Include="Includes\js\templates\218.js" />
     <Content Include="Includes\js\templates\219.js" />
     <Content Include="Includes\js\templates\222.js" />
+    <Content Include="Includes\js\templates\components\000.txt" />
     <Content Include="Includes\js\templates\components\012.txt" />
     <Content Include="Includes\js\templates\components\013.txt" />
     <Content Include="Includes\js\templates\components\014.txt" />
@@ -885,12 +888,14 @@
     <Content Include="Includes\templates\themes\009.txt" />
     <Content Include="Includes\templates\themes\010.txt" />
     <Content Include="Includes\templates\themes\011.txt" />
+    <Content Include="Includes\templates\themes\012.txt" />
     <Content Include="Includes\templates\themes\components\sections-003.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="Includes\templates\themes\components\sections-006.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="Includes\templates\themes\components\sections-012.txt" />
     <Content Include="Includes\templates\themes\components\sections-common.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
