@@ -1,19 +1,20 @@
-var template = {
-  "documenttype":"flyer",         //specify document type (value: flyer or newsletter)
+var template = {                   
+  "version": 1.2,                  //version 1.2 (REVIEW NEEDED)
+  "documenttype":"flyer",          //specify document type (value: flyer or newsletter)
   "templayouts": { 
-    "agent": 0,                  // this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
-    "text": 0                    // this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
+    "agent": 0,                    //this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
+    "text": 0                      //this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
   },
   "imageasbackground": false,
-  "multipleagents": true,         // for layouts with multiple agents (value: true or false)
+  "multipleagents": true,          //for layouts with multiple agents (value: true or false)
   "pdfsettings": {
-    "page-height" : "11.13in",   //1449px
-    "page-width" : "8.63in",     //1124px
+    "page-height" : "11.13in",     //1449px
+    "page-width" : "8.63in",       //1124px
     "page-count" : 1
   },
   "fonts": [{name: 'BentonSans-Book', file: 'BentonSans-Book.otf'}],
    //"wordsnumber":120, this was removed; some text sections have an attribute called "words" or the attribute is missing if the text has only one row and ellipsis
-  sections:[
+  "sections":[
      {
         "active":true,
         "subsections":[

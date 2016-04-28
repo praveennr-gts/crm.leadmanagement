@@ -1,85 +1,85 @@
-//Listing announcement
-var template = {
-   "documenttype":"newsletter",
-   "templayouts": { 
-      "agent": 0,
-      "text": 0 
+var template = {                   //Listing announcement
+  "version": 1.2,                  //version 1.2
+  "documenttype":"newsletter",
+  "templayouts": { 
+    "agent": 0,
+    "text": 0 
+  },
+  "imageasbackground": false,
+  "multipleagents": true,
+  "sections":[
+   {
+      "active":true,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
    },
-   "imageasbackground": false,
-   "multipleagents": true,
-   sections:[
-     {
-        "active":true,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"image", "name":"4 pic horiz."},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"image", "name":"3 pic horiz."},
-                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"image", "name":"1 pic"},
-                 { "id":3, "active":false, "class":"js-activate-suboption", "type":"image", "name":"3 pic vert."},
-                 { "id":4, "active":false, "class":"js-activate-suboption", "type":"image", "name":"4 pic vert."},
-                 { "id":5, "active":false, "class":"js-activate-suboption", "type":"image", "name":"4 pic square"}
-              ]
-           }
-        ]
-     },
-     {
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"text", "name":"full width column"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"text", "name":"column & bulleted list"},
-                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"text", "name":"bulleted list"}
-              ]
-           }
-        ]
-     },
-     {
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"one agent"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"one agent simple"},
-                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"2 agents"},
-                 { "id":3, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"2 agents simple"},
-                 { "id":4, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"3 agents"},
-                 { "id":5, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"3 agents simple"}
-              ]
-           }
-        ]
-     },
-     {
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     }
+   {
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-activate-suboption", "type":"image", "name":"4 pic horiz."},
+               { "id":1, "active":false, "class":"js-activate-suboption", "type":"image", "name":"3 pic horiz."},
+               { "id":2, "active":false, "class":"js-activate-suboption", "type":"image", "name":"1 pic"},
+               { "id":3, "active":false, "class":"js-activate-suboption", "type":"image", "name":"3 pic vert."},
+               { "id":4, "active":false, "class":"js-activate-suboption", "type":"image", "name":"4 pic vert."},
+               { "id":5, "active":false, "class":"js-activate-suboption", "type":"image", "name":"4 pic square"}
+            ]
+         }
+      ]
+   },
+   {
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-activate-suboption", "type":"text", "name":"full width column"},
+               { "id":1, "active":false, "class":"js-activate-suboption", "type":"text", "name":"column & bulleted list"},
+               { "id":2, "active":false, "class":"js-activate-suboption", "type":"text", "name":"bulleted list"}
+            ]
+         }
+      ]
+   },
+   {
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"one agent"},
+               { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"one agent simple"},
+               { "id":2, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"2 agents"},
+               { "id":3, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"2 agents simple"},
+               { "id":4, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"3 agents"},
+               { "id":5, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"3 agents simple"}
+            ]
+         }
+      ]
+   },
+   {
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
+   },
+   {
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
+   }
   ],
   changeTextLayout : function(layout, documentType, me) {
     var section = me.modal.find(".js-text:visible");
@@ -87,20 +87,20 @@ var template = {
     switch (layout) {
       case "0":
             var options = {
-               section:  {id: 2, text: me.getEditorText({id: 2, words: 1000}), words: 1000, wordsPerLine: 20, }
+               text0:  {id: 2, text: me.getEditorText({id: 2, words: 1000}), words: 1000, wordsPerLine: 20, }
             }; 
             me.renderSection(section, "#textlayout1", options, "text");
       break;
       case "1":
             var options = {
-               section1: {id: 2, text: me.getEditorText({id: 2, words: 1000}), words: 1000 , wordsPerLine: 12},
-               section2: {id: 4, text: me.getEditorText({id: 4, words: 1000}), words: 1000 , wordsPerLine: 3 }
+               text1: {id: 2, text: me.getEditorText({id: 2, words: 1000}), words: 1000 , wordsPerLine: 12},
+               text2: {id: 4, text: me.getEditorText({id: 4, words: 1000}), words: 1000 , wordsPerLine: 3 }
             };
             me.renderSection(section, "#textlayout2", options, "text");
       break;
       case "2":
             var options = {
-               section: {id: 5, text: me.getEditorText({id: 5, words: 1000}), words: 1000 , wordsPerLine: 5 }
+               text0: {id: 5, text: me.getEditorText({id: 5, words: 1000}), words: 1000 , wordsPerLine: 5 }
             };
             me.renderSection(section, "#textlayout3", options, "text");
       break;

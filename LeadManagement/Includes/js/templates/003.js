@@ -1,99 +1,99 @@
-// Windows Card - warrenlewis
 var template = {
-    "documenttype": "flyer", //specify document type (value: flyer or newsletter)
-    "templayouts": {
-        "agent": 0, // this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
-        "text": 0 // this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
-    },
-    "imageasbackground": false,
-    "multipleagents": true, // for layouts with multiple agents (value: true or false)
-    "pdfsettings": {
-        "page-height": "14.13in", // 1840px --> 130.2 Pixels/Inch
-        "page-width": "8.63in",  //1124px
-        "page-count": 1
-    },
-    "wordsnumber": 160,
-    sections:[
-     {//header
-        "active":true,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"header", "name":"logo left"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"header", "name":"logo center"},
-                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"header", "name":"logo right"},
-              ]
-           }
-        ]
-     },
-     {//image
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//text
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//agent
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"two agents"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"one agent"}
-              ]
-           },
-           {
-              "title":"content",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
-                 { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
-              ]
-           },
-           {
-              "title":"source",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
-                 { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
-              ]
-           }
-        ]
-     },
-     {//footer
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//themes
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
-                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
-              ]
-           }
-        ]
-     }
-    ],
+  "version": 1.1,                   //version 1.1
+  "documenttype": "flyer",          //specify document type (value: flyer or newsletter)
+  "templayouts": {
+      "agent": 0,                   //this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
+      "text": 0                     //this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
+  },
+  "imageasbackground": false,
+  "multipleagents": true,           //for layouts with multiple agents (value: true or false)
+  "pdfsettings": {
+      "page-height": "14.13in",     //1840px --> 130.2 Pixels/Inch
+      "page-width": "8.63in",       //1124px
+      "page-count": 1
+  },
+  "wordsnumber": 160,
+  "sections":[
+   {//header
+      "active":true,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-activate-suboption", "type":"header", "name":"logo left"},
+               { "id":1, "active":false, "class":"js-activate-suboption", "type":"header", "name":"logo center"},
+               { "id":2, "active":false, "class":"js-activate-suboption", "type":"header", "name":"logo right"},
+            ]
+         }
+      ]
+   },
+   {//image
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
+   },
+   {//text
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
+   },
+   {//agent
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"two agents"},
+               { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"one agent"}
+            ]
+         },
+         {
+            "title":"content",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
+               { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
+            ]
+         },
+         {
+            "title":"source",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
+               { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
+            ]
+         }
+      ]
+   },
+   {//footer
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
+   },
+   {//themes
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
+               { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
+               { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
+            ]
+         }
+      ]
+   }
+  ],
     changeHeaderLayout: function(layout, documentType) {
         var logo = $(".js-header-logo:visible");
 

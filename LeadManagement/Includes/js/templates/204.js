@@ -1,12 +1,13 @@
-var template = {
-    "documenttype": "newsletter", //specify document type (value: flyer or newsletter)
-    "templayouts": {
-        "agent": 0, // this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
-        "text": 0 // this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
-    },
-    "imageasbackground": false,
-    "multipleagents": false, // for layouts with multiple agents (value: true or false)
-    sections:[
+var template = {                   
+  "version": 1.1,                  //version 1.1
+  "documenttype": "newsletter",    //specify document type (value: flyer or newsletter)
+  "templayouts": {
+    "agent": 0,                    //this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
+    "text": 0                      //this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
+  },
+  "imageasbackground": false,
+  "multipleagents": false,         //for layouts with multiple agents (value: true or false)
+  "sections":[
      {//header
         "active":true,
         "subsections":[
@@ -79,19 +80,6 @@ var template = {
         ]
      }
    ],
-    /*this method was meant to be used only for flyer document types - that method was removed from generate-brochure.js*/
-    /*generateTemplateContent: function(me) {
-        var mainTable = $(".js-main-table:visible");
-
-        mainTable.after('<div class="js-final-template js-remove-main final-template">' + mainTable.parent().clone().html() + '</div>');
-        var source = $(".js-final-template");
-
-
-        source.find(".js-big-image img").attr({
-            "width": "603",
-        });
-        me.templateContent = source.html();     
-    },*/
     addData: function(generateBrochure, data) {
         var listingData = generateBrochure.listingData;
         var agentData = (data != undefined) ? data : generateBrochure.agentData;

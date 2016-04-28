@@ -184,7 +184,7 @@
             {{#subsections}}
                 <li class="title">{{title}}</li>
                 {{#layouts}}
-                    <li><a class="{{class}}" layout="{{id}}" element="{{type}}" active="{{active}}">{{name}}</a></li>
+                    <li><a class="{{class}}" layout="{{id}}" element="{{type}}" active="{{active}}" action={{action}}>{{name}}</a></li>
                 {{/layouts}}
                 {{^layouts}}
                     <li style="text-transform:lowercase">not available</li>

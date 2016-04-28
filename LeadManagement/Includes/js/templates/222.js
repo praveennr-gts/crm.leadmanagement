@@ -1,73 +1,72 @@
-//Warburg Listing Announcement
-var template = {
-   "documenttype":"newsletter",          //specify document type (value: flyer or newsletter)
-   "templayouts": { 
-      "agent": 0,                   // this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
-      "text": 0                     // this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
+var template = {                   //Warburg Listing Announcement
+  "version": 1.1,                  //version 1.1
+  "documenttype":"newsletter",     //specify document type (value: flyer or newsletter)
+  "templayouts": { 
+    "agent": 0,                    //this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
+    "text": 0                      //this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
+  },
+  "imageasbackground": false,
+  "multipleagents": false, 
+  "fonts": [{name: 'FreigTexProBook', file: 'FreigTexProBook.otf'},{name: 'FreigSanMedSC', file: 'FreigSanMedSC.otf'}],        // for layouts with multiple agents (value: true or false)
+  "sections":[
+   {//header
+      "active":true,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-activate-suboption", "type":"header", "name":"New Listing Eblast"},
+               { "id":1, "active":false, "class":"js-activate-suboption", "type":"header", "name":"Open House"}
+            ]
+         }
+      ]
    },
-   "imageasbackground": false,
-   "multipleagents": false, 
-   "fonts": [{name: 'FreigTexProBook', file: 'FreigTexProBook.otf'},{name: 'FreigSanMedSC', file: 'FreigSanMedSC.otf'}],        // for layouts with multiple agents (value: true or false)
-   sections:[
-     {//header
-        "active":true,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"header", "name":"New Listing Eblast"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"header", "name":"Open House"}
-              ]
-           }
-        ]
-     },
-     {//image
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//text
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//agent
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//footer
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//themes
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     }
-    ],
-    
+   {//image
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
+   },
+   {//text
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
+   },
+   {//agent
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
+   },
+   {//footer
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
+   },
+   {//themes
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
+   }
+  ],
     changeHeaderLayout : function(layout, documentType) {
       var main = $(".js-main-table:visible");
       var openHouse = main.find(".js-property-openhouse"),

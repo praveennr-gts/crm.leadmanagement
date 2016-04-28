@@ -900,6 +900,10 @@ $linkcolor: #C8C8C8;
 
 }
 
+select#IdTemplate {
+    width: 100%;
+}
+
 /* Pocket Listing */
 #frmListing .selector select { width: 100%; }
 
@@ -2252,6 +2256,23 @@ $brochure-width: 1200px;
                 }
             }
         }
+        &[website-id="514"]{
+            .flyer-type {
+                display:inline-block;
+                &[id="001"] {
+                    display: none;
+                }
+                &[id="006"] {
+                    display: none;
+                }
+                &[id="008"] {
+                    display: none;
+                }
+                &[id="012"] {
+                    display: none;
+                }
+            }
+        }
     }
 
 
@@ -2407,6 +2428,13 @@ $brochure-width: 1200px;
         display: none;
         &[active="true"]{
             display:inline-block;
+        }
+        a[available="false"]{
+            color: #CCC;
+            &:hover {
+                cursor: default;
+                color: #CCC;
+            }
         }
         > li { 
         margin-bottom: 5px;
@@ -4060,6 +4088,11 @@ $brochure-width: 1200px;
 
         .theme { 
             margin-bottom: 20px;
+            @include respond-to(max-width, 1540px) {
+                .col-lg-6 {
+                    width:100%;
+                }
+            }
         }
     }
     .aside {

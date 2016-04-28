@@ -1,5 +1,5 @@
-//Warburg Listing Showsheet
-var template = {
+var template = {                   //Warburg Listing Showsheet
+  "version": 1.2,                  //version 1.2 (REVIEW NEEDED)
   "documenttype":"flyer",
   "templayouts": { 
     "agent": 0,
@@ -13,8 +13,8 @@ var template = {
     "page-count" : 2
   },
   "fonts": [{name: 'FreigTexProBook', file: 'FreigTexProBook.otf'},{name: 'FreigSanMedSC', file: 'FreigSanMedSC.otf'}],
-   "wordsnumber": 270, 
-    sections:[
+  "wordsnumber": 270, 
+  "sections":[
      {//header
         "active":true,
         "subsections":[
@@ -76,7 +76,7 @@ var template = {
            }
         ]
      }
-    ],
+  ],
   addData : function(me, data){
       var listingData = me.listingData;
       var agentData = (data != undefined) ? data : me.agentData;
@@ -156,18 +156,11 @@ var template = {
     };
 
     var options = {
-       sections: {left: { name:  d.AgentName, phone: d.AgentPhonePrimary.replace(/\+1/g,""), title: d.AgentTitle, email: d.AgentEmail,
-                          image: (d.AgentPhoto == undefined || d.AgentPhoto == '') ? false : me.generateImage(130, 145, d.AgentPhoto, true), width: "100%" }, 
+       sections: {left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail,
+                          image: (d[0].AgentPhoto == undefined || d[0].AgentPhoto == '') ? false : me.generateImage(130, 145, d[0].AgentPhoto, true), width: "100%" }, 
                   right: false }
     }; 
     me.renderSection(section, "#agentlayout1", options, "agent");
-
-    // var options = {
-    //    sections: {left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail,
-    //                       image: (d[0].AgentPhoto == undefined || d[0].AgentPhoto == '') ? false : me.generateImage(130, 145, d[0].AgentPhoto, true), width: "100%" }, 
-    //               right: false }
-    // }; 
-    // me.renderSection(section, "#agentlayout1", options, "agent");
   },  
   changeAgentLayout : function (layout, documentType, me) {
     var section = me.modal.find(".js-agents:visible");
@@ -244,7 +237,7 @@ var template = {
                   '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
                     '<tr><td valign="middle" height="105"></td></tr>'+
                     '<tr >'+
-                      '<td class="js-header-logo" valign="middle" width="400" align="middle" style="border:none;color:#FFFFFF;"></td>'+
+                      '<td class="js-header-logo" valign="middle" width="400"  align="middle" style="border:none;color:#FFFFFF;"></td>'+
                     '</tr>' + 
                     '<tr><td valign="middle" height="50"></td></tr>'+
                     '<tr>'+
@@ -252,7 +245,7 @@ var template = {
                         '<table bgcolor="#fff" valign="top" align="center" border="0" cellpadding="0" cellspacing="0" style="position:relative" width="100%">'+
                           '<tbody>'+
                             '<tr>'+
-                              '<td class="js-drop-zone js-big-image" valign="top" height="975" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:16px;">Drop image here</td>' + 
+                              '<td class="js-drop-zone js-big-image" valign="top" height="1025" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:16px;">Drop image here</td>' + 
                             '</tr>'+
                             '<tr>'+
                               '<td class="TextOverImage" style="background: rgba(0, 0, 0, 0.7);color:#FFFFFF; font-size:35px;padding: 25px 0px 25px 0px;position: absolute;bottom: 10%;width: 100%;display:block;line-height:20pt"><span style="color:#FFFFFF; font-size:28px;display:block;padding-left:40px;font-family:FreigTexProBook" class="js-header-address1"></span></br><span style="color:#FFFFFF; font-size:55px;display:block;padding-left:40px;font-family:FreigTexProBook;line-height: 35pt;" class="js-header-address2"></span></td>'+
@@ -266,7 +259,7 @@ var template = {
               '</tr>' +
             '</table>' +
             '<table class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="1" active="false" align="center" bgcolor="#FFF" width="100%" border="0" cellpadding="0" cellspacing="0">' + 
-              '<tr><td valign="middle" height="50"></td></tr>'+
+              '<tr><td valign="middle" height="100"></td></tr>'+
               '<tr>' +
                 '<td valign="top" width="100%">' +
                   '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
@@ -347,7 +340,7 @@ var template = {
                       '<td width="35%" style="padding:50px 50px 25px 0" valign="bottom">'+
                         '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
                           '<tr>'+
-                            '<td valign="bottom" class="js-header-logo" valign="middle" width="100%" align="middle" style="border:none;color:#E35857;"></td>'+
+                            '<td valign="bottom" class="js-header-logo" valign="middle" width="200" align="left" style="border:none;color:#E35857;"></td>'+
                           '</tr>' +
                         '</table>' +
                       '</td>'+

@@ -1,19 +1,19 @@
-//height per page 1031px - 4 pages //after refactoring 1)1027px, 2)1028px 3)1027px 4)1028px
-var template = {
+var template = {                   
+  "version": 1.2,                  //version 1.2; 
   "documenttype":"flyer",          //specify document type (value: flyer or newsletter)
   "templayouts": { 
-    "agent": 0,                   // this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
-    "text": 0                     // this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
+    "agent": 0,                    //this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
+    "text": 0                      //this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
   },
   "imageasbackground": true,
-  "multipleagents": true,         // for layouts with multiple agents (value: true or false)
+  "multipleagents": true,          //for layouts with multiple agents (value: true or false)
   "pdfsettings": {
-    "page-height" : "17.13in",
+    "page-height" : "17.13in",     //height per page 1031px - 4 pages //after refactoring 1)1027px, 2)1028px 3)1027px 4)1028px
     "page-width" : "11.13in",
     "page-count" : 2
   },
- "fonts": [{name: 'BentonSans-Book', file: 'BentonSans-Book.otf'}],
-  sections:[
+  "fonts": [{name: 'BentonSans-Book', file: 'BentonSans-Book.otf'}],
+  "sections":[
      {
         "active":true,
         "subsections":[
@@ -93,32 +93,32 @@ var template = {
     switch (layout) {
       case "0":
             var options = {
-               section:  {id: 7, text: me.getEditorText({id: 7, words: 120}), words: 120, wordsPerLine: 20, lineHeight: 18, fontSize: 14}
+               text0:  {id: 7, text: me.getEditorText({id: 7, words: 120}), words: 120, wordsPerLine: 20, lineHeight: 18, fontSize: 14}
             }; 
             me.renderSection(section, "#textlayout1", options, "text");
       break;
       case "1":
             var options = {
-               section:  {id: 7, text: me.getEditorText({id: 7, words: 120}), words: 120, wordsPerLine: 20, lineHeight: 16, fontSize: 12}
+               text0:  {id: 7, text: me.getEditorText({id: 7, words: 120}), words: 120, wordsPerLine: 20, lineHeight: 16, fontSize: 12}
             }; 
             me.renderSection(section, "#textlayout1", options, "text");
       break;
       case "2":
             var options = {
-               section1: {id: 7, text: me.getEditorText({id: 7, words: 50}), words: 50 , wordsPerLine: 5, lineHeight: 18, fontSize: 14},
-               section2: {id: 8, text: me.getEditorText({id: 8, words: 50}), words: 50 , wordsPerLine: 3, lineHeight: 18, fontSize: 14}
+               text1: {id: 7, text: me.getEditorText({id: 7, words: 50}), words: 50 , wordsPerLine: 5, lineHeight: 18, fontSize: 14},
+               text2: {id: 8, text: me.getEditorText({id: 8, words: 50}), words: 50 , wordsPerLine: 3, lineHeight: 18, fontSize: 14}
             };
             me.renderSection(section, "#textlayout2", options, "text");
       break;
       case "3":
             var options = {
-               section:  {id: 9, text: me.getEditorText({id: 9, words: 120}), words: 120, wordsPerLine: 20, lineHeight: 18, fontSize: 14}
+               text0:  {id: 9, text: me.getEditorText({id: 9, words: 120}), words: 120, wordsPerLine: 20, lineHeight: 18, fontSize: 14}
             }; 
             me.renderSection(section, "#textlayout3", options, "text");
       break;
       case "4":
             var options = {
-               section:  {id: 7, text: me.getEditorText({id: 7, words: 80}), words: 80, wordsPerLine: 20, lineHeight: 16, fontSize: 12}
+               text0:  {id: 7, text: me.getEditorText({id: 7, words: 80}), words: 80, wordsPerLine: 20, lineHeight: 16, fontSize: 12}
             }; 
             me.renderSection(section, "#textlayout1", options, "text");
       break;

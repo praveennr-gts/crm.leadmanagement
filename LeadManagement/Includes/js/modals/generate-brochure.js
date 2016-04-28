@@ -27,6 +27,8 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         me.agentData = agentData;
         me.agentDataCustom = agentDataCustom;
         me.moveFirst(me.agentData, me.agentDataCustom);
+        me.newAgentData = $.merge([me.agentData], me.agentDataCustom); //we merge the whole agent data inside an array [current logged in agent, listing agent 1, listing agent 2...]
+        me.propertyDescription = me.listingData.CommentsLong.replace(me.regex.htmlTagRemove, "");
 
         me.edit = (edit != undefined) ? true : false; //true when editing a document created with generate brochure
         me.editData = edit;
@@ -69,34 +71,42 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     generateBrochure.loadDefaultValues = function () {
         var me = this;
         var defaults = {
+            agentData: '',
+            agentDataCustom: '',
+            agentOptions : '',
+            agentScheme: [],
+            cachedImages: '', //similar to multipleEdits; this stores all type of text (it's not limited only to property description); structure [{id: 0, data: "data"},{id: 1, data: "data"}]
+            contentBuildSections : '',
+            currentTemplateId: '',
+            currentTemplateParams : '',
+            edit: false,
+            editTextButton: '<div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>',
+            flyerContent: { agentDetail: '', propertyDetail: '', multipleEdits: '' }, // multipleEdits will have inside an array which will be used to store the value of the edited text; structure [{id: 0, data: "data"},{id: 1, data: "data"}] 
+            imgTemp: '',  //store current dragged image
+            itemDescription: '',
+            keptSections: '',
+            lastKnownHeight: '',
+            listingData: '',
             menu: [{ option: "Header", class: "option-header" }, { option: "Image", class: "option-images" }, { option: "Text", class: "option-text" },
                    { option: "Agent", class: "option-agent" }, { option: "Footer", class: "option-footer" }, { option: "Theme", class: "option-theme"}],
+            menuOptions: '',
+            modal: '',
+            navigationCreated: false,
+            overrideTheme: false,
+            paginationCurrentPage: '',
+            propertyDescription: '',
+            regex: { htmlTagRemove: /<\/?[^>]+(>|$)/g, // used to remove all html tags the first time text is processed
+                     brToLineBreak: /<br\s*[\/]?>/gi,  // used to replace br tags with line brakes each time the text is edited for the 2nd time ++
+                     lineBreakToBr: /\r\n|\r|\n/g },   // used to replace line brakes with br tags when the text is added back the html template
+            rotation: 0,
             steps: [{ value: "Select document type" }, { value: "Customize document" }, { value: "Print/Email document"}],
             Step: { currentStep: 0 }, //set first step to 0 as default  
             StepOne: { currentDocument: 0, enableNext: false, selectedDocumentType: '' }, //enableNext is true if user can proceed to the next step
             StepTwo: { enableNext: false, visited: false }, //use this to load listing and agent data only once
             template: '', //storing the current template e.g 001.js
-            imgTemp: '',  //store current dragged image
-            navigationCreated: false,
             templateContent: '',
-            listingData: '',
-            agentData: '',
-            agentDataCustom: '',
-            flyerContent: { agentDetail: '', propertyDetail: '', multipleEdits: '' }, // multipleEdits will have inside an array which will be used to store the value of the edited text; structure [{id: 0, data: "data"},{id: 1, data: "data"}] 
-            editTextButton: '<div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>',
-            paginationCurrentPage: '',
-            lastKnownHeight: '',
-            themeIdOverride: [288, 514, 525, 170, 529, 530], // id websites that need theme override -- 170 included for Olive Luxury Real Estate Demo
-            overrideTheme: false,
-            rotation: 0,
-            menuOptions: '',
-            modal: '',
-            cachedImages: '', //similar to multipleEdits; this stores all type of text (it's not limited only to property description); structure [{id: 0, data: "data"},{id: 1, data: "data"}]
-            textEditorStorage: '',
-            currentTemplateId: '',
-            keptSections: '',
-            itemDescription: '',
-            edit: false
+            textEditorCollection: [], //use textEditorCollection to store text array; structure [{id: 0, text: string, words: integer},{...}]
+            themeIdOverride: [288, 514, 525, 170, 529, 530] // id websites that need theme override -- 170 included for Olive Luxury Real Estate Demo
         };
         $.extend(me, defaults);
     };
@@ -401,9 +411,14 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         //see if the current website is supposed to have a custom theme
         me.overrideTheme = ($.inArray(me.agentData.IdWebsite, me.themeIdOverride) != -1);
 
-        var options = { sections: me.template.sections };
-        if (me.overrideTheme) options.sections[5].subsections[0].layouts = false; //remove any option available for the themes section
-        var html = Mustache.render($('#brochure-menu').html(), options);
+        var o = { sections: me.template.sections };
+        //handle theme layout information 
+        if (me.overrideTheme) o.sections[5].subsections[0].layouts = false; 
+        //handle agent layouts information 
+        if (me.newAgentData.length <= o.sections[3].subsections[0].layouts.length) o.sections[3].subsections[0].layouts = false; //if we don't have more than 2 agents to show we don't show the agent layout section 
+        //handle agent layouts source 
+        if (!me.newAgentData.length >= 2) o.sections[3].subsections[2].layouts = false;
+        var html = Mustache.render($('#brochure-menu').html(), o);
         suboptions.append(html);
     };
 
@@ -440,52 +455,73 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
         //change layout of each configurable option
         $(".js-activate-suboption").on('click', function () {
-            var layout = $(this).attr('layout');
-            var element = $(this).attr('element');
-            var suboptionActive = $(".js-document-suboption[active='true']");
-            me.modifySource($(this), suboptionActive.find($(".js-activate-suboption")), "active");
+            if ($(this).attr('available') != 'false'){
+                var layout  = $(this).attr('layout'),
+                    element = $(this).attr('element'),
+                    action  = $(this).attr('action'),
+                    suboptionActive = $(".js-document-suboption[active='true']");
+                if (me.template.version == 2) {
+                    me.modifySource($(this), suboptionActive.find($('.js-activate-suboption[action="'+action+'"]')), "active");
+                } else {
+                    me.modifySource($(this), suboptionActive.find($(".js-activate-suboption")), "active");
+                };
+                
+                //manage flyer and newsletter options
+                //each section can use custom layouts defined in each template
+                if (me.StepOne.selectedDocumentType == 0 || me.StepOne.selectedDocumentType == 2) {
+                    var documentType = me.StepOne.selectedDocumentType;
+                    if (me.template.version == 2) { 
+                        switch (element) {
+                            case "header": me.template.changeHeaderLayout(layout, me);
+                                break;
+                            case "image":  me.template.changeImageLayout(layout, me);
+                                break;
+                            case "text":   me.template.changeTextLayout(layout, me);
+                                break;
+                            case "agent":  me.template.changeAgentLayout(layout, me, false, action) ;
+                                break;
+                            case "footer": me.template.changeFooterLayout(layout, me);
+                                break;
+                            case "theme":  me.changeThemeLayout(layout);
+                                break;
+                        } 
+                    } else { //TODO:rdumitrescu remove after all templates are updated to v2.0
+                        switch (element) {
+                            case "header": me.template.changeHeaderLayout != undefined ?
+                                me.template.changeHeaderLayout(layout, documentType, me) : me.changeHeaderLayout(layout, documentType);
+                                break;
+                            case "image": me.template.changeImageLayout != undefined ?
+                                me.template.changeImageLayout(layout, documentType, me) : me.changeImageLayout(layout, documentType);
+                                break;
+                            case "text": me.template.changeTextLayout != undefined ?
+                                me.template.changeTextLayout(layout, documentType, me) : me.changeTextLayout(layout, documentType);
+                                break;
+                            case "agent": me.template.changeAgentLayout != undefined ?
+                                me.template.changeAgentLayout(layout, documentType, me, false, action) : me.changeAgentLayout(layout, documentType);
+                                break;
+                            case "footer": me.template.changeFooterLayout != undefined ?
+                                me.template.changeFooterLayout(layout, documentType, me) : me.changeFooterLayout(layout, documentType);
+                                break;
+                            case "theme": me.template.changeThemeLayout != undefined ?
+                                me.template.changeThemeLayout(layout, me) : me.changeThemeLayout(layout);
+                                break;
+                        } 
+                    }
+                };
 
-            //manage flyer and newsletter options
-            //each section can use custom layouts defined in each template
-            if (me.StepOne.selectedDocumentType == 0 || me.StepOne.selectedDocumentType == 2) {
-                var documentType = me.StepOne.selectedDocumentType;
-                switch (element) {
-                    case "header": me.template.changeHeaderLayout != undefined ?
-                        me.template.changeHeaderLayout(layout, documentType, me) : me.changeHeaderLayout(layout, documentType);
-                        break;
-                    case "image": me.template.changeImageLayout != undefined ?
-                        me.template.changeImageLayout(layout, documentType, me) : me.changeImageLayout(layout, documentType);
-                        break;
-                    case "text": me.template.changeTextLayout != undefined ?
-                        me.template.changeTextLayout(layout, documentType, me) : me.changeTextLayout(layout, documentType);
-                        break;
-                    case "agent": me.template.changeAgentLayout != undefined ?
-                        me.template.changeAgentLayout(layout, documentType, me) : me.changeAgentLayout(layout, documentType);
-                        break;
-                    case "footer": me.template.changeFooterLayout != undefined ?
-                        me.template.changeFooterLayout(layout, documentType, me) : me.changeFooterLayout(layout, documentType);
-                        break;
-                    case "theme": me.template.changeThemeLayout != undefined ?
-                        me.template.changeThemeLayout(layout, me) : me.changeThemeLayout(layout, documentType);
-                        break;
-                    /* case "LastPageLayout": me.template.changeLastPageLayout != undefined ?
-                    me.template.changeLastPageLayout(layout, me) : me.changeLastPageLayout(layout, documentType); 
-                    break;*/ 
-                }
-            };
+                //manage brochure options
+                if (me.StepOne.selectedDocumentType == 1) {
+                    var el = $(".js-preview-area[active='true']");
+                    if (element == "image") el.attr('image', layout);
+                    if (element == "text") el.attr('text', layout);
+                    if (element == "agent") el.attr('agent', layout);
+                };
 
-            //manage brochure options
-            if (me.StepOne.selectedDocumentType == 1) {
-                var el = $(".js-preview-area[active='true']");
-                if (element == "image") el.attr('image', layout);
-                if (element == "text") el.attr('text', layout);
-                if (element == "agent") el.attr('agent', layout);
-            };
+                me.calculateScale();
 
-            me.calculateScale();
-
-            //wrap template
-            me.wrap($(".js-main-table:visible")[0], false);
+                //wrap template
+                me.wrap($(".js-main-table:visible")[0], false);
+            }
         });
 
         $(".js-agent-change").on('click', function () {
@@ -532,13 +568,9 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             switch (layout) {
                 case "0":
                     title.hide().addClass("js-hidden-empty");
-                    /* $(email[0]).insertBefore($(phone[0]));
-                    if ($(phone[1]) != undefined && $(email[1]) != undefined) $(email[1]).insertBefore($(phone[1]));*/
                     break;
                 case "1":
                     title.show().removeClass("js-hidden-empty");
-                    /*$(phone[0]).insertBefore($(email[0]));
-                    if ( $(phone[1]) != undefined && $(email[1]) != undefined) $(phone[1]).insertBefore($(email[1]));*/
                     break;
             };
 
@@ -562,38 +594,35 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         //add data to the template 
         if (!me.StepTwo.visited) {
             var el = me.modal.find(".js-html-template");
-            var x = (me.template.documenttype == "flyer") ? 0 : 1;
+            var x = (me.template.documenttype == "flyer") ? 0 : 1, html;
             //create html structure
-            var html = (me.edit) ? '<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF"><tr><td>' + $.parseHTML(me.editData.DocumentContent)[2].outerHTML + '</td></tr></table>' : me.template.html;
+            if(me.edit){
+                html = '<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF"><tr><td>' + $.parseHTML(me.editData.DocumentContent)[2].outerHTML + '</td></tr></table>';
+            } else {
+                //new type represents V2 of the generate brochure - loading content with the help of mustache templates
+                html = (me.template.version == 2) ? me.new_addData() : me.template.html;
+            }
             // load custom fonts, if any available; add html structure
             $(el[x]).empty().append('<style>' + me.font(me.template.fonts) + '</style>' + html);
-
+            //we need to store each editable text and limit it before we start editing 
+            if (me.template.version == 2) me.newTextEditor($(".js-main-table:visible").find($(".js-new-edit")));
             //if the data needs to be handled in a different way call the addData method from the current template file
             var data = (me.agentDataCustom != '') ? me.agentDataCustom[0] : me.agentData;
             if(!me.edit){ me.template.addData != undefined ? me.template.addData(me, data) : this.addData()};
             me.StepTwo.visited = true;
 
             if (me.edit) {
-                //bind event for the next button 
-                me.modal.find(".js-next-step").on('click', function () {
-                    if ((me.StepTwo.enableNext == true && me.Step.currentStep == 1)) {
-                        me.triggerMenuClick(2);
-                    }
-                });
-
+                me.modal.find(".js-next-step").on('click', function () { if (me.StepTwo.enableNext == true && me.Step.currentStep == 1) me.triggerMenuClick(2)});
                 me.bindNextButtonEvent();
                 me.bindActionButtonEvent();
             }
         };
 
         me.bindEditButtonEvent();
-        this.addEditTags();
-        this.pageNavigation();
+        me.addEditTags();
+        me.pageNavigation();
         me.calculateScale();
-
-        //wrap template
-        this.wrap($(".js-main-table:visible")[0], false);
-
+        me.wrap($(".js-main-table:visible")[0], false); //wrap template
         me.bindDropEvents();
         me.showRotateButton();
 
@@ -762,11 +791,9 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         //CLM-1226 since we don't have any logo available for me.agentDataCustom we will use me.agentData logo as default
         me.companyLogo(me.agentData, ".js-header-logo", "white");
         me.companyLogo(me.agentData, ".js-second-logo", "black");
-
         me.addCustomDetails(listingData);
-
         //add property description
-        var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, "");
+        var data = me.propertyDescription;
         this.flyerContent.propertyDetail = data;
 
         var words = (me.template.layouts != undefined) ? me.template.layouts[2].layouts[0].wordsnumber : me.template.wordsnumber;
@@ -776,12 +803,33 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         } else {
             main.find($(".js-property-description")).html(data);
         };
-
         if (me.template.addAgentData != undefined && me.agentDataCustom[0] != '') {
             me.template.addAgentData(me, 0);
         } else {
             me.addAgentData(agentData);
         };
+    };
+
+    //TODO:rdumitrescu replace adData with new_addData after all templates are updated to v2.0
+    generateBrochure.new_addData = function () {
+        var me = this, html = "", innerHtml = "";
+
+        if (me.template.render != undefined) {
+            me.getLayouts(me.currentTemplateId); //get layouts of the current template
+            me.template.render(me);
+            html = Mustache.render($('#html-base').html(), {'content': me.contentBuildSections});
+
+            return html;
+        }
+    };
+
+    generateBrochure.new_companyLogo = function(d, c) {
+        //we use png files for flyers if svg files are not available
+        var u = "black" == c && "" != d.TemplateHeaderLogoDark ? d.TemplateHeaderLogoDark : d.TemplateHeaderLogo,
+            s = u.substr(0, u.lastIndexOf(".")) + ".svg";
+        return $('<img src="' + s + '"/>').on("load", function() {
+            u = s
+        }), u
     };
 
     generateBrochure.companyLogo = function (agentData, el, color, maxWidth, height) {
@@ -897,34 +945,25 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     generateBrochure.textEditor = function (e, undefined, id) {
         var me = this,
             el = $(e.currentTarget),
-            p = el.parent();
+            p = el.parent(), object,
+            newEdit = (p.hasClass("js-new-edit")) ? true : false;
 
-        var newEdit = (p.hasClass("js-new-edit")) ? true : false;
-        var object;
-
-        var reg1 = /<\/?[^>]+(>|$)/g, // used to remove all html tags the first time text is processed
-            reg2 = /<br\s*[\/]?>/gi,  // used to replace br tags with line brakes each time the text is edited for the 2nd time ++
-            reg3 = /\r\n|\r|\n/g;     // used to replace line brakes with br tags when the text is added back the html template
-
-        if (newEdit) {
-            //this should be used instead of the old functionality
-            var object = ($.grep(me.textEditorStorage, function (e) { return e.id == p.data('id') }))[0];
+        if (newEdit) { //this should be used instead of the old functionality
+            var o = me.getCollectionObject(p.data('id'));
             //in the case when we don't have any content stored (because the content comes from the html template) we store the element html 
-            if (object.text == '') {
-                object.text = el.find(".js-text-placeholder").html();
-            };
-            content = object.text.replace(reg2, "\n");
+            if (o.text == '') o.text = el.find(".js-text-placeholder").html();
+            content = o.text.replace(me.regex.brToLineBreak, "\n");
         } else {
             if (id == undefined) id = 0;
             me.flyerContent.propertyDetail = me.flyerContent.multipleEdits != '' ? me.flyerContent.multipleEdits[id].data : me.flyerContent.propertyDetail;
 
             var agentDetail = me.flyerContent.agentDetail != '' ?
-                    me.flyerContent.agentDetail.replace(reg2, "\n") :
-                    this.agentData.AgentProfile.replace(reg1, ""),
+                    me.flyerContent.agentDetail.replace(me.regex.brToLineBreak, "\n") :
+                    this.agentData.AgentProfile.replace(me.regex.htmlTagRemove, ""),
 
                 propertyDetail = me.flyerContent.propertyDetail != '' ?
-                    me.flyerContent.propertyDetail.replace(reg2, "\n") :
-                    this.listingData.CommentsLong.replace(reg1, ""),
+                    me.flyerContent.propertyDetail.replace(me.regex.brToLineBreak, "\n") :
+                    this.listingData.CommentsLong.replace(me.regex.htmlTagRemove, ""),
 
                 content = (el.attr("data-type") == "agent") ? agentDetail : propertyDetail;
         };
@@ -954,12 +993,12 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             var type = el.attr("data-type");
 
             if (newEdit) {
-                var content = me.modal.find('.js-editing-textarea').val().replace(reg3, "<br/>");
-                var html = (object.words != '') ?
-                    me.limitWords(content, object.words - (me.occurrences(content, '<br/>', false) * object.wordsPerLine)) + me.editTextButton :
+                var content = me.modal.find('.js-editing-textarea').val().replace(me.regex.lineBreakToBr, "<br/>");
+                var html = (o.words != '') ?
+                    me.limitWords(content, o.words - (me.occurrences(content, '<br/>', false) * o.wordsPerLine)) + me.editTextButton :
                     content + me.editTextButton;
                 //ex: object = {id: 0, text: string, words: integer}
-                object.text = content; //we store this to continue editing from where we left
+                o.text = content; //we store this to continue editing from where we left
                 el.empty().html(html);
             } else {
                 var obj = me.template.sections.filter(function (obj) {
@@ -971,7 +1010,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                     var wordNumber = (me.template.wordsnumber !== undefined) ? me.template.wordsnumber : obj[0].subsections[0].layouts[me.template.templayouts[type]].wordsnumber;
 
                 //add br tags to the html 
-                var content = $('.js-editing-textarea').val().replace(reg3, "<br/>");
+                var content = $('.js-editing-textarea').val().replace(me.regex.lineBreakToBr, "<br/>");
                 (type == "agent") ?
                     me.flyerContent.agentDetail = content :
                     me.flyerContent.propertyDetail = content;
@@ -1285,7 +1324,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         }
     };
 
-    generateBrochure.changeThemeLayout = function (layout, documentType) {
+    generateBrochure.changeThemeLayout = function (layout) {
         var main = $(".js-main-table:visible");
         var backgroundModifier = main.find(".js-theme-modifier[modifier-type='background']"),
             textModifier = main.find(".js-theme-modifier[modifier-type='text']"),
@@ -1579,7 +1618,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
         //this is available for template 013 for now but it can be used for other templates as well
         //refactor in order to avoid specifying template name
-        if (id == "013" || id == "012" || id == "014" || id == "016" || id == "019" || id == "219" || id == "213" || id == "020") {
+        if (id== "000" || id == "013" || id == "012" || id == "014" || id == "016" || id == "019" || id == "219" || id == "213" || id == "020") {
             var template;
             $.ajax({
                 url: "/includes/js/templates/components/" + id + ".txt?v=2.0.1",
@@ -1602,7 +1641,12 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
     generateBrochure.renderSection = function (el, id, options, type) {
         var me = this;
-        el.replaceWith(Mustache.render($(id).html(), options));
+        //adding content for the first time
+        if (el == true) {
+            me.contentBuildSections += Mustache.render($('#'+type+'layout1').html(), options);
+        } else {
+            el.replaceWith(Mustache.render($(id).html(), options));
+        };
 
         switch (type) {
             case "image":
@@ -1610,13 +1654,65 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                 break;
             case "text":
                 me.bindEditButtonEvent();
-                me.updateEditorParameters(options);
+                if (el != true) me.updateEditorCollection(options);
                 break;
             case "agent":
                 break;
         }
     };
 
+    //TEXT related methods
+    //similar to textEditor method; textEditor should be removed and we should use this method instead TODO:rdumitrescu remove textEditor method and use this instead
+    generateBrochure.newTextEditor = function(el) {
+        var me = this;
+        var wrap = function(text) {
+            return '<div class="js-edit-text edit-text" data-type="text" style="overflow: hidden; text-overflow: ellipsis;">' + text + '</div>'
+        };
+
+        el.each(function() {
+            var el = $(this),
+                type = el.attr('type'),
+                o = {
+                    id: el.data('id'),
+                    text: type == 'property-description' ? me.propertyDescription : el.text(),
+                    words: type != undefined && el.attr('words') != undefined ? parseInt(el.attr('words')) : '',
+                    wordsPerLine: type != undefined && el.attr('wpl') != undefined ? parseInt(el.attr('wpl')) : ''
+                }; //words per line - we need to know ~ how many words to remove in case of a br tag
+
+            el.html('property-description' == type ? wrap(me.limitWords(me.propertyDescription, o.words)) : 'other' == type ? wrap(me.limitWords(o.text, o.words)) :
+                wrap(o.text));
+
+            //if the text does not have words number we suppose it has one row and ellipsis
+            o.text.replace(me.regex.htmlTagRemove, ""); // used to remove all html tags the first time text is processed
+            me.textEditorCollection.push(o); //populate collection with objects
+        });
+    };
+
+    generateBrochure.getEditorText = function (options) {
+        //we return the shortened text or empty and we later add the text to the collection
+        var o = this.getCollectionObject(options.id)
+        return (o != undefined) ? this.limitWords(o.text, options.words) : ''; //limiting text based on number of words 
+    };
+
+    generateBrochure.updateEditorCollection = function (options) {
+        var i, obj, o;
+        //check to see if we have object properties such as text1, text2 etc 
+        for (i=0; i<=Object.keys(options).length; i++){
+            obj = options['text'+i];
+            if (obj != undefined){
+                var o = this.getCollectionObject(obj.id);
+                //undefined means the object doesn't exist and we need to add a new object to the textEditorCollection
+                void 0 == o ? this.textEditorCollection.push(obj) : (o.words = obj.words, o.wordsPerLine = obj.wordsPerLine);
+            } 
+        };
+    };
+
+    generateBrochure.getCollectionObject = function(id){
+        //returs the searched object or undefined if not found
+        return $.grep(this.textEditorCollection, function (e) { return e.id == id })[0]; 
+    };
+
+    //IMAGE related methods
     generateBrochure.storeImages = function () {
         var me = this;
         var x = [], i = 0, j;
@@ -1674,77 +1770,6 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             }
         };
         return x;
-    };
-
-    //similar to textEditor method; textEditor should be removed and we should use this method instead
-    //TODO:rdumitrescu remove textEditor method and use this instead
-    generateBrochure.newTextEditor = function (lD, el) {
-        var me = this, d, w, wpl;
-        //use textEditorStorage to store text array; structure [{id: 0, text: string, words: integer},{...}]
-        me.textEditorStorage = [];
-
-        var h = function (data) {
-            return '<div class="js-edit-text edit-text" data-type="text" style="overflow: hidden; text-overflow: ellipsis;">' + data + '</div>';
-        };
-
-        el.each(function (index) {
-            var t = $(this);
-            switch (t.attr('type')) {
-                case "property-description":
-                    d = lD;
-                    w = (t.attr('words')) ? parseInt(t.attr('words')) : '';
-                    wpl = (t.attr('wpl')) ? parseInt(t.attr('wpl')) : ''; //words per line - we need to know ~ how many words to remove in case of a br tag
-                    t.html(h(me.limitWords(lD, w)));
-                    break;
-                case "other":
-                    d = t.text();
-                    w = (t.attr('words')) ? parseInt(t.attr('words')) : '';
-                    wpl = (t.attr('wpl')) ? parseInt(t.attr('wpl')) : '';
-                    t.html(h(me.limitWords(d, w)));
-                    break;
-                default:
-                    d = t.text();
-                    w = '';
-                    t.html(h(d));
-
-            }
-            //if the text does not have words number we suppose it has one row and ellipsis
-            d.replace(/<\/?[^>]+(>|$)/g, ""); // used to remove all html tags the first time text is processed
-            me.textEditorStorage[index] = { id: t.data('id'), text: d, words: w, wordsPerLine: wpl }
-        });
-    };
-
-    generateBrochure.getEditorText = function (options) {
-        var me = this;
-
-        var object = ($.grep(me.textEditorStorage, function (e) { return e.id == options.id }))[0];
-        var text = (object != undefined) ? me.limitWords(object.text, options.words) : '';
-
-        return text;
-    };
-
-    generateBrochure.updateEditorParameters = function (options) {
-        var me = this;
-        var object;
-
-        //if we have new edit areas we need to add them to the textEditorStorage
-        var update = function (o) {
-            var obj = ($.grep(me.textEditorStorage, function (e) { return e.id == o.id }))[0];
-            //this means the object doesn't exist and we need to add a new one to the textEditorStorage
-            if (obj == undefined) {
-                me.textEditorStorage[me.textEditorStorage.length] = o;
-            } else {
-                obj.words = o.words;
-                obj.wordsPerLine = obj.wordsPerLine;
-            }
-        };
-
-        if (options.section != undefined) {
-            update(options.section);
-        } else {
-            update(options.section1);
-            update(options.section2);
-        }
     };
 
     //these two methods were created with the purpose to preserve data (for example property description and agent layout) when changing image layout

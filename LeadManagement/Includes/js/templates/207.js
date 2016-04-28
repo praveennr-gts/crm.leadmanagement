@@ -1,97 +1,98 @@
-var template = {
-    "documenttype":"newsletter",          //specify document type (value: flyer or newsletter)
-    "templayouts": { 
-      "agent": 0,                   // this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
-      "text": 0                     // this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
-    },
-    "imageasbackground": false,
-    "multipleagents": true,         // for layouts with multiple agents (value: true or false)
-    "wordsnumber": false,            // when set to false we do not limit the words number; this can be false or a number
-    sections:[
-     {//header
-        "active":true,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"header", "name":"Default Image"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"header", "name":"Using Shape - #1"},
-                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"header", "name":"Using Shape - #2"},
-                 { "id":3, "active":false, "class":"js-activate-suboption", "type":"header", "name":"Using Shape - #3"},
-                 { "id":4, "active":false, "class":"js-activate-suboption", "type":"header", "name":"Ultra Clean - #1"},
-                 { "id":5, "active":false, "class":"js-activate-suboption", "type":"header", "name":"Ultra Clean - #2"},
-                 { "id":6, "active":false, "class":"js-activate-suboption", "type":"header", "name":"Solid Color - Gray"},
-                 { "id":7, "active":false, "class":"js-activate-suboption", "type":"header", "name":"Solid Color - Cyan"},
-                 { "id":8, "active":false, "class":"js-activate-suboption", "type":"header", "name":"Solid Color - Magenta"},
-                 { "id":9, "active":false, "class":"js-activate-suboption", "type":"header", "name":"Cutouts - Cyan"},
-                 { "id":10,"active":false, "class":"js-activate-suboption", "type":"header", "name":"Cutouts - Gray"}
-              ]
-           }
-        ]
-     },
-     {//image
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//text
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//agent
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"two agents"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"one agent"}
-              ]
-           },
-           {
-              "title":"content",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
-                 { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
-              ]
-           },
-           {
-              "title":"source",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
-                 { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
-              ]
-           }
-        ]
-     },
-     {//footer
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts": false
-           }
-        ]
-     },
-     {//themes
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts": false
-           }
-        ]
-     }
-    ],
+var template = {                   
+  "version": 1.1,                  //version 1.1
+  "documenttype":"newsletter",     //specify document type (value: flyer or newsletter)
+  "templayouts": { 
+    "agent": 0,                    //this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
+    "text": 0                      //this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
+  },
+  "imageasbackground": false,
+  "multipleagents": true,          //for layouts with multiple agents (value: true or false)
+  "wordsnumber": false,            //when set to false we do not limit the words number; this can be false or a number
+  "sections":[
+   {//header
+      "active":true,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-activate-suboption", "type":"header", "name":"Default Image"},
+               { "id":1, "active":false, "class":"js-activate-suboption", "type":"header", "name":"Using Shape - #1"},
+               { "id":2, "active":false, "class":"js-activate-suboption", "type":"header", "name":"Using Shape - #2"},
+               { "id":3, "active":false, "class":"js-activate-suboption", "type":"header", "name":"Using Shape - #3"},
+               { "id":4, "active":false, "class":"js-activate-suboption", "type":"header", "name":"Ultra Clean - #1"},
+               { "id":5, "active":false, "class":"js-activate-suboption", "type":"header", "name":"Ultra Clean - #2"},
+               { "id":6, "active":false, "class":"js-activate-suboption", "type":"header", "name":"Solid Color - Gray"},
+               { "id":7, "active":false, "class":"js-activate-suboption", "type":"header", "name":"Solid Color - Cyan"},
+               { "id":8, "active":false, "class":"js-activate-suboption", "type":"header", "name":"Solid Color - Magenta"},
+               { "id":9, "active":false, "class":"js-activate-suboption", "type":"header", "name":"Cutouts - Cyan"},
+               { "id":10,"active":false, "class":"js-activate-suboption", "type":"header", "name":"Cutouts - Gray"}
+            ]
+         }
+      ]
+   },
+   {//image
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
+   },
+   {//text
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
+   },
+   {//agent
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"two agents"},
+               { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"one agent"}
+            ]
+         },
+         {
+            "title":"content",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
+               { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
+            ]
+         },
+         {
+            "title":"source",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
+               { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
+            ]
+         }
+      ]
+   },
+   {//footer
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts": false
+         }
+      ]
+   },
+   {//themes
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts": false
+         }
+      ]
+   }
+  ],
     addData: function(generateBrochure, data) {
         var me = generateBrochure;
         var listingData = me.listingData;

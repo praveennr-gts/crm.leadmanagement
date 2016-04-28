@@ -1,87 +1,86 @@
-//SIR Terrace Print Brouchure 2 Page
-var template = {
-   "documenttype":"flyer",          //specify document type (value: flyer or newsletter)
-   "templayouts": { 
-      "agent": 0,                   // this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
-      "text": 0                     // this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
+var template = {                   //SIR Terrace Print Brouchure 2 Page             
+  "version": 1.2,                  //version 1.2 (REVIEW NEEDED)
+  "documenttype":"flyer",          //specify document type (value: flyer or newsletter)
+  "templayouts": { 
+    "agent": 0,                    //this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
+    "text": 0                      //this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
+  },
+  "imageasbackground": true,
+  "multipleagents": true,          //for layouts with multiple agents (value: true or false)
+  "pdfsettings": {
+    "page-height" : "17.25in",     //resolution 130.2 px/in 2246 px x 1465 px
+    "page-width" : "11.25in",
+    "page-count" : 2
+  },
+  "wordsnumber": 225, 
+  "fonts": [{name: 'Minion', file: 'MinionProRegular.otf'},{name: 'PalatinoItalic', file: 'PalatinoItalic.ttf'}],
+  "sections":[
+   {//header
+      "active":true,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
    },
-   "imageasbackground": true,
-   "multipleagents": true,         // for layouts with multiple agents (value: true or false)
-   "pdfsettings": {
-      "page-height" : "17.25in",   // resolution 130.2 px/in 2246 px x 1465 px
-      "page-width" : "11.25in",
-      "page-count" : 2
+   {//image
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":[
+               { "id":0, "active":true, "class":"js-activate-suboption", "type":"image", "name":"2 pictures"},
+               { "id":1, "active":false, "class":"js-activate-suboption", "type":"image", "name":"1 picture"},
+            ]
+         }
+      ]
    },
-   "wordsnumber": 225, 
-   "fonts": [{name: 'Minion', file: 'MinionProRegular.otf'},{name: 'PalatinoItalic', file: 'PalatinoItalic.ttf'}],
-   sections:[
-     {//header
-        "active":true,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//image
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true, "class":"js-activate-suboption", "type":"image", "name":"2 pictures"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"image", "name":"1 picture"},
-              ]
-           }
-        ]
-     },
-     {//text
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//agent
-        "active":false,
-        "subsections":[
-           {
-              "title":"source",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent 1"},
-                 { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"listing agent 2"},
-                 { "id":2, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
-              ]
-           }
-        ]
-     },
-     {//footer
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//themes
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
-                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
-              ]
-           }
-        ]
-     }
-   ],
-
+   {//text
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
+   },
+   {//agent
+      "active":false,
+      "subsections":[
+         {
+            "title":"source",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent 1"},
+               { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"listing agent 2"},
+               { "id":2, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
+            ]
+         }
+      ]
+   },
+   {//footer
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
+   },
+   {//themes
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
+               { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
+               { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
+            ]
+         }
+      ]
+   }
+  ],
   changeImageLayout : function (layout, documentType, me) {
     var section = me.modal.find(".js-images:visible");
 

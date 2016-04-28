@@ -1,14 +1,15 @@
-var template = {
-  "documenttype":"newsletter",          //specify document type (value: flyer or newsletter)
+var template = {                   
+  "version": 1.2,                  //version 1.2 (REVIEW NEEDED)
+  "documenttype":"newsletter",     //specify document type (value: flyer or newsletter)
    "templayouts": { 
-      "agent": 0,                   // this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
-      "text": 0                     // this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
+      "agent": 0,                  //this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
+      "text": 0                    //this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
    },
    "imageasbackground": false,
-  "multipleagents": true,         // for layouts with multiple agents (value: true or false)
+   "multipleagents": true,         // for layouts with multiple agents (value: true or false)
     //"wordsnumber":120, this was removed; some text sections have an attribute called "words" or the attribute is missing if the text has only one row and ellipsis
    "wordsnumber": 65,
-  sections:[
+   "sections":[
      {
         "active":false,
         "subsections":[

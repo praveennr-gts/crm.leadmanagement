@@ -1,93 +1,101 @@
 var template = {
-   "documenttype":"flyer",          //specify document type (value: flyer or newsletter)
-   "templayouts": { 
-      "agent": 0,                   // this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
-      "text": 0                     // this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
+  "version": 1.1,                   //version 1.1
+  "documenttype":"flyer",           //specify document type (value: flyer or newsletter)
+  "templayouts": { 
+    "agent": 0,                     //this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
+    "text": 0                       //this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
+  },
+  "imageasbackground": false,
+  "multipleagents": true,           //for layouts with multiple agents (value: true or false)
+  "pdfsettings": {
+    "page-height" : "11.13in",
+    "page-width" : "8.63in",
+    "page-count" : 1
+  },
+  "wordsnumber": 130, 
+  "sections":[
+   {//header
+      "active":true,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-activate-suboption", "type":"header", "name":"logo left"},
+               { "id":1, "active":false, "class":"js-activate-suboption", "type":"header", "name":"logo right"}
+            ]
+         }
+      ]
    },
-   "imageasbackground": false,
-   "multipleagents": false,         // for layouts with multiple agents (value: true or false)
-   "pdfsettings": {
-      "page-height" : "11.13in",
-      "page-width" : "8.63in",
-      "page-count" : 1
+   {//image
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
    },
-   "wordsnumber": 130, 
-   sections:[
-     {//header
-        "active":true,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"header", "name":"logo left"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"header", "name":"logo right"}
-              ]
-           }
-        ]
-     },
-     {//image
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//text
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//agent
-        "active":false,
-        "subsections":[
-           {
-              "title":"content",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
-                 { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
-              ]
-           },
-           {
-              "title":"source",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
-                 { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
-              ]
-           }
-        ]
-     },
-     {//footer
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"footer", "name":"centered"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"footer", "name":"left aligned"}
-              ]
-           }
-        ]
-     },
-     {//themes
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
-                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
-              ]
-           }
-        ]
-     }
-   ],
+   {//text
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
+   },
+   {//agent
+      "active":false,
+      "subsections":[
+          {
+            "title":"layouts",
+            "layouts":[                 
+               { "id":1, "active":true, "class":"js-activate-suboption", "type":"agent", "name":"one agent"},
+               { "id":0, "active": false, "class":"js-activate-suboption", "type":"agent", "name":"two agents"}
+            ]
+         },
+         {
+            "title":"content",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
+               { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
+            ]
+         },
+         {
+            "title":"source",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
+               { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
+            ]
+         }
+      ]
+   },
+   {//footer
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-activate-suboption", "type":"footer", "name":"centered"},
+               { "id":1, "active":false, "class":"js-activate-suboption", "type":"footer", "name":"left aligned"}
+            ]
+         }
+      ]
+   },
+   {//themes
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
+               { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
+               { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
+            ]
+         }
+      ]
+   }
+  ],
    changeHeaderLayout : function (layout, documentType) {
         var logo = $(".js-header-logo:visible");
 
@@ -107,7 +115,7 @@ var template = {
       var agentData = (data != undefined) ? data : me.agentData;
       var main = $(".js-main-table:visible");
       var el = undefined;
-
+      console.log(agentData);
       var tmk = listingData.RealEstateTaxMonthly;
       var tmk_data="";
       if(tmk == 0)
@@ -155,14 +163,15 @@ var template = {
       main.find(".js-property-details").html(content);
 
       //add agent details
-      me.addAgentData(agentData);
+      // me.addAgentData(agentData);
+      me.template.addAgentData(me, 0);
 
       //footer information
       el = main.find(".js-broker-name");
       if (me.agentData.BrokerName != '' && me.agentData.BrokerName != null) el.text(me.agentData.BrokerName);
       el = main.find(".js-broker-website");
       (me.agentData.WebsiteURL != '' && me.agentData.WebsiteURL != null) ? el.find('a').attr("href", 'http://' + me.agentData.WebsiteURL).text(me.agentData.WebsiteURL) : el.empty();
-       if (agentData.IdWebsite == 479) {
+      if (agentData.IdWebsite == 479) {
         html = '<td class="js-footer js-font-bottom" valign="top" style="padding: 20px 50px 25px; font-size:15px; text-align:center">' +
                 '<div style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 16px; font-weight:bold; padding-bottom:10px;">KAHALA OFFICE: 4211 Waialae Avenue, Suite 100 | Honolulu, HI 96816 | t 808.735.2411 | f 808.739.4411</div>' +
                 '<div style="padding-bottom:10px">' +
@@ -281,13 +290,64 @@ var template = {
         });
         
    },
+   addAgentData : function (generateBrochure, layout) {
+      var me = generateBrochure;
+      var main = $(".js-main-table:visible");
+      console.log(me.agentDataCustom);
+      //TODO: rdumitrescu review and refactor
+      if (me.agentDataCustom.length > 1 && layout == 0){
+        generateAgentData(main.find(".js-left-agent"), me.agentDataCustom[0]);
+        generateAgentData(main.find(".js-right-agent"), me.agentDataCustom[1]);
+        if ($(".js-activate-suboption[layout='0'][element='agent']").attr("active") != undefined){
+          main.find(".js-right-agent").css("visibility", "hidden").removeClass("js-hidden-empty");
+        };
+        $(".js-activate-suboption[element='agent']").parent().show();
+        $(".js-not-available").remove();
+      } else {
+        var agentData = (me.agentDataCustom != '' && layout == 0) ? me.agentDataCustom[0] : me.agentData;
+        generateAgentData(main.find($(".js-left-agent")), agentData);
+        main.find(".js-right-agent").css("visibility", "hidden").addClass("js-hidden-empty");
+        $(".js-activate-suboption[element='agent']").parent().hide();
+        $($(".js-activate-suboption[element='agent']")[0]).parent().before('<li class="js-not-available" style="text-transform:lowercase">not available</li>');
+      };
+
+      function generateAgentData(mainEl, data){
+        el = mainEl.find(".photo");
+        (data.AgentPhoto != '' && data.AgentPhoto != null) ? el.empty().attr("width", 90).html("<img src='" + me.generateImage(100, 130, data.AgentPhoto) + "'/>") : el.empty().attr("width", 0);
+        el = mainEl.find(".js-agent-name");
+        (data.AgentName != '' && data.AgentName != null) ? el.text(data.AgentName) : el.empty();
+        el = mainEl.find(".js-agent-title");
+        (data.AgentTitle != '' && data.AgentTitle != null) ? el.text(data.AgentTitle) : el.empty();
+        el = mainEl.find(".js-agent-email");
+        (data.AgentEmail != '' && data.AgentEmail != null) ? el.text(data.AgentEmail) : el.empty();
+        el = mainEl.find(".js-agent-phoneM");
+        (data.AgentPhonePrimary != '' && data.AgentPhonePrimary != null) ? el.text(data.AgentPhonePrimary) : el.empty();
+      }; 
+   },
+   changeAgentLayout : function (layout, documentType) {
+      var photo = $(".js-agent-photo:visible");
+      var details = $(".js-agent-details:visible");
+      var right = $(".js-right-agent");
+      var left = $(".js-left-agent");
+
+      switch (layout) {
+          case "0":
+              photo.before(details);
+              right.css("visibility", "visible").removeClass("js-hidden-empty");
+              break;
+          case "1":
+              details.before(photo);
+              right.css("visibility", "hidden").addClass("js-hidden-empty");
+              break;
+      }
+    },
    "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
     '<tr>'+
         '<td>'+
             '<table bgcolor="#FFF" class="js-main-container" width="1124" align="center" border="0" cellpadding="0" cellspacing="0">'+
 
                 '<tr class="js-content-section js-theme-modifier" height="135" modifier-type="background" bgcolor="#002B5E">'+
-                    '<td valign="middle" style="padding: 30px 55px 5px;">'+
+                    '<td valign="middle" style="padding: 30px 55px;">'+
                         '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
                             '<tr style="font-size:14px;">'+
                                 '<td class="js-header-logo" valign="middle" width="50%" height="100" align="left" style="border:none;color:#FFFFFF;"></td>'+
@@ -328,29 +388,43 @@ var template = {
                             '</tr>' +
                             //agent details
                             '<tr>' +
-                              '<td style="padding-top:10px;">' +
-                                '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
+                              '<td valign="top"  style="padding:10px 0px;">'+
+                                '<table border="0" cellspacing="0" cellspacing="0" width="100%">' + 
                                   '<tr>' +
-                                    '<td width="50%" style="text-align: right;" valign="top">' +
-                                      '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
+                                    // Left agent
+                                    '<td valign="top"  class="js-left-agent" width="50%" style="padding-left:10px">' +
+                                      '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
                                         '<tr>' +
-                                         
-                                          '<td class="js-agent-photo" align="right"  height="102"></td>' +
+                                          '<td align="left" class="photo" valign="top" width="80" height="102" style="padding-right:10px;"></td>' +
+                                          '<td class="left" align="left" valign="top" width="auto" style="padding-left:6px">' +
+                                            '<div style="font-weight:bold; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 17px; color:#000;">LISTED BY</div>' +
+                                            '<div class="js-agent-name" style="font-weight:bold; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color:#000;"></div>' +
+                                            '<div class="js-agent-title" style="font-size: 14px; color: #000; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; "></div>' +                                       
+                                            '<div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;"></div>' +
+                                            '<div class="js-agent-email" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 14px; color: #000; word-break: break-word;"></div>'+
+                                          '</td>' +
                                         '</tr>' +
-                                      '</table>' +
-                                    '</td>' +
-                                    '<td class="js-font" width="48%" style="text-align:left; padding-left:2%;">' +
-                                      '<div style="font-weight:bold; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 17px; color:#000;">LISTED BY</div>' +
-                                      '<div class="js-agent-name" style="font-weight:bold; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color:#000;"></div>' +
+                                      '</table>' + 
+                                    '</td>' + 
+                                    //right-agent
+                                    '<td valign="top"  class="js-right-agent" width="50%" style="text-align:right; padding-right:125px" width="290">'+
+                                            '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
+                                              '<tr>' +
+                                                '<td align="right" valign="top" width="auto" style="padding-right:6px">' +
+                                                 '<div style="font-weight:bold; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 17px; color:#000;">LISTED BY</div>' +
+                                                  '<div class="js-agent-name" style="font-weight:bold; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color:#000;"></div>' +
 
-                                       '<div class="js-agent-title js-hidden-empty" style="font-size: 18px; color: #000; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; display: none;"></div>' +
-                                       
-                                      '<div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;"></div>' +
-                                      '<div class="js-agent-email" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000; word-break: break-word;"></div>' +
+                                                  '<div class="js-agent-title" style="font-size: 14px; color: #000; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; "></div>' +                                       
+                                                  '<div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;"></div>' +
+                                                  '<div class="js-agent-email" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 14px; color: #000; word-break: break-word;"></div>' +
+                                                '</td>' +
+                                                '<td align="right" class="photo" valign="top" width="80" height="102" style="padding-right:40px;position:absolute"></td>' +
+                                              '</tr>' +
+                                            '</table>' + 
                                     '</td>' +
                                   '</tr>' +
                                 '</table>' +
-                              '</td>' +
+                              '</td>' + 
                             '</tr>' +
                           '</table>' +
                         '</td>' +
