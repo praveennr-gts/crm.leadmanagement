@@ -24,8 +24,8 @@
         };
         if (leadMode) {
             var flag = "";
-            if(adminMode) {
-                var temp = $.map(api.getLeadFlag(), function(ele) {
+            if (adminMode) {
+                var temp = $.map(api.getLeadFlag(), function (ele) {
                     return ele.Value;
                 });
                 flag = temp.join();
@@ -39,7 +39,7 @@
                         "LastActive": getTodayDate(),
                         "LeadStatus": vendor ? 2000 : api.getLeadStatus()[0].Value,
                         "LeadType": api.getLeadType()[0].Value,
-                        "Flag": flag ,
+                        "Flag": flag,
                         "idagent": "",
                         "showLeadFlag": adminMode ? { "leadflag": api.getLeadFlag(), "adminMode": true} : null
                     });
@@ -232,6 +232,7 @@
                 });
 
                 modal.on("click.deleteMode", ".btn-delete", function () {
+                    console.log("here");
                     var form = $(this).closest(".form-group");
                     if (!form.hasClass("deleting")) {
                         $(this).removeClass("btn-red").addClass("btn-green").find("i").removeClass("icon-pencil").addClass("icon-ok");

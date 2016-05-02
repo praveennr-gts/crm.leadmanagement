@@ -9,6 +9,10 @@
     dashboardview.init = function () {
         initWidgets($("#widgets"));
     };
+    listingdetailview.overrideGenerateBrochureButtonTitle = function () {
+        $("#btn_generateBrochure span").text("Property Marketing");
+    };
+
     function initWidgets(parentContainer) {
         var id = parentContainer.data("idwidgettemplate");
         api.getCustomWidgetConfigurationById({ idcustomwidgettemplate: id }, function (result) {
@@ -52,7 +56,7 @@
                 var widgetConfigData = { companyMessage: companyMessage, bannerCenter: bannerCenter, bannerRight: bannerRight, tabs: tabs.tabs };
                 console.log(widgetConfigData);
                 parentContainer.html(UIManager.getTemplate({ path: "renderwidget/", template: id, data: { widgetConfig: widgetConfigData} })).carousel({ interval: false });
-             }
+            }
         });
     };
     templatemanagerview.setDefaultSharedFilter = function () {
@@ -61,6 +65,16 @@
 
     templatemanagerview.showAddTemplateButton = function (isAdminMode) {
         return isAdminMode;
+    };
+
+    listingmanagerview.disableGenerateTemplateButton = function (listingType) {
+        return listingType != "AgentListings";
+    };
+    listingmanagerview.hideActionColumn = function (listingType, nguid, oTable) {
+        if (listingType != "AgentListings") {
+            oTable.column(n).visible(false);
+        }
+
     };
 
 
@@ -144,7 +158,12 @@
         }
         api.setViewCache("offlinetype", offlinetype);
     };
-
+    offlinelistingmanagerview.hideActionColumn = function (n, oTable) {
+        console.log(api.getViewCache("offlinetype"));
+        if (api.getViewCache("offlinetype") == "dboffline") {
+            oTable.column(n).visible(false);
+        }
+    };
 
     var leaddetailview = {};
     leaddetailview.init = function () {

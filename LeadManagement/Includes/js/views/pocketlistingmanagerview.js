@@ -88,7 +88,7 @@
                 ],
                 "columnDefs": [
                     { "orderable": false, "targets": [1, 2, 8] },
-                    { "className": "center", "targets": [8] }
+                    { "className": "center", "targets": [8, 9] }
                 ],
                 "rowCallback": function (nRow, aData) {
                     loadRowData(nRow, aData, options.isMobile);
@@ -209,7 +209,7 @@
                     var detailUrl = "/ListingDetail/" + aData.IdListing + "-pocket" + "?referer=" + location.pathname.replace('/', '');
                     //TODO: ask Brian should we disable the details button if allowUpdate = false? and use Details instead of Edit tip?
                     var title = allowUpdate ? "Edit" : "Details";
-                    actionhtml = "<a href='" + detailUrl + "' class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + idPocketListing + "'><i class='icon-book'></i></a> ";
+                    //actionhtml = "<a href='" + detailUrl + "' class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + idPocketListing + "'><i class='icon-book'></i></a> ";
                     actionhtml += " <button class='tip btn btn-gold btn-listing-detail' title='" + title + "' data-id='" + aData.IdListing + "'><i class='icon-edit'></i></button>";
 
                     $('td:eq(9)', nRow).html(actionhtml);

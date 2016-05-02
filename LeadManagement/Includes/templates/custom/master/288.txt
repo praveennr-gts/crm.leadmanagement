@@ -141,14 +141,15 @@
                      My Private
                  </a>
              </li>
-             <li>
-                 <a data-ref="dbofflinelistingmanager" data-id="DBPrivate" >
-                     DB Private
-                 </a>
-             </li>
+          
              <li>
                  <a  data-ref="mylistingmanager" data-id="AgentListings">
                      My Public
+                 </a>
+             </li>
+                <li>
+                 <a data-ref="dbofflinelistingmanager" data-id="DBPrivate" >
+                     DB Private
                  </a>
              </li>
              <li>

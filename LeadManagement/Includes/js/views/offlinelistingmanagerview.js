@@ -31,9 +31,9 @@
             }
             $("#btn_saveCampaign").hide();
             $("#btn_showAgentList").hide();
-            
+
             this.loadLastFilter();
-            
+
             return this;
         },
 
@@ -79,9 +79,10 @@
                 },
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\">t<\"table-footer\"p>",
+              
                 "ajax": function (data, callback) {
                     var filters = $("#filters").data("filters");
-                    var overlay = $("#myListings").find(".overlay");    
+                    var overlay = $("#myListings").find(".overlay");
                     var listingsCallback = function (response) {
                         if (response.Status) {
                             var result = response.Data.listings;
@@ -164,7 +165,7 @@
 
             var onResize = function () { UIManager.resizeTables(myListings, [1, 3, 4, 5, 6]); };
             $(window).bind("resize", onResize);
-
+            api.getViewCache("addon").hideActionColumn(8, myListings);
             UIManager.formatView(this);
         },
 
@@ -218,7 +219,7 @@
 
             $("#myListings .table-header").addClass("clearfix");
             //this.initTools();
-
+            api.getViewCache("addon").hideActionColumn(2, myListings);
 
             UIManager.formatView(this);
         },

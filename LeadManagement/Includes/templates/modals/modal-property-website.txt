@@ -48,7 +48,7 @@
                     <br/>
                     <span id="unbranded"></span>
                     <div id="customDomain">
-						<label >Website Url:</label>
+						<label >Dedicated Domain Url:</label>
 						<a name="InternalUrl" target="_blank" style="color:#3d94c0; text-decoration:underline"></a>
 					</div>
 					<label>UserName:</label><span name="Username"></span> <br/>

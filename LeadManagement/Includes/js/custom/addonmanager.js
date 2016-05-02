@@ -37,6 +37,9 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             },
             getListingsByFlag: function (filters, callback) {
                 api.getOfflineListings(filters, callback);
+            },
+            hideActionColumn: function () {
+                return;
             }
         },
         leadmanagerview: {
@@ -138,6 +141,12 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             },
             loadDefaultFilter: function () {
                 return;
+            },
+            disableGenerateTemplateButton: function (type) {
+                return false;
+            },
+            hideActionColumn: function () {
+                return;
             }
         },
 
@@ -166,6 +175,9 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             },
             overridePrintBrochureSettings: function (isAdmin) {
                 return false;
+            },
+            overrideGenerateBrochureButtonTitle: function () {
+                return;
             }
         },
         pocketlistingdetailview: {

@@ -33,6 +33,9 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                 this.renderBrowser(options);
             }
 
+            if (api.getViewCache("addon").disableGenerateTemplateButton(options["id"])) {
+                $("#btn_generateTemplate").parent().hide();
+            }
             $("#btn_saveCampaign").hide();
             $("#btn_showAgentList").hide();
             api.getViewCache("addon").init();
@@ -129,7 +132,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                 ],
                 "columnDefs": [
                     { "type": "currency", "targets": [5] },
-                    { "orderable": false, "targets": [1,  9] },
+                    { "orderable": false, "targets": [1, 9] },
                     { "className": "center", "targets": [9] }
                 ],
                 "rowCallback": function (nRow, aData) {
@@ -145,6 +148,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
 
                     $(".dataTables_info").html(displayFooter);
                 }
+
             });
 
             var filterButton = "";
@@ -186,8 +190,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
 
             $("#myListings table").DataTable().order([8, 'desc']).draw();
             UIManager.formatView(this);
-
-
+            api.getViewCache("addon").hideActionColumn(options["id"],9, myListings);
 
         },
 
@@ -243,7 +246,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             $("#myListings .table-header").addClass("clearfix");
             //this.initTools();
 
-
+            api.getViewCache("addon").hideActionColumn(options["id"], 4, myListings);
             UIManager.formatView(this);
         },
 
