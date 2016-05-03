@@ -70,7 +70,7 @@
     listingmanagerview.disableGenerateTemplateButton = function (listingType) {
         return listingType != "AgentListings";
     };
-    listingmanagerview.hideActionColumn = function (listingType, nguid, oTable) {
+    listingmanagerview.hideActionColumn = function (listingType, n, oTable) {
         if (listingType != "AgentListings") {
             oTable.column(n).visible(false);
         }
