@@ -83,7 +83,7 @@
                         }
                     case 1:
                         {
-                            displayStatus = "Prosessed";
+                            displayStatus = "Processed";
                             cssclass = "label label-green";
                             break;
                         }
