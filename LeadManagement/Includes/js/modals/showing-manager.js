@@ -129,7 +129,7 @@
             "date": "",
             "startTime": "12:00 AM",
             "endTime": "12:00 AM",
-            "status": "", "note": ""
+            "status": "", "note": "", "buyer":""
         };
         //TODO: wanted to select listing's agent for default in-house, but what if we have more than one agent - ask Brian
         var callback = function (formData, modalComplete) {
@@ -163,7 +163,7 @@
         var data = $.grep(api.getViewCache("showingContext"), function (ele) {
             return ele.IdShowing == id;
         });
-        var defaults = { "title": "Edit Showing", "agentName": data[0].IdContactShowingAgent, Name: "", Phone: "", Email: "", Company: "", "date": getShortDateString(new Date(data[0].StartDate)), "startTime": getShortTimeString(new Date(data[0].StartDate)), "endTime": getShortTimeString(new Date(data[0].EndDate)), "status": data[0].IdShowingStatusOption, "note": data[0].Note };
+        var defaults = { "title": "Edit Showing", "agentName": data[0].IdContactShowingAgent, Name: "", Phone: "", Email: "", Company: "", "date": getShortDateString(new Date(data[0].StartDate)), "startTime": getShortTimeString(new Date(data[0].StartDate)), "endTime": getShortTimeString(new Date(data[0].EndDate)), "status": data[0].IdShowingStatusOption, "note": data[0].Note, "buyer": data[0].Buyer };
         var callback = function (formData, modalComplete) {
             if (formData.submittype == "delete") {
                 api.deleteShowing({ idShowing: id }, function (result) {

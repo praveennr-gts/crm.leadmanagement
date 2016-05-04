@@ -969,7 +969,8 @@ namespace Gabriels.CRM.LeadManagement
                                             string EndDate,
                                             int IdContactShowingAgent,
                                             int IdShowingStatusOption,
-                                            string Note)
+                                            string Note,
+            string Buyer)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -978,7 +979,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@EndDate ", EndDate ),
                                                 new SqlParameter("@IdContactShowingAgent ", IdContactShowingAgent ),
                                                 new SqlParameter("@IdShowingStatusOption ", IdShowingStatusOption ),
-                                                new SqlParameter("@Note", Note)
+                                                new SqlParameter("@Note", Note),
+                                                new SqlParameter("@Buyer", Buyer)
                                             
                                             };
             try
@@ -1044,7 +1046,8 @@ namespace Gabriels.CRM.LeadManagement
                                             int IdContactShowingAgent,
                                             int IdShowingStatusOption,
                                             string Note,
-                                            string IdListingAgent)
+                                            string IdListingAgent,
+                                            string Buyer)
         {            
             try
             {
@@ -1061,7 +1064,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdContactShowingAgent ", IdContactShowingAgent ),
                                                 new SqlParameter("@IdShowingStatusOption ", IdShowingStatusOption ),
                                                 new SqlParameter("@Note", Note),
-                                                new SqlParameter("@IdListingAgent", IdListingAgent) 
+                                                new SqlParameter("@IdListingAgent", IdListingAgent) ,
+                                                new SqlParameter("@Buyer", Buyer) 
                                             };
                 
                 rowsAffected = 0;

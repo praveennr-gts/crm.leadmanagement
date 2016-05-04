@@ -2528,7 +2528,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                      Parameters.GetString("endDate"),
                                                                      idContct,
                                                                      Parameters.GetInt("status"),
-                                                                     Parameters.GetString("note"));
+                                                                     Parameters.GetString("note"),
+                                                                     Parameters.GetString("Buyer"));
                         }
                         else
                             status = false;
@@ -2591,7 +2592,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                   idContact,
                                                                   Parameters.GetInt("status"),
                                                                   Parameters.GetString("note"),
-                                                                  Parameters.GetString("IdListingAgent"));
+                                                                  Parameters.GetString("IdListingAgent"),
+                                                                  Parameters.GetString("Buyer"));
                         }
                         else
                             status = false;

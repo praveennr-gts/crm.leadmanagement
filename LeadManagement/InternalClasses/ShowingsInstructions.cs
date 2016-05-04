@@ -42,7 +42,7 @@ namespace Gabriels.CRM.LeadManagement
        public int IdShowing { get; set; }
        public string IdListing { get; set; }
        public string StartDate { get; set; }
-       
+       public string Buyer { get; set; }
         public string EndDate { get; set; }
         public int IdShowingStatusOption { get; set; }
         public string Note { get; set; }
@@ -66,6 +66,7 @@ namespace Gabriels.CRM.LeadManagement
            IdListing = Convert.ToString(Record["IdListing"]);
            StartDate = Convert.ToString(Record["StartDate"]);
            EndDate = Convert.ToString(Record["EndDate"]);
+           Buyer = Convert.ToString(Record["Buyer"]);
            IdShowingStatusOption = Convert.ToInt32(Record["IdShowingStatusOption"]);
            Note = Convert.ToString(Record["Note"]);
            IdContactShowingAgent = Convert.ToInt32(Record["IdContactShowingAgent"]);

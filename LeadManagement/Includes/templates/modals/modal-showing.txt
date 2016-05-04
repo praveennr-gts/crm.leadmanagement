@@ -189,11 +189,15 @@
                                     {{/status}}
                                 </select>
                             </div>
+                            <div class="form-group">
+                                <label>Buyer:</label>
+                                <input type="text" name="buyer">
+                            </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Note:</label>
-                                <textarea name="note" placeholder="Internal note, client note..."></textarea>
+                                <textarea name="note" rows="4" placeholder="Internal note, client note..."></textarea>
                             </div>                 
                         </div>
                     </div>
