@@ -115,7 +115,7 @@
                 {{#enablePocketListing}}
                 <li>
                     <a data-ref="pocketlistingmanager">
-                        Pocket Listings
+                       Offline Listings
                     </a>
                 </li>
                 {{/enablePocketListing}}
