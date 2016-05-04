@@ -1,15 +1,8 @@
 ﻿{{#widgetConfig}}
 <div class="row padded">
     {{#companyMessage}}
-     <div class="col-lg-6">
-        <div class="box">
-    		<div class="box-header">
-    			<span class="title">{{section}}</span>
-    		</div>
-           <div class="box-content">
-                <div class='htmlcontainer'>{{{content}}}</div>            
-           </div>           
-        </div>	
+    <div class="col-lg-6">
+         <div class='htmlcontainer'>{{{content}}}</div>
     </div>
     {{/companyMessage}}
 	{{#bannerCenter}}

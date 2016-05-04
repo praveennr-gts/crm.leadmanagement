@@ -218,11 +218,12 @@
                 "columns": [
                     { "data": "StartDate", "width": "180px" },
                     { "data": "ShowingAgentName" },
+                    { "data": "Buyer" },
                     { "data": "IdShowingStatusOption" },
                     { "data": "IdShowing", "width": "60px" }
                 ],
                 "columnDefs": [
-                    { "orderable": false, "targets": [3] },
+                    { "orderable": false, "targets": [2,3] },
                     { "className": "center", "targets": [3] }
                 ],
                 "rowCallback": function (nRow, aData) {
@@ -230,9 +231,9 @@
                     var displayStatus = $.grep(showingManager.DisplayShowingStatus, function (ele, ind) {
                         return ele.Value == parseInt(aData.IdShowingStatusOption);
                     });
-                    $('td:eq(2)', nRow).html((displayStatus.length) ? displayStatus[0].Key : "");
+                    $('td:eq(3)', nRow).html((displayStatus.length) ? displayStatus[0].Key : "");
 
-                    $('td:eq(3)', nRow).html('<button class="btn btn-xs btn-blue btn-editShowing" data-id="' + aData.IdShowing + '">Edit</button>');
+                    $('td:eq(4)', nRow).html('<button class="btn btn-xs btn-blue btn-editShowing" data-id="' + aData.IdShowing + '">Edit</button>');
                 },
                 "footerCallback": function (thead, data, start, end, display) {
                     $("#lbl_count").html(display.length);

@@ -15,6 +15,7 @@
                     <tr>
                         <th><div>Date & Time</div></th>
                         <th><div>Showing Agent</div></th>
+                        <th><div>Buyer</div></th>
                         <th><div>Status</div></th>
                         <th width="50"></th>
                     </tr>
