@@ -391,7 +391,7 @@ namespace LeadManagement.Includes.ajax
                         Lead lead = curLoginUser.GetLead(idlead);
                         string idcontact = (lead!=null)? lead.IdContact.ToString():"";
                         //url = LeadManagementHelper.FileServiceUrl + "/previewListingAlertResults";
-                        //url = "http://localhost:9441" + "/previewListingAlertResults";
+                        url = "http://localhost:9441" + "/previewListingAlertResults";
                        
                         postData = "filters=" + HttpUtility.UrlEncode(filters);
                         postData += "&idcontact=" + idcontact;

@@ -719,7 +719,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             if (typeof (displayFilters["tcounty"]) != "undefined" && displayFilters["tcounty"] !== "")
                 arrCampaignNameParts.push(displayFilters.tcounty);
             if (displayFilters.location.length != 0)
-                arrCampaignNameParts.push(displayFilters.location);
+                arrCampaignNameParts.push(displayFilters.location.split(";").join("; "));
             if (displayFilters.pricemin !== (api.getViewCache("curSymbol") + "0") || displayFilters.pricemax != (api.getViewCache("curSymbol") + "Max"))
                 arrCampaignNameParts.push(displayFilters.pricemin + "-" + displayFilters.pricemax);
             if (displayFilters.channel !== "")
@@ -745,10 +745,11 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                             delete filtersNoCustom["dateavailableto"];
                             delete filtersNoCustom["rentalterms"];
 
-                            //                                                        api.addLeadCampaign($.extend({}, formData, params, { "filters": JSON.stringify(filtersNoCustom) }), function (data) {
-                            //                                                            modalComplete(data);
-                            //                                                        });
-                            var data = $.extend({}, formData, params, { "filters": JSON.stringify($.extend({}, filters)) });
+                            api.addLeadCampaign($.extend({}, formData, params, { "filters": JSON.stringify(filtersNoCustom) }), function (data) {
+                                modalComplete(data);
+                            });
+                            
+                            /*var data = $.extend({}, formData, params, { "filters": JSON.stringify($.extend({}, filters)) });
 
                             api.previewListingAlertResults(data, $("#btn_saveCampaign > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (previewResponse) {
                                 console.log(previewResponse);
@@ -756,7 +757,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                                     var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
                                     previewWindow.document.body.innerHTML = previewResponse.Data.html;
                                 }
-                            });
+                            });*/
 
 
 
