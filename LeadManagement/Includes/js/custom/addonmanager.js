@@ -178,6 +178,9 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             },
             overrideGenerateBrochureButtonTitle: function () {
                 return;
+            },
+            showUserNameAndPassword: function () {
+                return true;
             }
         },
         pocketlistingdetailview: {

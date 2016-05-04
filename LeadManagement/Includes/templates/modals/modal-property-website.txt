@@ -48,12 +48,14 @@
                     <br/>
                     <span id="unbranded"></span>
                     <div id="customDomain">
-						<label >Dedicated Domain Url:</label>
-						<a name="InternalUrl" target="_blank" style="color:#3d94c0; text-decoration:underline"></a>
-					</div>
+                        <label >Dedicated Domain Url:</label>
+                        <a name="InternalUrl" target="_blank" style="color:#3d94c0; text-decoration:underline"></a>
+                    </div>
+                    <span id="jsLogin">
 					<label>UserName:</label><span name="Username"></span> <br/>
                     <label>Password:</label><span name="Password"></span> <br/>   
-				</div>
+                    </span>
+                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-blue btn-submit btn-create" data-submittype="create">Create</button>

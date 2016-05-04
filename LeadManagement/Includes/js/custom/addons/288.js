@@ -12,6 +12,9 @@
     listingdetailview.overrideGenerateBrochureButtonTitle = function () {
         $("#btn_generateBrochure span").text("Property Marketing");
     };
+    listingdetailview.showUserNameAndPassword = function() {
+        return (api.getPermissionGroup() == 800 || api.getPermissionGroup() == 1000);
+    };
 
     function initWidgets(parentContainer) {
         var id = parentContainer.data("idwidgettemplate");
@@ -84,6 +87,7 @@
     pocketlistingdetailview.getContactInfo = function (contactInfo) {
         return contactInfo;
     };
+
     listingmanagerview.loadDefaultFilter = function () {
 
         var recentFilters = api.loadSessionData("selectedFilters");

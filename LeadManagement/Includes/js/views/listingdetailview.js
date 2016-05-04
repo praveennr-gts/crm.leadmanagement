@@ -1254,9 +1254,16 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
 
 
                             api.getViewCache("addon").addWebsiteUrlUnbrandedLink(siteData.WebsiteUrl);
+                            if(api.getViewCache("addon").showUserNameAndPassword())
+                            {
+                                modal.find("[name='Username']").text(siteData.Username);
+                                modal.find("[name='Password']").text(siteData.Password);
+                            }else{
+                                modal.find("#jsLogin").hide();
+                            }
+                           
 
-                            modal.find("[name='Username']").text(siteData.Username);
-                            modal.find("[name='Password']").text(siteData.Password);
+
                             modal.find("div[data-status='SITE']").show();
 
                             modal.find(".btn-create").show();
