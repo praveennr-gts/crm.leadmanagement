@@ -250,7 +250,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
 
                 var arrCampaignNameParts = [];
                 if (displayFilters.location.length != 0)
-                    arrCampaignNameParts.push(displayFilters.location);
+                    arrCampaignNameParts.push(displayFilters.location.split(";").join("; "));
                 if (displayFilters.channel !== "")
                     arrCampaignNameParts.push(displayFilters.channel);
                 if (displayFilters.pricemin !== "$0" || displayFilters.pricemax != "$Max")

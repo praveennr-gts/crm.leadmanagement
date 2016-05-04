@@ -656,7 +656,7 @@
             if (typeof displayFilters["tcounty"] != undefined && displayFilters["tcounty"] !== "")
                 arrCampaignNameParts.push(displayFilters.tcounty);
             if (displayFilters.location.length != 0)
-                arrCampaignNameParts.push(displayFilters.location);
+                arrCampaignNameParts.push(displayFilters.location.split(";").join("; "));
             if (displayFilters.pricemin !== "$0" || displayFilters.pricemax != "$Max")
                 arrCampaignNameParts.push(displayFilters.pricemin + "-" + displayFilters.pricemax);
             if (displayFilters.channel !== "")
