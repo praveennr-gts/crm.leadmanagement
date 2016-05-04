@@ -119,8 +119,6 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             },
             setDefaultTemplateGroup: function () {
             },
-            setDefaultSharedFilter: function () {
-            },
             showAddTemplateButton: function (isAdminMode) {
                 return true;
             }

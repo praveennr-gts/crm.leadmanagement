@@ -106,7 +106,6 @@
                 if (response.Status) {
                     api.setViewCache("templateGroups", response.Data.templateGroups);
                     initGroups();
-                    api.getViewCache("addon").setDefaultSharedFilter();
                     api.getViewCache("addon").setDefaultTemplateGroup();
 
                     UIManager.formatView(me);
