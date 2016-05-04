@@ -263,7 +263,7 @@
                                     };
                                 }
                             });
-                            $("#myTemplates").append(Mustache.render($("#tpl_template").html(), data));
+                            $("#myTemplates").prepend(Mustache.render($("#tpl_template").html(), data));
                             UIManager.formatView(this);
                             // or we can simply reload the page and remove tpl_template processing 
                             // getTemplates();
@@ -416,6 +416,8 @@
                 });
 
                 $(".js-filter-group li:last").click();
+                $(".js-filter-shared li:last").click();
+               
             }
         }
 

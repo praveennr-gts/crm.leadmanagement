@@ -63,7 +63,7 @@
         });
     };
     templatemanagerview.setDefaultSharedFilter = function () {
-        $(".js-filter-shared a[data-statusdisplay='Shared']").parent().click();
+        $(".js-filter-shared a[data-statusdisplay='All']").parent().click();
     };
 
     templatemanagerview.showAddTemplateButton = function (isAdminMode) {
