@@ -35,7 +35,7 @@
         },
 
         renderBrowser: function (options) {
-            var data = $.extend({}, options, { showEditGroupButton: api.getUserType() == "Agent" ? false : true, showDownload: !config.allowAgentAccessBrokerContacts || api.getUserType() == "Broker" });
+            var data = $.extend({}, options, {  showEditGroupButton: api.getUserType() == "Agent" ? false : true, showDownload: !config.allowAgentAccessBrokerContacts && api.getUserType() == "Agent" });
             this.$el.html(UIManager.getTemplate({ template: "contactmanager", data: data }));
             UIManager.formatView(this);
 
