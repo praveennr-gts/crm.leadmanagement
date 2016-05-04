@@ -291,11 +291,11 @@
             if (id.indexOf("pocket") > -1) {
                 UIManager.navigateTo("ListingDetail", { id: id, referer: location.pathname.replace('/', '') });
             } else {
-                UIManager.navigateTo("PocketListingDetail", { id: id });
+                UIManager.navigateTo("PocketListingDetail", { id: id, referer: "pocketlistingmanager" });
             }
         },
         addNewListing: function () {
-            UIManager.navigateTo("PocketListingDetail", { id: -1 });
+            UIManager.navigateTo("PocketListingDetail", { id: -1, referer: "pocketlistingmanager" });
         }
     });
 
