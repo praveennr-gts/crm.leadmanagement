@@ -23,6 +23,7 @@ ul, li {list-style-type:none; font-size:14px; font-weight:600;}
 								    <td>Showing Agent</td>
 								    <td>Phone</td>
 								    <td>Email</td>
+                                    <td>Buyer</td>
 									<td>Company</td>
 									<td>Status</td>
 								</tr>
@@ -34,6 +35,7 @@ ul, li {list-style-type:none; font-size:14px; font-weight:600;}
 								    <td>{{ShowingAgentName}}</td>
 								    <td>{{ShowingAgentPhone}}</td>
 								    <td>{{ShowingAgentEmail}}</td>
+                                    <td>{{Buyer}}</td>
 									<td>{{ShowingAgentCompany}}</td>
 									<td>{{#wrappedStatus}}{{IdShowingStatusOption}}{{/wrappedStatus}}</td>
 								</tr>
