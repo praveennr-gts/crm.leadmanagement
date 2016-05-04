@@ -39,16 +39,16 @@
         Broker = 1, 
         Agent = 2
     }
-    
+
     public enum PageAction
     {
-        Undefined ,
+        Undefined,
         //auth
-        Login , 
+        Login,
         Logout,
         Signup,
         ForgotPassword,
-       
+
         Unsubscribe,
 
 
@@ -65,7 +65,7 @@
         DeleteContact,
         DeleteContactGroup,
         DeleteEvent,
-       
+
         UpdateProfile,
         UpdateContact,
         UpdateTemplate,
@@ -79,7 +79,7 @@
 
         GetSearchFilters,
         GetSuggest,
-       
+
         ReassignLead,
         AddLeadActivity,
         AddLeadCampaign,
@@ -88,7 +88,7 @@
         AddTemplate,
         AddServiceProvider,
 
-    
+
         MoveContactGroup,
         CreateLead,
 
@@ -107,7 +107,7 @@
         AddEvent,
 
         Email,
-        GetLeadRouting, 
+        GetLeadRouting,
         UpdateLeadRouting,
         AcknowledgeLeadRouting,
         UpdateLeadCampaign,
@@ -118,12 +118,12 @@
         GetWizardContext,
         MarkAsCompleted,
         ViewScheduled,
-        
+
         GetInstructions,
         UpdateInstructions,
         GetShowings,
         UpdateShowing,
-        AddShowing, 
+        AddShowing,
         DeleteShowing,
         ImportLead,
         ViewAllNotifications,
@@ -172,9 +172,9 @@
         MoveEmailTemplateGroup,
         GetAgentContactInfo,
         GetPropertyWebsite,
-        
+
         CreatePropertyWebsite,
-        
+
         PreviewGeneratedTemplate,
         GenerateTemplate,
         ViewAllCategories,
@@ -184,7 +184,7 @@
         GetLeadRoutingList,
         CreateTeam,
         UpdateTeam,
-       
+
         GetTeamAgentsByTeamId,
         GetDealStatus,
         ProcessPdfBrochure,
@@ -196,14 +196,14 @@
         GetAllActivityType,
         GetTagCount,
         ViewMyListings,
-       
+
         XcelerateConnect,
         UpdateLeadStatus,
         GenerateIdWebsite,
         ConfigureAdminSetup,
         CompleteBetaSiteSetup,
         XcelerateConnectSendLink,
-       
+
         AllowSiteSetup,
         CompleteBetaSiteCMSSetup,
         SendTestEmail,
@@ -211,7 +211,7 @@
         GetToken,
         AddLeadListingAssociation,
         GetRegisteredAgents,
-       
+
         SaveCustomerAccountHealthSurvey,
         RequestFloorDuty,
         GetFloorDutySchedule,
@@ -247,10 +247,9 @@
         RegisterUser,
         PushMessage,
         ViewAllMessages,
-        
+
         DeletePocketListing,
         GetEmailTemplateListingSection,
-        GetCampaingSocialCounts,
         UpdateDripMarketingCampaign,
         Test,
         AppendRecordLookup,
@@ -262,13 +261,14 @@
         AddListingDocument,
         UpdateListingDocument,
         DeleteListingDocument,
-       ProcessPrintBrochurePayment,
+        ProcessPrintBrochurePayment,
         CalculatePrintOrderAmount,
         EnhanceListing,
         GetUserAdminSSOLoginToken,
         UpdatePrintOrderStatus,
         UpdateDripEmailStatus,
-        DeleteTeam
+        DeleteTeam,
+        GetCampaignSocialCounts
     }
 
     

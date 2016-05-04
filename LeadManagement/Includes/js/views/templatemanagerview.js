@@ -20,9 +20,6 @@
             } else {
                 this.renderBrowser(options);
             }
-            api.getAgentsAllFields(function (data) {
-                console.log(data);
-            });
             return this;
         },
 

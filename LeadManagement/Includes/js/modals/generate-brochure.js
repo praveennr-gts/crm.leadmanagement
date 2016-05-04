@@ -106,7 +106,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             template: '', //storing the current template e.g 001.js
             templateContent: '',
             textEditorCollection: [], //use textEditorCollection to store text array; structure [{id: 0, text: string, words: integer},{...}]
-            themeIdOverride: [288, 514, 525, 170, 529, 530] // id websites that need theme override -- 170 included for Olive Luxury Real Estate Demo
+            themeIdOverride: [288, 514, 525, 170, 529, 530, 533] // id websites that need theme override -- 170 included for Olive Luxury Real Estate Demo
         };
         $.extend(me, defaults);
     };
@@ -1391,6 +1391,10 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             // hgchristie                
             case 529:
                 color = '#171717';
+                changeColor();
+                break;
+            case 533:
+                color = '#818285';
                 changeColor();
                 break;
         };

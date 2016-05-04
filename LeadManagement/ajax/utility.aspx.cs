@@ -407,12 +407,12 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-                #region  GetCampaingSocialCounts
-                case PageAction.GetCampaingSocialCounts:
+                #region  GetCampaignSocialCounts
+                case PageAction.GetCampaignSocialCounts:
                     {
 
                         String campaignPublicAccessToken = ActionParameters.GetString("campaignPublicAccessToken");
-                        url = LeadManagementHelper.FileServiceUrl + "/getCampaingSocialCounts";
+                        url = LeadManagementHelper.FileServiceUrl + "/getCampaignSocialCounts";
                         postData = "campaignPublicAccessToken=" + campaignPublicAccessToken;
                         returnValue = GetUtilityActionResultString(url, postData);
                         break;

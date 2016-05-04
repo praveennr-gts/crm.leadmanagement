@@ -73,36 +73,38 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             });
 
             setVariables();
-            modal.find('.icheck').prop('checked', (api.getUserType() == "Broker"));
-            modal.find(".js-write").prop('checked', true);
-            modal.find('.icheck').iCheck('update');
-            
-            var w = modal.find(".js-write"),    //selects write your own template
-                g = modal.find(".js-generate"), //selects generate template with Template Studio
-                b = modal.find(".js-create"),   //based on the selected action from above takes you to details page(w) or to Template Studio(g)
-                p = 'nonsir',                   //default private group
-                n = modal.find('input[name="Name"]');
+            if (!modal.loaded) {
+                modal.find('.icheck').prop('checked', (api.getUserType() == "Broker"));
+                modal.find(".js-write").prop('checked', true);
+                modal.find('.icheck').iCheck('update');
+                
+                var w = modal.find(".js-write"),    //selects write your own template
+                    g = modal.find(".js-generate"), //selects generate template with Template Studio
+                    b = modal.find(".js-create"),   //based on the selected action from above takes you to details page(w) or to Template Studio(g)
+                    p = 'nonsir',                   //default private group
+                    n = modal.find('input[name="Name"]');
 
-            w.on('ifChecked', function(){ b.addClass   ("btn-submit") });
-            g.on('ifChecked', function(){ b.removeClass("btn-submit"),
-                $.getJSON("/includes/templates/themes/components/themes.json", function(data){ //we are getting only the thumbnail image, description etc, not the whole theme
-                    me.themes = data;
-                }).fail(function() { Growl.error({ title: 'Error', text: 'Failed to load themes'})});
-            });
-            b.on('click', function(){
-                if (n.val()==''){
-                    n.validationEngine("showPrompt","Name is required!","load")
-                } else if (g.prop("checked")){
-                    var t=[];
-                    if (me.affiliates.indexOf(IdWebsite) != -1) p = 'sir'; //check to see if we have a SIR affiliate 
-                    me.themes.filter(function(o){ //filter themes based on privateGroup, privateID; we have themes that are available only for privateIDs
-                        (o.privateGroup==p || o.privateID==IdWebsite || void 0==o.privateID && void 0==o.privateGroup) && t.push(o);
-                    });
-                    modal.find(".js-themes-placeholder").replaceWith(Mustache.render($('.js-theme-thumbnail').html(),{"themes": t})),
-                    me.settings.name=n.val(),
-                    me.chooseTheme();
-                }
-            });
+                w.on('ifChecked', function(){ b.addClass   ("btn-submit") });
+                g.on('ifChecked', function(){ b.removeClass("btn-submit"),
+                    $.getJSON("/includes/templates/themes/components/themes.json", function(data){ //we are getting only the thumbnail image, description etc, not the whole theme
+                        me.themes = data;
+                    }).fail(function() { Growl.error({ title: 'Error', text: 'Failed to load themes'})});
+                });
+                b.on('click', function(){
+                    if (n.val()==''){
+                        n.validationEngine("showPrompt","Name is required!","load")
+                    } else if (g.prop("checked")){
+                        var t=[];
+                        if (me.affiliates.indexOf(IdWebsite) != -1) p = 'sir'; //check to see if we have a SIR affiliate 
+                        me.themes.filter(function(o){ //filter themes based on privateGroup, privateID; we have themes that are available only for privateIDs
+                            (o.privateGroup==p || o.privateID==IdWebsite || void 0==o.privateID && void 0==o.privateGroup) && t.push(o);
+                        });
+                        modal.find(".js-themes-placeholder").replaceWith(Mustache.render($('.js-theme-thumbnail').html(),{"themes": t})),
+                        me.settings.name=n.val(),
+                        me.chooseTheme();
+                    }
+                });
+            }
         };
 
         //limit access to template studio

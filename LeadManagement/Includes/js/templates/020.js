@@ -1,5 +1,6 @@
-var template = {                   //Warburg Listing Showsheet
-  "version": 1.2,                  //version 1.2 (REVIEW NEEDED)
+//Warburg Listing Showsheet
+var template = {
+  "version": 1.2,
   "documenttype":"flyer",
   "templayouts": { 
     "agent": 0,
@@ -8,13 +9,13 @@ var template = {                   //Warburg Listing Showsheet
   "imageasbackground": false,
   "multipleagents": true,
   "pdfsettings": {
-    "page-height" : "11.13in",   //1449px
+    "page-height" : "11in",   //1449px
     "page-width" : "8.63in",     //1124px
     "page-count" : 2
   },
   "fonts": [{name: 'FreigTexProBook', file: 'FreigTexProBook.otf'},{name: 'FreigSanMedSC', file: 'FreigSanMedSC.otf'}],
-  "wordsnumber": 270, 
-  "sections":[
+   "wordsnumber": 270, 
+    "sections":[
      {//header
         "active":true,
         "subsections":[
@@ -76,7 +77,7 @@ var template = {                   //Warburg Listing Showsheet
            }
         ]
      }
-  ],
+    ],
   addData : function(me, data){
       var listingData = me.listingData;
       var agentData = (data != undefined) ? data : me.agentData;
@@ -267,7 +268,7 @@ var template = {                   //Warburg Listing Showsheet
                       '<td width="65%" style="padding:50px 50px 0" valign="top" >'+
                         '<table border="0" cellpadding="0" cellspacing="0" width="100%" >' +
                           '<tr>'+
-                            '<td class="js-drop-zone js-big-image" width="100%" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;background:#DDDDDD;height:500px;">Drop Image here</td>' +
+                            '<td class="js-drop-zone js-big-image" width="100%" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;background:#DDDDDD;height:550px;">Drop Image here</td>' +
                           '</tr>'+
                           '<tr><td valign="middle" height="10"></td></tr>'+
                           '<tr>'+
@@ -276,6 +277,11 @@ var template = {                   //Warburg Listing Showsheet
                           '<tr><td valign="middle" height="20"></td></tr>'+
                           '<tr bgcolor="#796F6E"><td valign="middle" height="3"></td></tr>'+
                           '<tr><td valign="middle" height="20"></td></tr>'+
+                        '</table>' +
+                        '<table border="0" cellpadding="0" cellspacing="0" width="100%" >' +
+                          '<tr class="js-agents"></tr>'+
+                          '<tr><td valign="middle" height="10"></td></tr>'+
+                          // '<tr ><td valign="bottom" style="font-family:FreigTexProBook;font-size:45px;color:#796F6E">Your view is our command.</td></tr>'+
                         '</table>' +
                       '</td>'+
                       '<td width="35%" style="padding:50px 50px 0 0" valign="top">'+
@@ -321,23 +327,29 @@ var template = {                   //Warburg Listing Showsheet
                             '</td>' +
                           '</tr>'+
                         '</table>' +
+                        '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
+                          '<tr><td valign="middle" height="50"></td></tr>'+
+                          '<tr>'+
+                            // '<td valign="bottom" class="js-header-logo" valign="middle" width="200" align="left" style="border:none;color:#E35857;"></td>'+
+                          '</tr>' +
+                        '</table>' +
                       '</td>'+
                     '</tr>'+
                   '</table>' +
                 '</td>' +
               '</tr>' +
               '<tr>'+
-                '<td valign="bottom" width="100%">' +
+                '<td valign="top" width="100%">' +
                   '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
                     '<tr>'+
-                      '<td width="65%" style="padding:0 50px 25px" valign="bottom" >'+
+                      '<td width="65%" style="padding: 25px 50px 25px 50px;" valign="top" >'+
                         '<table border="0" cellpadding="0" cellspacing="0" width="100%" >' +
-                          '<tr class="js-agents"></tr>'+
-                          '<tr><td valign="middle" height="10"></td></tr>'+
+                          // '<tr class="js-agents"></tr>'+
+                          // '<tr><td valign="middle" height="10"></td></tr>'+
                           '<tr ><td valign="bottom" style="font-family:FreigTexProBook;font-size:45px;color:#796F6E">Your view is our command.</td></tr>'+
                         '</table>' +
                       '</td>'+
-                      '<td width="35%" style="padding:50px 50px 25px 0" valign="bottom">'+
+                      '<td width="35%" style="padding: 0 50px 25px 0;" valign="top">'+
                         '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
                           '<tr>'+
                             '<td valign="bottom" class="js-header-logo" valign="middle" width="200" align="left" style="border:none;color:#E35857;"></td>'+
