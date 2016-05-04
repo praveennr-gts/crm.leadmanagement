@@ -75,18 +75,19 @@ namespace Gabriels.CRM.LeadManagement
        public string IdStatusGroups { get; set; }
        public string IdLeadTypeGroups { get; set; }
        public string IdContactGroups { get; set; }
+       public string IdContacts { get; set; }
        public string IdTagGroups { get; set; }
        public int ProcessStatus { get; set; }
        public string ScheduledDateTime { get; set; }
        public string DateCreated { get; set; }
-
+       public List<KeyValuePair<int, string>> ContactsInfo { get; set; }
        public string CampaignName { get; set; }
        public string CampaignEmailSubject { get; set; }
        public string CampaignPublicAccessToken { get; set; }
        public CampaignReciepientGroups(DataRow Record)
        {
            IdCampaign = (Record.Table.Columns.Contains("IdCampaign")) ? Convert.ToInt32(Record["IdCampaign"]) : 0;
-
+           IdContacts = (Record.Table.Columns.Contains("IdContacts")) ? Convert.ToString(Record["IdContacts"]) : "";
            IdDripEmail = (Record.Table.Columns.Contains("IdDripEmail")) ? Convert.ToInt32(Record["IdDripEmail"]) : 0;
            IdStatusGroups = (Record.Table.Columns.Contains("IdStatusGroups")) ? Convert.ToString(Record["IdStatusGroups"]) : "";
            IdLeadTypeGroups = (Record.Table.Columns.Contains("IdLeadTypeGroups")) ? Convert.ToString(Record["IdLeadTypeGroups"]) : "";
@@ -98,6 +99,8 @@ namespace Gabriels.CRM.LeadManagement
            CampaignName = (Record.Table.Columns.Contains("CampaignName")) ? Convert.ToString(Record["CampaignName"]) : "";
            CampaignEmailSubject = (Record.Table.Columns.Contains("CampaignEmailSubject")) ? Convert.ToString(Record["CampaignEmailSubject"]) : "";
            CampaignPublicAccessToken = (Record.Table.Columns.Contains("CampaignPublicAccessToken")) ? Convert.ToString(Record["CampaignPublicAccessToken"]) : "";
+           ContactsInfo = new List<KeyValuePair<int, string>>();
+
        }
        public CampaignReciepientGroups()
        {

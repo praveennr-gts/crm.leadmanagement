@@ -168,11 +168,22 @@
 
 
                                 // end getting reciepient groups
+                                
+                                $.each(groups.ContactsInfo, function (ind, ele) {
+                                    if (ind == groups.ContactsInfo.length - 1) {
+                                        ele = $.extend(ele, { coma: false });
+                                    }else {
+                                        ele = $.extend(ele, { coma: true });
+                                    }
+                                    
+                                })
                                 api.setViewCache("idDripEmail", groups.IdDripEmail);
                                 var data = $.extend({}, options, statsdata,
                                     {
                                         total: total,
                                         CampaignName: groups.CampaignName,
+                                        Contacts: groups.ContactsInfo,
+                                        IdContacts: groups.IdContacts,
                                         CampaignStatus: (groups.ProcessStatus == 100 && groups.ScheduledDateTime != '') ? 110 : groups.ProcessStatus,
                                         showApproveRejectButtons: (groups.ProcessStatus == 100 ? true : false),
                                         CampaignEmailSubject: groups.CampaignEmailSubject,

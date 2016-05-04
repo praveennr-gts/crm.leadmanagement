@@ -272,21 +272,21 @@
           <li  class="active contactedlistings" >
               <a href="#contactedlistings" data-toggle="tab">
                   <i class="icon-home"></i>
-                  <span>Contacted Listings</span>
+                  <span>Inquiries</span>
                   <span class="label label-green">{{ContactListingsCount}}</span> 
               </a>
           </li>
           <li>
               <a href="#savedlistings" data-toggle="tab">
                   <i class="icon-home"></i>
-                  <span>Saved Listings</span>
+                  <span>Listings</span>
                   <span class="label label-green">{{SavedListingsCount}}</span>
               </a>
           </li>
           <li>
               <a href="#savedsearches" data-toggle="tab">
                   <i class="icon-search"></i>
-                  <span>Saved Searches</span>
+                  <span>Searches</span>
                   <span class="label label-green">{{SavedSearchesCount}}</span> 
               </a>
           </li>
@@ -394,7 +394,7 @@
             <table class="dataTable table-normal">
                 <thead>
                     <tr>
-                        <th width="15%"><div>Saved Listings</div></th>
+                        <th width="15%"><div>Listings</div></th>
                         <th width="65%"><div>Listing Info</div></th>
                         <th width="20%""><div>Date Saved</div></th>                            
                     </tr>
@@ -455,7 +455,7 @@
             <table class="dataTable table-normal">
                 <thead>
                     <tr>
-                        <th width="15%"><div>Saved Searches</div></th>
+                        <th width="15%"><div>Searches</div></th>
                         <th width="65%"><div>Search Title</div></th>                            
                         <th width="20%"><div>Date Saved</div></th>                            
                     </tr>

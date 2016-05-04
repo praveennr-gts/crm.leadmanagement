@@ -85,7 +85,7 @@
     <div class="col-md-6">
         <div class="box">
             <div class="box-header">
-                <span class="title">Recent Messages</span>
+                <span class="title">Recent Inquiries</span>
 				
                 <ul class="box-toolbar">
                     <li><span class="label label-green" id="mesNum"></span></li>

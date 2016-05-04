@@ -108,10 +108,19 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetMassEmailReciepientGroups:
                     {
                         CampaignReciepientGroups campaign = curLoginUser.GetMassEmailReciepientGroups(ActionParameters.GetInt("idcampaign"));
-                       
 
-                        if (campaign != null)
-                        {
+                        List<KeyValuePair<int, string>> contactsInfo = new List<KeyValuePair<int, string>>();
+                        if (campaign != null){
+                            
+                            if(!String.IsNullOrEmpty(campaign.IdContacts) )
+                            {
+                                ProcessActionResult contactsResult = curLoginUser.GetContacts(IdContacts:campaign.IdContacts);
+                                List<BaseContact> contacts = (List<BaseContact>)contactsResult.Data;
+                                contactsInfo = contacts.Where(
+                                    A => campaign.IdContacts.Split(',').Contains(Convert.ToString(A.IdContact))).Select(
+                                        C => new KeyValuePair<int, string>(C.IdContact, C.Name)).ToList();
+                                campaign.ContactsInfo = contactsInfo;
+                            }
                             actionResult = new ProcessActionResult { Status = true, Data = new { groups = campaign } };
                             returnValue = LeadManagementHelper.Serialize(actionResult);
                         }

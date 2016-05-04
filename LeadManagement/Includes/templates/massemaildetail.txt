@@ -69,6 +69,16 @@
                             {{/groups}} 
                         </div> 
                         <div>
+                            {{#IdContacts}}
+                            <label>
+                                Contacts: 
+                            </label>
+                            {{/IdContacts}}
+                            {{#Contacts}}
+                                <a href="/ContactDetail/{{Key}}" style="padding-right:2px;">{{Value}}</a>{{#coma}},{{/coma}}
+                            {{/Contacts}}
+                        </div> 
+                        <div>
                             <label>
                                 Status:
                             </label>
