@@ -28,7 +28,6 @@
             //we will not have mobile section for deal manager 
         },
         renderBrowser: function (options) {
-            api.setViewCache("loggedUserIdPermissionGroup", api.getPermissionGroup());
             api.setViewCache("groups", api.getPermissionGroupsLookup());
             this.$el.html(UIManager.getTemplate({ template: "usermanager", data: options }));
             UIManager.formatView(this);
@@ -45,9 +44,7 @@
                 "ajax": function (data, callback) {
                     api.getAppUsers({}, function (result) {
                         if (result.Status) {
-                            var users = result.Data.users.filter(function (ele) {
-                                return (ele.IdPermissionGroup < api.getViewCache("loggedUserIdPermissionGroup"));
-                            });
+                            var users = result.Data.users;
                             api.setViewCache("appusers", users);
                             callback({ "data": users });
                         }
@@ -166,6 +163,7 @@
                     {
                         api.getTempAuthenticationToken({ idAppUser: idAppUser }, function (result) {
                             if (result.Status) {
+
                                 api.resetViewCache();
                                 if (window.sessionStorage)
                                     window.sessionStorage.clear();

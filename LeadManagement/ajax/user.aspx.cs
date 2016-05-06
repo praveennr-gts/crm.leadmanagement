@@ -72,6 +72,7 @@ namespace LeadManagement.Includes.ajax
                             u.PermissionGroupName = group.Value;
                             u.RecordTypeDisplay = (u.RecordType == 3) ? "Administrator" : "Agent";
                         }
+                        users = users.Where(U => (U.RecordType < (Int32)curLoginUser.RecordType) || (U.RecordType == (Int32)curLoginUser.RecordType) && U.IdPermissionGroup < curLoginUser.IdPermissionGroup ).ToList();
                         actionResult = new ProcessActionResult { Status = true, Data = new { users = users.ToArray()} };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;

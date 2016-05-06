@@ -369,7 +369,7 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet result = DbHelperSQL.RunProcedure("usp_Utility_GetAgentByAuthenticationToken", parameters, "record");
 
 
-                if (result != null)
+                if (result != null && result.Tables.Count > 0)
                 {
                     renderContext = (result.Tables[0].Rows[0].Table.Columns.Cast<DataColumn>().ToDictionary<DataColumn, string, object>(Column => Column.ColumnName, Column => result.Tables[0].Rows[0][Column.ColumnName]));
                 }
