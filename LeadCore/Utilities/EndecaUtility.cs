@@ -193,13 +193,24 @@ namespace Gabriels.CRM.LeadCore.Utilities
             
             //just in case we will want to start from begining...
             string eqlMatchesForExactBeg = GetSuggestEQLExpression(Term.ToUpper());
-            
-            //string eqlLimitByCountry = String.Format("(IdRegionCountry = \"{0}\")", CountryRegionId);
-            //string eqlExpression = String.Format("collection()/record[{0} and {1} and {2} and {3} and {4}]", eqlLevels,
-            //                                     eqlLanguage, eqlMatchesTerm, eqlMatchesForExactBeg, eqlLimitByCountry);
+            string eqlLimitByRegion = "";
 
-            string eqlExpression = String.Format("collection()/record[{0} and {1} and {2} and {3} and {4}]", eqlLevels,
-                                                 eqlLanguage, eqlMatchesTerm, eqlMatchesForExactBeg, eqlTypeKey );
+            //CUSTOM LOGIC to limit returned result to location VALUES FOR REGION IDs ARE HARDCODED 
+            //BHHSNJ -- PRE-FILTER LOCATION SUGGESTION LIMITING TO NEW JERSEY 
+            if(IdWebsite==514)
+            {
+                eqlLimitByRegion = String.Format(" and (IdRegionState = \"{0}\")", "200037");
+            }
+            //DECKER BULLOCK -- PRE-FILTER LOCATION SUGGESTION LIMITING TO MARIN COUNTY
+            if (IdWebsite == 288)
+            {
+                eqlLimitByRegion = String.Format(" and (IdRegionState = \"{0}\")", "200006");
+            }
+            //END CUSTOM LOGIC
+
+            string eqlExpression = String.Format("collection()/record[{0} and {1} and {2} and {3} and {4} {5}]", eqlLevels,
+                                                 eqlLanguage, eqlMatchesTerm, eqlMatchesForExactBeg, eqlTypeKey, eqlLimitByRegion);
+            
             try
             {
                  ENEQuery eneQuery = new ENEQuery
@@ -328,6 +339,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
                     type = "B";
                     break;
             }
+
+           
 
             ENEQuery eneQuery = new ENEQuery
             {
@@ -657,9 +670,10 @@ namespace Gabriels.CRM.LeadCore.Utilities
             {
                 eqlMatchSelectedIds = String.Format(" and endeca:matches(., \"IdSearch\", \"{0}\" , \"any\")", Ids);
             }
+            
             ENEQuery eneQuery = new ENEQuery
             {
-                NavRecordStructureExpr = String.Format("collection()/record[RecordType=\"L\" and IdClient={0} {1}]", IdWebsite.ToString(), eqlMatchSelectedIds),
+                NavRecordStructureExpr = String.Format("collection()/record[RecordType=\"L\" and IdClient={0} {1} ]", IdWebsite.ToString(), eqlMatchSelectedIds),
                 NavDescriptors = new DimValIdList(),
                 NavRangeFilters = new RangeFilterList(),
                 NavERecSearches = new ERecSearchList(),
@@ -806,7 +820,6 @@ namespace Gabriels.CRM.LeadCore.Utilities
                 ExceptionLogger.LogException(new CRMException(String.Format("querying endeca - {0}; casting to return result - {1}", elapsedMs1 , elapsedMs2 )));
                 
                 return recList;
-
             }
             catch (Exception ex)
             {
