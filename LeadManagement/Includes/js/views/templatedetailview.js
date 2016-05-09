@@ -1,4 +1,4 @@
-﻿define(["uimanager", "addonmanager", "api", "modals/drip-email-new", "modals/generate-template", "config", "backbone", "ckeditor-jquery"], function (UIManager,AddonManager, api, dripEmail, generateTemplate, config) {
+﻿define(["uimanager", "addonmanager", "api", "modals/drip-email-new", "modals/generate-template", "config", "backbone", "ckeditor-jquery"], function (UIManager, AddonManager, api, dripEmail, generateTemplate, config) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -44,12 +44,13 @@
                 }
             });
             api.setViewCache("IdWebsite", options.UserDetail.IdWebsite);
-
+            var isAdminMode = (api.getUserType() == "Broker");
             var loadTemplateDetail = $.proxy(function (response) {
                 if (response.Status) {
                     var result = response.Data.template;
                     if (!config.enableGTS) {
                         result.DefaultFromName = result.DefaultFromName.replace(" <crm@gabriels.net>", "");
+                        result.AllowClone = isAdminMode;
                     }
                     api.setViewCache("IdEmailTemplateType", result.IdEmailTemplateType);
                     var templateStudio = (api.getViewCache("IdEmailTemplateType") == 500) ? true : false;
@@ -57,7 +58,7 @@
 
                     this.$el.html(UIManager.getTemplate({ template: "templatedetail", data: options }));
                     UIManager.formatView(this);
-                    
+
                     $("#templateDetails").deserializeJSON(result);
                     $("#templateDetails").find(".btn-group .btn input[type='radio']:checked").closest('.btn').addClass("active");
                     $("#templateName").html(result.Name);
