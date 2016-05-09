@@ -82,7 +82,8 @@
                             <label>
                                 Status:
                             </label>
-                            {{#wrappedStatus}}{{{CampaignStatus}}}{{/wrappedStatus}}
+                            {{#wrappedStatus}}{{{CampaignStatus}}}{{/wrappedStatus}} 
+                            {{#ScheduledDateTime}}<span class='label label-blue'>{{ScheduledDateTime}}</span> {{/ScheduledDateTime}}
                             {{#showApproveRejectButtons}}
                             <i class="icon-cog" id="btnConfirmApproveReject" style="cursor: pointer; font-size: 1.8em;"></i>
                             {{/showApproveRejectButtons}}

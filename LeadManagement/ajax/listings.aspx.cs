@@ -292,7 +292,9 @@ namespace LeadManagement.Includes.ajax
                                 listing = curLoginUser.GetOfflineListing(ActionParameters.GetString("idlisting"));
                             }else
                             {
+
                                 listing = curLoginUser.GetListing(ActionParameters.GetString("idlisting"));
+
                                 
                             }
                             //DEPRECATED Listing Drip Marketing Campaign

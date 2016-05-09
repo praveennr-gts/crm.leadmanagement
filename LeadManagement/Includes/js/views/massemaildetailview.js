@@ -185,6 +185,7 @@
                                         Contacts: groups.ContactsInfo,
                                         IdContacts: groups.IdContacts,
                                         CampaignStatus: (groups.ProcessStatus == 100 && groups.ScheduledDateTime != '') ? 110 : groups.ProcessStatus,
+                                        ScheduledDateTime:groups.ScheduledDateTime,
                                         showApproveRejectButtons: (groups.ProcessStatus == 100 ? true : false),
                                         CampaignEmailSubject: groups.CampaignEmailSubject,
                                         token: groups.CampaignPublicAccessToken,
