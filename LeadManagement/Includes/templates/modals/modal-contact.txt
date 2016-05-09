@@ -22,7 +22,12 @@
                                     <button class="btn btn-xs btn-red btn-delete"><i class="icon-pencil"></i></button>
                                 </div>
                                 <div class="addfield">
-                                    <input type="email" placeholder="Email" name="Email"  />   
+                                    {{#LeadMode}}
+                                    <input type="email" placeholder="Email" name="Email"  class="emailorphone validate[groupRequired[emailorphone]]" data-prompt-position="topLeft"    /> 
+                                    {{/LeadMode}}  
+                                    {{^LeadMode}}
+                                    <input type="email" placeholder="Email" name="Email"    /> 
+                                    {{/LeadMode}}  
                                 </div>
                             </div>
                             <div class="form-group">
@@ -32,7 +37,12 @@
                                     <button class="btn btn-xs btn-red btn-delete"><i class="icon-pencil"></i></button>
                                 </div>
                                 <div class="addfield">
-                                    <input type="text" name="Phone" placeholder="Phone number"  />
+                                    {{#LeadMode}}
+                                        <input type="text" name="Phone" placeholder="Phone number"  class="emailorphone validate[groupRequired[emailorphone]]" data-prompt-position="topLeft" />
+                                    {{/LeadMode}}  
+                                    {{^LeadMode}}
+                                        <input type="text" name="Phone" placeholder="Phone number"  />
+                                    {{/LeadMode}}  
                                 </div>
                             </div>
                             {{#LeadMode}}

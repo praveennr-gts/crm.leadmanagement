@@ -234,6 +234,7 @@
 
             $("#Reset").on('click', function () {
                
+                
                 if ($("#tableFilter").find("input").val() !== "") $("#tableFilter").find("input").val("");
                 if ($("#contactGroups").find(".title").text() !== "") {
                     $("#contactGroups").find(".title").text("").hide();
@@ -254,13 +255,12 @@
                     });
                 }
 
-                oTable.search("").draw();
+                oTable.search().draw();
             });
 
             $("#agents").on('change', 'input[type="hidden"]', function () {
 
                 var agent = $("#agents").find("input").select2("data").id;
-
                 oTable.column(10).search(agent).draw();
             });
 

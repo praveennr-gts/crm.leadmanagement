@@ -16,6 +16,11 @@
             if (typeof (formData["LeadFlag"]) == "object") {
                 formData["LeadFlag"] = formData["LeadFlag"].join(",");
             }
+            if (modalOptions.LeadMode) {
+                if(formData["Email"]=="" || formData["Phone"]=="") {
+                    
+                }
+            }
             formData = $.extend(formData, { LeadMode: modalOptions.LeadMode, "extraInfo": JSON.stringify(info), "idparentcontact": modalOptions.idParentContact });
             api.addContact(formData, function (result) {
                 modalComplete(result);

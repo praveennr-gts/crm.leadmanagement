@@ -1,4 +1,4 @@
-﻿define(["mustache", "uimanager", "addonmanager", "modals/contact-manager", "api", "backbone"], function (Mustache, UIManager,AddonManager, contactManager, api) {
+﻿define(["mustache", "uimanager", "addonmanager", "modals/contact-manager", "api", "backbone"], function (Mustache, UIManager, AddonManager, contactManager, api) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -10,8 +10,8 @@
                 api.setViewCache("addon", addon);
                 me.render(options);
             });
-            
-            
+
+
         },
 
         render: function (options) {
@@ -177,14 +177,14 @@
                                     }
                                 case "other":
                                     {
-                                        
+
                                         if (control.othername.toLowerCase() == "referralpercentage") {
                                             result.ReferralPercentage = control.othervalue;
                                         }
                                         result.ExtraInfoOther = $.grep(extraInfo, function (o) {
                                             return o.control == "other" && o.control.othername.toLowerCase() != "referralpercentage";
                                         });
-                                    break;
+                                        break;
                                     }
                                 default:
                                     {
@@ -212,6 +212,11 @@
             });
         },
         convertToLead: function () {
+            //check if Phone or Email created
+            if (api.getViewCache("contactContext")["Phone"] == "" && api.getViewCache("contactContext")["Email"] == "") {
+                Growl.error({ title: "Error", text: "To Convert To Lead we require either phone or email. Please edit contact first." });
+                return;
+            }
             api.convertContactToLead({ IdContact: api.getViewCache("idContact") }, function (result) {
                 if (result.Status) {
                     Growl.success({ title: "Success", text: "Success converting to lead. " });
