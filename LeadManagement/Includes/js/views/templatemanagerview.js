@@ -42,16 +42,18 @@
             var me = this;
             var initGroups = $.proxy(this.initGroups, this);
             api.getTemplates({}, function (response) {
+                var isAdminMode = (api.getUserType() == "Broker");
                 if (response.Status) {
                     var result = response.Data.templates;
                     var i = 0;
                     if (!config.enableGTS) {
                         $.each(result, function (ind, template) {
                             template.DefaultFromName = template.DefaultFromName.replace("<crm@gabriels.net>", "");
+                            template.AllowClone = isAdminMode;
                         });
                     }
                     api.setViewCache("tempatesLookup", result);
-                    var isAdminMode = (api.getUserType() == "Broker");
+                    
                     el.html(UIManager.getTemplate({
                         template: "templatemanager",
                         data: {
@@ -416,7 +418,7 @@
 
                 $(".js-filter-group li:last").click();
                 $(".js-filter-shared li:last").click();
-               
+
             }
         }
 

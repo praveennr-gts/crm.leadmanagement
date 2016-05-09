@@ -135,7 +135,7 @@
                                             <a href="/TemplateDetail/{{IdEmailTemplate}}" class="btn-template-detail">Template Details</a>
                                             <div class="template-actions">
                                                 {{#showquickedit}}{{AllowUpdate}}{{/showquickedit}}
-                                                <button class="btn-clone-template btn btn-gold">Clone</button>
+                                                {{#AllowClone}}<button class="btn-clone-template btn btn-gold">Clone</button>{{/AllowClone}}
                                             </div>
                                         </div>
                                     </div>
