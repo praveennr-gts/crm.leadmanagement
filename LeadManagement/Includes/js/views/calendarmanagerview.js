@@ -95,10 +95,11 @@
                             });
                         };
 
-                        if (config.enableShowings) {
+                        if (api.getViewCache("addon").enableShowings()) {
                             api.getAllShowings({}, function (shREsponse) {
                                 if (shREsponse.Status) {
                                     var showings = shREsponse.Data.showings;
+                                    showings = api.getViewCache("addon").filterShowings(showings);
                                     if (showings.length > 0) {
                                         $.each(showings, function (i, l) {
                                             sourceArr.push({

@@ -19,6 +19,22 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             loadTab: function (tab) {
             },
             getFollowUps: function () {
+            },
+            enableShowings: function () {
+                return config.enableShowings;
+            },
+            filterShowings: function (showings) {
+                //no custom filter
+                return showings;
+            }
+        },
+        calendarmanagerview: {
+            enableShowings: function () {
+                return config.enableShowings;
+            },
+            filterShowings: function (showings) {
+                //no custom filter
+                return showings;
             }
         },
         campaignmanagerview: {
@@ -149,7 +165,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
         },
 
         listingdetailview: {
-            init: function (id) {
+            init: function () {
                 api.setViewCache("curSymbol", "$");
             },
             addWebsiteUrlUnbrandedLink: function (url) {

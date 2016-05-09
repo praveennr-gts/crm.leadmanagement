@@ -5,17 +5,34 @@
     var pocketlistingdetailview = {};
     var templatemanagerview = {};
     var dashboardview = {};
-
+    var calendarmanagerview = {};
     dashboardview.init = function () {
         initWidgets($("#widgets"));
     };
+
     listingdetailview.overrideGenerateBrochureButtonTitle = function () {
         $("#btn_generateBrochure span").text("Property Marketing");
     };
-    listingdetailview.showUserNameAndPassword = function() {
+    listingdetailview.showUserNameAndPassword = function () {
         return (api.getPermissionGroup() == 800 || api.getPermissionGroup() == 1000);
     };
 
+    dashboardview.enableShowings = function () {
+        return config.enableShowings && api.getUserType() == "Agent";
+    };
+    dashboardview.filterShowings = function(showingsResult) {
+        return showingsResult.filter(function(ele) {
+            return ele.IdListingAgent == api.getIdUser();
+        });
+    };
+    calendarmanagerview.enableShowings = function () {
+        return config.enableShowings && api.getUserType() == "Agent";
+    };
+    calendarmanagerview.filterShowings = function (showingsResult) {
+        return showingsResult.filter(function (ele) {
+            return ele.IdListingAgent == api.getIdUser();
+        });
+    };
     function initWidgets(parentContainer) {
         var id = parentContainer.data("idwidgettemplate");
         api.getCustomWidgetConfigurationById({ idcustomwidgettemplate: id }, function (result) {
@@ -83,6 +100,7 @@
 
     pocketlistingdetailview.init = function () {
         api.setViewCache("enableMapLookup", false);
+
     };
     pocketlistingdetailview.getContactInfo = function (contactInfo) {
         return contactInfo;
@@ -223,6 +241,7 @@
         leaddetailview: leaddetailview,
         pocketlistingdetailview: pocketlistingdetailview,
         templatemanagerview: templatemanagerview,
-        dashboardview: dashboardview
+        dashboardview: dashboardview,
+        calendarmanagerview: calendarmanagerview
     };
 });

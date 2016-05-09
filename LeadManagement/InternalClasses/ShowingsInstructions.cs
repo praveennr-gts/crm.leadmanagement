@@ -39,6 +39,8 @@ namespace Gabriels.CRM.LeadManagement
    public class Showing
     {
        #region Fields and Properties
+
+       public string IdListingAgent { get; set; }
        public int IdShowing { get; set; }
        public string IdListing { get; set; }
        public string StartDate { get; set; }
@@ -63,6 +65,7 @@ namespace Gabriels.CRM.LeadManagement
        public Showing(DataRow Record)
        {
            IdShowing = Convert.ToInt32(Record["IdShowingEvent"]);
+           IdListingAgent = (Record.Table.Columns.Contains("IdListingAgent")) ? Convert.ToString(Record["IdListingAgent"]) : "";
            IdListing = Convert.ToString(Record["IdListing"]);
            StartDate = Convert.ToString(Record["StartDate"]);
            EndDate = Convert.ToString(Record["EndDate"]);

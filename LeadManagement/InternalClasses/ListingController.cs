@@ -975,10 +975,10 @@ namespace Gabriels.CRM.LeadManagement
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdShowingEvent", IdShowing),
-                                                new SqlParameter("@StartDate ", StartDate ),
-                                                new SqlParameter("@EndDate ", EndDate ),
-                                                new SqlParameter("@IdContactShowingAgent ", IdContactShowingAgent ),
-                                                new SqlParameter("@IdShowingStatusOption ", IdShowingStatusOption ),
+                                                new SqlParameter("@StartDate", StartDate ),
+                                                new SqlParameter("@EndDate", EndDate ),
+                                                new SqlParameter("@IdContactShowingAgent", IdContactShowingAgent ),
+                                                new SqlParameter("@IdShowingStatusOption", IdShowingStatusOption ),
                                                 new SqlParameter("@Note", Note),
                                                 new SqlParameter("@Buyer", Buyer)
                                             
@@ -1059,10 +1059,10 @@ namespace Gabriels.CRM.LeadManagement
                 SqlParameter[]  parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdListing", IdListing),
-                                                new SqlParameter("@StartDate ", StartDate ),
-                                                new SqlParameter("@EndDate ", EndDate ),
-                                                new SqlParameter("@IdContactShowingAgent ", IdContactShowingAgent ),
-                                                new SqlParameter("@IdShowingStatusOption ", IdShowingStatusOption ),
+                                                new SqlParameter("@StartDate", StartDate ),
+                                                new SqlParameter("@EndDate", EndDate ),
+                                                new SqlParameter("@IdContactShowingAgent", IdContactShowingAgent ),
+                                                new SqlParameter("@IdShowingStatusOption", IdShowingStatusOption ),
                                                 new SqlParameter("@Note", Note),
                                                 new SqlParameter("@IdListingAgent", IdListingAgent) ,
                                                 new SqlParameter("@Buyer", Buyer) 

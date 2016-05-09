@@ -118,65 +118,65 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
             "click #btn_test": "testZillowConnect"//"testCustomSqlType"
 
         },
-//        testZillowConnect: function () {
-//            var contact = {
-//                "Source": "zillow",
-//                "ContactMessage":
-//                {
-//                    "ContactInfo":
-//                        {
-//                            "PartnerAgentIdentifier": "acutter@grouponesir.com",
-//                            "ZillowAgentID": "xgfef23423",
-//                            "ClientGUID": "43523454",
-//                            "ContactName": "Richard Homebuyer",
-//                            "ContactPhone": "949-555-3434",
-//                            "ContactEmail": "richard.homebuyer@gmail.com",
-//                            "ContactMessage": "I am interested in the home at 321 Main Street",
-//                            "ContactDateTime": "2013-02-12T19:20:30+01:00",
-//                            "ZillowAgentProfileURL": "",
-//                            "ZillowAgentWebsiteURL": "http://www.hello.com",
-//                            "Brokerage": "ABC Broker",
-//                            "CommunicationGUID": "123123123123",
-//                            "Test": false,
-//                            "Update": false
-//                        },
-//                    "PropertyInfo":
-//                        {
-//                            "ZillowPropertyURL": "http://www.zillow.com/homedetails/2226-W-DouglasAve-Wichita-KS-67203/77336855_zpid/",
-//                            "MLSNumber": "241434",
-//                            "StreetAddress": "321 Main Street",
-//                            "City": "Irvine",
-//                            "State": "CA",
-//                            "Zip": "92691",
-//                            "Beds": "3",
-//                            "Baths": "1.5",
-//                            "ListingPrice": "499500",
-//                            "ListingStatus": "For Sale",
-//                            "PhotoURL": "http://www.zillow.com/photos/45443543543.jpg"
-//                        },
-//                    "SearchCriteria":
-//                        {
-//                            "City": "Irvine",
-//                            "State": "CA",
-//                            "Zip": "92691",
-//                            "MinBeds": 1,
-//                            "MinBaths": 1,
-//                            "MinPrice": 300000,
-//                            "MaxPrice": 500000,
-//                            "MinSqFt": 1600,
-//                            "MaxSqFt": 2000,
-//                            "MinLotSize": 4000,
-//                            "MaxLotSize": 7000,
-//                            "MinYearBuilt": 1965,
-//                            "MaxYearBuilt": null,
-//                            "PropertyTypes": "SingleFamily,CondoApartment"
-//                        }
-//                }
-//            };
-//            api.apiUpload({}, contact, function (data) {
-//                console.log(data);
-//            });
-//        },
+        //        testZillowConnect: function () {
+        //            var contact = {
+        //                "Source": "zillow",
+        //                "ContactMessage":
+        //                {
+        //                    "ContactInfo":
+        //                        {
+        //                            "PartnerAgentIdentifier": "acutter@grouponesir.com",
+        //                            "ZillowAgentID": "xgfef23423",
+        //                            "ClientGUID": "43523454",
+        //                            "ContactName": "Richard Homebuyer",
+        //                            "ContactPhone": "949-555-3434",
+        //                            "ContactEmail": "richard.homebuyer@gmail.com",
+        //                            "ContactMessage": "I am interested in the home at 321 Main Street",
+        //                            "ContactDateTime": "2013-02-12T19:20:30+01:00",
+        //                            "ZillowAgentProfileURL": "",
+        //                            "ZillowAgentWebsiteURL": "http://www.hello.com",
+        //                            "Brokerage": "ABC Broker",
+        //                            "CommunicationGUID": "123123123123",
+        //                            "Test": false,
+        //                            "Update": false
+        //                        },
+        //                    "PropertyInfo":
+        //                        {
+        //                            "ZillowPropertyURL": "http://www.zillow.com/homedetails/2226-W-DouglasAve-Wichita-KS-67203/77336855_zpid/",
+        //                            "MLSNumber": "241434",
+        //                            "StreetAddress": "321 Main Street",
+        //                            "City": "Irvine",
+        //                            "State": "CA",
+        //                            "Zip": "92691",
+        //                            "Beds": "3",
+        //                            "Baths": "1.5",
+        //                            "ListingPrice": "499500",
+        //                            "ListingStatus": "For Sale",
+        //                            "PhotoURL": "http://www.zillow.com/photos/45443543543.jpg"
+        //                        },
+        //                    "SearchCriteria":
+        //                        {
+        //                            "City": "Irvine",
+        //                            "State": "CA",
+        //                            "Zip": "92691",
+        //                            "MinBeds": 1,
+        //                            "MinBaths": 1,
+        //                            "MinPrice": 300000,
+        //                            "MaxPrice": 500000,
+        //                            "MinSqFt": 1600,
+        //                            "MaxSqFt": 2000,
+        //                            "MinLotSize": 4000,
+        //                            "MaxLotSize": 7000,
+        //                            "MinYearBuilt": 1965,
+        //                            "MaxYearBuilt": null,
+        //                            "PropertyTypes": "SingleFamily,CondoApartment"
+        //                        }
+        //                }
+        //            };
+        //            api.apiUpload({}, contact, function (data) {
+        //                console.log(data);
+        //            });
+        //        },
         //        testCustomSqlType: function () {
         //            api.testTableValueParam(function(response) {
         //                console.log(response);
@@ -458,12 +458,11 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                     });
 
 
-
-                    if (config.enableShowings && status == 1) {
+                    if (api.getViewCache("addon").enableShowings() && status == 1) {
                         api.getAllShowings({}, function (data) {
                             if (data.Status) {
                                 var showingsResult = data.Data.showings;
-
+                                showingsResult = api.getViewCache("addon").filterShowings(showingsResult);
                                 //wrapper
                                 showingsResult = showingsResult.map(function (showing) {
                                     var showingdate = new Date(showing.StartDate);
