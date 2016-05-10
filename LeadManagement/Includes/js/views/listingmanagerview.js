@@ -25,7 +25,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
 
         render: function (options) {
             ///TODO: Brian this is easy test in browswer for select settings - remove after done
-            //config.isMobile = false;
+            //options.isMobile = true;
             if (options.isMobile) {
                 this.renderMobile(options);
             }
@@ -185,19 +185,18 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             $("#myListings .table-header").append("<span id='filters'/>");
             $("#myListings .table-footer").prepend("<div class='dataTables_info' style='padding: 5px'></div>");
 
-            var onResize = function () { UIManager.resizeTables(myListings, [1, 4, 5, 6, 7]); };
-            $(window).bind("resize", onResize);
 
             $("#myListings table").DataTable().order([8, 'desc']).draw();
             UIManager.formatView(this);
-            api.getViewCache("addon").hideActionColumn(options["id"],9, myListings);
+            api.getViewCache("addon").hideActionColumn(options["id"], 9, myListings);
+            var onResize = function () { UIManager.resizeTables(myListings, [1, 4, 5, 6, 7, 8]); };
+            $(window).bind("resize", onResize);
 
         },
 
         renderMobile: function (options) {
 
             this.$el.html(UIManager.getTemplate({ template: "listingmanager", data: options }));
-
             UIManager.formatView(this);
 
             $('#myListings tr').click(function () {
@@ -265,24 +264,25 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             $('td:eq(0)', nRow).html('<input type="checkbox" ' + checked + ' class="icheck" id="' + aData.IdListing + '" data-address="' + aData.AddressDisplay + '"/>');
 
             if (isMobile) {
+                console.log("isMobile");
                 $(nRow).addClass("checkRow");
                 $('td:eq(2)', nRow).html(aData.AddressDisplay);
                 var actionhtml = "<button class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + aData.IdListing + "'><i class='icon-book'></i></button>";
                 $('td:eq(3)', nRow).html(actionhtml);
                 $(nRow).find(".tip").tooltip("destroy").tooltip();
             } else {
-
-                if ($('td', nRow).length == 3) {
+                if ($('td', nRow).length == 4) {
                     $('td:eq(1)', nRow).html(aData.IdMLS);
                     $('td:eq(2)', nRow).html(aData.AddressDisplay);
-                    //$('td:eq(1)', nRow).html('<a style="text-decoration:underline" class="text-info" href="' + aData.SeoURL + '" target="_blank">' + aData.AddressDisplay + '</a>');
+                    var actionhtml = "<button class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + aData.IdListing + "'><i class='icon-book'></i></button>";
+                    $('td:eq(3)', nRow).html(actionhtml);
+                    $(nRow).find(".tip").tooltip("destroy").tooltip();
                 }
                 else {
 
                     if (aData.PropertyThumbnail === "") {
                         $('td:eq(1)', nRow).html('<div class="no-image"><i class="icon-picture icon-4x"></i></div>');
                     } else {
-
                         $('td:eq(1)', nRow).html('<img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=160&H=120&Option=P&ImageUrl=' + encodeURIComponent(aData.PropertyThumbnail) + '" class="thumb">');
                     }
                     //$('td:eq(2)', nRow).html('<a style="text-decoration:underline" class="text-info" href="' + aData.SeoURL + '" target="_blank">' + aData.AddressDisplay + '</a>');
@@ -292,6 +292,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                     $('td:eq(5)', nRow).html(aData.Price);
                     $('td:eq(6)', nRow).html(aData.Bedroom);
                     $('td:eq(7)', nRow).html(aData.BathsFull);
+                    $('td:eq(8)', nRow).html(aData.DateNewSource);
                     var detailUrl = "/ListingDetail/" + aData.IdListing + "?referer=" + location.pathname.replace('/', '');
                     var actionhtml = "<a href='" + detailUrl + "' class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + aData.IdListing + "'><i class='icon-book'></i></a>";
                     $('td:eq(9)', nRow).html(actionhtml);
@@ -748,15 +749,15 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                             api.addLeadCampaign($.extend({}, formData, params, { "filters": JSON.stringify(filtersNoCustom) }), function (data) {
                                 modalComplete(data);
                             });
-                            
+
                             /*var data = $.extend({}, formData, params, { "filters": JSON.stringify($.extend({}, filters)) });
 
                             api.previewListingAlertResults(data, $("#btn_saveCampaign > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (previewResponse) {
-                                console.log(previewResponse);
-                                if (previewResponse.Status) {
-                                    var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
-                                    previewWindow.document.body.innerHTML = previewResponse.Data.html;
-                                }
+                            console.log(previewResponse);
+                            if (previewResponse.Status) {
+                            var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
+                            previewWindow.document.body.innerHTML = previewResponse.Data.html;
+                            }
                             });*/
 
 

@@ -245,6 +245,7 @@
                     $.uniform.update();
                 }
                 oTable.columns().search("").draw();
+                oTable.search("").draw();
             });
 
 

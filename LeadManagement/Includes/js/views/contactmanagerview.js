@@ -35,7 +35,7 @@
         },
 
         renderBrowser: function (options) {
-            var data = $.extend({}, options, {  showEditGroupButton: api.getUserType() == "Agent" ? false : true, showDownload: !config.allowAgentAccessBrokerContacts && api.getUserType() == "Agent" });
+            var data = $.extend({}, options, { showEditGroupButton: api.getUserType() == "Agent" ? false : true, showDownload: !config.allowAgentAccessBrokerContacts && api.getUserType() == "Agent" });
             this.$el.html(UIManager.getTemplate({ template: "contactmanager", data: data }));
             UIManager.formatView(this);
 
@@ -172,7 +172,6 @@
             });
 
             $("#tableTagFilter").on('change', 'input', function (e) {
-
                 var tagVal = $(this).select2("data").text;
                 onTagChange(tagVal);
 
@@ -194,6 +193,7 @@
                 this.initType();
 
                 $("#contactType").on('click.filterType', 'li', function () {
+
                     var contactType = $("#contactType");
                     var title = $.trim(contactType.find(".title").text());
                     var type = $.trim($(this).find("a").text());
@@ -233,8 +233,8 @@
             });
 
             $("#Reset").on('click', function () {
-               
-                
+
+
                 if ($("#tableFilter").find("input").val() !== "") $("#tableFilter").find("input").val("");
                 if ($("#contactGroups").find(".title").text() !== "") {
                     $("#contactGroups").find(".title").text("").hide();
@@ -244,7 +244,10 @@
                         if ($(this).text() == "All") $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
                     });
                 }
-                if ($("#tableTagFilter").find("input").select2("val") !== []) $("#tableTagFilter").find("input").select2("val", []);
+                if ($("#tableTagFilter").find("input").select2("val") !== []) {
+                    $("#tableTagFilter").find("input").select2("val", "");
+                    window.location.hash = "";
+                }
                 if ($("#agents").find("input").select2("val") !== []) $("#agents").find("input").select2("val", []);
                 if ($("#contactType").find(".title").text() !== "") {
                     $("#contactType").find(".title").text("").hide();
@@ -254,8 +257,8 @@
                         if ($(this).text() == "All") $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
                     });
                 }
-
-                oTable.search().draw();
+                oTable.columns().search("").draw();
+                oTable.search("").draw();
             });
 
             $("#agents").on('change', 'input[type="hidden"]', function () {
@@ -360,6 +363,7 @@
             /* Filter Groups */
 
             $("#contactGroups").on('click.filterGroup', 'li', function () {
+               
                 var contactGroups = $("#contactGroups");
                 var title = $.trim(contactGroups.find(".title").text());
                 var status = $(this).find("a").data("status");
