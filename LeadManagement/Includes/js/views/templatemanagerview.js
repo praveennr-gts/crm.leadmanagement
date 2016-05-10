@@ -53,7 +53,7 @@
                         });
                     }
                     api.setViewCache("tempatesLookup", result);
-                    
+
                     el.html(UIManager.getTemplate({
                         template: "templatemanager",
                         data: {
@@ -239,7 +239,7 @@
                     if (api.getUserType() == "Agent") {
                         data.IsShared = 'N';
                     }
-
+                    var view = this;
                     api.addTemplate(data, function (result) {
                         if (result.Status) {
                             UIManager.promptResult({ Status: true }, "Cloning template");
@@ -264,8 +264,9 @@
                                     };
                                 }
                             });
-                            $("#myTemplates").prepend(Mustache.render($("#tpl_template").html(), data));
-                            UIManager.formatView(this);
+
+                            $("#myTemplates .col-md-12").prepend(Mustache.render($("#tpl_template").html(), data));
+                            UIManager.formatView(view);
                             // or we can simply reload the page and remove tpl_template processing 
                             // getTemplates();
                         } else {
