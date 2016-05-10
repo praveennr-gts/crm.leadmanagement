@@ -52,7 +52,8 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                             listingAgent = listingResult.IdAgents.indexOf(api.getIdUser()) > -1;
                             adminOrListingAgent = api.getUserType() == "Broker" || listingAgent;
                         }
-                        if (api.getViewCache("addon").getPropertyWebsiteSettings((api.getUserType() == "Broker"), listingAgent))
+
+                        if (listingResult.IsBrokerListing && api.getViewCache("addon").getPropertyWebsiteSettings((api.getUserType() == "Broker"), listingAgent))
                             $("#btn_propertyWebsite").parent().show();
 
                         if (options.enableShowings && (adminOrListingAgent || options.allowAgentAccessBrokerListings)) {
