@@ -57,6 +57,12 @@ namespace Gabriels.CRM.LeadManagement
                         string facebookUrl = Convert.ToString(record["FacebookUrl"]);
                         string twitterUrl = Convert.ToString(record["TwitterUrl"]);
                         string linkedInUrl = Convert.ToString(record["LinkedInUrl"]);
+
+                        string contactEmail = Convert.ToString(record["ContactEmail"]);
+                        string contactMobile = Convert.ToString(record["ContactMobile"]);
+                        string contactWebsite = Convert.ToString(record["ContactWebsite"]);
+                        string instagramUrl = Convert.ToString(record["InstagramUrl"]);
+
                         string featureConfiguration = Convert.ToString(record["FeatureConfiguration"]);
                         string token = Convert.ToString(record["AuthenticationToken"]);
                         string email = Convert.ToString(record["Email"]);
@@ -80,12 +86,16 @@ namespace Gabriels.CRM.LeadManagement
                                         user =
                                             (ILoginUser)
                                             new Broker(idAccountGroup, idAccount, email, token, idPermissionGroup, restrictedViews, facebookUrl, twitterUrl,
-                                                       linkedInUrl, leadRoutingEnabled, website, recordType, featureConfiguration, googleSyncEnabled, templateHeaderLogo, idNotificationPreference);
+                                                       linkedInUrl, leadRoutingEnabled, website, recordType, featureConfiguration, googleSyncEnabled, templateHeaderLogo, 
+                                                       idNotificationPreference, contactEmail, contactMobile, contactWebsite, instagramUrl);
                                      break; 
                                     }
                                    
                                 case RecordType.Agent:
-                                    user = (ILoginUser)new Agent(idAccountGroup, idRecord, idAccount, token, idPermissionGroup, restrictedViews, email, facebookUrl, twitterUrl, linkedInUrl, leadRoutingEnabled, website, featureConfiguration, googleSyncEnabled, templateHeaderLogo, idNotificationPreference);
+                                    user = (ILoginUser)new Agent(idAccountGroup, idRecord, idAccount, token, idPermissionGroup, restrictedViews, email, 
+                                        facebookUrl, twitterUrl, linkedInUrl, 
+                                        leadRoutingEnabled, website, featureConfiguration, googleSyncEnabled, templateHeaderLogo, idNotificationPreference,
+                                        contactEmail, contactMobile, contactWebsite, instagramUrl);
                                     break;
                                
 
@@ -266,7 +276,11 @@ namespace Gabriels.CRM.LeadManagement
             string GoogleSyncAccessToken = null,
             string GoogleSyncExpirationDate = null,
             string GoogleSyncRefreshToken = null,
-            string LeadRoutingEnabled = null)
+            string LeadRoutingEnabled = null,
+            string InstagramUrl = null,
+            string ContactEmail = null,
+            string ContactMobile = null,
+            string ContactWebsite = null)
         {
 
             SqlParameter[] parameters = new SqlParameter[]
@@ -285,7 +299,11 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@GoogleSyncAccessToken", GoogleSyncAccessToken),
                                                 new SqlParameter("@GoogleSyncExpirationDate", GoogleSyncExpirationDate),
                                                 new SqlParameter("@GoogleSyncRefreshToken", GoogleSyncRefreshToken),
-                                                new SqlParameter("@LeadRoutingEnabled", LeadRoutingEnabled)
+                                                new SqlParameter("@LeadRoutingEnabled", LeadRoutingEnabled),
+                                                new SqlParameter("@InstagramUrl", InstagramUrl),
+                                                new SqlParameter("@ContactEmail", ContactEmail),
+                                                new SqlParameter("@ContactMobile", ContactMobile),
+                                                new SqlParameter("@ContactWebsite", ContactWebsite),
                                             };
                                                
             try
@@ -345,7 +363,17 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
 
-        private static Dictionary<string, object> SaveAppUser(string Email, string FirstName, string LastName, string PwdEnc, string IdRecord, int IdAccount, int IdAccountGroup)
+        private static Dictionary<string, object> SaveAppUser(string Email, 
+            string FirstName, 
+            string LastName, 
+            string PwdEnc, 
+            string IdRecord, 
+            int IdAccount, 
+            int IdAccountGroup,
+            string ContactEmail = null,
+            string ContactMobile = null,
+            string ContactWebsite = null,
+            string InstagramUrl = null)
         {
             Dictionary<string, object> result = new Dictionary<string, object>();
 
@@ -357,7 +385,11 @@ namespace Gabriels.CRM.LeadManagement
                                                new SqlParameter("@Password", PwdEnc ),
                                                new SqlParameter("@IdRecord", IdRecord ),
                                                new SqlParameter("@IdAccount", IdAccount),
-                                               new SqlParameter("@IdAccountGroup", IdAccountGroup)
+                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                               new SqlParameter("@ContactEmail", ContactEmail ),
+                                               new SqlParameter("@ContactMobile", ContactMobile ),
+                                               new SqlParameter("@ContactWebsite", ContactWebsite),
+                                               new SqlParameter("@InstagramUrl", InstagramUrl)
                                            };
 
             DataSet ds = DbHelperSQL.RunProcedure("usp_CRM_CreateAppUser", parameters, "user");

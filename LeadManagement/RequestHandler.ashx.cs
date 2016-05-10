@@ -87,7 +87,6 @@ namespace LeadManagement
                             return;
                         }
 
-
                         config["curUser"] = curLoginUser.Name;
                         config["RestrictedViews"] = curLoginUser.RestrictedViews;
                         config["UserDetail"] =
@@ -103,6 +102,10 @@ namespace LeadManagement
                                     FacebookUrl = curLoginUser.FacebookUrl,
                                     LinkedInUrl = curLoginUser.LinkedInUrl,
                                     IdWebsite = curLoginUser.Website.IdWebsite,
+                                    InstagramUrl = curLoginUser.InstagramUrl,
+                                    ContactEmail = curLoginUser.ContactEmail,
+                                    ContactMobile = curLoginUser.ContactMobile,
+                                    ContactWebsite = curLoginUser.ContactWebsite,
                                     IdPermissionGroup = curLoginUser.IdPermissionGroup,
                                     TemplateHeaderLogo = curLoginUser.HeaderLogo,
                                     IdNotificationPreference = curLoginUser.IdNotificationPreference

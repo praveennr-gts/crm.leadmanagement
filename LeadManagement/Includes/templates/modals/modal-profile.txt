@@ -29,23 +29,46 @@
                             <input type="password" placeholder="password" name="repassword" class="validate[equals[txtPassword]]" data-prompt-position="topLeft"  />
                         </div>
                     </div>
-
                     <div class="row">
                         <div class="col-lg-6">
-                            <label>TwitterUrl</label>
-                            <input type="text" placeholder="TwitterUrl" value="{{TwitterUrl}}" name="twitterurl" />
+                            <label>Contact Email</label>
+                            <input type="text" placeholder="ContactEmail" name="ContactEmail" id="ContactEmail"  value="{{ContactEmail}}"/>
                         </div>
+                        <div class="col-lg-6">
+                            <label>Contact Mobile</label>
+                            <input type="text" placeholder="ContactMobile" name="ContactMobile" id="ContactMobile" value="{{ContactMobile}}"   />
+                        </div>
+                    </div>
+                     <div class="row">
+                        <div class="col-lg-6">
+                            <label>Contact Website</label>
+                            <input type="text" placeholder="ContactWebsite" name="ContactWebsite" id="ContactWebsite" value="{{ContactWebsite}}" />
+                        </div>
+                        <div class="col-lg-6">
+                            <label>InstagramUrl</label>
+                            <input type="text" placeholder="InstagramUrl" name="InstagramUrl" value="{{InstagramUrl}}" id="InstagramUrl"  />
+                        </div>
+                    </div>
+                    <div class="row">
                         <div class="col-lg-6">
                             <label>FacebookUrl</label>
                             <input type="text" placeholder="FacebookUrl" value="{{FacebookUrl}}" name="facebookurl" />
                         </div>
-                       
-                    </div>
-                    <div class="row">
                         <div class="col-lg-6">
                             <label>LinkedInUrl</label>
                             <input type="text" placeholder="LinkedInUrl" value="{{LinkedInUrl}}" name="linkedinurl"  />
                         </div>
+                    </div>
+                    <div class="row">
+                        {{^isAdmin}}
+                        <div class="col-lg-6">
+                            <label>Lead Routing Participation:</label>
+                            <select class="uniform" name="LeadRoutingEnabled">
+                                <option value="Y">Active</option>
+                                <option value="N">Inactive</option>
+                            </select>                            
+                        </div>
+                        {{/isAdmin}} 
 						{{#allowGoogleSync}}                        
                         <div class="col-lg-6">
                             <label>Calendar Synchronization</label>
@@ -62,18 +85,7 @@
                         </div>
 						{{/allowGoogleSync}}            						
                     </div>
-					
-                    <div class ="row">
-                        {{^isAdmin}}
-                        <div class="col-lg-6">
-                            <label>Lead Routing Participation:</label>
-                            <select class="uniform" name="LeadRoutingEnabled">
-                                <option value="Y">Active</option>
-                                <option value="N">Inactive</option>
-                            </select>                            
-                        </div>
-                        {{/isAdmin}} 
-                    </div> 
+					                    
                     <div class="row">
                         <div class="col-lg-6">
                             <label>Notification Preference</label>

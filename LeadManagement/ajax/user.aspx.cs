@@ -152,6 +152,10 @@ namespace LeadManagement.Includes.ajax
                                 FacebookUrl = curLoginUser.FacebookUrl,
                                 LinkedInUrl = curLoginUser.LinkedInUrl,
                                 GoogleSyncEnabled = curLoginUser.GoogleSyncEnabled,
+                                InstagramUrl = curLoginUser.InstagramUrl,
+                                ContactEmail = curLoginUser.ContactEmail,
+                                ContactMobile = curLoginUser.ContactMobile,
+                                ContactWebsite = curLoginUser.ContactWebsite,
                                 LeadRoutingEnabled = curLoginUser.LeadRoutingEnabled,
                                 IdWebsite = curLoginUser.Website.IdWebsite,
                                 TemplateHeaderLogo = curLoginUser.HeaderLogo,
@@ -179,6 +183,10 @@ namespace LeadManagement.Includes.ajax
                                 TwitterUrl = curLoginUser.TwitterUrl,
                                 FacebookUrl = curLoginUser.FacebookUrl,
                                 LinkedInUrl = curLoginUser.LinkedInUrl,
+                                InstagramUrl = curLoginUser.InstagramUrl,
+                                ContactEmail = curLoginUser.ContactEmail,
+                                ContactMobile = curLoginUser.ContactMobile,
+                                ContactWebsite = curLoginUser.ContactWebsite,
                                 LeadRoutingEnabled = curLoginUser.LeadRoutingEnabled,
                                 IdNotificationPreference = curLoginUser.IdNotificationPreference
                             };

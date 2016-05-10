@@ -28,6 +28,12 @@ namespace Gabriels.CRM.LeadManagement
         string FacebookUrl { get; }
         string TwitterUrl { get; }
         string LinkedInUrl { get;  }
+
+        string InstagramUrl { get; set; }
+        string ContactEmail { get; set; }
+        string ContactMobile { get; set; }
+        string ContactWebsite { get; set; }
+
         string IdNotificationPreference { get; }
         Website Website { get; }
         string HeaderLogo { get; }

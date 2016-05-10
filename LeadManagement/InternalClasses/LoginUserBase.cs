@@ -155,6 +155,12 @@ namespace Gabriels.CRM.LeadManagement
         public string FacebookUrl { get; set; }
         public string TwitterUrl { get; set; }
         public string LinkedInUrl { get; set; }
+
+        public string InstagramUrl { get; set; }
+        public string ContactEmail { get; set; }
+        public string ContactMobile { get; set; }
+        public string ContactWebsite { get; set; }
+
         public string LoginUserEndecaId { get; set; }
         public string LeadRoutingEnabled { get; set; }
         public string HeaderLogo { get; set; }
@@ -180,7 +186,11 @@ namespace Gabriels.CRM.LeadManagement
                                 string Configuration = null,
                                 bool GoogleSyncEnabled = false,
                                 string TemplateHeaderLogo = "",
-                                string IdNotificationPreference = "1")
+                                string IdNotificationPreference = "1",
+                                string UserContactEmail = null,
+                                string UserContactMobile = null,
+                                string UserContactWebsite = null,
+                                string UserInstagramUrl = null)
         {
             _Website = Website;
             _idAccount = IdAccount;
@@ -272,6 +282,10 @@ namespace Gabriels.CRM.LeadManagement
             FacebookUrl = UserFacebookUrl;
             TwitterUrl = UserTwitterUrl;
             LinkedInUrl = UserLinkedInUrl;
+            ContactEmail = UserContactEmail;
+            ContactMobile = UserContactMobile;
+            ContactWebsite = UserContactWebsite;
+            InstagramUrl = UserInstagramUrl;
             this.IdNotificationPreference = IdNotificationPreference;
             _Configuration = new Configuration(Configuration, Website.IdWebsite);
             HeaderLogo = TemplateHeaderLogo;
@@ -1768,7 +1782,11 @@ namespace Gabriels.CRM.LeadManagement
                                                                               Parameters.GetString("twitterurl"),
                                                                               Parameters.GetString("IdNotificationPreference"),
                                                                               Parameters.GetString("linkedinurl"),
-                                                                              LeadRoutingEnabled: Parameters.GetString("LeadRoutingEnabled"));
+                                                                              LeadRoutingEnabled: Parameters.GetString("LeadRoutingEnabled"),
+                                                                              ContactEmail: Parameters.GetString("ContactEmail"),
+                                                                              ContactMobile: Parameters.GetString("ContactMobile"),
+                                                                              ContactWebsite: Parameters.GetString("ContactWebsite"),
+                                                                              InstagramUrl: Parameters.GetString("InstagramUrl"));
                         if (appUser != null)
                         {
                             status = true;
@@ -1776,6 +1794,10 @@ namespace Gabriels.CRM.LeadManagement
                             TwitterUrl = Parameters.GetString("twitterurl");
                             LinkedInUrl = Parameters.GetString("linkedinurl");
                             IdNotificationPreference = Parameters.GetString("IdNotificationPreference");
+                            ContactEmail = Parameters.GetString("ContactEmail");
+                            ContactMobile = Parameters.GetString("ContactMobile");
+                            ContactWebsite = Parameters.GetString("ContactWebsite");
+                            InstagramUrl = Parameters.GetString("InstagramUrl");
                             LeadRoutingEnabled = Parameters.GetString("LeadRoutingEnabled");
                         }
                         message = (status) ? "" : "Error Updating Profile";
