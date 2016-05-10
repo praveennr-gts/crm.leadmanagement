@@ -189,9 +189,13 @@ var template = {                   //Listing announcement
       var agentData = (data != undefined) ? data : me.agentData;
       var main = $(".js-main-table:visible");
 
+      //Todo this for CLM-2036
+      el = main.find(".js-property-address1");
+      el.text(listingData.Address+ ', ' +listingData.AddrCity+ ', '+ listingData.AddrStateAbbr + ' '+listingData.AddrZip);
+
+
       me.template.addAgentData(me);
       me.addCustomDetails(listingData);
-      me.newTextEditor(listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, ""), main.find($(".js-new-edit")));
       me.companyLogo(me.agentData, ".js-header-logo", "white", "224");
   },
   addAgentData : function (me) {
@@ -325,7 +329,7 @@ var template = {                   //Listing announcement
                             '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="border:none;">'+
                               '<tr>'+
                                 '<td valign="middle" width="100%" align="left" style="font-size: 18px; font-family: Verdana, Geneva, sans-serif; border:none;color:#FFFFFF;">'+
-                                  '<div edit-align="left" data-id="6" words="14" wpl="7" type="other" class="js-header-address js-new-edit"></div>'+
+                                  '<div edit-align="left" data-id="6" words="14" wpl="7" type="other" class="js-property-address1 js-new-edit"></div>'+
                                 '</td>' +
                               '</tr>'+
                              '</table>'+
@@ -383,7 +387,7 @@ var template = {                   //Listing announcement
                   '<table width="100%" border="0" cellspacing="0" cellpadding="0" >' +  
                     '<tr>'+ 
                       '<td valign="top" width="60%" style="color: #002B5E; font-weight:500; font-size: 18px; font-family: Verdana, Geneva, sans-serif; padding: 10px 0 0 0;" valign="right">'+ 
-                        '<div data-id="0" edit-align="left" class="js-header-address js-new-edit"></div>' +
+                        '<div data-id="0" edit-align="left" class="js-property-address1 js-new-edit"></div>' +
 
                       '</td>'+ 
                       '<td valign="top" width="40%" style="color: #002B5E; font-weight:500; font-size: 18px; font-family: Verdana, Geneva, sans-serif; padding: 10px 0 0 0;" valign="right" align="right">' + 

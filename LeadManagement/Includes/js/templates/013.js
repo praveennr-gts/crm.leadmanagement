@@ -196,9 +196,13 @@ var template = {
       var agentData = (data != undefined) ? data : me.agentData;
       var main = $(".js-main-table:visible");
 
+      //Todo this for CLM-2036
+      el = main.find(".js-property-address1");
+      el.text(listingData.Address+ ', ' +listingData.AddrCity+ ', '+ listingData.AddrStateAbbr + ' '+listingData.AddrZip);
+
+
       me.template.addAgentData(me);
       me.addCustomDetails(listingData);
-      me.newTextEditor(main.find($(".js-new-edit")));
       me.companyLogo(me.agentData, ".js-header-logo", "white", "400","90px");
   },
   addAgentData : function (me) {
@@ -298,7 +302,7 @@ var template = {
                             '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="border:none;">'+
                               '<tr>'+
                                 '<td valign="middle" width="100%" align="left" style="font-size: 23pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; border:none;color:#FFFFFF;">'+
-                                  '<div edit-align="left" data-id="6" words="14" wpl="7" type="other" class="js-header-address js-new-edit"></div>'+
+                                  '<div edit-align="left" data-id="6" words="14" wpl="7" type="other" class="js-property-address1 js-new-edit"></div>'+
                                 '</td>' +
                               '</tr>'+
                              '</table>'+
@@ -356,7 +360,7 @@ var template = {
                   '<table width="100%" border="0" cellspacing="0" cellpadding="0" >' +  
                     '<tr>'+ 
                       '<td valign="top" width="745" style="color: #002B5E; font-weight:500; font-size: 23pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; padding: 10px 0 0 0;" valign="right">'+ 
-                        '<div data-id="0" edit-align="left" class="js-header-address js-new-edit" style="overflow: hidden; text-overflow: ellipsis; width: 745px; white-space: nowrap;"></div>' +
+                        '<div data-id="0" edit-align="left" class="js-property-address1 js-new-edit" style="overflow: hidden; text-overflow: ellipsis; width: 745px; white-space: nowrap;"></div>' +
 
                       '</td>'+ 
                       '<td valign="top" width="319" style="color: #002B5E; font-weight:500; font-size: 23pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; padding: 10px 0 0 0;" valign="right" align="right">' + 

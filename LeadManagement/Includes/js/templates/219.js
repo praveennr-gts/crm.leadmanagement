@@ -271,7 +271,6 @@ var template = {
       var main = $(".js-main-table:visible");
 
       me.addCustomDetails(listingData);
-      me.newTextEditor(listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, ""), main.find($(".js-new-edit")));
 
       //add property details
       var content = '';
@@ -279,9 +278,7 @@ var template = {
       var y = [listingData.IdMLS, listingData.Bedroom, listingData.BathsCombined, listingData.SqFeetInteriorDisplay, listingData.DecodePropertyType, listingData.Price];
 
       for ( i=0; i < x.length; i++) {
-       
          content += (y[i] != '' && y[i] != null) ? '<tr><td style="text-align:left; color:#555555; font-family: Arial, Geneva, sans-serif; font-size: 12px; padding:3px 10px 7px; font-weight:bold;" width="50%">'+ x[i] +'</td><td style="text-align:left; font-family: Arial, Geneva, sans-serif; font-size: 12px; word-break: break-word; padding:3px 10px 7px; color:#555555;font-weight:bold;" width="48%">'+ y[i] +'</td></tr>' : '';   
-
       };
       main.find(".js-property-details").html(content);
       me.template.addAgentData(me);

@@ -213,7 +213,6 @@ var template = {
 
      // me.template.addAgentData(me);
       me.addCustomDetails(listingData);
-      me.newTextEditor(listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, ""), main.find($(".js-new-edit")));
       me.companyLogo(me.agentData, ".js-header-logo", "black", "250", "90px");
 
       //add property details

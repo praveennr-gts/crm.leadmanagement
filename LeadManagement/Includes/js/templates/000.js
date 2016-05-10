@@ -4,7 +4,7 @@ var template = {
   "templayouts": { 
     "agent": 0,                   //this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
     "text": 0                     //this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
-  },
+  },                              //agent images are used as div image background because of the reason below
   "imageasbackground": false,     //we have a weird behaviour when images are used in the bottom of the page (PDF) so we use them as background to avoid the content going on two pages
   "multipleagents": true,         //for layouts with multiple agents (value: true or false)
   "pdfsettings": {
@@ -97,6 +97,12 @@ var template = {
         ]
      }
   ],
+  "config": { //each section is inserted inside the base html at a specific position, in this case 'content'
+    "header": 'content',
+    "image":  'content',
+    "text":   'content',
+    "footer": 'content',
+  },
   //-------------render--------------
   render : function (me) {
     //Layout option 'Two Agents' is available only with Source set to 'Listing Agent'

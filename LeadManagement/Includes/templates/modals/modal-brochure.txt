@@ -522,6 +522,16 @@
 				  				<div class="js-name">DE - Newsletter</div>
 				  				<div class="dimensions">Newsletter</div>
 				  			</a> 
+				  			<a class="flyer-type common-type js-select-type" id="220" type="2" private="479">
+				  				<figure style="height:180px">
+				  					<span class="inside-object text" style="height: 7%; margin-top: 10%;"></span>
+				  					<span class="inside-object image" style="height: 47%; margin-top: 2%; margin-bottom: 0;"></span>
+				  					<span class="inside-object text" style="width: 42%;display: inline-block;margin-top: 0;height: 17%;"></span>
+				  					<span class="inside-object text" style="margin-top: 0;width: 33%;height: 17%;"></span>
+				  					<span class="inside-object text" style="margin-top: 0;"></span>
+				  				</figure> Email Brochure List SIR
+				  				<div class="dimensions">1 cover image, 2 thumb images</div>
+				  			</a>
 				  			<a class="newsletter-type common-type js-select-type" id="222" type="2" private="533">
 				  				<figure>
 				  					<span class="inside-object text" style="height: 5%; margin-top: 10%;"></span>

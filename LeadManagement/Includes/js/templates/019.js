@@ -190,7 +190,6 @@ var template = {                   //SIR Terrace Print Brouchure 2 Page
                     content + '</table>';
 
       main.find(".js-property-details").replaceWith(html);
-      me.newTextEditor(listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, ""), main.find($(".js-new-edit")));
    },
    textEditor : function (e, generateBrochure) {
         var me = generateBrochure,

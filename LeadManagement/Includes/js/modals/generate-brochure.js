@@ -76,7 +76,8 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             agentOptions : '',
             agentScheme: [],
             cachedImages: '', //similar to multipleEdits; this stores all type of text (it's not limited only to property description); structure [{id: 0, data: "data"},{id: 1, data: "data"}]
-            contentBuildSections : '',
+            contentBuiltSections : new Object(),
+            contentBuildLast: '',
             currentTemplateId: '',
             currentTemplateParams : '',
             edit: false,
@@ -415,7 +416,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         //handle theme layout information 
         if (me.overrideTheme) o.sections[5].subsections[0].layouts = false; 
         //handle agent layouts information 
-        if (me.newAgentData.length <= o.sections[3].subsections[0].layouts.length) o.sections[3].subsections[0].layouts = false; //if we don't have more than 2 agents to show we don't show the agent layout section 
+        if (me.template.version == 2 && me.newAgentData.length <= o.sections[3].subsections[0].layouts.length) o.sections[3].subsections[0].layouts = false; //if we don't have more than 2 agents to show we don't show the agent layout section 
         //handle agent layouts source 
         if (!me.newAgentData.length >= 2) o.sections[3].subsections[2].layouts = false;
         var html = Mustache.render($('#brochure-menu').html(), o);
@@ -605,7 +606,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             // load custom fonts, if any available; add html structure
             $(el[x]).empty().append('<style>' + me.font(me.template.fonts) + '</style>' + html);
             //we need to store each editable text and limit it before we start editing 
-            if (me.template.version == 2) me.newTextEditor($(".js-main-table:visible").find($(".js-new-edit")));
+            if (me.template.version == 2 || me.template.version == 1.2) me.newTextEditor(me.modal.find(".js-main-table:visible .js-new-edit"));
             //if the data needs to be handled in a different way call the addData method from the current template file
             var data = (me.agentDataCustom != '') ? me.agentDataCustom[0] : me.agentData;
             if(!me.edit){ me.template.addData != undefined ? me.template.addData(me, data) : this.addData()};
@@ -817,8 +818,8 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         if (me.template.render != undefined) {
             me.getLayouts(me.currentTemplateId); //get layouts of the current template
             me.template.render(me);
-            html = Mustache.render($('#html-base').html(), {'content': me.contentBuildSections});
 
+            html = Mustache.render($('#html-base').html(), me.contentBuiltSections);
             return html;
         }
     };
@@ -1645,9 +1646,13 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
     generateBrochure.renderSection = function (el, id, options, type) {
         var me = this;
-        //adding content for the first time
         if (el == true) {
-            me.contentBuildSections += Mustache.render($('#'+type+'layout1').html(), options);
+            if (me.contentBuildLast!='' && me.template.config[type]==me.contentBuildLast){
+                me.contentBuiltSections[me.template.config[type]] +=  Mustache.render($('#'+type+'layout1').html(), options);
+            } else {
+                me.contentBuiltSections[me.template.config[type]] =  Mustache.render($('#'+type+'layout1').html(), options);
+            };
+            me.contentBuildLast = me.template.config[type];
         } else {
             el.replaceWith(Mustache.render($(id).html(), options));
         };

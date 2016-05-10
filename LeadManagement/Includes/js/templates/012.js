@@ -189,9 +189,13 @@ var template = {
     var agentData = (data != undefined) ? data : me.agentData;
     var main = $(".js-main-table:visible");
 
+    //Todo this for CLM-2036
+      el = main.find(".js-property-address1");
+      el.text(listingData.Address+ ', ' +listingData.AddrCity+ ', '+ listingData.AddrStateAbbr + ' '+listingData.AddrZip);
+
+
     me.template.addAgentData(me);
     me.addCustomDetails(listingData);
-    me.newTextEditor(listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, ""), main.find($(".js-new-edit")));
     me.companyLogo(me.agentData, ".js-header-logo", "white", "400","90px");
   },
   addAgentData : function (me) {
@@ -427,12 +431,12 @@ var template = {
                         '<table  width="100%" border="0" cellpadding="0" cellspacing="0">'+
                           '<tr>'+
                             '<td valign="middle" width="100%" align="left" style="font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:25pt; color:#FFFFFF;">'+
-                              '<div data-id="0" edit-align="left" class="js-header-address js-new-edit" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width:920px;"></div>' +
+                              '<div data-id="0" edit-align="left" class="js-property-address1 js-new-edit" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width:920px;"></div>' +
                             '</td>'+
                           '</tr>'+
                           '<tr>'+
                             '<td valign="middle" width="100%" align="left" style="font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:22pt; color:#FFFFFF; color: rgba(255, 255, 255, 0.5);">'+
-                              '<div data-id="1" edit-align="left" class="js-header-address js-new-edit" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width:920px;"></div>' +
+                              '<div data-id="1" edit-align="left" class="js-property-address1 js-new-edit" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width:920px;"></div>' +
                             '</td>'+
                           '</tr>'+
                         '</table>'+
@@ -531,7 +535,7 @@ var template = {
                         '<table width="100%" border="0" cellspacing="0" cellpadding="0" >' +  
                           '<tr>'+ 
                             '<td valign="top" width="100%" align="center" style="color: #002B5E; padding:0 24px 12px; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:25pt;">'+
-                              '<div data-id="2" class="js-header-address js-new-edit" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width:1200px;"></div>' +
+                              '<div data-id="2" class="js-property-address1 js-new-edit" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width:1200px;"></div>' +
                             '</td>'+
                           '</tr>'+
                           '<tr>'+ 

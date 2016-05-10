@@ -39,22 +39,15 @@ var template = {
    {//agent
       "active":false,
       "subsections":[
-         {
-            "title":"content",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
-               { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
-            ]
-         },
-         {
-            "title":"source",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
-               { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
-            ]
-         }
+      {
+      "title":"content",
+      "layouts":[
+      { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
+      { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
       ]
-   },
+      },           
+      ]
+    },
    {//footer
       "active":false,
       "subsections":[
@@ -87,6 +80,11 @@ var template = {
 
       me.addAgentData(agentData);
       me.addCustomDetails(listingData);
+
+      //Todo this for CLM-2036
+      el = main.find(".js-property-address1");
+      el.text(listingData.Address+ ', ' +listingData.AddrCity+ ', '+ listingData.AddrStateAbbr + ' '+listingData.AddrZip);
+
 
        el = main.find(".js-property-addrdisplay");
         (listingData.AddrDisplay != '' && listingData.AddrDisplay != null) ? el.html(listingData.AddrDisplay): el.remove();
@@ -184,7 +182,7 @@ var template = {
                                      '</tr>' + 
                                      '<tr>'+ 
                                         '<td class="js-edit-text edit-text" type="custom" width="100%" style="font-size: 16px;padding:0px 20px 10px; font-family:sans-serif; color: #FFF; text-align:left;">'+
-                                          '<div class="js-header-address">'+
+                                          '<div class="js-property-address1">'+
                                           '</div>'+
                                         '</td>'+ 
                                      '</tr>' + 
