@@ -31,34 +31,43 @@
                     </div>
                     <div class="row">
                         <div class="col-lg-6">
+                            <label>Facebook</label>
+                            <input type="text" placeholder="Facebook Url" value="{{FacebookUrl}}" name="facebookurl" />
+                        </div>
+                        <div class="col-lg-6">
+                            <label>Twitter</label>
+                            <input type="text" placeholder="Twitter Url" value="{{TwitterUrl}}" name="twitterurl" />
+                        </div>                        
+                    </div>
+
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <label>LinkedIn</label>
+                            <input type="text" placeholder="LinkedIn Url" value="{{LinkedInUrl}}" name="linkedinurl"  />
+                        </div>
+                        <div class="col-lg-6">
+                            <label>Instagram</label>
+                            <input type="text" placeholder="Instagram Url" name="instagramurl" value="{{InstagramUrl}}" />
+                        </div>
+                    </div>                
+
+                    <div class="row">
+                        <div class="col-lg-6">
                             <label>Contact Email</label>
-                            <input type="text" placeholder="ContactEmail" name="ContactEmail" id="ContactEmail"  value="{{ContactEmail}}"/>
+                            <input type="text" placeholder="Contact Email" name="contactemail"  value="{{ContactEmail}}"/>
                         </div>
                         <div class="col-lg-6">
                             <label>Contact Mobile</label>
-                            <input type="text" placeholder="ContactMobile" name="ContactMobile" id="ContactMobile" value="{{ContactMobile}}"   />
+                            <input type="text" placeholder="Contact Mobile" name="contactmobile"  value="{{ContactMobile}}"   />
                         </div>
                     </div>
                      <div class="row">
                         <div class="col-lg-6">
                             <label>Contact Website</label>
-                            <input type="text" placeholder="ContactWebsite" name="ContactWebsite" id="ContactWebsite" value="{{ContactWebsite}}" />
-                        </div>
-                        <div class="col-lg-6">
-                            <label>InstagramUrl</label>
-                            <input type="text" placeholder="InstagramUrl" name="InstagramUrl" value="{{InstagramUrl}}" id="InstagramUrl"  />
+                            <input type="text" placeholder="Contact Website" name="contactwebsite"  value="{{ContactWebsite}}" />
                         </div>
                     </div>
-                    <div class="row">
-                        <div class="col-lg-6">
-                            <label>FacebookUrl</label>
-                            <input type="text" placeholder="FacebookUrl" value="{{FacebookUrl}}" name="facebookurl" />
-                        </div>
-                        <div class="col-lg-6">
-                            <label>LinkedInUrl</label>
-                            <input type="text" placeholder="LinkedInUrl" value="{{LinkedInUrl}}" name="linkedinurl"  />
-                        </div>
-                    </div>
+
                     <div class="row">
                         {{^isAdmin}}
                         <div class="col-lg-6">
