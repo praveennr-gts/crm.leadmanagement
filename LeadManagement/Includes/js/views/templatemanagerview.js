@@ -49,7 +49,6 @@
                     if (!config.enableGTS) {
                         $.each(result, function (ind, template) {
                             template.DefaultFromName = template.DefaultFromName.replace("<crm@gabriels.net>", "");
-                            template.AllowClone = isAdminMode;
                         });
                     }
                     api.setViewCache("tempatesLookup", result);
@@ -184,6 +183,7 @@
         },
 
         editTemplate: function (e) {
+            var isAdminMode = (api.getUserType() == "Broker");
             var id = $(e.currentTarget).closest(".template").data("id");
             //get the template data from the template lookup
             var editTemplate = $.grep(api.getViewCache("tempatesLookup"), function (template) {
@@ -194,9 +194,9 @@
 
             var modal = UIManager.getModal(
                 'modal-template-edit',
-                $.extend({ title: "Edit Template" }, editTemplate[0]),
+                $.extend({ title: "Edit Template", isAdminMode:isAdminMode }, editTemplate[0]),
                 function (formData, modalComplete) {
-                    var params = $.extend({ IdEmailTemplate: id, IsShared: $('.isShared').prop('checked') ? "Y" : "N" }, formData);
+                    var params = $.extend({ IdEmailTemplate: id, IsShared: isAdminMode && $('.isShared').prop('checked') ? "Y" : "N" }, formData);
                     //validation on defaultfromname field
                     if (!config.enableGTS) {
                         if (!(params["DefaultFromName"] == "" || /^[0-9a-zA-Z\s]*$/.test(params["DefaultFromName"]))) {
@@ -218,8 +218,10 @@
                         }
                     });
                 });
-            modal.find('.icheck').prop('checked', editTemplate[0].IsShared == "Y");
-            modal.find('.icheck').iCheck('update');
+            if(isAdminMode) {
+                modal.find('.icheck').prop('checked', editTemplate[0].IsShared == "Y");
+                modal.find('.icheck').iCheck('update');
+            }
             $.uniform.update();
             modal.modal("show");
         },

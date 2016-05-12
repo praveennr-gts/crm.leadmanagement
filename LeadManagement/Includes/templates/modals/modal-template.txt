@@ -38,12 +38,12 @@
                                 </div>
                             </div>
                         </div>
-
-                        <div class="checkbox-shared">
-                            <input type="checkbox" name="IsShared" class="icheck isShared" />
-                            <label>Shared</label>
-                        </div>
-
+                        {{#isAdminMode}}
+                            <div class="checkbox-shared">
+                                <input type="checkbox" name="IsShared" class="icheck isShared" />
+                                <label>Shared</label>
+                            </div>
+                        {{/isAdminMode}}
                         <div class="row js-not-show not-show hide">
                             <div class="col-lg-6">
                                 <div class="checkbox-wrapper">

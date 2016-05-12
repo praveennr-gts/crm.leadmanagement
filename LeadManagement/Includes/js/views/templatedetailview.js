@@ -44,13 +44,13 @@
                 }
             });
             api.setViewCache("IdWebsite", options.UserDetail.IdWebsite);
-            var isAdminMode = (api.getUserType() == "Broker");
+
             var loadTemplateDetail = $.proxy(function (response) {
                 if (response.Status) {
                     var result = response.Data.template;
                     if (!config.enableGTS) {
                         result.DefaultFromName = result.DefaultFromName.replace(" <crm@gabriels.net>", "");
-                        result.AllowClone = isAdminMode;
+
                     }
                     api.setViewCache("IdEmailTemplateType", result.IdEmailTemplateType);
                     var templateStudio = (api.getViewCache("IdEmailTemplateType") == 500) ? true : false;
@@ -95,15 +95,16 @@
         },
 
         emailSettings: function (e) {
+            var isAdminMode = api.getUserType() == "Broker";
             var id = this.id;
             api.getTemplate({ IdEmailTemplate: id }, function (response) {
                 if (!config.enableGTS) {
                     var template = response.Data.template;
                     template.DefaultFromName = template.DefaultFromName.replace(" <crm@gabriels.net>", "");
                 }
-                var modal = UIManager.loadModal('modal-template-edit', { templateGroups: api.getViewCache("templateGroups") }, $.extend({ title: "Edit Template" }, response.Data.template),
+                var modal = UIManager.loadModal('modal-template-edit', { templateGroups: api.getViewCache("templateGroups"), isAdminMode: isAdminMode }, $.extend({ title: "Edit Template" }, response.Data.template),
                         function (formData, modalComplete) {
-                            var params = $.extend({ IdEmailTemplate: id, IsShared: $('.isShared').prop('checked') ? "Y" : "N" }, formData);
+                            var params = $.extend({ IdEmailTemplate: id, IsShared: isAdminMode && $('.isShared').prop('checked') ? "Y" : "N" }, formData);
                             //validation on defaultfromname field
                             if (!config.enableGTS) {
                                 if (!(params["DefaultFromName"] == "" || /^[0-9a-zA-Z\s]*$/.test(params["DefaultFromName"]))) {
@@ -135,8 +136,10 @@
                 if (!modal.loaded) {
                     modal.find(".uniform").uniform();
                 }
-                modal.find('.icheck').prop('checked', response.Data.template.IsShared == "Y");
-                modal.find('.icheck').iCheck('update');
+                if(isAdminMode ) {
+                    modal.find('.icheck').prop('checked', response.Data.template.IsShared == "Y");
+                    modal.find('.icheck').iCheck('update');
+                }
                 $.uniform.update();
                 modal.modal("show");
             });

@@ -68,11 +68,13 @@
             </div>
           
             <div class="modal-footer">
+                {{#isAdminMode}}
                 <span style="float:left;">
                     <input type="checkbox" name="IsShared" class="icheck isShared" />
                     <label>Shared</label>
                 </span>
-				<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                {{/isAdminMode}}
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
                 <button type="button" class="btn btn-blue btn-submit">Save</button>
             </div>
         </div>
