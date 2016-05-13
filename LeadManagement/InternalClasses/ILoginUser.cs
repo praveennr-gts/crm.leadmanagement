@@ -179,7 +179,7 @@ namespace Gabriels.CRM.LeadManagement
 
         bool PushMessage(string IdAgents, string Body, int MessageVia);
 
-        List<MessageQueueItem> GetAllMessageQueueItem();
+        List<MessageQueueItem> GetAllMessageQueueItem(int FilterMonthLimit = 2);
 
         bool EnhanceListing(string IdListing, string IpAddress, ActionParams Parameters);
 

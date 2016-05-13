@@ -41,17 +41,27 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         
-        public static List<MessageQueueItem> GetAllMessageQueueItem(int IdAccount, int IdAccountGroup)
+        public static List<MessageQueueItem> GetAllMessageQueueItem(int IdAccount, int IdAccountGroup, int FilterMonthLimit = 2)
         {
             List<MessageQueueItem> messages = new List<MessageQueueItem>();
-            SqlParameter[] parameters = new SqlParameter[]
+            List<SqlParameter> parameters = new List<SqlParameter>
                                             {
                                                 new SqlParameter("@IdAccount", IdAccount),
-                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup)
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                             };
+
+            SqlParameter filterMonthLimit = new SqlParameter
+                                                {
+                                                    ParameterName = "@FilterMonthLimit",
+                                                    SqlDbType = SqlDbType.SmallInt,
+                                                    Value = FilterMonthLimit
+                                                };
+
+            parameters.Add(filterMonthLimit);
+
             try
             {
-                DataSet messageCenterItems = DbHelperSQL.RunProcedure("usp_CRM_GetMessageCenterLog", parameters, "messages");
+                DataSet messageCenterItems = DbHelperSQL.RunProcedure("usp_CRM_GetMessageCenterLog", parameters.ToArray(), "messages");
                 if (messageCenterItems != null)
                 {
                     messages.AddRange(from DataRow record in messageCenterItems.Tables[0].Rows select new MessageQueueItem(record));

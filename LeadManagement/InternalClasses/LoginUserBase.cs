@@ -534,9 +534,9 @@ namespace Gabriels.CRM.LeadManagement
             
         }
 
-        public List<MessageQueueItem> GetAllMessageQueueItem()
+        public List<MessageQueueItem> GetAllMessageQueueItem(int FilterMonthLimit = 2)
         {
-            return MessageCenterController.GetAllMessageQueueItem(IdAccount, IdAccountGroup);
+            return MessageCenterController.GetAllMessageQueueItem(IdAccount, IdAccountGroup, FilterMonthLimit);
         }
 
         public bool EnhanceListing(string IdListing, string IpAddress,  ActionParams Parameters)

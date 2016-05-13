@@ -23,11 +23,15 @@ namespace LeadManagement.Includes.ajax
                 #region Users
                 case PageAction.ViewAllMessages:
                     {
-                        List<MessageQueueItem> messages = curLoginUser.GetAllMessageQueueItem();
+                        int filterMonthLimit = 2;
+                        if (ActionParameters.GetBool("showall"))
+                            filterMonthLimit = 0;
+                        List<MessageQueueItem> messages = curLoginUser.GetAllMessageQueueItem(filterMonthLimit);
                         actionResult = new ProcessActionResult { Status = (messages!=null), Data = new {messages = messages} };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
+                
                 case PageAction.PushMessage:
                     {
                         bool status = curLoginUser.PushMessage(ActionParameters.GetString("IdAgents"), ActionParameters.GetString("Body"), ActionParameters.GetInt("MessageVia"));

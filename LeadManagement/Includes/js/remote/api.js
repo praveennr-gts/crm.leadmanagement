@@ -1049,11 +1049,12 @@ define(['config'], function (config) {
     //--------------------------------END STATISTICS----------------------------------------
 
     //--------------------------------USER-FILES, CONTEXT, USERDATA-------------------------
-    api.getAllMessages = function () {
+    api.getAllMessages = function (showAll) {
+        showAll = showAll || false;
         if (userDetail.UserType != "Broker") return;
-        apiRequest("/ajax/user.aspx", "ViewAllMessages", {}, function (result) {
+        apiRequest("/ajax/user.aspx", "ViewAllMessages", {showAll:showAll}, function (result) {
             if (result.Status) {
-                cache["refreshMessagesCallback"](result.Data);
+                cache["refreshMessagesCallback"](result.Data, showAll);
             } else {
                 clearInterval(cache["messageRefreshId"]);
             }
@@ -1222,8 +1223,8 @@ define(['config'], function (config) {
         params = $.extend({}, params);
         apiRequest("/ajax/user.aspx", "GetTeamAgentsByTeamId", params, callback);
     };
-    api.deleteTeam = function(formData, callback)
-    {var params = $.extend({}, formData);
+    api.deleteTeam = function (formData, callback) {
+        var params = $.extend({}, formData);
         apiRequest("/ajax/user.aspx", "DeleteTeam", params, callback);
     }
     api.getTeams = function (callback) {
@@ -1661,7 +1662,7 @@ define(['config'], function (config) {
         if (spinnerTarget && spinnerEl) {
             spinnerTarget.append(spinnerEl);
         }
-        
+
         return $.ajax({
             async: (sync) ? false : true,
             url: host + url,

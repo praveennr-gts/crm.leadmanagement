@@ -40,9 +40,9 @@
                                     </div>
                                     <div class="clearfix actions">
                                         <div class="pull-right faded-toolbar">
-                                            <a href="#" class="btn btn-blue btn-xl sms disabled">SMS</a>
-                                            <a href="#" class="btn btn-blue btn-xl email disabled">Email</a>
-                                             <a href="#" class="btn btn-blue btn-xl both disabled">Both</a>
+                                            <a href="#" class="btn btn-blue btn-xl action sms disabled">SMS</a>
+                                            <a href="#" class="btn btn-blue btn-xl action email disabled">Email</a>
+                                            <a href="#" class="btn btn-blue btn-xl action both disabled">Both</a>
                                         </div>
                                     </div>
                                 </form>
@@ -53,6 +53,18 @@
                     </div>
                     <div class="col-md-8">
                         <div style="overflow:auto; height:560px;" id="messageCenter">
+                            
+                            <div><a href="javascript:void(0);" id="btnLoadAll" 
+                                    style="display: block;
+                                                                                                                                                                                                                                                               padding: 10px 10px;
+                                                                                                                                                                                                                                                               text-align: center;
+                                                                                                                                                                                                                                                               background-color: #EFEFEF;
+                                                                                                                                                                                                                                                               color: #6EB056;;
+                                                                                                                                                                                                                                                               text-shadow: 0 1px white;
+                                                                                                                                                                                                                                                               font-weight: 600;
+                                                                                                                                                                                                                                                               margin-left:13px;
+
+                                            ">Load All Messages</a></div>
                             <ul class="chat-box timeline"></ul>
                         </div>             
                     </div>
@@ -60,6 +72,7 @@
             </div>
           
             <div class="modal-footer">
+                <a href="#" class="btn btn-blue btn-xl refresh">Refresh</a>
                 <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
             </div>
         </div>

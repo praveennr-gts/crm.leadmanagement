@@ -106,38 +106,46 @@
 
     };
 
-    UIManager.refreshMessages = function (data) {
+    UIManager.refreshMessages = function (data, showAll) {
         messageData = data;
         var agents = api.getViewCache("BrokerAgentsAllFields");
         $.each(messageData.messages, function (ind, item) {
-            if (item.FromIdAgent != "") {
-                var fromAgent = agents.filter(function (a) {
-                    return a.IdAgent == item.FromIdAgent;
-                })[0];
-                item["AgentNameFrom"] = fromAgent.AgentNameFirst + " " + fromAgent.AgentNameLast;
-                item["AgentPhoto"] = fromAgent.AgentPhoto; //if no photo - what do we use
-                item["from_or_to"] = "right";
-            } else {
-                item["from_or_to"] = "left";
-                item["AgentNameFrom"] = "[Admin]";
-            }
-            if (item.ToIdAgent == "ALL") {
-                item["AgentNameTo"] = "ALL";
-                item["AgentPhoto"] = "../Includes/Images/default-placeholder.png"; //icon for a group
-            } else if (item.ToIdAgent == "") {
-                item["AgentNameTo"] = "[Admin]";
-            } else {
-                var agentsTo = item.ToIdAgent.split(",");
-                var temp = [];
-                $.each(agentsTo, function (i, agent) {
-                    var agentTo = agents.filter(function (a) {
-                        return a.IdAgent == agent;
+            try {
+                if (item.FromIdAgent != "") {
+                    var fromAgent = agents.filter(function (a) {
+                        return a.IdAgent == item.FromIdAgent;
                     })[0];
-                    temp.push(agentTo.AgentNameFirst + " " + agentTo.AgentNameLast);
-                });
+                    if (fromAgent) {
+                        item["AgentNameFrom"] = fromAgent.AgentNameFirst + " " + fromAgent.AgentNameLast;
+                        item["AgentPhoto"] = fromAgent.AgentPhoto; //if no photo - what do we use
+                        item["from_or_to"] = "right";
+                    }
+                } else {
+                    item["from_or_to"] = "left";
+                    item["AgentNameFrom"] = "[Admin]";
+                }
+                if (item.ToIdAgent == "ALL") {
+                    item["AgentNameTo"] = "ALL";
+                    item["AgentPhoto"] = "../Includes/Images/default-placeholder.png"; //icon for a group
+                } else if (item.ToIdAgent == "") {
+                    item["AgentNameTo"] = "[Admin]";
+                } else {
+                    var agentsTo = item.ToIdAgent.split(",");
+                    var temp = [];
+                    $.each(agentsTo, function (i, agent) {
+                        var agentTo = agents.filter(function (a) {
+                            return a.IdAgent == agent;
+                        })[0];
+                        temp.push(agentTo.AgentNameFirst + " " + agentTo.AgentNameLast);
+                    });
 
-                item["AgentNameTo"] = temp.join(", ");
+                    item["AgentNameTo"] = temp.join(", ");
+                }
             }
+            catch (exception) {
+                console.log(exception);
+            }
+
 
         });
         if (messageData) {
@@ -155,6 +163,15 @@
             var container = $("#messageCenter .chat-box.timeline");
             var html = UIManager.getTemplate({ path: "misc/", template: "messagequeueitem", data: messages });
             container.html(html);
+            if (!showAll) {
+                $('#messageCenter').stop().animate({
+                    scrollTop: 1000000
+                }, 1000);
+                $("#btnLoadAll").parent().show();
+            } else {
+                $("#btnLoadAll").parent().hide();
+            }
+
         }
     };
 
@@ -227,7 +244,7 @@
         $("#Profile ").on("click", function () {
 
             api.getUserDetail(function (result) {
-                 var modal = UIManager.loadModal(
+                var modal = UIManager.loadModal(
                     'modal-profile',
                     $.extend(result, { isAdmin: result.UserType == "Broker" }, config, { allowGoogleSync: (config.allowGoogleSync && result.UserType != "Broker") }),
                     { password: "", LeadRoutingEnabled: result.LeadRoutingEnabled, IdNotificationPreference: result.IdNotificationPreference },
@@ -458,7 +475,7 @@
                         }
                     });
 
-                    modal.find(".btn.btn-blue.btn-xl").on("click", function (e) {
+                    modal.find(".btn.btn-blue.btn-xl.action").on("click", function (e) {
                         var messageVia = $(e.currentTarget).hasClass("sms") ? 20 :
                             ($(e.currentTarget).hasClass("email") ? 10 : 30);
                         var params = { "IdAgents": api.getViewCache("IdAgents"), "Body": modal.find("textarea").val(), "MessageVia": messageVia };
@@ -477,14 +494,29 @@
                         });
                     });
 
-                    modal.on('hidden.bs.modal', function () {
-                        clearInterval(api.getViewCache("messageRefreshId"));
-                    });
+                    //Disable auto - refresh; add a button to call refresh on demand...
+                    //modal.on('hidden.bs.modal', function () {
+                    //clearInterval(api.getViewCache("messageRefreshId"));
+                    //});
 
                     modal.modal("show");
+
+                    $('#messageCenter').stop().animate({
+                        scrollTop: 1000000
+                    }, 1000);
+
                     api.setViewCache("refreshMessagesCallback", UIManager.refreshMessages);
                     api.getAllMessages();
-                    api.setViewCache("messageRefreshId", setInterval(api.getAllMessages, 5000));
+
+                    modal.find(".btn.btn-blue.btn-xl.refresh").on("click", function (e) {
+                        api.getAllMessages();
+                    });
+                    modal.find("#btnLoadAll").on("click", function (e) {
+                        api.getAllMessages(true);
+                    });
+
+                    ////Disable auto - refresh; add a button to call refresh on demand...
+                    //api.setViewCache("messageRefreshId", setInterval(api.getAllMessages, 5000));
                 });
             });
 
