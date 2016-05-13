@@ -1,88 +1,87 @@
-var template = {                   
-  "version": 1.1,                  //version 1.1
-  "documenttype":"newsletter",
-  "templayouts": { 
-    "agent": 0,
-    "text": 0 
-  },
-  "imageasbackground": false,
-  "multipleagents": false,
-  "sections":[
-   {//header
-      "active":true,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-activate-suboption", "type":"header", "name":"logo right"},
-               { "id":1, "active":false, "class":"js-activate-suboption", "type":"header", "name":"logo left"}
-            ]
-         }
-      ]
+var template = {
+   "documenttype":"newsletter",
+   "templayouts": { 
+      "agent": 0,
+      "text": 0 
    },
-   {//image
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
-   },
-   {//text
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
-   },
-   {//agent
-      "active":false,
-      "subsections":[
-         {
-            "title":"content",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
-               { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
-            ]
-         },
-         {
-            "title":"source",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
-               { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
-            ]
-         }
-      ]
-   },
-   {//footer
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-activate-suboption", "type":"footer", "name":"centered"},
-               { "id":1, "active":false, "class":"js-activate-suboption", "type":"footer", "name":"left aligned"}
-            ]
-         }
-      ]
-   },
-   {//themes
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
-               { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
-               { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
-            ]
-         }
-      ]
-   }
-  ],
+   "imageasbackground": false,
+   "multipleagents": false,
+ sections:[
+     {//header
+        "active":true,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"header", "name":"logo right"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"header", "name":"logo left"}
+              ]
+           }
+        ]
+     },
+     {//image
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     },
+     {//text
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     },
+     {//agent
+        "active":false,
+        "subsections":[
+           {
+              "title":"content",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
+                 { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
+              ]
+           },
+           {
+              "title":"source",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
+                 { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
+              ]
+           }
+        ]
+     },
+     {//footer
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"footer", "name":"centered"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"footer", "name":"left aligned"}
+              ]
+           }
+        ]
+     },
+     {//themes
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
+                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
+              ]
+           }
+        ]
+     }
+   ],
    addData : function (generateBrochure, data) {
         var listingData = generateBrochure.listingData;
         var agentData = (data != undefined) ? data : generateBrochure.agentData;

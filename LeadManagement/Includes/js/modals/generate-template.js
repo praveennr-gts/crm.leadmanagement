@@ -285,9 +285,10 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 html = Mustache.render($(template).html(), {
                     item: [{img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_rss.png", name: "Blog", link: ""},
                            {img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_facebook.png", name: "Facebook", link: ""},
-                           {img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_pinterest.png", name: "Pinterest", link: ""},
-                           {img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_linkedin.png", name: "LinkedIn", link: ""},
                            {img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_twitter.png", name: "Twitter", link: ""},
+                           {img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_linkedin.png", name: "LinkedIn", link: ""},
+                           {img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_instagram.png", name: "Instagram", link: ""},
+                           {img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_pinterest.png", name: "Pinterest", link: ""},
                            {img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_youtube.png", name: "YouTube", link: ""}]
                 });
             break;
@@ -478,6 +479,9 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                     break;
                     case "divider": 
                         me.editDivider(el, add);
+                    break;
+                    case "custom": 
+                        me.editCustom(el, add);
                     break;
                 }
             }
@@ -748,8 +752,8 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
 
         var x = [], i=0,
             url = 'https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/',
-            a = ["Blog", "Facebook", "Pinterest", "LinkedIn", "Twitter", "YouTube"],
-            b = ["icon_rss.png", "icon_facebook.png", "icon_pinterest.png", "icon_linkedin.png", "icon_twitter.png", "icon_youtube.png"];
+            a = ["Blog", "Facebook", "Twitter", "LinkedIn", "Instagram", "Pinterest", "YouTube"],
+            b = ["icon_rss.png", "icon_facebook.png", "icon_twitter.png", "icon_linkedin.png", "icon_instagram.png", "icon_pinterest.png", "icon_youtube.png"];
 
         for (i=0; i<a.length; i++){
             x[i] = { img: url + b[i], name: a[i], link: '', checked: ''};
@@ -823,6 +827,28 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         });
 
         me.cancelSaveEvents('divider', iframe.find(".js-editable-section.active"), null, add);
+    };
+
+    generateTemplate.editCustom = function(mainEl, add){
+        var me = this,
+            options = { 
+                'me' : me,
+                'modal' : api.getViewCache("generateTemplate"),
+                'id': mainEl.data("id"),
+                'Mustache': Mustache,
+                'api': api,
+                'add': add,
+                'mainEl': mainEl
+        };
+
+        var sectionID = mainEl.data("id");
+        //load custom sections with AJAX
+        $.getScript("/includes/templates/themes/components/js/section-" + me.themeId + ".js").done(function (data, textStatus, jqxhr) {
+                s.handleCustomLayouts(options);
+            }).fail(function (jqxhr, settings, exception) {
+                console.log(exception);
+                Growl.error({ title: "Error", text: "Section is not available at this time" });
+            });
     };
 
     generateTemplate.handleListingLayouts = function (mainEl){

@@ -9,7 +9,7 @@
          <table align="center" width="600" cellpadding="0" cellspacing="0">
             <tr>
                <td>
-                  <table theme="009" width="100%" cellpadding="0" cellspacing="0" style="background:#F9F8F6;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#7B716F">
+                  <table theme="009" class="js-drop-zone" width="100%" cellpadding="0" cellspacing="0" style="background:#F9F8F6;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#7B716F">
                      <tr class="js-drop-item" draggable="true" style="background:#7B716F" >
                         <td style="padding:15px;">
                            <div class="js-editable-section editable-section" type="image-text">

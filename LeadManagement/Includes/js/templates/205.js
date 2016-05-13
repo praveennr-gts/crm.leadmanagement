@@ -1,95 +1,94 @@
-var template = {                   
-  "version": 1.1,                  //version 1.1
-  "documenttype":"newsletter",     //specify document type (value: flyer or newsletter)
-  "templayouts": { 
-    "agent": 0,                    //this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
-    "text": 0                      //this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
-  },
-  "imageasbackground": false,
-  "multipleagents": false,         //for layouts with multiple agents (value: true or false)
-  "sections":[
-   {//header
-      "active":true,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
+var template = {
+   "documenttype":"newsletter",          //specify document type (value: flyer or newsletter)
+   "templayouts": { 
+      "agent": 0,                   // this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
+      "text": 0                     // this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
    },
-   {//image
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-activate-suboption", "type":"image", "name":"4 images"},
-               { "id":1, "active":false, "class":"js-activate-suboption", "type":"image", "name":"3 images"}
-            ]
-         }
-      ]
-   },
-   {//text
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-activate-suboption", "type":"text", "name":"one column"},
-               { "id":1, "active":false, "class":"js-activate-suboption", "type":"text", "name":"two column"}
-            ]
-         }
-      ]
-   },
-   {//agent
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"default"},
-               { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"custom"}
-            ]
-         },
-         {
-            "title":"content",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
-               { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
-            ]
-         },
-         {
-            "title":"source",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
-               { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
-            ]
-         }
-      ]
-   },
-   {//footer
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
-   },
-   {//themes
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
-               { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
-               { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
-            ]
-         }
-      ]
-   }
-  ],
+   "imageasbackground": false,
+   "multipleagents": false,         // for layouts with multiple agents (value: true or false)
+   sections:[
+     {//header
+        "active":true,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     },
+     {//image
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"image", "name":"4 images"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"image", "name":"3 images"}
+              ]
+           }
+        ]
+     },
+     {//text
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"text", "name":"one column"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"text", "name":"two column"}
+              ]
+           }
+        ]
+     },
+     {//agent
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"default"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"custom"}
+              ]
+           },
+           {
+              "title":"content",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
+                 { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
+              ]
+           },
+           {
+              "title":"source",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
+                 { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
+              ]
+           }
+        ]
+     },
+     {//footer
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     },
+     {//themes
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
+                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
+              ]
+           }
+        ]
+     }
+    ],
     addData: function(generateBrochure, data) {
         var me = generateBrochure;
         var listingData = me.listingData;
@@ -144,6 +143,11 @@ var template = {
 
        //adding footer logo
         me.companyLogo(me.agentData, ".js-footer-logo", "white");
+        if (agentData.IdWebsite == 533) {
+        main.find($(".js-footer2")).css("color","#FFFFFF");
+        main.find($(".js-footer2")).text("Warburg Realty Partnership LTD, as the Exclusive Agent, represents the seller of this property. All information in this document is from sources deemed reliable but is subject to errors, omissions, or changes without prior notice. No representation is made as to the accuracy of any information, including, without limitation, any description, amenities, floor plans, measurements or square footage. All information should be independently confirmed and any reliance is solely at buyer’s own risk. Real estate brokers and salespeople affiliated with Warburg Realty are independent contractors and are not employees of Warburg Realty. Equal Housing Opportunity");
+        main.find($(".js-footer2")).css("font-size","9px");
+      }
 
     if (agentData.IdWebsite == 479) {
         html =  '<td class="js-font-bottom" valign="top" style="padding: 0; font-size:14px; text-align:center;">' +
@@ -152,7 +156,8 @@ var template = {
               '</td>';
         el = main.find(".js-footer2");
         el.replaceWith(html);
-    }else if (agentData.IdWebsite == 525) {
+    }
+    else if (agentData.IdWebsite == 525) {
           el = main.find(".js-property-address2");
             if (listingData.AddrCity != '' && listingData.AddrCity != null) 
               {
@@ -463,7 +468,7 @@ var template = {
                 '</tr>'+            
 
                 '<tr bgcolor="#002B5E" class="js-theme-modifier" modifier-type="background" style="color:#FFFFFF;">'+
-                    '<td class="js-footer2" valign="top" style="padding: 20px 20px 25px; font-size:13px; text-align:center"></td>' +
+                    '<td class="js-footer" valign="top" style="padding: 20px 20px 25px; font-size:13px; text-align:center"></td>' +
                 '</tr>'+
             '</table>'+
         '</td>'+ 

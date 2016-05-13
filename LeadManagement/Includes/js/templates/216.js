@@ -1,68 +1,67 @@
-var template = {                   
-  "version": 1.1,                  //version 1.1
-  "documenttype":"newsletter",
-  "templayouts": { 
-    "agent": 0,
-    "text": 0 
-  },
-  "imageasbackground": false,
-  "multipleagents": true,
-  "sections":[
-   {//header
-      "active":true,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
+var template = {
+   "documenttype":"newsletter",
+   "templayouts": { 
+      "agent": 0,
+      "text": 0 
    },
-   {//image
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
-   },
-   {//text
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
-   },
-   {//agent
-      "active":false,
-      "subsections":[
-         {
-            "title":"content",
-            "layouts":false
-         }
-      ]
-   },
-   {//footer
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
-   },
-   {//themes
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
-   }
-  ],
+   "imageasbackground": false,
+   "multipleagents": true,
+    sections:[
+     {//header
+        "active":true,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     },
+     {//image
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     },
+     {//text
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     },
+     {//agent
+        "active":false,
+        "subsections":[
+           {
+              "title":"content",
+              "layouts":false
+           }
+        ]
+     },
+     {//footer
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     },
+     {//themes
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ]
+     }
+   ],
    addData : function (generateBrochure, data) {
         var listingData = generateBrochure.listingData;
         var main = $(".js-main-table:visible");
@@ -174,7 +173,7 @@ var template = {
                                                             '<td bgcolor="#6d6e70" style="vertical-align:bottom; background-color:#6d6e70; color:#ffffff; font-size: 14px; font-family: Arial, Helvetica, sans-serif;padding:30px 10px 20px 10px;" valign="bottom" width="400">'+
                                                                 '<p style="text-align:center;line-height: 1.25 !important;"><span style="font-size:28px;text-transform: uppercase;">Just Listed!</span><br /><span style="font-size:13px;text-transform: uppercase;border:none;color:#dfdfdf;" class="js-property-addrdisp"></span> | <span style="font-size:13px;text-transform: uppercase;border:none;color:#dfdfdf;" class="js-property-addrcity"></span>, <span style="font-size:13px;text-transform: uppercase;border:none;color:#dfdfdf;" class="js-property-addrstateabbr"></span> <span style="font-size:13px;text-transform: uppercase;border:none;color:#dfdfdf;" class="js-property-addrzip"></span><br /><span style="font-size:18px;line-height: 1.25 !important;"><strong><span class="js-property-price"></span></strong></span></p>'+
                                                             '</td>'+
-                                                            '<td height="10" width="0"><img border="0" height="10" src="https://bhhsmarketingresource.com/assets/campaigns/_common/shim.gif" style="display:block;" width="0" />'+
+                                                            '<td height="10" width="0"><img border="0" height="10" src="https://s3.amazonaws.com/gtsmedia/[2def1d0f-21dd-4b34-8ca9-66aac4c2416a]shim.gif" style="display:block;" width="0" />'+
                                                             '</td>'+
                                                             '<td height="100" style="vertical-align:middle;" valign="middle" width="200"><img style="display: block;" src="https://s3.amazonaws.com/gtsmedia/[568a0a59-d09a-4a19-954c-b8f650a14949]lux-logo.jpg" alt="" width="200" border="0"></td>'+
                                                         '</tr>'+
@@ -208,7 +207,7 @@ var template = {
                                                                     '</tbody>'+
                                                                 '</table>'+
                                                             '</td>'+
-                                                            '<td height="10" width="3"><img border="0" height="10" src="https://bhhsmarketingresource.com/assets/campaigns/_common/shim.gif" style="display:block;" width="3" />'+
+                                                            '<td height="10" width="3"><img border="0" height="10" src="https://s3.amazonaws.com/gtsmedia/[2def1d0f-21dd-4b34-8ca9-66aac4c2416a]shim.gif" style="display:block;" width="3" />'+
                                                             '</td>'+
                                                             '<td style="vertical-align:top;" valign="top" width-="">'+
                                                                 '<table border="0" cellpadding="0" cellspacing="0" width="100%">'+
@@ -263,7 +262,7 @@ var template = {
                                                                        '<span class="js-agent-email"></span><br>' +
                                                                        '<span class="js-agent-phoneM"></span><br>' +
                                                                        '<span class="js-agent-website"></span><br>' +
-                                                                       '<span><a href="#"><img src="https://s3.amazonaws.com/gtsmedia/[81d0ffb6-e809-46d4-a4dc-ee674156e996]facebook.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;"></a><img src="https://bhhsmarketingresource.com/assets/images/shim.gif" width="6" height="1" /><a href="#" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[2b561e75-37a4-4c0f-a3b8-68ef9c268c80]twitter.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Twitter" /></a><img src="https://bhhsmarketingresource.com/assets/images/shim.gif" width="6" height="1" /><a href="#" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[728c731d-f6eb-4c6f-93aa-9b34d3856bfd]instagram.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Instagram" /></a></span>' +
+                                                                       '<span><a href="#"><img src="https://s3.amazonaws.com/gtsmedia/[81d0ffb6-e809-46d4-a4dc-ee674156e996]facebook.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;"></a><img src="https://s3.amazonaws.com/gtsmedia/[2def1d0f-21dd-4b34-8ca9-66aac4c2416a]shim.gif" width="6" height="1" /><a href="#" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[2b561e75-37a4-4c0f-a3b8-68ef9c268c80]twitter.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Twitter" /></a><img src="https://s3.amazonaws.com/gtsmedia/[2def1d0f-21dd-4b34-8ca9-66aac4c2416a]shim.gif" width="6" height="1" /><a href="#" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[728c731d-f6eb-4c6f-93aa-9b34d3856bfd]instagram.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Instagram" /></a></span>' +
                                                                     '</td>' +
                                                                  '</tr>' +
                                                               '</table>' +
@@ -286,7 +285,7 @@ var template = {
                                                                        '<span class="js-agent-email"></span><br>' +
                                                                        '<span class="js-agent-phoneM"></span><br>' +
                                                                        '<span class="js-agent-website"></span><br>' +
-                                                                       '<span><a href="#"><img src="https://s3.amazonaws.com/gtsmedia/[81d0ffb6-e809-46d4-a4dc-ee674156e996]facebook.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;"></a><img src="https://bhhsmarketingresource.com/assets/images/shim.gif" width="6" height="1" /><a href="#" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[2b561e75-37a4-4c0f-a3b8-68ef9c268c80]twitter.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Twitter" /></a><img src="https://bhhsmarketingresource.com/assets/images/shim.gif" width="6" height="1" /><a href="#" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[728c731d-f6eb-4c6f-93aa-9b34d3856bfd]instagram.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Instagram" /></a></span>' +
+                                                                       '<span><a href="#"><img src="https://s3.amazonaws.com/gtsmedia/[81d0ffb6-e809-46d4-a4dc-ee674156e996]facebook.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;"></a><img src="https://s3.amazonaws.com/gtsmedia/[2def1d0f-21dd-4b34-8ca9-66aac4c2416a]shim.gif" width="6" height="1" /><a href="#" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[2b561e75-37a4-4c0f-a3b8-68ef9c268c80]twitter.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Twitter" /></a><img src="https://s3.amazonaws.com/gtsmedia/[2def1d0f-21dd-4b34-8ca9-66aac4c2416a]shim.gif" width="6" height="1" /><a href="#" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[728c731d-f6eb-4c6f-93aa-9b34d3856bfd]instagram.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Instagram" /></a></span>' +
                                                                     '</td>' +
                                                                  '</tr>' +
                                                               '</table>' +
@@ -319,17 +318,17 @@ var template = {
                                                 '<table border="0" cellpadding="0" cellspacing="0" width="100%">'+
                                                     '<tbody>'+
                                                         '<tr>'+
-                                                            '<td height="25" width="108"><img border="0" height="25" src="https://bhhsmarketingresource.com/assets/campaigns/_common/shim.gif" style="display:block;" width="108" />'+
+                                                            '<td height="25" width="108"><img border="0" height="25" src="https://s3.amazonaws.com/gtsmedia/[2def1d0f-21dd-4b34-8ca9-66aac4c2416a]shim.gif" style="display:block;" width="108" />'+
                                                             '</td>'+
-                                                            '<td height="25" style="border-right:1px solid #cdcdcd;" width="95"><a href="#" style="color: #444444;" target="_blank"><img alt="Facebook Share" border="0" height="25" src="https://bhhsmarketingresource.com/assets/campaigns/_common/social-bar/images/facebook.jpg" style="display:block;" width="95" /></a>'+
+                                                            '<td height="25" style="border-right:1px solid #cdcdcd;" width="95"><a href="#" style="color: #444444;" target="_blank"><img alt="Facebook Share" border="0" height="25" src="https://s3.amazonaws.com/gtsmedia/[71b53874-728e-42a1-927e-d5c01b8b7652]facebook%20(1).jpg" style="display:block;" width="95" /></a>'+
                                                             '</td>'+
-                                                            '<td height="25" style="border-right:1px solid #cdcdcd;" width="91"><a href="#" style="color: #444444;" target="_blank"><img alt="Tweet" border="0" height="25" src="https://bhhsmarketingresource.com/assets/campaigns/_common/social-bar/images/twitter.jpg" style="display:block;" width="91" /> </a>'+
+                                                            '<td height="25" style="border-right:1px solid #cdcdcd;" width="91"><a href="#" style="color: #444444;" target="_blank"><img alt="Tweet" border="0" height="25" src="https://s3.amazonaws.com/gtsmedia/[303bb354-59b2-49cc-ab26-1c33c953918b]twitter%20(1).jpg" style="display:block;" width="91" /> </a>'+
                                                             '</td>'+
-                                                            '<td height="25" style="border-right:1px solid #cdcdcd;" width="89"><a href="#" style="color: #444444;" target="_blank"><img alt="Linkedin Share" border="0" height="25" src="https://bhhsmarketingresource.com/assets/campaigns/_common/social-bar/images/linkedin.jpg" style="display:block;" width="89" /> </a>'+
+                                                            '<td height="25" style="border-right:1px solid #cdcdcd;" width="89"><a href="#" style="color: #444444;" target="_blank"><img alt="Linkedin Share" border="0" height="25" src="https://s3.amazonaws.com/gtsmedia/[dc9723b7-3e1e-4677-a5a1-a8c1d51245e4]linkedin.jpg" style="display:block;" width="89" /> </a>'+
                                                             '</td>'+
-                                                            '<td height="25" width="105"><a href="#" style="color: #444444;"><img alt="Forward" border="0" height="25" src="https://bhhsmarketingresource.com/assets/campaigns/_common/social-bar/images/mail.jpg" style="display:block;" width="105" /> </a>'+
+                                                            '<td height="25" width="105"><a href="#" style="color: #444444;"><img alt="Forward" border="0" height="25" src="https://s3.amazonaws.com/gtsmedia/[9eeddf12-8e85-4dde-9ca2-98ec844f1afe]mail.jpg" style="display:block;" width="105" /> </a>'+
                                                             '</td>'+
-                                                            '<td height="25" width="109"><img border="0" height="25" src="https://bhhsmarketingresource.com/assets/campaigns/_common/shim.gif" style="display:block;" width="109" />'+
+                                                            '<td height="25" width="109"><img border="0" height="25" src="https://s3.amazonaws.com/gtsmedia/[2def1d0f-21dd-4b34-8ca9-66aac4c2416a]shim.gif" style="display:block;" width="109" />'+
                                                             '</td>'+
                                                         '</tr>'+
                                                     '</tbody>'+
@@ -346,13 +345,13 @@ var template = {
                                               '<td height="10"></td>'+
                                             '</tr> '+
                                             '<tr>'+
-                                              '<td width="100%" style="color:#737373; font-size: 9px; line-height: 1.25em; font-family: Arial, Helvetica, sans-serif; text-align:center;">18500 Von Karman Ave. Irvine CA 92612</td>'+
+                                              '<td class="address" width="100%" style="color:#737373; font-size: 9px; line-height: 1.25em; font-family: Arial, Helvetica, sans-serif; text-align:center;"></td>'+
                                             '</tr>'+
                                             '<tr>'+
                                               '<td height="2"></td>'+
                                             '</tr>'+
                                             '<tr>'+
-                                              '<td width="100%" style="color:#737373; font-size: 8px; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif;"><span class="footer-notice"></span>© 2015 BHH Affiliates, LLC. Real Estate Brokerage Services are offered through the network member franchisees of BHH Affiliates, LLC. Most franchisees are independently owned and operated. Berkshire Hathaway HomeServices and the Berkshire Hathaway HomeServices symbol are registered service marks of HomeServices of America, Inc.® Information not verified or guaranteed. If your property is currently listed with a Broker, this is not intended as a solicitation. Equal Housing Opportunity. <img style="height:7px; vertical-align:top; display:inline;" src="https://mc.rltools.com/assets/client/bhhs/images/equalHousing.gif" height="7"></td>'+
+                                              '<td width="100%" style="color:#737373; font-size: 8px; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif;"><span class="footer-notice"></span></td>'+
                                            ' </tr>'+
                                             '<tr>'+
                                               '<td height="15"></td>'+

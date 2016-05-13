@@ -344,7 +344,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         var me = this,
             main = $(".js-main-table:visible"),
             multiple = $(".js-multiple-page:visible"),
-            container = $(".js-main-container"),
+            container = $(".js-main-container:visible"),
             width = parseInt(container.attr("width")),
             newsletterWidth = (me.Step.currentStep == 1) ? 600 : 552; //this should not be hardcoded
         scale = (me.StepOne.selectedDocumentType == 2) ? 'scale(' + newsletterWidth / width + ')' : 'scale(' + me.modal.find(".js-size-wrapper:visible").width() / width + ')';
