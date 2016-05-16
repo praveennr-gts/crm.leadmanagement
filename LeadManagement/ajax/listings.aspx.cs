@@ -299,7 +299,7 @@ namespace LeadManagement.Includes.ajax
                             }
                             //DEPRECATED Listing Drip Marketing Campaign
                             //listing.DripMarketingCampaigns = CampaignController.GetDripMarketingCampaignsByIdListing(ActionParameters.GetString("idlisting"), curLoginUser.Token);
-                            listing.ContactListingAgentInfo =  curLoginUser.GetContactListingAgentInfo(listing.IdAgents);
+                            listing.ContactListingAgentInfo = curLoginUser.GetContactListingAgentInfo(listing.IdAgents, listing.IdAccount == 0 ? curLoginUser.IdAccount : listing.IdAccount);
                             result = new ProcessActionResult { Status = (listing != null), Data = new { listing = listing, ServiceUrl= LeadManagementHelper.FileServiceUrl } };
                             returnValue = LeadManagementHelper.Serialize(result);
                         }

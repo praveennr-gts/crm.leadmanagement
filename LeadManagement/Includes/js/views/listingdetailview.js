@@ -56,6 +56,9 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                         if (listingResult.IsBrokerListing && api.getViewCache("addon").getPropertyWebsiteSettings((api.getUserType() == "Broker"), listingAgent))
                             $("#btn_propertyWebsite").parent().show();
 
+                        if (listingResult.IsBrokerListing)
+                            $("#btn_editListing").parent().show();
+                        
                         if (options.enableShowings && (adminOrListingAgent || options.allowAgentAccessBrokerListings)) {
                             showingPermissions = PermissionsEnum.FULL;
                         } else {
@@ -205,6 +208,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             var timeArr = ["12:00 AM", "12:30 AM", "1:00 AM", "1:30 AM", "2:00 AM", "2:30 AM", "3:00 AM", "3:30 AM", "4:00 AM", "4:30 AM", "5:00 AM", "5:30 AM", "6:00 AM", "6:30 AM", "7:00 AM", "7:30 AM", "8:00 AM", "8:30 AM", "9:00 AM", "9:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM", "12:00 PM", "12:30 PM", "1:00 PM", "1:30 PM", "2:00 PM", "2:30 PM", "3:00 PM", "3:30 PM", "4:00 PM", "4:30 PM", "5:00 PM", "5:30 PM", "6:00 PM", "6:30 PM", "7:00 PM", "7:30 PM", "8:00 PM", "8:30 PM", "9:00 PM", "9:30 PM", "10:00 PM", "10:30 PM", "11:00 PM", "11:30 PM"];
 
             //console.log(options.enableListingEnhancement && api.getViewCache("listingType") == ListingTypeEnum.ACTIVE);
+           
             this.$el.html(UIManager.getTemplate({ template: "listingdetail",
                 data: $.extend({}, { enableListingEnhancement: (options.enableListingEnhancement && api.getViewCache("listingType") == ListingTypeEnum.ACTIVE), enableListingNotes: options.enableListingNotes, enableShowings: options.enableShowings, listingType: api.getViewCache("listingType"), wrappedTypeDisplay: function () {
                     return function (text, render) {
@@ -239,6 +243,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 options)
             }));
             $("#btn_propertyWebsite").parent().hide();
+            $("#btn_editListing").parent().hide();
             $("#btn_generateBrochure").parent().hide();
             $("#btn_workflow").parent().hide();
             api.getViewCache("addon").overrideGenerateBrochureButtonTitle();
@@ -1255,14 +1260,13 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
 
 
                             api.getViewCache("addon").addWebsiteUrlUnbrandedLink(siteData.WebsiteUrl);
-                            if(api.getViewCache("addon").showUserNameAndPassword())
-                            {
+                            if (api.getViewCache("addon").showUserNameAndPassword()) {
                                 modal.find("[name='Username']").text(siteData.Username);
                                 modal.find("[name='Password']").text(siteData.Password);
-                            }else{
+                            } else {
                                 modal.find("#jsLogin").hide();
                             }
-                           
+
 
 
                             modal.find("div[data-status='SITE']").show();

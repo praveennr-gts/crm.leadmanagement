@@ -306,14 +306,14 @@ namespace Gabriels.CRM.LeadManagement
         {
             throw new NotImplementedException();
         }
-        List<ListingAgent> ILoginUser.GetContactListingAgentInfo(string ListingIdAgents)
+        List<ListingAgent> ILoginUser.GetContactListingAgentInfo(string ListingIdAgents, int IdAccountListing)
         {
             List<ListingAgent> agents = new List<ListingAgent>();
             List<ListingAgent> contactListingAgents = new List<ListingAgent>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                                new SqlParameter("@IdAccount", IdAccount)
+                                                new SqlParameter("@IdAccount", IdAccountListing)
                                             };
             try
             {
@@ -336,6 +336,8 @@ namespace Gabriels.CRM.LeadManagement
             }
             return contactListingAgents;
         }
+
+       
         public virtual List<AgentInfo> GetRegisteredAgents()
         {
             throw new NotImplementedException();
