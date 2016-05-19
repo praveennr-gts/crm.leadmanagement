@@ -32,7 +32,15 @@ define(["uimanager", "addonmanager", "mustache", "api", "backbone"], function (U
         },
 
         renderBrowser: function (options) {
-            this.$el.html(UIManager.getTemplate({ template: "media", data: options }));
+            var allowUpload;
+            if (api.getViewCache("tag") == "company") {
+                //questions - company media master/media manager login - upload are public?
+                allowUpload = api.getUserType() == "Broker" && (api.getPermissionGroup() == 1000 || api.getPermissionGroup() == 800);
+            } else {
+                allowUpload = (api.getUserType() == "Agent");
+            }
+
+            this.$el.html(UIManager.getTemplate({ template: "media", data: $.extend({}, options, { allowUpload: allowUpload }) }));
             var createEle = $.proxy(this.createEle, this);
             var me = this;
             api.getPublicFiles({ IdFileType: FileTypeEnum.MEDIA, tag: api.getViewCache("tag") }, function (response) {

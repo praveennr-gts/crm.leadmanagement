@@ -1860,6 +1860,26 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
     }
 } 
 
+.driprecipient{
+    span.tag { 
+        float: none; display: block; 
+        a { float: right; }
+    }
+    .message { display: none; } 
+    @include respond-to(min-width, 1023px) {
+        width: 960px;
+    }
+    .wizard-nav-container { 
+        height: 100% !important; 
+        .nav { padding-bottom: 0px !important; }
+        .wizard-nav-item { 
+            display: inline-block; width: 50%; line-height: inherit; 
+            &.active .wizard-nav-link { background-color: #eaeaea; }
+        }
+        .wizard-nav-link { text-align: center; }
+    }
+} 
+
 #addcontact-inline{
     padding-top:10px;
 
@@ -1908,6 +1928,16 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
     }
 }
 
+.modal[data-title="Add Workflow Task"] .modal-dialog {
+    @include respond-to(min-width, 968px) {
+        width: 900px;
+    }
+}
+.modal[data-title="Edit Workflow Task"] .modal-dialog {
+    @include respond-to(min-width, 968px) {
+        width: 900px;
+    }
+}
 .custom-filter-dialog {
     width:721px;
     @include respond-to(max-width, 768px) {

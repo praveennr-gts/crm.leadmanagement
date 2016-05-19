@@ -266,14 +266,15 @@ namespace Gabriels.CRM.LeadManagement
         /// <param name="IdAccountGroup"></param>
         /// <param name="IdCampaignType"></param>
         /// <returns></returns>
-        public static List<DripMarketingWorkflow> GetDripMarketingWorkflows(int IdAccount, int IdAccountGroup, int IdCampaignType)
+        public static List<DripMarketingWorkflow> GetDripMarketingWorkflows(int IdCampaignType, int IdAccount, int IdAccountGroup, string IdAgent = null)
         {
             List<DripMarketingWorkflow> lstWorkflows = new List<DripMarketingWorkflow>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdAccount", IdAccount),
                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                               new SqlParameter("@IdCampaignType", IdCampaignType)
+                                               new SqlParameter("@IdCampaignType", IdCampaignType),
+                                               new SqlParameter("@IdAgent", IdAgent),
                                            };
 
             try
@@ -294,7 +295,33 @@ namespace Gabriels.CRM.LeadManagement
             return lstWorkflows;
 
         }
+        public static DripMarketingWorkflow GetDripMarketingWorkflowById(int IdDripMarketingWorkflow, string AuthenticationToken)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow),
+                                               new SqlParameter("@AuthenticationToken", AuthenticationToken)
+                                           };
 
+            try
+            {
+                DataSet workflow = DbHelperSQL.RunProcedure("usp_CRM_GetDripMarketingWorkflowById", parameters, "Workflow");
+                if (workflow != null)
+                {
+                    DataRow record = workflow.Tables[0].Rows[0];
+                    return new DripMarketingWorkflow(record);
+
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving Workflow for {0}; IdDripMarketingWorkflow {1} Error ", AuthenticationToken, IdDripMarketingWorkflow), ex));
+
+            }
+            return null;
+
+        }
         public static List<DripMarketingCampaign> GetDripMarketingCampaigns(int IdAccountGroup, int IdAccount, string IdAgent = null)
         {
             List<DripMarketingCampaign> lstCampaigns = new List<DripMarketingCampaign>();
@@ -826,9 +853,9 @@ namespace Gabriels.CRM.LeadManagement
 
         #region workflowtasks
 
-        public static List<WorkflowTask> GetDripMarketingCampaignById(int IdCampaign, string AuthenticationToken)
+        public static List<DripMarketingCampaignTask> GetDripMarketingCampaignById(int IdCampaign, string AuthenticationToken)
         {
-            List<WorkflowTask> tasks = new List<WorkflowTask>();
+            List<DripMarketingCampaignTask> tasks = new List<DripMarketingCampaignTask>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                
@@ -841,7 +868,7 @@ namespace Gabriels.CRM.LeadManagement
 
                 if (workflowtasks != null)
                 {
-                    tasks.AddRange(from DataRow record in workflowtasks.Tables[0].Rows select new WorkflowTask(record));
+                    tasks.AddRange(from DataRow record in workflowtasks.Tables[0].Rows select new DripMarketingCampaignTask(record));
                     tasks[0].TaskTime = tasks[0].DelayInDays;
                     for(int ind =1; ind<tasks.Count-1; ind++)
                     {
@@ -859,6 +886,8 @@ namespace Gabriels.CRM.LeadManagement
 
             return tasks;
         }
+
+        
         #endregion
 
         public static CampaignReciepientGroups GetMassEmailReciepientGroups(int IdCampaign)
@@ -884,6 +913,169 @@ namespace Gabriels.CRM.LeadManagement
             }
 
             return new CampaignReciepientGroups(); 
+        }
+
+        public static int CreateDripMarketingWorkflow(string Name, 
+            string Description, 
+            int? IdDripMarketingWorkflowCopySource, 
+            int IdAccount, 
+            int IdAccountGroup, 
+            string IdAgent, 
+            int IdCampaignType = 50)
+        {
+           SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@Name",Name),
+                                                new SqlParameter("@Description", Description),
+                                                new SqlParameter("@IdDripMarketingWorkflowCopySource", IdDripMarketingWorkflowCopySource ),
+                                                new SqlParameter("@IdAccount", IdAccount),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@IdAgent", IdAgent),
+                                                new SqlParameter("@IdCampaignType", IdCampaignType)
+                                            };
+
+
+            try
+            {
+                DataSet workflow = DbHelperSQL.RunProcedure("usp_CRM_CreateDripMarketingWorkflow", parameters, "workflow");
+                if (workflow != null && workflow.Tables.Count > 0 && workflow.Tables[0].Rows.Count > 0)
+                {
+                    return Convert.ToInt32(workflow.Tables[0].Rows[0]["IdDripMarketingWorkflow"]);
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Create new workflow {0}-{1}-{2}", Name, IdAccount, !String.IsNullOrEmpty(IdAgent)? IdAgent:"Admin"), ex));
+            }
+            return 0;
+        }
+
+        public static int CreateDripMarketingWorkflowTask(
+            string Token, 
+            int IdDripMarketingWorkflow, 
+            int TaskType, 
+            int DelayInDays, 
+            string Description,
+            string EmailSubject,
+            string EmailBody,
+            string CalendarEventTitle,
+            string CalendarEventDescription)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@AuthenticationToken",Token),
+                                                new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow ),
+                                                new SqlParameter("@TaskType", TaskType ),
+                                                new SqlParameter("@DelayInDays", DelayInDays),
+                                                new SqlParameter("@Description", Description ),
+                                                new SqlParameter("@Email_Subject", EmailSubject),
+                                                new SqlParameter("@Email_Body", EmailBody),
+                                                new SqlParameter("@CalendarEvent_Title", CalendarEventTitle), 
+                                                new SqlParameter("@CalendarEvent_Description", CalendarEventDescription), 
+                                            };
+
+
+            try
+            {
+                DataSet workflowtask = DbHelperSQL.RunProcedure("usp_CRM_CreateDripMarketingWorkflowTask", parameters, "workflowtask");
+                if (workflowtask != null && workflowtask.Tables.Count > 0 && workflowtask.Tables[0].Rows.Count > 0)
+                {
+                    return Convert.ToInt32(workflowtask.Tables[0].Rows[0]["IdDripMarketingWorkflowTask"]);
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Create new workflow task user[{0}]- workflow[{1}]", Token, IdDripMarketingWorkflow), ex));
+            }
+            return 0;
+        }
+        public static bool UpdateDripMarketingWorkflowTask(
+           string Token,
+           int IdDripMarketingWorkflow,
+           int IdDripMarketingWorkflowTask,
+           int TaskType,
+           int DelayInDays,
+           string Description,
+           string EmailSubject,
+           string EmailBody,
+           string CalendarEventTitle,
+           string CalendarEventDescription)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@AuthenticationToken",Token),
+                                                new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow ),
+                                                new SqlParameter("@IdDripMarketingWorkflowTask", IdDripMarketingWorkflowTask ),
+                                                new SqlParameter("@TaskType", TaskType ),
+                                                new SqlParameter("@DelayInDays", DelayInDays),
+                                                new SqlParameter("@Description", Description ),
+                                                new SqlParameter("@Email_Subject", EmailSubject),
+                                                new SqlParameter("@Email_Body", EmailBody),
+                                                new SqlParameter("@CalendarEvent_Title", CalendarEventTitle), 
+                                                new SqlParameter("@CalendarEvent_Description", CalendarEventDescription), 
+                                            };
+
+
+            try
+            {
+                int recordsAffected;
+                DbHelperSQL.RunProcedure("usp_CRM_UpdateDripMarketingWorkflowTask", parameters, out recordsAffected);
+                return recordsAffected > 0;
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Create new workflow task user[{0}]- workflow[{1}]", Token, IdDripMarketingWorkflow), ex));
+            }
+            return false;
+        }
+
+        public static List<WorkflowTask> GetDripMarketingWorkflowTasks(int IdDripMarketingWorkflow)
+        {
+            List<WorkflowTask> tasks = new List<WorkflowTask>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                               
+                                                new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow)
+                                            };
+            try
+            {
+                DataSet workflowtasks = DbHelperSQL.RunProcedure("usp_CRM_GetDripMarketingWorkflowTasks", parameters, "tasks");
+
+                if (workflowtasks != null)
+                {
+                   tasks.AddRange(from DataRow record in workflowtasks.Tables[0].Rows select new WorkflowTask(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM Getting GetDripMarketingWorkflowTasks  Details for {0} Error ", IdDripMarketingWorkflow), ex));
+            }
+
+            return tasks;
+        }
+
+        public static bool RemoveWorkflowTask(string AuthenticationToken, int IdDripMarketingWorkflowTask, int IdDripMarketingWorkflow)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@AuthenticationToken", AuthenticationToken),
+                                                new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow),
+                                                new SqlParameter("@IdDripMarketingWorkflowTask", IdDripMarketingWorkflowTask)
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_DeleteDripMarketingWorkflowTask", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("CampaignController DeleteTask  Error - IdDripMarketingWorkflowTask [{0}-{1}-{2}]", IdDripMarketingWorkflowTask, IdDripMarketingWorkflow, AuthenticationToken), ex));
+
+            }
+            return false;
         }
     }
 

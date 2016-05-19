@@ -27,19 +27,21 @@
 </div>
 
 <div class="col-sm-6">
+    {{#templates.0}}
     <h6 class="text-info">Template</h6>
+    {{/templates.0}}
     <ul>
         {{#templates}}
         <li>{{name}}</li>
         {{/templates}}
     </ul>
     {{#showListings}}
-	    <h6 class="text-info">Listings</h6>
-	    <ul>
-		    {{#listings}}
-		    <li>{{AddressDisplay}}</li>
-		    {{/listings}}
-	    </ul>
+    <h6 class="text-info">Listings</h6>
+    <ul>
+        {{#listings}}
+        <li>{{AddressDisplay}}</li>
+        {{/listings}}
+    </ul>
     {{/showListings}}
 </div>
 

@@ -237,6 +237,18 @@ namespace LeadManagement.Includes.ajax
                 }
 
                 #endregion
+              #region CreateDripMarketingWorkflowTask and UpdateDripMarketingWorkflowTask
+                case PageAction.CreateDripMarketingWorkflowTask:
+                case PageAction.UpdateDripMarketingWorkflowTask:
+                {
+                    ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                    String returnValue = LeadManagementHelper.Serialize(actionResult);
+                    returnValue = returnValue.Trim();
+                    Response.Write(returnValue);
+                    break;
+                }
+                
+                #endregion
             }
             
         }

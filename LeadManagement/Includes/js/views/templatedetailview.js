@@ -136,7 +136,7 @@
                 if (!modal.loaded) {
                     modal.find(".uniform").uniform();
                 }
-                if(isAdminMode ) {
+                if (isAdminMode) {
                     modal.find('.icheck').prop('checked', response.Data.template.IsShared == "Y");
                     modal.find('.icheck').iCheck('update');
                 }
@@ -206,7 +206,7 @@
             if (templateDetails.validationEngine("validate")) {
                 var body = (api.getViewCache("IdEmailTemplateType") == 500) ? api.getViewCache("iframe") : api.getViewCache("ckeditor").getData();
                 var params = $.extend({}, templateDetails.serializeObject(), { IdEmailTemplate: this.id, Body: body });
-
+                
                 api.updateTemplate(params, function (response) {
                     if (response.Status) {
                         UIManager.promptResult({ Status: true }, "Success updating template");

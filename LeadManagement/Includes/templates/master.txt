@@ -165,6 +165,11 @@
                         Workflow
                     </a>
                 </li>
+                <!--li>
+                    <a data-ref="workflowmanager">
+                        Workflows
+                    </a>
+                </li-->
                 {{/enableDripMarketing}}
                 <li>
                     <a data-ref="templatemanager">

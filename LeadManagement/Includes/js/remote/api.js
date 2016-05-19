@@ -709,6 +709,10 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/campaigns.aspx", "AddDripMarketingCampaign", params, callback);
     };
+    api.addDripRecipients = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/campaigns.aspx", "AddDripMarketingCampaignRecipients", params, callback);
+    };
     api.updateDripMarketingCampaign = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/campaigns.aspx", "UpdateDripMarketingCampaign", params, callback);
@@ -716,6 +720,36 @@ define(['config'], function (config) {
     api.getWorkflows = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/campaigns.aspx", "GetWorkflows", params, callback);
+    };
+    api.getWorkflowTasks = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/campaigns.aspx", "GetWorkflowTasks", params, callback);
+    };
+    api.getWorkflowById = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/campaigns.aspx", "GetWorkflowById", params, callback);
+    };
+    api.removeWorkflowTask = function(formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/campaigns.aspx", "RemoveWorkflowTask", params, callback);
+    };
+    api.createDripMarketingWorkflow = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/campaigns.aspx", "CreateDripMarketingWorkflow", params, callback);
+    };
+    //----- send it to EMAIL.aspx as the page has validateRequest turned off for html data in editor...
+    api.createDripMarketingWorkflowTask = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/email.aspx", "CreateDripMarketingWorkflowTask", params, callback);
+    };
+    api.updateDripMarketingWorkflowTask = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/email.aspx", "UpdateDripMarketingWorkflowTask", params, callback);
+    };
+    //------
+    api.getDripMarketingWorkflowTasks = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/campaigns.aspx", "GetDripMarketingWorkflowTask", params, callback);
     };
     api.getWorkflowData = function (formData, callback) {
         var params = $.extend({}, formData);
@@ -1052,7 +1086,7 @@ define(['config'], function (config) {
     api.getAllMessages = function (showAll) {
         showAll = showAll || false;
         if (userDetail.UserType != "Broker") return;
-        apiRequest("/ajax/user.aspx", "ViewAllMessages", {showAll:showAll}, function (result) {
+        apiRequest("/ajax/user.aspx", "ViewAllMessages", { showAll: showAll }, function (result) {
             if (result.Status) {
                 cache["refreshMessagesCallback"](result.Data, showAll);
             } else {

@@ -58,11 +58,13 @@
         </form>
 
         <ul class="box-content js-image-container media-container clearfix">
+            {{#allowUpload}}
             <li class="js-dotted media-dragzone">
                 <span class="dotted-text">Drag an drop image here or click to add</span>
                 <div class="plus">+</div>
             </li>
             <input class="js-select-image" name="file" type="file" accept="image/jpeg, image/gif, image/png, image/bmp" style="display:none"/>
+            {{/allowUpload}}
         </ul>   
     </div>
 

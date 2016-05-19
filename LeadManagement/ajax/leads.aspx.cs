@@ -113,14 +113,19 @@ namespace LeadManagement.Includes.ajax
                             //var leads = myleads.Select(L => new {Name=L.Name,IdLead=L.IdLead}).ToArray();
                             ProcessActionResult contactsResult = curLoginUser.GetContacts();
                             List<BaseContact> mycontacts = (List<BaseContact>)contactsResult.Data;
+                            if(!String.IsNullOrEmpty(ActionParameters.GetString("contactType")) && 
+                                ActionParameters.GetString("contactType")=="leads")
+                            {
+                                mycontacts = mycontacts.Where(C => C.IdLead > 0).ToList();
 
+                            }
                             string strAllTags = String.Join(",", mycontacts.Select(O => O.Tag).ToArray());
 
                             string[] allTags = strAllTags.Split(',').Distinct().OrderBy(X=>X).ToArray();
                             List<string> predefinedTags = curLoginUser.GetPredefinedTagValues();
                             allTags = allTags.Where(T => !String.IsNullOrEmpty(T) && !predefinedTags.Contains(T)).ToArray();
 
-                            var contacts = mycontacts.Select(C => new { Name = String.Format("{0} [{1}]", C.Name, C.Email), IdContact = C.IdContact }).ToArray();
+                            var contacts = mycontacts.Select(C => new { Name = String.Format("{0} [{1}]", C.Name, C.Email), IdContact = C.IdContact, IdLead = C.IdLead }).ToArray();
                             List<KeyValuePair<int, string>> groups = curLoginUser.GetContactGroups();
                             var gr = groups.Select(G => new {IdGroup=G.Key, Name=G.Value}).ToArray();
                             List<KeyValuePair<string, int>> leadStatus = curLoginUser.GetLeadStatus();

@@ -1,0 +1,151 @@
+﻿<div class="wizard">
+    <h1>Add Recipients</h1>
+    <div class="wizard-card" data-cardname="type" >
+        <div class="row">
+	        <div class="col-sm-3"><h3>Recipients:</h3></div>
+            <div class="col-sm-9">
+                <div class="form-group clearfix">
+                    <div class="reci-type">
+                        <input type="radio" name="recipients" class="icheck" value="contact" checked>
+                        <label>Individuals</label>
+                    </div>
+                    <div class="reci-type">
+                        <input type="radio" name="recipients" class="icheck" value="group">
+                        <label>Groups</label>
+                    </div>
+                </div>
+	        </div>
+        </div>
+
+        <div class="row">	     
+            <div id="contact" class="recipient">   
+                <div class="col-sm-6">
+                    <div class="form-group"> 
+                        <label>Search by name:</label>       
+                        <input type="text" id="filter" />
+                        <button type="button" class="btn btn-default" id="search">Search</button>
+                        <button type="button" class="btn btn-default" id="reset">Reset</button>
+
+                        <div class="source tagsinput" id="idcontacts">
+                            {{#initcontacts}}
+                            <span data-id='{{IdContact}}' data-idlead='{{IdLead}}' class="tag contact">
+                                <span>{{Name}}</span>
+                                <a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a>
+                            </span>
+                            {{/initcontacts}}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="form-group">
+                        <label>Recipient List:</label>
+                        <div class="contacts tagsinput"></div>                        
+                        
+                    </div>
+                </div>
+            </div>
+
+            <div id="group" class="recipient">
+                <div class="col-sm-6">
+                    <div class="box">
+                        <div class="box-header">
+                            <ul class="nav nav-tabs nav-tabs-left">
+                                <li class="active"><a href="#idstatusgroups" data-toggle="tab">Status</a></li>
+                                <li><a href="#idgroups" data-toggle="tab">Contact</a></li>
+                                <li><a href="#idtaggroups" data-toggle="tab">Tag</a></li>
+								<li><a href="#idleadtypegroups" data-toggle="tab">Lead Type</a></li>
+                            </ul> 
+                        </div>
+                        
+                        <div class="box-content padded">
+                            <div class="tab-content">
+                                <div class="tab-pane active" id="idstatusgroups">
+                                    <div class="groupsource tagsinput">
+                                        {{#statusgroups}}
+                                        <span data-id='{{IdStatusGroup}}' class="tag statusgroup">
+                                            <span>{{Name}}</span>
+                                            <a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a>
+                                        </span>
+                                        {{/statusgroups}}
+                                    </div>
+                                </div>
+                                
+                                <div class="tab-pane" id="idgroups">
+                                    <div class="groupsource tagsinput">
+                                        {{#groups}}
+                                        <span data-id='{{IdGroup}}' class="tag idgroup">
+                                            <span>{{Name}}</span>
+                                            <a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a>
+                                        </span>
+                                        {{/groups}}
+                                    </div>
+                                </div>
+
+                                <div class="tab-pane" id="idtaggroups">
+                                    <div class="groupsource tagsinput">
+                                        
+                                        {{#predefinedtaggroups}}
+										<span data-id='{{IdTag}}' class="tag taggroup" style="border: 2px solid #6DA7CB;">
+                                            <span>{{Name}}</span>
+                                            <a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a>
+                                        </span>
+                                        {{/predefinedtaggroups}}
+                                        {{#taggroups}}
+                                        <span data-id='{{IdTag}}' class="tag taggroup">
+                                            <span>{{Name}}</span>
+                                            <a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a>
+                                        </span>
+                                        {{/taggroups}}
+                                    </div>
+                                </div>
+								<div class="tab-pane" id="idleadtypegroups">
+                                    <div class="groupsource tagsinput">
+                                        {{#leadtypegroups}}
+                                        <span data-id='{{IdLeadType}}' class="tag leadtype">
+                                            <span>{{Name}}</span>
+                                            <a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a>
+                                        </span>
+                                        {{/leadtypegroups}}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="col-sm-6">
+                    <div class="form-group">
+                        <label>Contact List:</label>
+                        <div class="contacts tagsinput"></div>
+                       
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="wizard-card" data-cardname="confirm">
+        <div class="row">
+            <div class="col-sm-12">
+                <h3 style="margin-bottom:0">Confirmation:</h3>
+                <div id="confirm" class="row box-section"></div>
+                
+				<div id="calendar" class="row box-section">
+					<div class="col-sm-8">
+						<div class="col-sm-6">
+					        <label>Start Date</label>
+					        <input type="text" class="form_datetime validate[required]"  name="StartDate">
+					    </div>
+					    <div class="col-sm-6">
+					        <label>End Date</label>
+					        <input type="text" class="form_datetime validate[required]" name="EndDate">
+					    </div>
+					</div>
+				</div>
+            </div>
+        </div>
+    </div>
+
+</div>

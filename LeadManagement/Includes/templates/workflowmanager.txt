@@ -1,0 +1,94 @@
+﻿<div class="container">
+    <div class="row">
+        <div class="area-top clearfix">
+            <div class="pull-left header">
+                <h3 class="title"><i class="icon-cogs"></i>Workflows</h3> 
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="container padded">
+    <div class="row">
+
+        <!-- Breadcrumb line -->
+        <div id="breadcrumbs">
+            <div class="breadcrumb-button blue">
+                <a class="nav-link" data-ref="dashboard">
+                    <span class="breadcrumb-label">
+                        <i class="icon-inbox"></i> Home
+                    </span>
+                </a>
+                <span class="breadcrumb-arrow">
+                    <span></span>
+                </span>
+            </div>
+
+            <div class="breadcrumb-button">
+                <span class="breadcrumb-label">
+                    <i class="icon-cogs"></i> Workflows
+                </span>
+                <span class="breadcrumb-arrow">
+                    <span></span>
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row">
+        <div id="toolBar" class="col-md-9 action-nav-normal action-nav-line">
+            <div class="row action-nav-row">
+                <div class="col-sm-3 action-nav-button">
+                    <a href="javascript:void(0);" id="btnAdd">                      
+                        <span>Add Workflow</span>
+                    </a>
+                    <span class="triangle-button orange"><i class="icon-plus"></i></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="box">
+        <div class="box-header">
+            <span class="title">Workflows</span>
+			<ul class="box-toolbar">
+                <li><span id="lbl_count" class="label label-green">-</span></li>
+            </ul>
+        </div>
+
+        <div class="box-content">
+            <div id="myWorkflows">
+                <table cellpadding="0" cellspacing="0" border="0" >
+				       <thead>
+                            <tr>
+                                
+                                <th>
+                                    <div>Name</div>
+                                </th>
+								<th>
+                                    <div>Description</div>
+                                </th>
+								<th>
+                                    <div>Duration</div>
+                                </th>
+                                <th>
+                                    <div>Tasks</div>
+                                </th>
+                                <th>
+                                    <div>Recipients</div>
+                                </th>
+                                <th>
+                                    <div>Action</div>
+                                </th>
+                            </tr>
+                        </thead>                    
+                    <tbody></tbody>
+                </table>
+        </div>
+    </div>
+</div>

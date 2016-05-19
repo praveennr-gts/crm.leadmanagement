@@ -68,7 +68,9 @@ namespace Gabriels.CRM.LeadManagement
         List<KeyValuePair<int, string>> GetServiceProviderCategories();
         List<DripMarketingWorkflow> GetDripMarketingWorkflows(int IdCampaignType = 50);
 
-        List<WorkflowTask> GetDripMarketingCampaignById(int IdCampaign);
+        List<DripMarketingCampaignTask> GetDripMarketingCampaignById(int IdCampaign);
+        List<WorkflowTask> GetDripMarketingWorkflowTasks(int IdDripMarketingWorkflow);
+
         List<ListingSearchCampaign> GetListingSearches();
         //Campaign GetCampaign(int ID);
         ListingSearchCampaign GetListingSearch(int ID);
@@ -192,6 +194,8 @@ namespace Gabriels.CRM.LeadManagement
         List<PrintOrder> GetPrintOrders();
 
         List<KeyValuePair<int, string>> GetPropertyWebsiteThemes();
+
+        DripMarketingWorkflow GetDripMarketingWorkflowById(int IDDripMarketingWorkflow);
     }
 
     

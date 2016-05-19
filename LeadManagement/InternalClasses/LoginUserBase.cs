@@ -615,6 +615,11 @@ namespace Gabriels.CRM.LeadManagement
             return themes;
         }
 
+        public DripMarketingWorkflow GetDripMarketingWorkflowById(int IDDripMarketingWorkflow)
+        {
+            return CampaignController.GetDripMarketingWorkflowById(IDDripMarketingWorkflow, this.Token);
+        }
+
         protected List<AgentInfo> GetAgentsByBrokerEndecaId(string BrokerEndecaId)
         {
 
@@ -1144,9 +1149,14 @@ namespace Gabriels.CRM.LeadManagement
             return ListingController.GetListingsByIds(Ids, this._Website);
         }
 
-        public List<WorkflowTask> GetDripMarketingCampaignById(int IdCampaign)
+        public List<DripMarketingCampaignTask> GetDripMarketingCampaignById(int IdCampaign)
         {
             return CampaignController.GetDripMarketingCampaignById(IdCampaign, this.Token);
+        }
+
+        public List<WorkflowTask> GetDripMarketingWorkflowTasks(int IdDripMarketingWorkflow)
+        {
+            return CampaignController.GetDripMarketingWorkflowTasks(IdDripMarketingWorkflow);
         }
 
         public List<ListingSearchCampaign> GetListingSearches()
@@ -1165,7 +1175,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         public List<DripMarketingWorkflow> GetDripMarketingWorkflows(int IdCampaignType = (int)CampaignType.DripMarketing)
         {
-            return CampaignController.GetDripMarketingWorkflows(IdAccount, IdAccountGroup, IdCampaignType);
+            return CampaignController.GetDripMarketingWorkflows(IdCampaignType, IdAccount, IdAccountGroup, UserType == UserType.Agent ? IdUser : null);
         }
         public List<EventTemplateAssociation> GetEventTemplateAssociations()
         {
@@ -1389,7 +1399,42 @@ namespace Gabriels.CRM.LeadManagement
                                                : "Error Updating Campaign Name",
                                        Data = new {id = Parameters.GetInt("pk")}
                                    };
+                    case PageAction.CreateDripMarketingWorkflow:
+                        int iddripmarketingworkflow =
+                            CampaignController.CreateDripMarketingWorkflow(Parameters.GetString("Name"),
+                                                                           Parameters.GetString("Description"),
+                                                                           Parameters.GetIntOrNull(
+                                                                               "IdDripMarketingWorkflow"), IdAccount,
+                                                                           IdAccountGroup,
+                                                                           UserType == UserType.Agent ? IdUser : null);
 
+                        return new ProcessActionResult { Status = (iddripmarketingworkflow > 0), Data = new { id = iddripmarketingworkflow }, Message = status ? "Success Creating Drip Workflow" : "Error Creating Drip Workflow" };
+                    case PageAction.CreateDripMarketingWorkflowTask:
+                       int idDripMarketingWorkflowTask = CampaignController.CreateDripMarketingWorkflowTask(Token, 
+                                                                           Parameters.GetInt("IdDripMarketingWorkflow"),
+                                                                           Parameters.GetInt("TaskType"),
+                                                                           Parameters.GetInt("DelayInDays"), 
+                                                                           Parameters.GetString("Description"),
+                                                                           Parameters.GetString("Email_Subject"),
+                                                                           Parameters.GetString("Email_Body"),
+                                                                           Parameters.GetString("CalendarEvent_Title"),
+                                                                           Parameters.GetString("CalendarEvent_Description"));
+
+                       return new ProcessActionResult { Status = (idDripMarketingWorkflowTask > 0), Data = new { id = idDripMarketingWorkflowTask }, Message = idDripMarketingWorkflowTask>0 ? "Success Creating Drip Workflow Task" : "Error Creating Drip Workflow Task" };
+                    case PageAction.UpdateDripMarketingWorkflowTask:
+                       bool statusUpdateTask =  CampaignController.UpdateDripMarketingWorkflowTask(Token,
+                                                                           Parameters.GetInt("IdDripMarketingWorkflow"),
+                                                                           Parameters.GetInt("IdDripMarketingWorkflowTask"),
+                                                                           Parameters.GetInt("TaskType"),
+                                                                           Parameters.GetInt("DelayInDays"),
+                                                                           Parameters.GetString("Description"),
+                                                                           Parameters.GetString("Email_Subject"),
+                                                                           Parameters.GetString("Email_Body"),
+                                                                           Parameters.GetString("CalendarEvent_Title"),
+                                                                           Parameters.GetString("CalendarEvent_Description"));
+
+                       return new ProcessActionResult { Status = statusUpdateTask, Data = null, Message = statusUpdateTask ? "Success Updating Drip Workflow Task" : "Error Updating Drip Workflow Task" };
+                
                     case PageAction.UpdateCampaignFrequency:
                         status = CampaignController.UpdateFrequency(Parameters.GetInt("pk"),
                                                                     Convert.ToInt32(Parameters.GetString("value")));
@@ -1733,6 +1778,48 @@ namespace Gabriels.CRM.LeadManagement
                             Message =
                                 (status) ? "" : "Error Updating Campaign"
                         };
+
+                    #endregion
+
+                    #region Case AddDripMarketingCampaignRecipients
+
+                    case PageAction.AddDripMarketingCampaignRecipients:
+                        int dtype = (Parameters.Exists("type")
+                                        ? Parameters.GetInt("type")
+                                        : (int)CampaignType.DripMarketing);
+                        string idleads = Parameters.GetString("idleads");
+                        if (!String.IsNullOrEmpty(idleads))
+                        {
+                            string[] leads = idleads.Split(new char[]{','},StringSplitOptions.RemoveEmptyEntries);
+                            foreach (string idlead in leads)
+                            {
+                                status = CampaignController.AddDripMarketingCampaign(Convert.ToInt32(idlead),
+                                                                                     Parameters.GetInt("dripmarketingworkflow"),
+                                                                                     IdUser,
+                                                                                     Parameters.GetString("StartDate"),
+                                                                                     Parameters.GetString("IdListing"),
+                                                                                     IdAccount,
+                                                                                     IdAccountGroup,
+                                                                                     (UserType == UserType.Broker) ? "" : IdUser,
+                                                                                     dtype);
+                            }
+
+                            return new ProcessActionResult
+                                       {
+                                           Status = status,
+                                           Message =
+                                               (status) ? "" : "Error Adding Some of the selected recipients"
+                                       };
+                        } else
+                        {
+                            return new ProcessActionResult
+                                       {
+                                           Status = false,
+                                           Message = "Error Adding Recipients"
+                                       };
+                        }
+               
+                        
 
                     #endregion
                     #region Case AddDripMarketingCampaign
@@ -2813,6 +2900,12 @@ namespace Gabriels.CRM.LeadManagement
                         return new ProcessActionResult { Status = status, Message = (status) ? "" : "Error deleting deal", Data = null };
                         #endregion
 
+
+                    #region Case RemoveWorkflowTask
+                    case PageAction.RemoveWorkflowTask:
+                        status = CampaignController.RemoveWorkflowTask(this.Token,Parameters.GetInt("idTask"),Parameters.GetInt("idWorkflow"));
+                        return new ProcessActionResult { Status = status, Message = (status) ? "" : "Error removing task", Data = null };
+                    #endregion
                         #region SaveCustomerInfo
                     case PageAction.UpdateCustomerInfo:
 

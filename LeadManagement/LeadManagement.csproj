@@ -585,6 +585,7 @@
     <Content Include="Includes\js\modals\chartwidget-manager.js" />
     <Content Include="Includes\js\modals\contact-manager.js" />
     <Content Include="Includes\js\modals\deal-manager.js" />
+    <Content Include="Includes\js\modals\drip-recipient.js" />
     <Content Include="Includes\js\modals\generate-brochure.js" />
     <Content Include="Includes\js\modals\generate-template.js" />
     <Content Include="Includes\js\modals\listing-notes.js" />
@@ -709,6 +710,8 @@
     <Content Include="Includes\js\views\templatemanagerview.js" />
     <Content Include="Includes\js\views\usermanagerview.js" />
     <Content Include="Includes\js\views\widgetmanagerview.js" />
+    <Content Include="Includes\js\views\workflowdetailview.js" />
+    <Content Include="Includes\js\views\workflowmanagerview.js" />
     <Content Include="Includes\splash\Default%402x~iphone.png" />
     <Content Include="Includes\splash\Default-568h%402x~iphone.png" />
     <Content Include="Includes\splash\Default-Landscape%402x~ipad.png" />
@@ -776,7 +779,9 @@
     <Content Include="Includes\templates\modals\modal-add-deal.txt" />
     <Content Include="Includes\templates\modals\modal-add-drip.txt" />
     <Content Include="Includes\templates\modals\modal-add-event.txt" />
+    <Content Include="Includes\templates\modals\modal-workflowtask.txt" />
     <Content Include="Includes\templates\modals\modal-approve-reject.txt" />
+    <Content Include="Includes\templates\modals\modal-create-workflow.txt" />
     <Content Include="Includes\templates\modals\modal-delete.txt" />
     <Content Include="Includes\templates\modals\modal-edit-content.txt" />
     <Content Include="Includes\templates\modals\modal-listing-enhancement.txt" />
@@ -833,6 +838,7 @@
     <Content Include="Includes\templates\modals\modal-upload.txt" />
     <Content Include="Includes\templates\modals\modal-verify-password.txt" />
     <Content Include="Includes\templates\modals\wizard-drip-email-new.txt" />
+    <Content Include="Includes\templates\modals\wizard-drip-recipients.txt" />
     <Content Include="Includes\templates\modals\wizard-filter-listings.txt" />
     <Content Include="Includes\templates\modals\wizard-listing-picker.txt" />
     <Content Include="Includes\templates\offlinelistingmanager.txt" />
@@ -904,6 +910,8 @@
     <Content Include="Includes\templates\vendordetail.txt" />
     <Content Include="Includes\templates\vendormanager.txt" />
     <Content Include="Includes\templates\widgetmanager.txt" />
+    <Content Include="Includes\templates\workflowdetail.txt" />
+    <Content Include="Includes\templates\workflowmanager.txt" />
     <Content Include="sso.aspx" />
     <Content Include="Web.config">
       <SubType>Designer</SubType>

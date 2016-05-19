@@ -268,7 +268,16 @@
         UpdatePrintOrderStatus,
         UpdateDripEmailStatus,
         DeleteTeam,
-        GetCampaignSocialCounts
+        GetCampaignSocialCounts,
+        
+        CreateDripMarketingWorkflow,
+        CreateDripMarketingWorkflowTask,
+        GetWorkflowTasks,
+        RemoveWorkflowTask,
+        GetWorkflowById,
+        UpdateDripMarketingWorkflowTask,
+        GetWizardRecipient,
+        AddDripMarketingCampaignRecipients
     }
 
     

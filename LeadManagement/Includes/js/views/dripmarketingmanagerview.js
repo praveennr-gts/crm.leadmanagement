@@ -188,7 +188,7 @@
                                     dripEmailDetails["Body"] = wf.DripEmail_Body;
                                     dripEmailDetails["Subject"] = wf.DripEmail_Subject;
                                     dripEmailDetails["ProcessStatus"] = wf.DripEmail_ProcessStatus;
-                                    dripEmailDetails["IdEmailTemplate"] = wf.Email_IdEmailTemplate;
+                                    //dripEmailDetails["IdEmailTemplate"] = wf.Email_IdEmailTemplate;
                                     break;
                                 }
                             case 20:
@@ -241,7 +241,7 @@
                             "name": name,
                             "description": description,
                             "date": date,
-                            "idemailtemplate": wf.Email_IdEmailTemplate,
+                            //"idemailtemplate": wf.Email_IdEmailTemplate,
                             "dripEmailDetails": dripEmailDetails,
                             "calendarEventDetails": calendarEventDetails
                         });

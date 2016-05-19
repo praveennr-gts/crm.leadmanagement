@@ -308,7 +308,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                 generateTemplate();
             });
         },
-        generateTemplate: function () {
+       generateTemplate: function () {
 
             var PipelineTypeEnum = { "ACTIVE": 1, "OFFLINE": 4 };
             /*var listingTemplateSections = [{ Key: "Listings", Value: "Listings", Type: PipelineTypeEnum.ACTIVE },
@@ -433,7 +433,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             api.getTemplates({ Type: EmailTemplateTypeEnum.LISTINGS }, function (response) {
 
                 if (response.Status) {
-                    var modal = UIManager.loadModal('modal-generate-template',
+                    var modal = UIManager.loadModal('modal-generate-template-new',
                         { "title": "Generate Listings Template", templates: response.Data.templates, sections: listingTemplateSections },
                         { Template: "", Name: "Active Listings - " + getTodayDate() }, function (formData, modalComplete) {
                             var params = $.extend({}, getids(), formData);
@@ -510,6 +510,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
 
             });
         },
+        
         filterCallback: function (selectedFilters) {
             //console.log($.extend({}, { sourcecode: 'in filter callback 1' }, selectedFilters));
             var formDataFilters = {};

@@ -68,7 +68,7 @@ namespace LeadManagement.Includes.ajax
                 #region GetWorkflowData
                 case PageAction.GetWorkflowData:
                     {
-                        List<WorkflowTask> tasks = curLoginUser.GetDripMarketingCampaignById(ActionParameters.GetInt("idcampaign"));
+                        List<DripMarketingCampaignTask> tasks = curLoginUser.GetDripMarketingCampaignById(ActionParameters.GetInt("idcampaign"));
                         actionResult = new ProcessActionResult { Status = true, Data = new { workflowdata = tasks.ToArray() } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
@@ -86,6 +86,29 @@ namespace LeadManagement.Includes.ajax
                         actionResult = new ProcessActionResult {Status = true, Data = new {workflows = workflows}};
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                          break;
+                    }
+                #endregion
+                #region GetWorkflowById
+                case PageAction.GetWorkflowById:
+                    {
+
+                        int idDripMarketingWorkflow = ActionParameters.GetInt("id");
+                        DripMarketingWorkflow workflow =
+                           curLoginUser.GetDripMarketingWorkflowById(idDripMarketingWorkflow);
+                        bool status = (workflow != null);
+                        actionResult = new ProcessActionResult { Status = status, Data = new { workflow = workflow } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                #endregion
+                #region GetWorkflowTasks
+                case PageAction.GetWorkflowTasks:
+                    {
+                        int idDripMarketingWorkflow = ActionParameters.GetInt("id");
+                        List<WorkflowTask> workflowTasks = curLoginUser.GetDripMarketingWorkflowTasks(idDripMarketingWorkflow);
+                        actionResult = new ProcessActionResult { Status = true, Data = new { workflowTasks = workflowTasks } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
                     }
                 #endregion
                 #region Detail
@@ -108,7 +131,6 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetMassEmailReciepientGroups:
                     {
                         CampaignReciepientGroups campaign = curLoginUser.GetMassEmailReciepientGroups(ActionParameters.GetInt("idcampaign"));
-
                         List<KeyValuePair<int, string>> contactsInfo = new List<KeyValuePair<int, string>>();
                         if (campaign != null){
                             
@@ -248,12 +270,17 @@ namespace LeadManagement.Includes.ajax
                     
                 case PageAction.AddLeadCampaign:
                 case PageAction.AddDripMarketingCampaign:
+                case PageAction.AddDripMarketingCampaignRecipients:
                 case PageAction.UpdateDripMarketingCampaign:
                 case PageAction.UpdateLeadCampaign:
                 case PageAction.UpdateCampaignFilters:
                 case PageAction.UpdateCampaignStatus:
                 case PageAction.UpdateCampaignFrequency:
                 case PageAction.UpdateCampaignName:
+                case PageAction.CreateDripMarketingWorkflow:
+                //case PageAction.CreateDripMarketingWorkflowTask:
+                //case PageAction.UpdateDripMarketingWorkflowTask:
+                case PageAction.RemoveWorkflowTask:
                     {
                         actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(actionResult);

@@ -118,65 +118,63 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
             "click #btn_test": "testZillowConnect"//"testCustomSqlType"
 
         },
-        //        testZillowConnect: function () {
-        //            var contact = {
-        //                "Source": "zillow",
-        //                "ContactMessage":
-        //                {
-        //                    "ContactInfo":
-        //                        {
-        //                            "PartnerAgentIdentifier": "acutter@grouponesir.com",
-        //                            "ZillowAgentID": "xgfef23423",
-        //                            "ClientGUID": "43523454",
-        //                            "ContactName": "Richard Homebuyer",
-        //                            "ContactPhone": "949-555-3434",
-        //                            "ContactEmail": "richard.homebuyer@gmail.com",
-        //                            "ContactMessage": "I am interested in the home at 321 Main Street",
-        //                            "ContactDateTime": "2013-02-12T19:20:30+01:00",
-        //                            "ZillowAgentProfileURL": "",
-        //                            "ZillowAgentWebsiteURL": "http://www.hello.com",
-        //                            "Brokerage": "ABC Broker",
-        //                            "CommunicationGUID": "123123123123",
-        //                            "Test": false,
-        //                            "Update": false
-        //                        },
-        //                    "PropertyInfo":
-        //                        {
-        //                            "ZillowPropertyURL": "http://www.zillow.com/homedetails/2226-W-DouglasAve-Wichita-KS-67203/77336855_zpid/",
-        //                            "MLSNumber": "241434",
-        //                            "StreetAddress": "321 Main Street",
-        //                            "City": "Irvine",
-        //                            "State": "CA",
-        //                            "Zip": "92691",
-        //                            "Beds": "3",
-        //                            "Baths": "1.5",
-        //                            "ListingPrice": "499500",
-        //                            "ListingStatus": "For Sale",
-        //                            "PhotoURL": "http://www.zillow.com/photos/45443543543.jpg"
-        //                        },
-        //                    "SearchCriteria":
-        //                        {
-        //                            "City": "Irvine",
-        //                            "State": "CA",
-        //                            "Zip": "92691",
-        //                            "MinBeds": 1,
-        //                            "MinBaths": 1,
-        //                            "MinPrice": 300000,
-        //                            "MaxPrice": 500000,
-        //                            "MinSqFt": 1600,
-        //                            "MaxSqFt": 2000,
-        //                            "MinLotSize": 4000,
-        //                            "MaxLotSize": 7000,
-        //                            "MinYearBuilt": 1965,
-        //                            "MaxYearBuilt": null,
-        //                            "PropertyTypes": "SingleFamily,CondoApartment"
-        //                        }
-        //                }
-        //            };
-        //            api.apiUpload({}, contact, function (data) {
-        //                console.log(data);
-        //            });
-        //        },
+        testZillowConnect: function () {
+            var contact =
+                        { "Message":
+                            {
+                                "Source": "zillow",
+                                "ContactMessage": {
+                                    "ContactInfo": {
+                                        "Test": true,
+                                        "PartnerAgentIdentifier": "pmvyusdakd33.1.zillow.1kxddu9@leads.easyfeeds.com",
+                                        "ZillowAgentID": "X1-ZUz1ci9bfrn5zd_at3ii",
+                                        "ZillowAgentProfileURL": "",
+                                        "ClientGUID": "0",
+                                        "ContactName": "monica roquitte",
+                                        "ContactPhone": "(917) 620-4856",
+                                        "ContactEmail": "mr2468@gmail.com",
+                                        "ContactMessage": "My housing needs have recently changed and I am actively looking for a new place to live.",
+                                        "ContactDateTime": "2016-05-13T12:00:21.326-07:00",
+                                        "Brokerage": "SIR",
+                                        "CommunicationGUID": "0",
+                                        "Update": false
+                                    },
+                                    "SearchCriteria": {
+                                        "City": "New Hope",
+                                        "State": "PA",
+                                        "ZIP": null,
+                                        "MinBeds": "3",
+                                        "MinBaths": "0",
+                                        "MinPrice": "0",
+                                        "MaxPrice": "0",
+                                        "MinSqFt": "0",
+                                        "MaxSqFt": "0",
+                                        "MinLotSize": "0",
+                                        "MaxLotSize": "0",
+                                        "MinYearBuilt": "0",
+                                        "MaxYearBuilt": "0",
+                                        "PropertyTypes": "CondoApartment, Manufactured, MultiFamily, SingleFamily"
+                                    },
+                                    "PropertyInfo": {
+                                        "ZillowPropertyURL": "http://www.zillow.com/homedetails/67540212_zpid",
+                                        "MLSNumber": "6789978",
+                                        "StreetAddress": "314 N Union St , Lambertville, NJ 08530-1508",
+                                        "City": "Lambertville",
+                                        "State": "NJ",
+                                        "Zip": "08530",
+                                        "Beds": "3",
+                                        "Baths": "2.5",
+                                        "ListingPrice": "2750",
+                                        "ListingStatus": "For Rent",
+                                        "PhotoURL": "http://photos3.zillowstatic.com/p_a/ISl20se47dstbg0000000000.jpg"
+                                    }
+                                }
+                            }
+                        };
+            api.apiUpload({}, contact, function (data) {
+                console.log(data);
+            });
+        },
         //        testCustomSqlType: function () {
         //            api.testTableValueParam(function(response) {
         //                console.log(response);

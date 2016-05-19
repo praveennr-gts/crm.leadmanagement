@@ -102,7 +102,7 @@ namespace LeadManagement.Includes.ajax
                 #region GetEmailRecipientsCount
                 case PageAction.GetEmailRecipientsCount:
                     {
-                        
+                        String contactType = ActionParameters.GetString("contactType");
                         String idcontacts = ActionParameters.GetString("idcontacts");
                         String idstatusgroups = ActionParameters.GetString("idstatusgroups");
                         String idtaggroups = ActionParameters.GetString("idtaggroups");
