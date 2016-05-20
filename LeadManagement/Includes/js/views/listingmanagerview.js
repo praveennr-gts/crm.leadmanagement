@@ -433,7 +433,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             api.getTemplates({ Type: EmailTemplateTypeEnum.LISTINGS }, function (response) {
 
                 if (response.Status) {
-                    var modal = UIManager.loadModal('modal-generate-template-new',
+                    var modal = UIManager.loadModal('modal-generate-template',
                         { "title": "Generate Listings Template", templates: response.Data.templates, sections: listingTemplateSections },
                         { Template: "", Name: "Active Listings - " + getTodayDate() }, function (formData, modalComplete) {
                             var params = $.extend({}, getids(), formData);
