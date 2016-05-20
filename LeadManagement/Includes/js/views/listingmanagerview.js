@@ -308,7 +308,8 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                 generateTemplate();
             });
         },
-       generateTemplate: function () {
+
+        generateTemplate: function () {
 
             var PipelineTypeEnum = { "ACTIVE": 1, "OFFLINE": 4 };
             /*var listingTemplateSections = [{ Key: "Listings", Value: "Listings", Type: PipelineTypeEnum.ACTIVE },
@@ -326,9 +327,11 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             ];*/
 
             var listingTemplateSections = api.getViewCache("listingTemplateSections");
-
-            var showListingTemplateSections = function (sections) {
-                sections = sections || "Listings";
+            
+            var showListingTemplateSections = function (templateSection, reload) {
+                
+                var selected = $("[name=Template]").find("option:selected");
+                sections = selected.data("sections") || "Listings";
                 var selectedTemplateSections = [];
 
                 if (sections) {
@@ -336,21 +339,25 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                         return $.inArray(s.Value, sections.split(",")) > -1;
                     });
                 }
-                $(".section-listings > div").hide();
-                $("#listingSection > option").hide();
+                $(".listingSection > option").hide();
 
-                $.each(listingTemplateSections, function (i, templateSection) {
-
-                    var section = templateSection.Value;
+                $.each(listingTemplateSections, function (i, templateS) {
+                    var section = templateS.Value;
                     if ($.inArray(section, sections.split(",")) > -1) {
-                        $("[data-section='" + section + "']").show();
-                        $("#listingSection option[value='" + section + "']").show();
+                        $(".listingSection option[value='" + section + "']").show();
                         $.uniform.update();
                     }
-
                 });
-                $("#listingSection").val(selectedTemplateSections[0].Value);
-                $.uniform.update();
+                if (templateSection) {
+                    $("#templateListings > tbody .listingSection").last().val(templateSection.val());
+                    $.uniform.update();
+                }
+                if(reload) {
+                    $(".listingSection").val(selectedTemplateSections[0].Value);
+                    $.uniform.update();
+                }
+                
+               
             };
 
             var getids = function () {
@@ -359,68 +366,59 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                 $.each(listingTemplateSections, function (ind, templateSection) {
                     var ids = [];
                     var section = templateSection.Value;
-                    var sectionEle = $("div[data-section='" + section + "']");
-                    var type = sectionEle.data("type");
-                    if (sectionEle.is(':visible')) {
-                        //if control is visible
-                        $.each(sectionEle.find(".tagsinput > span"), function (i, listing) {
-
-                            var idListing = $(listing).data("id");
-
-                            ids.push($(listing).data("id"));
+                    $("#templateListings > tbody .listingSection").each(function () {
+                        var listing = $(this);
+                        var type = $(this).data("type");
+                        var idListing = listing.data("idlisting");
+                        if ($(this).val() == section) {
+                            ids.push(idListing);
                             if (type != PipelineTypeEnum.OFFLINE) {
                                 if (uniqueIds.indexOf(idListing) == -1)
                                     uniqueIds.push(idListing);
                             }
-
-                        });
+                        }
                         if (ids.length) sections[section] = ids.join(",");
-                    }
+                    });
+
                 });
                 sections["idlistings"] = uniqueIds.join("|");
                 return sections;
             };
 
-            var listingEle = function (listing) {
-                var remove = $("<a/>");
-                remove.addClass("remove");
-                remove.html(" <span><i class='icon-remove-sign'></i></span>");
-
-                var ele = $("<span/>").data("id", listing.IdListing);
-                ele.addClass("tag mls");
-                var displayValue = listing.IdMLS + ": " + (listing.AddressFormatted ? listing.AddressFormatted : listing.AddrDisplay);
-                ele.html(displayValue);
-                ele.append(remove);
-                return ele;
+            var renderListingEle = function (listing) {
+                listing["sections"] = api.getViewCache("listingTemplateSections");
+                listing["DisplayTitle"] = listing.IdMLS + ": " + (listing.AddressFormatted ? listing.AddressFormatted : listing.AddrDisplay);
+                var html = UIManager.getTemplate({ path: "misc/", template: "templatelisting", data: { listing: listing} });
+                return html;
             };
 
-            var lookupListings = function (mlsIds) {
+            var lookupListings = function (mlsIds, templateSection) {
                 var values = [];
                 if (mlsIds.indexOf(",") > 0) {
                     values = mlsIds.split(",");
                 } else
                     values.push(mlsIds);
 
-                var section = $("#listingSection").val();
-                var sectionEle = $("div[data-section='" + section + "']");
-                var type = sectionEle.data("type");
+                var type = 1;
+                if (templateSection) {
+                    type = templateSection.data("type");
+                }
 
                 $.each(values, function (ind, v) {
+
                     api.getListingByMLSId({ idmls: v, pipeline: type }, function (data) {
                         if (data.Status) {
                             var listing = data.Data.listing;
-                            var txt = $("#mls").val();
-                            if (txt.indexOf(",") > 0) {
-                                $("#mls").val(txt.split(",").filter(function (t) {
-                                    return t != v;
-                                }).join(","));
-                            } else {
-                                $("#mls").val('');
+                            //TODO - QUESTION: now we allow duplicates because the same listing can end up in different sections?
+                            
+                            $("#templateListings > tbody").append(renderListingEle(listing));
+                            if (templateSection) {
+                                showListingTemplateSections(templateSection, false);
+                            }else {
+                                showListingTemplateSections(null, true);
                             }
-
-                            listing["TemplateSection"] = $("#listingSection").val();
-                            var sectionListings = $("[data-section='" + section + "']").find(".tagsinput");
-                            sectionListings.append(listingEle(listing));
+                            $(".uniform").uniform();
+                           
                         } else {
                             $("#mls").val('');
                         }
@@ -444,42 +442,49 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                                 }
                             });
                         });
+                    modal.find("#templateListings > tbody").html("");
                     if (api.getViewCache("selectedListingIds").length) {
                         $.each(api.getViewCache("selectedListingIds"), function (ind, id) {
                             api.getListing({ idlisting: id }, function (data) {
                                 if (data.Status) {
                                     var listing = data.Data.listing;
-                                    listing["TemplateSection"] = $("#listingSection").val();
-                                    var sectionListings = modal.find("[data-section='Listings'] .tagsinput");
-                                    sectionListings.append(listingEle(listing));
+                                    $("#templateListings > tbody").append(renderListingEle(listing));
+                                    $(".uniform").uniform();
+                                    showListingTemplateSections(null, true);
                                 }
                             });
                         });
 
                     }
 
-                    showListingTemplateSections();
-
-
                     if (!modal.loaded) {
                         modal.find("[name='Template']").on("change", function () {
                             $("#Template").validationEngine('hide');
                             var selected = $(this).find("option:selected");
                             modal.find("[name='Name']").val(selected.text() + " - " + getTodayDate());
-                            showListingTemplateSections(selected.data("sections"));
+                            showListingTemplateSections(null, true);
+                            
                         });
                         modal.on("click", ".btn-add-listing", function () {
-                            lookupListings($("#mls").val());
+                            var section = $("#addNewListing .listingSection").find("option:selected");
+                            lookupListings($("#mls").val(), section);
+                            $('#templateListings > tfoot .listingSection').val(section);
+                            $("#mls").val("");
+                            $.uniform.update();
                         });
                         modal.on("keypress", "#mls", function (e) {
                             if (e.which == 13 || e.keyCode == 13) {
-                                lookupListings(this.value);
+                                var section = $("#addNewListing .listingSection").find("option:selected");
+                                lookupListings(this.value, section);
+                                $('#templateListings > tfoot .listingSection').val(section);
+                                $("#mls").val("");
+                                $.uniform.update();
                                 e.preventDefault();
                                 return false;
                             }
                         });
                         modal.on("click", ".remove", function (e) {
-                            var ele = $(e.currentTarget).parent();
+                            var ele = $(e.currentTarget).parents("tr");
                             ele.remove();
                         });
 
@@ -501,6 +506,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
 
                             });
                         });
+
                     }
 
                     modal.find(".tagsinput").html("").sortable({ forcePlaceholderSize: true }).disableSelection();
@@ -510,7 +516,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
 
             });
         },
-        
+
         filterCallback: function (selectedFilters) {
             //console.log($.extend({}, { sourcecode: 'in filter callback 1' }, selectedFilters));
             var formDataFilters = {};

@@ -20,19 +20,45 @@
                         <label>Template Name:</label>
                         <input type="text" name="Name" />
                     </div>
-				
-                    <div class="formgroup">
+				    <div class="box-content">
+				        <div >
+				            <label>Listings:</label>
+				            <table class="dataTable table-normal" id="templateListings" >
+				                <tbody>
+				                </tbody>
+				                <tfoot>
+				                    <tr class="datarow" id="addNewListing">
+				                        <!--td><div /></td-->
+				                        <td><input type="text" id="mls" placeholder="Enter MLS Ids" style="width: 50%;" /></td>
+				                        <td>
+				                            <div>
+				                                <select class="uniform listingSection" >
+				                                    {{#sections}}
+				                                    <option value="{{Value}}" data-type="{{Type}}">{{Key}}</option>
+				                                    {{/sections}}
+				                                </select>      
+				                            </div>
+				                        </td>
+				                        <td><center><div><a class="btn-add-listing"> <span><i class='icon-plus' style="color: #8cc079;"></i></span></a></div></center></td>
+				                    </tr>
+				                </tfoot>
+				            </table>    
+				        </div>
+                    </div>  
+
+                    <!--div class="formgroup">
                         <label>Template Listing Sections:</label>
                         <div class="row" style="padding-bottom:10px;">
                             <div class="col-lg-6">
-                                <select class="uniform" id="listingSection">
+                                <select class="uniform" id="listingSection" >
                                     {{#sections}}
-										<option value="{{Value}}">{{Key}}</option>
-									{{/sections}}
+                                        <option value="{{Value}}">{{Key}}</option>
+                                    {{/sections}}
                                 </select>
                             </div>
+                            
                             <div class="col-lg-6">
-                                <input type="text" id="mls" placeholder="Enter MLS Ids"   style="width: 85%;"/>
+                                <input type="text" id="mls" placeholder="Enter MLS Ids"   style="width: 50%;"/>
 								<button class="btn btn-blue btn-add-listing" >Add</button>                               
                             </div>
                         </div>
@@ -44,12 +70,12 @@
                             </div>
 							{{/sections}}
                         </div>
-                    </div>
+                    </div-->
                 </form>
                 
             </div>
             <div class="modal-footer">
-                <button class="btn btn-gold btn-preview" >Preview<span/></button>
+                <button class="btn btn-gold btn-preview" style="float:left;">Preview<span/></button>
                 <button class="btn btn-default" data-dismiss="modal">Cancel</button>
                 <button class="btn btn-blue btn-submit btn-once">Generate</button>
             </div>

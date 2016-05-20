@@ -1,0 +1,18 @@
+﻿{{#listing}}
+<tr class="datarow">
+    <td width="60%"><div>{{DisplayTitle}}</div></td>
+    <td>
+        <div>
+            <select class="uniform listingSection" data-idlisting="{{IdListing}}">
+                {{#sections}}
+                
+                <option value="{{Value}}" data-type="{{Type}}" "{{Selected}}" >{{Key}}</option>
+               
+                {{/sections}}
+            </select>      
+        </div>
+    </td>
+    <td><center><div><a class="remove"> <span data-id="{{IdListing}}"><i class='icon-remove-sign' style="color: #c75d5d;"></i></span></a></div></center></td>
+</tr>
+{{/listing}}
+

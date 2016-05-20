@@ -773,6 +773,7 @@
     <Content Include="Includes\templates\misc\printshowings.txt" />
     <Content Include="Includes\templates\misc\recommendedlistings.txt" />
     <Content Include="Includes\templates\misc\serviceprovider.txt" />
+    <Content Include="Includes\templates\misc\templatelisting.txt" />
     <Content Include="Includes\templates\modals\modal-activity.txt" />
     <Content Include="Includes\templates\modals\modal-add-commission.txt" />
     <Content Include="Includes\templates\modals\modal-add-contact.txt" />
