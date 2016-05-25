@@ -277,7 +277,8 @@
         GetWorkflowById,
         UpdateDripMarketingWorkflowTask,
         GetWizardRecipient,
-        AddDripMarketingCampaignRecipients
+        AddDripMarketingCampaignRecipients,
+        DeleteContacts
     }
 
     

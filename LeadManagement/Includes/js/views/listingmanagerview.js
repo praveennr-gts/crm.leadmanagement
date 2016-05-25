@@ -188,7 +188,12 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
 
             $("#myListings table").DataTable().order([8, 'desc']).draw();
             UIManager.formatView(this);
+
+           
+            //myListings.column(n).visible(false);
+           
             api.getViewCache("addon").hideActionColumn(options["id"], 9, myListings);
+            
             var onResize = function () { UIManager.resizeTables(myListings, [1, 4, 5, 6, 7, 8]); };
             $(window).bind("resize", onResize);
 

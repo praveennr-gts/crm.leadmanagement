@@ -105,6 +105,7 @@ namespace LeadManagement.Includes.ajax{
                     case PageAction.MoveContactGroup:
                     case PageAction.UpdateContact:
                     case PageAction.DeleteContact:
+                    case PageAction.DeleteContacts:
                     case PageAction.DeleteContactGroup:
                     case PageAction.AddContactGroup:
                     case PageAction.ConvertContactToLead:

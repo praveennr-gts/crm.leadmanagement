@@ -359,6 +359,10 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/contacts.aspx", "DeleteContact", params, callback);
     };
+    api.deleteContacts = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/contacts.aspx", "DeleteContacts", params, callback);
+    };
 
     api.convertContactToLead = function (formData, callback) {
         var params = $.extend({}, formData);

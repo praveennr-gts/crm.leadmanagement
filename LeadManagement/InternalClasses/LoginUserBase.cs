@@ -2181,6 +2181,24 @@ namespace Gabriels.CRM.LeadManagement
                                    };
 
                         #endregion
+                    #region Case Delete Contacts
+
+                    case PageAction.DeleteContacts:
+                        string[] contacts = Parameters.GetString("idcontacts").Contains(",") ? 
+                            Parameters.GetString("idcontacts").Split(new string[] { "," }, StringSplitOptions.RemoveEmptyEntries) :
+                            new string[] { Parameters.GetString("idcontacts")};
+                        bool statusDeleteContacts = true;
+                        foreach(string c in contacts)
+                        {
+                            statusDeleteContacts = ContactController.DeleteContact(Convert.ToInt32(c));
+                        }
+                        return new ProcessActionResult
+                        {
+                            Status = statusDeleteContacts,
+                            Message = (statusDeleteContacts) ? "Contacts have been deleted" : "Error deleting some contacts"
+                        };
+
+                    #endregion
 
                         #region Case Add RecurringEvent
 

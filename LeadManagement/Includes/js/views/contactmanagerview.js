@@ -42,7 +42,7 @@
             var loadRowData = $.proxy(this.loadRowData, this);
             var clearContact = $.proxy(this.clearContact, this);
             var moveGroup = $.proxy(this.moveGroup, this);
-
+            var deleteContact = $.proxy(this.deleteContact, this);
             var populateTags = $.proxy(this.populateTags, this);
 
             //UIManager.loadModal('modal-contactgroup', { "title": "Edit Groups" });
@@ -135,7 +135,8 @@
 
             $("#myContacts .dataTables_length").before('<div id="tableFilter" class="clearfix"><input type="text" placeholder="Search" /></div>');
             $("#myContacts .dataTables_length").before('<div id="contactGroups" class="clearfix"><label>Group:</label></div>' +
-                '<div id="moveGroup" class="clearfix"><label class="disabled">Move to:</label></div>');
+                '<div id="moveGroup" class="clearfix"><label class="disabled">Move to:</label></div>' +
+                '<div id="deleteContact" class="clearfix"><button class="btn btn-red disabled" style="margin-top: 2px;padding-bottom: 5px;"><i class="icon-trash"></i></button></div>');
             $("#myContacts .dataTables_length").before('<div id="tableTagFilter" class="clearfix"><input type="hidden" style="width:200px;" /></div>');
 
             if (options.UserDetail.UserType !== "Agent" || config.allowAgentAccessBrokerContacts == true) {
@@ -299,6 +300,10 @@
                 moveGroup(IdContactGroup);
             });
 
+            $("#deleteContact").on("click.deleteContact", function () {
+                deleteContact();
+            });
+
             $("#myContacts").on("page", "table", function (eve, obj) {
                 clearContact(eve, obj);
             });
@@ -363,7 +368,7 @@
             /* Filter Groups */
 
             $("#contactGroups").on('click.filterGroup', 'li', function () {
-               
+
                 var contactGroups = $("#contactGroups");
                 var title = $.trim(contactGroups.find(".title").text());
                 var status = $(this).find("a").data("status");
@@ -494,8 +499,36 @@
             $("th:eq(0)", obj.nthead).find("input").prop("checked", false);
             $("#moveGroup").children("label").addClass("disabled");
             $("#moveGroup").find(".dropdown-toggle").addClass("disabled");
+            $("#deleteContact").find(".btn-red").addClass("disabled");
         },
+        deleteContact: function () {
+            var myTable = $("#myContacts table").DataTable();
+            console.log(api.getViewCache("selectedContacts"));
+            var ids = api.getViewCache("selectedContacts").map(function (item) { return item["id"]; });
+            //var names = api.getViewCache("selectedContacts").map(function (item) { return item["name"]; });
+            var params = $.extend({}, { "IdContacts": ids.join(",") });
 
+            var callback = $.proxy(function () {
+                api.setViewCache("selectedContacts", []);
+                this.updateCount();
+            }, this);
+
+            var modal = UIManager.loadModal('modal-delete', { "title": "Delete Contacts", prompt: "Delete " + ids.length + " user contacts?" }, {},
+                function (formData, modalComplete) {
+                    api.deleteContacts(params, function (result) {
+                        modalComplete(result);
+                        if (result.Status) {
+                            myTable.rows('.selected').remove().draw();
+                            $("#btn_checkAll").prop("checked", false).trigger("change");
+                            callback();
+
+                        }
+                    });
+                }
+            );
+            modal.modal("show");
+
+        },
         moveGroup: function (IdContactGroup) {
             var myTable = $("#myContacts table").DataTable();
 
@@ -780,17 +813,19 @@
             var oTable = this.$("#myContacts table").DataTable();
             var eleCheck = e.currentTarget;
             var tr = $(eleCheck).closest("tr");
+
             var rowIndex = oTable.row(tr).index();
             var id = eleCheck.id;
 
             if (eleCheck.checked) {
                 api.getViewCache("selectedContacts").push({ ind: rowIndex, id: id });
+                tr.addClass("selected");
             }
             else {
                 api.setViewCache("selectedContacts", $.grep(api.getViewCache("selectedContacts"), function (value) {
                     return value.id != id;
                 }));
-
+                tr.removeClass("selected");
             }
             this.updateCount();
         },
@@ -798,7 +833,6 @@
         toggleCheckAll: function (e) {
             var eleCheck = e.currentTarget;
             api.setViewCache("selectedContacts", []);
-
             $(".icheck").prop("checked", eleCheck.checked).trigger("change");
             this.updateCount();
         },
@@ -806,9 +840,11 @@
         updateCount: function () {
             if (api.getViewCache("selectedContacts").length > 0) {
                 $("#moveGroup").find(".disabled").removeClass("disabled");
+                $("#deleteContact").find(".disabled").removeClass("disabled");
             } else {
                 $("#moveGroup").children("label").addClass("disabled");
                 $("#moveGroup").find(".dropdown-toggle").addClass("disabled");
+                $("#deleteContact").find(".btn-red").addClass("disabled");
             }
         },
 
