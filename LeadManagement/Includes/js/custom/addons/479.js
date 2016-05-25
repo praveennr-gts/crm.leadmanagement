@@ -3,7 +3,10 @@
     var templatemanagerview = {};
     var contactmanagerview = {};
     var listingdetailview = {};
-
+    var leadmanagerview = {};
+    leadmanagerview.getLeadDetailLinkTarget = function() {
+        return "_blank";
+    };
     //LISTINGDETAIL
     listingdetailview.parseRawData = function () {
         var rawData = api.getViewCache("rawData");
@@ -61,6 +64,7 @@
         dashboardview: dashboardview,
         templatemanagerview: templatemanagerview,
         contactmanagerview: contactmanagerview,
-        listingdetailview: listingdetailview
+        listingdetailview: listingdetailview,
+        leadmanagerview: leadmanagerview
     };
 });

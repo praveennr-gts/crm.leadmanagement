@@ -182,8 +182,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                                 tag += " <label class='tip label label-default' title='" + pt.Value + "'>" + pt.ShortValue + "</label> ";
                             });
                         }
+                        var target = api.getViewCache("addon").getLeadDetailLinkTarget();
 
-                        $('td:eq(0)', nRow).html('<a href="/LeadDetail/' + aData.IdLead + '"  class="btn-lead-detail" data-id="' + aData.IdLead + '">' + (aData.Name ? aData.Name : "[no name]") + '</a>' + flag + tag + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
+                        $('td:eq(0)', nRow).html('<a target = "' + target + '" href="/LeadDetail/' + aData.IdLead + '"  class="btn-lead-detail" data-id="' + aData.IdLead + '">' + (aData.Name ? aData.Name : "[no name]") + '</a>' + flag + tag + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
 
                         $('td:eq(1)', nRow).html(displayPhoneFormatter(aData.Phone));
                         var actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.IdAgent, isMobile: false}] };
@@ -382,7 +383,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     if ($("#agents").find("input").select2("val") !== 0) $("#agents").find("input").select2("val", api.getViewCache("agentIdUser"));
 
                     if ($("#contactTags").find("input").select2("val") !== 0) $("#contactTags").find("input").select2("val", "");
-                    
+
                     api.getViewCache("addon").resetCustomFilters();
                     oTable.columns().search("").draw();
                 });
@@ -877,7 +878,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 api.getPortfolioUsers({ recordoffset: offset }, function (result) {
                     var users = result.Data.Users || [];
                     var showUsers = result.Data.TotalCount.length === 0 ? false : true;
-
                     var template = "#tpl_portfolio_users";
                     var html = Mustache.render($(template).html(), { User: users, showUsers: showUsers });
                     modal.find("#myPortfolioUsers").html(html);
@@ -1088,7 +1088,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
             navigateToDetail: function (e) {
                 var id = $(e.currentTarget).data("id");
                 if (e.ctrlKey && !config.isMobile) return false;
-                UIManager.navigateTo("LeadDetail", { id: id }, e.ctrlKey);
+                UIManager.navigateTo("LeadDetail", { id: id }, e.ctrlKey || api.getViewCache("addon").getLeadDetailLinkTarget()=="_blank");
             },
 
             makeCall: function (e) {

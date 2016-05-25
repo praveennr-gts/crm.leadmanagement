@@ -120,6 +120,9 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                     $("#leadFlag").find("select").val("");
                     $.uniform.update();
                 }
+            },
+            getLeadDetailLinkTarget: function () {
+                return "_self";
             }
         },
         leaddetailview: {
