@@ -3,7 +3,7 @@
     var leadmanagerview = {};
     //LEADMANAGER
     leadmanagerview.sortDefaultByLeadStatus = function () {
-        $("#myLeads table").DataTable().order([10, 'asc']).draw();
+        $("#myLeads table").DataTable().order([11, 'asc']).draw();
     };
     /*leadmanagerview.appendCustomFilterControls = function (leadsTableHeader, oTable) {
     leadsTableHeader.append('<div id="referralAgent" class="clearfix"><input type="hidden"/></div>');
@@ -89,16 +89,17 @@
     };
 
     leadmanagerview.hideLeadTableColumns = function (hideAgentColumn, oTable) {
-        if (hideAgentColumn) oTable.column(4).visible(false); // hide agent column for agent login
-        oTable.column(7).visible(false); //Tag
-        oTable.column(8).visible(false); //LeadType
-        oTable.column(9).visible(false); //Flag
-        oTable.column(10).visible(false); //LeadStatus
-        oTable.column(11).visible(false); //Country
-        oTable.column(12).visible(false); //ReferralAgent
+        if (hideAgentColumn) oTable.column(5).visible(false); // hide agent column for agent login
+        oTable.column(8).visible(false); //Tag
+        oTable.column(9).visible(false); //LeadType
+        oTable.column(10).visible(false); //Flag
+        oTable.column(11).visible(false); //LeadStatus
+        oTable.column(12).visible(false); //Country
+        oTable.column(13).visible(false); //ReferralAgent
     };
     leadmanagerview.getLeadTableCustomColumns = function () {
-        return [{ "data": "Name", "title": "Name", "orderable": true },
+        return [{ "data": null, "width": "40px", "orderable": false },
+                       { "data": "Name", "title": "Name", "orderable": true },
                         { "data": "Phone", "title": "Phone", "width": "146px", "orderable": false },
                         { "data": "LeadStatusName", "width": "78px", "title": "Status", "orderable": true },
                         { "data": "LastActive", "width": "103px", "title": "Last Active", "orderable": true },

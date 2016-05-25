@@ -72,6 +72,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             getLeadTableCustomColumns: function () {
 
                 return [
+                    { "data": null, "width": "40px","orderable": false },
                     { "data": "Name", "title": "Name", "orderable": true },
                     { "data": "Phone", "title": "Phone", "width": "146px", "orderable": false },
                     { "data": "LeadStatusName", "width": "78px", "title": "Status", "orderable": true },
@@ -86,11 +87,11 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                 ];
             },
             hideLeadTableColumns: function (hideAgentColumn, oTable) {
-                if (hideAgentColumn) oTable.column(4).visible(false); // hide agent column for agent login
-                oTable.column(7).visible(false); //Tag
-                oTable.column(8).visible(false); //LeadType
-                oTable.column(9).visible(false); //Flag
-                oTable.column(10).visible(false); //LeadStatus
+                if (hideAgentColumn) oTable.column(5).visible(false); // hide agent column for agent login
+                oTable.column(8).visible(false); //Tag
+                oTable.column(9).visible(false); //LeadType
+                oTable.column(10).visible(false); //Flag
+                oTable.column(11).visible(false); //LeadStatus
             },
             //appendCustomFilterControls: function (leadsTableHeader, oTable) { },
 
@@ -101,14 +102,14 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                 //we aff from all change.advanced on #advanced click event
                 $("#leadType").on('change.advanced', 'select', function () {
                     var typeVal = $(this).find("option:selected").val();
-                    if (typeVal !== "") oTable.column(8).search(paddingWithZeros(typeVal)).draw(); //assume column 5 holds the data of lead type
-                    else oTable.column(8).search("").draw();
+                    if (typeVal !== "") oTable.column(9).search(paddingWithZeros(typeVal)).draw(); //assume column 5 holds the data of lead type
+                    else oTable.column(9).search("").draw();
 
                 });
                 $("#leadFlag").on('change.advanced', 'select', function () {
                     var typeVal = $(this).find("option:selected").val();
-                    if (typeVal !== "") oTable.column(9).search(typeVal).draw();
-                    else oTable.column(9).search("").draw();
+                    if (typeVal !== "") oTable.column(10).search(typeVal).draw();
+                    else oTable.column(10).search("").draw();
                 });
             },
             resetCustomFilters: function () {

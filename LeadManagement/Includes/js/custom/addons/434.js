@@ -8,6 +8,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
     var leadmanagerview = {};
     leadmanagerview.getLeadTableCustomColumns = function () {
         return [
+            { "data": null, "width": "40px", "orderable": false },
             { "data": "Name", "title": "Name", "orderable": true },
             { "data": "Phone", "title": "Phone", "width": "146px", "orderable": false },
             { "data": "LeadStatusName", "width": "78px", "title": "Status", "orderable": true },

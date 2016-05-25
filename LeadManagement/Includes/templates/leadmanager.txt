@@ -118,6 +118,7 @@
                     {{^isMobile}}
                     <thead class="show-browser">
                         <tr>
+                            <th><input type="checkbox" id="btn_checkAll" /></th>
                             <th>
                                 <div>Name</div>
                             </th>
@@ -133,7 +134,7 @@
                             <th>
                                 <div>Agent Name</div>
                             </th>
-							{{#enableGTS}}
+                            {{#enableGTS}}
                             <th>
                                 <div>Agent #</div>
                             </th>
