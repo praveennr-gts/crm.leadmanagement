@@ -101,7 +101,7 @@ namespace Gabriels.CRM.LeadManagement
                                                    new SqlParameter("@IdAccount", IdAccount),
                                                    new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                    new SqlParameter("@Tag", Tag),
-                                                   new SqlParameter("@IdAgent", IdAgent), 
+                                                   new SqlParameter("@IdAgent", IdAgent)
                                                 };
 
             try

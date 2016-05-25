@@ -39,7 +39,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "backbone"], function (U
             } else {
                 allowUpload = (api.getUserType() == "Agent");
             }
-
+            api.setViewCache("allowUpload", allowUpload);
             this.$el.html(UIManager.getTemplate({ template: "media", data: $.extend({}, options, { allowUpload: allowUpload }) }));
             var createEle = $.proxy(this.createEle, this);
             var me = this;
@@ -139,12 +139,18 @@ define(["uimanager", "addonmanager", "mustache", "api", "backbone"], function (U
         },
 
         createEle: function (ele, preload) {
+            var allowUpload = api.getViewCache("allowUpload");
+
             var date = ele.DateCreated.substring(0, 10);
             var preloader = (preload === true) ? '<i class="icon-spinner icon-spin js-loader"></i>' : '';
             var allowAddAgentImageAssociation = api.getViewCache("tag") == "agent_headshot" && api.getViewCache("isAdminMode");
             var addAgentIcon = allowAddAgentImageAssociation ? '<a class="circle js-agent" title="Agent" data-idagent="' + (ele.IdAgent ? ele.IdAgent : '') + '" data-id="' + ele.IdFile + '">' +
                                                                             '<i class="icon-user"></i>' +
                                                                 '</a>' : '';
+
+            var addDeleteIcon = allowUpload ? '<a class="circle js-delete" title="Delete" data-id="' + ele.IdFile + '">' +
+                                        '<i class="icon-trash"></i>' +
+                                    '</a>' : '';
             var imgEle = '<li class="media-container__photo js-photo">' + preloader +
                             '<div class="thumb">' +
                                 '<div class="centered">' +
@@ -161,9 +167,8 @@ define(["uimanager", "addonmanager", "mustache", "api", "backbone"], function (U
                                     '<a href="' + ele.Url + '" class="circle" title="Download" download>' +
                                         '<i class="icon-download-alt"></i>' +
                                     '</a>' +
-                                    '<a class="circle js-delete" title="Delete" data-id="' + ele.IdFile + '">' +
-                                        '<i class="icon-trash"></i>' +
-                                    '</a>' +
+                                        addDeleteIcon
+                                     +
                                 '</div>' +
                             '</div>' +
                         '</li>';

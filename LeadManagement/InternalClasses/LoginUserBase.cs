@@ -951,7 +951,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         public List<UploadedFile> GetFiles(int IdFileType, string Tag = null)
         {
-            return FileController.GetFiles(IdFileType,Tag, this.IdAccount, this.IdAccountGroup, this.UserType == UserType.Agent ? IdUser: null);
+            return FileController.GetFiles(IdFileType, Tag, this.IdAccount, this.IdAccountGroup, this.UserType == UserType.Agent  ? IdUser : null);
         }
         public List<ReportConfig> GetReports()
         {
