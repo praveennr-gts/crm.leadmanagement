@@ -1414,11 +1414,11 @@
   font-size: 1.5em;
   color: #aa433a;
 }
-/* line 839, ../sass/crm.scss */
+/* line 838, ../sass/crm.scss */
 #Docs .thumbnails .thumbnail {
   margin-bottom: 10px;
 }
-/* line 841, ../sass/crm.scss */
+/* line 840, ../sass/crm.scss */
 #Docs .thumbnails .thumbnail .thumb {
   width: 100%;
   height: 60px;
@@ -1426,40 +1426,47 @@
   color: #979797;
   position: relative;
 }
-/* line 842, ../sass/crm.scss */
+/* line 841, ../sass/crm.scss */
 #Docs .thumbnails .thumbnail .thumb > div {
   padding: 5px;
 }
-/* line 845, ../sass/crm.scss */
+/* line 844, ../sass/crm.scss */
 #Docs .thumbnails .thumbnail .thumb .icon {
   margin-right: 5px;
   float: left;
 }
-/* line 846, ../sass/crm.scss */
+/* line 845, ../sass/crm.scss */
 #Docs .thumbnails .thumbnail .thumb .fileinfo {
   float: left;
   margin-top: -2px;
   list-style-type: none;
   list-style-position: inside;
 }
-/* line 847, ../sass/crm.scss */
+/* line 846, ../sass/crm.scss */
 #Docs .thumbnails .thumbnail .thumb .filename {
   font-size: 12px;
   font-weight: 600;
   white-space: normal;
   word-wrap: normal;
 }
-/* line 848, ../sass/crm.scss */
+/* line 847, ../sass/crm.scss */
 #Docs .thumbnails .thumbnail .thumb .documenttype {
   font-size: 0.85em;
   color: #4F83A5;
   font-weight: 600;
 }
-/* line 849, ../sass/crm.scss */
+/* line 848, ../sass/crm.scss */
 #Docs .thumbnails .thumbnail .thumb .filesize {
   font-size: 10px;
   margin-top: 1px;
   color: #B4B4B4;
+}
+/* line 849, ../sass/crm.scss */
+#Docs .thumbnails .thumbnail .thumb .update {
+  position: absolute;
+  bottom: -5px;
+  right: 20px;
+  display: none;
 }
 /* line 850, ../sass/crm.scss */
 #Docs .thumbnails .thumbnail .thumb .download {
@@ -2801,7 +2808,7 @@ select#IdTemplate {
 /* line 1641, ../sass/crm.scss */
 .cke_dialog_ui_html .media-lib {
   float: left;
-  width: 72%;
+  width: 69%;
   height: 680px;
   background-color: #fff;
 }
@@ -2822,8 +2829,8 @@ select#IdTemplate {
 }
 /* line 1649, ../sass/crm.scss */
 .cke_dialog_ui_html .attachment-preview {
-  width: 120px;
-  height: 120px;
+  width: 80px;
+  height: 80px;
   position: relative;
   -webkit-box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.1), inset 0 0 0 1px rgba(0, 0, 0, 0.05);
   box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.1), inset 0 0 0 1px rgba(0, 0, 0, 0.05);
@@ -2834,7 +2841,7 @@ select#IdTemplate {
 .cke_dialog_ui_html .attachment {
   position: relative;
   float: left;
-  width: 120px;
+  width: 80px;
   margin: 8px;
   color: #464646;
   list-style: none;
@@ -2842,8 +2849,8 @@ select#IdTemplate {
 }
 /* line 1652, ../sass/crm.scss */
 .cke_dialog_ui_html .attachment .thumbnail {
-  width: 120px;
-  height: 120px;
+  width: 80px;
+  height: 80px;
   position: absolute;
   top: 0;
   left: 0;
@@ -2864,7 +2871,7 @@ select#IdTemplate {
 /* line 1655, ../sass/crm.scss */
 .cke_dialog_ui_html .attachment .thumbnail img {
   width: auto;
-  height: 120px;
+  height: 80px;
   -moz-transform: translate(-50%, -50%);
   -ms-transform: translate(-50%, -50%);
   -webkit-transform: translate(-50%, -50%);
@@ -3017,8 +3024,8 @@ select#IdTemplate {
 /* line 1703, ../sass/crm.scss */
 .cke_dialog_ui_html .media-detail .attachment-info .thumbnail {
   float: left;
-  max-width: 120px;
-  max-height: 120px;
+  max-width: 80px;
+  max-height: 80px;
   margin-top: 5px;
   margin-bottom: 5px;
   margin-right: 10px;
@@ -3026,8 +3033,8 @@ select#IdTemplate {
 /* line 1705, ../sass/crm.scss */
 .cke_dialog_ui_html .media-detail .attachment-info .thumbnail img {
   display: block;
-  max-width: 120px;
-  max-height: 120px;
+  max-width: 80px;
+  max-height: 80px;
   margin: 0 auto;
 }
 /* line 1707, ../sass/crm.scss */
