@@ -2804,7 +2804,13 @@ namespace Gabriels.CRM.LeadManagement
                             Status = status,
                             Message = (status) ? "" : "Error Updating document"
                         };
-
+                    case PageAction.UpdateProtectedFile:
+                        status = FileController.UpdateProtectedFile(Parameters.GetInt("IdFile"), Parameters.GetInt("IdDocumentType"));
+                        return new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = (status) ? "" : "Error Updating document"
+                        };
                     #endregion
                     #region Case DeleteProtectedFile
 

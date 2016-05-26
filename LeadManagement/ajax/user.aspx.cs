@@ -245,6 +245,7 @@ namespace LeadManagement.Includes.ajax
                     }
                 case PageAction.DeleteFile:
                 case PageAction.UpdateFile:
+                case PageAction.UpdateProtectedFile:
                 case PageAction.DeleteProtectedFile:
                     {
                         actionResult = curLoginUser.ProcessAction(Action, ActionParameters);

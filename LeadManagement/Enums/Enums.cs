@@ -156,6 +156,7 @@
         GetWorkflows,
         CreateFolder,
         UpdateFile,
+        UpdateProtectedFile,
         ValidateSignature,
         AddPocketListing,
         PocketListingDetail,

@@ -17,6 +17,8 @@
                 {{#enableDelete}} 
 					<a href="javascript:void(0);" class="delete" data-id="{{IdFile}}"><i class="icon-remove-sign"></i></a>
                 {{/enableDelete}} 
+               
+					                
 				<a class="thumbnail doc" data-id="{{IdFile}}" title="{{FileFullName}}" data-protected = {{PasswordProtected}} href="javascript:void(0);" >
                     <div class="thumb">
                         <div class="clearfix">
@@ -30,6 +32,9 @@
                             </ul>
                         </div>
                         <div class="download"><i class="icon-download-alt"></i></div>
+                        {{#enableUpdate}} 
+                        <div class="update" data-id="{{IdFile}}" data-type="{{IdDocumentType}}"><i class="icon-edit"></i></div>
+                        {{/enableUpdate}} 
 						{{#PasswordProtected}}
 							<i class="icon-lock"></i>
                         {{/PasswordProtected}}

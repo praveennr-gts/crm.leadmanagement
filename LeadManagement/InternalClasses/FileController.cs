@@ -147,6 +147,26 @@ namespace Gabriels.CRM.LeadManagement
             return false;
 
         }
+        public static bool UpdateProtectedFile(int IdFile, int IdDocumentType)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdFile", IdFile),
+                                                new SqlParameter("@IdDocumentType", IdDocumentType)                                                
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_GTS_UpdateCustomerDocument", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("UpdateFile {0}", IdFile), ex));
+            }
+            return false;
+
+        }
         public static bool DeleteProtectedFile(int IdFile)
         {
             SqlParameter[] parameters = new SqlParameter[]

@@ -733,7 +733,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/campaigns.aspx", "GetWorkflowById", params, callback);
     };
-    api.removeWorkflowTask = function(formData, callback) {
+    api.removeWorkflowTask = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/campaigns.aspx", "RemoveWorkflowTask", params, callback);
     };
@@ -1123,6 +1123,10 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/user.aspx", "DeleteProtectedFile", params, callback);
     };
+    api.updateProtectedFile = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/user.aspx", "UpdateProtectedFile", params, callback);
+    }
     api.getCustomerDocumentTypes = function (formData, callback) {
 
         if (api.getViewCache("customerDocumentTypes")) {

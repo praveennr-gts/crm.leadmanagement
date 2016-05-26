@@ -9,7 +9,8 @@
             colNum: 4,
             //showSize: true,
             documentTypes: null,
-            enableDelete: false
+            enableDelete: false,
+            enableUpdate: false
         }, defaults);
         console.log(fileManagerDefaults);
         this.showFileUpload = function () {
@@ -88,6 +89,32 @@
                 }
             });
         };
+        this.updateFile = function (idFile, idDocumentType, ele) {
+            console.log(idDocumentType);
+            var updateCallback = function (formData, modalComplete) {
+                api.updateProtectedFile($.extend({}, { idfile: idFile }, formData), function (response) {
+                    modalComplete(response);
+                    if (response.Status) {
+                        var displayType = fileManagerDefaults.documentTypes.filter(function (ele) {
+                            return ele.Value == formData["IdDocumentType"];
+                        })[0]["Key"];
+                        console.log(displayType);
+                        console.log(ele.find(".documenttype"));
+                        ele.find(".update").data("type", formData["IdDocumentType"]);
+                        ele.find(".documenttype").html(displayType);
+                    }
+                });
+            };
+            var modal = UIManager.loadModal('modal-update-protected',
+                                                { documentTypes: fileManagerDefaults.documentTypes },
+                                                { IdDocumentType: idDocumentType },
+                                                updateCallback, true);
+
+            modal.find(".uniform").uniform();
+            modal.modal("show");
+
+
+        };
 
         this.getFile = function (id, isPasswordProtected) {
             var serviceUrl;
@@ -158,7 +185,7 @@
                         ele = processData(ele);
                     });
                     console.log(datafiles.length);
-                    var dochtml = UIManager.getTemplate({ path: "misc/", template: "docs", data: { "AdditionalDocs": datafiles, "n": fileManagerDefaults.colNum, "enableDelete": fileManagerDefaults.enableDelete} });
+                    var dochtml = UIManager.getTemplate({ path: "misc/", template: "docs", data: { "AdditionalDocs": datafiles, "n": fileManagerDefaults.colNum, "enableDelete": fileManagerDefaults.enableDelete, "enableUpdate": fileManagerDefaults.enableUpdate} });
                     fileManagerDefaults.displayFilesEle.html(dochtml);
 
                     fileManagerDefaults.displayFilesEle.find(".tip").tooltip();
