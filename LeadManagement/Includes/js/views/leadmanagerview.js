@@ -308,7 +308,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     $("#myLeads .table-header").append('<div id="reassign" class="clearfix"><button class="tip btn btn-green disabled" title="Reassign" style="margin-top: 2px;padding-bottom: 5px;"><i class="icon-hand-right"></i></button></div>');
                 }
                 $(".tip").tooltip("destroy").tooltip();
-
+                $("#reassign").hide();
                 $("#myLeads .table-header").append('<div id="contactTags" class="clearfix"><input type="hidden" /></div>');
                 this.loadContactTags();
 
@@ -1383,8 +1383,10 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
             updateCount: function () {
                 if (api.getViewCache("selectedLeads").length > 0) {
                     $("#reassign").find(".disabled").removeClass("disabled");
+                    $("#reassign").show();
                 } else {
                     $("#reassign").find(".btn").addClass("disabled");
+                    $("#reassign").hide();
                 }
             }
 

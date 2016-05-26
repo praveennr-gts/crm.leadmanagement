@@ -53,31 +53,43 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
 				                api.getPublicFiles({ IdFileType: FileTypeEnum.MEDIA, tag: "" }, function (response) {
 				                    if (response.Status) {
 				                        var result = response.Data.files;
+				                        console.log(result);
 				                        var tags = response.Data.tags;
-				                        if (tags.length) {
+				                        if ($(".add-media-container").length == 0) {
 
-				                            if ($(".add-media-container").length == 0) {
-				                                var mediaTypeDropDown = "<div class='add-media-container'>Media Type: <select class='tags' data-domid='" + element.domId + "'>";
-				                                mediaTypeDropDown += "<option value=''>Default</option>";
+				                            var mediaTypeDropDowns = "<div class='add-media-container'>";
+				                            var mediaTypeTagsDropDown = "";
+
+				                            if (tags.length) {
+				                                mediaTypeTagsDropDown = "Media Type: <select class='tags' data-domid='" + element.domId + "'>";
+				                                mediaTypeTagsDropDown += "<option value=''>Default</option>";
 				                                for (var i = 0; i < tags.length; i++) {
-				                                    mediaTypeDropDown += "<option value='" + tags[i] + "'>" + tags[i].replace("_", " ").toProperCase() + "</option>";
+				                                    mediaTypeTagsDropDown += "<option value='" + tags[i] + "'>" + tags[i].replace("_", " ").toProperCase() + "</option>";
 				                                }
-				                                mediaTypeDropDown += "</select></div>";
-				                                $('#' + element.domId).find(".media-library").before(mediaTypeDropDown);
+				                                mediaTypeTagsDropDown += "</select>";
 				                            }
-				                            
+
+				                            var switchViewDropDown = "View: <select class='view' data-domid='" + element.domId + "'><option value='thumbview'>Thumbnails</option><option value='listview'>File List</option></select> <input class='search' type='text' data-domid='" + element.domId + "'/></div>";
+				                            mediaTypeDropDowns += switchViewDropDown + mediaTypeTagsDropDown + "</div>";
+				                            $('#' + element.domId).find(".media-library").before(mediaTypeDropDowns);
+
 				                        }
-				                        var imgArr = '<div><ul class="attachments clearfix">';
+				                        var imgArr = '<div class="thumbview jsview"><ul class="attachments clearfix">';
+				                        var listView = '<div class="listview jsview" ><table cellpadding="0" cellspacing="0" border="0" style="margin:15px;width:100%"><tbody>';
+
 
 				                        result.forEach(function (ele, ind) {
-				                            console.log(ele);
 				                            imgArr += '<li class="attachment"><div class="attachment-preview"><div class="thumbnail"><div class="centered"><img src="' + ele.Url + '" data-date="' + ele.DateCreated + '" data-name="' + ele.FileName + '" data-id="' + ele.IdFile + '"></div></div><a class="check" title="Deselect"><i class="icon-ok"></i></a></div></li>';
+				                            listView += '<tr data-name="' + ele.FileName + '"><td><div><img style="height:40px; width: 40px" src="' + ele.Url + '" data-date="' + ele.DateCreated + '" data-name="' + ele.FileName + '" data-id="' + ele.IdFile + '"></div></td><td>' + ele.FileName + '</td><td>' + ele.DateCreated + '</td></tr>';
 				                        });
 				                        imgArr += '</ul></div>';
+				                        listView += '</tbody></table></div>';
 
-				                        $('#' + element.domId).find(".media-lib").html(imgArr);
+				                        $('#' + element.domId).find(".media-lib").html(imgArr + listView);
 
-				                        // set up selected image if new image is uploaded
+				                        $('#' + element.domId).find(".listview").hide();
+
+
 				                        if (element.getDialog().uploaded == true) {
 				                            $(element.getElement().$).find(".attachments .attachment:last").trigger("click");
 				                            element.getDialog().uploaded = false;
@@ -119,10 +131,39 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
 
                             element.find(".media-lib").html(imgArr);
 
-                       }
+                        }
 
                     });
                 });
+                e.preventDefault();
+            });
+            $dom.on("keyup", ".search", function (e) {
+                var searchfilename = $dom.find(".search").val();
+                var domId = $dom.find(".search").data("domid");
+                var element = $('#' + domId);
+                if (element.find(".jsview:visible").hasClass("listview")) {
+
+                    var rows = element.find(".listview tr");
+                    console.log($(rows[0]).data("name"));
+                    if (searchfilename == "") { rows.show(); return; }
+                    $.each(rows, function (ind,ele) {
+                        if ($(ele).data("name").indexOf(searchfilename) > -1) {
+                            $(ele).show();
+                        } else {
+                            $(ele).hide();
+                        }
+
+                    })
+
+                }
+                e.preventDefault();
+            });
+            $dom.on("change", ".view", function (e) {
+                var view = $dom.find(".view").val();
+                var domId = $dom.find(".view").data("domid");
+                var element = $('#' + domId);
+                element.find(".jsview").hide()
+                element.find("." + view).show();
                 e.preventDefault();
             });
             $dom.on("click", ".btn-delete-file", function (e) {
@@ -149,7 +190,7 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
             });
 
             $dom.on("change.mediaUpload", "input[type='file']", function (e) {
-                
+
                 var types = ['image/jpeg', 'image/jpg', 'image/gif', 'image/png'];
                 //TODO: more types? 
                 $.each(e.target.files, function (key, value) {
@@ -163,7 +204,7 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
                 });
             });
 
-            $dom.on("click", ".attachment", function () {
+            $dom.on("click", ".attachment_", function () {
                 $dom.find(".attachment").removeClass("selected");
                 $(this).addClass("selected");
 
@@ -179,6 +220,57 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
                 var date = $(this).find("img").data("date");
                 var name = $(this).find("img").data("name");
                 var idfile = $(this).find("img").data("id");
+                var element = '<div class="thumbnail"><img src="' + url + '"></div><div class="details"><div class="filename">' + name + '</div><div class="uploaded">' + date + '</div></div>';
+                $dom.find(".attachment-info").html(element);
+                $dom.find(".media-detail").find("form").find("input").val("");
+                $dom.find(".media-detail").find("form").find("input[name=title]").val(name);
+                $dom.find(".media-detail").find("form").find("input[name=idfile]").val(idfile);
+                $dom.find(".media-detail > div").show();
+            });
+
+            $dom.on("click", ".jsview img", function () {
+                $dom.find(".attachment").removeClass("selected");
+                $(this).closest(".attachment").addClass("selected");
+
+                //show div.media-selection
+                var count = $dom.find(".selected").length;
+                $dom.find(".selection-info").find(".count").html(count + " selected");
+                $dom.find(".selections").empty();
+                $dom.find(".media-selection").removeClass("empty");
+                $(this).closest(".attachment").clone().find(".check").remove().end().appendTo($dom.find(".selections"));
+
+                //show div.media-detail
+                var url = $(this).attr("src");
+                var date = $(this).data("date");
+                var name = $(this).data("name");
+                var idfile = $(this).data("id");
+
+
+                var element = '<div class="thumbnail"><img src="' + url + '"></div><div class="details"><div class="filename">' + name + '</div><div class="uploaded">' + date + '</div></div>';
+                
+                $dom.find(".attachment-info").html(element);
+                $dom.find(".media-detail").find("form").find("input").val("");
+                $dom.find(".media-detail").find("form").find("input[name=title]").val(name);
+                $dom.find(".media-detail").find("form").find("input[name=idfile]").val(idfile);
+                $dom.find(".media-detail > div").show();
+            });
+            $dom.on("click", ".file_", function () {
+                $dom.find(".file").removeClass("selected");
+                $(this).addClass("selected");
+
+                //show div.media-selection
+                var count = $dom.find(".selected").length;
+                $dom.find(".selection-info").find(".count").html(count + " selected");
+                $dom.find(".selections").empty();
+                $dom.find(".media-selection").removeClass("empty");
+                $(this).clone().find(".check").remove().end().appendTo($dom.find(".selections"));
+
+                //show div.media-detail
+                var url = $(this).data("url");
+                var date = $(this).data("date");
+                var name = $(this).data("name");
+                var idfile = $(this).data("id");
+
                 var element = '<div class="thumbnail"><img src="' + url + '"></div><div class="details"><div class="filename">' + name + '</div><div class="uploaded">' + date + '</div></div>';
                 $dom.find(".attachment-info").html(element);
                 $dom.find(".media-detail").find("form").find("input").val("");
