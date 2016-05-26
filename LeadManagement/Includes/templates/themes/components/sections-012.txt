@@ -19,12 +19,12 @@
                                         {{/img}}
                                     </td>
                                     <td valign="top" align="left" style="padding:0 20px 0 10px; color: #231F20; font-size: 11px; font-weight:600; line-height: 15px;">
-                                        <div style="font-family: 'Times New Roman', Georgia, Serif; font-size: 23px; font-weight: normal; padding-bottom:5px;">{{firstname}} {{lastname}}</div>
+                                        <div style="font-family: 'Times New Roman', Georgia, Serif; font-size: 23px; font-weight: normal; padding-bottom:5px; line-height: 20px;">{{firstname}} {{lastname}}</div>
                                         {{#title}}{{title}}<br>{{/title}}
                                         {{#phoneM}}Cell: <span style="font-weight:bolder;">{{phoneM}}</span><br>{{/phoneM}}
                                         {{#phoneO}}Office: <span style="font-weight:bolder;">{{phoneO}}</span><br>{{/phoneO}}
                                         {{#brokername}}{{brokername}}<br>{{/brokername}}
-                                        {{#address}}{{address}}<br>{{/address}}
+                                        {{#brokeraddress}}{{{brokeraddress}}}<br>{{/brokeraddress}}
                                         {{#AgentEmail}}<a href="mailto:{{AgentEmail}}" style="text-decoration:none; color: #231F20;">Email: {{AgentEmail}}</a><br>{{/AgentEmail}}
                                         {{#url}}<a href="{{url}}" style="text-decoration:none; color: #231F20; word-break: break-word;"><span style="font-weight:bolder;">{{url}}</span></a>{{/url}}
                                     </td>
@@ -55,12 +55,12 @@
                         {{/img}}
                         </td>
                         <td valign="top" align="left" style="padding:0 20px 0 10px; color: #231F20; font-size: 11px; font-weight:600; line-height: 15px;">
-                            <div style="font-family: 'Times New Roman', Georgia, Serif; font-size: 23px; font-weight: normal; padding-bottom:5px;">{{firstname}} {{lastname}}</div>
+                            <div style="font-family: 'Times New Roman', Georgia, Serif; font-size: 23px; font-weight: normal; padding-bottom:5px; line-height: 20px;">{{firstname}} {{lastname}}</div>
                             {{#title}}{{title}}<br>{{/title}}
                             {{#phoneM}}Cell: <span style="font-weight:bolder;">{{phoneM}}</span><br>{{/phoneM}}
                             {{#phoneO}}Office: <span style="font-weight:bolder;">{{phoneO}}</span><br>{{/phoneO}}
                             {{#brokername}}{{brokername}}<br>{{/brokername}}
-                            {{#address}}{{address}}<br>{{/address}}
+                            {{#brokeraddress}}{{{brokeraddress}}}<br>{{/brokeraddress}}
                             {{#AgentEmail}}<a href="mailto:{{AgentEmail}}" style="text-decoration:none; color: #231F20;">Email: {{AgentEmail}}</a><br>{{/AgentEmail}}
                             {{#url}}<a href="{{url}}" style="text-decoration:none; color: #231F20; word-break: break-word;"><span style="font-weight:bolder;">{{url}}</span></a>{{/url}}
                         </td>
@@ -103,12 +103,12 @@
                                     {{/img}}
                                 </td>
                                 <td valign="top" align="left" style="padding:0 20px 0 10px; color: #231F20; font-size: 11px; font-weight:600; line-height: 15px;">
-                                    <div style="font-family: 'Times New Roman', Georgia, Serif; font-size: 23px; font-weight: normal; padding-bottom:5px;">{{firstname}} {{lastname}}</div>
+                                    <div style="font-family: 'Times New Roman', Georgia, Serif; font-size: 23px; font-weight: normal; padding-bottom:5px; line-height: 20px;">{{firstname}} {{lastname}}</div>
                                     {{#title}}{{title}}<br>{{/title}}
                                     {{#phoneM}}Cell: <span style="font-weight:bolder;">{{phoneM}}</span><br>{{/phoneM}}
                                     {{#phoneO}}Office: <span style="font-weight:bolder;">{{phoneO}}</span><br>{{/phoneO}}
                                     {{#brokername}}{{brokername}}<br>{{/brokername}}
-                                    {{#address}}{{address}}<br>{{/address}}
+                                    {{#brokeraddress}}{{{brokeraddress}}}<br>{{/brokeraddress}}
                                     {{#AgentEmail}}
                                     <a href="mailto:{{AgentEmail}}" style="text-decoration:none; color: #231F20;">
                                         Email: {{AgentEmail}}

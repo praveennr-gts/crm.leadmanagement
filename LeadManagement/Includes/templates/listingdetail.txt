@@ -204,3 +204,20 @@
     </ul>
 </script>
 <%={{ }}=%>
+
+{{=<% %>=}}
+<script type="text/mustache-template" id="text-editing-box">
+    <div class="js-edit-box edit-box">
+        {{#type}}
+        <input class="js-editing-textarea input" value="{{content}}"/>
+        {{/type}}
+        {{^type}}
+        <textarea class="js-editing-textarea textarea">{{content}}</textarea>
+        {{/type}}
+        <div class="wrap-btn">
+            <button type="button" class="js-cancel-editing btn btn-default">Cancel</button>
+            <button type="button" class="js-done-editing btn btn-blue">Save</button>
+        </div>
+    </div>
+</script>
+<%={{ }}=%>

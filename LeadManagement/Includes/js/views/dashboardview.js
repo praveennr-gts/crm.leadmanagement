@@ -682,8 +682,12 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                     });
 
                     var listingAgent = [];
-                    for (var j = 0; j < aData.AgentDirectoryEmails.length; j++) {
-                        listingAgent.push("<a href='mailto:" + aData.AgentDirectoryEmails[j] + "' target='_blank' ><i class='icon-envelope'/></a> " + aData.AgentDirectoryNames[j]);
+                    
+                    if (aData.AgentDirectoryEmails)
+                    {
+                        for (var j = 0; j < aData.AgentDirectoryEmails.length; j++) {
+                            listingAgent.push("<a href='mailto:" + aData.AgentDirectoryEmails[j] + "' target='_blank' ><i class='icon-envelope'/></a> " + aData.AgentDirectoryNames[j]);
+                        }
                     }
 
 

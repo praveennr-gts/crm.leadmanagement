@@ -107,8 +107,9 @@ var template = {
 
         //adding agent data
 
-        el = main.find(".js-website");
-        (agentData.WebsiteURL != '' && agentData.WebsiteURL != null) ? el.find('a').attr("href", 'http://' + agentData.WebsiteURL).text(agentData.WebsiteURL): el.empty();
+       el = main.find(".js-website");
+        el.empty();
+        (agentData.AgentUrl != '' && el != undefined && agentData.AgentUrl != null)? el.append(agentData.AgentUrl).attr("href", agentData.AgentUrl): el.remove(); 
 
         var text = listingData.Price != '' ? 'Now Offered at ' + listingData.Price : '';
         main.find($(".js-address-price")).html(text);
@@ -331,15 +332,18 @@ var template = {
                                       '<tr>' +
                                        '<td align="left" class="js-agent-photo" valign="middle" style=" padding: 5px 0;"></td>' +                             
                                         '<td align="left" valign="middle" width="auto" style="padding-left:6px;">' +
-                                            '<div class="js-agent-name" style="color: #FFFFFF; font-size: 15px; font-weight: 600; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>'+
+                                            '<div class="js-agent-name" style="font-size: 15px; font-weight: 600; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>'+
 
-                                             '<div class="js-agent-title js-hidden-empty" style="font-size:14px; color:#FFFFFF; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; display: none;"></div>' +
+                                             '<div class="js-agent-title" style="font-size:14px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
 
                                            
-                                            '<div class="js-agent-phoneM" style="color: #FFFFFF; font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
-                                            '<div class="js-agent-phoneO" style="color: #FFFFFF; font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                            '<div class="js-agent-phoneM" style="font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                            '<div class="js-agent-phoneO" style="font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
 
-                                             '<div class="js-agent-email" style="color: #FFFFFF; font-size: 14px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                             '<div class="js-agent-email" style=" font-size: 14px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                             '<div style="padding-top:2px;font-size:13px;">'+
+                                             '<a class="js-website" href="" style="text-decoration:none;color:#FFFFFF;"></a>'+
+                                             '</div>' +
                                         '</td>' +
                                        '</tr>' +
                                      '</table>' + 

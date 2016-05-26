@@ -416,7 +416,13 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         //handle theme layout information 
         if (me.overrideTheme) o.sections[5].subsections[0].layouts = false; 
         //handle agent layouts information 
+        //TODO:rdumitrescu go through the array and check the layout name
         if (me.template.version == 2 && me.newAgentData.length <= o.sections[3].subsections[0].layouts.length) o.sections[3].subsections[0].layouts = false; //if we don't have more than 2 agents to show we don't show the agent layout section 
+        if (me.newAgentData.length == 1) {
+            o.sections[3].subsections.filter(function (obj) {
+                if (obj.title == "source") obj.layouts = false;
+            });
+        };
         //handle agent layouts source 
         if (!me.newAgentData.length >= 2) o.sections[3].subsections[2].layouts = false;
         var html = Mustache.render($('#brochure-menu').html(), o);
@@ -562,17 +568,31 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         $(".js-agent-content").on('click', function () {
             var layout = $(this).attr("layout");
             var main = $(".js-main-table:visible");
+            var name = $(".js-agent-name");
+            var photo = main.find(".js-agent-photo");
             var title = main.find(".js-agent-title");
             var email = main.find(".js-agent-email");
             var phone = main.find(".js-agent-phoneM");
+            var cell = main.find(".js-agent-phoneO");
+            var url = main.find(".js-website")
 
             switch (layout) {
                 case "0":
-                    title.hide().addClass("js-hidden-empty");
+               if (me.currentTemplateId == "200" || me.currentTemplateId == "201" || me.currentTemplateId == "202" || me.currentTemplateId == "203" || me.currentTemplateId == "204" || me.currentTemplateId == "205"){ 
+                    name.show().addClass("js-hidden-empty").css('font-weight','normal');
+                    name.show().addClass("js-hidden-empty").css('color','#333');
+                    photo.show().addClass("js-hidden-empty");
+                    cell.hide().removeClass("js-hidden-empty");
+                }
                     break;
                 case "1":
-                    title.show().removeClass("js-hidden-empty");
-                    break;
+                 if (me.currentTemplateId== "200" || me.currentTemplateId == "201" || me.currentTemplateId == "202" || me.currentTemplateId== "203" || me.currentTemplateId == "204" || me.currentTemplateId == "205"){ 
+                    name.show().addClass("js-hidden-empty").css('font-weight','bold');
+                    name.show().addClass("js-hidden-empty").css('color','#195D93');
+                    photo.hide().removeClass("js-hidden-empty");
+                    cell.show().addClass("js-hidden-empty");                    
+                }
+                break;
             };
 
             me.modifySource($(this), $(".js-agent-content"), "active");
@@ -838,7 +858,6 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         var me = this;
         var el = $(".js-main-table:visible").find($(el)).empty();
         var link = el;
-
         if (agentData.TemplateHeaderLogo != '' && agentData.TemplateHeaderLogo != null && el != undefined) {
             if (agentData.WebsiteURL != '') {
                 el.append('<a href="' + 'http://' + agentData.WebsiteURL + '" target="_blank"></a>');
@@ -894,13 +913,12 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         main.find($(".js-header-address")).html(listingData.AddressDisplay);
         main.find($(".js-short-address")).html(listingData.Address);
         main.find($(".js-property-price")).html(listingData.Price);
-        main.find($(".js-footer")).html(listingData.AdvertiserName);
+        main.find($(".js-footer2")).html(listingData.AdvertiserName);
     };
 
     generateBrochure.addAgentData = function (agentData) {
         var me = this;
         var main = $(".js-main-table:visible"), el;
-
         //add agent photo
         el = main.find($(".js-agent-photo"));
         el.empty();
@@ -933,14 +951,36 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         el = main.find($(".js-agent-phoneM"));
         el.empty();
         if (agentData.AgentPhonePrimary != '' && el != undefined && agentData.AgentPhonePrimary != null) {
-            el.append('M:' + agentData.AgentPhonePrimary);
+            el.append('M: ' + agentData.AgentPhonePrimary);
         };
 
-        el = main.find($(".js-agent-phone"));
+        el = main.find($(".js-agent-phoneO"));
         el.empty();
-        if (agentData.AgentPhonePrimary != '' && el != undefined && agentData.AgentPhonePrimary != null) {
-            el.append(agentData.AgentPhonePrimary);
+        if (agentData.AgentPhoneOffice != '' && el != undefined && agentData.AgentPhoneOffice != null) {
+            el.append('O: ' + agentData.AgentPhoneOffice);
         };
+
+        el = main.find($(".js-agent-address"));
+        el.empty();
+        if (agentData.AgentAddressHTML != '' && el != undefined && agentData.AgentAddressHTML != null) {
+            el.append(agentData.AgentAddressHTML.replace(/(&nbsp;|<([^>]+)>)/ig, ""));
+        };
+
+        el = main.find($(".js-agent-website"));
+        el.empty();
+        if (agentData.AgentUrl != '' && el != undefined && agentData.AgentUrl != null) {
+            el.append(agentData.AgentUrl).attr("href", agentData.AgentUrl);
+        };
+
+        if(me.agentData.IdWebsite == "514" || me.agentData.IdWebsite == "530"){
+            api.getUserDetail(function (result) {
+                //console.log("result"+JSON.stringify(result));
+                el = main.find($(".fburl")).attr("href", (result.FacebookUrl != "") ? result.FacebookUrl : "#");
+                el = main.find($(".twitterurl")).attr("href", (result.TwitterUrl != "") ? result.TwitterUrl : "#"); 
+                el = main.find($(".linkedurl")).attr("href", (result.LinkedInUrl != "") ? result.LinkedInUrl : "#"); 
+                el = main.find($(".instaurl")).attr("href", (result.InstagramUrl != "") ? result.InstagramUrl : "#"); 
+            });
+        }
     };
 
     generateBrochure.textEditor = function (e, undefined, id) {
@@ -969,14 +1009,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                 content = (el.attr("data-type") == "agent") ? agentDetail : propertyDetail;
         };
 
-        var html = '' +
-            '<div class="js-edit-box edit-box">' + '<textarea class="js-editing-textarea textarea">' + content + '</textarea>' +
-                '<div class="wrap-btn">' +
-                    '<button type="button" class="js-cancel-editing btn btn-default">Cancel</button>' +
-                    '<button type="button" class="js-done-editing btn btn-blue">Save</button>' +
-                '</div>' +
-            '</div>';
-
+        var html = Mustache.render($('#text-editing-box').html(), {'content': content, 'type': $(e.currentTarget).parent().attr("type") == "single-row"});
         //avoid having multiple boxes opened
         if (typeof me.modal.find(".js-edit-box") != undefined) {
             me.modal.find(".js-edit-box").remove();
@@ -1623,7 +1656,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
         //this is available for template 013 for now but it can be used for other templates as well
         //refactor in order to avoid specifying template name
-        if (id== "000" || id == "013" || id == "012" || id == "014" || id == "016" || id == "019" || id == "219" || id == "213" || id == "020") {
+        if (id== "000" || id == "013" || id == "012" || id == "014" || id == "016" || id == "019" || id == "020" || id == "022"|| id == "219" || id == "213") {
             var template;
             $.ajax({
                 url: "/includes/js/templates/components/" + id + ".txt?v=2.0.1",
@@ -1672,10 +1705,11 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
     //TEXT related methods
     //similar to textEditor method; textEditor should be removed and we should use this method instead TODO:rdumitrescu remove textEditor method and use this instead
+    //rdumitrescu: attention! this method does not have the editor box
     generateBrochure.newTextEditor = function(el) {
         var me = this;
         var wrap = function(text) {
-            return '<div class="js-edit-text edit-text" data-type="text" style="overflow: hidden; text-overflow: ellipsis;">' + text + '</div>'
+            return '<div class="js-edit-text edit-text" data-type="text">' + text + '</div>'
         };
 
         el.each(function() {
@@ -1688,8 +1722,10 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                     wordsPerLine: type != undefined && el.attr('wpl') != undefined ? parseInt(el.attr('wpl')) : ''
                 }; //words per line - we need to know ~ how many words to remove in case of a br tag
 
-            el.html('property-description' == type ? wrap(me.limitWords(me.propertyDescription, o.words)) : 'other' == type ? wrap(me.limitWords(o.text, o.words)) :
-                wrap(o.text));
+            el.html('property-description' == type ? 
+                wrap(me.limitWords(me.propertyDescription, o.words)) :    //property description(multiple lines) words per line and number of words are mandatory
+                'other' == type ? wrap(me.limitWords(o.text, o.words)) :  //other descriptions(multiple lines) words per line and number of words are mandatory
+                wrap(o.text));                                            //small text (single line)  overflow: hidden, text-overflow: ellipsis, white-space: nowrap and width are mandatory; in v2 this is defined as type="single-row" (request CLM-2139)
 
             //if the text does not have words number we suppose it has one row and ellipsis
             o.text.replace(me.regex.htmlTagRemove, ""); // used to remove all html tags the first time text is processed
@@ -1802,6 +1838,20 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             me.modal.find(".js-keep-section:visible[data-id=" + i + "]").replaceWith(me.keptSections[i].html);
         };
         me.bindEditButtonEvent();
+    };
+
+    generateBrochure.buildString = function(values){ 
+        var i, string = '';
+        for (i=0; i<values.length; i++){
+           if(!(!values[i] || 0 === values[i].length)){ //checkk to see if != null && != empty
+            if (i == 0 || i == 1 && string == ''){
+                string += values[i];
+            } else {
+                string += ', '+values[i];
+            }
+           }
+        }
+        return string;
     };
 
     return generateBrochure;

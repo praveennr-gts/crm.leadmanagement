@@ -286,6 +286,42 @@ var template = {
         break;
     }
   },
+  textEditor : function (e, generateBrochure) {
+        var me = generateBrochure,
+            el = $(e.currentTarget),
+            content = el.html();
+
+        content = el.html().replace(/<br\s*[\/]?>/gi, "\n").replace(/<\/?[^>]+(>|$)/g, "");
+        var html ='<div class="js-edit-box edit-box">' + '<textarea class="js-editing-textarea textarea">' + content + '</textarea>' +
+                '<div class="wrap-btn">' +
+                    '<button type="button" class="js-cancel-editing btn btn-default">Close</button>' +
+                    '<button type="button" class="js-done-editing btn btn-blue">Save</button>' +
+                '</div>' +
+            '</div>';
+
+        //avoid having multiple boxes opened
+        if (typeof $(".js-edit-box") != undefined) {
+            $(".js-edit-box").remove();
+        };
+
+        //generate box content
+        $(".js-preview-area:visible").append(html);
+
+        //button events
+        $('.js-cancel-editing').on('click', function () {
+            $(".js-edit-box").remove();
+        });
+
+        $('.js-done-editing').on('click', function () {
+          var content = $(".js-editing-textarea").val().replace(/\r\n|\r|\n/g , "<br/>");
+
+       // if(main.find(".js-message"))
+       //   content = me.limitWords(content, me.template.wordsnumber);
+
+        el.empty().html(content + me.editTextButton);
+          $(".js-edit-box").remove();
+        });
+   },
 "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
   '<tr>' +
     '<td>' +
@@ -343,8 +379,8 @@ var template = {
                                             '<td valign="top" width="70%" style="font-size: 19pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;" align="left">' +
                                               '<div data-id="5" edit-align="left" class="js-new-edit" style="color: #002B5E; margin: 10px 0 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; float:left;">www.deckerbullocksir.com</div>' + 
                                             '</td>' +
-                                            '<td valign="top" width="30%" style="font-size: 19pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;" align="right">' + 
-                                              '<div data-id="6" edit-align="right" class="js-property-price js-new-edit" style="color: #002B5E; margin: 10px 0 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; float:right;"></div>' +
+                                            '<td class="js-edit-text edit-text" type="custom" valign="top" width="30%" style="color: #002B5F;font-size: 19pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;" align="right">' + 
+                                              '<div style="margin: 10px 0 0 0;" class="js-property-price"></div>' +
                                             '</td>'+
                                           '</tr>'+
                                         '</table>'+
@@ -430,13 +466,13 @@ var template = {
                       '<td width="80%" valign="middle" style="padding: 16px 0px 16px 30px;">'+
                         '<table  width="100%" border="0" cellpadding="0" cellspacing="0">'+
                           '<tr>'+
-                            '<td valign="middle" width="100%" align="left" style="font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:25pt; color:#FFFFFF;">'+
-                              '<div data-id="0" edit-align="left" class="js-property-address1 js-new-edit" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width:920px;"></div>' +
+                            '<td class="js-edit-text edit-text" type="custom" valign="middle" width="100%" align="left" style="font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:25pt; color:#FFFFFF;">'+
+                              '<div class="js-property-address1" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width:920px;"></div>' +
                             '</td>'+
                           '</tr>'+
                           '<tr>'+
-                            '<td valign="middle" width="100%" align="left" style="font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:22pt; color:#FFFFFF; color: rgba(255, 255, 255, 0.5);">'+
-                              '<div data-id="1" edit-align="left" class="js-property-address1 js-new-edit" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width:920px;"></div>' +
+                            '<td class="js-edit-text edit-text" type="custom" valign="middle" width="100%" align="left" style="font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:22pt; color:#FFFFFF; color: rgba(255, 255, 255, 0.5);">'+
+                              '<div class="js-property-address1"  style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width:920px;"></div>' +
                             '</td>'+
                           '</tr>'+
                         '</table>'+
@@ -534,8 +570,8 @@ var template = {
                       '<td valign="top"  width="100%"  style="padding: 24px 0 11px; vertical-align:top;">'+
                         '<table width="100%" border="0" cellspacing="0" cellpadding="0" >' +  
                           '<tr>'+ 
-                            '<td valign="top" width="100%" align="center" style="color: #002B5E; padding:0 24px 12px; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:25pt;">'+
-                              '<div data-id="2" class="js-property-address1 js-new-edit" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width:1200px;"></div>' +
+                            '<td class="js-edit-text edit-text" type="custom" valign="top" width="100%" align="center" style="color: #002B5E; padding:0 24px 12px; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:25pt;">'+
+                              '<div class="js-property-address1" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width:1200px;"></div>' +
                             '</td>'+
                           '</tr>'+
                           '<tr>'+ 

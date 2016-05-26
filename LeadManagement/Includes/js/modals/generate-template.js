@@ -717,12 +717,6 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             iframe = modal.find(".js-edit-zone").contents(),
             html = '', brokerAddress = '';
 
-        var add = [a.BrokerAddress1, a.BrokerAddressCity, a.BrokerAddressCountry, a.BrokerAddressState, a.BrokerAddressZip];
-        for (i = 0; i<add.length; i++){
-            var c = (i == 0) ? '' : ', ';
-            brokerAddress += (add[i]!= null) ? c + add[i] : '';
-        };
-
         html = Mustache.render($(template).html(), {
             firstname: (a.AgentNameFirst != null) ? a.AgentNameFirst : '',
             lastname: (a.AgentNameLast != null) ? a.AgentNameLast : '',
@@ -738,7 +732,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             brokername: (a.BrokerName != null) ? a.BrokerName : '',
             brokerlink: (a.BrokerOfficeName != null) ? a.BrokerOfficeName : '',
             brokeremail: (a.BrokerEmail != null) ? a.BrokerEmail : '',
-            brokeraddress: brokerAddress,
+            brokeraddress: (a.AgentAddressHTML != null) ? a.AgentAddressHTML : '',
             brokerphone: (a.BrokerPhone != null) ? a.BrokerPhone : ''
         });
         return html;

@@ -1,88 +1,89 @@
-var template = {
-   "documenttype":"newsletter",
-   "templayouts": { 
-      "agent": 0,
-      "text": 0 
+var template = {                   
+  "version": 1.1,                  //version 1.1
+  "documenttype":"newsletter",
+  "templayouts": { 
+    "agent": 0,
+    "text": 0 
+  },
+  "imageasbackground": false,
+  "multipleagents": true,
+  "sections":[
+   {//header
+      "active":true,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
    },
-   "imageasbackground": false,
-   "multipleagents": true,
-    sections:[
-     {//header
-        "active":true,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//image
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//text
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//agent
-        "active":false,
-        "subsections":[
-           {
-              "title":"content",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"two agents"},
-                 { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"one agent"}
-              ]
-           },
-           {
-              "title":"content",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
-                 { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
-              ]
-           },
-           {
-              "title":"source",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
-                 { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
-              ]
-           }
-        ]
-     },
-     {//footer
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//themes
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
-                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
-              ]
-           }
-        ]
-     }
-   ],
+   {//image
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
+   },
+   {//text
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
+   },
+   {//agent
+      "active":false,
+      "subsections":[
+         {
+            "title":"content",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"two agents"},
+               { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"one agent"}
+            ]
+         },
+         {
+            "title":"content",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
+               { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
+            ]
+         },
+         {
+            "title":"source",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
+               { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
+            ]
+         }
+      ]
+   },
+   {//footer
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
+   },
+   {//themes
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
+               { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
+               { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
+            ]
+         }
+      ]
+   }
+  ],
    addData : function (generateBrochure, data) {
         var listingData = generateBrochure.listingData;
         var main = $(".js-main-table:visible");
@@ -281,7 +282,7 @@ var template = {
                       '</table>'+
                       '</td>'+
                       '<td width="3" height="10">'+
-                        '<img style="display:block;" src="https://s3.amazonaws.com/gtsmedia/[2def1d0f-21dd-4b34-8ca9-66aac4c2416a]shim.gif" border="0" width="3" height="10">'+
+                        '<img style="display:block;" src="https://bhhsmarketingresource.com/assets/campaigns/_common/shim.gif" border="0" width="3" height="10">'+
                       '</td>'+
                       '<td valign="top" width="200">'+
                         '<table width="100%" cellpadding="0" cellspacing="0" border="0">'+
@@ -359,7 +360,7 @@ var template = {
                               '<td class="website"></td>'+
                             '</tr>'+
                               '<tr>'+
-                                '<td height="20" style="padding-top:6px;"><a href="#" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[81d0ffb6-e809-46d4-a4dc-ee674156e996]facebook.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Facebook"  /></a><img src="https://s3.amazonaws.com/gtsmedia/[2def1d0f-21dd-4b34-8ca9-66aac4c2416a]shim.gif" width="6" height="1" /><a href="#" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[2b561e75-37a4-4c0f-a3b8-68ef9c268c80]twitter.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Twitter" /></a><img src="https://s3.amazonaws.com/gtsmedia/[2def1d0f-21dd-4b34-8ca9-66aac4c2416a]shim.gif" width="6" height="1" /><a href="#" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[728c731d-f6eb-4c6f-93aa-9b34d3856bfd]instagram.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Instagram" /></a></td>'+
+                                '<td height="20" style="padding-top:6px;"><a href="#" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[81d0ffb6-e809-46d4-a4dc-ee674156e996]facebook.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Facebook"  /></a><img src="https://bhhsmarketingresource.com/assets/images/shim.gif" width="6" height="1" /><a href="#" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[2b561e75-37a4-4c0f-a3b8-68ef9c268c80]twitter.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Twitter" /></a><img src="https://bhhsmarketingresource.com/assets/images/shim.gif" width="6" height="1" /><a href="#" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[728c731d-f6eb-4c6f-93aa-9b34d3856bfd]instagram.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Instagram" /></a></td>'+
                               '</tr>'+
                             '</tbody>'+
                           '</table>'+
@@ -431,7 +432,7 @@ var template = {
                     '<tbody>'+
                       '<tr>'+
                         '<td width="108" height="25">'+
-                          '<img style="display:block;" src="https://s3.amazonaws.com/gtsmedia/[2def1d0f-21dd-4b34-8ca9-66aac4c2416a]shim.gif" border="0" width="108" height="25">'+
+                          '<img style="display:block;" src="https://bhhsmarketingresource.com/assets/campaigns/_common/shim.gif" border="0" width="108" height="25">'+
                         '</td>'+
                         '<td style="border-right: 1px solid #cdcdcd;" width="95" height="25">'+
                       '<a style="color: #444444;" href="#" target="_blank">'+
@@ -454,7 +455,7 @@ var template = {
                       '</a>'+
                     '</td>'+
                         '<td width="109" height="25">'+
-                          '<img style="display:block;" src="https://s3.amazonaws.com/gtsmedia/[2def1d0f-21dd-4b34-8ca9-66aac4c2416a]shim.gif" border="0" width="109" height="25">'+
+                          '<img style="display:block;" src="https://bhhsmarketingresource.com/assets/campaigns/_common/shim.gif" border="0" width="109" height="25">'+
                         '</td>'+
                       '</tr>'+
                     '</tbody>'+
@@ -473,14 +474,14 @@ var template = {
             '<td height="10"></td>'+
           '</tr>'+
           '<tr>'+
-            '<td class="address" width="100%" style="color:#737373; font-size: 9px; line-height: 1.25em; font-family: Arial, Helvetica, sans-serif; text-align:center;">'+
+            '<td width="100%" style="color:#737373; font-size: 9px; line-height: 1.25em; font-family: Arial, Helvetica, sans-serif; text-align:center;">18500 Von Karman Ave.Irvine CA 92612'+
             '</td>'+
           '</tr>'+
         '<tr>'+
           '<td height="2"></td>'+
         '</tr>'+
         '<tr>'+
-          '<td width="100%" style="color:#737373; font-size: 8px; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif;"><span class="footer-notice"></span>'+
+          '<td width="100%" style="color:#737373; font-size: 8px; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif;"><span class="footer-notice"></span>© 2015 BHH Affiliates, LLC. Real Estate Brokerage Services are offered through the network member franchisees of BHH Affiliates, LLC. Most franchisees are independently owned and operated. Berkshire Hathaway HomeServices and the Berkshire Hathaway HomeServices symbol are registered service marks of HomeServices of America, Inc.® Information not verified or guaranteed. If your property is currently listed with a Broker, this is not intended as a solicitation. Equal Housing Opportunity.<img style="height:7px; vertical-align:top; display:inline;" src="https://mc.rltools.com/assets/client/bhhs/images/equalHousing.gif" height="7">'+
           '</td>'+
         '</tr>'+
         '<tr>'+

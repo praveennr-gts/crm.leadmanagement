@@ -33,39 +33,45 @@
                      <tr class="js-drop-item" draggable="true">
                         <td>
                            <div class="js-editable-section editable-section" type="text">
-                              <table width="100%" cellpadding="0" cellspacing="0" align="center">
-                                 <tr>
-                                    <td align="center" style="font-size:24px; padding-top:20px;">JOIN US FOR</td>
-                                 </tr>
-                                 <tr>
-                                    <td align="center" style="font-size:70px; color:#501B41;">Name of Event</td>
-                                 </tr>
-                                 <tr>
-                                    <td>
-                                       <table width="100%" cellpadding="0" cellspacing="0" style="font-size:22px; color:#000; padding-bottom: 20px;">
-                                          <tr>
-                                             <td width="240" valign="top" style="text-align:right;"><b>DATE:</b></td>
-                                             <td width="340" valign="top" style="text-align:left; padding-left:20px;">Wednesday, June 6, 2016</td>
-                                          </tr>
-                                          <tr>
-                                             <td width="240" valign="top" style="text-align:right;"><b>TIME:</b></td>
-                                             <td width="340" valign="top" style="text-align:left; padding-left:20px;">6:00pm - 8:00pm</td>
-                                          </tr>
-                                          <tr>
-                                             <td width="240" valign="top" style="text-align:right;"><b>COST:</b></td>
-                                             <td width="340" valign="top" style="text-align:left; padding-left:20px;">$25 per person</td>
-                                          </tr>
-                                          <tr>
-                                             <td width="240" valign="top" style="text-align:right"><b>LOCATION:</b></td>
-                                             <td width="340" valign="top" style="text-align:left; padding-left:20px;">
-                                                <div>Name of Location</div>
-                                                <div>Any Street</div>
-                                                <div>Any Town, NJ 00000</div>
-                                             </td>
-                                          </tr>
-                                       </table>
-                                    </td>
-                                 </tr>
+                              <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                                <tr>
+                                  <td>
+                                    <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                                      <tr>
+                                        <td align="center" style="font-size:24px; padding-top:20px;">JOIN US FOR</td>
+                                      </tr>
+                                      <tr>
+                                        <td align="center" style="font-size:70px; color:#501B41;">Name of Event</td>
+                                      </tr>
+                                      <tr>
+                                        <td>
+                                           <table width="100%" cellpadding="0" cellspacing="0" style="font-size:22px; color:#000; padding-bottom: 20px;">
+                                              <tr>
+                                                 <td width="240" valign="top" style="text-align:right;"><b>DATE:</b></td>
+                                                 <td width="340" valign="top" style="text-align:left; padding-left:20px;">Wednesday, June 6, 2016</td>
+                                              </tr>
+                                              <tr>
+                                                 <td width="240" valign="top" style="text-align:right;"><b>TIME:</b></td>
+                                                 <td width="340" valign="top" style="text-align:left; padding-left:20px;">6:00pm - 8:00pm</td>
+                                              </tr>
+                                              <tr>
+                                                 <td width="240" valign="top" style="text-align:right;"><b>COST:</b></td>
+                                                 <td width="340" valign="top" style="text-align:left; padding-left:20px;">$25 per person</td>
+                                              </tr>
+                                              <tr>
+                                                 <td width="240" valign="top" style="text-align:right"><b>LOCATION:</b></td>
+                                                 <td width="340" valign="top" style="text-align:left; padding-left:20px;">
+                                                    <div>Name of Location</div>
+                                                    <div>Any Street</div>
+                                                    <div>Any Town, NJ 00000</div>
+                                                 </td>
+                                              </tr>
+                                           </table>
+                                        </td>
+                                      </tr>
+                                    </table>  
+                                  </td>
+                                </tr>
                               </table>
                            </div>
                         </td>

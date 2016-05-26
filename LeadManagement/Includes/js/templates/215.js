@@ -1,81 +1,82 @@
-var template = {
-   "documenttype":"newsletter",
-   "templayouts": { 
-      "agent": 0,
-      "text": 0 
+var template = {                   
+  "version": 1.1,                  //version 1.1
+  "documenttype":"newsletter",
+  "templayouts": { 
+    "agent": 0,
+    "text": 0 
+  },
+  "imageasbackground": false,
+  "multipleagents": true,
+  "sections":[
+   {//header
+      "active":true,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
    },
-   "imageasbackground": false,
-   "multipleagents": true,
-    sections:[
-     {//header
-        "active":true,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//image
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//text
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//agent
-        "active":false,
-        "subsections":[
-           {
-              "title":"content",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
-                 { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
-              ]
-           },
-           {
-              "title":"source",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
-                 { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
-              ]
-           }
-        ]
-     },
-     {//footer
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//themes
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
-                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
-              ]
-           }
-        ]
-     }
-   ],
+   {//image
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
+   },
+   {//text
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
+   },
+   {//agent
+      "active":false,
+      "subsections":[
+         {
+            "title":"content",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
+               { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
+            ]
+         },
+         {
+            "title":"source",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
+               { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
+            ]
+         }
+      ]
+   },
+   {//footer
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
+   },
+   {//themes
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
+               { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
+               { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
+            ]
+         }
+      ]
+   }
+  ],
    addData : function (generateBrochure, data) {
         var listingData = generateBrochure.listingData;
         var main = $(".js-main-table:visible");
@@ -117,9 +118,11 @@ var template = {
         el.empty();
         (listingData.SqFeetInteriorDisplay != '' && listingData.SqFeetInteriorDisplay != null)? el.text(listingData.SqFeetInteriorDisplay+" sq.ft"): el.remove(); 
                         
-        el = main.find(".website");
+      var parser = document.createElement('a');
+        parser.href = listingData.SeoURL;           
+        el = main.find(".js-website");
         el.empty();
-        (agentData.WebsiteURL != '' && el != undefined && agentData.WebsiteURL != null)? el.append(agentData.WebsiteURL).attr("href", 'http://' + agentData.WebsiteURL): el.remove(); 
+        (agentData.WebsiteURL != '' && el != undefined && agentData.WebsiteURL != null)? el.append(agentData.WebsiteURL).attr("href", 'http://' + agentData.WebsiteURL): el.append(parser.hostname).attr("href", 'http://' + parser.hostname); 
 
         me.companyLogo(me.agentData, ".js-header-logo", "black");
 
@@ -136,7 +139,7 @@ var template = {
                 '<table width="100%" cellpadding="0" cellspacing="0" border="0">'+
                   '<tbody>'+
                     '<tr>'+
-                      '<td class="js-header-logo" width="500" height="90" style="padding-left:30px;">'+
+                      '<td class="js-header-logo" width="500" height="90" style="padding: 12px 0px 12px 20px;">'+
                       '</td>'+                      
                     '</tr>'+
                   '</tbody>'+
@@ -168,10 +171,10 @@ var template = {
                       '<td class="js-agent-phoneM"></td>'+
                     '</tr>'+
                     '<tr>'+
-                      '<td class="website"></td>'+
+                      '<td><a class="js-website" href="" style="text-decoration:none;color:#ffffff"></a></td>'+
                     '</tr>'+
                     '<tr>'+
-                    '<td height="20" style="padding-top:6px; text-align:center;"><a href="#" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[81d0ffb6-e809-46d4-a4dc-ee674156e996]facebook.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Facebook"  /></a><img src="https://s3.amazonaws.com/gtsmedia/[2def1d0f-21dd-4b34-8ca9-66aac4c2416a]shim.gif" width="6" height="1" /><a href="#" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[2b561e75-37a4-4c0f-a3b8-68ef9c268c80]twitter.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Twitter" /></a><img src="https://s3.amazonaws.com/gtsmedia/[2def1d0f-21dd-4b34-8ca9-66aac4c2416a]shim.gif" width="6" height="1" /><a href="#" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[728c731d-f6eb-4c6f-93aa-9b34d3856bfd]instagram.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Instagram" /></a></td>'+
+                    '<td height="20" style="padding-top:6px; text-align:center;"><a href="#" class="fburl" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[81d0ffb6-e809-46d4-a4dc-ee674156e996]facebook.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Facebook"  /></a><img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" /><a href="#" class="twitterurl" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[2b561e75-37a4-4c0f-a3b8-68ef9c268c80]twitter.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Twitter" /></a><img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" /><a href="#" class="instaurl"  target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[728c731d-f6eb-4c6f-93aa-9b34d3856bfd]instagram.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Instagram" /></a></td>'+
               '</tr>'+
             '</table>'+
           '</td>'+
@@ -397,14 +400,14 @@ var template = {
             '<td height="10"></td>'+
           '</tr>'+
           '<tr>'+
-            '<td width="100%" style="color:#737373; font-size: 9px; line-height: 1.25em; font-family: Arial, Helvetica, sans-serif; text-align:center;">'+
+            '<td width="100%" style="color:#737373; font-size: 9px; line-height: 1.25em; font-family: Arial, Helvetica, sans-serif; text-align:center;" class="js-agent-address">'+
             '</td>'+
           '</tr>'+
         '<tr>'+
           '<td height="2"></td>'+
         '</tr>'+
         '<tr>'+
-          '<td width="100%" style="color:#737373; font-size: 8px; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif;"><span class="footer-notice"></span>'+
+          '<td width="100%" style="color:#737373; font-size: 8px; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif;"  class="js-footer2">'+
           '</td>'+
         '</tr>'+
         '<tr>'+

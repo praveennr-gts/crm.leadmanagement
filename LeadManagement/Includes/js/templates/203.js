@@ -1,94 +1,95 @@
-var template = {
-   "documenttype":"newsletter",
-   "templayouts": { 
-      "agent": 0,
-      "text": 0 
+var template = {                   
+  "version": 1.1,                  //version 1.1
+  "documenttype":"newsletter",
+  "templayouts": { 
+    "agent": 0,
+    "text": 0 
+  },
+  "imageasbackground": false,
+  "multipleagents": true,
+  "sections":[
+   {//header
+      "active":true,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-activate-suboption", "type":"header", "name":"logo right"},
+               { "id":1, "active":false, "class":"js-activate-suboption", "type":"header", "name":"logo left"}
+            ]
+         }
+      ]
    },
-   "imageasbackground": false,
-   "multipleagents": true,
-    sections:[
-     {//header
-        "active":true,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"header", "name":"logo right"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"header", "name":"logo left"}
-              ]
-           }
-        ]
-     },
-     {//image
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//text
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//agent
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"two agents"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"one agent"}
-              ]
-           },
-           {
-              "title":"content",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
-                 { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
-              ]
-           },
-           {
-              "title":"source",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
-                 { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
-              ]
-           }
-        ]
-     },
-     {//footer
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"footer", "name":"logo centered"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"footer", "name":"logo left"}
-              ]
-           }
-        ]
-     },
-     {//themes
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
-                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
-              ]
-           }
-        ]
-     }
-   ],
+   {//image
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
+   },
+   {//text
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
+   },
+   {//agent
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"two agents"},
+               { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"one agent"}
+            ]
+         },
+         {
+            "title":"content",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
+               { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
+            ]
+         },
+         {
+            "title":"source",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
+               { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
+            ]
+         }
+      ]
+   },
+   {//footer
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-activate-suboption", "type":"footer", "name":"logo centered"},
+               { "id":1, "active":false, "class":"js-activate-suboption", "type":"footer", "name":"logo left"}
+            ]
+         }
+      ]
+   },
+   {//themes
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
+               { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
+               { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
+            ]
+         }
+      ]
+   }
+  ],
    addData : function (generateBrochure, data) {
         var listingData = generateBrochure.listingData;
         var main = $(".js-main-table:visible");
@@ -130,7 +131,6 @@ var template = {
          }
          else{
           main.find($(".js-theme-modifier")).css("color","#FFF");
-           main.find($(".js-website")).css("color","#FFF");
          }
 
 
@@ -148,7 +148,11 @@ var template = {
       var main = $(".js-main-table:visible");
 
       //TODO: rdumitrescu review and refactor
+     // console.log(me.agentDataCustom.length+"kljvg"+layout);
       if (me.agentDataCustom.length > 1 && layout == 0){
+       // console.log( JSON.stringify(me.agentDataCustom[0]));
+       // console.log( JSON.stringify(me.agentDataCustom[1]));
+
         generateAgentData(main.find(".js-left-agent"), me.agentDataCustom[0]);
         generateAgentData(main.find(".js-right-agent"), me.agentDataCustom[1]);
         if ($(".js-activate-suboption[layout='0'][element='agent']").attr("active") != undefined){
@@ -166,22 +170,42 @@ var template = {
 
       function generateAgentData(mainEl, data){
         el = mainEl.find(".photo");
-        (data.AgentPhoto != '' && data.AgentPhoneOffice != null) ? el.empty().attr("width", 100).html("<img src='" + me.generateImage(100, 130, data.AgentPhoto) + "'/>") : el.empty().attr("width", 0);
+        (data.AgentPhoto != '' && data.AgentPhoto != null) ? el.empty().attr("width", 100).html("<img src='" + me.generateImage(100, 130, data.AgentPhoto) + "'/>") : el.empty().attr("width", 0);
+        el = mainEl.find($(".js-agent-photo"));
+        el.empty();
+        if (data.AgentPhoto != '') {
+            el.html("<img src='" + me.generateImage(100, 140, data.AgentPhoto) + "'/>");
+        } else {
+            el.remove();
+        };
         el = mainEl.find(".js-agent-name");
         (data.AgentName != '' && data.AgentName != null) ? el.text(data.AgentName) : el.empty();
         el = mainEl.find(".js-agent-title");
         (data.AgentTitle != '' && data.AgentTitle != null) ? el.text(data.AgentTitle) : el.empty();
         el = mainEl.find(".js-agent-email");
         (data.AgentEmail != '' && data.AgentEmail != null) ? el.text(data.AgentEmail) : el.empty();
-        el = mainEl.find(".js-agent-phoneM");
-        (data.AgentPhonePrimary != '' && data.AgentPhonePrimary != null) ? el.text(data.AgentPhonePrimary) : el.empty();
-      };
+
+        el = main.find($(".js-agent-phoneM"));
+        el.empty();
+        if (data.AgentPhonePrimary != '' && el != undefined && data.AgentPhonePrimary != null) {
+            el.append('M: ' + data.AgentPhonePrimary);
+        };
+
+        el = main.find($(".js-agent-phoneO"));
+        el.empty();
+        if (data.AgentPhoneOffice != '' && el != undefined && data.AgentPhoneOffice != null) {
+            el.append('O: ' + data.AgentPhoneOffice);
+        };
 
       //add website
-      el = main.find($(".js-website"));
-      if (me.agentData.WebsiteURL != '' && el != undefined && me.agentData.WebsiteURL != null) {
-        el.find('a').attr("href", 'http://' + me.agentData.WebsiteURL).text(me.agentData.WebsiteURL);
+     el = main.find(".js-website");
+        el.empty();
+        (data.AgentUrl != '' && el != undefined && data.AgentUrl != null)? el.append(data.AgentUrl).attr("href",data.AgentUrl): el.remove(); 
+
+
       };
+
+      
 
       me.companyLogo(me.agentData, ".js-header-logo", "white");
    },
@@ -288,12 +312,17 @@ var template = {
                           '<td class="js-left-agent" width="290" style="padding-left:10px">' +
                             '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
                               '<tr>' +
-                                '<td align="left" class="photo" valign="bottom" width="100" style="padding-top:10px"></td>' +
+                                '<td align="left" class="js-agent-photo" valign="bottom" width="100" style="padding-top:10px"></td>' +
                                 '<td class="left" align="left" valign="bottom" width="auto" style="padding-left:6px">' +
                                     '<div class="js-agent-name" style="color: #000; font-size: 17px; font-weight: 600; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
-                                    '<div class="js-agent-title js-hidden-empty" style="display:none; color: #000; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                    '<div class="js-agent-title" style="color: #000; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
                                     '<div class="js-agent-phoneM" style="color: #000; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                    '<div class="js-agent-phoneO" style="color: #000; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
                                     '<div class="js-agent-email" style="color: #000; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                    '<div style="padding-top:2px; font-size:13px;">'+
+                                    '<a class="js-website" href="" style="text-decoration:none;color:#333;word-break: break-all;">'+
+                                    '</a>'+
+                                    '</div>' +
                                     
                                 '</td>' +
                               '</tr>' +
@@ -303,13 +332,18 @@ var template = {
                             '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
                               '<tr>' +
                                 '<td align="right" valign="bottom" width="auto" style="padding-right:6px">' +
-                                    '<div class="js-agent-name" style="color: #000; font-size: 17px; font-weight: 600; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
-                                    '<div class="js-agent-title js-hidden-empty" style="display:none; color: #000; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
-                                    '<div class="js-agent-phoneM" style="color: #000; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
-                                    '<div class="js-agent-email" style="color: #000; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                    '<div class="js-agent-name" style="font-size: 17px; font-weight: 600; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;"></div>' +
+                                    '<div class="js-agent-title" style=" font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;"></div>' +
+                                    '<div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;"></div>' +
+                                    '<div class="js-agent-phoneO" style="font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;color: #000;"></div>'+
+                                    '<div class="js-agent-email" style="word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;"></div>' +
+                                    '<div style="padding-top:2px; font-size:13px;">'+
+                                    '<a class="js-website" href="" style="text-decoration:none;color:#333;word-break: break-all;">'+
+                                    '</a>'+
+                                    '</div>' +
                                     
                                 '</td>' +
-                                '<td align="right" class="photo" valign="bottom" width="100" style="padding-top:10px"></td>' +
+                                '<td align="right" class="js-agent-photo" valign="bottom" width="100" style="padding-top:10px"></td>' +
                               '</tr>' +
                             '</table>' + 
                           '</td>' +
@@ -329,7 +363,7 @@ var template = {
               '<table border="0" cellspacing="0" cellspacing="0" width="100%">' + 
                 '<tr>' +
                   '<td valign="top" class="js-footer" style="padding: 5px 0; text-align:center">'+
-                    '<div style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:11px; color:#FFF;" class="js-website"><a style="text-decoration:none;" href=""></a></div>' +
+                    '<div style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:11px; color:#FFF;"><a style="text-decoration:none;" href=""></a></div>' +
                   '</td>' +
                 '</tr>' +
               '</table>'+

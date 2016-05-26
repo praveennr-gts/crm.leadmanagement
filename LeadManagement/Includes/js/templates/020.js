@@ -1,6 +1,6 @@
 //Warburg Listing Showsheet
 var template = {
-  "version": 1.2,
+  "version": 2,
   "documenttype":"flyer",
   "templayouts": { 
     "agent": 0,
@@ -9,13 +9,14 @@ var template = {
   "imageasbackground": true,
   "multipleagents": true,
   "pdfsettings": {
-    "page-height" : "11in",   //1449px
-    "page-width" : "8.63in",     //1124px
+    "page-height" : "11.13in",    //1449px
+    "page-width" : "8.63in",      //1124px
     "page-count" : 2
   },
-  "fonts": [{name: 'FreigTexProBook', file: 'FreigTexProBook.otf'},{name: 'FreigSanMedSC', file: 'FreigSanMedSC.otf'}],
-   "wordsnumber": 270, 
-    "sections":[
+  "fonts": [{name: 'FreigTexProBook', file: 'FreigTexProBook.otf'},
+            {name: 'FreigSanMedSC',   file: 'FreigSanMedSC.otf'},
+            {name: 'FreigDisProMed',  file: 'FreigDisProMed.otf'}],
+  "sections":[
      {//header
         "active":true,
         "subsections":[
@@ -49,14 +50,24 @@ var template = {
            {
               "title":"layouts",
               "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"one agent"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"one agent simple"},
-                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"2 agents"},
-                 { "id":3, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"2 agents simple"},
-                 { "id":4, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"3 agents"},
-                 { "id":5, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"3 agents simple"}
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"one agent", "action":"layout"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"two agents","action":"layout"}
               ]
            },
+           {
+              "title":"content",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"complex","action":"content"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"simple", "action":"content"}
+              ]
+           },
+           {
+              "title":"source",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"listing agent","action":"source"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"current agent","action":"source"}
+              ]
+           }
         ]
      },
      {//footer
@@ -77,334 +88,229 @@ var template = {
            }
         ]
      }
-    ],
-  addData: function(me, data) {
-    var listingData = me.listingData;
-    var agentData = (data != undefined) ? data : me.agentData;
-    var main = $(".js-main-table:visible");
-    var el = undefined;
-    //Todo this for CLM-2036
-    if (listingData.CommentsLong != '' && listingData.CommentsLong != null) {
-            var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, ""); // used to remove all html tags
-            me.flyerContent.propertyDetail = data;
-            main.find($(".js-property-description")).html('<div>' + me.limitWords(data, me.template.wordsnumber) + '</div>');
-        };
-         el = main.find(".js-header-address1");
-        el.empty();
-        ((listingData.Neighborhood != '' && listingData.Neighborhood != null) || (listingData.AddrCity != '' && listingData.AddrCity != null) || (listingData.AddrStateAbbr != '' && listingData.AddrStateAbbr != null)) ? el.text( listingData.Neighborhood +', '+listingData.AddrCity +', '+ listingData.AddrStateAbbr) : el.empty();
-
-        el = main.find(".js-header-address2");
-        el.empty();
-        (listingData.Address != '' && listingData.Address != null) ? el.text( listingData.Address) : el.empty();
-
-        el = main.find(".js-property-price");
-        el.empty();
-        (listingData.Price != '' && listingData.Price != null) ? el.text( listingData.Price) : el.empty();
-
-        el = main.find(".js-property-price");
-        el.empty();
-        (listingData.Price != '' && listingData.Price != null) ? el.text( listingData.Price) : el.empty();
-        
-        el = main.find(".js-property-mls");
-        el.empty();
-        (listingData.IdMLS != '' && listingData.IdMLS != null) ? el.text(listingData.IdMLS) : el.empty();
-        
-        el = main.find(".js-property-bedroom");
-        el.empty();
-        (listingData.Bedroom != '' && listingData.Bedroom != null) ? el.text( listingData.Bedroom) : el.empty();
-        
-        el = main.find(".js-property-bathroom");
-        el.empty();
-        (listingData.BathsFull != '' && listingData.BathsFull != null) ? el.text( listingData.BathsFull) : el.empty();
-        
-        el = main.find(".js-property-built");
-        el.empty();
-        (listingData.BuiltYear != '' && listingData.BuiltYear != null) ? el.text( listingData.BuiltYear) : el.empty(); 
-        
-        el = main.find(".js-property-sqft");
-        el.empty();
-        (listingData.SqFeetInteriorDisplay != '' && listingData.SqFeetInteriorDisplay != null)? el.text(listingData.SqFeetInteriorDisplay): el.text("0"); 
-
-        el = main.find(".js-property-cc");
-        el.empty();
-        (listingData.MonthlyCCMaintainence != '' && listingData.MonthlyCCMaintainence != null) ? el.text( listingData.MonthlyCCMaintainence) : el.text('$ 0');
-        
-        el = main.find(".js-property-propertyType");
-        el.empty();
-        (listingData.DecodePropertyType != '' && listingData.DecodePropertyType != null) ? el.text( listingData.DecodePropertyType) : el.empty();
-
-        el = main.find(".js-property-address1");
-        el.text(listingData.Address+ ', ' +listingData.AddrCity+ ', '+ listingData.AddrStateAbbr + ' '+listingData.AddrZip);
-        
-    me.template.addAgentData(me);
-    me.addCustomDetails(listingData);
-    me.newTextEditor(listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, ""), main.find($(".js-new-edit")));
-    me.companyLogo(me.agentData, ".js-header-logo", "white", "400","90px");
+  ],
+  "config": { //each section is inserted inside the base html at a specific position, in this case 'content'
+    "header": 'content1',
+    "agent":  'content2',
+    "text":   'content3'
   },
-  addAgentData : function (me) {
-    var section = me.modal.find(".js-agents:visible");
-    //use as default the listing agent data (if that is available)
-    //we should add options to let the user choose which agent info to select
-    var d = (me.agentDataCustom != undefined && me.agentDataCustom!= '') ? me.agentDataCustom : me.agentData;
-    var n = (me.agentDataCustom != undefined && me.agentDataCustom!= '') ? d.length *2 : d.length, i;
-    var el = me.modal.find(".js-activate-suboption[element='agent']");
-    //based on the number of agents we hide the unavailable options
-    for (i = 0; i < el.length; i++){
-      if (i >= n){
-        $(el[i]).hide();
-      }
-    };
+  //-------------render--------------
+  render : function (me) {
+    me.agentScheme = [0, 0, 0]; //default agent scheme; this means: One Agent, Complex, Listing Agent
 
-    var options = {
-       sections: {left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail,
-                          image: (d[0].AgentPhoto == undefined || d[0].AgentPhoto == '') ? false : me.generateImage(130, 145, d[0].AgentPhoto, true), width: "100%" }, 
-                  right: false }
+    var AD =  me.newAgentData[0],
+        A1 = (me.newAgentData[1]!=undefined) ? me.newAgentData[1] : false,
+        A2 = (me.newAgentData[2]!=undefined) ? me.newAgentData[2] : false;
+
+    //general parameters
+    me.currentTemplateParams = {
+      'LogoURL': me.new_companyLogo(AD, me.template.logocolor), 
+      'Listing': me.listingData,
+      'DefaultAgent': AD,
+      'Agent1': A1,
+      'Agent2': A2
     }; 
-    me.renderSection(section, "#agentlayout1", options, "agent");
-  },  
-  changeAgentLayout : function (layout, documentType, me) {
-    var section = me.modal.find(".js-agents:visible");
-    var d = (me.agentDataCustom != undefined && me.agentDataCustom!= '') ? me.agentDataCustom : me.agentData;
+
+    //load each section
+    me.template.changeHeaderLayout("0", me, true); 
+    me.template.changeAgentLayout("0", me, true, "layout"); 
+    me.template.changeTextLayout("0", me, true);
+    //keep track of the changes done to the agent menu
+    me.template.updateAgentMenu(me);
+  },
+  //-------------sections--------------
+  changeHeaderLayout : function(layout, me, add){
+    var section = add,
+        p = me.currentTemplateParams;
+    //for this type of layout we don't have any options available so we only need to load the default content
     switch (layout) {
-        case "0":
-          var options = {
-           sections: {left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail,
-                              image: me.generateImage(130, 145, d[0].AgentPhoto, true), width: "100%" }, 
-                      right: false }
-          }; 
-          me.renderSection(section, "#agentlayout1", options, "agent");
-        break;
-        case "1":
-          var options = {
-               sections: { left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail,
-                                   image: false, width: "100%"},
-                           right: false }
-          }; 
-          me.renderSection(section, "#agentlayout1", options, "agent");
-        break;
-        case "2":
-          var options = {
-               sections: { left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail, 
-                                  image: me.generateImage(130, 145, d[0].AgentPhoto, true), width: 532},
-                           right: { name:  d[1].AgentName, phone: d[1].AgentPhonePrimary.replace(/\+1/g,""), title: d[1].AgentTitle, email: d[1].AgentEmail,
-                                  image: me.generateImage(130, 145, d[1].AgentPhoto, true), width: 532}}
-          }; 
-          me.renderSection(section, "#agentlayout1", options, "agent");
-        break;
-        case "3":
-          var options = {
-               sections: { left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail,
-                                  image: false, width: 532},
-                           right: { name:  d[1].AgentName, phone: d[1].AgentPhonePrimary.replace(/\+1/g,""), title: d[1].AgentTitle, email: d[1].AgentEmail,
-                                  image: false, width: 532}}
-          }; 
-          me.renderSection(section, "#agentlayout1", options, "agent");
-        break;
-        case "4":
-          var options = {
-           sections: [{name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail,
-                       image: me.generateImage(95, 115, d[0].AgentPhoto, true), width: 355, container: 95},
-                      {name:  d[1].AgentName, phone: d[1].AgentPhonePrimary.replace(/\+1/g,""), title: d[1].AgentTitle, email: d[1].AgentEmail,
-                       image: me.generateImage(95, 115, d[1].AgentPhoto, true), width: 354, container: 95},
-                      {name:  d[2].AgentName, phone: d[2].AgentPhonePrimary.replace(/\+1/g,""), title: d[2].AgentTitle, email: d[2].AgentEmail,
-                       image: me.generateImage(95, 115, d[2].AgentPhoto, true), width: 355, container: 95}]
-          }; 
-          me.renderSection(section, "#agentlayout2", options, "agent");
-        break;
-        case "5":
-          var options = {
-           sections: { left: [{name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail,
-                              image: false, width: 355 },
-                             {name:  d[1].AgentName, phone: d[1].AgentPhonePrimary.replace(/\+1/g,""), title: d[1].AgentTitle, email: d[1].AgentEmail,
-                              image: false, width: 354},
-                             {name:  d[2].AgentName, phone: d[2].AgentPhonePrimary.replace(/\+1/g,""), title: d[2].AgentTitle, email: d[2].AgentEmail,
-                              image: false, width: 355}], 
-                       right: false }
-          }; 
-          me.renderSection(section, "#agentlayout1", options, "agent");
-        break;
+      case "0":
+        var options = {
+           text1: { 'id': 1, 'text': me.buildString([p.Listing.Neighborhood, p.Listing.AddrCity, p.Listing.AddrStateAbbr]), 'width': 914},
+           text2: { 'id': 2, 'text': p.Listing.Address, 'width': 914}
+        };
+        me.renderSection(section, "#headerlayout1", options, "header");
+      break;
     }
   },
-  textEditor : function (e, generateBrochure) {
-        var me = generateBrochure,
-            el = $(e.currentTarget),
-            content = '';
+  changeAgentLayout : function (layout, me, add, action) {
+    var section = (add == true) ? true : me.modal.find(".js-agent:visible"), conditions; 
 
-        content = el.text().replace(/<br\s*[\/]?>/gi, "\n");
+    switch (action){
+      case "layout":
+        conditions = [ me.agentScheme[2] == 1, layout == 1 && me.agentScheme[2] == 0, me.agentScheme[1] == 0, layout == 0];
+        me.template.changeData(me, 0, layout, section, conditions);
+      break;
+      case "content":
+        conditions = [ me.agentScheme[2] == 1, me.agentScheme[0] == 1 && me.agentScheme[2] == 0, layout == 0, me.agentScheme[0] == 0 ]; 
+        me.template.changeData(me, 1, layout, section, conditions);
+      break;
+      case "source":
+        conditions = [ layout == 1, me.agentScheme[0] == 1 && layout == 0, me.agentScheme[1] == 0, me.agentScheme[0] == 0]; 
+        me.template.changeData(me, 2, layout, section, conditions);
+      break;
+    }
+  },
+  changeTextLayout : function(layout, me, add) {
+    var section = (add == true) ? true : me.modal.find(".js-text:visible");
+    var l = me.currentTemplateParams.Listing, words = 280;
+    
+    var options = {
+       text3: {'id': 0, 'text': (me.getEditorText({'id': 0, 'words': words}) != '') ? me.getEditorText({'id': 0, 'words': words}) : l.CommentsLong, 'words': words , 'wordsPerLine': 8 },
+       text4: {'id': 4, 
+               'bedroom': l.Bedroom,
+               'baths':   l.BathsFull,
+               'price':   l.Price,
+               'charges': l.RealEstateTaxMonthly,
+               'type':    l.DecodePropertyType,
+               'surface': l.SqFeetInteriorDisplay,
+               'mls':     l.IdMLS}
+    };
 
-        var html = '' +
-            '<div class="js-edit-box edit-box small" style="min-height: 120px;">' +
-                '<textarea class="js-editing-textarea textarea">' + content + '</textarea>' +
-                '<div class="wrap-btn">' +
-                    '<button type="button" class="js-cancel-editing btn btn-default">Cancel</button>' +
-                    '<button type="button" class="js-done-editing btn btn-blue">Save</button>' +
-                '</div>' +
-            '</div>';
+    me.renderSection(section, "#textlayout1", options, "text");
+  },
+  //-------------helpers--------------
+  updateAgentMenu: function(me){
+    modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
+    switch(JSON.stringify(me.agentScheme)){
+      case '[0,0,0]':
+      case '[0,1,0]':
+        modifier('layout',  1, 'available', true );
+      break;
+      case '[0,0,1]':
+      case '[1,0,1]':
+      case '[0,1,1]':
+      case '[1,1,1]':
+        modifier('layout',  1, 'active', false ),
+        modifier('layout',  1, 'available', false ),
+        modifier('layout',  0, 'active', true);
+      break;
+      case '[1,0,0]':
+        modifier('layout',  1, 'available', true ),
+        modifier('layout',  1, 'active', true ),
+        modifier('layout',  0, 'active', false );
+      break;
+    }
+    console.log(me.agentScheme);
+  },
+  agentOptions: function(me, A1, A2, image){
+    var imageWidth = 130,
+        imageHeight = 145;
 
-        //avoid having multiple boxes opened
-        if (typeof $(".js-edit-box") != undefined) {
-            $(".js-edit-box").remove();
+    modifier = function(a){
+      return (a == false) ? false : {
+            'AgentName': a.AgentName,
+            'AgentTitle': a.AgentTitle,
+            'AgentEmail': a.AgentEmail,
+            'AgentPhonePrimary': a.AgentPhonePrimary.replace(/\+1/g,""),
+            'AgentPhoto': image ? me.generateImage(imageWidth, imageHeight, a.AgentPhoto, true) : false,
+            'imageWidth': imageWidth,
+            'imageHeight': imageHeight
+      }
+    };
+    return { 'Agent1': modifier(A1), 'Agent2': modifier(A2) }
+  },
+  changeData: function(me, schemeNumber, layout, section, conditions){
+    p = me.currentTemplateParams,
+
+    A1   = conditions[0] ? p.DefaultAgent : p.Agent1;
+    A2   = conditions[1] ? p.Agent2 : false;
+    img  = conditions[2] ? true : false;
+    name = conditions[3] ? "#agentlayout1" : "#agentlayout2"; //layout1 for single agent (image on the left and text on the right); layout2 - two agents (image on top and text below)
+
+    options = me.template.agentOptions(me, A1, A2, img);      //generated JSON for the mustache template
+    me.renderSection(section, name, options, "agent");        //generate the HTML
+    me.agentScheme[schemeNumber] = parseInt(layout);          //update scheme
+    me.template.updateAgentMenu(me);                          //update UI
+  },
+  textEditor : function(e, me){
+    var el = $(e.currentTarget),
+        content = '',
+        listingData = me.listingData;
+    var x = [], y = [], i;
+
+    $.each($(".js-property-details tr"), function(index, value ) {
+      x[index] = $(value).find("td:first-child").text();
+      y[index] = $(value).find("td:last-child").text();
+    });
+
+    for ( i=0; i < x.length; i++) {
+      content += '<div><i class="icon-move"></i><label>'+ x[i] +'</label><input type="text" value="'+ y[i] + '"/><i class="js-remove-item icon-minus-sign"></i></div>';
+    };
+
+    var html = '' +
+        '<div class="js-edit-box edit-box small" style="min-height: 120px;">' + '<div class="js-editing-textarea textarea">' + content + '</div>' +
+            '<div class="js-add-info add-info">Add new</div>' +
+            '<div class="wrap-btn">' +
+                '<button type="button" class="js-cancel-editing btn btn-default">Cancel</button>' +
+                '<button type="button" class="js-done-editing btn btn-blue">Save</button>' +
+            '</div>' +
+            '<div class="js-info-overlay info-overlay">'+
+              '<div><input name="name" type="text" placeholder="Name"></div>' +
+              '<div><input name="value" type="text" placeholder="Value"></div>' +
+              '<div>' +
+                '<button style="margin-right: 4px;" type="button" class="js-cancel-adding btn btn-default">Cancel</button>' +
+                '<button type="button" class="js-add-input btn btn-blue">Add</button>' +
+              '</div>' +
+            '</div>'
+        '</div>';
+
+    //avoid having multiple boxes opened
+    if (typeof $(".js-edit-box") != undefined) {
+        $(".js-edit-box").remove();
+    };
+
+    //generate box content
+    $(".js-preview-area:visible").append(html);
+
+    //make it sortable
+    $(".js-editing-textarea").sortable();
+
+    //button events
+    $('.js-cancel-editing').on('click', function () {
+        $(".js-edit-box").remove();
+    });
+
+    //remove item
+    $('.js-editing-textarea').on('click', '.js-remove-item', function () {
+        $(this).parent().remove();
+    });
+
+    $('.js-done-editing').on('click', function () {
+        var content = '',i = 0,j = 0,x = [],y = [],color;
+        $.each($(".js-editing-textarea > div"), function(index, value ) {
+          if ($(value).find('input').val() != ''){
+            x[index] = $(value).find('input').val();
+            y[index] = $(value).find('label').text().toUpperCase();
+          };
+        });
+        $(".js-edit-box").remove();
+        for ( i=0; i < x.length; i++) {
+          color =  (i % 2 === 0)  ? '#796F6E' : '#958A88';
+          content += (x[i] != '' && x[i] != null) ? '<tr align="left" bgcolor="'+color+'"><td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;">'+y[i]+'</td><td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 21px;">'+ x[i] +'</td></tr>' : '';
         };
+        $(".js-property-details tbody").empty().html(content);
+    });
 
-        //generate box content
-        $(".js-preview-area:visible").append(html);
+    $('.js-add-info').on('click', function () {
+      if ($(".js-editing-textarea input").length < 10){
+        $(".js-info-overlay").show();
+      }
+    });
 
-        //button events
-        $('.js-cancel-editing').on('click', function () {
-            $(".js-edit-box").remove();
-        });
+    $('.js-add-input').on('click', function () {
+      var overlay = $(".js-info-overlay");
+      var name = overlay.find("input[name='name']").val();
+      var value = overlay.find("input[name='value']").val();
+      if (name != '') {
+        $(".js-editing-textarea").append('<div><i class="icon-move"></i><label style="text-transform: uppercase;">'+ name +'</label><input type="text" value="'+ value + '"/><i class="js-remove-item icon-minus-sign"></i></div>')
+      };
+      overlay.find("input").val('');
+      overlay.hide();
+    });
 
-        $('.js-done-editing').on('click', function () {
-            var text = $(".js-editing-textarea").val().replace(/\r\n|\r|\n/g , "<br>");
-            el.text(text);
-            $(".js-edit-box").remove();
-        });
-    },
-
-"html": '<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
-  '<tr>' +
-    '<td>' +
-      '<table bgcolor="#FFF" class="js-main-container" width="1124" border="0" cellpadding="0" cellspacing="0">'+
-        '<tr><td>' +
-            '<table class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="0" active="true" align="center" bgcolor="#FFF" width="100%" border="0" cellpadding="0" cellspacing="0">' + 
-              '<tr>' +
-                '<td valign="top">' +
-                  '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
-                    '<tr><td valign="middle" height="105"></td></tr>'+
-                    '<tr >'+
-                      '<td class="js-header-logo" valign="middle" height="100"  align="middle" style="border:none;color:#FFFFFF;"></td>'+
-                    '</tr>' + 
-                    '<tr><td valign="middle" height="50"></td></tr>'+
-                    '<tr>'+
-                      '<td align="center" valign="top" style="padding:55px">'+
-                        '<table bgcolor="#fff" valign="top" align="center" border="0" cellpadding="0" cellspacing="0" style="position:relative" width="100%">'+
-                          '<tbody>'+
-                            '<tr>'+
-                              '<td class="js-drop-zone js-big-image" valign="top" height="1025" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:16px;">Drop image here</td>' + 
-                            '</tr>'+
-                              '<td style="background: rgba(0, 0, 0, 0.7);color:#FFFFFF; font-size:35px;padding: 25px 0px 25px 0px;position: absolute;bottom: 10%;width: 100%;display:block;line-height:20pt">'+
-                                 '<div data-id="0" style="color:#FFFFFF; font-size:28px;display:block;padding-left:40px;font-family:FreigTexProBook" class="js-header-address1 js-new-edit">'+
-                                 '</div>'+
-                                 '<div data-id="1" style="color:#FFFFFF; font-size:55px;display:block;padding-left:40px;font-family:FreigTexProBook;line-height: 35pt;" class="js-header-address2 js-new-edit">'+
-                                '</div>'+
-                                '</td>'+
-                            '</tr>'+
-                          '</tbody>'+
-                        '</table>'+
-                      '</td>'+
-                    '</tr>' +
-                  '</table>' +
-                '</td>' +
-              '</tr>' +
-            '</table>' +
-            '<table class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="1" active="false" align="center" bgcolor="#FFF" width="100%" border="0" cellpadding="0" cellspacing="0">' + 
-              '<tr><td valign="middle" height="100"></td></tr>'+
-              '<tr>' +
-                '<td valign="top" width="100%">' +
-                  '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
-                    '<tr>'+
-                      '<td width="65%" style="padding:50px 50px 0" valign="top" >'+
-                        '<table border="0" cellpadding="0" cellspacing="0" width="100%" >' +
-                          '<tr>'+
-                            '<td class="js-drop-zone js-big-image" width="100%" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;background:#DDDDDD;height:550px;">Drop Image here</td>' +
-                          '</tr>'+
-                          '<tr><td valign="middle" height="10"></td></tr>'+
-                          '<tr>'+
-                            '<td class="js-drop-zone js-big-image" width="100%" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;background:#DDDDDD;height:325px;">Drop Image here</td>' +
-                          '</tr>'+
-                          '<tr><td valign="middle" height="20"></td></tr>'+
-                          '<tr bgcolor="#796F6E"><td valign="middle" height="3"></td></tr>'+
-                          '<tr><td valign="middle" height="20"></td></tr>'+
-                        '</table>' +
-                        '<table border="0" cellpadding="0" cellspacing="0" width="100%" >' +
-                          '<tr class="js-agents"></tr>'+
-                          '<tr><td valign="middle" height="10"></td></tr>'+
-                          // '<tr ><td valign="bottom" style="font-family:FreigTexProBook;font-size:45px;color:#796F6E">Your view is our command.</td></tr>'+
-                        '</table>' +
-                      '</td>'+
-                      '<td width="35%" style="padding:50px 50px 0 0" valign="top">'+
-                        '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
-                          '<tr>'+
-                            '<td align="right" class="js-property-description js-edit-text edit-text" style="font-size:16px;font-family:FreigTexProBook;color: #796F6E;text-align:left"></td>' +
-                          '</tr>'+
-                          '<tr><td valign="middle" height="10"></td></tr>'+
-                          '<tr>'+
-                            '<td align="right" style="font-size:12px;font-family:FreigSanMedSC;color: #796F6E;text-align:center;text-transform: uppercase;">'+
-                              '<table border="0" cellpadding="3" cellspacing="3" width="100%">' +
-                                '<tr bgcolor="#796F6E" height="20">'+
-                                  '<td style="font-size:12px;color:#fff;padding: 10px;text-align:center;width:50%" > Bedroom</td>'+
-                                  '<td style="font-size:12px;color:#fff;padding: 10px;text-align:center;width:50%"> Baths</td>'+
-                                '</tr>'+
-                                '<tr bgcolor="#958A88" height="100" style="font-size:60px">'+
-                                  '<td style="font-family:FreigTexProBook;color:#fff;padding: 10px;text-align:center;width:50%" class="js-property-bedroom"></td>'+
-                                  '<td style="font-family:FreigTexProBook;color:#fff;padding: 10px;text-align:center;width:50%" class="js-property-bathroom"> </td>'+
-                                '</tr>'+
-                                '<tr bgcolor="#796F6E" height="20">'+
-                                  '<td style="font-size:12px;color:#fff;padding: 10px;text-align:left;width:50%width:50%" >Price</td>'+
-                                  '<td style="font-family:FreigTexProBook;color:#fff;padding: 10px;text-align:left;" class="js-property-price"></td>'+
-                                '</tr>'+
-                                '<tr bgcolor="#958A88" height="20">'+
-                                  '<td style="font-size:12px;color:#fff;padding: 10px;text-align:left;width:50%">common chgs.</td>'+
-                                  '<td style="font-family:FreigTexProBook;color:#fff;padding: 10px;text-align:left;width:50%" class="js-property-cc"> </td>'+
-                                '</tr>'+
-                                '<tr bgcolor="#796F6E" height="20">'+
-                                  '<td style="font-size:12px;color:#fff;padding: 10px;text-align:left;width:50%" >Type</td>'+
-                                  '<td style="font-family:FreigTexProBook;color:#fff;padding: 10px;text-align:left;width:50%" class="js-property-propertyType"></td>'+
-                                '</tr>'+
-                                '<tr bgcolor="#958A88" height="20">'+
-                                  '<td style="font-size:12px;color:#fff;padding: 10px;text-align:left;width:50%">sq. feet</td>'+
-                                  '<td style="font-family:FreigTexProBook;color:#fff;padding: 10px;text-align:left;width:50%" class="js-property-sqft"> </td>'+
-                                '</tr>'+
-                                '<tr bgcolor="#796F6E" height="20">'+
-                                  '<td style="font-size:12px;color:#fff;padding: 10px;text-align:left;width:50%" > mls</td>'+
-                                  '<td style="font-family:FreigTexProBook;color:#fff;padding: 10px;text-align:left;width:50%" class="js-property-mls"></td>'+
-                                '</tr>'+
-                                '<tr><td valign="middle" height="20"></td></tr>'+
-                                
-                              '</table>' +
-                            '</td>' +
-                          '</tr>'+
-                        '</table>' +
-                        '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
-                          '<tr><td valign="middle" height="50"></td></tr>'+
-                          '<tr>'+
-                            // '<td valign="bottom" class="js-header-logo" valign="middle" width="200" align="left" style="border:none;color:#E35857;"></td>'+
-                          '</tr>' +
-                        '</table>' +
-                      '</td>'+
-                    '</tr>'+
-                  '</table>' +
-                '</td>' +
-              '</tr>' +
-              '<tr>'+
-                '<td valign="top" width="100%">' +
-                  '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
-                    '<tr>'+
-                      '<td width="65%" style="padding: 5px 50px 25px 50px;" valign="top" >'+
-                        '<table border="0" cellpadding="0" cellspacing="0" width="100%" >' +
-                          // '<tr class="js-agents"></tr>'+
-                          // '<tr><td valign="middle" height="10"></td></tr>'+
-                          '<tr ><td valign="bottom" style="font-family:FreigTexProBook;font-size:45px;color:#796F6E">Your view is our command.</td></tr>'+
-                        '</table>' +
-                      '</td>'+
-                      '<td width="35%" style="padding: 5px; 50px; 25px; 0;" valign="top">'+
-                        '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
-                          '<tr>'+
-                            '<td valign="bottom" class="js-header-logo" valign="middle" width="200" align="left" style="border:none;color:#E35857;"></td>'+
-                          '</tr>' +
-                        '</table>' +
-                      '</td>'+
-                    '</tr>'+
-                  '</table>' +
-                '</td>' +
-              '</tr>'+
-              '<tr>'+
-                '<td width="100%" valign="top"  style="padding:0 50px;font-family:FreigTexProBook;font-size:10px;color:#796F6E">Warburg Realty Partnership LTD, as the Exclusive Agent, represents the seller of this property. All information in this document is from sources deemed reliable but is subject to errors, omissions, or changes without prior notice. No representation is made as to the accuracy of any information, including, without limitation, any description, amenities, floor plans, measurements or square footage. All information should be independently confirmed and any reliance is solely at buyer’s own risk. Real estate brokers and salespeople affiliated with Warburg Realty are independent contractors and are not employees of Warburg Realty. Equal Housing Opportunity</td>'+
-              '</tr>'+
-            '</table>' + 
-        '</td></tr>' + 
-      '</table>' +
-    '</td>' +
-  '</tr>' +
-'</table>'
+    $('.js-cancel-adding').on('click', function () {
+      $(".js-info-overlay").hide();
+    });
+  }
 }

@@ -1,5 +1,5 @@
-// Windows Card - warrenlewis
 var template = {
+  "version": 1.2,
    "documenttype":"newsletter",
    "templayouts": { 
       "agent": 0,
@@ -13,7 +13,7 @@ var template = {
     //     "page-count": 1
     // },
     "wordsnumber": 200,
-    sections:[
+    "sections":[
      {//header
         "active":true,
         "subsections":[
@@ -224,7 +224,15 @@ var template = {
         //add agent details
         //me.addAgentData(agentData);
 
+        if (agentData.IdWebsite == 533) {
+        main.find($(".js-footer-disclaimer")).css("color","#FFFFFF");
+        main.find($(".js-footer-disclaimer")).css("text-align","center");
+        main.find($(".js-footer-disclaimer")).text("Warburg Realty Partnership LTD, as the Exclusive Agent, represents the seller of this property. All information in this document is from sources deemed reliable but is subject to errors, omissions, or changes without prior notice. No representation is made as to the accuracy of any information, including, without limitation, any description, amenities, floor plans, measurements or square footage. All information should be independently confirmed and any reliance is solely at buyer’s own risk. Real estate brokers and salespeople affiliated with Warburg Realty are independent contractors and are not employees of Warburg Realty. Equal Housing Opportunity");
+        main.find($(".js-footer-disclaimer")).css("font-size","9px");
+      }
+
        me.template.addAgentData(me, 0);
+
     },
     changeAgentLayout : function (layout, documentType) {
         var photo = $(".js-agent-photo:visible");
@@ -326,10 +334,10 @@ var template = {
             $(".js-edit-box").remove();
         });
     },
-"html":'<table class="main-table js-main-table" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">'+
+"html":'<table class="main-table js-main-table" style="font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif; background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">'+
    '<tr>'+
       '<td>'+
-         '<table bgcolor="#FFF" class="js-main-container" width="1124" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;" align="center" border="0" cellpadding="0" cellspacing="0">'+
+         '<table bgcolor="#FFF" class="js-main-container" width="1124" style="font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;" align="center" border="0" cellpadding="0" cellspacing="0">'+
             '<tr class="js-content-section js-theme-modifier" height="135" modifier-type="background" style="background:#012B5D">'+
                '<td valign="middle">'+
                   '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="background:#012B5D">'+
@@ -353,10 +361,10 @@ var template = {
             '</tr>'+
             '<tr class="js-content-section js-content-body">'+
                '<td>'+
-                  '<table  width="100%" border="0" cellpadding="0" cellspacing="0" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">'+
+                  '<table  width="100%" border="0" cellpadding="0" cellspacing="0" style="ffont-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;">'+
                      '<tr>'+
                         '<td>'+
-                           '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="color:#A2ABB2;font-size:16px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">'+
+                           '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="color:#A2ABB2;font-size:16pxfont-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;">'+
                               '<tr>'+
                                  '<td width="10%">&nbsp;</td>'+
                                  '<td>'+
@@ -432,7 +440,7 @@ var template = {
                      '</tr>'+
                      '<tr>'+
                         '<td>'+
-                           '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="font-size:26px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#A2ABB2;">'+
+                           '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="font-size:26px;font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;color:#A2ABB2;">'+
                               '<tr>'+
                                  '<td align="center" class="js-property-price"></td>'+
                               '</tr>'+
@@ -455,7 +463,7 @@ var template = {
                         '<td>'+
                            '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="text-align:center">'+
                               '<tr>'+
-                                 '<td align="center" class="js-property-description" style="font-size:22px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></td>'+
+                                 '<td align="center" class="js-property-description" style="font-size:22px;font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;"></td>'+
                               '</tr>'+
                            '</table>'+
                         '</td>'+
@@ -551,16 +559,16 @@ var template = {
                            '<td width="50%" valign="top">'+
                            '<table valign="top" class="js-right-agent" style="padding-left:5px;" align="right" width="100%" border="0" cellpadding="0" cellspacing="0">'+
                               '<tr>'+
-                                 '<td class="js-font" align="right" style="padding:0 10px;color:#ffffff;font-size:22px" valign="top">'+
+                                 '<td class="js-font" align="right" style="padding:0 10px;color:#ffffff;font-size:22px" valign="bottom">'+
                                     '<div class="js-agent-name"></div>'+
                                     '<div class="js-agent-title js-hidden-empty" style="display: none;"></div>'+
                                     '<div class="js-agent-phoneM"></div>'+
                                     '<div class="js-agent-email" style="color:#ffffff;text-decoration:none"></div>'+
                                  '</td>'+
-                                 '<td align="left" valign="top" width="20%">'+
+                                 '<td align="left" valign="top">'+
                                     '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
                                        '<tr>'+
-                                          '<td class="photo" align="left" valign="top" style="padding:0;"></td>'+
+                                          '<td class="photo" align="right" valign="top" style="padding:0;"></td>'+
                                        '</tr>'+
                                     '</table>'+
                                  '</td>'+
@@ -586,6 +594,9 @@ var template = {
                               '<tr>'+
                                  '<td valign="center" class="js-header-logo" width="500" height="90" style="text-align:center;padding-top:10px"></td>'+
                               '</tr>'+
+                        '<tr>'+
+                           '<td class="js-footer-disclaimer">'+
+                              '<table width="100%"  border="0" cellpadding="0" cellspacing="0">'+
                               '<tr>'+
                                  '<td>'+
                                     '<table width="100%"  border="0" cellpadding="0" cellspacing="0">'+
@@ -619,6 +630,9 @@ var template = {
                                  '<td>&nbsp;</td>'+
                               '</tr>'+
                            '</table>'+
+                        '</td>'+
+                     '</tr>'+
+                     '</table>'+
                         '</td>'+
                      '</tr>'+
                   '</table>'+

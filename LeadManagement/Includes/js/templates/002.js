@@ -1,101 +1,101 @@
-//Fact Sheet
 var template = {
-   "documenttype":"flyer",          //specify document type (value: flyer or newsletter)
-   "templayouts": { 
-      "agent": 0,                   // this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
-      "text": 0                     // this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
+  "version": 1.1,                   //version 1.1
+  "documenttype":"flyer",           //specify document type (value: flyer or newsletter)
+  "templayouts": { 
+    "agent": 0,                     //this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
+    "text": 0                       //this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
+  },
+  "imageasbackground": false,
+  "multipleagents": true,           //for layouts with multiple agents (value: true or false)
+  "pdfsettings": {
+    "page-height" : "11.13in",
+    "page-width" : "8.63in",
+    "page-count" : 1
+  },
+  "wordsnumber": 130, 
+  "sections":[
+   {//header
+      "active":true,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-activate-suboption", "type":"header", "name":"logo left"},
+               { "id":1, "active":false, "class":"js-activate-suboption", "type":"header", "name":"logo right"}
+            ]
+         }
+      ]
    },
-   "imageasbackground": false,
-   "multipleagents": true,         // for layouts with multiple agents (value: true or false)
-   "pdfsettings": {
-      "page-height" : "11.13in",
-      "page-width" : "8.63in",
-      "page-count" : 1
+   {//image
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
    },
-   "wordsnumber": 130, 
-   sections:[
-     {//header
-        "active":true,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"header", "name":"logo left"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"header", "name":"logo right"}
-              ]
-           }
-        ]
-     },
-     {//image
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//text
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//agent
-        "active":false,
-        "subsections":[
-            {
-              "title":"layouts",
-              "layouts":[                 
-                 { "id":1, "active":true, "class":"js-activate-suboption", "type":"agent", "name":"one agent"},
-                 { "id":0, "active": false, "class":"js-activate-suboption", "type":"agent", "name":"two agents"}
-              ]
-           },
-           {
-              "title":"content",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
-                 { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
-              ]
-           },
-           {
-              "title":"source",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
-                 { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
-              ]
-           }
-        ]
-     },
-     {//footer
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"footer", "name":"centered"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"footer", "name":"left aligned"}
-              ]
-           }
-        ]
-     },
-     {//themes
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
-                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
-              ]
-           }
-        ]
-     }
-   ],
+   {//text
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
+   },
+   {//agent
+      "active":false,
+      "subsections":[
+          {
+            "title":"layouts",
+            "layouts":[                 
+               { "id":1, "active":true, "class":"js-activate-suboption", "type":"agent", "name":"one agent"},
+               { "id":0, "active": false, "class":"js-activate-suboption", "type":"agent", "name":"two agents"}
+            ]
+         },
+         {
+            "title":"content",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
+               { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
+            ]
+         },
+         {
+            "title":"source",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
+               { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
+            ]
+         }
+      ]
+   },
+   {//footer
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-activate-suboption", "type":"footer", "name":"centered"},
+               { "id":1, "active":false, "class":"js-activate-suboption", "type":"footer", "name":"left aligned"}
+            ]
+         }
+      ]
+   },
+   {//themes
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
+               { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
+               { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
+            ]
+         }
+      ]
+   }
+  ],
    changeHeaderLayout : function (layout, documentType) {
         var logo = $(".js-header-logo:visible");
 
@@ -188,16 +188,6 @@ var template = {
         main.find($(".js-content-section js-content-footer js-theme-modifier")).css("color","#000");
         main.find($(".js-footer js-font-bottom")).css("color","#000");
         main.find($(".js-broker-website")).css("color","#000");
-      }else if (agentData.IdWebsite == 533) {
-        main.find($(".js-content-section js-content-footer js-theme-modifier")).css("color","#fff");
-        main.find($(".js-broker-website")).css("color","#FFF");
-        main.find($(".js-footer")).css("color","#FFFFFF");
-        main.find($(".js-disclaimer-text")).text("Warburg Realty Partnership LTD, as the Exclusive Agent, represents the seller of this property. All information in this document is from sources deemed reliable but is subject to errors, omissions, or changes without prior notice. No representation is made as to the accuracy of any information, including, without limitation, any description, amenities, floor plans, measurements or square footage. All information should be independently confirmed and any reliance is solely at buyer’s own risk. Real estate brokers and salespeople affiliated with Warburg Realty are independent contractors and are not employees of Warburg Realty. Equal Housing Opportunity");
-        main.find($(".js-disclaimer-text")).css("font-size","9px");
-      }
-      else if (agentData.IdWebsite == 514) {
-        main.find($(".js-content-section js-content-footer js-theme-modifier")).css("color","#fff");
-        main.find($(".js-disclaimer-text")).html("<div style='margin:0;padding:0;width:100%!important;line-height:100%!important;''><table border='0' cellspacing='0' cellpadding='0' align='center' width='100%'><tbody><tr><td style='color:#ffffff; font-size: 8px; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif; padding: 20px;'>&copy;2016 BHH Affiliates, LLC. Real Estate Brokerage Services are offered through the network member franchisees of BHH Affiliates, LLC. Most franchisees are independently owned and operated. Berkshire Hathaway HomeServices and the Berkshire Hathaway HomeServices symbol are registered service marks of HomeServices of America, Inc.&reg; Information not verified or guaranteed. If your property is currently listed with a Broker, this is not intended as a solicitation. Equal Housing Opportunity.<img style='height:7px; vertical-align:top; display:inline;padding-right: 5px;'' idfile='4191' src='https://s3.amazonaws.com/gtsmedia/[31843626-3004-406e-afae-277afa95752c]equalHousing.gif' title='equalHousing.gif' height='7'/><img style='height:7px; vertical-align:top; display:inline;' idfile='4192' src='https://s3.amazonaws.com/gtsmedia/[686de13a-6cd1-47ff-a8ae-4a5048d3f972]Realtor_logo.png' title='Realtor_logo.png' height='7'/></td></tr></tbody></table></div>");
       }
       else {
         main.find($(".js-content-section js-content-footer js-theme-modifier")).css("color","#fff");
@@ -496,11 +486,11 @@ var template = {
 
                 '<tr class="js-content-section js-content-footer js-theme-modifier" height="109" bgcolor="#002B5E" modifier-type="background" style="">'+
                     '<td class="js-footer js-font-bottom" valign="top" style="padding: 20px 20px 25px; font-size:15px; text-align:center">' +
-                      // '<div style="padding-bottom:5px">' +
-                      // '<span style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 16px;">WEBSITE: </span>' +
-                      // '<span class="js-broker-website" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 16px;"><a target="_blank" style="text-decoration:none;" href=""></a></span>' +
-                      // /*'<span style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 16px;"> | Each Office is Independently Owned and Operated.</span>*/'</div>' +
-                      '<div class="js-font-small js-disclaimer-text" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 13px; font-style: italic;">The above information was gathered from sources deemed reliable but is not guaranteed by ' +
+                      '<div style="padding-bottom:5px">' +
+                      '<span style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 16px;">WEBSITE: </span>' +
+                      '<span class="js-broker-website" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 16px;"><a target="_blank" style="text-decoration:none;" href=""></a></span>' +
+                      /*'<span style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 16px;"> | Each Office is Independently Owned and Operated.</span>*/'</div>' +
+                      '<div class="js-font-small" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 13px; font-style: italic;">The above information was gathered from sources deemed reliable but is not guaranteed by ' +
                         '<span class="js-broker-name"></span>' + 
                       ' or its agents. All square footage is approximate and may not match tax office records. </div>' + 
                     '</td>' +

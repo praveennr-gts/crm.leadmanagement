@@ -272,6 +272,14 @@
 				  				</figure>
 				  				<div class="js-name">Warburg Listing Showsheet</div>
 				  				<div class="dimensions">Letter (2 pages)</div>
+				  			</a>
+				  			<a class="flyer-type common-type js-select-type" id="022" type="0">
+				  				<figure style="height: 120px;">
+				  					<span class="inside-object text" style="height: 75%;"></span>
+					  				<span class="inside-object text" style="height: 5%;margin-top:0;"></span>	
+				  				</figure>
+				  				<div class="js-name">Bi-Folder Brochure (4 pages)</div>
+				  				<div class="dimensions">11" x 17" (double sided)</div>
 				  			</a>		
 				  		</div>
 

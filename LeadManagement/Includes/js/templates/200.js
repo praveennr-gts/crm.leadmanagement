@@ -1,96 +1,97 @@
-var template = {
-   "documenttype":"newsletter",
-   "templayouts": { 
-      "agent": 0,
-      "text": 0 
+var template = {                   
+  "version": 1.1,                  //version 1.1
+  "documenttype":"newsletter",
+  "templayouts": { 
+    "agent": 0,
+    "text": 0 
+  },
+  "imageasbackground": false,
+  "multipleagents": false,
+  "sections":[
+   {//header
+      "active":true,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-activate-suboption", "type":"header", "name":"logo left"},
+               { "id":1, "active":false, "class":"js-activate-suboption", "type":"header", "name":"logo right"}
+            ]
+         }
+      ]
    },
-   "imageasbackground": false,
-   "multipleagents": false,
-   sections:[
-     {//header
-        "active":true,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"header", "name":"logo left"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"header", "name":"logo right"}
-              ]
-           }
-        ]
-     },
-     {//image
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//text
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"text", "name":"right"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"text", "name":"left"}
-              ]
-           }
-        ]
-     },
-     {//agent
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"default"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"custom"}
-              ]
-           },
-           {
-              "title":"content",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
-                 { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
-              ]
-           },
-           {
-              "title":"source",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
-                 { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
-              ]
-           }
-        ]
-     },
-     {//footer
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"footer", "name":"centered"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"footer", "name":"left aligned"}
-              ]
-           }
-        ]
-     },
-     {//themes
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
-                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
-              ]
-           }
-        ]
-     }
+   {//image
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
+   },
+   {//text
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-activate-suboption", "type":"text", "name":"right"},
+               { "id":1, "active":false, "class":"js-activate-suboption", "type":"text", "name":"left"}
+            ]
+         }
+      ]
+   },
+   {//agent
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"default"},
+               { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"custom"}
+            ]
+         },
+         {
+            "title":"content",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
+               { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
+            ]
+         },
+         {
+            "title":"source",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
+               { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
+            ]
+         }
+      ]
+   },
+   {//footer
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-activate-suboption", "type":"footer", "name":"centered"},
+               { "id":1, "active":false, "class":"js-activate-suboption", "type":"footer", "name":"left aligned"}
+            ]
+         }
+      ]
+   },
+   {//themes
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
+               { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
+               { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
+            ]
+         }
+      ]
+   }
   ],
   addData: function(generateBrochure, data) {
         var listingData = generateBrochure.listingData;
@@ -119,7 +120,8 @@ var template = {
 
         //adding agent data
         el = main.find(".js-website");
-        (agentData.WebsiteURL != '' && agentData.WebsiteURL != null) ? el.find('a').attr("href", 'http://' + agentData.WebsiteURL).text(agentData.WebsiteURL): el.empty();
+        el.empty();
+        (agentData.AgentUrl != '' && el != undefined && agentData.AgentUrl != null)? el.append(agentData.AgentUrl).attr("href", agentData.AgentUrl): el.remove(); 
 
         var text = listingData.Price != '' ? 'Now Offered at ' + listingData.Price : '';
         main.find($(".js-address-price")).html(text);
@@ -142,12 +144,6 @@ var template = {
          if (agentData.IdWebsite == 525) {
            main.find($(".js-footer")).css("color","#666");
          }
-
-       if (agentData.IdWebsite == 533) {
-        main.find($(".js-footer")).css("color","#FFFFFF");
-        main.find($(".js-footer")).text("Warburg Realty Partnership LTD, as the Exclusive Agent, represents the seller of this property. All information in this document is from sources deemed reliable but is subject to errors, omissions, or changes without prior notice. No representation is made as to the accuracy of any information, including, without limitation, any description, amenities, floor plans, measurements or square footage. All information should be independently confirmed and any reliance is solely at buyer’s own risk. Real estate brokers and salespeople affiliated with Warburg Realty are independent contractors and are not employees of Warburg Realty. Equal Housing Opportunity");
-        main.find($(".js-footer")).css("font-size","9px");
-      }
 
     if (agentData.IdWebsite == 479) {
         html =  '<td class="js-font-bottom" valign="top" style="padding: 0; font-size:15px; text-align:center;">' +
@@ -248,9 +244,13 @@ var template = {
                                                 '<div style="color:#333; font-size:15px; padding:0 0 3px 3px; font-weight:bold; border-bottom:1px solid #333;">' +
                                                     '<a style="color:#333; text-decoration:none;" class="js-agent-name" target="_blank"></a>' +
                                                 '</div>' +
-                                                '<div class="js-agent-title js-hidden-empty" style="padding-top:5px; padding-left:3px; font-size:13px; color:#333; display: none;"></div>' +
-                                                '<div class="js-agent-phoneM" style="padding-top:2px; padding-left:3px; font-size:13px; color:#333;"></div>' +
-                                                '<div class="js-agent-email" style="padding-top:2px; padding-left:3px; font-size:13px; color:#333;"></div>' +
+                                                '<div class="js-agent-title" style="padding-top:5px;font-size:13px; color:#333;"></div>' +
+                                                '<div class="js-agent-phoneM" style="padding-top:2px; font-size:13px; color:#333;"></div>' +
+                                                '<div class="js-agent-phoneO" style="font-size:13px;"></div>' +
+                                                '<div class="js-agent-email" style="padding-top:2px;font-size:13px; color:#333;"></div>' +
+                                                '<div style="padding-top:2px;font-size:13px; color:#333;">'+
+                                                '<a class="js-website" href="" style="text-decoration:none;color:#333;"></a>'+
+                                                '</div>' +
                                                 
                                             '</td>' +
                                         '</tr>' +

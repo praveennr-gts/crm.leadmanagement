@@ -244,7 +244,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             }));
             $("#btn_propertyWebsite").parent().hide();
             $("#btn_editListing").parent().hide();
-            $("#btn_generateBrochure").parent().hide();
+            //$("#btn_generateBrochure").parent().hide();
             $("#btn_workflow").parent().hide();
             api.getViewCache("addon").overrideGenerateBrochureButtonTitle();
             UIManager.formatView(this);

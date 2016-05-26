@@ -64,7 +64,7 @@
                                                 <tr>
                                                     <td style="color: #00468C; margin-top:0px; margin-bottom:7px; padding-top:0px; padding-bottom:7px; font-family:'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:13px; line-height:100%; font-weight:400;">
                                                         <div><span>Phone: {{brokerphone}}</span> | <span><a href="mailto:{{brokeremail}}" style="text-decoration:none; color:#00468C;">{{brokeremail}}</a></span> | <span><a target="_blank" href="{{brokerlink}}" style="color: #00468C; text-decoration:none;">{{brokerlink}}</a></span></div>
-                                                        <div style="margin-top:5px;">Address: {{brokeraddress}}</div>
+                                                        <div style="margin-top:5px;">Address: {{{brokeraddress}}}</div>
                                                     </td>
                                                 </tr>
                                             </table>
@@ -134,7 +134,7 @@
                                 <tr>
                                     <td style="color: #00468C; margin-top:0px; margin-bottom:7px; padding-top:0px; padding-bottom:7px; font-family:'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:13px; line-height:100%; font-weight:400;">
                                         <div><span>Phone: {{brokerphone}}</span> | <span><a href="mailto:{{brokeremail}}" style="text-decoration:none; color:#00468C;">{{brokeremail}}</a></span> | <span><a target="_blank" href="{{brokerlink}}" style="color: #00468C; text-decoration:none;">{{brokerlink}}</a></span></div>
-                                        <div style="margin-top:5px;">Address: {{brokeraddress}}</div>
+                                        <div style="margin-top:5px;">Address: {{{brokeraddress}}}</div>
                                     </td>
                                 </tr>
                             </table>

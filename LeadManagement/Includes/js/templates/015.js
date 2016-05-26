@@ -1,19 +1,20 @@
-var template = {
-  "documenttype":"flyer",         //specify document type (value: flyer or newsletter)
+var template = {                   
+  "version": 1.2,                  //version 1.2 (REVIEW NEEDED)
+  "documenttype":"flyer",          //specify document type (value: flyer or newsletter)
   "templayouts": { 
-    "agent": 0,                  // this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
-    "text": 0                    // this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
+    "agent": 0,                    //this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
+    "text": 0                      //this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
   },
   "imageasbackground": false,
-  "multipleagents": true,         // for layouts with multiple agents (value: true or false)
+  "multipleagents": true,          //for layouts with multiple agents (value: true or false)
   "pdfsettings": {
-    "page-height" : "11.13in",   //1449px
-    "page-width" : "8.63in",     //1124px
+    "page-height" : "11.13in",     //1449px
+    "page-width" : "8.63in",       //1124px
     "page-count" : 1
   },
   "fonts": [{name: 'BentonSans-Book', file: 'BentonSans-Book.otf'}],
    //"wordsnumber":120, this was removed; some text sections have an attribute called "words" or the attribute is missing if the text has only one row and ellipsis
-  sections:[
+  "sections":[
      {
         "active":true,
         "subsections":[
@@ -212,7 +213,6 @@ var template = {
 
      // me.template.addAgentData(me);
       me.addCustomDetails(listingData);
-      me.newTextEditor(listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, ""), main.find($(".js-new-edit")));
       me.companyLogo(me.agentData, ".js-header-logo", "black", "250", "90px");
 
       //add property details
@@ -377,7 +377,7 @@ var template = {
                               '<tr>'+
                                '<td width="100%" valign="top" style="padding:2px 0;">'+
                                  '©2016 Douglas Elliman Real Estate. All materials presented herein is intended for information purposed only.While,this information is believed to be correct, it is represented subject to errors,Omissions, changes or withdrawl without notice. All property information, including, but not limited to square footage, room count, number of bedrooms and the school district in property listings are deemed reliable, but should be verified by your own attorney, architect or zoning expert. '+
-                                 '<img style="height: 7px; vertical-align: top; display: inline;" src="https://s3.amazonaws.com/gtsmedia/[6f0f23eb-9ab4-4887-8599-645d696c4f0c]equalHousing.gif" alt="" height="7" />'+
+                                 '<img style="height: 7px; vertical-align: top; display: inline;" src="https://mc.rltools.com/assets/client/bhhs/images/equalHousing.gif" alt="" height="7" />'+
                                  'Equal Housing Oppurtunity.'+
                               '</td>' +
                              '</tr>' +

@@ -1,94 +1,102 @@
-var template = {
-   "documenttype":"newsletter",
-   "templayouts": { 
-      "agent": 0,
-      "text": 0 
+var template = {                   
+  "version": 1.1,                  //version 1.1
+  "documenttype":"newsletter",
+  "templayouts": { 
+    "agent": 0,
+    "text": 0 
+  },
+  "imageasbackground": false,
+  "multipleagents": true,
+  "sections":[
+   {//header
+      "active":true,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
    },
-   "imageasbackground": false,
-   "multipleagents": true,
-    sections:[
-     {//header
-        "active":true,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//image
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//text
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//agent
-        "active":false,
-        "subsections":[
-           {
-              "title":"content",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
-                 { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
-              ]
-           },
-           {
-              "title":"source",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
-                 { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
-              ]
-           }
-        ]
-     },
-     {//footer
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//themes
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
-                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
-              ]
-           }
-        ]
-     }
-   ],
+   {//image
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
+   },
+   {//text
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
+   },
+   {//agent
+      "active":false,
+      "subsections":[
+         {
+            "title":"content",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
+               { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
+            ]
+         },
+         {
+            "title":"source",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
+               { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
+            ]
+         }
+      ]
+   },
+   {//footer
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":false
+         }
+      ]
+   },
+   {//themes
+      "active":false,
+      "subsections":[
+         {
+            "title":"layouts",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
+               { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
+               { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
+            ]
+         }
+      ]
+   }
+  ],
    addData : function (generateBrochure, data) {
         var listingData = generateBrochure.listingData;
         var main = $(".js-main-table:visible");
         var el = undefined;
         var me = generateBrochure;
         var agentData = (data != undefined) ? data : generateBrochure.agentData;
-
+        console.log(listingData);
         var reg1 = /<\/?[^>]+(>|$)/g ; //empty html tags
         main.find($(".js-property-description")).html(listingData.CommentsLong.replace(reg1, ""));
 
+        el = main.find(".js-property-address2");
+          if (listingData.AddrCity != '' && listingData.AddrCity != null) el.text(listingData.AddrCity+","+listingData.AddrStateAbbr+" "+listingData.AddrZip);
+
         el = main.find(".address");
         el.empty();
-        (listingData.AddressDisplay != '' && listingData.AddressDisplay != null) ? el.text(listingData.AddressDisplay) : el.remove();
+        (listingData.Address != '' && listingData.Address != null) ? el.text(listingData.Address) : el.remove();
+
+        // el = main.find(".address");
+        // el.empty();
+        // (listingData.AddressDisplay != '' && listingData.AddressDisplay != null) ? el.text(listingData.AddressDisplay) : el.remove();
 
         el = main.find(".price");
         el.empty();
@@ -118,56 +126,174 @@ var template = {
         el.empty();
         var date1="",date2="",time1="";
         var monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-        if(listingData.OpenHouseDate != '' && listingData.OpenHouseDate != null)
-          {
+        if(listingData.OpenHouseDate != '' && listingData.OpenHouseDate != null) {
             date1 = listingData.OpenHouseDate;
             var date1_split = date1.split("/");
             date1 = monthNames[parseInt(date1_split[0])-1]+" "+date1_split[1];
           }
-        if(listingData.OpenHouseDate2 != '' && listingData.OpenHouseDate2 != null)
-          {
+        if(listingData.OpenHouseDate2 != '' && listingData.OpenHouseDate2 != null) {
             date2 = listingData.OpenHouseDate2;
             var date2_split = date2.split("/");
             date2 = "- "+date2_split[1];
           }
-        if(listingData.OpenHouseTime != '' && listingData.OpenHouseTime != null)
-          {
+        if(listingData.OpenHouseTime != '' && listingData.OpenHouseTime != null) {
             time1 = ", "+listingData.OpenHouseTime;
           }
         if(date1 != '' || date2 != '' || time1 != '')   
-        el.text("Open House:\n"+date1+date2+time1);
-                
-        el = main.find(".website");
-        el.empty();
-        (agentData.WebsiteURL != '' && el != undefined && agentData.WebsiteURL != null)? el.append(agentData.WebsiteURL).attr("href", 'http://' + agentData.WebsiteURL): el.remove(); 
+        el.html("Open House: <br />"+date1+date2+time1);
 
-        el = main.find(".js-agent-email");
-        el.empty();
-        (agentData.AgentEmail != '' && agentData.AgentEmail != null) ? el.text("email: " + agentData.AgentEmail) : el.remove();
-
-        el = main.find(".js-agent-Offcname");
-        el.empty();
-        (agentData.BrokerName != '' && agentData.BrokerName != null) ? el.text(agentData.BrokerName) : el.remove();
-
-        el = main.find(".js-agent-Offcaddress");
-        el.empty();
-        (agentData.AgentAddress != '' && agentData.AgentAddress != null) ? el.text(agentData.AgentAddress) : el.remove();
-
-         el = main.find($(".js-agent-phoneM"));
+      el = main.find($(".js-agent-phoneM"));
         el.empty();
         if (agentData.AgentPhonePrimary != '' && el != undefined && agentData.AgentPhonePrimary != null) {
             el.append('Cell:' + agentData.AgentPhonePrimary);
         };
 
-        el = main.find($(".js-agent-phone"));
+        el = main.find($(".js-agent-phoneO"));
         el.empty();
-        if (agentData.AgentPhonePrimary != '' && el != undefined && agentData.AgentPhonePrimary != null) {
-            el.append('Office:' + agentData.AgentPhonePrimary);
+        if (agentData.AgentPhoneOffice != '' && el != undefined && agentData.AgentPhoneOffice != null) {
+            el.append('Office:' + agentData.AgentPhoneOffice);
         };
+                
+         var parser = document.createElement('a');
+        parser.href = listingData.SeoURL;           
+        el = main.find(".website");
+        el.empty();
+        (agentData.WebsiteURL != '' && el != undefined && agentData.WebsiteURL != null)? el.append(agentData.WebsiteURL).attr("href", 'http://' + agentData.WebsiteURL): el.append(parser.hostname).attr("href", 'http://' + parser.hostname);
+
+        el = main.find(".js-agent-offcaddr");
+        el.empty();
+        (agentData.AgentAddress != '' && agentData.AgentAddress != null)? el.text(agentData.AgentAddress): el.remove(); 
+
+        el = main.find(".js-agent-offcname");
+        el.empty();
+        (agentData.BrokerName != '' && agentData.BrokerName != null)? el.text(agentData.BrokerName): el.remove(); 
+
+          el = main.find($(".js-agent-address"));
+        el.empty();
+        if (agentData.AgentAddressHTML != '' && el != undefined && agentData.AgentAddressHTML != null) {
+            el.append(agentData.AgentAddressHTML.replace(/(&nbsp;|<([^>]+)>)/ig, ""));
+        };
+
+        var content = '';
+      var x = ['Bedrooms:', 'Bathroom:', 'Year Built:'];
+      var y = [listingData.Bedroom, listingData.BathsCombined, listingData.BuiltYear];
+
+      for ( i=0; i < x.length; i++) {
+        switch(x[i]) {
+          case 'INTERIOR AREA':
+            units = 'SF';
+          break;
+          case 'LAND AREA':
+            units = 'Acres';
+          break;
+          default:
+            units = '';
+        };
+
+         content += (y[i] != '' && y[i] != null) ? '<tr><td style="font-size: 11px;">'+ x[i] +':</td><td style=" font-size: 11px;word-break: break-word;">'+ y[i] + ' ' + units +'</td></tr>' : '';   
+
+      };
+
+      main.find(".js-property-details").html(content);
 
         me.companyLogo(me.agentData, ".js-header-logo", "black");
 
         me.addAgentData(agentData);
+   },
+  textEditor : function (e, generateBrochure) {
+        var me = generateBrochure,
+            el = $(e.currentTarget),
+            content = '',
+            listingData = me.listingData;
+        var x = [], y = [], i;
+
+        $.each($(".js-property-details tr"), function(index, value ) {
+          x[index] = $(value).find("td:first-child").text();
+          y[index] = $(value).find("td:last-child").text();
+        });
+
+        for ( i=0; i < x.length; i++) {
+          content += '<div><i class="icon-move"></i><label>'+ x[i] +'</label><input type="text" value="'+ y[i] + '"/><i class="js-remove-item icon-minus-sign"></i></div>';
+        };
+
+        var html = '' +
+            '<div class="js-edit-box edit-box small" style="min-height: 120px;"">' + '<div class="js-editing-textarea textarea">' + content + '</div>' +
+                '<div class="js-add-info add-info">Add new</div>' +
+                '<div class="wrap-btn">' +
+                    '<button type="button" class="js-cancel-editing btn btn-default">Cancel</button>' +
+                    '<button type="button" class="js-done-editing btn btn-blue">Save</button>' +
+                '</div>' +
+                '<div class="js-info-overlay info-overlay">'+
+                  '<div><input name="name" type="text" placeholder="Name"></div>' +
+                  '<div><input name="value" type="text" placeholder="Value"></div>' +
+                  '<div>' +
+                    '<button style="margin-right: 4px;" type="button" class="js-cancel-adding btn btn-default">Cancel</button>' +
+                    '<button type="button" class="js-add-input btn btn-blue">Add</button>' +
+                  '</div>' +
+                '</div>'
+            '</div>';
+
+        //avoid having multiple boxes opened
+        if (typeof $(".js-edit-box") != undefined) {
+            $(".js-edit-box").remove();
+        };
+
+        //generate box content
+        $(".js-preview-area:visible").append(html);
+
+        //make it sortable
+        $(".js-editing-textarea").sortable();
+
+        //button events
+        $('.js-cancel-editing').on('click', function () {
+            $(".js-edit-box").remove();
+        });
+
+        //remove item
+        $('.js-editing-textarea').on('click', '.js-remove-item', function () {
+            $(this).parent().remove();
+        });
+
+        $('.js-done-editing').on('click', function () {
+              var content = '';
+              var i = 0;
+              var j = 0;
+              var x = [];
+              var y = [];
+            $.each($(".js-editing-textarea > div"), function(index, value ) {
+              if ($(value).find('input').val() != ''){
+                x[index] = $(value).find('input').val();
+                y[index] = $(value).find('label').text().toUpperCase();
+              };
+            });
+            $(".js-edit-box").remove();
+            for ( i=0; i < x.length; i++) {
+              content += (x[i] != '' && x[i] != null) ? '<tr><td style="text-align:right; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;" width="50%">'+ y[i] +'</td><td style="text-align:left; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 20px; color: #000; padding-left:2%;" width="48%">'+ x[i] + '</td></tr>' : '';
+            };
+            $(".js-property-details tbody").empty().html(content);
+        });
+
+        $('.js-add-info').on('click', function () {
+          if ($(".js-editing-textarea input").length < 10){
+            $(".js-info-overlay").show();
+          }
+        });
+
+        $('.js-add-input').on('click', function () {
+          var overlay = $(".js-info-overlay");
+          var name = overlay.find("input[name='name']").val();
+          var value = overlay.find("input[name='value']").val();
+          if (name != '') {
+            $(".js-editing-textarea").append('<div><i class="icon-move"></i><label style="text-transform: uppercase;">'+ name +' :</label><input type="text" value="'+ value + '"/><i class="js-remove-item icon-minus-sign"></i></div>')
+          };
+          overlay.find("input").val('');
+          overlay.hide();
+        });
+
+        $('.js-cancel-adding').on('click', function () {
+          $(".js-info-overlay").hide();
+        });
+        
    },
    "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
       '<tr>'+
@@ -215,22 +341,30 @@ var template = {
                                             '<td width="370" style="padding-left:50px; padding-right:30px; padding-bottom:20px; color:#333333; font-size: 13px; line-height:1.4; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;;font-weight:bold;">'+
                                                '<table width="100%" cellpadding="0" cellspacing="0" border="0">'+
                                                  '<tr>'+
-                                                  '<td class="address" style="font-style:italic;font-weight:normal;font-family: &#39;Georgia &#39;, &#39;Times New Roman &#39;, &#39;serif&#39;; font-size:16px; color:#501e2f;"></td>'+
+                                                  '<td style="font-style:italic;font-weight:normal;font-family: &#39;Georgia &#39;, &#39;Times New Roman &#39;, &#39;serif&#39;; font-size:16px; color:#501e2f;"><p><span class="address"></span><br>'+
+                                                  '<span class="js-property-address2"></span></p></td>'+
                                                   '</tr>'+
                                                   '<tr>'+
                                                    '<td class="js-property-description" style="font-weight:normal;"></td>'+
                                                   '</tr>'+
-                                                  '<tr>'+
-                                                   '<td class="bedrooms"> asd </td>'+
-                                                  '</tr>'+
-                                                  '<tr>'+
-                                                   '<td class="baths">sad</td>'+
-                                                  '</tr>'+
+                                                  '<tr>' +
+                                                  '<td style="padding-top:10px">' +
+                                                    '<table class="js-property-details js-edit-text edit-text" type="custom" border="0" cellpadding="0" cellspacing="0" style="word-break: break-all">' +
+                                                      //content goes here
+                                                    '</table>' +
+                                                  '</td>' +
+                                                '</tr>' +
+                                                  // '<tr>'+
+                                                  //  '<td class="bedrooms"> asd </td>'+
+                                                  // '</tr>'+
+                                                  // '<tr>'+
+                                                  //  '<td class="baths">sad</td>'+
+                                                  // '</tr>'+
+                                                  // '<tr>'+
+                                                  //  '<td class="built"></td>'+
+                                                  // '</tr>'+
                                                   '<tr>'+
                                                    '<td class="sqft"></td>'+
-                                                  '</tr>'+
-                                                  '<tr>'+
-                                                   '<td class="built"></td>'+
                                                   '</tr>'+
                                                   '<tr>'+
                                                    '<td class="price" style="font-size:18px; color:#501e2f;">$0</td>'+
@@ -277,16 +411,16 @@ var template = {
                                                                             '<td class="js-agent-title"> </td>'+
                                                                            '</tr>'+
                                                                            '<tr>'+
-                                                                            '<td class="js-agent-phoneM"></td>'+
+                                                                            '<td class="js-agent-phoneM"> </td>'+
                                                                            '</tr>'+
                                                                            '<tr>'+
-                                                                            '<td class="js-agent-phone"></td>'+
-                                                                           '</tr>'+                                 
+                                                                            '<td class="js-agent-phoneO"> </td>'+
+                                                                           '</tr>'+
                                                                            '<tr>'+
-                                                                            '<td class="js-agent-Offcname"> </td>'+
-                                                                           '</tr>'+                                
+                                                                            '<td class="js-agent-offcname"> </td>'+
+                                                                           '</tr>'+
                                                                            '<tr>'+
-                                                                            '<td class="js-agent-Offcaddress"></td>'+
+                                                                            '<td class="js-agent-offcaddr"> </td>'+
                                                                            '</tr>'+
                                                                            '<tr>'+
                                                                             '<td class="js-agent-email" style="color:#000000;"> </td>'+
@@ -301,7 +435,7 @@ var template = {
                                                                        '<td height="16"></td>'+
                                                                     '</tr>'+
                                                                     '<tr>'+
-                                                                      '<td width="100%" height="24" align="center" style="text-align:center;"><a href="#" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[81d0ffb6-e809-46d4-a4dc-ee674156e996]facebook.jpg" width="20" height="20" border="0" style="border:none;color:#000000;" alt="Visit me on Facebook"  /></a><img src="https://s3.amazonaws.com/gtsmedia/[2def1d0f-21dd-4b34-8ca9-66aac4c2416a]shim.gif" width="6" height="1" /><a href="#" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[2b561e75-37a4-4c0f-a3b8-68ef9c268c80]twitter.jpg" width="20" height="20" border="0" style="border:none;color:#000000;" alt="Visit me on Twitter" /></a><img src="https://s3.amazonaws.com/gtsmedia/[2def1d0f-21dd-4b34-8ca9-66aac4c2416a]shim.gif" width="6" height="1" /><a href="#" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[728c731d-f6eb-4c6f-93aa-9b34d3856bfd]instagram.jpg" width="20" height="20" border="0" style="border:none;color:#000000;" alt="Visit me on Instagram" /></a></td>'+
+                                                                      '<td width="100%" height="24" align="center" style="text-align:center;"><a href="#" class="fburl" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[81d0ffb6-e809-46d4-a4dc-ee674156e996]facebook.jpg" width="20" height="20" border="0" style="border:none;color:#000000;" alt="Visit me on Facebook"  /></a><img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" /><a href="#" class="twitterurl"  target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[2b561e75-37a4-4c0f-a3b8-68ef9c268c80]twitter.jpg" width="20" height="20" border="0" style="border:none;color:#000000;" alt="Visit me on Twitter" /></a><img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" /><a href="#" class="instaurl"  target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[728c731d-f6eb-4c6f-93aa-9b34d3856bfd]instagram.jpg" width="20" height="20" border="0" style="border:none;color:#000000;" alt="Visit me on Instagram" /></a></td>'+
                                                                     '</tr>'+
                                                                  '</table>'+
                                                               '</td>'+
@@ -347,14 +481,14 @@ var template = {
                           '<td height="10"></td>'+
                        '</tr>'+
                        '<tr>'+
-                          '<td width="100%" style="color:#737373; font-size: 9px; line-height: 1.25em; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;; text-align:center;" class="address">'+
+                          '<td width="100%" style="color:#737373; font-size: 9px; line-height: 1.25em; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;; text-align:center;" class="js-agent-address">'+
                           '</td>'+
                        '</tr>'+
                        '<tr>'+
                           '<td height="2"></td>'+
                        '</tr>'+
                        '<tr>'+
-                          '<td class="js-footer" width="100%" style="color:#737373; font-size: 8px; line-height: 1.25em !important; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;;"></td>'+
+                          '<td width="100%" style="color:#737373; font-size: 8px; line-height: 1.25em !important; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;;" class="js-footer2"></td>'+
                        '</tr>'+
                        '<tr>'+
                           '<td height="15"></td>'+
