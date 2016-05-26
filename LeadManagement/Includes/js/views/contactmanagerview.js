@@ -136,16 +136,18 @@
             $("#myContacts .dataTables_length").before('<div id="tableFilter" class="clearfix"><input type="text" placeholder="Search" /></div>');
             $("#myContacts .dataTables_length").before('<div id="contactGroups" class="clearfix"><label>Group:</label></div>' +
                 '<div id="moveGroup" class="clearfix"><label class="disabled">Move to:</label></div>' +
-                '<div id="deleteContact" class="clearfix"><button class="btn btn-red disabled" style="margin-top: 2px;padding-bottom: 5px;"><i class="icon-trash"></i></button></div>');
+                '<div id="deleteContact" class="clearfix"><button title="Delete Contacts" class="tip btn btn-red disabled" style="margin-top: 2px;padding-bottom: 5px;"><i class="icon-trash"></i></button></div>');
             $("#myContacts .dataTables_length").before('<div id="tableTagFilter" class="clearfix"><input type="hidden" style="width:200px;" /></div>');
 
+            $("#moveGroup").hide();
+            $("#deleteContact").hide();
             if (options.UserDetail.UserType !== "Agent" || config.allowAgentAccessBrokerContacts == true) {
                 $("#myContacts .dataTables_length").before('<div id="agents" class="clearfix"><input type="hidden"/></div>');
                 this.loadAgentSelect(options.UserDetail.UserType);
             }
             //$("#myContacts .dataTables_length").before('<div id="tableLeadFilter" class="clearfix"><input type="checkbox"  /> <label> Lead</label></div>');
 
-
+            $(".tip").tooltip("destroy").tooltip();
             if (config.allowChildContactsPerAccount) {
                 //var advancedConrols = '<div id="advancedSearch" class="clearfix"></div>';
                 $("#myContacts .dataTables_length").before('<div id="contactType" class="clearfix"></div>');
@@ -500,6 +502,10 @@
             $("#moveGroup").children("label").addClass("disabled");
             $("#moveGroup").find(".dropdown-toggle").addClass("disabled");
             $("#deleteContact").find(".btn-red").addClass("disabled");
+
+
+            $("#moveGroup").hide();
+            $("#deleteContact").hide();
         },
         deleteContact: function () {
             var myTable = $("#myContacts table").DataTable();
@@ -838,13 +844,19 @@
         },
 
         updateCount: function () {
+            
             if (api.getViewCache("selectedContacts").length > 0) {
                 $("#moveGroup").find(".disabled").removeClass("disabled");
                 $("#deleteContact").find(".disabled").removeClass("disabled");
+                $("#moveGroup").show();
+                $("#deleteContact").show();
             } else {
                 $("#moveGroup").children("label").addClass("disabled");
                 $("#moveGroup").find(".dropdown-toggle").addClass("disabled");
                 $("#deleteContact").find(".btn-red").addClass("disabled");
+                $("#moveGroup").hide();
+                $("#deleteContact").hide();
+                
             }
         },
 

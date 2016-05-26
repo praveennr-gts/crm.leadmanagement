@@ -108,8 +108,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
 
                 this.$("#myLeads").append('<div class="overlay js-overlay"><div class="wrapper"><i class="icon-spinner icon-spin"></i><span> Loading...</span></div></div>');
                 var columns = api.getViewCache("addon").getLeadTableCustomColumns();
-
-
+                
                 var oTable = this.$("#myLeads table").DataTable({
                     "autoWidth": false,
                     "language": {
@@ -127,6 +126,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     },
                     "pagingType": "full_numbers",
                     "dom": "<\"table-header\"l>t<\"table-footer\"ip>",
+                    "order":[],
                     "ajax": function (data, callback) {
                         var x =
                             function () {
@@ -144,9 +144,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                         // allow sufficient time for table rendering
                         setTimeout(x, 1000);
                     },
-                    "columns": columns,
+                    "columns":  columns,
                     "columnDefs": [
-                      { "orderable": false, "targets": [0] },
+                      { "orderable": false, "targets": 0 },
                       { "className": "center", "targets": [3, 6, 7] }
                     ],
                     "rowCallback": function (nRow, aData) {
@@ -305,11 +305,10 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 if (options.UserDetail.UserType !== "Agent" || config.allowAgentAccessBrokerContacts == true) {
                     $("#myLeads .table-header").append('<div id="agents" class="clearfix"><input type="hidden"/></div>');
                     this.loadAgentSelect(options.UserDetail.UserType);
-                    $("#myLeads .table-header").append('<div id="reassign" class="clearfix"><button class="btn btn-green disabled" style="margin-top: 2px;padding-bottom: 5px;"><i class="icon-hand-right"></i></button></div>');
+                    $("#myLeads .table-header").append('<div id="reassign" class="clearfix"><button class="tip btn btn-green disabled" title="Reassign" style="margin-top: 2px;padding-bottom: 5px;"><i class="icon-hand-right"></i></button></div>');
                 }
+                 $(".tip").tooltip("destroy").tooltip();
 
-
-                //api.getViewCache("addon").appendCustomFilterControls($("#myLeads .table-header"), oTable);
                 $("#myLeads .table-header").append('<div id="contactTags" class="clearfix"><input type="hidden" /></div>');
                 this.loadContactTags();
 
