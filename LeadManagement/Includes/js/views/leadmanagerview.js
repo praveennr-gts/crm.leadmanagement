@@ -42,9 +42,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 "click #btnLeadRouting": "setLeadRouting",
                 "click #btnImportLeads": "importLeads",
                 "click #btnConvertFromCSV": "convertContacts",
-                 "change .icheck": "toggleCheck",
-                 "change #btn_checkAll": "toggleCheckAll",
-                "click #reassign":"reassignMultipleLeads"
+                "change .icheck": "toggleCheck",
+                "change #btn_checkAll": "toggleCheckAll",
+                "click #reassign": "reassignMultipleLeads"
             },
 
             renderBrowser: function (options) {
@@ -108,7 +108,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
 
                 this.$("#myLeads").append('<div class="overlay js-overlay"><div class="wrapper"><i class="icon-spinner icon-spin"></i><span> Loading...</span></div></div>');
                 var columns = api.getViewCache("addon").getLeadTableCustomColumns();
-                
+
                 var oTable = this.$("#myLeads table").DataTable({
                     "autoWidth": false,
                     "language": {
@@ -126,7 +126,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     },
                     "pagingType": "full_numbers",
                     "dom": "<\"table-header\"l>t<\"table-footer\"ip>",
-                    "order":[],
+                    "order": [],
                     "ajax": function (data, callback) {
                         var x =
                             function () {
@@ -144,13 +144,13 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                         // allow sufficient time for table rendering
                         setTimeout(x, 1000);
                     },
-                    "columns":  columns,
+                    "columns": columns,
                     "columnDefs": [
                       { "orderable": false, "targets": 0 },
                       { "className": "center", "targets": [3, 6, 7] }
                     ],
                     "rowCallback": function (nRow, aData) {
-                        
+
                         var checked = "";
                         var match = $.grep(api.getViewCache("selectedLeads"), function (e) { return e == aData.IdLead; });
 
@@ -307,7 +307,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     this.loadAgentSelect(options.UserDetail.UserType);
                     $("#myLeads .table-header").append('<div id="reassign" class="clearfix"><button class="tip btn btn-green disabled" title="Reassign" style="margin-top: 2px;padding-bottom: 5px;"><i class="icon-hand-right"></i></button></div>');
                 }
-                 $(".tip").tooltip("destroy").tooltip();
+                $(".tip").tooltip("destroy").tooltip();
 
                 $("#myLeads .table-header").append('<div id="contactTags" class="clearfix"><input type="hidden" /></div>');
                 this.loadContactTags();
@@ -376,7 +376,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                         oTable.column(8).search((tagVal) ? "," + tagVal + "," : "").draw();
                     }
                 });
-                
+
                 $("#Reset").on('click', function () {
 
                     if ($("#tableFilter").find("input").val() !== "") $("#tableFilter").find("input").val("");
@@ -425,7 +425,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     { "data": "Name" },
                     { "data": "LeadStatusName", "width": "164px" }
                 ],
-                 "columnDefs": [
+                    "columnDefs": [
                     { "orderable": false, "targets": [1] }
                 ],
                     "rowCallback": function (nRow, aData) {
@@ -1097,8 +1097,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
             navigateToDetail: function (e) {
                 var id = $(e.currentTarget).data("id");
                 if (e.ctrlKey && !config.isMobile) return false;
-                
-                UIManager.navigateTo("LeadDetail", { id: id }, e.ctrlKey || api.getViewCache("addon").getLeadDetailLinkTarget()=="_blank");
+
+                UIManager.navigateTo("LeadDetail", { id: id }, e.ctrlKey || api.getViewCache("addon").getLeadDetailLinkTarget() == "_blank");
             },
 
             makeCall: function (e) {
@@ -1112,65 +1112,65 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
 
                 mobile.makeCall(phone);
             },
-            reassignMultipleLeads:function() {
+            reassignMultipleLeads: function () {
                 var myTable = $("#myLeads table").DataTable();
-                
+
                 var callback = $.proxy(function () {
-                                    api.setViewCache("selectedLeads", []);
-                                    this.updateCount();
-                                }, this);
+                    api.setViewCache("selectedLeads", []);
+                    this.updateCount();
+                }, this);
                 var leadcount = api.getViewCache("selectedLeads").length;
                 api.getAgents(function (agents) {
-                            modal = UIManager.loadModal(
+                    modal = UIManager.loadModal(
                             "modal-reassign",
                             { "title": "Reassign Leads", "agents": agents, adminMode: (api.getUserType() == "Broker") },
                             { "idagent": "", Comments: "" },
                             function (formData, modalComplete) {
-                             for(var i=0; i < leadcount; i++) {
-                                 var rowind = api.getViewCache("selectedLeads")[i]["ind"];
-                                 var idlead = api.getViewCache("selectedLeads")[i]["id"];
-                                 (function(rowind, idlead, leadcount) {
-                                     api.reassignLead(idlead, $.extend({ }, formData, { "ShouldNotifyAgentByEmail": $(".notification").prop("checked") ? "Y" : "N" }), function(result) {
-                                         modalComplete(result);
-                                         if (result.Status) {
-                                             var aData = result.Data.lead;
-                                             aData["LeadType"] = paddingWithZeros(aData["LeadType"]);
-                                             if (config.enableGTS) {
-                                                 aData["AgentCount"] = 0;
-                                                 try {
+                                for (var i = 0; i < leadcount; i++) {
+                                    var rowind = api.getViewCache("selectedLeads")[i]["ind"];
+                                    var idlead = api.getViewCache("selectedLeads")[i]["id"];
+                                    (function (rowind, idlead, leadcount) {
+                                        api.reassignLead(idlead, $.extend({}, formData, { "ShouldNotifyAgentByEmail": $(".notification").prop("checked") ? "Y" : "N" }), function (result) {
+                                            modalComplete(result);
+                                            if (result.Status) {
+                                                var aData = result.Data.lead;
+                                                aData["LeadType"] = paddingWithZeros(aData["LeadType"]);
+                                                if (config.enableGTS) {
+                                                    aData["AgentCount"] = 0;
+                                                    try {
 
-                                                     if (aData["ExtraInfo"]) {
-                                                         var extraInfo = JSON.parse(aData["ExtraInfo"]);
-                                                         var extraInfoOther = $.grep(extraInfo, function(o) {
-                                                             return o.control == "other";
-                                                         });
-                                                         var agentcount = extraInfoOther.filter(function(o) {
-                                                             return o.othername.toLowerCase() == "agents";
-                                                         });
-                                                         if (agentcount.length > 0) {
-                                                             aData["AgentCount"] = parseInt(agentcount[0].othervalue);
-                                                         }
-                                                     }
+                                                        if (aData["ExtraInfo"]) {
+                                                            var extraInfo = JSON.parse(aData["ExtraInfo"]);
+                                                            var extraInfoOther = $.grep(extraInfo, function (o) {
+                                                                return o.control == "other";
+                                                            });
+                                                            var agentcount = extraInfoOther.filter(function (o) {
+                                                                return o.othername.toLowerCase() == "agents";
+                                                            });
+                                                            if (agentcount.length > 0) {
+                                                                aData["AgentCount"] = parseInt(agentcount[0].othervalue);
+                                                            }
+                                                        }
 
-                                                 } catch(ex) {
+                                                    } catch (ex) {
 
-                                                 }
-                                             }
-                                             myTable.row(rowind).data(aData).draw();
+                                                    }
+                                                }
+                                                myTable.row(rowind).data(aData).draw();
 
-                                         }
+                                            }
 
-                                     });
-                                     if(i==leadcount-1) {
-                                        $(".icheck").prop("checked", false).trigger("change");
-                                        $("#btn_checkAll").prop("checked", false).trigger("change");
-                                        callback();
-                                     }
-                                 })(rowind, idlead, leadcount);  
-                             }
+                                        });
+                                        if (i == leadcount - 1) {
+                                            $(".icheck").prop("checked", false).trigger("change");
+                                            $("#btn_checkAll").prop("checked", false).trigger("change");
+                                            callback();
+                                        }
+                                    })(rowind, idlead, leadcount);
+                                }
                             }).modal("show");
-                            modal.find(".notification").iCheck("check");
-                        });
+                    modal.find(".notification").iCheck("check");
+                });
             },
             processActivity: function (e) {
                 // to pass the parameters we use we must find out the target of the event 
@@ -1352,44 +1352,42 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 var adminMode = (api.getUserType() == "Broker");
                 contactManager.showEditLeadEditor(lead["IdLead"], adminMode, config.enableGTS, callback);
             },
-         toggleCheck: function (e) {
-            var oTable = this.$("#myLeads table").DataTable();
-            var eleCheck = e.currentTarget;
-            var tr = $(eleCheck).closest("tr");
+            toggleCheck: function (e) {
+                var oTable = this.$("#myLeads table").DataTable();
+                var eleCheck = e.currentTarget;
+                var tr = $(eleCheck).closest("tr");
 
-            var rowIndex = oTable.row(tr).index();
-            var id = eleCheck.id;
-            
-                
-            if (eleCheck.checked) {
-                api.getViewCache("selectedLeads").push({ ind: rowIndex, id: id });
-                tr.addClass("selected");
-            }
-            else {
-                api.setViewCache("selectedLeads", $.grep(api.getViewCache("selectedLeads"), function (value) {
-                    return value.id != id;
-                }));
-                tr.removeClass("selected");
-            }
-            this.updateCount();
-        },
+                var rowIndex = oTable.row(tr).index();
+                var id = eleCheck.id;
+
+
+                if (eleCheck.checked) {
+                    api.getViewCache("selectedLeads").push({ ind: rowIndex, id: id });
+                    tr.addClass("selected");
+                }
+                else {
+                    api.setViewCache("selectedLeads", $.grep(api.getViewCache("selectedLeads"), function (value) {
+                        return value.id != id;
+                    }));
+                    tr.removeClass("selected");
+                }
+                this.updateCount();
+            },
             toggleCheckAll: function (e) {
-            var eleCheck = e.currentTarget;
-            api.setViewCache("selectedLeads", []);
-            $(".icheck").prop("checked", eleCheck.checked).trigger("change");
-            this.updateCount();
-        },
+                var eleCheck = e.currentTarget;
+                api.setViewCache("selectedLeads", []);
+                $(".icheck").prop("checked", eleCheck.checked).trigger("change");
+                this.updateCount();
+            },
 
-        updateCount: function () {
-            if (api.getViewCache("selectedLeads").length > 0) {
-                $("#moveGroup").find(".disabled").removeClass("disabled");
-                $("#reassign").find(".disabled").removeClass("disabled");
-            } else {
-                $("#moveGroup").children("label").addClass("disabled");
-                $("#moveGroup").find(".dropdown-toggle").addClass("disabled");
-                $("#reassign").find(".btn-default").addClass("disabled");
+            updateCount: function () {
+                console.log(api.getViewCache("selectedLeads").length);
+                if (api.getViewCache("selectedLeads").length > 0) {
+                    $("#reassign").find(".disabled").removeClass("disabled");
+                } else {
+                    $("#reassign").find(".btn").addClass("disabled");
+                }
             }
-        },
 
         });
 
