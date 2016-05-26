@@ -1381,7 +1381,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
             },
 
             updateCount: function () {
-                console.log(api.getViewCache("selectedLeads").length);
                 if (api.getViewCache("selectedLeads").length > 0) {
                     $("#reassign").find(".disabled").removeClass("disabled");
                 } else {
