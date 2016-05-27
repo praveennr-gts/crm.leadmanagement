@@ -2723,7 +2723,6 @@ select#IdTemplate {
 .cke_dialog_ui_html {
   /* .media-upload */
   /* .media-lib */
-  /* .media-selection */
   /* .media-detail */
 }
 /* line 1622, ../sass/crm.scss */
@@ -2823,12 +2822,23 @@ select#IdTemplate {
   font-size: 20px;
 }
 /* line 1648, ../sass/crm.scss */
-.cke_dialog_ui_html .attachments {
+.cke_dialog_ui_html .jsview {
   height: 680px;
   overflow-y: auto;
 }
 /* line 1649, ../sass/crm.scss */
-.cke_dialog_ui_html .attachment-preview {
+.cke_dialog_ui_html .view {
+  margin: 3px;
+  padding: 8px;
+}
+/* line 1651, ../sass/crm.scss */
+.cke_dialog_ui_html .view.selected {
+  -moz-box-shadow: 0 0 0 1px #fff, 0 0 0 3px #1e8cbe;
+  -webkit-box-shadow: 0 0 0 1px #fff, 0 0 0 3px #1e8cbe;
+  box-shadow: 0 0 0 1px #fff, 0 0 0 3px #1e8cbe;
+}
+/* line 1656, ../sass/crm.scss */
+.cke_dialog_ui_html .thumbview .attachment-preview {
   width: 80px;
   height: 80px;
   position: relative;
@@ -2837,8 +2847,8 @@ select#IdTemplate {
   background-color: #eee;
   cursor: pointer;
 }
-/* line 1650, ../sass/crm.scss */
-.cke_dialog_ui_html .attachment {
+/* line 1657, ../sass/crm.scss */
+.cke_dialog_ui_html .thumbview .attachment {
   position: relative;
   float: left;
   width: 80px;
@@ -2847,8 +2857,8 @@ select#IdTemplate {
   list-style: none;
   text-align: center;
 }
-/* line 1652, ../sass/crm.scss */
-.cke_dialog_ui_html .attachment .thumbnail {
+/* line 1659, ../sass/crm.scss */
+.cke_dialog_ui_html .thumbview .attachment .thumbnail {
   width: 80px;
   height: 80px;
   position: absolute;
@@ -2859,8 +2869,8 @@ select#IdTemplate {
   max-width: 100%;
   max-height: 100%;
 }
-/* line 1654, ../sass/crm.scss */
-.cke_dialog_ui_html .attachment .thumbnail .centered {
+/* line 1661, ../sass/crm.scss */
+.cke_dialog_ui_html .thumbview .attachment .thumbnail .centered {
   width: 100%;
   height: 100%;
   -moz-transform: translate(50%, 50%);
@@ -2868,8 +2878,8 @@ select#IdTemplate {
   -webkit-transform: translate(50%, 50%);
   transform: translate(50%, 50%);
 }
-/* line 1655, ../sass/crm.scss */
-.cke_dialog_ui_html .attachment .thumbnail img {
+/* line 1662, ../sass/crm.scss */
+.cke_dialog_ui_html .thumbview .attachment .thumbnail img {
   width: auto;
   height: 80px;
   -moz-transform: translate(-50%, -50%);
@@ -2877,8 +2887,8 @@ select#IdTemplate {
   -webkit-transform: translate(-50%, -50%);
   transform: translate(-50%, -50%);
 }
-/* line 1657, ../sass/crm.scss */
-.cke_dialog_ui_html .attachment .check {
+/* line 1664, ../sass/crm.scss */
+.cke_dialog_ui_html .thumbview .attachment .check {
   position: absolute;
   width: 24px;
   height: 24px;
@@ -2890,96 +2900,101 @@ select#IdTemplate {
   box-shadow: 0 0 0 1px #fff, 0 0 0 2px #1e8cbe;
   display: none;
 }
-/* line 1659, ../sass/crm.scss */
-.cke_dialog_ui_html .attachment .check i {
+/* line 1666, ../sass/crm.scss */
+.cke_dialog_ui_html .thumbview .attachment .check i {
   width: 100%;
   height: 100%;
   color: #fff;
   padding-top: 3px;
   cursor: pointer;
 }
-/* line 1661, ../sass/crm.scss */
-.cke_dialog_ui_html .attachment.selected {
+/* line 1668, ../sass/crm.scss */
+.cke_dialog_ui_html .thumbview .attachment.selected {
   -moz-box-shadow: 0 0 0 1px #fff, 0 0 0 5px #1e8cbe;
   -webkit-box-shadow: 0 0 0 1px #fff, 0 0 0 5px #1e8cbe;
   box-shadow: 0 0 0 1px #fff, 0 0 0 5px #1e8cbe;
 }
-/* line 1663, ../sass/crm.scss */
-.cke_dialog_ui_html .attachment.selected .check {
-  display: block;
-}
-/* line 1667, ../sass/crm.scss */
-.cke_dialog_ui_html .media-selection {
-  padding-left: 6px;
-}
-/* line 1669, ../sass/crm.scss */
-.cke_dialog_ui_html .media-selection.empty {
-  display: none;
-}
 /* line 1670, ../sass/crm.scss */
-.cke_dialog_ui_html .media-selection > div {
-  display: inline-block;
-  float: left;
-}
-/* line 1671, ../sass/crm.scss */
-.cke_dialog_ui_html .media-selection .selection-info {
-  margin-right: 10px;
-}
-/* line 1672, ../sass/crm.scss */
-.cke_dialog_ui_html .media-selection .count {
+.cke_dialog_ui_html .thumbview .attachment.selected .check {
   display: block;
-  padding-top: 12px;
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 700;
-  padding-left: 9px;
-}
-/* line 1673, ../sass/crm.scss */
-.cke_dialog_ui_html .media-selection .clear-selection {
-  display: block;
-  width: 31px;
-  margin-top: 3px;
-  padding: 1px 8px;
-  color: Red;
 }
 /* line 1675, ../sass/crm.scss */
-.cke_dialog_ui_html .media-selection .clear-selection:hover {
-  color: #fff;
-  background-color: Red;
+.cke_dialog_ui_html .listview .attachment-preview {
+  width: 40px;
+  height: 40px;
+  position: relative;
+  -webkit-box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.1), inset 0 0 0 1px rgba(0, 0, 0, 0.05);
+  box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.1), inset 0 0 0 1px rgba(0, 0, 0, 0.05);
+  background-color: #eee;
+  cursor: pointer;
+}
+/* line 1676, ../sass/crm.scss */
+.cke_dialog_ui_html .listview .attachment {
+  position: relative;
+  float: left;
+  width: 40px;
+  margin: 2px;
+  color: #464646;
+  list-style: none;
+  text-align: center;
+}
+/* line 1678, ../sass/crm.scss */
+.cke_dialog_ui_html .listview .attachment .thumbnail {
+  width: 40px;
+  height: 40px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0 auto;
+  overflow: hidden;
+  max-width: 100%;
+  max-height: 100%;
 }
 /* line 1680, ../sass/crm.scss */
-.cke_dialog_ui_html .selections {
-  display: inline-block;
-  height: 48px;
-  margin-top: 8px;
-  overflow: hidden;
-  vertical-align: top;
-}
-/* line 1682, ../sass/crm.scss */
-.cke_dialog_ui_html .selections .attachment {
-  width: 40px;
-  margin: 5px;
-}
-/* line 1684, ../sass/crm.scss */
-.cke_dialog_ui_html .selections .attachment.selected {
-  -moz-box-shadow: 0 0 0 1px #fff, 0 0 0 3px #1e8cbe;
-  -webkit-box-shadow: 0 0 0 1px #fff, 0 0 0 3px #1e8cbe;
-  box-shadow: 0 0 0 1px #fff, 0 0 0 3px #1e8cbe;
-}
-/* line 1686, ../sass/crm.scss */
-.cke_dialog_ui_html .selections .attachment-preview {
-  width: 40px;
-  height: 40px;
-}
-/* line 1688, ../sass/crm.scss */
-.cke_dialog_ui_html .selections .attachment-preview .thumbnail {
-  width: 40px;
-  height: 40px;
-}
-/* line 1690, ../sass/crm.scss */
-.cke_dialog_ui_html .selections .attachment-preview .thumbnail img {
+.cke_dialog_ui_html .listview .attachment .thumbnail img {
   width: auto;
   height: 40px;
+}
+/* line 1682, ../sass/crm.scss */
+.cke_dialog_ui_html .listview .attachment .check {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  top: -6px;
+  right: -6px;
+  background-color: #1e8cbe;
+  -moz-box-shadow: 0 0 0 1px #fff, 0 0 0 2px #1e8cbe;
+  -webkit-box-shadow: 0 0 0 1px #fff, 0 0 0 2px #1e8cbe;
+  box-shadow: 0 0 0 1px #fff, 0 0 0 2px #1e8cbe;
+  display: none;
+}
+/* line 1684, ../sass/crm.scss */
+.cke_dialog_ui_html .listview .attachment .check i {
+  width: 100%;
+  height: 100%;
+  color: #fff;
+  padding-top: 1px;
+  cursor: pointer;
+}
+/* line 1686, ../sass/crm.scss */
+.cke_dialog_ui_html .listview .attachment.selected {
+  -moz-box-shadow: 0 0 0 1px #fff, 0 0 0 5px #1e8cbe;
+  -webkit-box-shadow: 0 0 0 1px #fff, 0 0 0 5px #1e8cbe;
+  box-shadow: 0 0 0 1px #fff, 0 0 0 5px #1e8cbe;
+}
+/* line 1688, ../sass/crm.scss */
+.cke_dialog_ui_html .listview .attachment.selected .check {
+  display: block;
+}
+/* line 1691, ../sass/crm.scss */
+.cke_dialog_ui_html .listview table {
+  margin: 15px;
+  width: 100%;
+}
+/* line 1692, ../sass/crm.scss */
+.cke_dialog_ui_html .listview td {
+  display: table-cell;
+  vertical-align: middle;
 }
 /* line 1695, ../sass/crm.scss */
 .cke_dialog_ui_html .media-detail {
