@@ -209,6 +209,7 @@
     <Content Include="Includes\images\themes\011.jpg" />
     <Content Include="Includes\images\themes\012.jpg" />
     <Content Include="Includes\images\themes\013.jpg" />
+    <Content Include="Includes\images\themes\015.jpg" />
     <Content Include="Includes\images\throbber.gif" />
     <Content Include="Includes\images\xcellerate.png" />
     <Content Include="Includes\index.html" />
@@ -949,6 +950,7 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="Includes\templates\themes\013.txt" />
+    <Content Include="Includes\templates\themes\015.txt" />
     <Content Include="Includes\templates\themes\components\js\section-006.js">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
@@ -1257,33 +1259,6 @@
     <None Include="Includes\js\libs\ckeditor\plugins\wsc\README.md" />
     <None Include="Includes\js\libs\ckeditor\skins\minimalist\readme.md" />
     <None Include="Includes\js\libs\ckeditor\skins\moono\readme.md" />
-    <Content Include="Includes\js\templates\components\fonts\BentonSans\BentonSans-Book.ttf">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-    <Content Include="Includes\js\templates\components\fonts\BentonSans\BentonSans-Book.woff">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-    <Content Include="Includes\js\templates\components\fonts\BentonSans\BentonSans-Medium.ttf">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-    <Content Include="Includes\js\templates\components\fonts\BentonSans\BentonSans-Medium.woff">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-    <Content Include="Includes\js\templates\components\fonts\Freight\FreigDisProMed.otf">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-    <Content Include="Includes\js\templates\components\fonts\Freight\FreigSanMed.otf">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-    <Content Include="Includes\js\templates\components\fonts\Freight\FreigSanMedSC.otf">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-    <Content Include="Includes\js\templates\components\fonts\Freight\FreigTexProBook.otf">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-    <Content Include="Includes\js\templates\components\fonts\Freight\FreigTexProBookIt.otf">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
     <Content Include="Includes\js\templates\fonts\BentonSans-Book.otf">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
