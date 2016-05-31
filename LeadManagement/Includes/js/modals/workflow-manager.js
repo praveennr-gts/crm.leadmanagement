@@ -5,7 +5,7 @@
         setWorkflowDefaults(defaults);
 
         function setWorkflowDefaults(settings) {
-            
+
             var defaultWorkflowSettings = {
                 idlead: null,
                 idlisting: null,
@@ -24,6 +24,10 @@
                 console.log(response.Data.workflows);
                 if (response.Status) {
                     var data = response.Data.workflows;
+                    //first lets remove the ones that were not set yet and have no emails or events
+                    data = data.filter(function (ele) {
+                        return (ele.CountCalendarEvent > 0 || ele.CountEmail > 0 ) && ele.Duration > 0;
+                    });
                     var workflows = [];
 
                     $.each(data, function (ind, ele) {
@@ -48,6 +52,7 @@
                             }, formData);
 
                             api.addDripMarketingCampaign(params, function (result) {
+                                console.log(result);
                                 modalComplete(result);
                                 if (result.Status) {
                                     workflowDefaults.dripCampaigns = result.Data.DripCampaigns;

@@ -17,7 +17,7 @@
 						        <select class="uniform" id="dripMarketingWorkflow" name="dripMarketingWorkflow">
 						            <option value="">--Select Workflow--</option>
 						            {{#workflows}}
-										<option value="{{IdDripMarketingWorkflow}}" >{{Name}}</option>
+										<option value="{{IdDripMarketingWorkflow}}" >{{Name}} [Total Emails: {{CountEmail}}, Total Calendar Events: {{CountCalendarEvent}}, Duration: {{Duration}}]</option>
 						            {{/workflows}}
 						        </select>
 						    </div>
