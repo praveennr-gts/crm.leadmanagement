@@ -399,16 +399,46 @@ var template = {
                                   '<td class="left" align="left" valign="top" width="auto>' +
                                   '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
                                   '<tr>' +
-                                  '<td class="js-font" style="line-height:1.8">' +
-                                    '<div class="js-agent-name" style="color:#002B5E; font-weight:bold; font-size: 24px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;></div>' +
+                                  '<td class="js-edit-text edit-text" type="custom" class="js-font" style="font-weight:bold; font-size: 24px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#002B5E;padding-bottom:10px;">' +
+                                    '<div class="js-agent-name" style="color:#002B5E; font-weight:bold; font-size: 24px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;><span>&#160;</span></div>' +
+                                    '</td>' +
+                                    '</tr>' +
+                                    '<tr>' +
+                                   '<td class="js-edit-text edit-text" type="custom" class="js-font" style="color: #333; font-size: 17px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">' +
+                                     '<div class="js-agent-title" style="color: #333; font-size: 17px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;padding-bottom:5px"><span>&#160;</span></div>' +
+                                      '</td>' +
+                                    '</tr>' +
 
-                                     '<div class="js-agent-title" style="color: #333; font-size: 17px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
-
+                                    '<tr>' +
+                                     '<td class="js-edit-text edit-text" type="custom" class="js-font" style="color: #333; font-size: 17px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;padding-bottom:10px">' +
                                     '<div style="color: #333; font-size: 17px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">phone <span class="js-agent-phoneM"></span></div>' +
+                                     '</td>' +
+                                    '</tr>' +
+                                    
+                                     '<tr>' +
+                                     '<td class="js-edit-text edit-text" type="custom" class="js-font" style="color: #333; font-size: 17px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">' +
+                                     '<table>' +
+                                     '<tr>' +
+                                     '<td>' +
+                                    '<div style="color: #333; font-size: 17px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">email </div>' +
+                                    '</td>' +
+                                    '<td>' +
+                                    '<div class="js-agent-email"></div>' +
+                                    '</td>' +
+                                    '</tr>' +
+                                    '</table>' +
+                                     '</td>' +
+                                    '</tr>' +
 
-                                    '<div style="color: #333; font-size: 17px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">email <span class="js-agent-email"></span></div>' +
-
+                                     '<tr>' +
+                                     '<td class="js-edit-text edit-text" type="custom" class="js-font" style="color: #333; font-size: 17px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">' +
+                                     '<table style="margin-top:10px">' +
+                                    ' <tr>' +
+                                     '<td>' +
                                     '<div style="color: #333; font-size: 17px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Web <span class="js-website"></span></div>' +
+                                    '</td>' +
+                                    '</tr>' +
+                                    '</table>' +
                                   '</td>' +
                                   '</tr>' +
                                   '</table>' +

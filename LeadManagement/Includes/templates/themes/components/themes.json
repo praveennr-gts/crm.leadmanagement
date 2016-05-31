@@ -70,4 +70,10 @@
     "img": "../includes/images/themes/012.jpg",
     "title": "BHHS NJ",
     "description": "<b>Issue:</b> Wednesday, June 6, 2016 <br><b>Decription:</b> header, main section with photo and description, two sub-sections and footer"
-    }]
+    },{
+     "id": "015",
+    "privateID": "533",
+    "img": "../includes/images/themes/015.jpg",
+    "title": "Fred's Blog",
+    "description": "<b>Issue:</b>April 19, 2016 <br><b>Decription:</b> header, main section with photo and description, two sub-sections and footer"
+}]

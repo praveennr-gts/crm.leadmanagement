@@ -102,7 +102,10 @@
 
 //generate brochure
 @mixin generate-brochure ($color-primary, $light-color){
-	.fullscreen .modal-header { background: $color-primary; }
+	.fullscreen {
+		.modal-header { background: $color-primary; }
+		.toolbar { background-color: $color-primary; }
+	}
 	.document-suboption a, .document-type, .brochure-preview__title { 
 	    &[active="true"] {
 	        color: $light-color;
@@ -120,6 +123,7 @@
 	    }
 	    &[active="true"] figure { @include box-shadow (0px 0px 8px adjust-color($light-color, $alpha: -0.2)); }
 	}
+
 }
 
 //inputs image

@@ -1,0 +1,91 @@
+<html>
+   	<head>
+      	<meta charset="utf-8">
+      	<title>015</title>
+      	<link rel="stylesheet" type="text/css" href="../includes/templates/themes/style.css">
+   	</head>
+   	<body style="padding:0; margin:0;">
+      	<div class="js-main">
+       		<table align="center" width="600" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif">
+       			<tr>
+       				<td>
+                  		<table theme="014" class="js-drop-zone" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF;font-family:Georgia, serif;color:#7B716F">
+                  			<tr class="js-drop-item" draggable="true">
+		                        <td style="padding-top:10px;padding-bottom:10px">
+		                           <div class="js-editable-section editable-section" type="text">
+		                              <table width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:0.5">
+		                                 <tr class="js-text-section">
+		                                    <td style="font-size:16px;text-align:center;line-height:1.3">
+		                                       	<p style="margin-bottom:0px;">Frederick Peters, CEO of Warburg Realty, discusses the blossoming spring market in New York.
+		                                       	</p>
+		                                        <a href="http://bit.ly/1Sr48UI">http://bit.ly/1Sr48UI</a>
+		                                    </td>
+		                                 </tr>
+		                              </table>
+		                           </div>
+		                        </td>
+		                    </tr>
+		                    <tr class="js-drop-item" draggable="true">
+		                        <td colspan="2">
+		                           <div class="js-editable-section editable-section" type="image">
+		                              <table width="100%" cellpadding="0" cellspacing="0">
+		                                 <tr class="js-image-section">
+		                                    <td>
+		                                       <a>
+		                                       <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/150.jpg" /></a>
+		                                    </td>
+		                                 </tr>
+		                              </table>
+		                           </div>
+		                        </td>
+		                    </tr>
+		                    <tr class="js-drop-item" draggable="true">
+		                        <td style="padding-top:10px;padding-bottom:5px;">
+		                           <div class="js-editable-section editable-section" type="text">
+		                              <table width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:0.5">
+		                                 <tr class="js-text-section">
+		                                    <td style="font-size:12px;text-align:center;">
+		                                       <p style="color:#88716F;font-size:20px;color:#DF5957;margin-bottom:0px;font-weight:bold;">Bulletin From The Front
+		                                       </p>
+		                                        <p style="font-size:20px;">Frederick Peters | CEO, Warburg Realty</p>
+		                                    </td>
+		                                 </tr>
+		                              </table>
+		                           </div>
+		                        </td>
+		                    </tr>
+		                    <tr class="js-drop-item" draggable="true">
+		                        <td style="padding-top:10px">
+		                           <div class="js-editable-section editable-section" type="text">
+		                              <table width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1">
+		                                 <tr class="js-text-section">
+		                                    <td style="font-size:15px;text-align:left;line-height:1.2">
+		                                       <p>The New York spring market! This year, amidst the oil price crisis and the China slowdown and the negative interest rates in Europe, I thought there might not be a spring market. But then, the last week in March, inventory began to appear and buyers were ready for it. The past three weeks have been extremely active. <br /> Throughout the first quarter, only smaller units sold quickly. In recent weeks that popularity and competitiveness have surged into our mid-market as well. Many of our new exclusives in the $3 million to $6 million range are selling during their first or second week, some with multiple bids driving the prices above asking. We are also seeing more activity with higher priced listings in excess of $6 million; that market still moves slowly but the absorption rate has accelerated. <br /> What changed? I think a number of factors coalesced during March. First, the stock market rebounded, moving, albeit jaggedly, into positive territory for the first time this year. Overall U.S. economic indicators remain good. And perhaps most significantly, sellers of New York properties have begun to descend from the pricing stratosphere. More apartments are being cleaned out and staged in neutral colors with comfortable contemporary furniture. When buyers have the opportunity to view properly priced units into which they can visually project their own lives, the sales curve moves up. <br /> While the rise and fall of the $50 million condominium boom may make for entertaining, prurient reading, the substantial majority of homes sold in Manhattan, Brooklyn and Queens are still co-ops or single family homes. And the vast majority of THOSE is bought by local residents. It is in this category, the local purchaser seeking a home, that the market has reawakened. But even here, amidst a real increase in demand, market exuberance is absent. <br /> Multiple global economic pressure points have dampened possible excesses in our markets. Buyers bid, but they bid with caution and after doing their homework. More than anything, mint condition inspires buyers to step up to the plate. Few people want to add renovation to their to-do list in our already high-pressure environment, so unrenovated properties must be inexpensively priced for their markets to receive attention. Even then they are likely to be a slower sell. And without a staging which cleans and updates their look, such properties can linger for a year or more. <br /> So what's the takeaway? Sellers: price it properly and clean it out. If it is tired, work with a professional stager; the investment will return to you multi-fold in both price achieved and time on the market saved. Buyers: while more has come onto the market, inventory is still tight. If you find what you want, go after it. Make sure you know exactly what you are getting into and have a bid ceiling above which you will not go. That keeps it rational. And rational, for both sides of the transaction today, is the name of the game! <br /> For more up-to-the-minute information, please visit the Warburg Blog.
+		                                       </p>
+		                                    </td>
+		                                 </tr>
+		                              </table>
+		                           </div>
+		                        </td>
+		                    </tr>
+		                    <tr class="js-drop-item" draggable="true">
+		                        <td colspan="2">
+		                           <div class="js-editable-section editable-section" type="image">
+		                              <table width="100%" cellpadding="0" cellspacing="0">
+		                                 <tr class="js-image-section">
+		                                    <td style="padding-bottom:20px;padding-top:15px;text-align:center;">
+		                                       <a>
+		                                       <img src="https://xcelerate-us.s3.amazonaws.com/logos/dark/Warburg.png" width="200" /></a>
+		                                    </td>
+		                                 </tr>
+		                              </table>
+		                           </div>
+		                        </td>
+		                    </tr>
+		                </table>
+		            </td>
+       			</tr>
+         	</table>
+      	</div>
+   	</body>
+</html>

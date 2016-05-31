@@ -3829,7 +3829,6 @@ $brochure-width: 1200px;
         }
     }
     .modal-header {
-        background-color: #002C61;
         @include background-image(none);
         color: #FFF;
         @include border-radius(0);
@@ -4174,7 +4173,6 @@ $brochure-width: 1200px;
     }
     
    .toolbar {
-        background-color: #002C61;
         width: 100%;
         vertical-align: bottom;
         position: absolute;

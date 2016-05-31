@@ -115,8 +115,6 @@ var template = {
     me.template.changeHeaderLayout("0", me, true); 
     me.template.changeAgentLayout("0", me, true, "layout"); 
     me.template.changeTextLayout("0", me, true);
-    //keep track of the changes done to the agent menu
-    me.template.updateAgentMenu(me);
   },
   //-------------sections--------------
   changeHeaderLayout : function(layout, me, add){
@@ -153,7 +151,7 @@ var template = {
   },
   changeTextLayout : function(layout, me, add) {
     var section = (add == true) ? true : me.modal.find(".js-text:visible");
-    var l = me.currentTemplateParams.Listing, words = 280;
+    var l = me.currentTemplateParams.Listing, words = 250;
     
     var options = {
        text3: {'id': 0, 'text': (me.getEditorText({'id': 0, 'words': words}) != '') ? me.getEditorText({'id': 0, 'words': words}) : l.CommentsLong, 'words': words , 'wordsPerLine': 8 },

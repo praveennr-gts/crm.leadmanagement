@@ -625,11 +625,11 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             }
             // load custom fonts, if any available; add html structure
             $(el[x]).empty().append('<style>' + me.font(me.template.fonts) + '</style>' + html);
-            //we need to store each editable text and limit it before we start editing 
-            if (me.template.version == 2 || me.template.version == 1.2) me.newTextEditor(me.modal.find(".js-main-table:visible .js-new-edit"));
             //if the data needs to be handled in a different way call the addData method from the current template file
             var data = (me.agentDataCustom != '') ? me.agentDataCustom[0] : me.agentData;
             if(!me.edit){ me.template.addData != undefined ? me.template.addData(me, data) : this.addData()};
+            //we need to store each editable text and limit it before we start editing 
+            if (me.template.version == 2 || me.template.version == 1.2) me.newTextEditor(me.modal.find(".js-main-table:visible .js-new-edit"));
             me.StepTwo.visited = true;
 
             if (me.edit) {
@@ -844,20 +844,22 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         }
     };
 
-    generateBrochure.new_companyLogo = function(d, c) {
+    generateBrochure.new_companyLogo = function(d, c, v) { //data, color, vertical
         //we use png files for flyers if svg files are not available
         var u = "black" == c && "" != d.TemplateHeaderLogoDark ? d.TemplateHeaderLogoDark : d.TemplateHeaderLogo,
+            u = v === true ? u.replace(/logos/g, "logos/vert") : u,
             s = u.substr(0, u.lastIndexOf(".")) + ".svg";
         return $('<img src="' + s + '"/>').on("load", function() {
             u = s
         }), u
     };
 
-    generateBrochure.companyLogo = function (agentData, el, color, maxWidth, height) {
+    generateBrochure.companyLogo = function (agentData, el, color, maxWidth, height, vertical) {
         //logo handling
         var me = this;
         var el = $(".js-main-table:visible").find($(el)).empty();
         var link = el;
+
         if (agentData.TemplateHeaderLogo != '' && agentData.TemplateHeaderLogo != null && el != undefined) {
             if (agentData.WebsiteURL != '') {
                 el.append('<a href="' + 'http://' + agentData.WebsiteURL + '" target="_blank"></a>');
@@ -865,6 +867,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             };
 
             var url = (color == "black") ? agentData.TemplateHeaderLogo.replace(/bright/g, "dark") : agentData.TemplateHeaderLogo;
+                url = (vertical == true) ? agentData.TemplateHeaderLogo.replace(/logos/g, "logos/vert") : url
 
             //svg logo path
             var svgPath = url.substr(0, url.lastIndexOf(".")) + ".svg";
@@ -1711,6 +1714,8 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         var wrap = function(text) {
             return '<div class="js-edit-text edit-text" data-type="text">' + text + '</div>'
         };
+
+        me.textEditorCollection.length = 0; //reset array
 
         el.each(function() {
             var el = $(this),

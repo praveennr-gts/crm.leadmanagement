@@ -152,15 +152,28 @@ var template = {
     var section = add,
         p = me.currentTemplateParams;
     //for this type of layout we don't have any options available so we only need to load the default content
+    var width = "";
+    
     switch (layout) {
       case "0":
+      if (me.agentData.IdWebsite == 328 || me.agentData.IdWebsite == 531) {
+        var options = {
+           text1: { 'id': 1, 'text': p.Listing.Address, 'width': 650},
+           text2: { 'id': 2, 'text': p.Listing.AddrCity+', '+p.Listing.AddrStateAbbr+','+p.Listing.AddrZip, 'width': 650},
+           agent: { 'WebsiteURL': p.DefaultAgent.WebsiteURL, 'LogoURL': p.LogoURL ,'width':435}
+        };
+        me.renderSection(section, "#headerlayout1", options, "header");
+        break;
+      }else{
+
         var options = {
            text1: { 'id': 1, 'text': p.Listing.Address, 'width': 650},
            text2: { 'id': 2, 'text': p.Listing.AddrCity+', '+p.Listing.AddrStateAbbr+','+p.Listing.AddrZip, 'width': 650},
            agent: { 'WebsiteURL': p.DefaultAgent.WebsiteURL, 'LogoURL': p.LogoURL }
         };
-        me.renderSection(section, "#headerlayout1", options, "header");
+        me.renderSection(section, "#headerlayout1", options, "header");        
       break;
+      }
     }
   },
   changeImageLayout : function(layout, me, add) {
