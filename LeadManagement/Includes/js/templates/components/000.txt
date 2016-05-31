@@ -54,7 +54,12 @@
                 <td valign="middle" width="40%" height="100" align="right" style="border:none;color:#FFFFFF;">
                   {{#agent}}
                   <a href="{{#WebsiteURL}}http://{{{WebsiteURL}}}{{/WebsiteURL}}" target="_blank">
-                    <img style="max-height:100px;" src="{{{LogoURL}}}"/>
+                    {{#width}}
+                      <img style="max-height:100px;width:{{width}}px" src="{{{LogoURL}}}"/>
+                    {{/width}}
+                    {{^width}}
+                      <img style="max-height:100px;" src="{{{LogoURL}}}"/>
+                    {{/width}}  
                   </a>
                   {{/agent}}
                 </td>
