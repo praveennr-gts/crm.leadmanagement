@@ -87,10 +87,13 @@
                             }
                         }
                     }));
+
                     initGroups();
 
 
                     UIManager.formatView(me);
+
+
                     //trigger change event on the real input
                     $(".js-template-thumb .iCheck-helper").on('click', function () {
                         $(this).prev().trigger("change");
@@ -102,6 +105,7 @@
         renderBrowser: function (options) {
             var me = this;
             this.getTemplates();
+            
             var initGroups = $.proxy(this.initGroups, this);
             api.getEmailTemplateGroups({}, function (response) {
                 if (response.Status) {
@@ -127,7 +131,6 @@
             $("body").on("refresh.publicUpload", function (e) {
                 api.getViewCache("upload").getFiles();
             });
-
 
         },
 
@@ -194,7 +197,7 @@
 
             var modal = UIManager.getModal(
                 'modal-template-edit',
-                $.extend({ title: "Edit Template", isAdminMode:isAdminMode }, editTemplate[0]),
+                $.extend({ title: "Edit Template", isAdminMode: isAdminMode }, editTemplate[0]),
                 function (formData, modalComplete) {
                     var params = $.extend({ IdEmailTemplate: id, IsShared: isAdminMode && $('.isShared').prop('checked') ? "Y" : "N" }, formData);
                     //validation on defaultfromname field
@@ -218,7 +221,7 @@
                         }
                     });
                 });
-            if(isAdminMode) {
+            if (isAdminMode) {
                 modal.find('.icheck').prop('checked', editTemplate[0].IsShared == "Y");
                 modal.find('.icheck').iCheck('update');
             }
