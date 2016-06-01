@@ -70,7 +70,19 @@
     "img": "../includes/images/themes/012.jpg",
     "title": "BHHS NJ",
     "description": "<b>Issue:</b> Wednesday, June 6, 2016 <br><b>Decription:</b> header, main section with photo and description, two sub-sections and footer"
-    },{
+}, {
+    "id": "013",
+    "privateGroup": "sir",
+    "img": "../includes/images/themes/013.jpg",
+    "title": "Art & Home",
+    "description": "<b>Issue:</b> May, 2016 <br><b>Decription:</b> header, main section with photo and description, two sub-sections and footer"
+}, {
+    "id": "014",
+    "privateID": "533",
+    "img": "../includes/images/themes/014.jpg",
+    "title": "Fred's Quaterly Report",
+    "description": "<b>Issue:</b>Friday, April 01, 2016 <br><b>Decription:</b> header, main section with photo and description, two sub-sections and footer"
+},{
      "id": "015",
     "privateID": "533",
     "img": "../includes/images/themes/015.jpg",
