@@ -42,7 +42,7 @@
             checkboxClass: 'icheckbox_flat-aero',
             radioClass: 'iradio_flat-aero'
         });
-        view.$("img.lazy").lazyload({ effect: "fadeIn" });
+        view.$("img.lazy").lazyload();
         view.$(".editable").editable();
         view.trigger("onSubviewRenderCompleted");
     };

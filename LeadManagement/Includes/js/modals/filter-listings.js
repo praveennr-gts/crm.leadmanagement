@@ -141,10 +141,10 @@
                             wizardContext["showPreview"] = true;
                             wizardContext["submitText"] = "Add Listing Alert";
                         }
-
+                        //console.log(result.Data.filters);
                         for (var key in result.Data.filters) {
                             if (result.Data.filters.hasOwnProperty(key)) {
-                                wizardContext[key.replace(" ", "").toLowerCase()] = result.Data.filters[key];
+                                wizardContext[key.replace(" ", "").replace("_","").toLowerCase()] = result.Data.filters[key];
                             }
                         }
                         //show customfilters if defined only on Listings view... the campaigns and all are not...
@@ -196,6 +196,8 @@
 
         };
         function initializeModal(callback, options) {
+            console.log(wizardContext);
+            console.log(wizardDefaults);
             var modal = UIManager.loadModal(
                 name,
                 wizardContext,
@@ -436,7 +438,7 @@
             $.each($("#multilocation .location"), function (ind, ele) {
                 locations.push($(ele).data("id"));
             });
-            
+
             //pricemin, pricemax
 
             //            var priceRangeArr = $(".ranged-slider-ui.normal.price").slider("values");
@@ -478,7 +480,7 @@
                 formData["si"] = "";
             }
 
-            var sel = $.extend({}, wizardDefaults, { sizemin: sqfeetmin, sizemax: sqfeetmax, location: (locations.length == 0) ? "": JSON.stringify(locations) }, formData);
+            var sel = $.extend({}, wizardDefaults, { sizemin: sqfeetmin, sizemax: sqfeetmax, location: (locations.length == 0) ? "" : JSON.stringify(locations) }, formData);
             console.log($.extend({}, { 'source': 'filter module - getSelectedFilters' }, sel));
             return sel;
         };

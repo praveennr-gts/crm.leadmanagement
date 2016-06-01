@@ -257,12 +257,12 @@ namespace Gabriels.CRM.LeadCore.Utilities
             //we should not pass refinements but define it here. as we are cashing them...
             IEnumerable<string> refinements = new List<string>
                                                   {
-                                                      "Property Type",
+                                                      "PropertyType",
                                                       "Channel",
                                                       "LifeStyle",
-                                                      "Open House",
+                                                      "Open_House",
                                                       "DataSourceType",
-                                                      "Pet Policy",
+                                                      "PetPolicy",
                                                       "TCounty"
                                                   };
             if (!RefinementsLookup.ContainsKey(IdWebsite) || RefinementsLookup[IdWebsite] == null)
