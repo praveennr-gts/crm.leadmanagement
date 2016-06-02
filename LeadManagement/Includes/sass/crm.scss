@@ -450,7 +450,6 @@ $linkcolor: #C8C8C8;
 #tableFilter > input { padding: 1px 20px 0px 7px; height: auto; margin-top: 4px; }
 
 #agents { 
-    min-width: 238px;
     > div { @include selector-width; }
 }
 

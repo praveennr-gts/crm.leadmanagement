@@ -305,7 +305,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 if (options.UserDetail.UserType !== "Agent" || config.allowAgentAccessBrokerContacts == true) {
                     $("#myLeads .table-header").append('<div id="agents" class="clearfix"><input type="hidden"/></div>');
                     this.loadAgentSelect(options.UserDetail.UserType);
-                    $("#myLeads .table-header").append('<div id="reassign" class="clearfix"><button class="tip btn btn-green disabled" title="Reassign" style="margin-top: 2px;padding-bottom: 5px;"><i class="icon-hand-right"></i></button></div>');
+                    $("#myLeads .table-header").append('<div id="reassign" class="clearfix"><button class="tip btn btn-blue disabled" title="Reassign" style="margin-top: 2px;padding-bottom: 5px;"><i class="icon-hand-right"></i></button></div>');
                 }
                 $(".tip").tooltip("destroy").tooltip();
                 $("#reassign").hide();
