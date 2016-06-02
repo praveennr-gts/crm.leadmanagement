@@ -115,7 +115,7 @@
                     $('td:eq(0)', nRow).html('<a href="' + detailurl + '" class="btn-lead-detail" data-type="' + type + '" data-id="' + aData.IdLead + '">' + aData.Name + flag + tag + '</a>' + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
                     $('td:eq(1)', nRow).html(displayPhoneFormatter(aData.Phone));
 
-                    var actionContext = { row: [{ idlead: aData.IdLead, type: type, idagent: aData.IdAgent, isMobile: false}] };
+                    var actionContext = { row: [{ href: "javascript:void(0);", "LeadDetailLinkTarget": "_self", idlead: aData.IdLead, type: type, idagent: aData.IdAgent, isMobile: false}] };
                     var actionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: actionContext });
                     $('td:eq(5)', nRow).html(actionhtml);
                 },

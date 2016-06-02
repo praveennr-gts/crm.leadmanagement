@@ -213,7 +213,7 @@
 		    <tr class="datarow">
 			    <td>
 				    {{#IdLead}}
-					    <a class="btn-lead-detail" data-id="{{IdLead}}" id="id_{{IdUser}}">{{Name}}</a><i class="icon-star"></i>
+					    <a class="btn-lead-detail"  href="/LeadDetail/{{IdLead}}" target="{{LeadDetailLinkTarget}}" data-id="{{IdLead}}" id="id_{{IdUser}}">{{Name}}</a><i class="icon-star"></i>
 				    {{/IdLead}}
 				    {{^IdLead}}
 					    <a id="id_{{IdUser}}">{{Name}}</a>

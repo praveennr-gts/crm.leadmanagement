@@ -99,7 +99,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                                 $("#leadStatus").find(".title").hide();
                             }
 
-                            oTable.column(2).search(status).draw();
+                            oTable.column(3).search(status).draw();
                         }
                     }
                 };
@@ -199,7 +199,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                         $('td:eq(1)', nRow).html('<a target = "' + target + '" href="/LeadDetail/' + aData.IdLead + '"  class="btn-lead-detail" data-id="' + aData.IdLead + '">' + (aData.Name ? aData.Name : "[no name]") + '</a>' + flag + tag + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
 
                         $('td:eq(2)', nRow).html(displayPhoneFormatter(aData.Phone));
-                        var actionContext = { row: [{ idlead: aData.IdLead, idagent: aData.IdAgent, isMobile: false}] };
+                        var actionContext = { row: [{ href: "/LeadDetail/" + aData.IdLead, "LeadDetailLinkTarget": api.getViewCache("addon").getLeadDetailLinkTarget(), idlead: aData.IdLead, idagent: aData.IdAgent, isMobile: false}] };
                         var actionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: actionContext });
 
                         var ind = hideAgentColumn ? 5 : 6;
@@ -590,7 +590,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                         }).success(function (result) {
                             if (result.Status) {
                                 var idlead = result.IdLead;
-                                $("#id_" + index).addClass("btn-lead-detail").data("id", idlead);
+                                $("#id_" + index).addClass("btn-lead-detail").data("id", idlead).attr("href", "/LeadDetail/" + idlead).attr("target", api.getViewCache("addon").getLeadDetailLinkTarget());
                                 $("<i class='icon-star'></i>").insertAfter("#id_" + index).hide().fadeIn(600);
                                 ele.tooltip("destroy");
                                 ele.remove();
@@ -875,8 +875,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                             modal.find("div.source").show();
                         });
                     }
-
-
                     modal.modal("show");
 
                 });
@@ -886,6 +884,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 //TODO: need to pass pagination calculation and use it in template
                 api.getPortfolioUsers({ recordoffset: offset }, function (result) {
                     var users = result.Data.Users || [];
+                    $.each(users, function (ind, ele) {
+                        ele["LeadDetailLinkTarget"] = api.getViewCache("addon").getLeadDetailLinkTarget();
+                    });
                     var showUsers = result.Data.TotalCount.length === 0 ? false : true;
                     var template = "#tpl_portfolio_users";
                     var html = Mustache.render($(template).html(), { User: users, showUsers: showUsers });
@@ -957,7 +958,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
 
                                 //we need to disable button,
                                 targetEle.parent().empty();
-                                $("#id_" + iduser).addClass("btn-lead-detail").data("id", idlead);
+                                $("#id_" + iduser).addClass("btn-lead-detail").data("id", idlead).attr("href", "/LeadDetail/" + idlead).attr("target", api.getViewCache("addon").getLeadDetailLinkTarget());
                                 $("<i class='icon-star'></i>").insertAfter("#id_" + iduser).hide().fadeIn(600);
                             } else {
                                 //ERROR - must handle properly
@@ -1095,12 +1096,14 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
             },
 
             navigateToDetail: function (e) {
-                var id = $(e.currentTarget).data("id");
-                if (e.ctrlKey && !config.isMobile) return false;
-
-                UIManager.navigateTo("LeadDetail", { id: id }, e.ctrlKey || api.getViewCache("addon").getLeadDetailLinkTarget() == "_blank");
+                console.log($(e.currentTarget).attr("href"));
+                if (!$(e.currentTarget).attr("href")) {
+                    var id = $(e.currentTarget).data("id");
+                    UIManager.navigateTo("LeadDetail", { id: id }, (api.getViewCache("addon").getLeadDetailLinkTarget() == "_blank"));
+                    return false;
+                }
+                return true;
             },
-
             makeCall: function (e) {
                 var phone = $(e.currentTarget).data("phone");
                 var idlead = $(e.currentTarget).data("id");

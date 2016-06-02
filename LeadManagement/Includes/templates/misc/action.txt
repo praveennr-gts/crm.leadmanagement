@@ -13,7 +13,7 @@
         </button>
         <ul class="dropdown-menu">
             <li>
-                <a href="javascript:void(0)" class="btn-lead-detail" data-id="{{idlead}}" data-type="{{type}}">View Detail</a>
+                <a href="LeadDetail/{{idlead}}" target="{{LeadDetailLinkTarget}}" class="btn-lead-detail" data-id="{{idlead}}" data-type="{{type}}">View Detail</a>
             </li>
             <li class="divider"></li>
             <li>
