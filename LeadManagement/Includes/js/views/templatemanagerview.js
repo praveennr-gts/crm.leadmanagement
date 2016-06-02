@@ -271,10 +271,7 @@
                             });
 
                             $("#myTemplates .col-md-12").prepend(Mustache.render($("#tpl_template").html(), data));
-                            //UIManager.formatView(view);
-                            window.setTimeout(function () {
-                                UIManager.navigateTo("TemplateDetail", { id: data.IdEmailTemplate });
-                            }, 500);
+                            UIManager.formatView(view);                         
                         } else {
                             UIManager.promptResult({ Status: false }, "Cloning Template");
                         }

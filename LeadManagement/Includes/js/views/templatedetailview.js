@@ -206,7 +206,7 @@
             if (templateDetails.validationEngine("validate")) {
                 var body = (api.getViewCache("IdEmailTemplateType") == 500) ? api.getViewCache("iframe") : api.getViewCache("ckeditor").getData();
                 var params = $.extend({}, templateDetails.serializeObject(), { IdEmailTemplate: this.id, Body: body });
-                
+
                 api.updateTemplate(params, function (response) {
                     if (response.Status) {
                         UIManager.promptResult({ Status: true }, "Success updating template");
@@ -234,7 +234,11 @@
 
                 api.addTemplate(params, function (response) {
                     if (response.Status) {
+                        var idtemplate = response.Data.IdEmailTemplate;
                         UIManager.promptResult({ Status: true }, "Cloning template");
+                        window.setTimeout(function () {
+                            UIManager.navigateTo("TemplateDetail", { id: idtemplate });
+                        }, 500);
                     } else {
                         UIManager.promptResult({ Status: false }, "Cloning Template");
                     }
