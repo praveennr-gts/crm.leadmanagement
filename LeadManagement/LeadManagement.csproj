@@ -209,6 +209,7 @@
     <Content Include="Includes\images\themes\011.jpg" />
     <Content Include="Includes\images\themes\012.jpg" />
     <Content Include="Includes\images\themes\013.jpg" />
+    <Content Include="Includes\images\themes\014.jpg" />
     <Content Include="Includes\images\themes\015.jpg" />
     <Content Include="Includes\images\throbber.gif" />
     <Content Include="Includes\images\xcellerate.png" />
@@ -950,6 +951,7 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="Includes\templates\themes\013.txt" />
+    <Content Include="Includes\templates\themes\014.txt" />
     <Content Include="Includes\templates\themes\015.txt" />
     <Content Include="Includes\templates\themes\components\js\section-006.js">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
@@ -1277,6 +1279,12 @@
     <Content Include="Includes\js\templates\fonts\PalatinoItalic.ttf">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="Includes\js\templates\fonts\BentonSans-Book.ttf" />
+    <Content Include="Includes\js\templates\fonts\BentonSans-Book.woff" />
+    <Content Include="Includes\js\templates\fonts\BentonSans-Medium.ttf" />
+    <Content Include="Includes\js\templates\fonts\BentonSans-Medium.woff" />
+    <Content Include="Includes\js\templates\fonts\FreigDisProMed.otf" />
+    <Content Include="Includes\js\templates\fonts\FreigTexProBookIt.otf" />
     <None Include="Includes\sass\crm.scss" />
     <None Include="Includes\sass\ie.scss" />
     <None Include="Includes\sass\print.scss" />

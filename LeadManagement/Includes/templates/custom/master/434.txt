@@ -119,8 +119,8 @@
         </li>
         <li>
             <span class="glow"></span>
-            <a data-ref="vendormanager" data-id="Vendor>"
-                <i class="icon-truck icon-2x"></i>
+            <a data-ref="vendormanager" data-id="Vendor">
+                <i class="icon-truck icon-2x"/>
                 <span>Vendors</span>
             </a>
         </li>

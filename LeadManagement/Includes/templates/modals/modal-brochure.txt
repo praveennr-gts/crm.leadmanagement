@@ -273,6 +273,17 @@
 				  				<div class="js-name">Warburg Listing Showsheet</div>
 				  				<div class="dimensions">Letter (2 pages)</div>
 				  			</a>
+				  			<a class="flyer-type common-type js-select-type" id="021" type="0" private="531">
+				  				<figure style="height: 120px;">	
+				  				<span class="inside-object text" style="height:1%"></span>
+				  					<div style="height: 50%; margin-left: 11.5%; margin-right: 11.5%; margin-bottom: 2%;">
+					  					<span class="inside-object text" style="width: 100%; float:left; margin-top: 0; margin-right: 2%; height: 100%;"></span>
+				  					</div>
+				  					<span class="inside-object text" style="height:10%"></span>
+				  				</figure>
+				  				<div class="js-name">Groupone - Just Sold</div>
+				  				<div class="dimensions">5" × 3.5" (2 pages)</div>
+				  			</a>
 				  			<a class="flyer-type common-type js-select-type" id="022" type="0">
 				  				<figure style="height: 120px;">
 				  					<span class="inside-object text" style="height: 75%;"></span>
