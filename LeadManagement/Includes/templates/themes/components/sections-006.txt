@@ -13,18 +13,18 @@
                                    <img border="0" width="180" height="90" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/60.jpg">
                                 </div>
                                 <div style="word-break: break-word; font-size:52px; padding-top:40px; color: #79706E;">
-                                   Welcome, {{firstname}}.
+                                   Welcome, {{AgentNameFirst}}.
                                 </div>
                              </td>
                              <td valign="top" width="270">
-                                {{#img}}
+                                {{#AgentPhoto}}
                                 <a href="javascript:void(0);">
-                                    <img alt="agent image" border="0" src="{{img}}" width="270"/>
+                                    <img alt="agent image" border="0" src="{{AgentPhoto}}" width="270"/>
                                 </a>
-                                {{/img}}
-                                {{^img}}
+                                {{/AgentPhoto}}
+                                {{^AgentPhoto}}
                                    <div style="background-color: #D8D8D8; width:270px; height:270px;"></div>
-                                {{/img}}
+                                {{/AgentPhoto}}
                              </td>
                           </tr>
                        </table>
@@ -58,11 +58,11 @@
                 </tr>
                 <tr>
                     <td valign="top" align="left" style="line-height:17px; color:#79706E;">
-                       <div style="font-size:14px;">{{firstname}}</div>
-                       <div style="color:#E0595F; font-size:14px; padding-top:20px;">{{firstname}} {{lastname}}</div>
-                       {{#title}}<div style="font-size:11px; text-transform: uppercase; font-family: Arial, Helvetica, sans-serif">{{title}}</div>{{/title}}
-                       {{#address}}<div style="font-size:11px;">{{address}}</div>{{/address}}
-                       <div style="font-size:11px;">{{#phoneO}}o. {{phoneO}}{{/phoneO}} {{#phoneM}}| c. {{phoneM}}{{/phoneM}}</div>
+                       <div style="font-size:14px;">{{AgentNameFirst}}</div>
+                       <div style="color:#E0595F; font-size:14px; padding-top:20px;">{{AgentNameFirst}} {{AgentNameLast}}</div>
+                       {{#title}}<div style="font-size:11px; text-transform: uppercase; font-family: Arial, Helvetica, sans-serif">{{AgentTitle}}</div>{{/title}}
+                       {{#AgentAddressHTML}}<div style="font-size:11px;">{{{AgentAddressHTML}}}</div>{{/AgentAddressHTML}}
+                       <div style="font-size:11px;">{{#AgentPhoneOffice}}o. {{AgentPhoneOffice}}{{/AgentPhoneOffice}} {{#AgentPhoneMobile}}| c. {{AgentPhoneMobile}}{{/AgentPhoneMobile}}</div>
                        {{#AgentEmail}}<div style="font-size:12px;"><a href="mailto:{{AgentEmail}}" style="text-decoration:none; color:#E0595F;">{{AgentEmail}}</a></div>{{/AgentEmail}}
                     </td>
                 </tr>

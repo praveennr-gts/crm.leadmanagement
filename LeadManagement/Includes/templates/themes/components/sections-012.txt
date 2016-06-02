@@ -9,24 +9,24 @@
                             <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                 <tr class="js-agent-section">
                                     <td valign="top" align="left">
-                                        {{#img}}
+                                        {{#AgentPhoto}}
                                         <a href="javascript:void(0);">
-                                            <img alt="logo" border="0" src="{{img}}" width="105"/>
+                                            <img alt="logo" border="0" src="{{AgentPhoto}}" width="105"/>
                                         </a>
-                                        {{/img}}
-                                        {{^img}}
+                                        {{/AgentPhoto}}
+                                        {{^AgentPhoto}}
                                             <div style="background-color: #D8D8D8; width:105px; height: 120px;"></div>
-                                        {{/img}}
+                                        {{/AgentPhoto}}
                                     </td>
                                     <td valign="top" align="left" style="padding:0 20px 0 10px; color: #231F20; font-size: 11px; font-weight:600; line-height: 15px;">
-                                        <div style="font-family: 'Times New Roman', Georgia, Serif; font-size: 23px; font-weight: normal; padding-bottom:5px; line-height: 20px;">{{firstname}} {{lastname}}</div>
-                                        {{#title}}{{title}}<br>{{/title}}
-                                        {{#phoneM}}Cell: <span style="font-weight:bolder;">{{phoneM}}</span><br>{{/phoneM}}
-                                        {{#phoneO}}Office: <span style="font-weight:bolder;">{{phoneO}}</span><br>{{/phoneO}}
-                                        {{#brokername}}{{brokername}}<br>{{/brokername}}
-                                        {{#brokeraddress}}{{{brokeraddress}}}<br>{{/brokeraddress}}
+                                        <div style="font-family: 'Times New Roman', Georgia, Serif; font-size: 23px; font-weight: normal; padding-bottom:5px; line-height: 20px;">{{AgentNameFirst}} {{AgentNameLast}}</div>
+                                        {{#AgentTitle}}{{AgentTitle}}<br>{{/AgentTitle}}
+                                        {{#AgentPhoneMobile}}Cell: <span style="font-weight:bolder;">{{AgentPhoneMobile}}</span><br>{{/AgentPhoneMobile}}
+                                        {{#AgentPhoneOffice}}Office: <span style="font-weight:bolder;">{{AgentPhoneOffice}}</span><br>{{/AgentPhoneOffice}}
+                                        {{#BrokerName}}{{BrokerName}}<br>{{/BrokerName}}
+                                        {{#AgentAddressHTML}}{{{AgentAddressHTML}}}<br>{{/AgentAddressHTML}}
                                         {{#AgentEmail}}<a href="mailto:{{AgentEmail}}" style="text-decoration:none; color: #231F20;">Email: {{AgentEmail}}</a><br>{{/AgentEmail}}
-                                        {{#url}}<a href="{{url}}" style="text-decoration:none; color: #231F20; word-break: break-word;"><span style="font-weight:bolder;">{{url}}</span></a>{{/url}}
+                                        {{#AgentUrl}}<a href="{{AgentUrl}}" style="text-decoration:none; color: #231F20; word-break: break-word;"><span style="font-weight:bolder;">{{AgentUrl}}</span></a>{{/url}}
                                     </td>
                                 </tr>
                             </table>
@@ -45,24 +45,24 @@
                 <table width="100%" cellspacing="0" cellpadding="0" border="0">
                     <tr class="js-agent-section">
                         <td valign="top" align="left">
-                        {{#img}}
+                        {{#AgentPhoto}}
                         <a href="javascript:void(0);">
-                            <img alt="logo" border="0" src="{{img}}" width="105"/>
+                            <img alt="logo" border="0" src="{{AgentPhoto}}" width="105"/>
                         </a>
-                        {{/img}}
-                        {{^img}}
+                        {{/AgentPhoto}}
+                        {{^AgentPhoto}}
                             <div style="background-color: #D8D8D8; width:105px; height: 120px;"></div>
-                        {{/img}}
+                        {{/AgentPhoto}}
                         </td>
                         <td valign="top" align="left" style="padding:0 20px 0 10px; color: #231F20; font-size: 11px; font-weight:600; line-height: 15px;">
-                            <div style="font-family: 'Times New Roman', Georgia, Serif; font-size: 23px; font-weight: normal; padding-bottom:5px; line-height: 20px;">{{firstname}} {{lastname}}</div>
-                            {{#title}}{{title}}<br>{{/title}}
-                            {{#phoneM}}Cell: <span style="font-weight:bolder;">{{phoneM}}</span><br>{{/phoneM}}
-                            {{#phoneO}}Office: <span style="font-weight:bolder;">{{phoneO}}</span><br>{{/phoneO}}
-                            {{#brokername}}{{brokername}}<br>{{/brokername}}
-                            {{#brokeraddress}}{{{brokeraddress}}}<br>{{/brokeraddress}}
+                            <div style="font-family: 'Times New Roman', Georgia, Serif; font-size: 23px; font-weight: normal; padding-bottom:5px; line-height: 20px;">{{AgentNameFirst}} {{AgentNameLast}}</div>
+                            {{#AgentTitle}}{{AgentTitle}}<br>{{/AgentTitle}}
+                            {{#AgentPhoneMobile}}Cell: <span style="font-weight:bolder;">{{AgentPhoneMobile}}</span><br>{{/AgentPhoneMobile}}
+                            {{#AgentPhoneOffice}}Office: <span style="font-weight:bolder;">{{AgentPhoneOffice}}</span><br>{{/AgentPhoneOffice}}
+                            {{#BrokerName}}{{BrokerName}}<br>{{/BrokerName}}
+                            {{#AgentAddressHTML}}{{{AgentAddressHTML}}}<br>{{/AgentAddressHTML}}
                             {{#AgentEmail}}<a href="mailto:{{AgentEmail}}" style="text-decoration:none; color: #231F20;">Email: {{AgentEmail}}</a><br>{{/AgentEmail}}
-                            {{#url}}<a href="{{url}}" style="text-decoration:none; color: #231F20; word-break: break-word;"><span style="font-weight:bolder;">{{url}}</span></a>{{/url}}
+                            {{#AgentUrl}}<a href="{{AgentUrl}}" style="text-decoration:none; color: #231F20; word-break: break-word;"><span style="font-weight:bolder;">{{AgentUrl}}</span></a>{{/AgentUrl}}
                         </td>
                     </tr>
                 </table>
@@ -93,30 +93,30 @@
                         <table width="100%" cellspacing="0" cellpadding="0" border="0">
                             <tr class="js-agent-section">
                                 <td valign="top" align="left">
-                                    {{#img}}
+                                    {{#AgentPhoto}}
                                         <a href="javascript:void(0);">
-                                            <img alt="logo" border="0" src="{{img}}" width="105"/>
+                                            <img alt="logo" border="0" src="{{AgentPhoto}}" width="105"/>
                                         </a>
-                                    {{/img}}
-                                    {{^img}}
+                                    {{/AgentPhoto}}
+                                    {{^AgentPhoto}}
                                         <div style="background-color: #D8D8D8; width:105px; height: 120px;"></div>
-                                    {{/img}}
+                                    {{/AgentPhoto}}
                                 </td>
                                 <td valign="top" align="left" style="padding:0 20px 0 10px; color: #231F20; font-size: 11px; font-weight:600; line-height: 15px;">
-                                    <div style="font-family: 'Times New Roman', Georgia, Serif; font-size: 23px; font-weight: normal; padding-bottom:5px; line-height: 20px;">{{firstname}} {{lastname}}</div>
-                                    {{#title}}{{title}}<br>{{/title}}
-                                    {{#phoneM}}Cell: <span style="font-weight:bolder;">{{phoneM}}</span><br>{{/phoneM}}
-                                    {{#phoneO}}Office: <span style="font-weight:bolder;">{{phoneO}}</span><br>{{/phoneO}}
-                                    {{#brokername}}{{brokername}}<br>{{/brokername}}
-                                    {{#brokeraddress}}{{{brokeraddress}}}<br>{{/brokeraddress}}
+                                    <div style="font-family: 'Times New Roman', Georgia, Serif; font-size: 23px; font-weight: normal; padding-bottom:5px; line-height: 20px;">{{AgentNameFirst}} {{AgentNameLast}}</div>
+                                    {{#AgentTitle}}{{AgentTitle}}<br>{{/AgentTitle}}
+                                    {{#AgentPhoneMobile}}Cell: <span style="font-weight:bolder;">{{AgentPhoneMobile}}</span><br>{{/AgentPhoneMobile}}
+                                    {{#AgentPhoneOffice}}Office: <span style="font-weight:bolder;">{{AgentPhoneOffice}}</span><br>{{/AgentPhoneOffice}}
+                                    {{#BrokerName}}{{BrokerName}}<br>{{/BrokerName}}
+                                    {{#AgentAddressHTML}}{{{AgentAddressHTML}}}<br>{{/AgentAddressHTML}}
                                     {{#AgentEmail}}
                                     <a href="mailto:{{AgentEmail}}" style="text-decoration:none; color: #231F20;">
                                         Email: {{AgentEmail}}
                                     </a><br>
                                     {{/AgentEmail}}
-                                    {{#url}}
-                                        <a href="{{url}}" style="text-decoration:none; color: #231F20; word-break: break-word;">
-                                            <span style="font-weight:bolder;">{{url}}</span>
+                                    {{#AgentUrl}}
+                                        <a href="{{AgentUrl}}" style="text-decoration:none; color: #231F20; word-break: break-word;">
+                                            <span style="font-weight:bolder;">{{AgentUrl}}</span>
                                         </a>
                                     {{/url}}
                                 </td>

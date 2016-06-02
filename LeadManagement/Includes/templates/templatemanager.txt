@@ -219,7 +219,7 @@
                         <h5 data-id="{{id}}">{{title}}</h5>
                         <div class="description">{{{description}}}</div>
                     </div>
-                    <button type="button" class="btn btn-gray js-select-theme">Select</button>
+                    <button class="btn btn-gray js-select-theme" type="button" template-type="{{type}}">Select</button>
                 </div>
             </div>
         </div>

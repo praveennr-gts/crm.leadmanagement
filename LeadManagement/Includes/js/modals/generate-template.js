@@ -21,14 +21,22 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
     generateTemplate.listingsNumber = 3; //3 is the number of listings shown by default
     generateTemplate.affiliates = [180,288,225,401,479,286,295,395,243,453,222,467,452,397,279,242,280,469,258,223,375,499,274,198,478,328,272,310,338,391,398,352,451,436,458,470,449,487,488]; //SIR Affiliates
     generateTemplate.themes = '';
+    generateTemplate.themeType = '';
+    generateTemplate.agentData = '';
     generateTemplate.render = function (IdWebsite, edit, param, html) {
-        var me = this;
-        var modal;
+        var me = this, modal,
 
-        var setVariables = function(){
+        setVariables = function(){
             api.setViewCache("generateTemplate", modal);
             api.setViewCache("tag", "template_studio");
         };
+
+        api.getAgentContactInfo({}, function (response) { 
+            if (response.Status) { 
+                me.agentData = response.Data.agentContactInfo;
+                console.log(me.agentData);
+            }
+        });
 
         if (edit){
             me.settings.name = param.Name;
@@ -148,6 +156,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             mainParent.attr("active", true);
             //store theme id for future use in customizeTemplate
             me.themeId = mainParent.data("id");
+            me.themeType = $(this).attr("template-type");
 
             //set preview image
             var image = $(this).parent().parent().find(".js-theme-image").css("background-image");
@@ -707,34 +716,18 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 return obj.IdAgent == id;
             });
             var a = obj[0]; //selected agent
+            console.log(a);
             iframe.find('.js-editable-section.active > table').replaceWith(me.agentDataGeneration(a, '#agent-new-section'));
         });
         me.cancelSaveEvents('agent', iframe.find(".js-editable-section.active"), null, add);
     };
 
-    generateTemplate.agentDataGeneration = function(a, template){
+    generateTemplate.agentDataGeneration = function(obj, template){
         var modal = api.getViewCache("generateTemplate"),
             iframe = modal.find(".js-edit-zone").contents(),
             html = '', brokerAddress = '';
 
-        html = Mustache.render($(template).html(), {
-            firstname: (a.AgentNameFirst != null) ? a.AgentNameFirst : '',
-            lastname: (a.AgentNameLast != null) ? a.AgentNameLast : '',
-            img: (a.AgentPhoto != null) ? a.AgentPhoto : '',
-            designation: (a.AgentDesignation != null) ? a.AgentDesignation : '',
-            title: (a.AgentTitle != null) ? a.AgentTitle : '',
-            address: (a.AgentAddressHTML != null) ? a.AgentAddressHTML.replace(/<\/?[^>]+(>|$)/g, "") : '',
-            email: (a.AgentEmail != null) ? a.AgentEmail : '',
-            phone: (a.AgentPhonePrimary != null) ? a.AgentPhonePrimary : '', 
-            phoneM: (a.AgentPhoneMobile != null) ? a.AgentPhoneMobile : '',
-            phoneO: (a.AgentPhoneOffice != null) ? a.AgentPhoneOffice : '',
-            url: (a.AgentUrl != null) ? a.AgentUrl : '',
-            brokername: (a.BrokerName != null) ? a.BrokerName : '',
-            brokerlink: (a.BrokerOfficeName != null) ? a.BrokerOfficeName : '',
-            brokeremail: (a.BrokerEmail != null) ? a.BrokerEmail : '',
-            brokeraddress: (a.AgentAddressHTML != null) ? a.AgentAddressHTML : '',
-            brokerphone: (a.BrokerPhone != null) ? a.BrokerPhone : ''
-        });
+        html = Mustache.render($(template).html(), obj);
         return html;
     };
 
@@ -1382,18 +1375,22 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
     };
 
     generateTemplate.getTemplate =  function (id){
-        var x = {}, template;
+        var me = this, x = {}, template, html = '';
 
-            $.ajax({
-                url: "/includes/templates/themes/" + id + ".txt?v=2.0.1",
-                dataType: "text",
-                async: false,
-                success: function (data) {
-                    x[id] = template = data;
+        $.ajax({
+            url: "/includes/templates/themes/" + id + ".txt?v=2.0.1",
+            dataType: "text",
+            async: false,
+            success: function (data) {
+                if (me.themeType == "predefined"){
+                    html = Mustache.render(data);
+                } else {
+                    //we need to render sections and add them to the template
+                    html = Mustache.render(data, me.agentData);
                 }
-            });
-
-        return Mustache.render(template);
+            }
+        });
+        return html;
     };
 
     generateTemplate.getSectionTemplates =  function (name){

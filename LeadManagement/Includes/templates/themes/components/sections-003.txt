@@ -8,28 +8,28 @@
                         <td>
                             <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                 <tr>
-                                    <td align="center" style="padding-bottom: 30px; color: #46BCDA; font-family: helvetica,arial,sans-serif; font-size: 40px; font-weight:bold; text-transform: uppercase;">{{firstname}} {{lastname}}</td>
+                                    <td align="center" style="padding-bottom: 30px; color: #46BCDA; font-family: helvetica,arial,sans-serif; font-size: 40px; font-weight:bold; text-transform: uppercase;">{{AgentNameFirst}} {{AgentNameLast}}</td>
                                 </tr>
-                                {{#img}}
+                                {{#AgentPhoto}}
                                 <tr>
-                                    <td align="center" style="padding-bottom:10px;"><img alt="" border="0" src="{{img}}" title="agent" width="120"></td>
+                                    <td align="center" style="padding-bottom:10px;"><img alt="" border="0" src="{{AgentPhoto}}" title="agent" width="120"></td>
                                 </tr>
-                                {{/img}}
-                                {{#phoneO}}
+                                {{/AgentPhoto}}
+                                {{#AgentPhoneOffice}}
                                 <tr>
-                                    <td align="center" style="color: #6E6F71; font-family: helvetica,arial,sans-serif; font-size: 16px; padding-bottom: 5px;">Office: {{phoneO}}</td>
+                                    <td align="center" style="color: #6E6F71; font-family: helvetica,arial,sans-serif; font-size: 16px; padding-bottom: 5px;">Office: {{AgentPhoneOffice}}</td>
                                 </tr>
-                                {{/phoneO}}
-                                {{#phoneM}}
+                                {{/AgentPhoneOffice}}
+                                {{#AgentPhoneMobile}}
                                 <tr>
-                                    <td align="center" style="color: #6E6F71; font-family: helvetica,arial,sans-serif; font-size: 16px; padding-bottom: 5px;">Cell: {{phoneM}}</td>
+                                    <td align="center" style="color: #6E6F71; font-family: helvetica,arial,sans-serif; font-size: 16px; padding-bottom: 5px;">Cell: {{AgentPhoneMobile}}</td>
                                 </tr>
-                                {{/phoneM}}
-                                {{#email}}
+                                {{/AgentPhoneMobile}}
+                                {{#AgentEmail}}
                                 <tr>
-                                    <td align="center" style="color: #6E6F71; font-family: helvetica,arial,sans-serif; font-size: 16px; padding-bottom: 5px;"><a href="mailto:{{email}}" style="text-decoration:none; color:#555;">{{email}}</a></td>
+                                    <td align="center" style="color: #6E6F71; font-family: helvetica,arial,sans-serif; font-size: 16px; padding-bottom: 5px;"><a href="mailto:{{AgentEmail}}" style="text-decoration:none; color:#555;">{{AgentEmail}}</a></td>
                                 </tr>
-                                {{/email}}
+                                {{/AgentEmail}}
                             </table>
                         </td>
                     </tr>
@@ -45,28 +45,28 @@
             <td>
                 <table width="100%" cellspacing="0" cellpadding="0" border="0">
                     <tr>
-                        <td align="center" style="padding-bottom: 30px; color: #46BCDA; font-family: helvetica,arial,sans-serif; font-size: 40px; font-weight:bold; text-transform: uppercase;">{{firstname}} {{lastname}}</td>
+                        <td align="center" style="padding-bottom: 30px; color: #46BCDA; font-family: helvetica,arial,sans-serif; font-size: 40px; font-weight:bold; text-transform: uppercase;">{{AgentNameFirst}} {{AgentNameLast}}</td>
                     </tr>
-                    {{#img}}
+                    {{#AgentPhoto}}
                     <tr>
-                        <td align="center" style="padding-bottom:10px;"><img alt="" border="0" src="{{img}}" title="agent" width="120"></td>
+                        <td align="center" style="padding-bottom:10px;"><img alt="" border="0" src="{{AgentPhoto}}" title="agent" width="120"></td>
                     </tr>
-                    {{/img}}
-                    {{#phoneO}}
+                    {{/AgentPhoto}}
+                    {{#AgentPhoneOffice}}
                     <tr>
-                        <td align="center" style="color: #6E6F71; font-family: helvetica,arial,sans-serif; font-size: 16px; padding-bottom: 5px;">Office: {{phoneO}}</td>
+                        <td align="center" style="color: #6E6F71; font-family: helvetica,arial,sans-serif; font-size: 16px; padding-bottom: 5px;">Office: {{AgentPhoneOffice}}</td>
                     </tr>
-                    {{/phoneO}}
-                    {{#phoneM}}
+                    {{/AgentPhoneOffice}}
+                    {{#AgentPhoneMobile}}
                     <tr>
-                        <td align="center" style="color: #6E6F71; font-family: helvetica,arial,sans-serif; font-size: 16px; padding-bottom: 5px;">Cell: {{phoneM}}</td>
+                        <td align="center" style="color: #6E6F71; font-family: helvetica,arial,sans-serif; font-size: 16px; padding-bottom: 5px;">Cell: {{AgentPhoneMobile}}</td>
                     </tr>
-                    {{/phoneM}}
-                    {{#email}}
+                    {{/AgentPhoneMobile}}
+                    {{#AgentEmail}}
                     <tr>
-                        <td align="center" style="color: #6E6F71; font-family: helvetica,arial,sans-serif; font-size: 16px; padding-bottom: 5px;"><a href="mailto:{{email}}" style="text-decoration:none; color:#555;">{{email}}</a></td>
+                        <td align="center" style="color: #6E6F71; font-family: helvetica,arial,sans-serif; font-size: 16px; padding-bottom: 5px;"><a href="mailto:{{AgentEmail}}" style="text-decoration:none; color:#555;">{{AgentEmail}}</a></td>
                     </tr>
-                    {{/email}}
+                    {{/AgentEmail}}
                 </table>
             </td>
         </tr>

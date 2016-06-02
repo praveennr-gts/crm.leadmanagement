@@ -136,15 +136,15 @@ var template = {
 
     switch (action){
       case "layout":
-        conditions = [ me.agentScheme[2] == 1, layout == 1 && me.agentScheme[2] == 0, me.agentScheme[1] == 0, layout == 0];
+        conditions = [ me.agentScheme[2] == 1, layout == 1 && me.agentScheme[2] == 0, me.agentScheme[1] == 0];
         me.template.changeData(me, 0, layout, section, conditions);
       break;
       case "content":
-        conditions = [ me.agentScheme[2] == 1, me.agentScheme[0] == 1 && me.agentScheme[2] == 0, layout == 0, me.agentScheme[0] == 0 ]; 
+        conditions = [ me.agentScheme[2] == 1, me.agentScheme[0] == 1 && me.agentScheme[2] == 0, layout == 0]; 
         me.template.changeData(me, 1, layout, section, conditions);
       break;
       case "source":
-        conditions = [ layout == 1, me.agentScheme[0] == 1 && layout == 0, me.agentScheme[1] == 0, me.agentScheme[0] == 0]; 
+        conditions = [ layout == 1, me.agentScheme[0] == 1 && layout == 0, me.agentScheme[1] == 0]; 
         me.template.changeData(me, 2, layout, section, conditions);
       break;
     }
@@ -188,6 +188,11 @@ var template = {
         modifier('layout',  1, 'active', true ),
         modifier('layout',  0, 'active', false );
       break;
+      case '[1,1,0]':
+        modifier('layout',  1, 'available', true ),
+        modifier('layout',  1, 'active', true ),
+        modifier('layout',  0, 'active', false )
+      break;
     }
     console.log(me.agentScheme);
   },
@@ -201,7 +206,7 @@ var template = {
             'AgentTitle': a.AgentTitle,
             'AgentEmail': a.AgentEmail,
             'AgentPhonePrimary': a.AgentPhonePrimary.replace(/\+1/g,""),
-            'AgentPhoto': image ? me.generateImage(imageWidth, imageHeight, a.AgentPhoto, true) : false,
+            'AgentPhoto': image && a.AgentPhoto != '' ? me.generateImage(imageWidth, imageHeight, a.AgentPhoto, true) : false,
             'imageWidth': imageWidth,
             'imageHeight': imageHeight
       }
@@ -209,17 +214,18 @@ var template = {
     return { 'Agent1': modifier(A1), 'Agent2': modifier(A2) }
   },
   changeData: function(me, schemeNumber, layout, section, conditions){
-    p = me.currentTemplateParams,
+    var p = me.currentTemplateParams,
 
-    A1   = conditions[0] ? p.DefaultAgent : p.Agent1;
-    A2   = conditions[1] ? p.Agent2 : false;
-    img  = conditions[2] ? true : false;
-    name = conditions[3] ? "#agentlayout1" : "#agentlayout2"; //layout1 for single agent (image on the left and text on the right); layout2 - two agents (image on top and text below)
+        A1   = conditions[0] || p.Agent1 == false ? p.DefaultAgent : p.Agent1,
+        A2   = conditions[1] ? p.Agent2 : false,
+        img  = conditions[2] ? true : false,
+        name = "#agentlayout1";
 
-    options = me.template.agentOptions(me, A1, A2, img);      //generated JSON for the mustache template
-    me.renderSection(section, name, options, "agent");        //generate the HTML
-    me.agentScheme[schemeNumber] = parseInt(layout);          //update scheme
-    me.template.updateAgentMenu(me);                          //update UI
+        options = me.template.agentOptions(me, A1, A2, img);      //generated JSON for the mustache template
+
+    me.renderSection(section, name, options, "agent");            //generate the HTML
+    me.agentScheme[schemeNumber] = parseInt(layout);              //update scheme
+    me.template.updateAgentMenu(me);                              //update UI
   },
   textEditor : function(e, me){
     var el = $(e.currentTarget),

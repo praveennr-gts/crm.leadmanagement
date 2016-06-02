@@ -22,7 +22,7 @@
                                                         <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                                             <tr>
                                                                 <td>
-                                                                    <a href=""><img alt="" border="0" src="{{img}}" title="agent" width="100"></a>
+                                                                    <a href=""><img alt="" border="0" src="{{AgentPhoto}}" title="agent" width="100"></a>
                                                                 </td>
                                                             </tr>
                                                         </table>
@@ -32,19 +32,19 @@
                                                         <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                                             <tr class="js-text-section">
                                                                 <td valign="top" style="font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px;">
-                                                                    <h2 class="name" style="color: #444; margin-top:0px; margin-bottom:7px; padding-top:0px; padding-bottom:7px; font-family:'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:18px; line-height:120%; font-weight:400;">{{firstname}} {{lastname}}
+                                                                    <h2 class="name" style="color: #444; margin-top:0px; margin-bottom:7px; padding-top:0px; padding-bottom:7px; font-family:'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:18px; line-height:120%; font-weight:400;">{{AgentNameFirst}} {{AgentNameLast}}
                                                                     <br/>
-                                                                    <span style="color: #555;">{{designation}}</span>
+                                                                    <span style="color: #555;">{{AgentDesignation}}</span>
                                                                     <br/>
-                                                                    <span style="color: #555;">{{title}}</span></h2>
+                                                                    <span style="color: #555;">{{AgentTitle}}</span></h2>
                                                                     <span style="line-height:15pt; display:inline-block; font-size:12px;">
-                                                                        <span style="color:#555;">{{address}}<br />
-                                                                    {{phone}} | <a href="mailto:{{email}}" style="text-decoration:none; color:#555;">{{email}}</a></span>
+                                                                        <span style="color:#555;">{{{AgentAddressHTML}}}<br />
+                                                                    {{AgentPhonePrimary}} | <a href="mailto:{{AgentEmail}}" style="text-decoration:none; color:#555;">{{AgentEmail}}</a></span>
                                                                     </span>
                                                                     <br/>
                                                                     <span style="line-height:15pt; display:inline-block; font-size:12px; ">
                                                                         <span class="noLink" style="color:#555;">
-                                                                            <a target="_blank" href="{{url}}" style="text-decoration:none; color:#555;">Agent Website</a>
+                                                                            <a target="_blank" href="{{AgentUrl}}" style="text-decoration:none; color:#555;">Agent Website</a>
                                                                         </span>
                                                                     </span>
                                                                 </td>
@@ -59,12 +59,12 @@
                                         <td style="padding-top:5px; border-top: 1px solid #DDD;">
                                             <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                                 <tr>
-                                                    <td style="color: #444; margin-top:0px; margin-bottom:7px; padding-top:0px; padding-bottom:7px; font-family:'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:17px; line-height:100%; font-weight:400;">{{brokername}}</td>
+                                                    <td style="color: #444; margin-top:0px; margin-bottom:7px; padding-top:0px; padding-bottom:7px; font-family:'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:17px; line-height:100%; font-weight:400;">{{BrokerName}}</td>
                                                 </tr>
                                                 <tr>
                                                     <td style="color: #00468C; margin-top:0px; margin-bottom:7px; padding-top:0px; padding-bottom:7px; font-family:'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:13px; line-height:100%; font-weight:400;">
-                                                        <div><span>Phone: {{brokerphone}}</span> | <span><a href="mailto:{{brokeremail}}" style="text-decoration:none; color:#00468C;">{{brokeremail}}</a></span> | <span><a target="_blank" href="{{brokerlink}}" style="color: #00468C; text-decoration:none;">{{brokerlink}}</a></span></div>
-                                                        <div style="margin-top:5px;">Address: {{{brokeraddress}}}</div>
+                                                        <div><span>Phone: {{BrokerPhone}}</span> | <span><a href="mailto:{{BrokerEmail}}" style="text-decoration:none; color:#00468C;">{{BrokerEmail}}</a></span> | <span><a target="_blank" href="{{BrokerOfficeName}}" style="color: #00468C; text-decoration:none;">{{BrokerOfficeName}}</a></span></div>
+                                                        <div style="margin-top:5px;">Address: {{{AgentAddressHTML}}}</div>
                                                     </td>
                                                 </tr>
                                             </table>
@@ -92,7 +92,7 @@
                                         <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                             <tr>
                                                 <td>
-                                                    <a href=""><img alt="" border="0" src="{{img}}" title="agent" width="100"></a>
+                                                    <a href=""><img alt="" border="0" src="{{AgentPhoto}}" title="agent" width="100"></a>
                                                 </td>
                                             </tr>
                                         </table>
@@ -102,19 +102,19 @@
                                         <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                             <tr class="js-text-section">
                                                 <td valign="top" style="font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px;">
-                                                    <h2 class="name" style="color: #444; margin-top:0px; margin-bottom:7px; padding-top:0px; padding-bottom:7px; font-family:'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:18px; line-height:120%; font-weight:400;">{{firstname}} {{lastname}}
+                                                    <h2 class="name" style="color: #444; margin-top:0px; margin-bottom:7px; padding-top:0px; padding-bottom:7px; font-family:'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:18px; line-height:120%; font-weight:400;">{{AgentNameFirst}} {{AgentNameLast}}
                                                     <br/>
-                                                    <span style="color: #555;">{{designation}}</span>
+                                                    <span style="color: #555;">{{AgentDesignation}}</span>
                                                     <br/>
-                                                    <span style="color: #555;">{{title}}</span></h2>
+                                                    <span style="color: #555;">{{AgentTitle}}</span></h2>
                                                     <span style="line-height:15pt; display:inline-block; font-size:12px;">
-                                                        <span style="color:#555;">{{address}}<br />
-                                                    {{phone}} | <a href="mailto:{{email}}" style="text-decoration:none; color:#555;">{{email}}</a></span>
+                                                        <span style="color:#555;">{{{AgentAddressHTML}}}<br />
+                                                    {{AgentPhonePrimary}} | <a href="mailto:{{AgentEmail}}" style="text-decoration:none; color:#555;">{{AgentEmail}}</a></span>
                                                     </span>
                                                     <br/>
                                                     <span style="line-height:15pt; display:inline-block; font-size:12px; ">
                                                         <span class="noLink" style="color:#555;">
-                                                            <a target="_blank" href="{{url}}" style="text-decoration:none; color:#555;">Agent Website</a>
+                                                            <a target="_blank" href="{{AgentUrl}}" style="text-decoration:none; color:#555;">Agent Website</a>
                                                         </span>
                                                     </span>
                                                 </td>
@@ -129,12 +129,12 @@
                         <td style="padding-top:5px; border-top: 1px solid #DDD;">
                             <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                 <tr>
-                                    <td style="color: #444; margin-top:0px; margin-bottom:7px; padding-top:0px; padding-bottom:7px; font-family:'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:17px; line-height:100%; font-weight:400;">{{brokername}}</td>
+                                    <td style="color: #444; margin-top:0px; margin-bottom:7px; padding-top:0px; padding-bottom:7px; font-family:'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:17px; line-height:100%; font-weight:400;">{{BrokerName}}</td>
                                 </tr>
                                 <tr>
                                     <td style="color: #00468C; margin-top:0px; margin-bottom:7px; padding-top:0px; padding-bottom:7px; font-family:'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:13px; line-height:100%; font-weight:400;">
-                                        <div><span>Phone: {{brokerphone}}</span> | <span><a href="mailto:{{brokeremail}}" style="text-decoration:none; color:#00468C;">{{brokeremail}}</a></span> | <span><a target="_blank" href="{{brokerlink}}" style="color: #00468C; text-decoration:none;">{{brokerlink}}</a></span></div>
-                                        <div style="margin-top:5px;">Address: {{{brokeraddress}}}</div>
+                                        <div><span>Phone: {{BrokerPhone}}</span> | <span><a href="mailto:{{BrokerEmail}}" style="text-decoration:none; color:#00468C;">{{BrokerEmail}}</a></span> | <span><a target="_blank" href="{{BrokerOfficeName}}" style="color: #00468C; text-decoration:none;">{{BrokerOfficeName}}</a></span></div>
+                                        <div style="margin-top:5px;">Address: {{{AgentAddressHTML}}}</div>
                                     </td>
                                 </tr>
                             </table>

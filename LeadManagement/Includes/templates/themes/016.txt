@@ -1,0 +1,87 @@
+﻿<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>014</title>
+    <link rel="stylesheet" type="text/css" href="../includes/templates/themes/style.css">
+</head>
+
+<body style="padding:0; margin:0;">
+    <div class="js-main">
+        <table style="padding:0; margin:0; min-height:100%;" align="center" bgcolor="#e3e3e3" border="0" cellpadding="0" cellspacing="0" width="100%">
+            <tr>
+                <td align="center">
+                    <table theme="014" class="js-drop-zone" align="center" bgcolor="#ffffff" border="0" cellpadding="0" cellspacing="0" width="600">
+                        <tr class="js-drop-item" draggable="true">
+                            <td>
+                                <div class="js-editable-section editable-section" type="image">
+                                    <table width="100%" border="0" cellpadding="0" cellspacing="0" style="background-color: rgb(0, 35, 73);"">
+                                        <tr>
+                                            <td style="padding:10px; text-align:left;">
+                                                <a href="javascript:void(0);">
+                                                    <img border="0" src="{{TemplateHeaderLogo}}" height="62">
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr class="js-drop-item" draggable="true">
+                            <td valign="top" align="center">
+                                <div class="js-editable-section editable-section" type="custom" data-id="custom-1">
+                                    <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                        <tr>
+                                            <td style="border-collapse: collapse;" valign="top">
+                                                <table border="0" cellpadding="10" cellspacing="0" width="100%">
+                                                    <tr>
+                                                        <td style="border-collapse: collapse;">
+                                                            <div style="padding: 15px; border: 1px solid rgb(205, 205, 205); text-align: left;">
+                                                                <div>
+                                                                    <div class="js-text">
+                                                                    Hi John Doe
+                                                                    <br/>
+                                                                    <br/>
+                                                                    Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Aenean commodo ligula eget dolor. Aenean massa. Cum sociis natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus.
+                                                                    </div>
+                                                                </div>
+                                                                <br/>
+                                                                <br/>
+                                                                Thanks, {{#AgentName}}{{AgentName}}{{/AgentName}}{{^AgentName}}{{AgentNameFirst}} {{AgentNameLast}}{{/AgentName}}
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <table border="0" cellpadding="10" cellspacing="0" width="100%" style="color: rgb(100, 100, 100); line-height: 19.2px; font-family: Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 600; background-color: rgb(223, 223, 223);">
+                                                    <tr>
+                                                        <td align="left" width="130"><img alt="profile" src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?W=120&amp;H=0&amp;IDListing=CRM&amp;Option=N&amp;ImageUrl={{AgentPhoto}}" width="120" /></td>
+                                                        <td style="padding:10px 0;">
+                                                        <p style="font-family:; font-size: 12pt;"><b>{{AgentName}}</b><br />
+                                                        <span style="font-family:; font-size: 9pt;">
+                                                        {{{AgentAddressHTML}}}<br />
+                                                        {{AgentPhonePrimary}}</span></p>
+                                                        <p>{{AgentPhoneOffice}}<br/>
+                                                        {{AgentEmail}}<br />
+                                                        <a href="{{AgentUrl}}" target="_blank">{{AgentUrl}}</a></p>
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </div>
+</body>
+
+</html>
