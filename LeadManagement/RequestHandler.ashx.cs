@@ -88,6 +88,7 @@ namespace LeadManagement
                         }
 
                         config["curUser"] = curLoginUser.Name;
+                        config["PhotoUrl"] = curLoginUser.PhotoUrl;
                         config["RestrictedViews"] = curLoginUser.RestrictedViews;
                         config["UserDetail"] =
                                 new
@@ -98,6 +99,7 @@ namespace LeadManagement
                                     RecordType = Enum.GetName(typeof(RecordType), curLoginUser.RecordType),
                                     Name = curLoginUser.Name,
                                     Email = curLoginUser.Email,
+                                    PhotoUrl = curLoginUser.PhotoUrl,
                                     TwitterUrl = curLoginUser.TwitterUrl,
                                     FacebookUrl = curLoginUser.FacebookUrl,
                                     LinkedInUrl = curLoginUser.LinkedInUrl,
