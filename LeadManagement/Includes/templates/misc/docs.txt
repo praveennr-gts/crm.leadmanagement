@@ -27,8 +27,8 @@
                             {{/DocumentType}}
                             <ul class="fileinfo ">
                                 <li class="filename">{{FileName}}</li>
-                                {{#FileSize}}<li class="filesize">{{FileSize}}</li>{{/FileSize}}
-                                {{#DocumentType}}<li class="documenttype">{{DocumentType}}</li>{{/DocumentType}}                                
+                                <li class="filesize">{{#FileSize}}{{FileSize}}{{/FileSize}}</li>
+                                <li class="documenttype">{{#DocumentType}}{{DocumentType}}{{/DocumentType}}</li>                
                             </ul>
                         </div>
                         <div class="download"><i class="icon-download-alt"></i></div>

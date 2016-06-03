@@ -97,9 +97,13 @@
                     if (response.Status) {
                         var displayType = fileManagerDefaults.documentTypes.filter(function (ele) {
                             return ele.Value == formData["IdDocumentType"];
-                        })[0]["Key"];
-                        console.log(displayType);
-                        console.log(ele.find(".documenttype"));
+                        });
+                        if (displayType.length == 0) {
+                            //the document type was reset
+                            displayType = "";
+                        } else {
+                            displayType = displayType[0]["Key"];
+                        }
                         ele.find(".update").data("type", formData["IdDocumentType"]);
                         ele.find(".documenttype").html(displayType);
                     }
@@ -239,6 +243,7 @@
             if (size >= 1024 * 1024) ele.FileSize = (size / 1024 / 1024).toFixed(2) + "MB";
             else if (size >= 1024) ele.FileSize = (size / 1024).toFixed(2) + "KB";
             else ele.FileSize = size + "Bytes";
+
 
             //ele.Hide = (index > 3) ? "hide" : "";
 
