@@ -109,4 +109,10 @@
     "title": "Letterhead",
     "description": "<b>Decription:</b> header with logo, text and agent details",
     "type": "generated"
+},{
+    "id": "017",
+    "privateID": "279",
+    "img": "../includes/images/themes/017.jpg",
+    "title": " Market Report",
+    "description": "<b>Decription:</b> header, main section with photo and description, two sub-sections and footer"
 }]

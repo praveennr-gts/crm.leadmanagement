@@ -84,7 +84,7 @@ var template = {
     el.text(listingData.Address+ ', ' +listingData.AddrCity+ ', '+ listingData.AddrStateAbbr + ' '+listingData.AddrZip);
 
     el = main.find(".js-property-url");
-    el.append('<div data-id="5" edit-align="left" class="js-new-edit " style=" margin: 10px 0 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; float:left;">'+parser.hostname+'</div>');
+    el.append(parser.hostname);
 
     me.template.addAgentData(me);
     me.addCustomDetails(listingData);
@@ -225,14 +225,14 @@ var template = {
                                         '</td>'+
                                     '</tr>'+
                                     '<tr class="js-keep-section" data-id="0" style="color: #002B5F;">'+
-                                      '<td width="100%" valign="top" style="padding:5px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;" class="js-theme-modifier" modifier-type="text">'+   
+                                      '<td width="100%" height="30" valign="top" style="padding:15px 5px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;" class="js-theme-modifier" modifier-type="text">'+   
                                         '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
                                           '<tr >'+
-                                            '<td valign="top" width="70%" style="color: #002B5F;font-size: 19pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;" align="left" class="js-edit-text edit-text" type="custom">' +
+                                            '<td class="js-edit-text edit-text" type="custom" valign="middle" width="70%" style="color: #002B5F;font-size: 19pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" align="left">' +
                                               '<div class="js-property-url"></div>' + 
                                             '</td>' +
-                                            '<td class="js-edit-text edit-text" type="custom" valign="top" width="30%" style="color: #002B5F;font-size: 19pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;" align="right">' + 
-                                              '<div style="margin: 10px 0 0 0;" class="js-property-price"></div>' +
+                                            '<td class="js-edit-text edit-text" type="custom" valign="middle" width="30%" style="color: #002B5F;font-size: 19pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;" align="right">' + 
+                                              '<div class="js-property-price"></div>' +
                                             '</td>'+
                                           '</tr>'+
                                         '</table>'+

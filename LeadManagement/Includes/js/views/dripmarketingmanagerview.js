@@ -63,7 +63,7 @@
                 ],
                 "rowCallback": function (nRow, aData) {
                     $('td:eq(3)', nRow).html(aData.Sequence + " out of " + aData.MaxSequence);
-                    var actionhtml = "<button class='tip btn-massemail-detail btn btn-blue' title='Details' data-id='" + aData.Id + "' data-start='" + aData.StartDate + "'><i class='icon-book'></i></button> <button class='tip btn btn-red delete' title='Archive' data-id='" + aData.Id + "'><i class='icon-remove'></i></button>";
+                    var actionhtml = "<button class='tip btn-massemail-detail btn btn-blue' title='Details' data-id='" + aData.Id + "' data-start='" + aData.StartDate + "'><i class='icon-book'></i></button> <button class='tip btn btn-red delete' title='Remove' data-id='" + aData.Id + "'><i class='icon-trash'></i></button>";
                     $('td:eq(4)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
                 },

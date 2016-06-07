@@ -61,12 +61,12 @@
                                 { "className": "center", "targets": [3] }
                             ],
                             "rowCallback": function (nRow, aData) {
-                                $('td:eq(0)', nRow).html((aData.TaskType == 10 ? "<i class='icon-envelope-alt'/> " + aData.Email_Subject : "<i class='icon-calendar' /> " + aData.CalendarEvent_Title));
+                                var link = $('td:eq(3)', nRow).length == 1 ? "<a href='javascript:void(0);' data-idtask='" + aData.IdDripMarketingWorkflowTask + "' class='editworkflowtask'>" + aData.CalendarEvent_Title + "</a>" : aData.CalendarEvent_Title;
+                                var actionhtml = "<button class='tip btn btn-green editworkflowtask' title='Edit' data-idtask='" + aData.IdDripMarketingWorkflowTask + "'><i class='icon-edit'></i></button>&nbsp;" +
+                                                 "<button class='tip btn btn-red removeworkflowtask' title='Remove' data-idtask='" + aData.IdDripMarketingWorkflowTask + "' data-idworkflow='" + aData.IdDripMarketingWorkflow + "'><i class='icon-trash'></i></button>";
+                                $('td:eq(0)', nRow).html(aData.TaskType == 10 ? "<i class='icon-envelope-alt'/> " + aData.Email_Subject : "<i class='icon-calendar' /> " + link);
                                 $('td:eq(1)', nRow).html(aData.WorkflowTaskDescription);
                                 $('td:eq(2)', nRow).html("starts in " + aData.DelayInDays + " days");
-
-                                var actionhtml = "<button class='tip btn btn-blue editworkflowtask' title='Edit' data-idtask='" + aData.IdDripMarketingWorkflowTask + "'><i class='icon-book'></i></button> ";
-                                actionhtml += "<button class='tip btn btn-red removeworkflowtask' title='Remove' data-idtask='" + aData.IdDripMarketingWorkflowTask + "' data-idworkflow='" + aData.IdDripMarketingWorkflow + "'><i class=' icon-remove'></i></button>";
                                 $('td:eq(3)', nRow).html(actionhtml);
 
                             },
@@ -112,8 +112,9 @@
                                 { "className": "center", "targets": [2, 4] }
                             ],
                             "rowCallback": function (nRow, aData) {
+                                var actionhtml = "<button class='tip btn-massemail-detail btn btn-blue' title='Details' data-id='" + aData.Id + "' data-start='" + aData.StartDate + "'><i class='icon-book'></i></button>&nbsp;"+
+                                                 "<button class='tip btn btn-red delete' title='Remove' data-id='" + aData.Id + "'><i class='icon-trash'></i></button>";
                                 $('td:eq(3)', nRow).html(aData.Sequence + " out of " + aData.MaxSequence);
-                                var actionhtml = "<button class='tip btn-massemail-detail btn btn-blue' title='Details' data-id='" + aData.Id + "' data-start='" + aData.StartDate + "'><i class='icon-book'></i></button> <button class='tip btn btn-red delete' title='Archive' data-id='" + aData.Id + "'><i class='icon-remove'></i></button>";
                                 $('td:eq(4)', nRow).html(actionhtml);
                                 $(nRow).find(".tip").tooltip("destroy").tooltip();
                             },
@@ -121,7 +122,7 @@
                                 $("#lbl_count_recipients").html(aiDisplay.length);
                             }
                         });
-                        $("#workflowRecipients .table-header").addClass("clearfix").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
+                        $("#workflowRecipients .table-header").addClass("clearfix").append('<div id="tableFilter" class="clearfix"><label>Search:&nbsp;&nbsp;</label><input type="text" /></div>');
                         $("#tableFilter").on('keyup', 'input', function () {
                             oTableRecipients.column(0).search(this.value).draw();
                         });
@@ -320,8 +321,9 @@
 
                                             dripMarketing.steps[api.getViewCache("currentEvent").id].description = params.description;
                                             dripMarketing.steps[api.getViewCache("currentEvent").id].name = params.title;
-
-                                            console.log(dripMarketing.steps[api.getViewCache("currentEvent").id]);
+                                            Growl.success({ title: "Success", text: response.Message });
+                                        } else {
+                                            Growl.error({ title: "Error", text: response.Message });
                                         }
                                     });
                                 };
@@ -367,14 +369,15 @@
             removeTask: function (e) {
                 var idTask = $(e.currentTarget).data("idtask");
                 var idWorkflow = $(e.currentTarget).data("idworkflow");
-
-                api.removeWorkflowTask({ idTask: idTask, idWorkflow: idWorkflow }, function (response) {
-                    if (response.Status) {
-                        $("#workflowTasks table").DataTable().ajax.reload();
-                    }
-                    UIManager.promptResult(response, "Remove Workflow Task");
+                var modal = UIManager.loadModal('modal-confirmation', { title: "Confirm", what: 'task' }, {}, function (formData, modalComplete) {
+                    api.removeWorkflowTask({ idTask: idTask, idWorkflow: idWorkflow }, function (response) {
+                        if (response.Status) {
+                            $("#workflowTasks table").DataTable().ajax.reload();
+                        }
+                        UIManager.promptResult(response, "Remove Workflow Task");
+                    });
                 });
-
+                modal.modal("show");
             },
             addTask: function () {
                 var callback = function () {

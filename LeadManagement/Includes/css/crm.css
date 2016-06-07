@@ -7128,7 +7128,14 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   font-weight: 600;
 }
 
-/* line 4778, ../sass/crm.scss */
+/* line 4776, ../sass/crm.scss */
+form.fill-up .cke_toolbar * {
+  -moz-box-sizing: content-box;
+  -webkit-box-sizing: content-box;
+  box-sizing: content-box;
+}
+
+/* line 4782, ../sass/crm.scss */
 .group:after {
   clear: both;
   content: "";
@@ -7138,11 +7145,16 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   visibility: hidden;
 }
 
-/* line 4791, ../sass/crm.scss */
+/* line 4792, ../sass/crm.scss */
+#workflowTasks tbody tr {
+  line-height: 30px;
+}
+
+/* line 4797, ../sass/crm.scss */
 .popover-container .popover {
   max-width: 100%;
 }
-/* line 4792, ../sass/crm.scss */
+/* line 4798, ../sass/crm.scss */
 .popover-container table tr {
   border-top: none;
 }

@@ -129,7 +129,7 @@ var template = {
         console.log(agentData);
         me.addAgentData(agentData);
    },
-   "html":
+   "html": 
           '<table class="main-table js-main-table" style="font-family: &#39;Arial&#39;, &#39;Helvetica&#39;, &#39;sans-serif&#39;; background-color:#FFF;" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">'+
            '<tbody>'+
               '<tr>'+
@@ -146,16 +146,10 @@ var template = {
                                           '<table style="background-color: #ffffff;" border="0" width="600" cellspacing="0" cellpadding="0" bgcolor="#ffffff">'+
                                              '<tbody>'+
                                                 '<tr>'+
-                                                   '<td class="js-drop-zone" width="600" height="400" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">'+
-                                                      '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="100%" width="100%">'+
-                                                         '<tr>'+
-                                                            '<td class="js-big-image" align="center" bgcolor="#DDD" height="100%" width="100%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color:#FFFFFF; font-size:14px;">Drop image here</td>'+
-                                                         '</tr>'+
-                                                      '</table>'+
-                                                   '</td>'+
+                                                   '<td width="100%" align="center" style="color:#FFFFFF; font-size:12px;"><table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0"><tr><td class="js-big-image js-drop-zone" bgcolor="#DDD" width="100%" align="center" height="400" style="background:#DDDDDD;display:block;">Drop Image here</td></tr></table></td>' +
                                                 '</tr>'+
                                                 '<tr>'+
-                                                   '<td>'+
+                                                   '<td style="padding-bottom:3px">'+
                                                       '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#501e2f" width="100%" style="background-color: #501e2f; vertical-align: top; ">'+
                                                          '<tr>'+
                                                             '<td style="font-size: 28px; font-family: &#39;Arial&#39;, &#39;Helvetica&#39;, &#39;sans-serif&#39;; color: #FFF;line-height: 1 !important;text-align: center;text-transform: uppercase; padding-top: 15px;" valign="top" bgcolor="#501e2f" width="100%">NEW LISTING'+
@@ -169,15 +163,11 @@ var template = {
                                                    '</td>'+
                                                 '</tr>'+
                                                 '<tr>'+
-                                                   '<td style="line-height: 6px; font-size: 6px;" width="100%" height="3">'+
-                                                   '</td>'+
-                                                '</tr>'+
-                                                '<tr>'+
-                                                   '<td>'+
+                                                   '<td valign="top">'+
                                                       '<table border="0" width="100%" cellspacing="0" cellpadding="0">'+
                                                          '<tbody>'+
                                                             '<tr>'+
-                                                               '<td class="js-drop-zone" width="196" height="140" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">'+
+                                                               '<td class="js-drop-zone" width="197" height="140" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">'+
                                                                   '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="100%" width="100%">'+
                                                                      '<tr>'+
                                                                         '<td class="js-small-image" align="center" bgcolor="#DDD" height="100%" width="100%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color:#FFFFFF; font-size:12px;">Drop image here'+
@@ -185,10 +175,10 @@ var template = {
                                                                      '</tr>'+
                                                                   '</table>'+
                                                                '</td>'+
-                                                               '<td width="6" height="10">'+
-                                                                  '<img style="display: block;" src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" alt="" width="6" height="10" border="0" />'+
+                                                               '<td width="3" height="10">'+
+                                                                  '<img style="display: block;" src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" alt="" width="3" height="10" border="0" />'+
                                                                '</td>'+
-                                                               '<td class="js-drop-zone" width="196" height="140" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">'+
+                                                               '<td class="js-drop-zone" width="197" height="140" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">'+
                                                                   '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="100%" width="100%">'+
                                                                      '<tr>'+
                                                                         '<td class="js-small-image" align="center" bgcolor="#DDD" height="100%" width="100%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color:#FFFFFF; font-size:12px;">Drop image here'+
@@ -196,10 +186,10 @@ var template = {
                                                                      '</tr>'+
                                                                   '</table>'+
                                                                '</td>'+
-                                                               '<td width="6" height="10">'+
-                                                                  '<img style="display: block;" src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" alt="" width="6" height="10" border="0" />'+
+                                                               '<td width="3" height="10">'+
+                                                                  '<img style="display: block;" src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" alt="" width="3" height="10" border="0" />'+
                                                                '</td>'+
-                                                               '<td class="js-drop-zone" width="196" height="140" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">'+
+                                                               '<td class="js-drop-zone" width="197" height="140" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">'+
                                                                   '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="100%" width="100%">'+
                                                                      '<tr>'+
                                                                         '<td class="js-small-image" align="center" bgcolor="#DDD" height="100%" width="100%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color:#FFFFFF; font-size:12px;">Drop image here'+

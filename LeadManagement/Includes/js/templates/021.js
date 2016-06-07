@@ -13,15 +13,14 @@ var template = {
       "page-count" : 2
    },
     "wordsnumber": 235, 
-   sections:[
+  sections:[
      {//header
         "active":true,
         "subsections":[
            {
               "title":"layouts",
               "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"header", "name":"logo right"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"header", "name":"logo left"}
+                 
               ]
            }
         ]
@@ -32,8 +31,7 @@ var template = {
            {
               "title":"layouts",
               "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"image", "name":"4 images"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"image", "name":"3 images"}
+                 
               ]
            }
         ]
@@ -44,46 +42,32 @@ var template = {
            {
               "title":"layouts",
               "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"text", "name":"wide", "wordsnumber":120},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"text", "name":"narrow", "wordsnumber":75}
+                
               ]
            }
         ]
      },
-     {//agent
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"Two Agents"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"One Agent"}
-              ]
-           },
-           {
-              "title":"content",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
-                 { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
-              ]
-           },
-           {
-              "title":"source",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
-                 { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
-              ]
-           }
-        ]
-     },
+     
+         {
+          "active":false,
+          "subsections":[
+          {
+            "title":"source",
+            "layouts":[
+               { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
+               { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"},
+            ]
+          }
+          ]
+         },
+    
      {//footer
         "active":false,
         "subsections":[
            {
               "title":"layouts",
               "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"footer", "name":"centered"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"footer", "name":"left aligned"}
+                
               ]
            }
         ]
@@ -94,9 +78,7 @@ var template = {
            {
               "title":"layouts",
               "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
-                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
+                 
               ]
            }
         ]
@@ -307,12 +289,12 @@ var template = {
                 ' <td height="159" style="background-color:#00295C">'+
                 '<table style="border:none;" class="js-left-agent" cellspacing="0" cellspacing="0" width="100%">' +
                 '<tr>' +
-                    '<td class="js-edit-text edit-text" position="custom" type="custom" align="left" style="text-align:left;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; padding-left:30px; font-size: 38px; color:#ffffff; border:none;" valign="top">' +
+                    '<td class="js-edit-text edit-text" type="custom" align="left" style="text-align:left;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; padding-left:30px; font-size: 38px; color:#ffffff; border:none;" valign="top">' +
                         '<div class="js-agent-name"></div>' +
                        '</td>' + 
                        '</tr>' + 
                 '<tr>'+ 
-                    '<td class="js-edit-text edit-text" position="custom" type="custom"  style="color: #ffffff; font-weight:500; font-size: 28px; border:none; padding-left:30px" align="left"><div class="js-property-address1"></div>'+ 
+                    '<td class="js-edit-text edit-text" type="custom"  style="color: #ffffff; font-weight:500; font-size: 28px; border:none; padding-left:30px" align="left"><div class="js-property-address1"></div>'+ 
                     '</td>'+ 
                    '</tr>'+      
                   '</table>' +
@@ -399,31 +381,32 @@ var template = {
                                   '<td class="left" align="left" valign="top" width="auto>' +
                                   '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
                                   '<tr>' +
-                                  '<td class="js-edit-text edit-text" type="custom" class="js-font" style="font-weight:bold; font-size: 24px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#002B5E;padding-bottom:10px;">' +
+                                  '<td valign="top" class="js-font" style="font-weight:bold; font-size: 24px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#002B5E;padding-bottom:10px;">' +
                                     '<div class="js-agent-name" style="color:#002B5E; font-weight:bold; font-size: 24px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;><span>&#160;</span></div>' +
                                     '</td>' +
                                     '</tr>' +
                                     '<tr>' +
-                                   '<td class="js-edit-text edit-text" type="custom" class="js-font" style="color: #333; font-size: 17px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">' +
+                                   '<td valign="top" class="js-font" style="color: #333; font-size: 17px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">' +
                                      '<div class="js-agent-title" style="color: #333; font-size: 17px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;padding-bottom:5px"><span>&#160;</span></div>' +
                                       '</td>' +
                                     '</tr>' +
 
                                     '<tr>' +
-                                     '<td class="js-edit-text edit-text" type="custom" class="js-font" style="color: #333; font-size: 17px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;padding-bottom:10px">' +
+                                     '<td valign="top" class="js-font" style="color: #333; font-size: 17px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;padding-bottom:10px">' +
                                     '<div style="color: #333; font-size: 17px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">phone <span class="js-agent-phoneM"></span></div>' +
                                      '</td>' +
                                     '</tr>' +
                                     
                                      '<tr>' +
-                                     '<td class="js-edit-text edit-text" type="custom" class="js-font" style="color: #333; font-size: 17px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">' +
-                                     '<table>' +
+                                     '<td valign="top" class="js-font" style="color: #333; font-size: 17px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">' +
+                                     
+                                     '<table cellpadding="0" cellspacing="0">' +
                                      '<tr>' +
-                                     '<td>' +
-                                    '<div style="color: #333; font-size: 17px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">email </div>' +
+                                     '<td valign="top">' +
+                                    '<div style="color: #333; font-size: 17px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">email&#160; </div>' +
                                     '</td>' +
-                                    '<td>' +
-                                    '<div class="js-agent-email"></div>' +
+                                    '<td valign="top">' +
+                                    '<div style="color: #333; font-size: 17px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;" class="js-agent-email"></div>' +
                                     '</td>' +
                                     '</tr>' +
                                     '</table>' +
@@ -431,14 +414,10 @@ var template = {
                                     '</tr>' +
 
                                      '<tr>' +
-                                     '<td class="js-edit-text edit-text" type="custom" class="js-font" style="color: #333; font-size: 17px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">' +
-                                     '<table style="margin-top:10px">' +
-                                    ' <tr>' +
-                                     '<td>' +
+                                     '<td valign="top" class="js-font" style="color: #333; font-size: 17px; padding-top:10px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">' +
+                                    
                                     '<div style="color: #333; font-size: 17px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Web <span class="js-website"></span></div>' +
-                                    '</td>' +
-                                    '</tr>' +
-                                    '</table>' +
+                                   
                                   '</td>' +
                                   '</tr>' +
                                   '</table>' +
@@ -448,13 +427,13 @@ var template = {
                             '</td>' + 
                 '</tr>'+
                 ' <tr>'+
-                  '<td style="padding-left: 17px;">'+
+                  '<td style="padding-left: 45px;">'+
                     '<table valign="top" width="100%" border="0" cellpadding="0" cellspacing="0">' +
                   '<tr>' +
                   '<td valign="top" width="100%">' +
                     '<table align="left" border="0" cellpadding="0" cellspacing="0" >' +
                         '<tr>' +
-                            '<td align="left">' +
+                            '<td valign="top" align="left">' +
                                 '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
                                     '<tr>' +
                                     '<td valign="top"><img src="https://s3.amazonaws.com/gtsmedia/[5861391d-c2d0-40da-8132-2a5cefbf0502]132.jpg" title="132.jpg" width="30px" /></td>' +
