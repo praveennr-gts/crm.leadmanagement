@@ -275,6 +275,7 @@
         CreateDripMarketingWorkflowTask,
         GetWorkflowTasks,
         RemoveWorkflowTask,
+        RemoveWorkflow,
         GetWorkflowById,
         UpdateDripMarketingWorkflowTask,
         GetWizardRecipient,

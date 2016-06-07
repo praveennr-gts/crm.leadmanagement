@@ -282,7 +282,7 @@
      </li>
      <li>
          <span class="glow"></span>
-         <a data-ref="dripmarketingmanager">
+         <a data-ref="workflowmanager">
              <i class="icon-tasks icon-2x"></i>
              <span>Workflows</span>
          </a>

@@ -277,9 +277,8 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.UpdateCampaignStatus:
                 case PageAction.UpdateCampaignFrequency:
                 case PageAction.UpdateCampaignName:
-                case PageAction.CreateDripMarketingWorkflow:
-                //case PageAction.CreateDripMarketingWorkflowTask:
-                //case PageAction.UpdateDripMarketingWorkflowTask:
+                case PageAction.CreateDripMarketingWorkflow:               
+                case PageAction.RemoveWorkflow:
                 case PageAction.RemoveWorkflowTask:
                     {
                         actionResult = curLoginUser.ProcessAction(Action, ActionParameters);

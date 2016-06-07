@@ -2930,6 +2930,11 @@ namespace Gabriels.CRM.LeadManagement
                         status = CampaignController.RemoveWorkflowTask(this.Token,Parameters.GetInt("idTask"),Parameters.GetInt("idWorkflow"));
                         return new ProcessActionResult { Status = status, Message = (status) ? "" : "Error removing task", Data = null };
                     #endregion
+                    #region Case RemoveWorkflow
+                    case PageAction.RemoveWorkflow:
+                        status = CampaignController.RemoveWorkflow(this.Token, Parameters.GetInt("idWorkflow"));
+                        return new ProcessActionResult { Status = status, Message = (status) ? "" : "Error removing workflow", Data = null };
+                    #endregion
                         #region SaveCustomerInfo
                     case PageAction.UpdateCustomerInfo:
 

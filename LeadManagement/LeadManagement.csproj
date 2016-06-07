@@ -696,7 +696,6 @@
     <Content Include="Includes\js\views\realplusleadmanagerview.js" />
     <Content Include="Includes\js\views\realplusleaddetailview.js" />
     <Content Include="Includes\js\views\dealdetailview.js" />
-    <Content Include="Includes\js\views\dripmarketingmanagerview.js" />
     <Content Include="Includes\js\views\massemaildetailview.js" />
     <Content Include="Includes\js\views\dealmanagerview.js" />
     <Content Include="Includes\js\views\massemailmanagerview.js" />

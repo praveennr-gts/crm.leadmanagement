@@ -737,6 +737,10 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/campaigns.aspx", "RemoveWorkflowTask", params, callback);
     };
+    api.removeWorkflow = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/campaigns.aspx", "RemoveWorkflow", params, callback);
+    };
     api.createDripMarketingWorkflow = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/campaigns.aspx", "CreateDripMarketingWorkflow", params, callback);

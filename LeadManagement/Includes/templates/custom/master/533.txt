@@ -157,7 +157,7 @@
 
                 {{#enableDripMarketing}}
                 <li>
-                    <a data-ref="dripmarketingmanager">
+                    <a data-ref="workflowmanager">
                         Workflow
                     </a>
                 </li>

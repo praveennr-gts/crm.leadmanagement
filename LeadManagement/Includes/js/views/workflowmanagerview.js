@@ -102,12 +102,12 @@
                 var recipients = $(e.currentTarget).data("recipients");
                 var idWorkflow = $(e.currentTarget).data("idworkflow");
                 var modal = UIManager.loadModal('modal-confirmation', { title: "Confirm", what: 'workflow', additional: '<div style="color:#a54747; padding-top: 10px;"><b>Note</b>: There are '+recipients+' active recipients in this workflow.</div>' }, {}, function (formData, modalComplete) {
-                    /*api.removeWorkflow({ idTask: idTask, idWorkflow: idWorkflow }, function (response) {
+                    api.removeWorkflow({ idWorkflow: idWorkflow }, function (response) {
                         if (response.Status) {
                             $("#myWorkflows table").DataTable().ajax.reload();
                         }
                         UIManager.promptResult(response, "Remove Workflow");
-                    });*/
+                    });
                 });
                 modal.modal("show");
             },
