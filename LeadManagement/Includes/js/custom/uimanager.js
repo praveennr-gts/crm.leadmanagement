@@ -69,7 +69,6 @@
             "dealdetailview": "Deal Detail",
             "dealmanagerview": "Deal Manager",
             "documentmanagerview": "Document Manager",
-            "workflowmanagerview": "Workflow Manager",
             "expiredlistingmanagerview": "Expired Listing Manager",
             "homeview": "Home",
             "leaddetailview": "Lead Detail",
