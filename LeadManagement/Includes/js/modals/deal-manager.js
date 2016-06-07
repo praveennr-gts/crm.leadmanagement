@@ -8,6 +8,7 @@
         var modalCallback = function (formData, modalComplete) {
             var params = $.extend({ IdDeal: IdDeal }, formData);
             api.updateDeal(params, function (data) {
+                console.log(params);
                 modalComplete(data);
                 if (callback) callback(data);
             });
@@ -30,27 +31,22 @@
         console.log(modalDefaults);
         loadModal(settings, modalDefaults, modalCallback);
 
-        /*if (modalDefaults.idlead && modalDefaults.leadName) {
-        loadModal([{ IdLead: modalDefaults.idlead, Name: modalDefaults.leadName}], settings, modalDefaults, modalCallback);
-        } else {
-        api.getLeads({ "mode": 0 }, function (result) {
-        loadModal(result.Data.leads, settings, modalDefaults, modalCallback);
-        });
-        }*/
 
     };
 
     dealManager.addDeal = function (settings, callback) {
 
         var modalCallback = function (formData, modalComplete) {
+
             api.appendRecordLookup($.extend({}, formData, { "Title": formData.DisplayAddress }));
             api.addDeal($.extend({}, formData), function (data) {
                 modalComplete(data);
                 if (callback) callback(data);
             });
+
         };
         var modalDefaults = api.getViewCache("dealDefaults") || {
-            Channel: "Sales",
+            Channel: "sales",
             DisplayAddress: "",
             address: "",
             IdListing: "",
@@ -64,15 +60,23 @@
             ClosingDate: ""
         };
         modalDefaults = $.extend({ title: "Add Deal" }, modalDefaults, settings);
-        loadModal(settings, modalDefaults, modalCallback);
-        /*if (modalDefaults.idlead && modalDefaults.leadName) {
-        loadModal([{ IdLead: modalDefaults.idlead, Name: modalDefaults.leadName}], settings, modalDefaults, modalCallback);
-        } else {
-        api.getLeads({ "mode": 0 }, function (result) {
-        loadModal(result.Data.leads, settings, modalDefaults, modalCallback);
-        });
-        }*/
+        loadModal(settings, modalDefaults, function (formData, modalComplete) {
+            if (formData["IdListing"]) {
+                modalCallback(formData, modalComplete);
+            } else {
+                api.getUserDetail(function (user) {
+                    var parts = [];
+                    parts.push(user.IdWebsite);
+                    parts.push("l");
+                    parts.push("manual");
+                    parts.push(formData["MLSId"]);
+                    parts.push((new Date()).valueOf());
 
+                    formData["IdListing"] = parts.join("-");
+                    modalCallback(formData, modalComplete);
+                });
+            }
+        });
 
     };
 

@@ -48,8 +48,8 @@
                             <div class="form-group">
                                 <label>Channel:</label>
                                 <select name="Channel" class="uniform">
-                                    <option value="Sales">Sales</option>
-									<option value="Rentals">Rentals</option>
+                                    <option value="sales">Sales</option>
+									<option value="rentals">Rentals</option>
                                 </select>
                             </div>
                        </div>

@@ -164,7 +164,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
 
     function initDealManager() {
         api.setViewCache("dealDefaults", {
-            Channel: "Sales",
+            Channel: "sales",
             DisplayAddress: "",
             address: "",
             IdListing: "",

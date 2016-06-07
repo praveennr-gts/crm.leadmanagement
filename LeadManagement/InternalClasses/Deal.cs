@@ -29,6 +29,7 @@ namespace Gabriels.CRM.LeadManagement
        public double CommissionList { get; set; }
        public string DateCreated { get; set; }
        public string CreatedBy { get; set; }
+       public string Channel { get; set; }
        public string PropertyThumbnail { get; set; }
        public string SeoURL { get; set; }
        public int IdDealStatus { get; set; }
@@ -45,7 +46,12 @@ namespace Gabriels.CRM.LeadManagement
                ContractPrice = (Record.Table.Columns.Contains("ContractPrice")) ? Convert.ToDouble(Record["ContractPrice"]) : 0;
                DisplayAddress = (Record.Table.Columns.Contains("AddressDisplay")) ? Convert.ToString(Record["AddressDisplay"]) : "";
                IdListing = (Record.Table.Columns.Contains("IdListing")) ? Convert.ToString(Record["IdListing"]) :"";
-               SeoURL = (IdListing=="")? "": String.Format("http://{0}/id/{1}", WebsiteUrl, IdListing);
+               Channel = (Record.Table.Columns.Contains("Channel")) ? Convert.ToString(Record["Channel"]) : "";
+               SeoURL = (IdListing == "") ? "" : String.Format("http://{0}/id/{1}", WebsiteUrl, IdListing);
+               if (IdListing.Contains("manual"))
+               {
+                   SeoURL = "#";
+               }               
                MLSId = (Record.Table.Columns.Contains("MLSId")) ? Convert.ToString(Record["MLSId"]) : "";
                PropertyThumbnail = (Record.Table.Columns.Contains("PropertyThumbnail")) ? Convert.ToString(Record["PropertyThumbnail"]) : "";
                IdDealSide = (Record.Table.Columns.Contains("IdDealSide")) ? Convert.ToInt32(Record["IdDealSide"]) : 0;

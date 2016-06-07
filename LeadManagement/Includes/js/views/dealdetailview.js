@@ -430,6 +430,7 @@
                         DisplayAddress: dealInfo.DisplayAddress,
                         IdListing: dealInfo.IdListing,
                         PropertyThumbnail: dealInfo.PropertyThumbnail,
+                        Channel: dealInfo.Channel,
                         ListingPrice: formatMoney(dealInfo.ListingPrice, 0, ""),
                         MLSId: dealInfo.MLSId,
                         leadName: dealInfo.LeadName,

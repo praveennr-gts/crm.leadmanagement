@@ -2687,7 +2687,9 @@ namespace Gabriels.CRM.LeadManagement
 
                         #region AppendRecordLookup
                         case PageAction.AppendRecordLookup:
-                            status = ListingController.AppendRecordLookup(Parameters.GetString("idlisting"),
+                        string idlisting = Parameters.GetString("idlisting");
+                        
+                        status = ListingController.AppendRecordLookup(Parameters.GetString("idlisting"),
                                                                                      Parameters.GetString("thumbnail"),
                                                                                      Parameters.GetString("channel"),
                                                                                      Parameters.GetString("title"));
