@@ -301,7 +301,10 @@
 
                 // show no results message
                 $(".js-template-thumb:visible").length === 0 ? $(".js-no-result").show() : $(".js-no-result").hide();
+
             });
+            $("img.lazy").lazyload();
+            
         },
 
         //        setAssociation: function () {
