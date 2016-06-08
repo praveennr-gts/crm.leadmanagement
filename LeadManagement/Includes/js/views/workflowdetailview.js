@@ -319,11 +319,12 @@
 
                                         if (response.Status) {
                                             UIManager.promptResult({ Status: true }, "Updating campaign");
-                                            $(".jstitle[data-id='" + api.getViewCache("currentEvent").id + "']").text(params.title);
-                                            $(".jsdescription[data-id='" + api.getViewCache("currentEvent").id + "']").text(params.description);
+                                            $(".jstitle[data-id='" + api.getViewCache("currentEvent").id + "']").text(o.calendarEventDetails.title);
+                                            $(".jsdescription[data-id='" + api.getViewCache("currentEvent").id + "']").text(o.calendarEventDetails.title);
 
-                                            dripMarketing.steps[api.getViewCache("currentEvent").id].description = params.description;
-                                            dripMarketing.steps[api.getViewCache("currentEvent").id].name = params.title;
+                                            dripMarketing.steps[api.getViewCache("currentEvent").id].calendarEventDetails["EventDescription"] = params.description;
+                                            dripMarketing.steps[api.getViewCache("currentEvent").id].calendarEventDetails["EventTitle"] = params.title;
+
                                             Growl.success({ title: "Success", text: response.Message });
                                         } else {
                                             Growl.error({ title: "Error", text: response.Message });
