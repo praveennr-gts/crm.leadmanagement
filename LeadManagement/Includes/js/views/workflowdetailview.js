@@ -108,11 +108,11 @@
                                 { "data": "Id", "width": "120px" }
                             ],
                             "columnDefs": [
-                                { "orderable": false, "targets": [1,2, 3] },
+                                { "orderable": false, "targets": [1, 2, 3] },
                                 { "className": "center", "targets": [2, 4] }
                             ],
                             "rowCallback": function (nRow, aData) {
-                                var actionhtml = "<button class='tip btn-massemail-detail btn btn-blue' title='Details' data-id='" + aData.Id + "' data-start='" + aData.StartDate + "'><i class='icon-book'></i></button>&nbsp;"+
+                                var actionhtml = "<button class='tip btn-massemail-detail btn btn-blue' title='Details' data-id='" + aData.Id + "' data-start='" + aData.StartDate + "'><i class='icon-book'></i></button>&nbsp;" +
                                                  "<button class='tip btn btn-red delete' title='Remove' data-id='" + aData.Id + "'><i class='icon-trash'></i></button>";
                                 $('td:eq(3)', nRow).html(aData.Sequence + " out of " + aData.MaxSequence);
                                 $('td:eq(4)', nRow).html(actionhtml);
@@ -174,18 +174,18 @@
                                         dripEmailDetails = {};
                                         dripEmailDetails["IdDripEmail"] = wf.IdDripEmail;
                                         dripEmailDetails["ScheduledDate"] = wf.DripEmail_ScheduledDate;
-                                        dripEmailDetails["Body"] = wf.Email_Body;
+                                        dripEmailDetails["Body"] = wf.DripEmail_Body;
                                         dripEmailDetails["Subject"] = wf.DripEmail_Subject;
                                         dripEmailDetails["ProcessStatus"] = wf.DripEmail_ProcessStatus;
-                                        
+
                                         break;
                                     }
                                 case 20:
                                     {
-                                        name = wf.CalendarEvent_Title != '' ? wf.CalendarEvent_Title : wf.Title;
+                                        name = wf.Title;
                                         type = "calendar";
                                         color = "gold";
-                                        description = wf.CalendarEvent_Description;
+                                        description = wf.Description;
                                         calendarEventDetails = {};
                                         var cStartdate = new Date(wf.Calendar_StartDate);
                                         var cEnddate = new Date(wf.Calendar_EndDate);
@@ -213,6 +213,9 @@
                                         }
                                         calendarEventDetails["eventstatus"] = eventstatus;
                                         calendarEventDetails["IdCalendarEvent"] = wf.IdCalendarEvent;
+
+                                        calendarEventDetails["EventDescription"] = wf.CalendarEvent_Description;
+                                        calendarEventDetails["EventTitle"] = wf.CalendarEvent_Title;
                                         break;
                                     }
                                 default:
@@ -230,7 +233,6 @@
                                 "name": name,
                                 "description": description,
                                 "date": date,
-                                //"idemailtemplate": wf.Email_IdEmailTemplate,
                                 "dripEmailDetails": dripEmailDetails,
                                 "calendarEventDetails": calendarEventDetails
                             });
@@ -275,6 +277,7 @@
 
                             modal.find(".js-edit-event").on('click', function () {
                                 var obj = dripMarketing.steps[this.id];
+                                console.log(Mustache.render($('#tpl_edit').html(), obj));
                                 modal.find(".js-edit-page").empty().append(Mustache.render($('#tpl_edit').html(), obj));
                                 active(true);
                                 if (obj.eventtype == 'email') {
@@ -338,12 +341,12 @@
             },
             inactivateDripMarketingCampaign: function (e) {
                 var id = $(e.currentTarget).closest("button").data("id");
-                
-            var oTable = $("#workflowRecipients table").DataTable();
-            var nRow = $(e.currentTarget).closest("tr")[0];
-                
-            var params = $.extend({}, { idcampaign: id, status: false, campaigntype: CampaignTypeEnum.DRIPMARKETING });
-            api.updateCampaignStatus(params, function (response) {
+
+                var oTable = $("#workflowRecipients table").DataTable();
+                var nRow = $(e.currentTarget).closest("tr")[0];
+
+                var params = $.extend({}, { idcampaign: id, status: false, campaigntype: CampaignTypeEnum.DRIPMARKETING });
+                api.updateCampaignStatus(params, function (response) {
                     if (response.Status) {
                         UIManager.promptResult({ Status: true }, "Success Archiving DripMarketing Campaign");
                         //oTable.row(nRow).remove().draw();
@@ -413,7 +416,7 @@
                 }));
                 api.getViewCache("ckeditor").setData("");
                 modal.modal("show");
-                
+
                 modal.find("[data-type='20']").hide();
 
             },

@@ -104,8 +104,13 @@ namespace Gabriels.CRM.LeadManagement
         {
             get { return !_EneRecord.ContainsKey("AgentPhoneOffice") ? "" : Convert.ToString(_EneRecord["AgentPhoneOffice"]); }
         }
-       
 
+        private int _idAppUser = -1;
+
+        public int IdAppUser
+        {
+            get { return _idAppUser; }
+        }
         private int _idAccount = -1;
 
         public int IdAccount
@@ -113,6 +118,7 @@ namespace Gabriels.CRM.LeadManagement
             //get { return !_EneRecord.ContainsKey("IdAccount") ? -1 : Convert.ToInt32(_EneRecord["IdAccount"]); }
             get { return _idAccount; }
         }
+
 
       
         private int _idAccountGroup = -1;
@@ -170,7 +176,7 @@ namespace Gabriels.CRM.LeadManagement
 
         #region Constructor
 
-        protected LoginUserBase(int IdAccountGroup,
+        protected LoginUserBase(int IdAppUser, int IdAccountGroup,
                                 string IdUser,
                                 int IdAccount,
                                 string UserEmail,
@@ -195,6 +201,7 @@ namespace Gabriels.CRM.LeadManagement
             _Website = Website;
             _idAccount = IdAccount;
             _idAccountGroup = IdAccountGroup;
+            _idAppUser = IdAppUser;
             _EneRecord = new Dictionary<string, string>();
             _IdPermissionGroup = IdPermissionGroup;
             _RestrictedViews = RestrictedViews;

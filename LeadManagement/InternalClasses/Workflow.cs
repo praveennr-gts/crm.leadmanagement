@@ -106,7 +106,6 @@ namespace Gabriels.CRM.LeadManagement
     {
         public int IdDripMarketingWorkflowTask { get; set; }
         public int TaskTime { get; set; }
-        //public int Email_IdEmailTemplate { get; set; }
         public int IdCalendarEvent { get; set; }
         public string Calendar_StartDate { get; set; }
         public string Calendar_EndDate { get; set; }
@@ -118,6 +117,8 @@ namespace Gabriels.CRM.LeadManagement
         public string DripEmail_Subject { get; set; }
         public string DripEmail_Body { get; set; }
         public string DripEmail_ScheduledDate { get; set; }
+        public string CalendarEvent_Title { get; set; }
+        public string CalendarEvent_Description { get; set; }
         public int DripEmail_ProcessStatus { get; set; }
         public bool AllowUpdate { get; set; }
         public int IdDripMarketingWorkflow { get; set; }
@@ -145,7 +146,8 @@ namespace Gabriels.CRM.LeadManagement
             IdDripMarketingWorkflowTask = (Record.Table.Columns.Contains("IdDripMarketingWorkflowTask")) ? Convert.ToInt32(Record["IdDripMarketingWorkflowTask"]) : 0;
             //remove
             IdDripMarketingWorkflow = (Record.Table.Columns.Contains("IdDripMarketingWorkflow")) ? Convert.ToInt32(Record["IdDripMarketingWorkflow"]) : 0;
-            
+            CalendarEvent_Title = (Record.Table.Columns.Contains("CalendarEvent_Title") && Record["CalendarEvent_Title"] != System.DBNull.Value) ? Convert.ToString(Record["CalendarEvent_Title"]) : "";
+            CalendarEvent_Description = (Record.Table.Columns.Contains("CalendarEvent_Description")) ? Convert.ToString(Record["CalendarEvent_Description"]) : "";
             Sequence = (Record.Table.Columns.Contains("Sequence")) ? Convert.ToInt32(Record["Sequence"]) : 0;
             TaskType = (Record.Table.Columns.Contains("TaskType")) ? Convert.ToInt32(Record["TaskType"]) : 0;
             DelayInDays = (Record.Table.Columns.Contains("DelayInDays")) ? Convert.ToInt32(Record["DelayInDays"]) : 0;

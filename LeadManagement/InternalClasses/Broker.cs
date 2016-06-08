@@ -22,7 +22,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Constructor
-        public Broker(int IdAccountGroup, 
+        public Broker(int IdAppUser, int IdAccountGroup, 
             int IdAccount, 
             string UserEmail, 
             string Token, 
@@ -39,7 +39,7 @@ namespace Gabriels.CRM.LeadManagement
             string TemplateHeaderLogo, 
             string IdNotificationPreference,
             string ContactEmail,string ContactMobile, string ContactWebsite, string InstagramUrl)
-            : base(IdAccountGroup, 
+            : base(IdAppUser, IdAccountGroup, 
             IdAccount.ToString(), 
             IdAccount, 
             UserEmail, 

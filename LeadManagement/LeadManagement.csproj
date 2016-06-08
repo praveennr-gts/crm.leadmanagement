@@ -876,7 +876,6 @@
     <Content Include="Includes\templates\realplusleadmanager.txt" />
     <Content Include="Includes\templates\realplusleaddetail.txt" />
     <Content Include="Includes\templates\dealdetail.txt" />
-    <Content Include="Includes\templates\dripmarketingmanager.txt" />
     <Content Include="Includes\templates\massemaildetail.txt" />
     <Content Include="Includes\templates\dealmanager.txt" />
     <Content Include="Includes\templates\massemailmanager.txt" />

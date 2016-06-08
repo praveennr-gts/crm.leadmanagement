@@ -20,7 +20,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Constructor
-        public Agent(int IdAccountGroup, string IdAgent, int IdAccount, string Token, 
+        public Agent(int IdAppUser, int IdAccountGroup, string IdAgent, int IdAccount, string Token, 
             int IdPermissionGroup, 
             string RestrictedViews, 
             string UserEmail, 
@@ -34,7 +34,7 @@ namespace Gabriels.CRM.LeadManagement
             string TemplateHeaderLogo, 
             string IdNotificationPreference,
             string ContactEmail, string ContactMobile, string ContactWebsite, string InstagramUrl)
-            : base(IdAccountGroup, 
+            : base(IdAppUser, IdAccountGroup, 
             IdAgent, IdAccount, 
             UserEmail, Token, IdPermissionGroup, 
             RestrictedViews, UserFacebookUrl, 

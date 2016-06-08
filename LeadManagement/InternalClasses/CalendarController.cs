@@ -38,7 +38,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@AuthenticationToken", AuthenticationToken)                                               
                                             };
 
-            string parametersValues = String.Join(",", parameters.Select(P => String.Format(" {0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
+            string parametersValues = String.Join(",", parameters.Where(P => P.Value!=null).Select(P => String.Format(" {0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
+            ExceptionLogger.LogException(new CRMException(String.Format("UpdateCalendarEvent parameters for testing - remove null parameters [usp_CRM_UpdateCalendarEvent {0}]", parametersValues)));
             try
             {
                 int rowsAffected = 0;

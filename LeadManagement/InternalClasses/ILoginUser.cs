@@ -14,6 +14,7 @@ namespace Gabriels.CRM.LeadManagement
         string Name { get; }
        
         string IdUser { get; }
+        int IdAppUser { get; }
         int IdAccount { get; }
         int IdAccountGroup { get; }
         int IdPermissionGroup { get; }

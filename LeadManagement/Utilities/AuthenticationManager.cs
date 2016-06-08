@@ -50,7 +50,7 @@ namespace Gabriels.CRM.LeadManagement
                     {
        
                         //Email, FirstName, LastName, IdAccount, IdRecord, RecordType, FacebookUrl, TwitterUrl , LinkedInUrl
-
+                        int idAppUser = Convert.ToInt32(record["IdAppUser"]); 
                         int idAccountGroup = Convert.ToInt32(record["idAccountGroup"]);                        
                         int idAccount = Convert.ToInt32(record["IdAccount"]);
                         string idRecord = Convert.ToString(record["idRecord"]);
@@ -85,14 +85,14 @@ namespace Gabriels.CRM.LeadManagement
                                     {
                                         user =
                                             (ILoginUser)
-                                            new Broker(idAccountGroup, idAccount, email, token, idPermissionGroup, restrictedViews, facebookUrl, twitterUrl,
+                                            new Broker(idAppUser, idAccountGroup, idAccount, email, token, idPermissionGroup, restrictedViews, facebookUrl, twitterUrl,
                                                        linkedInUrl, leadRoutingEnabled, website, recordType, featureConfiguration, googleSyncEnabled, templateHeaderLogo, 
                                                        idNotificationPreference, contactEmail, contactMobile, contactWebsite, instagramUrl);
                                      break; 
                                     }
                                    
                                 case RecordType.Agent:
-                                    user = (ILoginUser)new Agent(idAccountGroup, idRecord, idAccount, token, idPermissionGroup, restrictedViews, email, 
+                                    user = (ILoginUser)new Agent(idAppUser, idAccountGroup, idRecord, idAccount, token, idPermissionGroup, restrictedViews, email, 
                                         facebookUrl, twitterUrl, linkedInUrl, 
                                         leadRoutingEnabled, website, featureConfiguration, googleSyncEnabled, templateHeaderLogo, idNotificationPreference,
                                         contactEmail, contactMobile, contactWebsite, instagramUrl);

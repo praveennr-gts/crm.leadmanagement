@@ -134,11 +134,11 @@
         {{#calendarEventDetails}}
             <div class="edit__section">
                 <div class="edit__section-title">Title:</div>
-                <input class="js-title" value="{{name}}" type="text"/>
+                <input class="js-title" value="{{EventTitle}}" type="text"/>
             </div>
             <div class="edit__section">
                 <div class="edit__section-title">Description:</div>
-                <input class="js-description" value="{{description}}" type="text"/>
+                <input class="js-description" value="{{EventDescription}}" type="text"/>
             </div>
         {{/calendarEventDetails}}
         {{#dripEmailDetails}}
