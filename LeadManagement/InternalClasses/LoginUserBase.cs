@@ -1998,7 +1998,8 @@ namespace Gabriels.CRM.LeadManagement
                             return new ProcessActionResult() {Status = false, Message = "ErrorAuthorizingAction"};
 
                         status = LeadController.ReassignAgentLead(Parameters.GetInt("idlead"),
-                                                                  Parameters.GetString("idagent"),
+                                                                  //Parameters.GetString("idagent"), FIX
+                                                                  this.UserType == UserType.Agent ? IdUser : null, 
                                                                   Parameters.GetString("comments"),
                                                                   String.IsNullOrEmpty(Parameters.GetString("ShouldNotifyAgentByEmail")) ? "Y" : Parameters.GetString("ShouldNotifyAgentByEmail"));
                         return new ProcessActionResult
