@@ -36,6 +36,8 @@ define(["uimanager", "addonmanager", "mustache", "api", "backbone"], function (U
             if (api.getViewCache("tag") == "company") {
                 //questions - company media master/media manager login - upload are public?
                 allowUpload = api.getUserType() == "Broker" && (api.getPermissionGroup() == 1000 || api.getPermissionGroup() == 800);
+            } else if (api.getViewCache("tag") == "agent_headshot") {
+                allowUpload = (api.getUserType() == "Broker");
             } else {
                 allowUpload = (api.getUserType() == "Agent");
             }
