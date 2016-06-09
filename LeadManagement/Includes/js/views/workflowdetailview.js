@@ -53,7 +53,7 @@
                             "columns": [
                                 { "data": null, "width": "400px" },
                                 { "data": "WorkflowTaskDescription" },
-                                { "data": "DelayInDays", "width": "120px" },
+                                { "data": "DelayInDays", "width": "260px" },
                                 { "data": null, "width": "120px" }
                             ],
                             "columnDefs": [
