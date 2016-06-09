@@ -42,7 +42,7 @@
                         "emptyTable": "<span> No records found ...</span>"
                     },
                     "pagingType": "full_numbers",
-                    "dom": "<\"table-header\">t<\"table-footer\"p>",
+                    "dom": "t<\"table-footer\"p>",
                     "ajax": function (data, callback) {
                         api.getWorkflows({}, function (result) {
                             if (result.Status) {
