@@ -1998,8 +1998,7 @@ namespace Gabriels.CRM.LeadManagement
                             return new ProcessActionResult() {Status = false, Message = "ErrorAuthorizingAction"};
 
                         status = LeadController.ReassignAgentLead(Parameters.GetInt("idlead"),
-                                                                  //Parameters.GetString("idagent"), FIX
-                                                                  this.UserType == UserType.Agent ? IdUser : null, 
+                                                                  Parameters.GetString("idagent"),                                                                  
                                                                   Parameters.GetString("comments"),
                                                                   String.IsNullOrEmpty(Parameters.GetString("ShouldNotifyAgentByEmail")) ? "Y" : Parameters.GetString("ShouldNotifyAgentByEmail"));
                         return new ProcessActionResult
@@ -2012,7 +2011,7 @@ namespace Gabriels.CRM.LeadManagement
                         case PageAction.AddLeadActivity:
                         status = LeadController.AddLeadActivity(Parameters.GetInt("idlead"),
                                                                 Parameters.GetInt("activitytype"),
-                                                                UserType == UserType.Agent? IdUser : Parameters.GetString("idagent"),
+                                                                UserType == UserType.Agent? IdUser : null,
                                                                 String.IsNullOrEmpty(Parameters.GetString("comments"))
                                                                     ? ""
                                                                     : Parameters.GetString("comments"),
