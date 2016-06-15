@@ -97,6 +97,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 AgentInfo agentInfo = LeadManagementHelper.AgentLookupById(this.Agents, lead.IdAgent);
                 lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
+                if (lead.AgentName == "[unassigned]") lead.IdAgent = ""; //change IdAgent if agent is not found (lead detail lead route logic discussion)
             }
             return lead;
         }

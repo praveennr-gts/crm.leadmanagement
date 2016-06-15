@@ -72,8 +72,10 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                 var enableXcelerateConnect = options.enableXcelerateConnect && !adminMode;
                 var allowAgentDeleteLead = options.allowAgentDeleteLead;
                 api.setViewCache("allowAgentDeleteLead", allowAgentDeleteLead);
+
                 this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: $.extend({}, options, { enableXcelerateConnect: enableXcelerateConnect, AdminMode: adminMode, allowAgentDeleteLead: allowAgentDeleteLead || adminMode }) }));
                 $("#btn_delete").hide();
+                $("#btn_routeLead").parent().hide();
                 UIManager.formatView(this);
                 this.loadLeadData();
 
@@ -118,7 +120,53 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                 "click #btn_addDeal": "addDeal",
                 "click #btn_filter": "showFilterListingsWizard",
                 "click #btn_xcelerate": "xcelerateConnectShow",
-                "click #btn_associateListings": "associateListings"
+                "click #btn_associateListings": "associateListings",
+                "click #btn_routeLead": "routeLead"
+            },
+            routeLead: function () {
+                var processActivity = $.proxy(this.processActivity, this);
+                var deleteLead = $.proxy(this.deleteLead, this);
+             
+
+                var modal = UIManager.loadModal(
+                'modal-route-lead',
+                {},
+                {},
+                function (formData, modalComplete) {
+                    var params = $.extend(formData, { "IdLead": api.getViewCache("idLead") });
+                    if (formData.submittype == "reassign") {
+                        //trigger reassign click event and close modal
+                        modal.modal("hide");
+                        processActivity(null);
+                        return false;
+
+                    } else if (formData.submittype == "forward") {
+                        api.forwardLead(params, function (result) {
+                            if (result.Status) {
+                                modalComplete(result);
+                                //should we refresh or redirect here - what is the leadtype or leadstatus at this point
+                            }
+
+                        });
+                    } else if (formData.submittype == "routing") {
+                        api.startLeadRouting(params, function (result) {
+                            if (result.Status) {
+                                modalComplete(result);
+                            }
+
+                        });
+                    } else if (formData.submittype == "delete") {
+                        console.log(params);
+                        modal.modal("hide");
+                        if (params["spam"] == "Yes")
+                            deleteLead(true);
+                        else
+                            deleteLead(false);
+                        return false;
+                    }
+
+                }, true);
+                modal.modal("show");
             },
             getCampaignEmailById: function (e) {
 
@@ -397,10 +445,11 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                 mobile.makeCall(phone);
             },
 
-            deleteLead: function () {
+            deleteLead: function (markAsSpam) {
+                markAsSpam = markAsSpam || false;
                 var modal = UIManager.loadModal('modal-delete-lead', { "title": "Delete Lead", idcontact: api.getViewCache("leadContext").IdContact }, {},
                 function (formData, modalComplete) {
-                    api.deleteLead($.extend({}, formData, { idlead: api.getViewCache("idLead") }), function (result) {
+                    api.deleteLead($.extend({}, formData, { markAsSpam:markAsSpam, idlead: api.getViewCache("idLead") }), function (result) {
                         modalComplete(result);
                         if (result.Status) {
                             //TODO: is it ok to use setTimeout in the view?
@@ -459,6 +508,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                             $("#btn_delete").show();
                         }
 
+                        if (result.IdAgent == "") {
+                            $("#btn_routeLead").parent().show();
+                        }
                         api.getContact({ idcontact: result.IdContact }, function (response) {
                             if (response.Status) {
                                 var data = response.Data.contact;
@@ -863,7 +915,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
             processActivity: function (e) {
                 var context = {};
                 var modal = null;
-                var activitytype = $(e.currentTarget).closest(".activity").data("type");
+                var activitytype = e ? $(e.currentTarget).closest(".activity").data("type") : 1;
                 var idLead = api.getViewCache("idLead");
                 var idAgent = api.getViewCache("leadContext").IdAgent;
                 loadLeadData = $.proxy(this.loadLeadData, this);

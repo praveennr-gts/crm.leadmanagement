@@ -806,6 +806,7 @@
     <Content Include="Includes\templates\modals\modal-add-deal.txt" />
     <Content Include="Includes\templates\modals\modal-add-drip.txt" />
     <Content Include="Includes\templates\modals\modal-add-event.txt" />
+    <Content Include="Includes\templates\modals\modal-route-lead.txt" />
     <Content Include="Includes\templates\modals\modal-update-protected.txt" />
     <Content Include="Includes\templates\modals\modal-workflowtask.txt" />
     <Content Include="Includes\templates\modals\modal-approve-reject.txt" />

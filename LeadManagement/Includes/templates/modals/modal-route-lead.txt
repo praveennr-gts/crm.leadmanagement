@@ -1,0 +1,89 @@
+﻿<div class="modal fade" data-title="Route Lead">
+    <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+            <h6 class="modal-title">Route Lead</h6>
+          </div>
+
+            <div class="modal-body">
+                <form id="routeLead">
+				
+                    <div class="row padded">
+                        <div class="col-lg-8">
+                            <div class="form-group">
+                                <label><strong>Start Lead Routing</strong></label>
+                                <blockquote class="note" style="padding:5px">Add the selected lead to the lead routing queue. The lead will be routed based on the defined business rules.</blockquote>                                
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="form-group">
+                                <button type="button" class="btn btn-lg btn-blue btn-submit" data-submittype="routing"><i class="icon-retweet"></i> Start Routing</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="divider"><span></span></div>
+					
+                    <div class="row padded">
+                        <div class="col-lg-8">
+                            <div class="form-group">
+                                <label><strong>Reassign Lead</strong></label>
+                                <blockquote class="note" style="padding:5px">Description</blockquote>
+                              
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="form-group">
+                                <button type="button" class="btn btn-lg btn-blue btn-submit"  data-submittype="reassign"><i class="icon-hand-right"></i> Reassign</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="divider"><span></span></div>
+
+                    <div class="row padded">
+                        <div class="col-lg-8">
+                            <div class="form-group">
+                                <label><strong>Forward Lead</strong></label>
+                                <blockquote class="note" style="padding:5px">Description...</blockquote>                                                        
+                                <input type="text" id="email" style="display:inline-block; width:70%; margin-left:5px;" placeholder="enter recipient email" />
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="form-group">                                
+                                <button type="button" class="btn btn-lg btn-blue btn-submit" data-submittype="forward"><i class="icon-share"></i> Forward</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="divider"><span></span></div>
+
+                    <div class="row padded">
+                        <div class="col-lg-8">
+                            <div class="form-group">
+                                <label><strong>Delete Lead</strong></label>
+                                <blockquote class="note" style="padding:5px">Description</blockquote>                               
+                                <div style="margin-bottom:0 !important"><input type="checkbox" class="icheck" name="spam" value="Yes" /><label>Mark As Spam</label></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="form-group">
+                                <button type="button" class="btn btn-lg btn-red btn-submit"  data-submittype="delete"><i class="icon-trash"></i> Delete</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="divider"><span></span></div>
+
+
+                </form>
+				
+            </div>
+          
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>              
+            </div>
+        </div>
+    </div>
+</div>

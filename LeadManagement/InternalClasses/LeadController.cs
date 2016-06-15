@@ -651,14 +651,32 @@ namespace Gabriels.CRM.LeadManagement
            }
            return false;
        }
-       
 
-       public static bool DeleteLead(int IdLead, int IdContact)
+       public static bool StartLeadRouting(int IdLead) { 
+        
+            SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@IdLead", IdLead)
+                                        };
+           try
+           {
+               int rowsAffected = 0;
+               DbHelperSQL.RunProcedure("usp_Utility_StartLeadRouting", parameters, out rowsAffected);
+               return (rowsAffected > 0);
+           }
+           catch (Exception ex)
+           {
+               ExceptionLogger.LogException(new CRMException(String.Format("Start Lead Routing {0}", IdLead), ex));
+           }
+           return false;
+       }
+       public static bool DeleteLead(int IdLead,  int IdContact, bool MarkAsSpam = false)
        {
            SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@IdLead", IdLead),
-                                            new SqlParameter("@RemoveContact", (IdContact==0)?'Y':'N')
+                                            new SqlParameter("@RemoveContact", (IdContact==0)? 'Y':'N'),
+                                            new SqlParameter("@MarkSpam", MarkAsSpam? 'Y':'N')
                                         };
            try
            {

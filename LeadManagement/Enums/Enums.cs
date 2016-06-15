@@ -212,7 +212,7 @@
         GetToken,
         AddLeadListingAssociation,
         GetRegisteredAgents,
-
+        StartLeadRouting,
         SaveCustomerAccountHealthSurvey,
         RequestFloorDuty,
         GetFloorDutySchedule,
@@ -280,7 +280,8 @@
         UpdateDripMarketingWorkflowTask,
         GetWizardRecipient,
         AddDripMarketingCampaignRecipients,
-        DeleteContacts
+        DeleteContacts,
+        GetCustomerPaymentProfiles
     }
 
     

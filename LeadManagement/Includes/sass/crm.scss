@@ -593,6 +593,10 @@ $linkcolor: #C8C8C8;
     .extra-info { position:absolute; bottom: 10px; right: 10px; }
 }
 
+#routeLead button {
+    width: 100%;
+}
+
 /* 'More' Button Dropdown Overwrite */
 #toolBar .action-nav-button .dropdown-menu { 
     top: 110%; 
@@ -1926,6 +1930,7 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
 		i {font-size: 10px; margin-right:5px}
 	}
 }
+
 .modal[data-title="Listing Enhancement"] .modal-dialog {
     @include respond-to(min-width, 968px) {
         width: 900px;

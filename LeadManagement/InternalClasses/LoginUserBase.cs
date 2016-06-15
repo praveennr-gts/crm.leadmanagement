@@ -2028,11 +2028,12 @@ namespace Gabriels.CRM.LeadManagement
                         #region Case Delete Lead
 
                     case PageAction.DeleteLead:
-                        status = LeadController.DeleteLead(Parameters.GetInt("idlead"), Parameters.GetInt("idcontact"));
+                        bool markAsSpam =  Parameters.Exists("markAsSpam")? Parameters.GetBool("markAsSpam"):false;
+                        status = LeadController.DeleteLead(Parameters.GetInt("idlead") , Parameters.GetInt("idcontact"),markAsSpam );
                         return new ProcessActionResult
                                    {
                                        Status = status,
-                                       Message = (status) ? "Lead has been deleted" : "Error deleting lead"
+                                       Message = (status) ? "Lead has been deleted " + (markAsSpam?" and marked as spam":"")  : "Error deleting lead"
                                    };
 
 

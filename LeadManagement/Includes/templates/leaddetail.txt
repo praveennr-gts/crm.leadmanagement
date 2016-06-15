@@ -94,6 +94,14 @@
                 {{/isMobile}}
 
                 {{^isMobile}}
+                {{#AdminMode}}
+                    <div class="col-sm-2 action-nav-button">
+                        <a href="javascript:void(0);" id="btn_routeLead">
+                            <span>Route Lead</span>
+                        </a>
+                        <span class="triangle-button green"><i class="icon-list"></i></span>
+                    </div>
+                {{/AdminMode}}
                     <div class="col-sm-2 action-nav-button">
                         <a href="javascript:void(0);" id="btn_edit">                      
                             <span>Edit Details</span>
@@ -122,15 +130,16 @@
 						<span class="triangle-button blue"><i class="icon-cogs"></i></span>
 					</div>
                 {{/enableDripMarketing}}
-				{{#enableLeadListingAlert}}
-                <div class="col-sm-2 action-nav-button">
-                    <a href="javascript:void(0);" id="btn_filter">
-                        <span>Listing Alert<span id="spinner_filter"/></span>
-                    </a>
-                    <span class="triangle-button gold"><i class="icon-filter"></i></span>
-                </div>
-
-				{{/enableLeadListingAlert}}
+                {{^AdminMode}}
+				    {{#enableLeadListingAlert}}
+                    <div class="col-sm-2 action-nav-button">
+                        <a href="javascript:void(0);" id="btn_filter">
+                            <span>Listing Alert<span id="spinner_filter"/></span>
+                        </a>
+                        <span class="triangle-button gold"><i class="icon-filter"></i></span>
+                    </div>
+				    {{/enableLeadListingAlert}}
+                {{/AdminMode}}
 				{{#enableXcelerateConnect}}
                 <div class="col-sm-2 action-nav-button ">
                     <a href="javascript:void(0);" id="btn_xcelerate">                      

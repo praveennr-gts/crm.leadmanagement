@@ -64,6 +64,11 @@ namespace LeadManagement.Includes.ajax
                                     LeadManagementHelper.AgentLookupById(myagents, lead.IdAgent);
 
                                 lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
+                                if (lead.AgentName == "[unassigned]")
+                                {
+                                    //set idagent to empty string
+                                    lead.IdAgent = "";
+                                }
                             }
                         }
                         List<LeadWrapper> myleads = leadResult.Select(L => L.ToWrapper()).ToList();
@@ -446,6 +451,15 @@ namespace LeadManagement.Includes.ajax
                         HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot set lead routing");
                     }
                     curLoginUser.GetLeadRoutingList();
+                    //no return ?
+                    break;
+                case PageAction.StartLeadRouting:
+                    if (curLoginUser.UserType == UserType.Agent)
+                    {
+                        HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot set lead routing");
+                    }
+                    actionResult = new ProcessActionResult { Status = LeadController.StartLeadRouting(ActionParameters.GetInt("idlead"))};                    
+                    returnValue = LeadManagementHelper.Serialize(actionResult);
                     break;
                 case PageAction.GetLeadRouting:
                 
@@ -489,7 +503,7 @@ namespace LeadManagement.Includes.ajax
 
                     #endregion
 
-              
+                
                 #region GetCustomerInfo
                 case PageAction.GetCustomerInfo:
                     CustomerInfo info = curLoginUser.GetCustomerInfo(ActionParameters.GetInt("idlead"));
