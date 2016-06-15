@@ -156,13 +156,14 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
 
                         });
                     } else if (formData.submittype == "delete") {
-                        console.log(params);
-                        modal.modal("hide");
-                        if (params["markAsSpam"] == "Yes")
-                            deleteLead(null,true);
-                        else
-                            deleteLead(null,false);
-                        return false;
+                            console.log(params);                        
+                            api.deleteLead(params, function (result) {
+                                modalComplete(result);
+                                if (result.Status) {
+                                    //TODO: is it ok to use setTimeout in the view?
+                                    setTimeout(function () { UIManager.navigateTo("leadmanager"); }, 500);
+                                }
+                            });                        
                     }
 
                 }, true);
@@ -445,9 +446,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                 mobile.makeCall(phone);
             },
 
-            deleteLead: function (e, markAsSpam) {
-                markAsSpam = markAsSpam || false;
-                console.log(markAsSpam);
+            deleteLead: function () {
                 var defaults = { "title": "Delete Lead", idcontact: api.getViewCache("leadContext").IdContact }
                 var modal = UIManager.loadModal('modal-delete-lead', defaults, {},
                 function (formData, modalComplete) {
