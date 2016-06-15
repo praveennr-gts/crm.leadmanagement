@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Globalization;
 using System.Linq;
+using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadCore.Exceptions;
 
 namespace Gabriels.CRM.LeadManagement
@@ -22,6 +23,8 @@ namespace Gabriels.CRM.LeadManagement
         //"AgentDirectoryPhoneSecondaries",
         //"AgentDirectorySubDomains",
         //"AgentDirectoryTitles",
+
+        
         public string ContactName
         {
             get { return !_EneListing.ContainsKey("ContactName") ? "" : Convert.ToString(_EneListing["ContactName"]); }
@@ -287,7 +290,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             get
             {
-                if(this._ListingInfo.Defined && this._commentsLong != null)
+                if(this._ListingInfo.Defined)
                 {
                     return  this._ListingInfo.CommentsLong;
 
@@ -755,7 +758,7 @@ namespace Gabriels.CRM.LeadManagement
         private List<TypeMultimedia> _Multimedia = new List<TypeMultimedia>();
         private TypeListingInfo _ListingInfo = new TypeListingInfo();
         public List<DripMarketingCampaign> DripMarketingCampaigns = new List<DripMarketingCampaign>();
-        public Listing(Dictionary<string, string> EneListingRecord, Website Website = null, int NOfPhotos = 6, bool UsePriceLocal = false)
+        public Listing(Dictionary<string, string> EneListingRecord, Website Website = null, int NOfPhotos = 6, bool UsePriceLocal = false, Pipeline Pipeline = Pipeline.ActiveListings)
         {
             this._EneListing = EneListingRecord;
             this._Source = EneListingRecord;
@@ -764,9 +767,15 @@ namespace Gabriels.CRM.LeadManagement
             this._UsePriceLocal = UsePriceLocal;
             _NumberOfPhotos = NOfPhotos;
             if (_NumberOfPhotos == int.MaxValue) //detail view
-            {
-                this._Multimedia = ListingController.GetListingMultimedia(this.IdListing, this.IdWebsite);
-                this._ListingInfo = ListingController.GetListingInfo(this.IdListing, this.IdWebsite);
+            { 
+                string id = this.IdListing;
+
+                if(Pipeline == Pipeline.OfflineListings){
+                    id +=  "-offline";
+                }
+                
+                this._Multimedia = ListingController.GetListingMultimedia(id, this.IdWebsite);
+                this._ListingInfo = ListingController.GetListingInfo(id, this.IdWebsite);
                 //here we will also get openhouse and comments...
             }
             

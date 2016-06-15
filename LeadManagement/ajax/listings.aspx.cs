@@ -290,12 +290,13 @@ namespace LeadManagement.Includes.ajax
                             }else if(type==4)
                             {
                                 listing = curLoginUser.GetOfflineListing(ActionParameters.GetString("idlisting"));
+                                if (String.IsNullOrEmpty(listing.CommentsLong))
+                                {
+                                    listing.CommentsLong = "";
+                                }
                             }else
                             {
-
-                                listing = curLoginUser.GetListing(ActionParameters.GetString("idlisting"));
-
-                                
+                                listing = curLoginUser.GetListing(ActionParameters.GetString("idlisting"));                                
                             }
                             //DEPRECATED Listing Drip Marketing Campaign
                             //listing.DripMarketingCampaigns = CampaignController.GetDripMarketingCampaignsByIdListing(ActionParameters.GetString("idlisting"), curLoginUser.Token);
@@ -461,10 +462,14 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.EnhanceListing:
                     {
                         string idListing = ActionParameters.GetString("idlisting");
+                      
                         if (!String.IsNullOrEmpty(idListing))
                         {
-
-                            var status = curLoginUser.EnhanceListing(idListing, Request.UserHostAddress,ActionParameters);
+                            if (ActionParameters.Exists("listingtype") && ActionParameters.GetInt("listingtype") == 4)
+                            {
+                                idListing += "-offline";
+                            }
+                            var status = curLoginUser.EnhanceListing(idListing, Request.UserHostAddress, ActionParameters);
                             
                             result = new ProcessActionResult { Status = status,Message = status?"Error updating listing multimedia":"Success updating listing multimedia"};
                             returnValue = LeadManagementHelper.Serialize(result);

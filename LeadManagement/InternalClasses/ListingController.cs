@@ -98,8 +98,8 @@ namespace Gabriels.CRM.LeadManagement
             IdAccount = Convert.ToInt32(Record["IdAccount"]);
             IdListing = Convert.ToString(Record["IdListing"]);
             SearchLastUpdate = Convert.ToDateTime(Record["SearchLastUpdate"]);
-            CommentsLong = Record["CommentsLong"] is DBNull ? Convert.ToString(Record["CommentsLong"]) : null;
-            CommentsShort = Record["CommentsShort"] is DBNull ? Convert.ToString(Record["CommentsShort"]) : null;
+            CommentsLong = Record["CommentsLong"] is DBNull ? null:Convert.ToString(Record["CommentsLong"]) ;
+            CommentsShort = Record["CommentsShort"] is DBNull ?null: Convert.ToString(Record["CommentsShort"]);
             OpenHouse = Record["OpenHouse"] is DBNull ? (int?)null: Convert.ToInt32(Record["OpenHouse"]);
             OpenHouse1Date = Record["OpenHouse1Date"] is DBNull ? null : Convert.ToDateTime(Record["OpenHouse1Date"]).ToShortDateString();
             OpenHouse2Date = Record["OpenHouse2Date"] is DBNull ? null : Convert.ToDateTime(Record["OpenHouse2Date"]).ToShortDateString();
@@ -192,7 +192,7 @@ namespace Gabriels.CRM.LeadManagement
             List<TypeMultimedia> listingMultimedia = (List<TypeMultimedia>)LeadManagementHelper.Deserialize(jsonMultimedia, typeof(List<TypeMultimedia>));
             DataTable lm = ConvertToDataTable<TypeMultimedia>(listingMultimedia);
 
-            IdListing = IdListing.Split(new string[] { "-l-" }, StringSplitOptions.None)[1];
+            IdListing = IdListing.Split(new string[] { "-l-" }, StringSplitOptions.None)[1];            
             string idAccountListing = IdListing.Split(new string[] { "-" }, StringSplitOptions.None)[0];
             try
             {
@@ -336,7 +336,7 @@ namespace Gabriels.CRM.LeadManagement
 
 
                                                                  }, Pipeline);
-            return new Listing(eneListing, Website, Int32.MaxValue, UsePriceLocal: UsePriceLocal);
+            return new Listing(eneListing, Website, Int32.MaxValue, UsePriceLocal: UsePriceLocal, Pipeline: Pipeline);
         }
         public static Listing GetListingByIdMLS(string IdMLS, Website Website, Pipeline PipelineInfo = Pipeline.ActiveListings)
         {
@@ -392,7 +392,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                                                                  }, PipelineInfo);
             if (eneListings.Count>0)
             {
-                return new Listing(eneListings[0], Website);
+                return new Listing(eneListings[0], Website, Pipeline: PipelineInfo);
             }
             return null;
         }
@@ -736,7 +736,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                  ShowBrokerListingsOnly: BrokerListingsOnly,
                                                                  Ids: ids.Count > 0 ? String.Join(" ", ids.ToArray()) : null, 
                                                                  UsePriceLocal:UsePriceLocal);
-                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website, UsePriceLocal:UsePriceLocal)));
+                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website, UsePriceLocal:UsePriceLocal, Pipeline:Pipeline)));
 
             }
             catch (Exception ex)
@@ -756,7 +756,7 @@ namespace Gabriels.CRM.LeadManagement
             IdListing = String.Join("-", idListingParts.ToArray());
 
             Dictionary<string, string> eneListing = EndecaUtility.GetRecord(Website.IdWebsite, IdListing, PipelineType:Pipeline.ExpiredListings);
-            return new Listing(eneListing, Website, Int32.MaxValue,UsePriceLocal:UsePriceLocal);
+            return new Listing(eneListing, Website, Int32.MaxValue, UsePriceLocal: UsePriceLocal, Pipeline: Pipeline.ExpiredListings);
         }
 
         public static KeyValuePair<long, List<Listing>> GetOfflineListings(Website Website, bool UsePriceLocal = false)
@@ -816,7 +816,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "MonthlyCCMaintainence",
                                                                     "DateNewGTS","DateNewSource"
                                                                  });
-                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website, UsePriceLocal:UsePriceLocal)));
+                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website, UsePriceLocal:UsePriceLocal, Pipeline:Pipeline.OfflineListings)));
 
             }
             catch (Exception ex)
@@ -841,7 +841,7 @@ namespace Gabriels.CRM.LeadManagement
                 IEnumerable<Dictionary<string, string>> eneResult =
                 EndecaUtility.GetExpiredListingsBySearchTerm(Website.IdWebsite, AddressDisplay, "Address");
                 //listings.AddRange(eneResult.Where(ENERecord => Convert.ToDouble(ENERecord["DateLastLoaded"]) <= twoDaysAgoLoaded).Select(ENERecord => new Listing(ENERecord, Website.WebsiteUrl)));
-                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website, UsePriceLocal:UsePriceLocal)));
+                listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website, UsePriceLocal:UsePriceLocal, Pipeline:Pipeline.ExpiredListings)));
 
             }
             catch (Exception ex)
@@ -859,7 +859,7 @@ namespace Gabriels.CRM.LeadManagement
             List<Dictionary<string, string>> eneRecords =  EndecaUtility.GetRecords(Website.IdWebsite, IDs.Replace(",", " "));
             if(eneRecords.Count > 0)
             {
-                listingsByIds.AddRange(eneRecords.Select(ENERecord => new Listing(ENERecord, Website)));
+                listingsByIds.AddRange(eneRecords.Select(ENERecord => new Listing(ENERecord, Website, Pipeline: PipelineType)));
             }
             return listingsByIds;
         }
