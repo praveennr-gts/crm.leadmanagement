@@ -64,7 +64,7 @@
                             <div class="form-group">
                                 <label><strong>Delete Lead</strong></label>
                                 <blockquote class="note" style="padding:5px">Description</blockquote>                               
-                                <div style="margin-bottom:0 !important"><input type="checkbox" class="icheck" name="spam" value="Yes" /><label>Mark As Spam</label></div>
+                                <div style="margin-bottom:0 !important"><input type="checkbox" class="icheck" name="markAsSpam" value="Yes" /><label>Mark As Spam</label></div>
                             </div>
                         </div>
                         <div class="col-lg-4">

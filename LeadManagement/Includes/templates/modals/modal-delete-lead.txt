@@ -11,6 +11,8 @@
                         <input type="checkbox" class="icheck" name="idcontact" value="{{idcontact}}" checked />
                         <label>Keep user contact.</label>
                     </div>
+                    <div style="margin-bottom:0 !important">
+                        <input type="checkbox" class="icheck" name="markAsSpam" value="Yes" /><label>Mark As Spam</label></div>
                 </form>
             </div>
             <div class="modal-footer">
