@@ -229,20 +229,32 @@
             modal.modal("show");
         });
 
-        $("#admin4sso").on("click", function () {
-            console.log("click");
-            api.getUserAdminSSOLoginToken(function (result) {
+        function admin4SsoHandler (e) {
+            e.stopPropagation();
+            $(".admin4sso").off("click");
+            var me = $(this);
+            var ele = $(e.currentTarget);
+            var section = $(e.currentTarget).parent().data("section");
+            console.log(section);
+            
+            api.getUserAdminSSOLoginToken({ "section": section }, function (result) {
                 if (result.Status) {
                     window.open(result.Data.ssoredirecturl);
-                    //should we show successful authentication?
+
                 } else {
                     Growl.error({
                         title: "Admin Login Error",
                         text: "User Login failed. Please retry."
                     });
                 }
-            }, $("#admin4sso"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
-        });
+                $(".admin4sso").on("click",admin4SsoHandler);
+                me.closest(".dropdown").toggleClass('open');
+
+            }, ele, $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
+        }
+        $(".admin4sso").on("click", admin4SsoHandler);
+        
+
         $("#Profile ").on("click", function () {
 
             api.getUserDetail(function (result) {

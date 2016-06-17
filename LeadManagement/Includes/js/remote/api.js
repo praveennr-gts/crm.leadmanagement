@@ -1138,7 +1138,11 @@ define(['config'], function (config) {
     api.updateProtectedFile = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/user.aspx", "UpdateProtectedFile", params, callback);
-    }
+    };
+    api.requestLeadUpdate = function(formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/leads.aspx", "RequestLeadUpdate", params, callback);
+    };
     api.getCustomerDocumentTypes = function (formData, callback) {
 
         if (api.getViewCache("customerDocumentTypes")) {
@@ -1161,8 +1165,9 @@ define(['config'], function (config) {
         apiRequest("/ajax/user.aspx", "SendFeedback", { "comments": comments }, callback);
     };
 
-    api.getUserAdminSSOLoginToken = function (callback, spinnerTarget, spinnerEl) {
-        apiRequest("/ajax/user.aspx", "GetUserAdminSSOLoginToken", {}, callback, false, spinnerTarget, spinnerEl);
+    api.getUserAdminSSOLoginToken = function (formData, callback, spinnerTarget, spinnerEl) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/user.aspx", "GetUserAdminSSOLoginToken", params, callback, false, spinnerTarget, spinnerEl);
     };
 
     api.getUtilityServiceContext = function (formData, callback) {

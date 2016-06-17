@@ -32,7 +32,7 @@ namespace LeadManagement.ajax
                         }
                         catch (Exception ex)
                         {
-                            ExceptionLogger.LogException(new CRMException("AuthorizeCreditCard.ChargeCreditCard try/catch error", ex));
+                            ExceptionLogger.LogException(new CRMException("AuthorizeCreditCard.ChargeCreditCard CalculatePrintOrderAmount try/catch error", ex));
 
                         }
                         returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -49,20 +49,43 @@ namespace LeadManagement.ajax
                            actionResult = AuthorizeCreditCard.ChargeCreditCard(ActionParameters.GetInt("idDocument"),
                                 curLoginUser.IdAccount, 
                                 curLoginUser.IdAccountGroup,
+                                curLoginUser.IdAppUser,
                                 curLoginUser.Email ,
                                 ActionParameters.GetString("ccardNumber"),
                                 ActionParameters.GetString("ccardExpDate"),
                                 ActionParameters.GetString("ccardCVV"),
+                                ActionParameters.GetString("customerProfileId"),
+                                ActionParameters.GetString("paymentProfileId"),           
+                                !String.IsNullOrEmpty(ActionParameters.GetString("ccardSave")) && ActionParameters.GetString("ccardSave")=="Yes",
                                 ActionParameters.GetString("orderMetaData"));
                         }
                         catch(Exception ex)
                         {
-                            ExceptionLogger.LogException(new CRMException("AuthorizeCreditCard.ChargeCreditCard try/catch error", ex));
+                            ExceptionLogger.LogException(new CRMException("AuthorizeCreditCard.ChargeCreditCard ProcessPrintBrochurePayment try/catch error", ex));
             
                         }
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                        
+                    }
+                #endregion
+                #region GetCustomerPaymentProfiles
+                case PageAction.GetCustomerPaymentProfiles:
+                    {
+                        ProcessActionResult aResult = new ProcessActionResult { Status = false, Data = null, Message = "Error getting customer payment profiles" };
+                        try
+                        {
+                            aResult = AuthorizeCreditCard.GetCustomerPaymentProfiles(curLoginUser.IdAccount, curLoginUser.IdAccountGroup, curLoginUser.IdAppUser);
+                        
+                        }
+                        catch (Exception ex)
+                        {
+                            ExceptionLogger.LogException(new CRMException("AuthorizeCreditCard.ChargeCreditCard GetCustomerPaymentProfiles try/catch error", ex));
+
+                        }
+                        returnValue = LeadManagementHelper.Serialize(aResult);
+                        break;
+
                     }
                 #endregion
             }

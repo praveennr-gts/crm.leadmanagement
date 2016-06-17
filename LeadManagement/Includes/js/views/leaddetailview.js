@@ -75,7 +75,10 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
 
                 this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: $.extend({}, options, { enableXcelerateConnect: enableXcelerateConnect, AdminMode: adminMode, allowAgentDeleteLead: allowAgentDeleteLead || adminMode }) }));
                 $("#btn_delete").hide();
+
                 $("#btn_routeLead").parent().hide();
+                $("#btn_requestLeadUpdate").parent().hide();
+
                 UIManager.formatView(this);
                 this.loadLeadData();
 
@@ -121,7 +124,18 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                 "click #btn_filter": "showFilterListingsWizard",
                 "click #btn_xcelerate": "xcelerateConnectShow",
                 "click #btn_associateListings": "associateListings",
-                "click #btn_routeLead": "routeLead"
+                "click #btn_routeLead": "routeLead",
+                "click #btn_requestLeadUpdate": "requestLeadUpdate"
+            },
+            requestLeadUpdate: function () {
+                var modal = UIManager.loadModal("modal-request-update", {}, { "Comments": "" }, function (formData, modalComplete) {
+                    var params = $.extend({}, formData, { idlead: api.getViewCache("idLead") });
+                    api.requestLeadUpdate(params, function (response) {
+                        modalComplete(response);
+                    });
+                });
+                modal.modal("show");
+
             },
             routeLead: function () {
                 var processActivity = $.proxy(this.processActivity, this);
@@ -156,14 +170,14 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
 
                         });
                     } else if (formData.submittype == "delete") {
-                            console.log(params);                        
-                            api.deleteLead(params, function (result) {
-                                modalComplete(result);
-                                if (result.Status) {
-                                    //TODO: is it ok to use setTimeout in the view?
-                                    setTimeout(function () { UIManager.navigateTo("leadmanager"); }, 500);
-                                }
-                            });                        
+                        console.log(params);
+                        api.deleteLead(params, function (result) {
+                            modalComplete(result);
+                            if (result.Status) {
+                                //TODO: is it ok to use setTimeout in the view?
+                                setTimeout(function () { UIManager.navigateTo("leadmanager"); }, 500);
+                            }
+                        });
                     }
 
                 }, true);
@@ -513,6 +527,11 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
 
                         if (result.IdAgent == "") {
                             $("#btn_routeLead").parent().show();
+                            $("#btn_requestLeadUpdate").parent().hide();
+
+                        } else {
+                            $("#btn_routeLead").parent().hide();
+                            $("#btn_requestLeadUpdate").parent().show();
                         }
                         api.getContact({ idcontact: result.IdContact }, function (response) {
                             if (response.Status) {
@@ -604,7 +623,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
 
                                 result.CalendarEventsCount = result.CalendarEvents.length;
                                 result.showCalendarEvents = (api.getViewCache("isMobile")) ? api.getViewCache("isMobile") : config.enableLeadCalendar;
-
                                 if (result) {
                                     result = $.extend({}, result, config,
                                 {
@@ -784,7 +802,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                                     var leadChart = new leadchart(result, "#leadChart");
                                     leadChart.drawChart();
 
-                                    $(".iButton-icons").iButton({
+                                    $("[name='showChart']").iButton({
                                         labelOn: "<i class='icon-table'></i>",
                                         labelOff: "<i class='icon-bar-chart'></i>",
                                         handleWidth: 30,
@@ -811,6 +829,26 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
 
                                     $("#activityHistory table").find('tr.datarow:gt(9)').hide(); //gt is jquery selector that counts from 0
                                     $("#leadCampaigns table").find(".tip").tooltip("destroy").tooltip();
+
+
+                                    $("[name='calendarFilter']").iButton({
+                                        labelOn: "<i class='icon-ok'></i>",
+                                        labelOff: "<i class='icon-remove'></i>",
+                                        handleWidth: 30,
+                                        change: function ($input) {
+                                            var checked = $input.is(":checked") ? true : false;
+                                            if (checked) {
+                                                $("#calendarEvents table tr[data-status='100']").hide();
+                                                //hide completed 
+                                            } else {
+                                                //show completed 
+                                                $("#calendarEvents table tr[data-status='100']").show();
+                                            }
+                                        }
+                                    });
+
+                                    $("#calendarEvents table tr[data-status='100']").hide();
+                                    //question counter?
 
                                 } else {
                                     $("#dataLead").html("Invalid Lead");

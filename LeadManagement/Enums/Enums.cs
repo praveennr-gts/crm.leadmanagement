@@ -105,7 +105,7 @@
         GetChildContacts,
         //calendar
         AddEvent,
-
+        RequestLeadUpdate,
         Email,
         GetLeadRouting,
         UpdateLeadRouting,

@@ -41,9 +41,15 @@
                 <li class="help">
                     <a id="Help" class="tip active" title="Help"><i class="icon-question-sign"></i></a>
                 </li>
-                {{#enableAdminV4SSO}}
-                <li>
-                    <a id="admin4sso" href="javascript:void(0);" class="tip active" title="Admin Tool" ><i class="icon-cog" ></i></a>
+                 {{#enableAdminV4SSO}}
+                <li class="dropdown cdrop">
+                  <a href="#" class="dropdown-toggle tip active"  title="Admin Tool" data-toggle="dropdown"><i class="icon-cogs"></i> <b class="caret"></b></a>
+                  <ul class="dropdown-menu" >
+                      <li data-section="realestate.listings"><a  href="javascript:void(0);" class="admin4sso">Listing Management</a></li>
+                      {{^AdminMode}} <li class="divider"></li>
+                      <li data-section="paw.templates" style="margin-right:10px;"><a href="javascript:void(0);" class="admin4sso">Website Management</a></li>
+                      {{/AdminMode}}
+                  </ul>
                 </li>
                 {{/enableAdminV4SSO}}
             </ul>

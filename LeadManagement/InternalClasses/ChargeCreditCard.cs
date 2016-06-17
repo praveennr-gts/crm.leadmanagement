@@ -90,7 +90,6 @@ namespace Gabriels.CRM.LeadManagement
                 if (Response != null)
                 {
                     //save the transaction and error in the log file in the log file 
-                    SaveTransactionErrorResponse(IdDocument, Response, OrderMetaData);
                     if (Response.transactionResponse != null)
                     {
                         serializedResponse =
@@ -102,10 +101,11 @@ namespace Gabriels.CRM.LeadManagement
                     {
                         serializedResponse = Response.messages.message[0].code + "  " +
                                              Response.messages.message[0].text;
-
+                        
                     }
                 }
                 ExceptionLogger.LogException(new CRMException(String.Format("ChargeCreditCard TRANSACTION ERROR DATA IdDocument {0} {1} {2}", IdDocument, serializedResponse, OrderMetaData)));
+                
             }
             catch (Exception ex)
             {
@@ -140,13 +140,201 @@ namespace Gabriels.CRM.LeadManagement
             
         }
 
+
+        public static bool SaveCustomerProfileResponse(int IdAppUser, string MaskedCCardNumber, string CCardType,createCustomerProfileResponse Response)
+        {
+
+            string serializedResponse = "";
+            try
+            {
+                if (Response != null)
+                {
+                    //save the transaction and error in the log file in the log file 
+                    if (Response.customerProfileId != null)
+                    {
+                        serializedResponse =
+                         LeadManagementHelper.Serialize<createCustomerProfileResponse>(Response);
+
+                        SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAppUser", IdAppUser),
+                                                new SqlParameter("@CustomerProfileId", Response.customerProfileId),
+                                                new SqlParameter("@MaskedCCardNumber", MaskedCCardNumber),
+                                                new SqlParameter("@CCardType", CCardType),
+                                                new SqlParameter("@CustomerProfilePaymentIdList", String.Join(",", Response.customerPaymentProfileIdList)),
+                                                new SqlParameter("@CustomerShippingAddressIdList", String.Join( ",", Response.customerShippingAddressIdList)),
+                                                new SqlParameter("@CustomerProfileLog", serializedResponse)
+                                            };
+                        int rowsAffected = 0;
+                        DbHelperSQL.RunProcedure("usp_Utility_SaveAuthorizeNetCustomerProfile", parameters, out rowsAffected);
+                        return (rowsAffected > 0);
+                    }
+                    else
+                    {
+                        serializedResponse = Response.messages.message[0].code + "  " +
+                                             Response.messages.message[0].text;
+
+                        ExceptionLogger.LogException(new CRMException(String.Format("ChargeCreditCard.SaveCustomerProfileResponse Response Error {0} {1} ", IdAppUser, serializedResponse)));
+                        
+                    }
+                }
+                
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("ChargeCreditCard.SaveCustomerProfileResponse {0} {1} ", IdAppUser, serializedResponse), ex));
+            }
+            return false;
+        }
+
+        public static createCustomerProfileResponse CreateCustomerProfileFromTransaction(AuthorizeNetAuthenticationConfig MerchantAuthentication, string TransactionId, string Email, string MerchantCustomerId)
+        {
+            try
+            {
+                ApiOperationBase<ANetApiRequest, ANetApiResponse>.RunEnvironment = MerchantAuthentication.Environment;
+                ApiOperationBase<ANetApiRequest, ANetApiResponse>.MerchantAuthentication = new merchantAuthenticationType()
+                                                                                                        {
+                                                                                                            name =
+                                                                                                                MerchantAuthentication
+                                                                                                                .ApiLoginId,
+                                                                                                            ItemElementName =
+                                                                                                                ItemChoiceType.
+                                                                                                                transactionKey,
+                                                                                                            Item =
+                                                                                                                MerchantAuthentication
+                                                                                                                .TransactionKey,
+                                                                                                        };
+                //if "save cc" checkbox checked
+                //TODO: discuss with Brian
+                var customerProfile = new customerProfileBaseType
+                {
+                    merchantCustomerId = MerchantCustomerId,
+                    email = Email, //? or logged account? 
+                    description = "This is a sample customer profile"
+                };
+                var request = new createCustomerProfileFromTransactionRequest
+                {
+                    transId = TransactionId,
+                    // You can either specify the customer information in form of customerProfileBaseType object
+                    customer = customerProfile
+                    //  OR   
+                    // You can just provide the customer Profile ID
+                    // customerProfileId = "123343"                
+                };
+                var controller = new createCustomerProfileFromTransactionController(request);
+                controller.Execute();
+                createCustomerProfileResponse response = controller.GetApiResponse();
+                return response;        
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("CreateCustomerProfileFromTransaction Try/Catch Error: transactionId[{0}] Email[{2}],MerchantCustomerId [{3}]", TransactionId, Email, MerchantCustomerId), ex));
+                return null;
+            }
+            
+        }
+
+        public static ProcessActionResult GetCustomerPaymentProfiles(int IdAccount, int IdAccountGroup, int IdAppUser)
+        { 
+            
+            SqlParameter[] parameters = new SqlParameter[]
+                                                {
+                                                   new SqlParameter("@IdAppUser", IdAppUser)
+                                                };
+
+            try
+            {
+                DataSet paymentprofiles = DbHelperSQL.RunProcedure("usp_Utility_GetAuthorizeNetCustomerProfile", parameters, "Files");
+                if (paymentprofiles != null && paymentprofiles.Tables.Count > 0 && paymentprofiles.Tables[0].Rows.Count > 0)
+                {
+                    DataRow record = paymentprofiles.Tables[0].Rows[0] ;
+                    string customerProfileId = (record.Table.Columns.Contains("CustomerProfileId")) ? Convert.ToString(record["CustomerProfileId"]) : "";
+                    string customerPaymentProfileIdList = (record.Table.Columns.Contains("CustomerPaymentProfileIdList")) ? Convert.ToString(record["CustomerPaymentProfileIdList"]) : "";
+                    //at this point it is one profile saved 
+                    string maskedCCardNumber = (record.Table.Columns.Contains("MaskedCCardNumber")) ? Convert.ToString(record["MaskedCCardNumber"]) : "";
+                    string ccardType = (record.Table.Columns.Contains("CCardType")) ? Convert.ToString(record["CCardType"]) : "";
+                    string ccardName = "";
+                    if(maskedCCardNumber != "" && ccardType!="")
+                    {
+                        ccardName = String.Format("{0} ending in {1}", ccardType, maskedCCardNumber);
+                    }
+                    string expDate = "XXXX";
+
+                    return new ProcessActionResult()
+                    {
+                        Status = true,
+                        Message = "",
+                        Data = new {CCardNumber= maskedCCardNumber, CCardName = ccardName, CCardType = ccardType, CCardExpirationDate = expDate, CustomerProfileId = customerProfileId, CustomerPaymentProfileId = customerPaymentProfileIdList }
+                    };
+                    #region GetCustomerProfileRequest from authorize.net
+                    /*
+                     * if (!String.IsNullOrEmpty(customerProfileId))
+                    {
+                        ApiOperationBase<ANetApiRequest, ANetApiResponse>.RunEnvironment = AuthorizeNet.Environment.SANDBOX;
+                        // define the merchant information (authentication / transaction id)
+                        AuthorizeNetAuthenticationConfig merchantAuthentication = GetAuthentication(IdAccount, IdAccountGroup);
+                        ApiOperationBase<ANetApiRequest, ANetApiResponse>.RunEnvironment = merchantAuthentication.Environment;
+                        ApiOperationBase<ANetApiRequest, ANetApiResponse>.MerchantAuthentication = new merchantAuthenticationType()
+                                {
+                                    name =  merchantAuthentication.ApiLoginId,
+                                    ItemElementName = ItemChoiceType.transactionKey,
+                                    Item =merchantAuthentication.TransactionKey,
+                                };
+
+                        var request = new getCustomerProfileRequest();
+                        request.customerProfileId = customerProfileId;
+
+                        // instantiate the controller that will call the service
+                        var controller = new getCustomerProfileController(request);
+                        controller.Execute();
+
+                        getCustomerProfileResponse response = controller.GetApiResponse();
+
+                        if (response != null && response.messages.resultCode == messageTypeEnum.Ok)
+                        {
+                                                       
+                             return LeadManagementHelper.Serialize<customerProfileMaskedType>(response.profile);
+
+                        }
+                        else if (response != null)
+                        {
+                            string errorMessage =  response.messages.message[0].code + "  " +  response.messages.message[0].text;
+                            ExceptionLogger.LogException(new CRMException(String.Format("ChargeCreditCard:GetCustomerPaymentProfiles CustomerProfileId:{0} IdAppUser:{1} Error:{2} ", customerProfileId, IdAppUser, errorMessage)));
+                            return null;
+                        }
+                    }
+                    */
+                    #endregion
+
+                }
+                
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("ChargeCreditCard:GetCustomerPaymentProfiles try/catch exception  IdAppUser:{0} ", IdAppUser), ex));
+
+            }
+            return new ProcessActionResult()
+            {
+                Status = false,
+                Message = "",
+                Data = null
+            };
+
+        }
+
+
         public static ProcessActionResult ChargeCreditCard(int IdDocument, 
             int IdAccount, 
             int IdAccountGroup,
+            int IdAppUser, 
             string LoginUserEmail,
-            string CCardNumber, 
-            string CCardExpDate, 
-            string CCardCode, 
+            string CCardNumber,
+            string CCardExpDate,
+            string CCardCode,
+            string CustomerProfileId,
+            string CustomerPaymentProfileId,
+            bool CreateCustomerProfile,
             string OrderMetaData)
         {
             try
@@ -181,16 +369,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                                                        merchantAuthentication
                                                                                                        .TransactionKey,
                                                                                                };
-                var creditCard = new creditCardType
-                                     {
-                                         cardNumber = CCardNumber,
-                                         expirationDate = CCardExpDate,
-                                         cardCode = CCardCode
-                                     };
-
-                //TODO: Should we pass document object, how to make all calculations? Name, quatity and amount? ....
-
-                var paymentType = new paymentType {Item = creditCard};
+                
 
                 var lineItems = new lineItemType[1];
                 lineItems[0] = new lineItemType
@@ -218,27 +397,55 @@ namespace Gabriels.CRM.LeadManagement
                 shipDetail.state  = orderSummary["State"].ToString();
                 shipDetail.zip = orderSummary["Zip"].ToString();
                 
+                
                 //TODO:ask Brian what else should we pass about CRM user...
                 userField[] userData = new userField[]
                                            {
                                                new userField {name = "Email", value = orderSummary["E-mail"].ToString()},
                                                new userField {name = "Phone", value = orderSummary["Phone"].ToString()}
                                            };
-                customerAddressType billto = new customerAddressType
-                                                 {firstName = orderSummary["Name"].ToString() , lastName = orderSummary["Name"].ToString()};
+                customerAddressType billto = new customerAddressType                 
+                {firstName = orderSummary["Name"].ToString() , lastName = orderSummary["Name"].ToString()};
 
-               var transactionRequest = new transactionRequestType
+                transactionRequestType transactionRequest;
+                if (!String.IsNullOrEmpty(CustomerPaymentProfileId))
                 {
-                    transactionType = transactionTypeEnum.authCaptureTransaction.ToString(),    //charge the card
-                    amount = amount,
-                    payment = paymentType,
-                    lineItems = lineItems,
-                    tax = t,
-                    shipping = s,
-                    shipTo = shipDetail,
-                    userFields = userData,
-                    billTo = billto
-                };
+                    customerProfilePaymentType profileToCharge = new customerProfilePaymentType();
+                    profileToCharge.customerProfileId = CustomerProfileId;
+                    profileToCharge.paymentProfile = new paymentProfile { paymentProfileId = CustomerPaymentProfileId };
+
+                   transactionRequest = new transactionRequestType
+                        {
+                            transactionType = transactionTypeEnum.authCaptureTransaction.ToString(),    // refund type
+                            amount = amount,
+                            profile = profileToCharge,
+                            tax = t,
+                            shipping = s,
+                            shipTo = shipDetail
+                        };
+
+                }else{
+                    var creditCard = new creditCardType
+                    {
+                        cardNumber = CCardNumber,
+                        expirationDate = CCardExpDate,
+                        cardCode = CCardCode
+                    };
+                    var paymentType = new paymentType { Item = creditCard };
+                
+                    transactionRequest = new transactionRequestType
+                    {
+                        transactionType = transactionTypeEnum.authCaptureTransaction.ToString(),    //charge the card
+                        amount = amount,
+                        payment = paymentType,
+                        lineItems = lineItems,
+                        tax = t,
+                        shipping = s,
+                        shipTo = shipDetail,
+                        userFields = userData,
+                        billTo = billto
+                    };
+                }
             
                 var request = new createTransactionRequest { transactionRequest = transactionRequest };
 
@@ -247,22 +454,29 @@ namespace Gabriels.CRM.LeadManagement
                 controller.Execute();
 
                 // get the response from the service (errors contained if any)
-                var response = controller.GetApiResponse();
-
-
+                createTransactionResponse response = controller.GetApiResponse();                
 
                 if (response != null && response.messages.resultCode == messageTypeEnum.Ok)
                 {
                     if (response.transactionResponse != null)
                     {
-                        //save response to DB
                         bool saveSuccess = CreateOrderAndSaveTransactionSuccessResponse(IdDocument, response, OrderMetaData, amount);
+                        bool saveProfileCreateSuccess = false;
+                        string transactionId = response.transactionResponse.transId;
+                        if (CreateCustomerProfile)
+                        {
+                            
+                            createCustomerProfileResponse profileResponse = CreateCustomerProfileFromTransaction(merchantAuthentication, transactionId, orderSummary["E-mail"].ToString(), IdAppUser.ToString());
+                            saveProfileCreateSuccess = SaveCustomerProfileResponse(IdAppUser,response.transactionResponse.accountNumber, response.transactionResponse.accountType,profileResponse);
+                            //TODO: question what should we do here if returned value is false...
+                        }                        
+                        
                         //that creates order
                         return new ProcessActionResult
                         {
                             Status = true,
                             Message = "Success",
-                            Data = new { authCode = response.transactionResponse.authCode }
+                            Data = new { authCode = response.transactionResponse.authCode, createOrder = saveSuccess, createProfile = CreateCustomerProfile, successCreateProfile=saveProfileCreateSuccess }
                         };
 
                     }
@@ -394,8 +608,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             return new PaymentDetails(0m, 0m, 0m);
 
-        }
-
+        }        
        
     }
 
@@ -405,6 +618,38 @@ namespace Gabriels.CRM.LeadManagement
         public string Range;
         public double Price;
        
+    }
+    public class ProfilePaymentInfo 
+    {
+        string _number;
+        public string CCardNumber {
+            get
+            {
+                return _number;
+            }
+        }
+        string _expdate;
+        public string CCardExpirationDate {
+            get
+            {
+                return _expdate;
+            }
+        }
+        string _type;
+        public string CCardType
+        {
+            get
+            {
+                return _type;
+            }
+        }
+        public  ProfilePaymentInfo(){}
+        public ProfilePaymentInfo(string number, string expdate, string type)
+        {
+            _number = number;
+            _expdate = expdate;
+            _type = type;
+        }
     }
 
 }

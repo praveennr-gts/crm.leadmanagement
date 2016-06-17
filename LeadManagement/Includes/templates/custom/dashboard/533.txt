@@ -181,7 +181,7 @@
      </div>
       </div>
     {{#test}}
-    <div class="col-md-6">
+    <!--div class="col-md-6">
         <div id="toolBar" class="col-md-12 action-nav-normal action-nav-line" style="width:100%">
             <div class="row action-nav-row">
                                
@@ -194,7 +194,7 @@
             </div>
         </div>
                
-    </div>	
+    </div-->	
     {{/test}}
     </div>
 </div>

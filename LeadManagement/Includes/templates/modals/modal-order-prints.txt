@@ -77,13 +77,25 @@
                           </div>
                         </div>
                       </div>
-
                       <h6>Payment Details</h6>
+                      <div class="row">
+                      <div class="col-lg-6">
+                        <div class="form-group">
+                            <label>My Cards:</label>
+                            <select class="uniform js-profile-card">       
+                                <option value="">Add a New Card</option>
+                                {{#profile}}                                                 
+                                <option value="{{customerPaymentProfileId}}" data-expdate = "{{expirationDate}}" data-ccardnumber="{{ccardNumber}}">{{ccardName}}</option>
+                                {{/profile}} 
+                            </select>
+                            </div>
+                         </div>       
+                      </div>
                       <div class="row">
                         <div class="col-lg-6">
                           <div class="form-group">
                             <label>Card Number</label>
-                            <input class="full validate[required,creditCard]" autocomplete="off" maxlength="16" type="text" name="Card Number" data-prompt-position="topLeft" data-errormessage-value-missing="Card Number is required!"/> 
+                            <input class="full validate[required, minSize[14], maxSize[16]]" autocomplete="off" maxlength="16" type="text" name="Card Number" data-prompt-position="topLeft" data-errormessage-value-missing="Card Number is required!"/> 
                           </div>
                         </div>
                         <div class="col-lg-4">
@@ -99,7 +111,14 @@
                           </div>
                         </div>
                       </div>
+                      <div class="row">
+                        <div class="col-lg-12">
+                            <input type="checkbox" name="Save Card" class="icheck" value="Yes"/>
+                            <label>Save your credit card information for future orders.</label>
+                        </div>
+                      </div>                      
                     </div>
+                    
                     <div class="col-lg-6">
 
                       {{#agentInformation}}

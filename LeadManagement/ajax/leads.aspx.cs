@@ -503,7 +503,17 @@ namespace LeadManagement.Includes.ajax
 
                     #endregion
 
-                
+                #region RequestLeadUpdate
+                case PageAction.RequestLeadUpdate:
+                    if (curLoginUser.UserType == UserType.Agent)
+                    {
+                        HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot set lead routing");
+                    }
+                    bool status = LeadController.RequestLeadUpdate(ActionParameters.GetInt("idlead"), ActionParameters.GetString("comments"));
+                    returnValue = LeadManagementHelper.Serialize(new ProcessActionResult {Status = status});
+                    //no return ?
+                    break;
+                #endregion
                 #region GetCustomerInfo
                 case PageAction.GetCustomerInfo:
                     CustomerInfo info = curLoginUser.GetCustomerInfo(ActionParameters.GetInt("idlead"));

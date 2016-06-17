@@ -314,67 +314,95 @@ namespace LeadManagement.Includes.ajax
                     }
                 case PageAction.GetUserAdminSSOLoginToken:
                     {
-
-                        String url = "http://" + LeadManagementHelper.AdminV4SSOUrl + "/SSOProvider.ashx";
-                        
-                        String postData = "provider=xcelerate"+
-                                          "&action=getToken"+
-                                          "&username=" + curLoginUser.Email + 
-                                          "&email=" + curLoginUser.Email + 
-                                          "&idAccountGroup=" + curLoginUser.IdAccountGroup + 
-                                          "&idAccount=" + curLoginUser.IdAccount + 
-                                          "&idWebsite=" + curLoginUser.Website.IdWebsite;
-                        url +=  "?" + postData;
-                        HttpWebRequest httpWReq = (HttpWebRequest)WebRequest.Create(url);
-
-                        httpWReq.UserAgent = "Xcelerate";
-                        httpWReq.Timeout = 300000;
-                        httpWReq.Method = "GET";
-                       
-                        try
+                        string section = ActionParameters.GetString("section");
+                        if (section == "paw.templates" && curLoginUser.UserType == UserType.Broker)
                         {
-                           
-
-                            HttpWebResponse response = (HttpWebResponse)httpWReq.GetResponse();
-                            string adminV4SSOToken = response.GetResponseHeader("Token");
-                            string adminV4SSOBaseUrl = response.GetResponseHeader("BaseUrl");
-
-                            if(String.IsNullOrEmpty(adminV4SSOToken) || string.IsNullOrEmpty(adminV4SSOBaseUrl))
-                            {
-                                returnValue =
-                                   LeadManagementHelper.Serialize(new ProcessActionResult()
-                                   {
-                                       Status = false,
-                                       Message = "Error.",
-                                       Data = null
-                                   });
-                                
-                            }else
-                            {
-                                string ssoredirecturl = adminV4SSOBaseUrl +
-                                                        "/realestate-listings?&SSO=true&SSOProvider=xcelerate&SSOToken=" +
-                                                        adminV4SSOToken;
-                                returnValue =
-                                    LeadManagementHelper.Serialize(new ProcessActionResult()
-                                    {
-                                        Status = true,
-                                        Message = "",
-                                        Data = new { ssoredirecturl = ssoredirecturl }
-                                    });
-                            }
-                           
-                        }
-                        catch (Exception ex)
-                        {
-                            ExceptionLogger.LogException(new CRMException(String.Format("AdminV4SSOLogin error {0} for {1}", url, postData), ex));
                             returnValue =
                                     LeadManagementHelper.Serialize(new ProcessActionResult()
                                     {
                                         Status = false,
-                                        Message = "Error.",
+                                        Message = "Unauthorize to login in paw section.",
                                         Data = null
                                     });
+                        }else
+                        {
+                            string pathRedirect = "/realestate-listings";
+                            String postData = "provider=xcelerate" +
+                                              "&action=getToken" +
+                                              "&section=" + section +
+                                              "&username=" + curLoginUser.Email +
+                                              "&email=" + curLoginUser.Email +
+                                              "&idAgent=" + curLoginUser.IdUser +
+                                              "&idAccount=" + curLoginUser.IdAccount +
+                                              "&idWebsite=" + curLoginUser.Website.IdWebsite;
+                            if (section == "paw.templates")
+                            {
+                                pathRedirect = "/premium-agent-websites-view-profiles";
+                                postData = "provider=xcelerate" +
+                                              "&action=getToken" +
+                                              "&section=" + section +
+                                              "&username=" + curLoginUser.Email +
+                                              "&email=" + curLoginUser.Email +
+                                              "&idAgent=" + curLoginUser.IdUser +
+                                              "&idWebsite=" + curLoginUser.Website.IdWebsite;
+                            }
+                            String url = "http://" + LeadManagementHelper.AdminV4SSOUrl + "/SSOProvider.ashx";
+                            //String url = "http://admintool.cms-staging.gabriels.net" + "/SSOProvider.ashx";
+
+                            url += "?" + postData;
+                            HttpWebRequest httpWReq = (HttpWebRequest)WebRequest.Create(url);
+
+                            httpWReq.UserAgent = "Xcelerate";
+                            httpWReq.Timeout = 300000;
+                            httpWReq.Method = "GET";
+
+                            try
+                            {
+
+
+                                HttpWebResponse response = (HttpWebResponse)httpWReq.GetResponse();
+                                string adminV4SSOToken = response.GetResponseHeader("Token");
+                                string adminV4SSOBaseUrl = response.GetResponseHeader("BaseUrl");
+
+                                if (String.IsNullOrEmpty(adminV4SSOToken) || string.IsNullOrEmpty(adminV4SSOBaseUrl))
+                                {
+                                    returnValue =
+                                       LeadManagementHelper.Serialize(new ProcessActionResult()
+                                       {
+                                           Status = false,
+                                           Message = "Error.",
+                                           Data = null
+                                       });
+
+                                }
+                                else
+                                {
+
+                                    string ssoredirecturl = adminV4SSOBaseUrl + pathRedirect + "?&SSO=true&SSOProvider=xcelerate&SSOToken=" +
+                                                            adminV4SSOToken;
+                                    returnValue =
+                                        LeadManagementHelper.Serialize(new ProcessActionResult()
+                                        {
+                                            Status = true,
+                                            Message = "",
+                                            Data = new { ssoredirecturl = ssoredirecturl }
+                                        });
+                                }
+
+                            }
+                            catch (Exception ex)
+                            {
+                                ExceptionLogger.LogException(new CRMException(String.Format("AdminV4SSOLogin error {0} for {1}", url, postData), ex));
+                                returnValue =
+                                        LeadManagementHelper.Serialize(new ProcessActionResult()
+                                        {
+                                            Status = false,
+                                            Message = "Error.",
+                                            Data = null
+                                        });
+                            }
                         }
+                        
                         break;
                         
                     }

@@ -95,11 +95,17 @@
 
                 {{^isMobile}}
                 {{#AdminMode}}
-                    <div class="col-sm-2 action-nav-button">
-                        <a href="javascript:void(0);" id="btn_routeLead">
-                            <span>Route Lead</span>
+                <div class="col-sm-2 action-nav-button">
+                    <a href="javascript:void(0);" id="btn_routeLead">
+                        <span>Route Lead</span>
+                    </a>
+                    <span class="triangle-button green"><i class="icon-list"></i></span>
+                </div>
+                <div class="col-sm-2 action-nav-button">
+                        <a href="javascript:void(0);" id="btn_requestLeadUpdate">
+                            <span>Request Lead Update</span>
                         </a>
-                        <span class="triangle-button green"><i class="icon-list"></i></span>
+                        <span class="triangle-button red"><i class="icon-hand-up"></i></span>
                     </div>
                 {{/AdminMode}}
                     <div class="col-sm-2 action-nav-button">

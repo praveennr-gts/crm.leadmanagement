@@ -12,7 +12,30 @@ namespace Gabriels.CRM.LeadManagement
 {
     public static class LeadController
     {
-        
+
+        #region RequestLeadUpdate
+        public static bool RequestLeadUpdate(int IdLead, string Comments)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@Comments", Comments),
+                                            new SqlParameter("@IdLead", IdLead)
+                                          
+                                        };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_RequestLeadUpdate", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Request Lead Update {0}", IdLead), ex));
+            }
+            return false;
+        }
+
+        #endregion
         #region GetLeadsById
         public static ProcessActionResult  GetLeads_Cache(string IdAgent, int IdAccount, int IdAccountGroup, int Mode, string IdLeads)
        {
