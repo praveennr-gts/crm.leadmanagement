@@ -760,6 +760,7 @@
     <Content Include="Includes\templates\custom\dealmanager\434.txt" />
     <Content Include="Includes\templates\custom\dealmanager\513.txt" />
     <Content Include="Includes\templates\custom\leaddetail\434.txt" />
+    <Content Include="Includes\templates\custom\master\242.txt" />
     <Content Include="Includes\templates\custom\master\288.txt" />
     <Content Include="Includes\templates\custom\master\352.txt" />
     <Content Include="Includes\templates\custom\master\434.txt" />
