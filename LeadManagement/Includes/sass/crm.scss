@@ -228,11 +228,15 @@ $linkcolor: #C8C8C8;
         color: $linkcolor !important;
     }
 }
+
 //override for profile avatar
 #pageContent li.with-image {max-width: 200px;padding-left:10px;padding-right: 10px;
     span {color: #C8C8C8;font-size: 13px;text-shadow:none;}
 }
 
+//override for admin login sso 
+#pageContent  li[data-section='realestate.listings'], li[data-section='paw.templates']
+{width:185px;}
 
 .action-nav-normal .action-nav-button {
     @include respond-to(max-width, 991px) {
