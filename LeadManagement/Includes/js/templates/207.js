@@ -91,7 +91,17 @@ var template = {
             "layouts": false
          }
       ]
-   }
+   },
+   {//page
+      "active":false,
+      "subsections":[
+         {
+            "title":"floorplan",
+            "layouts":false
+         }
+      ],
+      "name": "page"
+    }
   ],
     addData: function(generateBrochure, data) {
         var me = generateBrochure;

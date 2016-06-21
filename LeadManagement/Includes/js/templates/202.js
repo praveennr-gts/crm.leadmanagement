@@ -88,7 +88,17 @@ var template = {
             ]
          }
       ]
-   }
+   },
+   {//page
+      "active":false,
+      "subsections":[
+         {
+            "title":"floorplan",
+            "layouts":false
+         }
+      ],
+      "name": "page"
+    }
   ],
    addData : function (generateBrochure, data) {
         var me = generateBrochure, el;
@@ -210,7 +220,7 @@ var template = {
                               '<table>' +
                                 '<td class="js-agent-details" width="280" align="left" valign="top" style="padding-left:2px;">' +
                                     '<table style="font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;;" border="0" cellpadding="0" cellspacing="0">' +
-                                            '<div style="color:#001F50; font-size:15px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; padding-top:5px; font-weight:bold;">' +
+                                            '<div style="color:#001F50; font-size:18px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; padding-top:5px; font-weight:bold;">' +
                                                 '<a style="text-decoration:none;" class="js-agent-name" target="_blank"></a>' +
                                             '</div>' +
                                             '<div style="padding-top:2px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:13px;" class="js-agent-title"></div>' +

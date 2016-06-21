@@ -4,10 +4,10 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
     generateTemplate.settings = { name: '', subject: '', group: '', shared: ''};
 
     //the section object is used when the user tries to edit a section of the template; we store the content inside this object
-    generateTemplate.imageSection = { name: '', width: '', height: '', href: '', src: '', padding: '' }
+    generateTemplate.imageSection = { width: '', height: '', href: '', src: '', padding: '', color:'' }
     generateTemplate.editSectionActive = false;
     generateTemplate.imageFitWidth = false;
-    generateTemplate.currentImage = { oldHeight: 0, oldWidth: 0, currentHeight: '', currentWidth: '', padding: '30'};
+    generateTemplate.currentImage = { oldHeight: 0, oldWidth: 0, oldPadding:0, currentHeight: '', currentWidth: '', currentPadding: ''};
     generateTemplate.CKEeditor = '';
     generateTemplate.dragType = '';
     generateTemplate.dragEl = undefined;
@@ -31,10 +31,11 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             api.setViewCache("tag", "template_studio");
         };
 
+        me.IdWebsite = IdWebsite;
+
         api.getAgentContactInfo({}, function (response) { 
             if (response.Status) { 
                 me.agentData = response.Data.agentContactInfo;
-                console.log(me.agentData);
             }
         });
 
@@ -527,28 +528,26 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         var img = el.find("img");
         me.currentImage.currentWidth = img.width();
         me.currentImage.currentHeight = img.height();
+        me.currentImage.currentPadding = img.closest('td').css("padding");
 
         //default attributes before editing
         me.imageSection = {
-            name: el.find('img').attr("name"),
-            width: el.find('img').width(),
-            height: el.find('img').height(),
-            href: el.find('a').attr("href"),
-            src: el.find('img').attr("src")
+            'width':    el.find('img').width(),
+            'height':   el.find('img').height(),
+            'padding':  el.find('td').css('padding'),
+            'href':     el.find('a').attr("href") != "javascript:void(0);" ? el.find('a').attr("href") : '',
+            'src':      el.find('img').attr("src"),
+            'color':    el.find("td")[0].style.backgroundColor
         }
 
-        //see if the image has padding an preserve it in case the user hits cancel in the edit process
-        me.imageSection.padding = (parseInt(el.find('td').css('padding')) == me.currentImage.padding) ? true : false;
-
-        //append the edit image template
-        var template = "#image-edit";
-        modal.find(".js-edit-placeholder").append(Mustache.render($(template).html(), {
-            'name' : me.imageSection.name,
-            'width' : me.imageSection.width,
-            'height' : me.imageSection.height,
-            'link' : me.imageSection.href,
-            'src': me.imageSection.src
-            }));
+        modal.find(".js-edit-placeholder").append(Mustache.render($("#image-edit").html(), me.imageSection));
+        modal.find(".js-edit-info").tooltip();
+        modal.find(".js-color-picker").minicolors({
+            control: 'hue',
+            format: 'rgb'
+        }).on('change', function(){
+            el.find("td")[0].style.backgroundColor = $(this).val();
+        });
 
         var createEle = $.proxy(this.createEle, this);
         api.getPublicFiles({ IdFileType: FileTypeEnum.MEDIA, tag: api.getViewCache("tag") }, function (response) {
@@ -571,16 +570,6 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             me.imageResizeInputEvents(event);
         });
 
-        modal.find('.js-fit-width').on('click', function(){
-            if ($(this).is(":checked")) { 
-                me.imageFitWidth = true;
-            } else {
-                me.imageFitWidth = false;
-            }
-            //call a method that will change the width based on parameters
-            me.changeImageSize("fit");
-        });
-
         //change image source
         modal.on('click', '.js-select-photo', function(event){
             var id = $(event.currentTarget).attr("data-id");
@@ -591,17 +580,12 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
 
             var imageWidth = me.getImageNaturalWidth(newImg);
 
-            //remove padding
-            table.find("td").css("padding", 0);
-
             //set new attributes to the image
             var width = (imageWidth < table.width()) ? imageWidth : table.width();
             oldImg.attr({ 'src': newImg.attr("src"), 'name': newImg.attr("name"), 'width': width, 'height': ''});
 
-            //disable inputs
-            modal.find(".js-image-size").attr("disabled", true);
             //update panel values
-            var properties = { src: newImg.attr("src"), name: newImg.attr("name"), width: width, height: oldImg.height(), fit: true };
+            var properties = { src: newImg.attr("src"), width: width, height: oldImg.height()};
             me.updatePanelValues('image', properties);
         });
 
@@ -1021,13 +1005,13 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             } else {
                 switch (type){
                     case "image": 
-                        table.find('img').attr({ "name": me.imageSection.name, "width": me.imageSection.width, "height": me.imageSection.height,"src": me.imageSection.src});
+                        table.find('img').attr({ 
+                             "width": me.imageSection.width,
+                             "height": me.imageSection.height,
+                             "src": me.imageSection.src});
                         table.find('a').attr("href", me.imageSection.href);
-                        if (me.imageSection.padding == true) { 
-                            table.find('td').css("padding", me.currentImage.padding); 
-                        } else {
-                            table.find('td').css("padding", 0); 
-                        };
+                        table.find('td').css("padding", me.imageSection.padding); 
+                        table.find('td').css("background-color", me.imageSection.color); 
                     break;
                     case "text": 
                         el.html(html);
@@ -1056,9 +1040,6 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         //save edit
         save.on('click', function(){
             switch (type){
-                case "image": 
-                    me.imageSection = { name: table.find('img').attr("name"), width: table.find('img').width(), height: table.find('img').height(), href: table.find('a').attr("href", modal.find('.js-href-image').val()),src: table.find('img').attr("src")};
-                break;
                 case "listing":
                     el.find(".js-listing:hidden").remove();
                 break;
@@ -1176,36 +1157,79 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
     generateTemplate.imageResizeInputEvents = function (event){
         var me = this, 
             modal = api.getViewCache("generateTemplate"),
+            iframe = api.getViewCache("iframe"),
+            el = event.currentTarget, sum,
+            x = (el.name === "width") ? true : false,  //when x === true we handle the width change; when x === false the height
+            c = me.currentImage, //we take parent width as reference in order to know how far to go
+            error = modal.find(".js-edit-error"),
+            maxWidth = iframe.find(".js-editable-section.active img").closest('table').width();
 
-            x = (event.currentTarget.name === "width") ? true : false, //when x === true we handle the width change; when x === false the height
-            c = me.currentImage;
-
+        var paddingProcessor = function(padding) {
+            var paddingArray = padding.split(' ');
+            switch (paddingArray.length){
+                case 1: //e.g. padding: 20px; ==> 20*2
+                    padding = parseInt(paddingArray[0])*2;
+                break;
+                case 2: //e.g. padding: 20px 10px; ==> 10*2
+                    padding = parseInt(paddingArray[1])*2;
+                break;
+                case 3: //e.g. padding: 20px 10px 15px; ==> 10*2
+                    padding = parseInt(paddingArray[1])*2;
+                break;
+                case 4: //e.g. padding: 20px 10px 15px 18px; ==> 10+18
+                    padding = parseInt(paddingArray[1]) + parseInt(paddingArray[3]);
+                break;
+            }
+            return padding; //total padding size we should take in consideration
+        }
+        
         switch(event.type){
 
-            /*CASE 1 when this event occurs we need to store the default image size in order
-              to be able to calculate aspect ratio or to restore the default image size*/
+            /*CASE 1 when this event occurs we need to store the default image size and padding 
+            in order to be able to calculate aspect ratio or to restore the defaults*/
             case 'focus':
                 c.oldWidth = c.currentWidth;
                 c.oldHeight = c.currentHeight;
+                c.oldPadding = c.currentPadding;
             break;
 
             /*CASE 2 when this event occurs we calculate the aspect ratio and we find out the 
             new height or width */
             case 'keyup':
-                //calculate aspect ratio
-                var aspR = c.oldWidth / c.oldHeight;
-                var s = event.currentTarget.value;  
-                var size = Math.ceil(x ? s/aspR : s*aspR); 
-                    size = (isNaN(size)) ? 0 : size; 
+                if (el.name == "padding") { 
+                    c.currentPadding = el.value;
+                    var aspR = c.oldWidth / c.oldHeight;
+                    var maxImageWidth = maxWidth - paddingProcessor(c.currentPadding);
+                    if (c.currentWidth > maxImageWidth) {
+                        error.show().text("Padding is too big!");
+                    } else {
+                        error.hide();
+                        iframe.find(".js-editable-section.active img").closest('td')[0].style.padding = c.currentPadding;
+                     }
+                } else { 
+                    var maxImageWidth = maxWidth - paddingProcessor(c.currentPadding);
+                    var measure = x ? "Width" : "Height"
+                    if (el.value > maxImageWidth) {
+                        error.show().text(measure + " is too big!");
+                    } else {
+                        error.hide();
 
-                modal.find(x ? '.js-image-size[name="height"]' : '.js-image-size[name="width"]').val(size);
+                        //calculate aspect ratio
+                        var aspR = c.oldWidth / c.oldHeight;
+                        var s = el.value;  
+                        var size = Math.ceil(x ? s/aspR : s*aspR); 
+                            size = (isNaN(size)) ? 0 : size; 
 
-                //add values to our main object
-                c.currentWidth = x ? s : size;
-                c.currentHeight = x ? size : s;
+                        modal.find(x ? '.js-image-size[name="height"]' : '.js-image-size[name="width"]').val(size);
 
-                //change the size of the image
-                me.changeImageSize('values');
+                        //add values to our main object
+                        c.currentWidth = x ? s : size;
+                        c.currentHeight = x ? size : s;
+
+                        //change the size of the image
+                        me.changeImageSize('values');
+                    }
+                }
             break;
 
             /*CASE 3 when this event occurs we set back the old values if the value of inputs
@@ -1222,7 +1246,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 //update width and height size on the right panel
                 me.updateImageSize(c.currentWidth, c.currentHeight);
             break;
-        }
+            }
     };
 
     generateTemplate.updateImageSize = function (width, height){
@@ -1238,18 +1262,21 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
 
         switch (type){
             case 'image':
-                var fit = modal.find(".js-fit-width");
+                //var fit = modal.find(".js-fit-width");
 
                 //update width and height size on the right panel
                 me.updateImageSize(properties.width, properties.height);
 
-                (properties.fit) ? fit.prop('checked', true) : fit.prop('checked', false);
+                //(properties.fit) ? fit.prop('checked', true) : fit.prop('checked', false);
                 //update name and src
-                modal.find('.js-image-name').text(properties.name);
-                modal.find('.js-upload-preview img').attr("src", properties.src);
+                /*modal.find('.js-image-name').text(properties.name);
+                modal.find('.js-upload-preview img').attr("src", properties.src);*/
 
-                me.currentImage = { currentHeight: properties.height, currentWidth: properties.width, padding: me.currentImage.padding };
-                me.imageFitWidth = properties.fit;
+                me.currentImage = { 
+                    currentHeight: properties.height, 
+                    currentWidth: properties.width, 
+                    currentPadding: properties.padding };
+                //me.imageFitWidth = properties.fit;
             break;
         }
     };
@@ -1264,7 +1291,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
 
         switch (action){
             //when user uses "Fit Width" input
-            case 'fit':
+            /*case 'fit':
                 var imageWidth = me.getImageNaturalWidth(img);       
 
                 //get the available width of the container where the image will be placed
@@ -1289,12 +1316,13 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 //update the panel information
                 var properties = { src: img.attr("src"), name: img.attr("name"), width: img.width(), height: img.height(), fit: me.imageFitWidth };
                 me.updatePanelValues ('image', properties);
-            break;
+            break;*/
             //when user inputs new values for width and height
             case 'values':
                 img.attr({
                     "width": c.currentWidth,
-                    "height": c.currentHeight
+                    "height": c.currentHeight,
+                    "padding": c.currentPadding
                 });
             break;
         }
@@ -1374,6 +1402,19 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         });
     };
 
+    generateTemplate.colorGenerator = function (){
+        var me = this,
+            color = 'rgb(0,44,97)';                          //default color
+        me.colors = [{'id': 533, 'color': 'rgb(192,51,49)'}, //mandy
+                     {'id': 514, 'color': 'rgb(63,7,48)'}]   //cabernet
+
+        me.colors.filter(function(obj){
+            if (obj.id == me.IdWebsite) color = obj.color
+        });
+
+        return {'Color': color};
+    };
+
     generateTemplate.getTemplate =  function (id){
         var me = this, x = {}, template, html = '';
 
@@ -1382,12 +1423,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             dataType: "text",
             async: false,
             success: function (data) {
-                if (me.themeType == "predefined"){
-                    html = Mustache.render(data);
-                } else {
-                    //we need to render sections and add them to the template
-                    html = Mustache.render(data, me.agentData);
-                }
+                html = Mustache.render(data, $.extend(me.agentData, me.colorGenerator()));
             }
         });
         return html;

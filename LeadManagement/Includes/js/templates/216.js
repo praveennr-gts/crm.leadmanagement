@@ -38,19 +38,10 @@ var template = {
    {//agent
       "active":false,
       "subsections":[
-      {
-            "title":"layouts",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"two agents"},
-               { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"one agent"}
-            ]
-         },
          {
             "title":"content",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
-               { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
-            ]
+            "layouts":false,
+               
          },
          {
             "title":"source",
@@ -82,7 +73,17 @@ var template = {
             ]
          }
       ]
-   }
+   },
+   {//page
+      "active":false,
+      "subsections":[
+         {
+            "title":"floorplan",
+            "layouts":false
+         }
+      ],
+      "name": "page"
+    }
   ],
    addData : function (generateBrochure, data) {
         var listingData = generateBrochure.listingData;
@@ -110,7 +111,45 @@ var template = {
         el = main.find(".js-property-addrstateabbr");
         el.empty();
         (listingData.AddrStateAbbr != '' && listingData.AddrStateAbbr != null) ? el.text(listingData.AddrStateAbbr) : el.empty();       
+        
+        el = main.find($(".js-agent-title"));
+        el.empty();
+        if (agentData.AgentTitle != '' && el != undefined && agentData.AgentTitle != null) {
+            el.append(agentData.AgentTitle);
+        };
 
+        el = main.find($(".js-agent-phoneM")); 
+        el.empty();
+        if (agentData.AgentPhonePrimary != '' && el != undefined && agentData.AgentPhonePrimary != null) {
+            el.append('M:' + agentData.AgentPhonePrimary);
+        };
+
+        el = main.find($(".js-agent-phoneO"));
+        el.empty();
+        if (agentData.AgentPhoneOffice != '' && el != undefined && agentData.AgentPhoneOffice != null) {
+            el.append('O:' + agentData.AgentPhoneOffice);
+        };
+                
+         var parser = document.createElement('a');
+        parser.href = listingData.SeoURL;           
+        el = main.find(".website");
+        el.empty();
+        (agentData.WebsiteURL != '' && el != undefined && agentData.WebsiteURL != null)? el.append(agentData.WebsiteURL).attr("href", 'http://' + agentData.WebsiteURL): el.append(parser.hostname).attr("href", 'http://' + parser.hostname);
+
+
+        el = main.find(".js-agent-offcaddr");
+        el.empty();
+        (agentData.AgentAddressHTML != '' && agentData.AgentAddressHTML != null)? el.text(agentData.AgentAddressHTML.replace(/(&nbsp;|<([^>]+)>)/ig, "")): el.remove(); 
+        
+        el = main.find(".js-agent-offcname");
+        el.empty();
+        (listingData.AdvertiserName != '' && listingData.AdvertiserName != null)? el.text(listingData.AdvertiserName): el.remove(); 
+
+        el = main.find($(".js-agent-address"));
+        el.empty();
+        if (agentData.AgentAddressHTML != '' && el != undefined && agentData.AgentAddressHTML != null) {
+            el.append(agentData.AgentAddressHTML.replace(/(&nbsp;|<([^>]+)>)/ig, ""));
+        };
         el = main.find(".js-property-addrzip");
         el.empty();
         (listingData.AddrZip != '' && listingData.AddrZip != null) ? el.text(listingData.AddrZip) : el.empty();
@@ -139,6 +178,7 @@ var template = {
         el.empty();
         (listingData.SqFeetInteriorDisplay != '' && listingData.SqFeetInteriorDisplay != null)? el.text(listingData.SqFeetInteriorDisplay): el.text("0"); 
         
+    
         el = main.find(".js-property-openhousetime");
         el.empty();
         var date1="",date2="",time1="";
@@ -174,7 +214,7 @@ var template = {
         main.find($(".js-header-logo img").attr("style", "width:200px"));
 
         me.template.addAgentData(me, 0);
-        //me.addAgentData(agentData);
+        me.addAgentData(agentData);
    },
   addAgentData : function (generateBrochure, layout) {
       var me = generateBrochure;
@@ -213,29 +253,13 @@ var template = {
         };
         el = mainEl.find(".js-agent-name");
         (data.AgentName != '' && data.AgentName != null) ? el.text(data.AgentName) : el.empty();
-        el = mainEl.find(".js-agent-title");
-        (data.AgentTitle != '' && data.AgentTitle != null) ? el.text(data.AgentTitle) : el.empty();
+       
         el = mainEl.find(".js-agent-email");
-        (data.AgentEmail != '' && data.AgentEmail != null) ? el.text(data.AgentEmail) : el.empty();
-
-        el = main.find($(".js-agent-phoneM"));
         el.empty();
-        if (data.AgentPhonePrimary != '' && el != undefined && data.AgentPhonePrimary != null) {
-            el.append('M: ' + data.AgentPhonePrimary);
-        };
-
-        el = main.find($(".js-agent-phoneO"));
-        el.empty();
-        if (data.AgentPhoneOffice != '' && el != undefined && data.AgentPhoneOffice != null) {
-            el.append('O: ' + data.AgentPhoneOffice);
-        };
-
-        el = main.find($(".js-agent-address"));
-        el.empty();
-        if (data.AgentAddressHTML != '' && el != undefined && data.AgentAddressHTML != null) {
-            el.append(data.AgentAddressHTML.replace(/(&nbsp;|<([^>]+)>)/ig, ""));
-        };
-
+         if (data.AgentEmail != '' && el != undefined && data.AgentEmail != null)    
+        {
+           el.append('email: ' + data.AgentEmail);
+        }
         //add website
         
       };
@@ -269,14 +293,12 @@ var template = {
                                 '<table border="0" cellpadding="0" cellspacing="0" width="600">'+
                                     '<tbody>'+
                                         '<tr>'+
-                                            '<td>'+
+                                            '<td valign="top">'+
                                                 '<table border="0" cellpadding="0" cellspacing="0" width="100%">'+
                                                     '<tbody>'+
                                                         '<tr>'+
                                                             '<td bgcolor="#6d6e70" style="vertical-align:bottom; background-color:#6d6e70; color:#ffffff; font-size: 14px; font-family: Arial, Helvetica, sans-serif;padding:30px 10px 20px 10px;" valign="bottom" width="400">'+
                                                                 '<p style="text-align:center;line-height: 1.25 !important;"><span style="font-size:28px;text-transform: uppercase;">Just Listed!</span><br /><span style="font-size:13px;text-transform: uppercase;border:none;color:#dfdfdf;" class="js-property-addrdisp"></span> | <span style="font-size:13px;text-transform: uppercase;border:none;color:#dfdfdf;" class="js-property-addrcity"></span>, <span style="font-size:13px;text-transform: uppercase;border:none;color:#dfdfdf;" class="js-property-addrstateabbr"></span> <span style="font-size:13px;text-transform: uppercase;border:none;color:#dfdfdf;" class="js-property-addrzip"></span><br /><span style="font-size:18px;line-height: 1.25 !important;"><strong><span class="js-property-price"></span></strong></span></p>'+
-                                                            '</td>'+
-                                                            '<td height="10" width="0"><img border="0" height="10" src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" style="display:block;" width="0" />'+
                                                             '</td>'+
                                                             '<td height="100" style="vertical-align:middle;" valign="middle" width="200"><img style="display: block;" src="https://s3.amazonaws.com/gtsmedia/[568a0a59-d09a-4a19-954c-b8f650a14949]lux-logo.jpg" alt="" width="200" border="0"></td>'+
                                                         '</tr>'+
@@ -285,56 +307,42 @@ var template = {
                                             '</td>'+
                                         '</tr>'+
                                         '<tr>'+
-                                            '<td height="3" style="line-height:3px; font-size:3px;" width="100%"></td>'+
-                                        '</tr>'+
-                                        '<tr>'+
-                                            '<td>'+
+                                            '<td valign="top">'+
                                                 '<table border="0" cellpadding="0" cellspacing="0" width="100%">'+
                                                     '<tbody>'+
                                                         '<tr>'+
-                                                            '<td style="vertical-align:top;" valign="top" width="400">'+
+                                                            '<td style="vertical-align:top;padding-top:4px;" valign="top" width="400">'+
                                                                 '<table border="0" cellpadding="0" cellspacing="0" width="100%">'+
                                                                     '<tbody>'+
                                                                         '<tr>'+
-                                                                            '<td class="js-drop-zone js-big-image" width="400" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;background:#DDDDDD;height:279px;">Drop Image here</td>' +
+                                                                            '<td class="js-drop-zone js-big-image" width="400" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px; height:279px;">Drop Image here</td>' +
                                                                         '</tr>'+
                                                                         '<tr>'+
-                                                                            '<td height="3" style="line-height:3px; font-size:3px;" width="100%"></td>'+
-                                                                        '</tr>'+
-                                                                        
-                                                                        '<tr>'+
-                                                                            '<td style="color:#666666; font-size: 13px; font-family: Arial, Helvetica, sans-serif; padding:15px 10px 0 30px;" width="100%"><p><span style="font-size:14px;line-height: 1.35em;"><strong style="background-color:rgb(255, 255, 255); font-family:arial; font-size:12px"><span class="js-property-description"></span></strong></span></p><strong><p>Bedrooms: <span class="js-property-bedroom"></span><br />Bathrooms: <span class="js-property-bathroom"></span><br /> <span class="js-property-sqft"></span> Sq. Ft.<br />Year Built: <span class="js-property-built"></span></p></strong>'+
+                                                                            '<td style="color:#666666; font-size: 13px; font-family: Arial, Helvetica, sans-serif; padding:15px 10px 0 30px;" width="100%"><p><span style="font-size:14px;line-height: 1.35em;"><span style="background-color:rgb(255, 255, 255); font-family:arial; font-size:12px"><span class="js-property-description"></span></span></span></p><strong><p>Bedrooms: <span class="js-property-bedroom"></span><br />Bathrooms: <span class="js-property-bathroom"></span><br /> <span class="js-property-sqft"></span> Sq. Ft.<br />Year Built: <span class="js-property-built"></span></p></strong>'+
                                                                             '</td>'+
                                                                         '</tr>'+
-                                                                        
                                                                     '</tbody>'+
                                                                 '</table>'+
                                                             '</td>'+
-                                                            '<td height="10" width="3"><img border="0" height="10" src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" style="display:block;" width="3" />'+
+                                                            '<td valign="top" width="3"><img border="0" height="10" src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" style="display:block;" width="3" />'+
                                                             '</td>'+
-                                                            '<td style="vertical-align:top;" valign="top" width-="">'+
+                                                            '<td style="vertical-align:top;padding-top:4px;padding-left:1px">'+
                                                                 '<table border="0" cellpadding="0" cellspacing="0" width="100%">'+
                                                                     '<tbody>'+
                                                                         '<tr>'+
-                                                                            '<td class="js-drop-zone js-small-image" width="200" height="131" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;background:#DDDDDD;">Drop Image here</td>' +
+                                                                            '<td width="100%" align="center" style="color:#FFFFFF; font-size:12px;padding-bottom:4px;"><table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0"><tr><td class="js-small-image js-drop-zone" bgcolor="#DDD" width="100%" align="center" height="118" style="background:#DDDDDD;display:block;">Drop Image here</td></tr></table></td>' +
                                                                         '</tr>'+
+                                                                       
                                                                         '<tr>'+
-                                                                          '<td height="3" style="line-height:3px; font-size:3px;" width="100%"></td>'+
+                                                                            '<td width="100%" align="center" style="color:#FFFFFF; font-size:12px;padding-bottom:4px;"><table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0"><tr><td class="js-small-image js-drop-zone" bgcolor="#DDD" width="100%" align="center" height="118" style="background:#DDDDDD;display:block;">Drop Image here</td></tr></table></td>' +
                                                                         '</tr>'+
+                                                                        
                                                                         '<tr>'+
-                                                                            '<td class="js-drop-zone js-small-image" width="200" height="131" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;background:#DDDDDD;">Drop Image here</td>' +
+                                                                            '<td width="100%" align="center" style="color:#FFFFFF; font-size:12px;padding-bottom:4px;"><table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0"><tr><td class="js-small-image js-drop-zone" bgcolor="#DDD" width="100%" align="center" height="118" style="background:#DDDDDD;display:block;">Drop Image here</td></tr></table></td>' +
                                                                         '</tr>'+
+                                                                       
                                                                         '<tr>'+
-                                                                          '<td height="3" style="line-height:3px; font-size:3px;" width="100%"></td>'+
-                                                                        '</tr>'+
-                                                                        '<tr>'+
-                                                                            '<td class="js-drop-zone js-small-image" width="200" height="131" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;background:#DDDDDD;">Drop Image here</td>' +
-                                                                        '</tr>'+
-                                                                        '<tr>'+
-                                                                          '<td height="3" style="line-height:3px; font-size:3px;" width="100%"></td>'+
-                                                                        '</tr>'+
-                                                                        '<tr>'+
-                                                                            '<td class="js-drop-zone js-small-image" width="200" height="131" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;background:#DDDDDD;">Drop Image here</td>' +
+                                                                           '<td width="100%" align="center" style="color:#FFFFFF; font-size:12px;padding-bottom:3px;"><table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0"><tr><td class="js-small-image js-drop-zone" bgcolor="#DDD" width="100%" align="center" height="118" style="background:#DDDDDD;display:block;">Drop Image here</td></tr></table></td>' +
                                                                         '</tr>'+
                                                                     '</tbody>'+
                                                                 '</table>'+
@@ -359,17 +367,32 @@ var template = {
                                                                   '<td width="100%" valign="top" style="vertical-align:top; padding-left:10px;">' +
                                                                       '<table width="100%" cellpadding="0" cellspacing="0" border="0" style="color:#ffffff">' +
                                                                          '<tr>' +
-                                                                            '<td style="color:#501e2f; font-size: 12px; line-height: 1.25; font-family: Arial, Helvetica, sans-serif;" class="js-agent-name">' +
-                                        
-                                                                            '</td>' +
-                                                                         '</tr>' +
-                                                                         '<tr>' +
+                                                                            
                                                                             '<td style="color:#000000; font-size: 10px; line-height: 1.3; font-family: Arial, Helvetica, sans-serif;">' +
+                                                                           
+                                                                              '<span style="color:#501e2f; font-size: 12px; line-height: 1.25; font-family: Arial, Helvetica, sans-serif;padding-top:10px;" class="js-agent-name"></span><br>' +
+                                                                             
                                                                                '<span class="js-agent-title"></span><br>' +
-                                                                               '<span class="js-agent-email"></span><br>' +
                                                                                '<span class="js-agent-phoneM"></span><br>' +
+                                                                               '<span class="js-agent-phoneO"></span><br>' +
+                                                                              '<span class="js-agent-offcname"></span><br>' +
+                                                                              '<span class="js-agent-offcaddr"></span><br>' +
+                                                                               '<span class="js-agent-email"></span><br>' +
                                                                                '<span class="js-agent-website"></span><br>' +
-                                                                               '<span><a href="#" class="fburl" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[81d0ffb6-e809-46d4-a4dc-ee674156e996]facebook.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;"></a><img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" /><a href="#" class="twitterurl"  target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[2b561e75-37a4-4c0f-a3b8-68ef9c268c80]twitter.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Twitter" /></a><img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" /><a href="#" class="instaurl" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[728c731d-f6eb-4c6f-93aa-9b34d3856bfd]instagram.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Instagram" /></a></span>' +
+                                                                            '</p>' +
+                                                                               '<p>' + 
+                                                                               '<a href="#" class="fburl" target="_blank">'+
+                                                                                 '<img style="border: none; color: #000000;" src="https://s3.amazonaws.com/gtsmedia/[81d0ffb6-e809-46d4-a4dc-ee674156e996]facebook.jpg" alt="Visit me on Facebook" width="20" height="20" border="0" />'+
+                                                                                 '</a>'+
+                                                                                 '<img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" alt="" width="6" height="1" />'+
+                                                                                 '<a href="#" class="twitterurl" target="_blank">'+
+                                                                                 '<img style="border: none; color: #000000;" src="https://s3.amazonaws.com/gtsmedia/[2b561e75-37a4-4c0f-a3b8-68ef9c268c80]twitter.jpg" alt="Visit me on Twitter" width="20" height="20" border="0" />'+
+                                                                                 '</a>'+
+                                                                                 '<img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" alt="" width="6" height="1" />'+
+                                                                                 '<a href="#" class="instaurl" target="_blank">'+
+                                                                                 '<img style="border: none; color: #000000;" src="https://s3.amazonaws.com/gtsmedia/[728c731d-f6eb-4c6f-93aa-9b34d3856bfd]instagram.jpg" alt="Visit me on Instagram" width="20" height="20" border="0" />'+
+                                                                                 '</a>'+
+                                                                               '</p>' +
                                                                             '</td>' +
                                                                          '</tr>' +
                                                                       '</table>' +
@@ -383,17 +406,21 @@ var template = {
                                                                   '<td width="100%" valign="top" style="vertical-align:top; padding-left:10px;">' +
                                                                       '<table width="100%" cellpadding="0" cellspacing="0" border="0" style="color:#ffffff">' +
                                                                          '<tr>' +
-                                                                            '<td style="color:#501e2f; font-size: 12px; line-height: 1.25; font-family: Arial, Helvetica, sans-serif;padding-top:10px" class="js-agent-name">' +
-                                        
-                                                                            '</td>' +
-                                                                         '</tr>' +
-                                                                         '<tr>' +
+                                                                            
                                                                             '<td style="color:#000000; font-size: 10px; line-height: 1.3; font-family: Arial, Helvetica, sans-serif;">' +
+                                                                            '<p>' + 
+                                                                              '<span style="color:#501e2f; font-size: 12px; line-height: 1.25; font-family: Arial, Helvetica, sans-serif;padding-top:10px class="js-agent-name"></span><br>' +
                                                                                '<span class="js-agent-title"></span><br>' +
-                                                                               '<span class="js-agent-email"></span><br>' +
                                                                                '<span class="js-agent-phoneM"></span><br>' +
+                                                                               '<span class="js-agent-phoneO"></span><br>' +
+                                                                              '<span class="js-agent-offcname"></span><br>' +
+                                                                              '<span class="js-agent-offcaddr"></span><br>' +
+                                                                               '<span class="js-agent-email"></span><br>' +
                                                                                '<span class="js-agent-website"></span><br>' +
-                                                                               '<span><a href="#"><img src="https://s3.amazonaws.com/gtsmedia/[81d0ffb6-e809-46d4-a4dc-ee674156e996]facebook.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;"></a><img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" /><a href="#" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[2b561e75-37a4-4c0f-a3b8-68ef9c268c80]twitter.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Twitter" /></a><img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" /><a href="#" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[728c731d-f6eb-4c6f-93aa-9b34d3856bfd]instagram.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Instagram" /></a></span>' +
+                                                                            '</p>' +
+                                                                               '<p>' + 
+                                                                               '<span><a href="#" class="fburl" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[81d0ffb6-e809-46d4-a4dc-ee674156e996]facebook.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Facebook"  /></a><img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" /><a href="#" class="twitterurl" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[2b561e75-37a4-4c0f-a3b8-68ef9c268c80]twitter.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Twitter" /></a><img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" /><a href="#" class="instaurl"  target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[728c731d-f6eb-4c6f-93aa-9b34d3856bfd]instagram.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Instagram" /></a></span>' +
+                                                                               '</p>' +
                                                                             '</td>' +
                                                                          '</tr>' +
                                                                       '</table>' +
@@ -440,13 +467,13 @@ var template = {
                                                         '<tr>'+
                                                             '<td height="25" width="108"><img border="0" height="25" src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" style="display:block;" width="108" />'+
                                                             '</td>'+
-                                                            '<td height="25" style="border-right:1px solid #cdcdcd;" width="95"><a href="#" style="color: #444444;" target="_blank"><img alt="Facebook Share" border="0" height="25" src="https://s3.amazonaws.com/gtsmedia/[ed300ca2-8851-4ed1-9086-33288d231931]facebook.jpg" style="display:block;" width="95" /></a>'+
+                                                            '<td height="25" style="border-right:1px solid #cdcdcd;" width="95"><a href="https://www.facebook.com/sharer/sharer.php?u={CampaignPublicAccessUrl}" style="color: #444444;" target="_blank"><img alt="Facebook Share" border="0" height="25" src="https://s3.amazonaws.com/gtsmedia/[ed300ca2-8851-4ed1-9086-33288d231931]facebook.jpg" style="display:block;" width="95" /></a>'+
                                                             '</td>'+
-                                                            '<td height="25" style="border-right:1px solid #cdcdcd;" width="91"><a href="#" style="color: #444444;" target="_blank"><img alt="Tweet" border="0" height="25" src="https://s3.amazonaws.com/gtsmedia/[14933b21-0859-437f-8601-aea5c2091493]twitter.jpg" style="display:block;" width="91" /> </a>'+
+                                                            '<td height="25" style="border-right:1px solid #cdcdcd;" width="91"><a href="https://twitter.com/home?status={CampaignPublicAccessUrl}" style="color: #444444;" target="_blank"><img alt="Tweet" border="0" height="25" src="https://s3.amazonaws.com/gtsmedia/[14933b21-0859-437f-8601-aea5c2091493]twitter.jpg" style="display:block;" width="91" /> </a>'+
                                                             '</td>'+
-                                                            '<td height="25" style="border-right:1px solid #cdcdcd;" width="89"><a href="#" style="color: #444444;" target="_blank"><img alt="Linkedin Share" border="0" height="25" src="https://s3.amazonaws.com/gtsmedia/[b52fa68c-2f2e-4559-8a91-fc88fb5cc972]linkedin.jpg" style="display:block;" width="89" /> </a>'+
+                                                            '<td height="25" style="border-right:1px solid #cdcdcd;" width="89"><a href="https://www.linkedin.com/shareArticle?mini=true&url={CampaignPublicAccessUrl}&title=&summary=&source=" style="color: #444444;" target="_blank"><img alt="Linkedin Share" border="0" height="25" src="https://s3.amazonaws.com/gtsmedia/[b52fa68c-2f2e-4559-8a91-fc88fb5cc972]linkedin.jpg" style="display:block;" width="89" /> </a>'+
                                                             '</td>'+
-                                                            '<td height="25" width="105"><a href="#" style="color: #444444;"><img alt="Forward" border="0" height="25" src="https://s3.amazonaws.com/gtsmedia/[95a3a4f4-3e27-426f-8b51-b4ff42749083]mail.jpg" style="display:block;" width="105" /> </a>'+
+                                                            '<td height="25" width="105"><a href="mailto:{CampaignPublicAccessUrl}" style="color: #444444;"><img alt="Forward" border="0" height="25" src="https://s3.amazonaws.com/gtsmedia/[95a3a4f4-3e27-426f-8b51-b4ff42749083]mail.jpg" style="display:block;" width="105" /> </a>'+
                                                             '</td>'+
                                                             '<td height="25" width="109"><img border="0" height="25" src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" style="display:block;" width="109" />'+
                                                             '</td>'+

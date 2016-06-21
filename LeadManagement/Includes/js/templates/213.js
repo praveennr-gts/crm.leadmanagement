@@ -79,7 +79,17 @@ var template = {                   //Listing announcement
             "layouts":false
          }
       ]
-   }
+   },
+   {//page
+      "active":false,
+      "subsections":[
+         {
+            "title":"floorplan",
+            "layouts":false
+         }
+      ],
+      "name": "page"
+    }
   ],
   changeTextLayout : function(layout, documentType, me) {
     var section = me.modal.find(".js-text:visible");

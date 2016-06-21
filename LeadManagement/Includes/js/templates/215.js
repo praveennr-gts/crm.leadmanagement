@@ -117,6 +117,14 @@ var template = {
         el = main.find(".sqft");
         el.empty();
         (listingData.SqFeetInteriorDisplay != '' && listingData.SqFeetInteriorDisplay != null)? el.text(listingData.SqFeetInteriorDisplay+" sq.ft"): el.remove(); 
+
+        el = main.find(".js-agent-offcaddr");
+        el.empty();
+        (agentData.AgentAddressHTML != '' && agentData.AgentAddressHTML != null)? el.text(agentData.AgentAddressHTML.replace(/(&nbsp;|<([^>]+)>)/ig, "")): el.remove(); 
+
+        el = main.find(".js-agent-offcname");
+        el.empty();
+        (listingData.AdvertiserName != '' && listingData.AdvertiserName != null)? el.text(listingData.AdvertiserName): el.remove(); 
                         
       var parser = document.createElement('a');
         parser.href = listingData.SeoURL;           
@@ -132,205 +140,174 @@ var template = {
   '<tbody>'+
     '<tr>'+
       '<td>'+
+      '<table cellpadding="0" cellspacing="0" border="0" width="600" bkcolor="#ffffff" style="background-color:#ffffff;">'+
+      '<tbody>'+
+        '<tr>'+
+          '<td>'+
         '<table cellpadding="0" cellspacing="0" border="0" width="600" bkcolor="#ffffff" style="background-color:#ffffff;">'+
           '<tbody>'+
             '<tr>'+
-              '<td bgcolor="#fbecd6" style="background-color:#fbecd6;">'+
+              '<td bgcolor="#fbecd6" style="background-color:#fbecd6;" height="100">'+
                 '<table width="100%" cellpadding="0" cellspacing="0" border="0">'+
                   '<tbody>'+
                     '<tr>'+
-                      '<td class="js-header-logo" width="500" height="90" style="padding: 12px 0px 12px 20px;">'+
-                      '</td>'+                      
+                      '<td style="background:#fbecd6;" valign="middle" width="100%" height="100"><table border="0" cellpadding="0" cellspacing="0" width="100%"><tr><td width="10"></td><td valign="middle" width="154" class="js-header-logo" style="background-color: #fbecd6;"></td><td width="10"></td></tr></table></td>'+
                     '</tr>'+
                   '</tbody>'+
                 '</table>'+
               '</td>'+
             '</tr>'+
-           '<tr>'+
-          '<td style="padding:5px 0;">'+
-            '<table width="100%" cellpadding="0" cellspacing="0" border="0">'+
-              '<tr>'+
-                '<td width="200" valign="middle" bgcolor="#501e2f" style="background-color:#501e2f; vertical-align:middle;">'+
-                  '<table width="100%" cellpadding="0" cellspacing="0" border="0" style="text-align:center;color:#ffffff">'+
-                    '<tr>'+
-                      '<td width="200" height="1"><img style="display:block;" src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" border="0" width="200" height="1"></td>'+
-                    '</tr>'+
-                    '<tr>'+
-                      '<td height="89" class="js-agent-photo"  valign="top" style="vertical-align:top; text-align:center;"></td>'+
-                    '</tr>'+
-                    '<tr>'+
-                      '<td class="js-agent-name" style="padding-top:4px;color:#fbecd6"></td>'+
-                    '</tr>'+
-                    '<tr>'+
-                      '<td class="js-agent-title"></td>'+
-                    '</tr>'+
-                    '<tr>'+
-                      '<td class="js-agent-email"></td>'+
-                    '</tr>'+
-                    '<tr>'+
-                      '<td class="js-agent-phoneM"></td>'+
-                    '</tr>'+
-                    '<tr>'+
-                      '<td><a class="js-website" href="" style="text-decoration:none;color:#ffffff"></a></td>'+
-                    '</tr>'+
-                    '<tr>'+
-                    '<td height="20" style="padding-top:6px; text-align:center;"><a href="#" class="fburl" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[81d0ffb6-e809-46d4-a4dc-ee674156e996]facebook.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Facebook"  /></a><img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" /><a href="#" class="twitterurl" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[2b561e75-37a4-4c0f-a3b8-68ef9c268c80]twitter.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Twitter" /></a><img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" /><a href="#" class="instaurl"  target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[728c731d-f6eb-4c6f-93aa-9b34d3856bfd]instagram.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Instagram" /></a></td>'+
-              '</tr>'+
-            '</table>'+
-          '</td>'+
-            '<td class="js-drop-zone" width="100%" height="400" bgcolor="#DDD" align="center" style="color:#FFFFFF;padding-left:5px;">'+
-              '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="100%" width="100%">'+
-                '<tr>'+
-                  '<td class="js-big-image" align="center" bgcolor="#DDD" height="100%" width="100%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color:#FFFFFF; font-size:14px;">Drop image here'+
-                  '</td>'+
-                '</tr>'+
-              '</table>'+
-            '</td>'+
-                  '</tr>'+
-              '</tbody>'+
-          '</table>'+
-      '</td>'+
-      '</tr>'+
-      '<tr>'+
-    '<td style="padding-bottom:5px;">'+
-          '<table width="100%" cellpadding="0" cellspacing="0" border="0">'+
-            '<tbody>'+
-              '<tr>'+
-                '<td width="200" valign="top" style="vertical-align:top; padding-right:5px;">'+
-                  '<table width="100%" cellpadding="0" cellspacing="0" border="0">'+
-                    '<tbody>'+
-                      '<tr>'+
-                        '<td style="vertical-align: top;" valign="top" width="200">'+
-                          '<table border="0" width="100%" cellspacing="0" cellpadding="0">'+
-                            '<tbody>'+
-                              '<tr>'+
-                                '<td class="js-drop-zone" width="100%" height="200" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">'+
-                                  '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="100%" width="100%">'+
-                                    '<tr>'+
-                                      '<td class="js-small-image" align="center" bgcolor="#DDD" height="100%" width="100%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color:#FFFFFF; font-size:12px;">Drop image here'+
-                                      '</td>'+
-                                    '</tr>'+
-                                  '</table>'+
-                                '</td>'+
-                              '</tr>'+
-                              '<tr>'+
-                                '<td style="line-height: 3px; font-size: 3px;" width="100%" height="3">'+
-                                '</td>'+
-                              '</tr>'+
-                              '<tr>'+
-                                '<td class="js-drop-zone" width="100%" height="200" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">'+
-                                  '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="100%" width="100%">'+
-                                    '<tr>'+
-                                      '<td class="js-small-image" align="center" bgcolor="#DDD" height="100%" width="100%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color:#FFFFFF; font-size:12px;">Drop image here'+
-                                      '</td>'+
-                                    '</tr>'+
-                                  '</table>'+
-                                '</td>'+
-                              '</tr>'+
-                              '<tr>'+
-                                '<td style="line-height: 3px; font-size: 3px;" width="100%" height="3">'+
-                                '</td>'+
-                              '</tr>'+
-                              '<tr>'+
-                                '<td class="js-drop-zone" width="100%" height="200" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">'+
-                                  '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="100%" width="100%">'+
-                                    '<tr>'+
-                                      '<td class="js-small-image" align="center" bgcolor="#DDD" height="100%" width="100%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color:#FFFFFF; font-size:12px;">Drop image here '+ 
-                                      '</td>'+
-                                    '</tr>'+
-                                  '</table>'+
-                                '</td>'+
-                              '</tr>'+
-                              '<tr>'+
-                                '<td style="line-height: 3px; font-size: 3px;" width="100%" height="3">'+
-                                '</td>'+
-                              '</tr>'+
-                              '<tr>'+
-                                '<td class="js-drop-zone" width="100%" height="200" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">'+
-                                  '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="100%" width="100%">'+
-                                    '<tr>'+
-                                      '<td class="js-small-image" align="center" bgcolor="#DDD" height="100%" width="100%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color:#FFFFFF; font-size:12px;">Drop image here '+
-                                      '</td>'+
-                                    '</tr>'+
-                                  '</table>'+
-                                '</td>'+
-                              '</tr>'+
-                            '</tbody>'+
-                          '</table>'+
-                        '</td>'+
-                      '</tr>'+
-                    '</tbody>'+
-                  '</table>'+
-                '</td>'+
-                '<td valign="top" style="vertical-align:top;">'+
-                  '<table width="100%" cellpadding="0" cellspacing="0" border="0" style="font-family: &#39;Arial&#39;, &#39;Helvetica&#39;, &#39;sans-serif&#39;;">'+
-                    '<tbody>'+
-                      '<tr>'+
-                        '<td width="395">'+
-                          '<span></span>'+
-                          '<img src="https://s3.amazonaws.com/gtsmedia/[c94f12c8-73e8-46f3-8309-f13d8009d0a0]just-listed.jpg" width="395"  />'+
-                        '</td>'+
-                      '</tr>'+
-                      '<tr>'+
-                        '<td width="100%" valign="top" style="vertical-align:top; padding:20px 20px 0 20px;font-family:Georgia, Times, serif; color:#501e2f; font-size:16px;"><p><span class="address"></span><br>'+
-                        '<span class="js-property-address2"></span></p>'+
-                        '</td>'+
-                      '</tr>'+
-                      '<tr>'+
-                        '<td  class="js-property-description" width="100%" valign="top" style="vertical-align:top; padding:20px 20px 0 20px;font-family: &#39;Arial&#39;, &#39;Helvetica&#39;, &#39;sans-serif&#39;; color:#666666;line-height:20px">'+
-                        '</td>'+
-                      '</tr>'+
-                      '<tr>'+
-                        '<td><p>&nbsp;</p>'+
-                        '</td>'+
-                      '</tr>'+
-                      '<tr>'+
-                        '<td class="bedrooms" style="color:#666666;font-weight:bold;padding-left: 20px;font-size:14px;">'+
-                        '</td>'+
-                      '</tr>'+
-                      '<tr>'+
-                        '<td class="baths" style="color:#666666;font-weight:bold;padding-left: 20px;font-size:14px;">'+
-                        '</td>'+
-                      '</tr>'+
-                      '<tr>'+
-                        '<td class="sqft" style="color:#666666;font-weight:bold;padding-left: 20px;font-size:14px;">'+
-                        '</td>'+
-                      '</tr>'+
-                      '<tr>'+
-                        '<td class="built" style="color:#666666;font-weight:bold;padding-left: 20px;font-size:14px;">'+
-                        '</td>'+
-                      '</tr>'+
-                      '<tr>'+
-                        '<td><p>&nbsp;</p>'+
-                        '</td>'+
-                      '</tr>'+
-                      '<tr>'+
-                        '<td><p>&nbsp;</p>'+
-                        '</td>'+
-                      '</tr>'+
-                      '<tr>'+
-                      '<td style="padding-left: 20px;"><span style="font-size:11px;">OFFERED AT:</span><br> <span class="price" style="font-size:20px; color:#501e2f;"></span>'+
-                    '</td>'+
-                  '</tr>'+
+            '<tr>'+
+              '<td width="100%" style="padding-top: 5px;">'+
+                '<table width="100%" cellpadding="0" cellspacing="0" border="0">'+
                   '<tr>'+
-                    '<td style="font-size:10px;padding-left: 20px;" class="mls">'+
+                    '<td width="200" valign="top" style="vertical-align:top;word-break: break-all;padding-right: 5px;">'+
+                      '<table width="100%" cellpadding="0" cellspacing="0" border="0" style="text-align:center;color:#ffffff">'+
+                        '<tr>'+
+                          '<td width="100%" height="300" valign="middle" bgcolor="#501e2f" style="background-color:#501e2f; vertical-align:middle;word-break: break-all;">'+
+                            '<table width="100%" cellpadding="0" cellspacing="0" border="0" style="text-align:center;color:#ffffff">'+
+                                '<tr>'+
+                                  '<td height="89" class="js-agent-photo"  valign="top" style="vertical-align:top; text-align:center;"></td>'+
+                                '</tr>'+
+                                '<tr>'+
+                                  '<td class="js-agent-name" style="padding-top:4px;color:#fbecd6"></td>'+
+                                '</tr>'+
+                                '<tr>'+
+                                  '<td class="js-agent-title"></td>'+
+                                '</tr>'+
+                               '<tr>'+
+                                '<td class="js-agent-offcname"></td>'+
+                               '</tr>'+
+                               '<tr>'+
+                                '<td class="js-agent-offcaddr"></td>'+
+                               '</tr>'+
+                                '<tr>'+
+                                  '<td class="js-agent-email" style="word-break: break-all;"></td>'+
+                                '</tr>'+
+                                '<tr>'+
+                                  '<td class="js-agent-phoneM"></td>'+
+                                '</tr>'+
+                                '<tr>'+
+                                  '<td><a class="js-website" href="" style="text-decoration:none;color:#ffffff"></a></td>'+
+                                '</tr>'+
+                                '<tr>'+
+                                  '<td height="20" style="padding-top:6px; text-align:center;"><a href="#" class="fburl" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[81d0ffb6-e809-46d4-a4dc-ee674156e996]facebook.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Facebook"  /></a><img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" /><a href="#" class="twitterurl" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[2b561e75-37a4-4c0f-a3b8-68ef9c268c80]twitter.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Twitter" /></a><img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" /><a href="#" class="instaurl"  target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[728c731d-f6eb-4c6f-93aa-9b34d3856bfd]instagram.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Instagram" /></a></td>'+
+                                '</tr>'+
+                            '</table>'+
+                          '</td>'+ 
+                        '</tr>'+
+                      '</table>'+
+                    '</td>'+            
+                    '<td width="400" align="center" style="color:#FFFFFF;">'+
+                      '<table border="0" cellpadding="0" cellspacing="0" width="100%">'+
+                        '<tr>'+
+                          '<td width="100%" align="center" style="color:#FFFFFF; font-size:12px;"><table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0"><tr><td class="js-big-image js-drop-zone" bgcolor="#DDD" width="100%" height="300" align="center" style="background:#DDDDDD;display:block;">Drop Image here</td></tr></table></td>' +
+                        '</tr>'+
+                      '</table>'+
                     '</td>'+
-                  '</tr>'+ 
-                    '</tbody>'+
-                  '</table>'+
-                '</td>'+
-              '</tr>'+
-            '</tbody>'+
-          '</table>'+
-        '</td>'+
-        '</tr>'+
+                  '</tr>'+
+                '</table>'+ 
+              '</td>' +
+            '</tr>'+
+          '</tbody>'+
+        '</table>'+
+      '</td>'+
+    '</tr>'+
+    '<tr>'+
+      '<td width="100%" style="padding-top:5px;padding-bottom:5px;">'+
+        '<table width="100%" cellpadding="0" cellspacing="0" border="0">'+
+          '<tbody>'+
+            '<tr>'+
+              '<td width="100%">'+
+                '<table cellpadding="0" cellspacing="0" border="0" width="600" bkcolor="#ffffff" style="background-color:#ffffff;">'+
+                  '<tr>'+
+                    '<td width="200" valign="top" style="vertical-align:top;padding-right: 6px;">'+
+                      '<table width="100%" cellpadding="0" cellspacing="0" border="0">'+
+                        '<tbody>'+
+                          '<tr>'+
+                            '<td style="vertical-align: top;" valign="top" width="100%">'+
+                              '<table border="0" width="100%" cellspacing="0" cellpadding="0">'+
+                                '<tbody>'+
+                                  '<tr>'+
+                                    '<td width="100%" align="center" style="color:#FFFFFF; font-size:12px;padding-bottom:5px"><table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0"><tr><td class="js-small-image js-drop-zone" bgcolor="#DDD" width="100%" height="150" align="center" style="background:#DDDDDD;display:block;">Drop Image here</td></tr></table></td>' +
+                                  '</tr>'+
+                                  '<tr>'+
+                                    '<td width="100%" align="center" style="color:#FFFFFF; font-size:12px;padding-bottom:5px"><table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0"><tr><td class="js-small-image js-drop-zone" bgcolor="#DDD" width="100%" height="150" align="center" style="background:#DDDDDD;display:block;">Drop Image here</td></tr></table></td>' +
+                                  '</tr>'+
+                                  '<tr>'+
+                                    '<td width="100%" align="center" style="color:#FFFFFF; font-size:12px;padding-bottom:5px"><table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0"><tr><td class="js-small-image js-drop-zone" bgcolor="#DDD" width="100%" height="150" align="center" style="background:#DDDDDD;display:block;">Drop Image here</td></tr></table></td>' +
+                                  '</tr>'+
+                                  '<tr>'+
+                                    '<td width="100%" align="center" style="color:#FFFFFF; font-size:12px;"><table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0"><tr><td class="js-small-image js-drop-zone" bgcolor="#DDD" width="100%" height="150" align="center" style="background:#DDDDDD;display:block;">Drop Image here</td></tr></table></td>' +
+                                  '</tr>'+
+                                '</tbody>'+
+                              '</table>'+
+                            '</td>'+
+                          '</tr>'+
+                        '</tbody>'+
+                      '</table>'+
+                    '</td>'+
+                    '<td width="400" valign="top" style="vertical-align:top;">'+
+                      '<table width="100%" cellpadding="0" cellspacing="0" border="0" style="font-family: &#39;Arial&#39;, &#39;Helvetica&#39;, &#39;sans-serif&#39;;">'+
+                        '<tbody>'+
+                          '<tr>'+
+                            '<td>'+
+                              '<span></span>'+
+                              '<img src="https://s3.amazonaws.com/gtsmedia/[c94f12c8-73e8-46f3-8309-f13d8009d0a0]just-listed.jpg" width="395"  />'+
+                            '</td>'+
+                          '</tr>'+
+                          '<tr>'+
+                            '<td width="100%" valign="top" style="vertical-align:top; padding:20px 20px 0 20px;font-family:Georgia, Times, serif; color:#501e2f; font-size:16px;"><p><span class="address"></span><br>'+
+                            '<span class="js-property-address2"></span></p>'+
+                            '</td>'+
+                          '</tr>'+
+                          '<tr>'+
+                            '<td  class="js-property-description" width="100%" valign="top" style="vertical-align:top; padding:10px 20px 5px 20px;font-family: &#39;Arial&#39;, &#39;Helvetica&#39;, &#39;sans-serif&#39;; color:#666666;line-height:20px">'+
+                            '</td>'+
+                          '</tr>'+
+                          '<tr>'+
+                            '<td class="bedrooms" style="color:#666666;font-weight:bold;padding-left: 20px;font-size:14px;padding-top:5px">'+
+                            '</td>'+
+                          '</tr>'+
+                          '<tr>'+
+                            '<td class="baths" style="color:#666666;font-weight:bold;padding-left: 20px;font-size:14px;">'+
+                            '</td>'+
+                          '</tr>'+
+                          '<tr>'+
+                            '<td class="sqft" style="color:#666666;font-weight:bold;padding-left: 20px;font-size:14px;">'+
+                            '</td>'+
+                          '</tr>'+
+                          '<tr>'+
+                            '<td class="built" style="color:#666666;font-weight:bold;padding-left: 20px;font-size:14px;">'+
+                            '</td>'+
+                          '</tr>'+
+                          '<tr>'+
+                          '<td style="padding-left: 20px;padding-top:15px;"><span style="font-size:11px;">OFFERED AT:</span><br /> <span class="price" style="font-size:20px; color:#501e2f;"></span>'+
+                        '</td>'+
+                      '</tr>'+
+                      '<tr>'+
+                        '<td style="font-size:10px;padding-left: 20px;padding-top:7px;" class="mls">'+
+                        '</td>'+
+                      '</tr>'+ 
+                        '</tbody>'+
+                      '</table>'+
+                    '</td>'+
+                  '</tr>'+
+                '</table>'+ 
+              '</td>' +
+            '</tr>'+
+          '</tbody>'+
+        '</table>'+
+      '</td>'+
+    '</tr>'+
         '<tr>'+
         '<td bgcolor="#501e2f" style="background-color:#501e2f;">'+
             '<table width="100%" cellpadding="0" cellspacing="0" border="0">'+
               '<tbody>'+
-                '<tr>'+
                   '<tr>'+
-                    '<td style="background-color: #501e2f; line-height: 30px; font-size: 30px;" bgcolor="#6d6e70" width="100%" height="30">'+
+                    '<td width="195" style="background-color: #501e2f; line-height: 30px; font-size: 30px;" bgcolor="#6d6e70" width="100%" height="30"></td>'+
+                     '<td width="5" style="background-color: #FFFFFF; line-height: 30px; font-size: 30px;" bgcolor="#FFFFFF" width="100%" height="30"></td>'+
+                      '<td width="395" style="background-color: #501e2f; line-height: 30px; font-size: 30px;" bgcolor="#6d6e70" width="100%" height="30"></td>'+
                     '</tr>'+
                   '</tbody>'+
             '</table>'+

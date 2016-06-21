@@ -88,7 +88,17 @@ var template = {
             ]
          }
       ]
-   }
+   },
+   {//page
+      "active":false,
+      "subsections":[
+         {
+            "title":"floorplan",
+            "layouts":false
+         }
+      ],
+      "name": "page"
+    }
   ],
    addData : function (generateBrochure, data) {
         var listingData = generateBrochure.listingData;
@@ -178,8 +188,13 @@ var template = {
         } else {
             el.remove();
         };
-        el = mainEl.find(".js-agent-name");
-        (data.AgentName != '' && data.AgentName != null) ? el.text(data.AgentName) : el.empty();
+        el = main.find($(".js-agent-name"));
+        el.empty();
+        if (agentData.AgentName != '' && el != undefined && agentData.AgentName != null) {
+            var url = (agentData.AgentUrl != '') ? agentData.AgentUrl : '#';
+            el.append(agentData.AgentName);
+            el.attr("href", url);
+        };
         el = mainEl.find(".js-agent-title");
         (data.AgentTitle != '' && data.AgentTitle != null) ? el.text(data.AgentTitle) : el.empty();
         el = mainEl.find(".js-agent-email");
@@ -314,7 +329,7 @@ var template = {
                               '<tr>' +
                                 '<td align="left" class="js-agent-photo" valign="bottom" width="100" style="padding-top:10px"></td>' +
                                 '<td class="left" align="left" valign="bottom" width="auto" style="padding-left:6px">' +
-                                    '<div class="js-agent-name" style="color: #000; font-size: 17px; font-weight: 600; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                    '<div><a class="js-agent-name" target="_blank" style="color: #000; font-size: 17px; font-weight: 600; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;text-decoration:none;"></a></div>' +
                                     '<div class="js-agent-title" style="color: #000; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
                                     '<div class="js-agent-phoneM" style="color: #000; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
                                     '<div class="js-agent-phoneO" style="color: #000; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
@@ -332,7 +347,7 @@ var template = {
                             '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
                               '<tr>' +
                                 '<td align="right" valign="bottom" width="auto" style="padding-right:6px">' +
-                                    '<div class="js-agent-name" style="font-size: 17px; font-weight: 600; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;"></div>' +
+                                    '<div><a class="js-agent-name" target="_blank" style="font-size: 17px; font-weight: 600; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;text-decoration:none;"></a></div>' +
                                     '<div class="js-agent-title" style=" font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;"></div>' +
                                     '<div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;"></div>' +
                                     '<div class="js-agent-phoneO" style="font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;color: #000;"></div>'+

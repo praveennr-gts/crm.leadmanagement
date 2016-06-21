@@ -6,8 +6,8 @@
     position: absolute;
     height: 100%;
     width: 100%;
-    border: 3px solid #00adee;
-    border-bottom: 30px solid #00adee;
+    border: 3px solid rgba(81, 159, 199,0.9);
+    border-bottom: 30px solid rgba(81, 159, 199,0.9);
     left: -3px;
     top: -3px;
     z-index: 2;
@@ -50,7 +50,7 @@
     text-align: center;
     font-family: helvetica,arial,sans-serif;
     font-size: 12px;
-    background-color: #00adee;
+    background-color: #519FC7;
     font-weight: bold;
     color: #FFF;
     padding: 10px;

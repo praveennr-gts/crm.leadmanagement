@@ -29,8 +29,7 @@
                         <div class="col-lg-8">
                             <div class="form-group">
                                 <label><strong>Reassign Lead</strong></label>
-                                <blockquote class="note" style="padding:5px">Description</blockquote>
-                              
+                                <blockquote class="note" style="padding:5px">Reassign the selected lead to an agent within the company. You could add comments to this re-assignment, and the comments will be included in the lead assignment notifications to the agent.</blockquote>                              
                             </div>
                         </div>
                         <div class="col-lg-4">
@@ -46,7 +45,7 @@
                         <div class="col-lg-8">
                             <div class="form-group">
                                 <label><strong>Forward Lead</strong></label>
-                                <blockquote class="note" style="padding:5px">Description...</blockquote>                                                        
+                                <blockquote class="note" style="padding:5px">Forward the selected lead to third party recipients. The notification email contains detailed lead information, including contact info, listing inquiry history, etc. </blockquote>                                                        
                                 <input type="text" id="email" style="display:inline-block; width:70%; margin-left:5px;" placeholder="enter recipient email" />
                             </div>
                         </div>
@@ -63,7 +62,7 @@
                         <div class="col-lg-8">
                             <div class="form-group">
                                 <label><strong>Delete Lead</strong></label>
-                                <blockquote class="note" style="padding:5px">Description</blockquote>                               
+                                <blockquote class="note" style="padding:5px">Delete the selected lead.<br/>Mark them as spammer if needed.</blockquote>                               
                                 <div style="margin-bottom:0 !important"><input type="checkbox" class="icheck" name="markAsSpam" value="Yes" /><label>Mark As Spam</label></div>
                             </div>
                         </div>

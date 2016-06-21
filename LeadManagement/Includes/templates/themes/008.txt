@@ -1,36 +1,37 @@
 <html>
    <head>
       <meta charset="utf-8">
-      <title>008</title>
+      <title>009</title>
       <link rel="stylesheet" type="text/css" href="../includes/templates/themes/style.css">
    </head>
    <body style="padding:0; margin:0;">
       <div class="js-main">
-         <table align="center" width="600" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif">
+         <table align="center" width="600" cellpadding="0" cellspacing="0">
             <tr>
                <td>
-                  <table theme="008" class="js-drop-zone" width="100%" cellpadding="0" cellspacing="0" style="background:#F9F8F6;font-family:Georgia, serif;color:#7B716F">
+                  <table theme="009" class="js-drop-zone" width="100%" cellpadding="0" cellspacing="0" style="background:#F9F8F6;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#7B716F">
                      <tr class="js-drop-item" draggable="true" style="background:#7B716F" >
                         <td style="padding:15px;">
                            <div class="js-editable-section editable-section" type="image-text">
-                              <table width="100%" cellpadding="0" cellspacing="0" style="background:#7B716F;color:#ffffff;font-family:Georgia, serif">
+                              <table width="100%" cellpadding="0" cellspacing="0" style="background:#7B716F;color:#ffffff">
                                  <tr>
-                                    <td valign="top" align="left" width="50%">
-                                       <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff; font-family:Georgia, serif;line-height:1.5">
+                                    <td align="left" width="50%" >
+                                       <table  width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
                                           <tr class="js-text-section">
                                              <td>
-                                                <p><span style="font-size:37px;">Jane Sample</span><br>
-                                                   <span style="font-size:18px;font-weight:italic">July 31, 2015</span>
+                                                <p> <span style="font-size:37px;">Jane Sample </span><br><br>
+                                                   <span style="font-size:20px;font-weight:italic">July 31, 2015
+                                                   </span>
                                                 </p>
                                              </td>
                                           </tr>
                                        </table>
                                     </td>
-                                    <td valign="top" width="50%">
+                                    <td width="50%">
                                        <table  width="100%" cellpadding="0" cellspacing="0">
                                           <tr class="js-image-section">
-                                             <td align="right">
-                                                <img src="https://xcelerate-us.s3.amazonaws.com/logos/bright/Warburg.png" width="160" />
+                                             <td  align="right">
+                                                <img src="https://xcelerate-us.s3.amazonaws.com/logos/bright/Warburg.png" width="200" />
                                              </td>
                                           </tr>
                                        </table>
@@ -40,28 +41,54 @@
                            </div>
                         </td>
                      </tr>
-                     <tr class="js-drop-item" draggable="true">
+                     <tr  class="js-drop-item" draggable="true">
                         <td valign="top">
-                           <div class="js-editable-section editable-section" type="image">
+                           <div class="js-editable-section editable-section" type="text">
                               <table width="100%" cellpadding="0" cellspacing="0">
-                                 <tr class="js-image-section">
-                                    <td>
-                                       <a href="javascript:void(0);" target="_blank">
-                                       <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/80.jpg" /></a>
+                                 <tr class="js-text-section">
+                                    <td style="padding:19px">
+                                       <p style="color:#7B716F"><span style="font-size:20px;"><b>Headline Goes Here</b></span><br /><br />
+                                       Introductory text goes here charming high floor apartment faces south over 51st Street,with beautiful East River views from both the living room and master bedroom. The elegant foyer welcomes with the warmth of prewar detail, beamed ceilings, moldings and hardwood floors. The foyer leads to a separate dining area with built-in cabinets and wine rack.</p>
                                     </td>
                                  </tr>
                               </table>
                            </div>
                         </td>
                      </tr>
+                     <tr>
+                        <td style="border-top:1px solid #D8C8C5;">
+                           <div>
+                              <table width="100%" cellpadding="0" cellspacing="0">
+                                 <tr>
+                                    <td>&nbsp;</td>
+                                 </tr>
+                              </table>
+                           </div>
+                        </td>
+                     </tr>
                      <tr class="js-drop-item" draggable="true">
-                        <td style="padding:20px; 20px; 20px; 20px">
-                           <div class="js-editable-section editable-section" type="text">
-                              <table width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1.5">
-                                 <tr class="js-text-section">
-                                    <td>
-                                       <p style="color:#88716F;font-size:15px">Introductory text goes here charming high floor apartment faces south over 51st Street, with beautiful East River views from both the living room and master bedroom. The elegant foyer welcomes with the warmth of prewar detail, beamed ceilings, moldings and hardwood floors. The foyer leads to a separate dining area with built-in cabinets and wine rack.
-                                       </p>
+                        <td>
+                           <div class="js-editable-section editable-section" type="image-text">
+                              <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
+                                 <tr>
+                                    <td align="left" width="60%" >
+                                       <table  width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
+                                       <tr class="js-image-section">
+                                             <td  align="right">
+                                                <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/90.jpg"/>
+                                             </td>
+                                          </tr>
+                                       </table>
+                                    </td>
+                                    <td width="40%">
+                                       <table  width="100%" cellpadding="0" cellspacing="0">
+                                          <tr class="js-text-section">
+                                             <td style="font-size:12px;padding-left: 5px;">
+                                                <p style="color:#7B716F"><span style="font-size:18px;"><b>Featured Story Title Goes Here</b></span><br />
+                                                This would be a featured story here.Emperorum ea dolo blabo.Icaborestis deres sed quatusdolupta con ex esciis experiaernamet rerumque vitemquaeodit ationse quodici ad elliadolorei umenien iteturia con revenisit aturectat. Ovit volorumetur? Qui cum quos disitate queeseque velenditis et omnis.Emperorum ea dolo blabo.Icaborestis deres sed quatusdolupta con ex esciis experia.Poresequatur? Facerov idestiumnobitio qui unt aut as dunt, numquaepe anduntur saperovid quasasimin et evenis sitatemquo.<br> <a href="#" style="color:#D8515C;text-decoration-color: #D8515C">READ MORE</a></p>
+                                             </td>
+                                          </tr>
+                                       </table>
                                     </td>
                                  </tr>
                               </table>
@@ -79,190 +106,37 @@
                            </div>
                         </td>
                      </tr>
-                     <tr class="js-drop-item" draggable="true">
+                     <tr>
                         <td style="border-top:1px solid #D8C8C5;">
-                           <div class="js-editable-section editable-section" type="image-text">
+                           <div>
                               <table width="100%" cellpadding="0" cellspacing="0">
                                  <tr>
-                                    <td valign="top" style="padding-top:20px">
-                                       <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
-                                          <tr class="js-image-section">
-                                             <td valign="top" width="65%" style="padding-left:20px">
-                                                <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/81.jpg" width="400" />
-                                             </td>
-                                          </tr>
-                                       </table>
-                                    </td>
-                                    <td width="35%" style="padding-top:20px">
-                                       <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family:Georgia, serif;line-height:1.5">
-                                          <tr class="js-text-section">
-                                             <td valign="top" style="padding-left:10px;padding-right:20px;line-height:18px">
-                                                <div style="text-align:left;color:#7B716F;font-weight:bold;font-size:20px;margin-bottom:10px;line-height:24px">
-                                                   Featured Story <br>Title Goes Here 
-                                                </div>
-                                                <div style="font-size:12px;color:#7B716F">This would be a featured story here. Emperorum ea dolo blabo.Icaborestis deres sed quatusdolupta con ex esciis experiaernamet rerumque vitemquaeodit ationse quodici ad elliadolorei umenien iteturia con revenisit aturectat. Ovit volorumetur? Qui cum quos disitate queeseque velenditis et omnis.Emperorum ea dolo blabo.Icaborestis deres sed quatusdolupta con ex esciis experia.Poresequatur? Facerov idestiumnobitio qui unt aut as dunt, numquaepe anduntur saperovid quasasimin et evenis sitatemquo.
-                                                   <span style="color:#D8515C;text-decoration:underline;font-size:10px;font-weight:bold;">READ MORE</span>
-                                                </div>
-                                             </td>
-                                          </tr>
-                                       </table>
-                                    </td>
+                                    <td>&nbsp;</td>
                                  </tr>
                               </table>
                            </div>
                         </td>
                      </tr>
                      <tr class="js-drop-item" draggable="true">
-                        <table width="600" cellpadding="0" cellspacing="0" style="margin-top:30px;background-color:#F9F8F6">
-                           <tr>
-                              <td valign="top">
-                                 <table align="left" cellspacing="0" cellpadding="0">
-                                    <tr class="js-drop-item" draggable="true">
-                                       <td valign="top" width="33%" style="padding-top:8px">
-                                          <div class="js-editable-section editable-section" type="image-text">
-                                             <table cellpadding="0" cellspacing="0">
-                                                <tr>
-                                                   <td valign="top" style="padding-left:20px">
-                                                      <table width="33%" cellpadding="0" cellspacing="0" style="color:#ffffff">
-                                                         <tr class="js-image-section">
-                                                            <td valign="top">
-                                                               <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/82.jpg"/>
-                                                            </td>
-                                                         </tr>
-                                                      </table>
-                                                   </td>
-                                                </tr>
-                                                <tr>
-                                                   <td style="padding-left:20px" width="33%">
-                                                      <table cellpadding="0" cellspacing="0" style="color:#ffffff;font-family:Georgia, serif;line-height:1.5">
-                                                         <tr class="js-text-section">
-                                                            <td style="color:#7B716F;font-size:14px;padding:0px 0px;width:33%;line-height:18px">
-                                                               <p><span style="text-align:left;color:#D8515C;font-weight:bold;">SMALL HEADING</span><br>Lorum ipsum luptas quiabor Udi bea nobit molorenullendant, ut unt inis eaquidquat quo enitis natque vollit.<br>
-                                                                  <span style="color:#D8515C;text-decoration:underline;font-size:10px;font-weight:bold">READ MORE</span>
-                                                               </p>
-                                                            </td>
-                                                         </tr>
-                                                      </table>
-                                                   </td>
-                                                </tr>
-                                             </table>
-                                          </div>
-                                       </td>
-                                    </tr>
-                                 </table>
-                              </td>
-                              <td style="padding-bottom:20px">
-                                 <table width="100%" cellpadding="0" cellspacing="0">
-                                    <tr>
-                                       <td valign="top" width="33%" style="padding-top:8px">
-                                          <div class="js-editable-section editable-section" type="image-text">
-                                             <table cellpadding="0" cellspacing="0">
-                                                <tr class="js-image-section">
-                                                   <td>
-                                                      <table width="100%" cellpadding="0" cellspacing="0">
-                                                         <tr>
-                                                            <td style="padding-left:20px">
-                                                               <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
-                                                                  <tr>
-                                                                     <td align="left">
-                                                                        <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/83.jpg" />
-                                                                     </td>
-                                                                  </tr>
-                                                               </table>
-                                                            </td>
-                                                         </tr>
-                                                         <tr>
-                                                            <td style="padding-left:20px">
-                                                               <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family:Georgia, serif;line-height:1.5">
-                                                                  <tr class="js-text-section">
-                                                                     <td style="color:#7B716F;font-size:14px;padding:20px 0px 0px 0px;line-height:18px">
-                                                                        <p><span style="text-align:left;color:#D8515C;font-weight:bold;">SMALL HEADING</span><br>Lorum ipsum luptas reroommoluptas essenim quiabor Udi bea nobit molorenullendant, ut unt inis eaquidquat quo enitis natque vollit.<br>
-                                                                           <span style="color:#D8515C;text-decoration:underline;font-size:10px;font-weight:bold">READ MORE</span>
-                                                                        </p>
-                                                                     </td>
-                                                                  </tr>
-                                                               </table>
-                                                            </td>
-                                                         </tr>
-                                                      </table>
-                                                   </td>
-                                                </tr>
-                                             </table>
-                                          </div>
-                                       </td>
-                                    </tr>
-                                 </table>
-                              </td>
-                              <td style="padding-bottom:20px">
-                                 <table width="100%" cellpadding="0" cellspacing="0">
-                                    <tr>
-                                       <td valign="top" width="33%" style="padding-top:8px">
-                                          <div class="js-editable-section editable-section" type="image-text">
-                                             <table cellpadding="0" cellspacing="0">
-                                                <tr class="js-image-section">
-                                                   <td>
-                                                      <table width="100%" cellpadding="0" cellspacing="0">
-                                                         <tr>
-                                                            <td style="padding-left:20px">
-                                                               <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
-                                                                  <tr>
-                                                                     <td align="left">
-                                                                        <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/84.jpg" />
-                                                                     </td>
-                                                                  </tr>
-                                                               </table>
-                                                            </td>
-                                                         </tr>
-                                                         <tr>
-                                                            <td style="padding-left:20px">
-                                                               <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family:Georgia, serif;line-height:1.5">
-                                                                  <tr class="js-text-section">
-                                                                     <td style="color:#7B716F;font-size:14px;padding:20px 0px 0px 0px;line-height:18px">
-                                                                        <p><span style="text-align:left;color:#D8515C;font-weight:bold;">SMALL HEADING</span><br>Lorum ipsum luptas reroommoluptas essenim quiabor Udi bea nobit molorenullendant, ut unt inis eaquidquat quo enitis natque vollit.<br>
-                                                                           <span style="color:#D8515C;text-decoration:underline;font-size:10px;font-weight:bold">READ MORE</span>
-                                                                        </p>
-                                                                     </td>
-                                                                  </tr>
-                                                               </table>
-                                                            </td>
-                                                         </tr>
-                                                      </table>
-                                                   </td>
-                                                </tr>
-                                             </table>
-                                          </div>
-                                       </td>
-                                    </tr>
-                                 </table>
-                              </td>
-                           </tr>
-                        </table>
-                        </td>
-                     </tr>
-                     <tr class="js-drop-item" draggable="true">
-                        <td style="border-top:1px solid #D8C8C5;">
+                        <td>
                            <div class="js-editable-section editable-section" type="image-text">
-                              <table width="100%" cellpadding="0" cellspacing="0" style="background-color:background-color:#F9F8F6">
-                                 <tr class="js-text-section">
-                                    <td width="35%" style="padding-top:20px">
-                                       <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family:Georgia, serif;line-height:1.5">
-                                          <tr>
-                                             <td valign="top" style="padding-left:20px;padding-right:10px;line-height:18px">
-                                                <p style="text-align:left;color:#7B716F;font-weight:bold;font-size:23px;margin-bottom:0px;line-height:24px">
-                                                   Featured Story <br>Title Goes Here
-                                                </p>
-                                                <p style="font-size:14px;color:#7B716F">This would be a featured story here. Emperorum ea dolo blabo.Icaborestis deres sed quatusdolupta con ex esciis experiaernamet rerumque vitemquaeodit ationse quodici ad elliadolorei umenien iteturia con revenisit aturectat. Ovit volorumetur? Qui cum quos disitate queeseque velenditis et omnis.Emperorum ea dolo blabo.Icaborestis deres sed quatusdolupta con ex esciis experia.Poresequatur? Facerov idestiumnobitio qui unt aut as dunt, numquaepe anduntur saperovid quasasimin et evenis sitatemquo.<br>
-                                                   <span style="color:#D8515C;text-decoration:underline;font-size:10px;font-weight:bold">READ MORE</span>
-                                                </p>
+                              <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
+                                 <tr>
+                                    <td width="40%">
+                                       <table  width="100%" cellpadding="0" cellspacing="0">
+                                          <tr class="js-text-section">
+                                             <td style="font-size:12px">
+                                                <p style="color:#7B716F"><span style="font-size:18px;"><b>Featured Story Title Goes Here</b></span><br /><br />
+                                                This would be a featured story here.Emperorum ea dolo blabo.Icaborestis deres sed quatusdolupta con ex esciis experiaernamet rerumque vitemquaeodit ationse quodici ad elliadolorei umenien iteturia con revenisit aturectat. Ovit volorumetur? Qui cum quos disitate queeseque velenditis et omnis.Emperorum ea dolo blabo.Icaborestis deres sed quatusdolupta con ex esciis experia.Poresequatur? Facerov idestiumnobitio qui unt aut as dunt, numquaepe anduntur saperovid quasasimin et evenis sitatemquo.<br> <a href="#" style="color:#D8515C;text-decoration-color: #D8515C">READ MORE</a></p>
                                              </td>
-                                             <td valign="top" style="padding-top:10px">
-                                                <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
-                                                   <tr class="js-image-section">
-                                                      <td valign="top" width="65%" style="padding-left:20px;padding-right:20px">
-                                                         <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/85.jpg" width="400" />
-                                                      </td>
-                                                   </tr>
-                                                </table>
+                                          </tr>
+                                       </table>
+                                    </td>
+                                    <td align="left" width="60%" style="padding-left: 5px;">
+                                       <table  width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
+                                       <tr class="js-image-section">
+                                             <td  align="right">
+                                                <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/91.jpg"/>
                                              </td>
                                           </tr>
                                        </table>
@@ -272,34 +146,101 @@
                            </div>
                         </td>
                      </tr>
+                     <tr>
+                        <td>
+                           <div>
+                              <table width="100%" cellpadding="0" cellspacing="0">
+                                 <tr>
+                                    <td>&nbsp;</td>
+                                 </tr>
+                              </table>
+                           </div>
+                        </td>
+                     </tr>
+                     <tr>
+                        <td style="border-top:1px solid #D8C8C5;">
+                           <div>
+                              <table width="100%" cellpadding="0" cellspacing="0">
+                                 <tr>
+                                    <td>&nbsp;</td>
+                                 </tr>
+                              </table>
+                           </div>
+                        </td>
+                     </tr>
                      <tr class="js-drop-item" draggable="true">
-                        <td style="border-bottom:1px solid #F9F8F6;padding-top:30px">
-                           <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#F9F8F6">
+                        <td>
+                           <div class="js-editable-section editable-section" type="image-text">
+                              <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
+                                 <tr>
+                                 <td width="40%">
+                                       <table  width="100%" cellpadding="0" cellspacing="0">
+                                          <tr class="js-image-section">
+                                             <td  align="left">
+                                                <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/92.jpg"/>
+                                             </td>
+                                          </tr>
+                                       </table>
+                                    </td>
+                                    <td align="left" width="60%" >
+                                       <table  width="100%" cellpadding="0" cellspacing="0" style="color:#7B716F">
+                                          <tr class="js-text-section">
+                                             <td>
+                                                <p><span style="color:#D8515C;font-size:15px">SMALL HEADING</span><br /> Lorum ipsum luptas reroommoluptas essenim quiabor Udi bea nobit molorenullendant, ut unt inis eaquidquat quo enitis natque vollit.<br><a href="#" style="color:#D8515C;text-decoration-color: #D8515C">READ MORE</a>
+                                                </p>
+                                             </td>
+                                          </tr>
+                                       </table>
+                                    </td>                                    
+                                 </tr>
+                              </table>
+                           </div>
+                        </td>
+                     </tr>
+                     <tr>
+                        <td>
+                           <div>
+                              <table width="100%" cellpadding="0" cellspacing="0">
+                                 <tr>
+                                    <td>&nbsp;</td>
+                                 </tr>
+                              </table>
+                           </div>
+                        </td>
+                     </tr>
+                     <tr>
+                        <td>
+                           <table width="100%" cellpadding="0" cellspacing="0">
                               <tr>
-                                 <td style="padding-left:20px" style="line-height:18px">
-                                    <table width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1.5">
-                                       <tr class="js-text-section">
-                                          <td valign="middle" width="60%" align="left">
+                                 <td width="60%">
+                                    <table align="left" width="100%" cellpadding="0" cellspacing="0">
+                                       <tr>
+                                          <td valign="middle" align="left">
                                              <p style="font-size:10px;color:#7B716F;">Warburg Realty Partnership LTD, as the Exclusive Agent, represents the seller of this property. All information in this document is from sources deemed reliable but is subject to errors, omissions, or changes without prior notice. No representation is made as to the accuracy of any information, including, without limitation, any description,amenities, floor plans, measurements or square footage. All information should be independently confirmed and any reliance is solely at buyer&#39;s own risk. Real estate brokers and salespeople affiliated with Warburg Realty are independent contractors and are not employees of Warburg Realty. Equal Housing Opportunity.</p>
                                           </td>
                                        </tr>
                                     </table>
                                  </td>
-                                 <td width="5%">&nbsp;</td>
-                                 <td valign="top" width="35%" style="line-height:20px">
-                                    <div class="js-editable-section editable-section" type="text">
-                                       <table width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1.5">
-                                          <tr class="js-text-section">
-                                             <td align="left" style="line-height:20px">
-                                                <p><span style="color:#D8515C;font-size:15px"><b>Jane Sample</b></span><br>
-                                                   <span style="color:#7B716F;font-size:12px">LIC. ASSOC. REAL ESTATE BROKER<br>
-                                                   212.439.4535<br>
-                                                   <span style="color:#D8515C">JSample@warburgrealty.com</span></span>
-                                                </p>
-                                             </td>
-                                          </tr>
-                                       </table>
-                                    </div>
+                                 <td width="35%" valign="top" style="padding-left:18px">
+                                    <table  width="100%" cellpadding="0" cellspacing="0">
+                                       <tr class="js-drop-item" draggable="true">
+                                          <td>
+                                             <div class="js-editable-section editable-section" type="text">
+                                                <table  width="100%" cellpadding="0" cellspacing="0">
+                                                   <tr class="js-text-section">
+                                                      <td align="left">
+                                                         <p><span style="color:#D8515C;font-size:15px"><b>Jane Sample</b></span><br>
+                                                            <span style="color:#7B716F;font-size:12px">LIC. ASSOC. REAL ESTATE BROKER<br>
+                                                            212.439.4535<br>
+                                                            <span style="color:#D8515C">JSample@warburgrealty.com</span></span>
+                                                         </p>
+                                                      </td>
+                                                   </tr>
+                                                </table>
+                                             </div>
+                                          </td>
+                                       </tr>
+                                    </table>
                                  </td>
                               </tr>
                            </table>
@@ -312,4 +253,3 @@
       </div>
    </body>
 </html>
-

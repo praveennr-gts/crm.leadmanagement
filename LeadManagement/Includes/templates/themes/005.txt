@@ -1,359 +1,262 @@
-<html>
-   <head>
-      <meta charset="utf-8">
-      <title>005</title>
-      <link rel="stylesheet" type="text/css" href="../includes/templates/themes/style.css">
-   </head>
-   <body style="padding:0; margin:0;">
-      <div class="js-main">
-         <table align="center" width="600" cellpadding="0" cellspacing="0">
-            <tr>
-               <td>
-                  <table theme="005" class="js-drop-zone" width="100%" cellpadding="0" cellspacing="0" style="background:#F9F8F6;font-family:Georgia, serif;color:#7B716F">
-                     <tr class="js-drop-item" draggable="true" style="background:#7B716F" >
-                        <td style="padding:15px;">
-                           <div class="js-editable-section editable-section" type="image-text">
-                              <table width="100%" cellpadding="0" cellspacing="0" style="background:#7B716F;color:#ffffff">
-                                 <tr>
-                                    <td align="left" width="50%" >
-                                       <table  width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family:Georgia, serif;line-height:1.5">
-                                          <tr class="js-text-section">
-                                             <td>
-                                                <p> <span style="font-size:37px;">Camille Duvall </span><br>
-                                                   <span style="font-size:20px;font-style:italic">Sales Director, Flatiron<br>
-                                                   Winter 2016</span>
-                                                </p>
-                                             </td>
-                                          </tr>
-                                       </table>
-                                    </td>
-                                    <td width="50%">
-                                       <table  width="100%" cellpadding="0" cellspacing="0">
-                                          <tr class="js-image-section">
-                                             <td  align="right">
-                                                <img src="https://xcelerate-us.s3.amazonaws.com/logos/bright/Warburg.png" width="200" />
-                                             </td>
-                                          </tr>
-                                       </table>
-                                    </td>
-                                 </tr>
-                              </table>
-                           </div>
-                        </td>
-                     </tr>
-                     <tr  class="js-drop-item" draggable="true">
-                        <td valign="top">
-                           <div class="js-editable-section editable-section" type="image">
-                              <table width="100%" cellpadding="0" cellspacing="0">
-                                 <tr class="js-image-section">
-                                    <td>
-                                       <a href="javascript:void(0);" target="_blank">
-                                       <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/50.jpg" /></a>
-                                    </td>
-                                 </tr>
-                              </table>
-                           </div>
-                        </td>
-                     </tr>
-                     <tr class="js-drop-item" draggable="true">
-                        <td valign="top" style="padding-top:15px">
-                           <div class="js-editable-section editable-section" type="text">
-                              <table width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1.5">
-                                 <tr class="js-text-section">
-                                    <td>
-                                       <p style="color:#7B716F"><b>It has been an amazing first year in my new role as Sales Director at Warburg&#39;s new Flatiron location. My position allows me to provide you with an even higher level of service, backed by a team of the city&#39;s most talented brokers.</b><br><br>
-                                          2015 was record year for our office, Rebecca Edwardson&#39;s $21M sale of Lauren Bacall&#39;s apartment in the famed Dakota and Miles Chapin&#39;s $29M sale in the new Carlton House were just a couple of our top deals.<br><br>
-                                          Looking at the real estate world with fresh eyes, we have joined forces with MetaProp NYC, one the world&#39;s first real estate tech accelerator programs. It&#39;s incredible to be even small a part of the RE Tech innovation wave.<br><br>
-                                          And last but not least - I want offer my sincerest appreciation to my customers for helping me become the #4 ranked top broker at Warburg Realty in 2015. Thank You!
-                                       </p>
-                                    </td>
-                                 </tr>
-                              </table>
-                           </div>
-                        </td>
-                     </tr>
-                     <tr>
-                        <td>
-                           <div>
-                              <table width="100%" cellpadding="0" cellspacing="0">
-                                 <tr>
-                                    <td>&nbsp;</td>
-                                 </tr>
-                              </table>
-                           </div>
-                        </td>
-                     </tr>
-                     <tr class="js-drop-item" draggable="true">
-                        <td style="border-bottom:1px solid #D8C8C5;border-top:1px solid #D8C8C5;padding-bottom: 8px;">
-                           <div class="js-editable-section editable-section" type="image-text">
-                              <table width="100%" cellpadding="0" cellspacing="0">
-                                 <tr>
-                                    <td valign="top">
-                                       <table  width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
-                                          <tr class="js-image-section">
-                                             <td valign="top" width="65%">
-                                                <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/51.jpg" width="400" />
-                                             </td>
-                                          </tr>
-                                       </table>
-                                    </td>
-                                    <td width="35%">
-                                       <table  width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family:Georgia, serif;">
-                                          <tr class="js-text-section">
-                                             <td>
-                                                <p style="text-align:center;color:#D8515C;font-weight:bold;font-size:31px;">
-                                                   Rebecca Edwardson sells Dakota Apartment
-                                                </p>
-                                                <span style="font-size:13px;color:#7B716F;line-height:1.5">The grand apartment at the landmark Dakota where Lauren Bacall called home for more than half a century,filling its nine commodious rooms with an eclectic mix of artwork, antiques and countless mementos, many of them from her fabled Hollywood career, sold for $21,000,000 and was the most expensive closed sale in the 4th week of November according to city records.<br>
-                                                <a href="#"><span style="color:#4A21FB">READ MORE</span></a></span>
-                                             </td>
-                                          </tr>
-                                       </table>
-                                    </td>
-                                 </tr>
-                              </table>
-                           </div>
-                        </td>
-                     </tr>
-                     <tr>
-                        <td>
-                           <div>
-                              <table width="100%" cellpadding="0" cellspacing="0">
-                                 <tr>
-                                    <td>&nbsp;</td>
-                                 </tr>
-                              </table>
-                           </div>
-                        </td>
-                     </tr>
-                     <tr>
-                        <td>
-                           <table width="100%" cellpadding="0" cellspacing="0" style="border:5px solid #D8C8C5">
-                              <tr>
-                                 <td valign="top" width="33%" style="border-right:5px solid #D8C8C5;padding-top:8px">
-                                    <table width="100%" cellpadding="0" cellspacing="0">
-                                       <tr class="js-drop-item" draggable="true">
-                                          <td>
-                                             <div class="js-editable-section editable-section" type="image-text">
-                                                <table width="100%" cellpadding="0" cellspacing="0">
-                                                   <tr>
-                                                      <td>
-                                                         <table  width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
-                                                            <tr class="js-image-section">
-                                                               <td align="center">
-                                                                  <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/52.jpg">
-                                                               </td>
-                                                            </tr>
-                                                         </table>
-                                                      </td>
-                                                   </tr>
-                                                   <tr>
-                                                      <td valign="top" style="padding-top:15px">
-                                                         <table width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1.5">
-                                                            <tr class="js-text-section">
-                                                               <td>
-                                                                  <p style="text-align:center;color:#D8515C;font-weight:bold;">New Development:<br>
-                                                                     315 Seventh Avenue
-                                                                  </p>
-                                                                  <p  style="color:#7B716F;font-size:14px;padding:0px 5px">
-                                                                     Joel Moss, lead agent for our new development at 315 Seventh Avenue, introduces Penthouse A/B, a stunning corner duplex partment with a 552SF private terrace and open, unobstructed views facing west to the Hudson River and beyond to New Jersey. Listed for $3,500,000.<br /><br />
-                                                                     Join us at this special property for a unique Vodka Vault tasting event, Feb. 25th 6-8pm. RSVP to <a href="mailto:events@warburgrealty.com">events@warburgrealty.com</a> <br>
-                                                                     <a href="#"><span style="color:#4A21FB">READ MORE</span></a>
-                                                                  </p>
-                                                               </td>
-                                                            </tr>
-                                                         </table>
-                                                      </td>
-                                                   </tr>
-                                                </table>
-                                             </div>
-                                          </td>
-                                       </tr>
-                                    </table>
-                                 </td>
-                                 <td valign="top" width="33%" style="border-right:5px solid #D8C8C5;padding-top:8px">
-                                    <table width="100%" cellpadding="0" cellspacing="0">
-                                       <tr class="js-drop-item" draggable="true">
-                                          <td>
-                                             <div class="js-editable-section editable-section" type="image-text">
-                                                <table width="100%" cellpadding="0" cellspacing="0">
-                                                   <tr>
-                                                      <td>
-                                                         <table  width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
-                                                            <tr class="js-image-section">
-                                                               <td align="center">
-                                                                  <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/53.jpg">
-                                                               </td>
-                                                            </tr>
-                                                         </table>
-                                                      </td>
-                                                   </tr>
-                                                   <tr>
-                                                      <td valign="top" style="padding-top:15px">
-                                                         <table  width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1.5">
-                                                            <tr class="js-text-section">
-                                                               <td>
-                                                                  <p style="text-align:center;color:#D8515C;font-weight:bold;">WARBURG Moves to Flatiron</p>
-                                                                  <p  style="color:#7B716F;font-size:14px;padding:0px 5px">
-                                                                     This June Warburg moved into our new Flatiron office designed by Ryan Fitzgerald. Stop by and take a look, it&#39;s gorgeous. With my back ground in professional sports I am in love our new nabe&#39;s gym scene.
-                                                                     <br /><br />
-                                                                     Shadowbox is where you can find me most Wednesday mornings,I&#39;m a huge fan of Olivia Amato&#39;s classes. 7 rounds with a 150 lb heavy bag is a real work out!<br>
-                                                                     <a href="#"><span style="color:#4A21FB">READ MORE</span></a>
-                                                                  </p>
-                                                               </td>
-                                                            </tr>
-                                                         </table>
-                                                      </td>
-                                                   </tr>
-                                                </table>
-                                             </div>
-                                          </td>
-                                       </tr>
-                                    </table>
-                                 </td>
-                                 <td valign="top" width="33%" style="border-right:5px solid #D8C8C5;padding-top:8px">
-                                    <table  width="100%" cellpadding="0" cellspacing="0">
-                                       <tr class="js-drop-item" draggable="true">
-                                          <td>
-                                             <div class="js-editable-section editable-section" type="image-text">
-                                                <table width="100%" cellpadding="0" cellspacing="0">
-                                                   <tr>
-                                                      <td>
-                                                         <table  width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
-                                                            <tr class="js-image-section">
-                                                               <td align="center">
-                                                                  <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/54.jpg">
-                                                               </td>
-                                                            </tr>
-                                                         </table>
-                                                      </td>
-                                                   </tr>
-                                                   <tr>
-                                                      <td valign="top" style="padding-top:15px">
-                                                         <table width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1.5">
-                                                            <tr class="js-text-section">
-                                                               <td>
-                                                                  <p style="text-align:center;color:#D8515C;font-weight:bold;">Partnering with MetaProp</p>
-                                                                  <p style="color:#7B716F;font-size:14px;padding:0px 5px">
-                                                                     MetaProp NYC, co-founded by Warburg&#39;s Clelia Peters, held their first Demo Day on January 26th at Silverstein&#39;s 7 WTC.<br /><br />
-                                                                     The five select startup companies to complete the 2015/2016 RETech Accelerator program presented their innovative businesses to a full house. Richard Mack of Mack Real Estate Group was the guest speaker.<br>
-                                                                     <a href="#"><span style="color:#4A21FB">READ MORE</span></a>
-                                                                  </p>
-                                                               </td>
-                                                            </tr>
-                                                         </table>
-                                                      </td>
-                                                   </tr>
-                                                </table>
-                                             </div>
-                                          </td>
-                                       </tr>
-                                    </table>
-                                 </td>
-                              </tr>
-                           </table>
-                        </td>
-                     </tr>
+﻿<html>
 
-                     <tr>
-                        <td>
-                           <div>
-                              <table width="100%" cellpadding="0" cellspacing="0">
-                                 <tr>
-                                    <td>&nbsp;</td>
-                                 </tr>
-                              </table>
-                           </div>
-                        </td>
-                     </tr>
-                     <tr class="js-drop-item" draggable="true">
-                        <td valign="top" style="border-bottom:1px solid #D8C8C5;border-top:1px solid #D8C8C5;">
-                           <div class="js-editable-section editable-section" type="text">
-                              <table width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1.5">
-                                 <tr class="js-text-section">
-                                    <td style="color:#7B716F;font-size:14px;padding:20px 5px; 0px; 5px">
-                                       <p style="color:#D8515C;text-align:center;font-size:20px"><b>150 Charles Street<br>
-                                          Apartment M-9</b>
-                                       </p>
-                                       <p>One of my personal favorite listings is this stunning modern townhouse that offers the best of both worlds,
-                                          privacy and luxurious amenities.<br /><br />
-                                          As a grandly proportioned space, it features 25-feet of south-facing exposures coupled with all the services
-                                          and amenities of one the most talked about new luxury condominium projects in the West Village in
-                                          decades. Listed for $10,995,000. Contact me for a private viewing.<br><br>
-                                          <b>Click on the image for a virtual 3D tour of this spectacular home</b><br><br>
-                                          <a href="#"><span style="color:#4A21FB">READ MORE</span></a>
-                                       </p>
-                                    </td>
-                                 </tr>
-                              </table>
-                           </div>
-                        </td>
-                     </tr>
-                     <tr>
-                        <td>
-                           <div>
-                              <table width="100%" cellpadding="0" cellspacing="0">
-                                 <tr>
-                                    <td>&nbsp;</td>
-                                 </tr>
-                              </table>
-                           </div>
-                        </td>
-                     </tr>
-                     <tr class="js-drop-item" draggable="true">
-                        <td style="border-bottom:1px solid #D8C8C5;padding-bottom:8px">
-                           <div class="js-editable-section editable-section" type="image">
-                              <table width="100%" cellpadding="0" cellspacing="0">
-                                 <tr class="js-image-section">
-                                    <td><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/55.jpg" width="400"></td>
-                                 </tr>
-                              </table>
-                           </div>
-                        </td>
-                     </tr>
-                     <tr>
-                        <td valign="top" style="border-bottom:1px solid #F9F8F6;padding-top:20px">
-                           <table width="100%" cellpadding="0" cellspacing="0">
-                              <tr>
-                                 <td width="60%">
-                                    <table align="left" width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1.5">
-                                       <tr>
-                                          <td valign="middle" align="left">
-                                             <p style="font-size:10px;color:#7B716F;">Warburg Realty Partnership LTD, as the Exclusive Agent, represents the seller of this property. All information in this document is from sources deemed reliable but is subject to errors, omissions, or changes without prior notice. No representation is made as to the accuracy of any information, including, without limitation, any description,amenities, floor plans, measurements or square footage. All information should be independently confirmed and any reliance is solely at buyer&#39;s own risk. Real estate brokers and salespeople affiliated with Warburg Realty are independent contractors and are not employees of Warburg Realty. Equal Housing Opportunity.</p>
-                                          </td>
-                                       </tr>
+<head>
+    <meta charset="utf-8">
+    <title>013</title>
+    <link rel="stylesheet" type="text/css" href="../includes/templates/themes/style.css">
+</head>
+
+<body style="padding:0; margin:0;">
+    <div class="js-main">
+        <table style="padding:0; margin:0; min-height:100%;" align="center" bgcolor="#e3e3e3" border="0" cellpadding="0" cellspacing="0" width="100%">
+            <tr>
+                <td align="center">
+                    <table theme="013" class="js-drop-zone" align="center" bgcolor="#ffffff" border="0" cellpadding="0" cellspacing="0" width="600">
+                        <!-- logo -->
+                        <tr class="js-drop-item" draggable="true">
+                            <td>
+                                <div class="js-editable-section editable-section" type="image">
+                                    <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                        <tr>
+                                            <td style="padding:30px; text-align:center;">
+                                                <a href="javascript:void(0);" target="_blank"><img border="0" width="180" height="62" src="https://xcelerate-us.s3.amazonaws.com/logos/dark/sircorp.png"> </a>
+                                            </td>
+                                        </tr>
                                     </table>
-                                 </td>
-                                 <td width="35%" valign="top" style="padding-left:18px">
-                                    <table  width="100%" cellpadding="0" cellspacing="0">
-                                       <tr class="js-drop-item" draggable="true">
-                                          <td>
-                                             <div class="js-editable-section editable-section" type="text">
-                                                <table  width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1.5">
-                                                   <tr class="js-text-section">
-                                                      <td align="left">
-                                                         <p><span style="color:#D8515C;font-size:15px"><b>Camille Duvall</b></span><br>
-                                                            <span style="color:#7B716F;font-size:12px">DIRECTOR OF SALES, FLATIRON<br>
-                                                            LIC. ASSOC. REAL ESTATE BROKER, NYRS<br>
-                                                            212.300.1833<br>
-                                                            cduvall-hero<span style="color:#D8515C">@warburgrealty.com</span></span>
-                                                         </p>
-                                                      </td>
-                                                   </tr>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- header subsection -->
+                        <tr class="js-drop-item" draggable="true">
+                            <td>
+                                <div class="js-editable-section editable-section" type="text">
+                                    <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                                        <tr>
+                                            <td width="100%" align="right" style="color: #555555; font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px; padding-right: 30px;">
+                                                <strong>May 2016</strong><br />
+                                                <em>Compliments of Sotheby's International Realty</em>
+                                                <br>
+                                                <br>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- image section -->
+                        <tr class="js-drop-item" draggable="true">
+                            <td>
+                                <div class="js-editable-section editable-section" type="image">
+                                    <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                                        <tr>
+                                            <td>
+                                                <a href="" target="_blank">
+                                                    <img alt="" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/130.jpg" width="600">
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </td>
+                        </tr>
+                        <!-- content-->
+                        <tr class="js-drop-item" draggable="true">
+                            <td valign="top" align="center">
+                                <div class="js-editable-section editable-section" type="text">
+                                    <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
+                                        <tr>
+                                            <td align="left" style="color: #555555; font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px; padding-top: 30px;">
+                                                <div><span style="color:#002349"><strong><span style="font-family:times new roman,times,serif; font-size:18px">Explore the May Issue</span> </strong> </span></div>
+
+                                                <div><span style="color:#555555; font-family:arial,helvetica,sans-serif; font-size:12px">Enjoy exclusive content from our luxury magazine in <a target="_blank" href="">print</a>, <a href="">online</a> or on your <a href="" target="_blank">iPad</a> or <a target="_blank" href="">Android</a> tablet. </span></div>
+
+                                                <div><span style="color:#555555; font-family:arial,helvetica,sans-serif; font-size:12px"><em>Compliments of&nbsp;Sotheby's International Realty</em> </span></div>
+                                                <br>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr class="js-drop-item" draggable="true">
+                            <td>
+                                <div class="js-editable-section editable-section" type="image-text" layout="vertical">
+                                    <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
+                                        <!-- first image -->
+                                        <tr>
+                                            <td align="center">
+                                                <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                                    <tr class="js-image-section">
+                                                        <td>
+                                                            <a target="_blank" href="http://www.sothebys.com/en/news-video/blogs/all-blogs/sotheby-s-magazine--december---january-2016/2015/11/michael-smith-a-curated-life-interview.html">
+                                                                <img alt="" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/131.jpg" width="540" height="140">
+                                                            </a>
+                                                        </td>
+                                                    </tr>
                                                 </table>
-                                             </div>
-                                          </td>
-                                       </tr>
+                                            </td>
+                                        </tr>
+                                        <!-- first article -->
+                                        <tr class="js-text-section">
+                                            <td align="left" style="color: #555555; font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px; padding-top:10px; padding-bottom: 40px;">
+                                                <div><span style="color: #002349;"><strong><span style="font-family: 'times new roman', times, serif; font-size: 18px;">Nayatt Point Waterfront</span> </strong>
+                                                    </span>
+                                                </div>
+                                                <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;">Elegantly understated newly-built shingle-style on Narragansett Bay. State-of-the-art with turn-of-the-century craftsmanship and detail including mahogany doors...</span></div>
+                                                <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;"><em><a target="_blank" href="http://www.sothebys.com/en/news-video/blogs/all-blogs/sotheby-s-magazine--december---january-2016/2015/11/michael-smith-a-curated-life-interview.html">Read Full Article &gt;&gt;</a> </em> </span></div>
+                                            </td>
+                                        </tr>
                                     </table>
-                                 </td>
-                              </tr>
-                           </table>
-                        </td>
-                     </tr>
-                  </table>
-               </td>
+                                </div>
+                            </td>
+                        <tr>
+
+                        <tr class="js-drop-item" draggable="true">
+                            <td>
+                                <div class="js-editable-section editable-section" type="image-text" layout="vertical">
+                                    <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
+                                        <!-- first image -->
+                                        <tr class="js-image-section">
+                                            <td>
+                                                <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                                    <tr>
+                                                        <td>
+                                                            <a target="_blank" href="http://www.sothebys.com/en/news-video/blogs/all-blogs/sotheby-s-magazine--december---january-2016/2015/11/extraordinary-properties-wine-cellars.html">
+                                                                <img alt="" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/132.jpg" width="540" height="140">
+                                                            </a>
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                        <!-- first article -->
+                                        <tr class="js-text-section">
+                                            <td align="left" style="color: #555555; font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px; padding-top:10px; padding-bottom: 40px;">
+                                                <div><span style="color: #002349;"><strong><span style="font-family: 'times new roman', times, serif; font-size: 18px;">La Lune di Miel</span> </strong>
+                                                    </span>
+                                                </div>
+                                                <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;">Well-appointed Tudor is an inspired reflection of sister chateau in France. Offers significant character with stained glass windows, rough-hewn beams and oakwood...</span></div>
+                                                <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;"><em><a target="_blank" href="http://www.sothebys.com/en/news-video/blogs/all-blogs/sotheby-s-magazine--december---january-2016/2015/11/extraordinary-properties-wine-cellars.html">Read Full Article &gt;&gt;</a> </em> </span></div>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </td>
+                        <tr>
+
+                        <tr class="js-drop-item" draggable="true">
+                            <td>
+                                <div class="js-editable-section editable-section" type="image-text">
+                                    <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
+                                        <!-- article -->
+                                        <tr>
+                                            <td style="padding-bottom: 25px;">
+                                                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                    <tr>
+                                                        <td align="left" width="260">
+                                                            <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                                                <tr class="js-image-section">
+                                                                    <td>
+                                                                        <a target="_blank" href=""><img alt="" border="0" src="http://www.lisasellsdenver.com/wp-content/uploads/2012/10/placeholder.jpg" width="260"> </a>
+                                                                    </td>
+                                                                </tr>
+                                                            </table>
+                                                        </td>
+
+                                                        <td valign="top" align="left" width="260" style="padding-left:20px;">
+                                                            <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                                                <tr class="js-text-section">
+                                                                    <td valign="top" style="color: #555555; font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px;">
+                                                                        <div><span style="color: #002349;"><strong><span style="font-family: 'times new roman', times, serif; font-size: 18px;">Title</span> </strong>
+                                                                            </span>
+                                                                        </div>
+                                                                        <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;">Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s</span></div>
+                                                                        <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;"><a target="_blank" href="#"><em>Read Article &gt;&gt;</em> </a> </span></div>
+                                                                    </td>
+                                                                </tr>
+                                                            </table>
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="js-drop-item" draggable="true">
+                            <td>
+                                <div class="js-editable-section editable-section" type="image-text">
+                                    <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
+                                        <!-- article -->
+                                        <tr>
+                                            <td style="padding-bottom: 25px;">
+                                                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                    <tr>
+                                                        <td align="left" width="260">
+                                                            <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                                                <tr class="js-image-section">
+                                                                    <td>
+                                                                        <a target="_blank" href=""><img alt="" border="0" src="http://www.lisasellsdenver.com/wp-content/uploads/2012/10/placeholder.jpg" width="260"> </a>
+                                                                    </td>
+                                                                </tr>
+                                                            </table>
+                                                        </td>
+
+                                                        <td valign="top" align="left" width="260" style="padding-left:20px;">
+                                                            <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                                                <tr class="js-text-section">
+                                                                    <td valign="top" style="color: #555555; font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px;">
+                                                                        <div><span style="color: #002349;"><strong><span style="font-family: 'times new roman', times, serif; font-size: 18px;">Title</span> </strong>
+                                                                            </span>
+                                                                        </div>
+                                                                        <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;">Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s</span></div>
+                                                                        <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;"><a target="_blank" href="#"><em>Read Article &gt;&gt;</em> </a> </span></div>
+                                                                    </td>
+                                                                </tr>
+                                                            </table>
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- footer -->
+                        <tr class="js-drop-item" draggable="true">
+                            <td>
+                                <table border="0" cellpadding="0" cellspacing="0" width="100%" bgcolor="#f0f0f0">
+                                    <tr>
+                                        <td>
+                                            <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
+                                                <tr>
+                                                    <td>
+                                                        <div class="js-editable-section editable-section" type="text">
+                                                            <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                                                <tr>
+                                                                     <td style="color:#555555; font-family:helvetica,arial,sans-serif; font-size:12px; line-height:22px; margin:0; padding:10px 0; word-wrap: break-word; word-break: break-word;">@2016 Sotheby's International Realty, Inc. All rights reserved. If your property is listed with a real estate broker, please disregard. It is not our intention to solicit the offerings of other real estate brokers. We are happy to work with them and cooperate fully.</td>
+                                                                </tr>
+                                                            </td>
+                                                        </div>
+                                                    </table>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
             </tr>
-         </table>
-      </div>
-   </body>
+        </table>
+    </div>
+</body>
+
 </html>

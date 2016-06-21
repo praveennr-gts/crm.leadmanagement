@@ -1,38 +1,73 @@
-<html>
+﻿<html>
 
 <head>
     <meta charset="utf-8">
-    <title>017</title>
+    <title>016</title>
     <link rel="stylesheet" type="text/css" href="../includes/templates/themes/style.css">
 </head>
 
 <body style="padding:0; margin:0;">
-      <div class="js-main">
-         <table align="center" width="550" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;">
+    <div class="js-main">
+        <table style="padding:0; margin:0; min-height:100%;" align="center" bgcolor="#e3e3e3" border="0" cellpadding="0" cellspacing="0" width="100%">
             <tr>
-               <td>
-                  <table theme="017" class="js-drop-zone" width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;color:#7B716F;">
+                <td align="center">
+                    <table theme="016" class="js-drop-zone" align="center" bgcolor="#ffffff" border="0" cellpadding="0" cellspacing="0" width="600">
                         <tr class="js-drop-item" draggable="true">
-                            <td style="padding:15px;">
-                                <div class="js-editable-section editable-section" type="image-text">
-                                    <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family:Georgia, serif">
+                            <td>
+                                <div class="js-editable-section editable-section" type="image">
+                                    <table width="100%" border="0" cellpadding="0" cellspacing="0">
                                         <tr>
-                                            <td valign="top" align="left" width="50%">
-                                                <table width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1.5">
-                                                    <tr class="js-image-section">
-                                                        <td>
-                                                            <img src="https://xcelerate-us.s3.amazonaws.com/logos/dark/ttr.png" width="160" />
+                                            <td style="padding:10px; text-align:left; background-color: {{Color}};">
+                                                <a href="javascript:void(0);">
+                                                    <img border="0" src="{{TemplateHeaderLogo}}" height="62">
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr class="js-drop-item" draggable="true">
+                            <td valign="top" align="center">
+                                <div class="js-editable-section editable-section" type="custom" data-id="custom-1">
+                                    <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                        <tr>
+                                            <td style="border-collapse: collapse;" valign="top">
+                                                <table border="0" cellpadding="10" cellspacing="0" width="100%">
+                                                    <tr>
+                                                        <td style="border-collapse: collapse;">
+                                                            <div style="padding: 15px; border: 1px solid rgb(205, 205, 205); text-align: left;">
+                                                                <div>
+                                                                    <div class="js-text">
+                                                                    Hi John Doe
+                                                                    <br/>
+                                                                    <br/>
+                                                                    Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Aenean commodo ligula eget dolor. Aenean massa. Cum sociis natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus.
+                                                                    </div>
+                                                                </div>
+                                                                <br/>
+                                                                <br/>
+                                                                Thanks, {{#AgentName}}{{AgentName}}{{/AgentName}}{{^AgentName}}{{AgentNameFirst}} {{AgentNameLast}}{{/AgentName}}
+                                                            </div>
                                                         </td>
                                                     </tr>
                                                 </table>
                                             </td>
-                                            <td valign="top" width="50%" style="padding-bottom:20px;padding-right:0px;font-family:Georgia, serif">
-                                                <table width="100%" cellpadding="0" cellspacing="0">
-                                                    <tr class="js-text-section">
-                                                        <td align="right" style="font-size:12px;padding-right:0px;color:#000000;">
-                                                            <p><span>Test Newsletter</span>
-                                                                <br/>
-                                                                <span style="font-style:italic">TTR Sotheby's International Realty</span>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <table border="0" cellpadding="10" cellspacing="0" width="100%" style="color: rgb(100, 100, 100); line-height: 19.2px; font-family: Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 600; background-color: rgb(223, 223, 223);">
+                                                    <tr>
+                                                        <td align="left" width="130"><img alt="profile" src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?W=120&amp;H=0&amp;IDListing=CRM&amp;Option=N&amp;ImageUrl={{AgentPhoto}}" width="120" /></td>
+                                                        <td style="padding:10px 0;">
+                                                        <p style="font-family:; font-size: 12pt;"><b>{{AgentName}}</b><br />
+                                                        <span style="font-family:; font-size: 9pt;">
+                                                        {{{AgentAddressHTML}}}<br />
+                                                        {{AgentPhonePrimary}}</span></p>
+                                                        <p>{{AgentPhoneOffice}}<br/>
+                                                        {{AgentEmail}}<br />
+                                                        <a href="{{AgentUrl}}" target="_blank">{{AgentUrl}}</a></p>
                                                         </td>
                                                     </tr>
                                                 </table>
@@ -42,285 +77,10 @@
                                 </div>
                             </td>
                         </tr>
-                        <tr>
-                            <td valign="top" style="padding-bottom:20px">
-                                <table width="100%" cellpadding="0" cellspacing="0">
-                                    <tr>
-                                        <td>
-                                            <a href="https://issuu.com/ttrsirmarketing/docs/va_market_report_april_2016/1" target="_blank">
-                                                <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/160.jpg" />
-                                            </a>
-                                        </td>
-                                    </tr>
-                                </table>
-                                 <!-- </div> -->
-                           </td>
-                        </tr>
-                        <tr>
-                             <td valign="top" style="padding-bottom:20px">
-                                 <table width="100%" cellpadding="0" cellspacing="0">
-                                     <tr>
-                                         <td>
-                                             <a href="http://www.sothebys.com/en/news-video/videos/2016/04/1968-ferrari-275-gts-4-nart-spider.html" target="_blank">
-                                                 <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/161.jpg" />
-                                             </a>
-                                         </td>
-                                     </tr>
-                                 </table>
-                             </td>
-                        </tr>
-                        <tr>
-                             <td valign="top" style="padding-bottom:20px">
-                                 <table width="100%" cellpadding="0" cellspacing="0">
-                                     <tr class="js-image-section">
-                                         <td>
-                                             <a href="http://www.sothebys.com/en/news-video/videos/2016/03/a-lifelong-passion-for-african-art.html" target="_blank">
-                                                 <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/162.jpg" />
-                                             </a>
-                                         </td>
-                                     </tr>
-                                 </table>
-                             </td>
-                        </tr>
-                        <tr>
-                             <td valign="top" style="padding-bottom:20px">
-                                 <table width="100%" cellpadding="0" cellspacing="0">
-                                     <tr>
-                                         <td>
-                                             <a href="http://absolutetravel.com/2016/03/olympics-decoded-ultimate-guide/" target="_blank">
-                                                 <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/163.jpg" />
-                                             </a>
-                                         </td>
-                                     </tr>
-                                 </table>
-                             </td>
-                        </tr>
-                        <tr>
-                             <td valign="top" style="padding-bottom:20px">
-                                 <table width="100%" cellpadding="0" cellspacing="0">
-                                     <tr>
-                                         <td>
-                                             <a href="http://www.mpaart.org/" target="_blank">
-                                                 <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/164.jpg" />
-                                             </a>
-                                         </td>
-                                     </tr>
-                                 </table>
-                             </td>
-                        </tr>
-                        <tr>
-                             <td valign="top" style="padding-bottom:20px">
-                                 <table width="100%" cellpadding="0" cellspacing="0">
-                                     <tr>
-                                         <td>
-                                             <a href="http://www.sothebysrealty.com/eng" target="_blank">
-                                                 <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/165.jpg" />
-                                             </a>
-                                         </td>
-                                     </tr>
-                                 </table>
-                             </td>
-                        </tr>
-                        <tr class="js-drop-item" draggable="true">
-                             <td valign="top" style="margin-left:40px;font-weight:bold;padding-top:30px;padding-bottom:20px">
-                                 <div class="js-editable-section editable-section" type="text">
-                                     <table width="100%" cellpadding="0" cellspacing="0" >
-                                         <tr class="js-text-section">
-                                             <td style="font-size:18px;color:#002349;font-weight:bold">
-                                                 On The Market
-                                             </td>
-                                         </tr>
-                                     </table>
-                                 </div>
-                             </td>
-                        </tr>
-                        <tr class="js-drop-item" draggable="true">
-                             <table width="550" cellpadding="0" cellspacing="0" style="">
-                                 <td>
-                                       <tr>
-                                            <td valign="top">
-                                                <table align="left" cellspacing="0" cellpadding="0">
-                                                    <tr class="js-drop-item" draggable="true">
-                                                        <td valign="top" width="33%">
-                                                            <table cellpadding="0" cellspacing="0">
-                                                                <tr>
-                                                                    <td valign="top" style="padding-left:0px;padding-bottom:30px;">
-                                                                        <table width="33%" cellpadding="0" cellspacing="0" style="color:#ffffff">
-                                                                            <tr class="js-image-section">
-                                                                                <td valign="top">
-                                                                                    <a href="http://www.ttrsir.com/eng/sales/detail/279-l-905-n35ydg/sophisticated-living-arlington-va-22209?utm_source=&utm_medium=&utm_campaign=" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/166.jpg" width="170px" />
-                                                                                    </a>
-                                                                                </td>
-                                                                            </tr>
-                                                                        </table>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td style="padding-left:0px;padding-top:0px" width="33%">
-                                                                        <div class="js-editable-section editable-section" type="image-text">
-                                                                            <table cellpadding="0" cellspacing="0" style="color:#ffffff;font-family:Georgia, serif;line-height:1.5">
-                                                                                <tr class="js-text-section">
-                                                                                    <td style="color:#002349;font-size:14px;width:33%;line-height:18px;font-weight:bold;">
-                                                                                        <p><span style="text-align:left;color:002349;">1881 Nash St #1603</span>
-                                                                                            <br>Arlington, Virginia
-                                                                                            <br>$1,699,000</p>
-                                                                                    </td>
-                                                                                </tr>
-                                                                            </table>
-                                                                        </div>
-                                                                    </td>
-                                                                </tr>
-                                                            </table>
-                                                            <div width="80px" style="margin-top:20px;">
-                                                                <a style="text-decoration:none" href="http://www.ttrsir.com/eng/sales/detail/279-l-905-n35ydg/sophisticated-living-arlington-va-22209?utm_source=&utm_medium=&utm_campaign=" target="_blank">
-                                                                    <span style="background-color:#2F4D83;padding:5px;color:#ffffff;font-size:12px">PHOTO GALLERY >> </span>
-                                                                </a>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                </table>
-                                            </td>
-                                            <td valign="top">
-                                                <table align="left" cellspacing="0" cellpadding="0">
-                                                    <tr class="js-drop-item" draggable="true">
-                                                        <td valign="top" width="33%">
-                                                            <table cellpadding="0" cellspacing="0">
-                                                                <tr>
-                                                                    <td valign="top" style="padding-left:0px;padding-bottom:30px;">
-                                                                        <table width="33%" cellpadding="0" cellspacing="0" style="color:#ffffff">
-                                                                            <tr class="js-image-section">
-                                                                                <td valign="top">
-                                                                                    <a href="http://www.ttrsir.com/eng/sales/detail/279-l-559-v66lgw/9005-durham-drive-potomac-potomac-md-20854?utm_source=&utm_medium=&utm_campaign=" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/168.jpg" width="170px" />
-                                                                                    </a>
-                                                                                </td>
-                                                                            </tr>
-                                                                        </table>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td style="padding-left:0px;padding-top:0px" width="33%">
-                                                                        <div class="js-editable-section editable-section" type="image-text">
-                                                                            <table cellpadding="0" cellspacing="0" style="color:#ffffff;font-family:Georgia, serif;line-height:1.5">
-                                                                                <tr class="js-text-section">
-                                                                                    <td style="color:#002349;font-size:14px;width:33%;line-height:18px;font-weight:bold;">
-                                                                                        <p><span style="text-align:left;color:002349;">9005 Durham Dr</span>
-                                                                                            <br>Potomac, Maryland
-                                                                                            <br>$11,800,000</p>
-                                                                                    </td>
-                                                                                </tr>
-                                                                            </table>
-                                                                        </div>
-                                                                    </td>
-                                                                </tr>
-                                                            </table>
-                                                            <div width="80px" style="margin-top:20px;">
-                                                                <a style="text-decoration:none" href="http://www.ttrsir.com/eng/sales/detail/279-l-559-v66lgw/9005-durham-drive-potomac-potomac-md-20854?utm_source=&utm_medium=&utm_campaign=" target="_blank">
-                                                                    <span style="background-color:#2F4D83;padding:5px;color:#ffffff;font-size:12px">PHOTO GALLERY >></span>
-                                                                </a>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                </table>
-                                            </td>
-                                            <td valign="top">
-                                                <table align="left" cellspacing="0" cellpadding="0">
-                                                    <tr class="js-drop-item" draggable="true">
-                                                        <td valign="top" width="33%">
-                                                            <table cellpadding="0" cellspacing="0">
-                                                                <tr>
-                                                                    <td valign="top" style="padding-left:0px;padding-bottom:30px;">
-                                                                        <table width="33%" cellpadding="0" cellspacing="0" style="color:#ffffff">
-                                                                            <tr class="js-image-section">
-                                                                                <td valign="top">
-                                                                                    <a href="http://www.ttrsir.com/eng/sales/detail/279-l-559-2wp68p/3614-jocelyn-street-nw-washington-washington-dc-20015?utm_source=&utm_medium=&utm_campaign=" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/169.jpg" width="170px" />
-                                                                                    </a>
-                                                                                </td>
-                                                                            </tr>
-                                                                        </table>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td style="padding-left:0px;padding-top:0px" width="33%">
-                                                                        <div class="js-editable-section editable-section" type="image-text">
-                                                                            <table cellpadding="0" cellspacing="0" style="color:#ffffff;font-family:Georgia, serif;line-height:1.5">
-                                                                                <tr class="js-text-section">
-                                                                                    <td style="color:#002349;font-size:14px;width:33%;line-height:18px;font-weight:bold;">
-                                                                                        <p><span style="text-align:left;color:002349;">Jocelyn Street Nw</span>
-                                                                                                        <br>Washington, DC
-                                                                                                        <br>$1,050,000</p>
-                                                                                    </td>
-                                                                                </tr>
-                                                                            </table>
-                                                                        </div>
-                                                                    </td>
-                                                                </tr>
-                                                            </table>
-                                                            <div width="80px" style="margin-top:20px;">
-                                                                <a style="text-decoration:none" href="http://www.ttrsir.com/eng/sales/detail/279-l-559-2wp68p/3614-jocelyn-street-nw-washington-washington-dc-20015?utm_source=&utm_medium=&utm_campaign=" target="_blank">
-                                                                    <span style="background-color:#2F4D83;padding:5px;color:#ffffff;font-size:12px">PHOTO GALLERY >></span>
-                                                                </a>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                </table>
-                                            </td>
-                                            
-                                       </tr>
-                                 </td>
-                             </table>
-                        </tr>
-                        <tr class="js-drop-item" draggable="true">
-                             <td style="padding-top:50px">
-                                 <div class="js-editable-section editable-section" type="image-text">
-                                     <table align="center" cellspacing="0" cellpadding="0" border="0">
-                                         <tr>
-                                             <td valign="top" align="left">
-                                                 <table align="left" cellspacing="0" cellpadding="0" border="0" width="100%" style="font-family: Georgia, serif;">
-                                                     <tr class="js-image-section">
-                                                         <td valign="top" align="left" style="padding-top:30px">
-                                                             <img alt="" border="0" src="https://xcelerate-us.s3.amazonaws.com/logos/dark/ttrlogo1.png" />
-                                                         </td>
-                                                     </tr>
-                                                 </table>
-                                             </td>
-                                             <td valign="top">
-                                                 <table cellspacing="0" cellpadding="0" style="margin-left:50px">
-                                                     <tr class="js-text-section">
-                                                         <td>
-                                                             <p><b>TTR Sotheby's International Realty</b>
-                                                             </p>
-                                                             <p style="font-size:15px;color:#A2A2A2"><span>TTR Sotheby's International Realty</span>
-                                                                 <br>
-                                                                 <span>1206 30th St NW </span>
-                                                                 <br>
-                                                                 <span>Washington, DC 20007</span>
-                                                                 <br>
-                                                                 <span>202 333 1212</span>
-                                                                 <br>
-                                                                 <span>marketing@ttrsir.com</span>
-                                                                 <br>
-                                                                 <span>www.ttrsir.com</span>
-                                                             </p>
-                                                         </td>
-                                                     </tr>
-                                                     <tr>
-                                                        <td style="padding-top:10px"><p><span><a href="https://www.facebook.com/ttrsir" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/169a.jpg"></a></span> <span><a href="https://twitter.com/ttrsir" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/169b.jpg"></a></span> <span><a href="https://www.youtube.com/user/sothebysrealty" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/169c.jpg"></a></span>
-                                 </p></td>
-                                                    </tr>
-                                                 </table>
-                                             </td>
-                                         </tr>
-                                     </table>
-                                 </div>
-                             </td>
-                        </tr>
-                  </table>
-               </td>
+                    </table>
+                </td>
             </tr>
-         </table>
-    <!-- </td>
-    </tr>
-    </table> -->
+        </table>
     </div>
 </body>
 

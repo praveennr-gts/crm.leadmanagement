@@ -91,8 +91,18 @@ var template = {
               ]
            }
         ]
-     }
-    ],
+   },
+   {//page
+      "active":false,
+      "subsections":[
+         {
+            "title":"floorplan",
+            "layouts":false
+         }
+      ],
+      "name": "page"
+    }
+  ],
     changeTextLayout : function(layout, documentType) {
       var price = $(".js-property-price");
       var tax = $(".js-property-taxes");

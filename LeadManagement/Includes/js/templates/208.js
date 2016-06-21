@@ -75,7 +75,17 @@ var template = {
             ]
          }
       ]
-   }
+   },
+   {//page
+      "active":false,
+      "subsections":[
+         {
+            "title":"floorplan",
+            "layouts":false
+         }
+      ],
+      "name": "page"
+    }
   ],
    addData : function (generateBrochure, data) {
         var listingData = generateBrochure.listingData;
@@ -83,7 +93,7 @@ var template = {
         var el = undefined;
         var me = generateBrochure;
         var agentData = (data != undefined) ? data : generateBrochure.agentData;
-        console.log(listingData);
+        // console.log(listingData);
         var reg1 = /<\/?[^>]+(>|$)/g ; //empty html tags
         main.find($(".js-property-description")).html(listingData.CommentsLong.replace(reg1, ""));
 
@@ -162,11 +172,11 @@ var template = {
 
         el = main.find(".js-agent-offcaddr");
         el.empty();
-        (agentData.AgentAddress != '' && agentData.AgentAddress != null)? el.text(agentData.AgentAddress): el.remove(); 
+        (agentData.AgentAddressHTML != '' && agentData.AgentAddressHTML != null)? el.text(agentData.AgentAddressHTML.replace(/(&nbsp;|<([^>]+)>)/ig, "")): el.remove(); 
 
         el = main.find(".js-agent-offcname");
         el.empty();
-        (agentData.BrokerName != '' && agentData.BrokerName != null)? el.text(agentData.BrokerName): el.remove(); 
+        (listingData.AdvertiserName != '' && listingData.AdvertiserName != null)? el.text(listingData.AdvertiserName): el.remove(); 
 
           el = main.find($(".js-agent-address"));
         el.empty();
@@ -174,27 +184,41 @@ var template = {
             el.append(agentData.AgentAddressHTML.replace(/(&nbsp;|<([^>]+)>)/ig, ""));
         };
 
-        var content = '';
-      var x = ['Bedrooms:', 'Bathroom:', 'Year Built:'];
-      var y = [listingData.Bedroom, listingData.BathsCombined, listingData.BuiltYear];
+        el = main.find(".js-property-bedroom");
+        el.empty();
+        (listingData.Bedroom != '' && listingData.Bedroom != null) ? el.text( listingData.Bedroom) : el.empty();
+        
+        el = main.find(".js-property-bathroom");
+        el.empty();
+        (listingData.BathsCombined != '' && listingData.BathsCombined != null) ? el.text( listingData.BathsCombined) : el.empty();
+        
+        el = main.find(".js-property-built");
+        el.empty();
+        (listingData.BuiltYear != '' && listingData.BuiltYear != null) ? el.text( listingData.BuiltYear) : el.empty(); 
+        
+        el = main.find(".js-property-sqft");
+        el.empty();
+        (listingData.SqFeetInteriorDisplay != '' && listingData.SqFeetInteriorDisplay != null)? el.text(listingData.SqFeetInteriorDisplay + ' sq.ft.'): el.empty(); 
 
-      for ( i=0; i < x.length; i++) {
-        switch(x[i]) {
-          case 'INTERIOR AREA':
-            units = 'SF';
-          break;
-          case 'LAND AREA':
-            units = 'Acres';
-          break;
-          default:
-            units = '';
+        var content = '';
+        var x = ['Bedrooms:', 'Bathrooms:', listingData.SqFeetInteriorDisplay,'Year Built:'];
+        var y = [listingData.Bedroom, listingData.BathsCombined, 'sq. ft.', listingData.BuiltYear];
+
+        for ( i=0; i < x.length; i++) {
+          switch(x[i]) {
+            case 'INTERIOR AREA':
+              units = 'SF';
+            break;
+            case 'LAND AREA':
+              units = 'Acres';
+            break;
+            default:
+              units = '';
+          };
+          content += (y[i] != '' && y[i] != null) ? '<tr><td >'+ x[i] +'</td><td style="word-break: break-word;">'+ y[i] + ' ' + units +'</td></tr>' : '';   
         };
 
-         content += (y[i] != '' && y[i] != null) ? '<tr><td style="font-size: 11px;">'+ x[i] +':</td><td style=" font-size: 11px;word-break: break-word;">'+ y[i] + ' ' + units +'</td></tr>' : '';   
-
-      };
-
-      main.find(".js-property-details").html(content);
+        main.find(".js-property-details").html(content);
 
         me.companyLogo(me.agentData, ".js-header-logo", "black");
 
@@ -304,23 +328,10 @@ var template = {
                     '<table cellpadding="0" cellspacing="0" border="0" width="600">'+
                        '<tr>'+
                           '<td width="100%" height="15" bgcolor="#501e2f" style="background-color:#501e2f; line-height:15px; font-size:15px;">&nbsp;</td>'+
-                       '</tr>'+
+                       '</tr>'+                       
                        '<tr>'+
-                          '<td width="100%" height="3" style="line-height:3px; font-size:3px;">&nbsp;</td>'+
-                       '</tr>'+
-                       '<tr>'+
-                          '<td class="js-drop-zone" width="100%" height="350" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">'+
-                            '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="100%" width="100%">'+
-                              '<tr>'+
-                                  '<td class="js-big-image" align="center" bgcolor="#DDD" height="100%" width="100%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color:#FFFFFF; font-size:14px;">Drop image here</td>'+
-                             '</tr>'+
-                           '</table>'+
-                         '</td>'+
-
-                       '</tr>'+
-                       '<tr>'+
-                          '<td width="100%" height="3" style="line-height:3px; font-size:3px;">&nbsp;</td>'+
-                       '</tr>'+
+                          '<td width="100%" align="center" style="color:#FFFFFF; font-size:12px;padding-top:3px;padding-bottom:3px"><table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0"><tr><td class="js-big-image js-drop-zone" bgcolor="#DDD" width="100%" align="center" height="350" style="background:#DDDDDD;display:block;">Drop Image here</td></tr></table></td>' +
+                       '</tr>'+                       
                        '<tr>'+
                           '<td width="600" height="82" bgcolor="#fbecd6" style="background-color:#fbecd6;"><img style="display:block; color:#501e2f; font-family:  &#39;Georgia&#39;, &#39;Times New Roman &#39;, &#39;sans-serif &#39;; font-size: 30px;" src="https://s3.amazonaws.com/gtsmedia/[1cc97332-9ae4-473d-8b9a-9f6abe14e972]bhhsnj_OpenHouse.jpg" title="bhhsnj_OpenHouse.jpg" border="0" width="600" height="82" alt="Open House"></td>'+
                        '</tr>'+
@@ -341,36 +352,26 @@ var template = {
                                             '<td width="370" style="padding-left:50px; padding-right:30px; padding-bottom:20px; color:#333333; font-size: 13px; line-height:1.4; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;;font-weight:bold;">'+
                                                '<table width="100%" cellpadding="0" cellspacing="0" border="0">'+
                                                  '<tr>'+
-                                                  '<td style="font-style:italic;font-weight:normal;font-family: &#39;Georgia &#39;, &#39;Times New Roman &#39;, &#39;serif&#39;; font-size:16px; color:#501e2f;"><p><span class="address"></span><br>'+
+                                                  '<td style="font-style:italic;font-weight:normal;font-family: Georgia, Times New Roman, serif; font-size:16px; color:#501e2f;"><p><span class="address"></span><br>'+
                                                   '<span class="js-property-address2"></span></p></td>'+
                                                   '</tr>'+
                                                   '<tr>'+
-                                                   '<td class="js-property-description" style="font-weight:normal;"></td>'+
+                                                    '<td width="100%" height="4" style="line-height:4px; font-size:4px;">&nbsp;</td>'+
+                                                 '</tr>'+
+                                                  '<tr>'+
+                                                   '<td class="js-property-description" style="font-weight:normal;padding-top:6px"></td>'+
                                                   '</tr>'+
                                                   '<tr>' +
-                                                  '<td style="padding-top:10px">' +
-                                                    '<table class="js-property-details js-edit-text edit-text" type="custom" border="0" cellpadding="0" cellspacing="0" style="word-break: break-all">' +
-                                                      //content goes here
-                                                    '</table>' +
-                                                  '</td>' +
-                                                '</tr>' +
-                                                  // '<tr>'+
-                                                  //  '<td class="bedrooms"> asd </td>'+
-                                                  // '</tr>'+
-                                                  // '<tr>'+
-                                                  //  '<td class="baths">sad</td>'+
-                                                  // '</tr>'+
-                                                  // '<tr>'+
-                                                  //  '<td class="built"></td>'+
-                                                  // '</tr>'+
+                                                    '<td style="color:#333333; font-size: 13px; font-family: Arial, Helvetica, sans-serif; padding:15px 0px 0 0px;line-height:1.35" width="100%"><p><strong>Bedrooms: <span style="color:#333333;" class="js-property-bedroom"></span> <br /> Bathrooms: <span style="color:#333333;" class="js-property-bathroom"></span><br /><span style="color:#333333;" class="js-property-sqft"></span><br />Year Built: <span style="color:#333333;" class="js-property-built"></p></strong></td>'+
+                                                  '</tr>' +
                                                   '<tr>'+
-                                                   '<td class="sqft"></td>'+
+                                                   '<td class="price" style="font-size:18px; color:#501e2f;padding-top:7px;">$0</td>'+
                                                   '</tr>'+
                                                   '<tr>'+
-                                                   '<td class="price" style="font-size:18px; color:#501e2f;">$0</td>'+
+                                                    '<td width="100%" height="4" style="line-height:4px; font-size:4px;">&nbsp;</td>'+
                                                   '</tr>'+
                                                   '<tr>'+
-                                                   '<td class="mls" style="font-size:10px;font-weight:normal;"></td>'+
+                                                   '<td class="mls" style="font-size:10px;font-weight:normal;padding-top:7px;"></td>'+
                                                   '</tr>'+
                                                '</table>'+
                                             '</td>'+
@@ -401,32 +402,32 @@ var template = {
                                                                     '<tr>'+
                                                                        '<td style="color:#501e2f; font-size: 12px; line-height: 125%; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;; font-weight:bold; text-align:center;" class="js-agent-name"></td>'+
                                                                     '</tr>'+
-                                                                    '<tr>'+
-                                                                       '<td height="2"></td>'+
-                                                                    '</tr>'+
+                                                                    // '<tr>'+
+                                                                    //    '<td height="2"></td>'+
+                                                                    // '</tr>'+
                                                                     '<tr>'+
                                                                       '<td style="color:#000000; font-size: 10px; line-height: 125%; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;; text-align:center;">'+
                                                                         '<table width="100%" cellpadding="0" cellspacing="0" border="0">'+
                                                                            '<tr>'+
-                                                                            '<td class="js-agent-title"> </td>'+
+                                                                            '<td class="js-agent-title" style="color:#000000; font-size: 10px; line-height: 125%; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;; text-align:center;"> </td>'+
                                                                            '</tr>'+
                                                                            '<tr>'+
-                                                                            '<td class="js-agent-phoneM"> </td>'+
+                                                                            '<td class="js-agent-phoneM" style="color:#000000; font-size: 10px; line-height: 125%; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;; text-align:center;"> </td>'+
                                                                            '</tr>'+
                                                                            '<tr>'+
-                                                                            '<td class="js-agent-phoneO"> </td>'+
+                                                                            '<td class="js-agent-phoneO" style="color:#000000; font-size: 10px; line-height: 125%; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;; text-align:center;"> </td>'+
                                                                            '</tr>'+
                                                                            '<tr>'+
-                                                                            '<td class="js-agent-offcname"> </td>'+
+                                                                            '<td class="js-agent-offcname" style="color:#000000; font-size: 10px; line-height: 125%; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;; text-align:center;"> </td>'+
                                                                            '</tr>'+
                                                                            '<tr>'+
-                                                                            '<td class="js-agent-offcaddr"> </td>'+
+                                                                            '<td class="js-agent-offcaddr" style="color:#000000; font-size: 10px; line-height: 125%; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;; text-align:center;"> </td>'+
                                                                            '</tr>'+
                                                                            '<tr>'+
-                                                                            '<td class="js-agent-email" style="color:#000000;"> </td>'+
+                                                                            '<td class="js-agent-email" style="color:#000000; font-size: 10px; line-height: 125%; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;; text-align:center;"> </td>'+
                                                                            '</tr>'+
                                                                            '<tr>'+
-                                                                            '<td class="website" style="color:#000000;"> </td>'+
+                                                                            '<td class="website" style="color:#000000; font-size: 10px; line-height: 125%; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;; text-align:center;"> </td>'+
                                                                            '</tr>'+ 
                                                                           '</table>'+
                                                                        '</td>'+

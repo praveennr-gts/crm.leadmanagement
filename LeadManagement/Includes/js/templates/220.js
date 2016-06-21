@@ -92,8 +92,18 @@ var template = {
               ]
            }
         ]
-     }
-    ],
+   },
+   {//page
+      "active":false,
+      "subsections":[
+         {
+            "title":"floorplan",
+            "layouts":false
+         }
+      ],
+      "name": "page"
+    }
+  ],
     changeHeaderLayout: function(layout, documentType) {
         var logo = $(".js-header-logo:visible");
 

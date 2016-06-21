@@ -8,7 +8,6 @@
 
     UIManager.bindMessageEvents = function (eventType, callback) {
         window.addEventListener("message", function (event) {
-            console.log("UIManager.bindMessageEvents|in window event listener");
             console.log(event);
             var message = event.data;
             if (message.type == eventType) {
@@ -235,7 +234,6 @@
             var me = $(this);
             var ele = $(e.currentTarget);
             var section = $(e.currentTarget).parent().data("section");
-            console.log(section);
             
             api.getUserAdminSSOLoginToken({ "section": section }, function (result) {
                 if (result.Status) {
@@ -288,24 +286,20 @@
 
                 if (!modal.loaded) {
                     modal.on("ifChanged", "#email", function () {
-                        console.log("email" + $(this).prop("checked"));
                         if ($(this).prop("checked")) {
                             $("#IdNotificationPreference").val(parseInt($("#IdNotificationPreference").val()) + 1);
 
                         } else {
                             $("#IdNotificationPreference").val(parseInt($("#IdNotificationPreference").val()) - 1);
                         }
-                        console.log($("#IdNotificationPreference").val());
 
                     });
                     modal.on("ifChanged", "#sms", function () {
-                        console.log("sms");
                         if ($(this).prop("checked")) {
                             $("#IdNotificationPreference").val(parseInt($("#IdNotificationPreference").val()) + 2);
                         } else {
                             $("#IdNotificationPreference").val(parseInt($("#IdNotificationPreference").val()) - 2);
                         }
-                        console.log($("#IdNotificationPreference").val());
                     });
 
                     modal.on("click", "#googleSync", function () {
@@ -578,7 +572,6 @@
         });
 
         UIManager.subview = view;
-        console.log("Completed Inside");
     };
 
     UIManager.masterView = null;

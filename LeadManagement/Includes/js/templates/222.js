@@ -65,7 +65,17 @@ var template = {                   //Warburg Listing Announcement
             "layouts":false
          }
       ]
-   }
+   },
+   {//page
+      "active":false,
+      "subsections":[
+         {
+            "title":"floorplan",
+            "layouts":false
+         }
+      ],
+      "name": "page"
+    }
   ],
     changeHeaderLayout : function(layout, documentType) {
       var main = $(".js-main-table:visible");

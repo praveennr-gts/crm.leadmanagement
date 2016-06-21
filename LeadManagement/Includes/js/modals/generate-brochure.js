@@ -89,7 +89,8 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             lastKnownHeight: '',
             listingData: '',
             menu: [{ option: "Header", class: "option-header" }, { option: "Image", class: "option-images" }, { option: "Text", class: "option-text" },
-                   { option: "Agent", class: "option-agent" }, { option: "Footer", class: "option-footer" }, { option: "Theme", class: "option-theme"}],
+                   { option: "Agent", class: "option-agent" }, { option: "Footer", class: "option-footer" }, { option: "Theme", class: "option-theme"},
+                   { option: "Page", class: "option-page"}],
             menuOptions: '',
             modal: '',
             navigationCreated: false,
@@ -491,6 +492,8 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                                 break;
                             case "theme":  me.changeThemeLayout(layout);
                                 break;
+                            case "page":   me.removeFloorplan(layout);
+                                break;
                         } 
                     } else { //TODO:rdumitrescu remove after all templates are updated to v2.0
                         switch (element) {
@@ -511,6 +514,8 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                                 break;
                             case "theme": me.template.changeThemeLayout != undefined ?
                                 me.template.changeThemeLayout(layout, me) : me.changeThemeLayout(layout);
+                                break;
+                            case "page": me.removeFloorplan(layout);
                                 break;
                         } 
                     }
@@ -579,8 +584,8 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             switch (layout) {
                 case "0":
                if (me.currentTemplateId == "200" || me.currentTemplateId == "201" || me.currentTemplateId == "202" || me.currentTemplateId == "203" || me.currentTemplateId == "204" || me.currentTemplateId == "205"){ 
-                    name.show().addClass("js-hidden-empty").css('font-weight','normal');
-                    name.show().addClass("js-hidden-empty").css('color','#333');
+                    name.show().addClass("js-hidden-empty").css('font-weight','bold');
+                    name.show().addClass("js-hidden-empty").css('color','#666');
                     photo.show().addClass("js-hidden-empty");
                     cell.hide().removeClass("js-hidden-empty");
                 }
@@ -588,7 +593,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                 case "1":
                  if (me.currentTemplateId== "200" || me.currentTemplateId == "201" || me.currentTemplateId == "202" || me.currentTemplateId== "203" || me.currentTemplateId == "204" || me.currentTemplateId == "205"){ 
                     name.show().addClass("js-hidden-empty").css('font-weight','bold');
-                    name.show().addClass("js-hidden-empty").css('color','#195D93');
+                    name.show().addClass("js-hidden-empty").css('color','#001F50');
                     photo.hide().removeClass("js-hidden-empty");
                     cell.show().addClass("js-hidden-empty");                    
                 }
@@ -618,7 +623,11 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             var x = (me.template.documenttype == "flyer") ? 0 : 1, html;
             //create html structure
             if(me.edit){
-                html = '<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF"><tr><td>' + $.parseHTML(me.editData.DocumentContent)[2].outerHTML + '</td></tr></table>';
+                var obj = $.parseHTML(me.editData.DocumentContent).filter(function(o){
+                    if ($(o).hasClass("js-main-container")) 
+                        return o
+                });
+                html = '<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF"><tr><td>' + obj[0].outerHTML + '</td></tr></table>';
             } else {
                 //new type represents V2 of the generate brochure - loading content with the help of mustache templates
                 html = (me.template.version == 2) ? me.new_addData() : me.template.html;
@@ -641,7 +650,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
         me.bindEditButtonEvent();
         me.addEditTags();
-        me.pageNavigation();
+        me.documentPagination();
         me.calculateScale();
         me.wrap($(".js-main-table:visible")[0], false); //wrap template
         me.bindDropEvents();
@@ -680,54 +689,25 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         });
     };
 
-    generateBrochure.bindDropEvents = function () {
-        var me = this;
-        var dropzone = $(".js-drop-zone");
-
-        dropzone.on('dragover', function (event) {
-            event.preventDefault();
-        });
-
-        dropzone.on('dragenter', function (event) {
-            event.preventDefault();
-        });
-
-        dropzone.on('drop', function (event) {
-            event.preventDefault();
-            me.drop(event);
-        });
-
-        $(".js-draggable").on('dragstart', function (event) {
-            me.drag(event)
-        });
-    };
-
-    generateBrochure.showRotateButton = function () {
-        var me = this;
-        var button = $(".js-rotate-image");
-        var fp = $(".js-multiple-page[active='true'] .js-floor-plan");
-
-        (fp.length > 0) ? button.show() : button.hide();
-        button.off('click').on('click', function () {
-            if (fp.find('img').length > 0) {
-                me.rotation = (me.rotation == 0) ? 270 : me.rotation - 90;
-                fp.find('img').attr('style', '-webkit-transform: rotate(' + me.rotation + 'deg); -moz-transform: rotate(' + me.rotation + 'deg); -ms-transform: rotate(' + me.rotation + 'deg); -o-transform: rotate(' + me.rotation + 'deg); transform: rotate(' + me.rotation + 'deg);');
-            }
-        });
-    };
-
-    generateBrochure.addEditTags = function (keep) {
-        var me = this;
-        var button = $(".js-button-edit");
-
-        if (button.length == 0 && me.Step.currentStep == 1) {
-            $(".js-edit-text:visible").append(this.editTextButton);
+    generateBrochure.removeFloorplan = function(layout){
+        var me = this,
+            floorplan = me.modal.find(".js-floor-plan").closest(".js-multiple-page");
+        if (layout == 1){
+            me.template.pdfsettings['page-count'] -= 1;
+            if (me.paginationCurrentPage != 1 && me.paginationCurrentPage != '') {
+                me.modal.find(".js-nav[name='select']").trigger('click');
+                me.paginationCurrentPage = 1;
+            };
+            me.modal.find(".js-arrow-navigation").hide();
+            floorplan.hide();
         } else {
-            button.remove();
+            me.template.pdfsettings['page-count'] += 1;
+            me.modal.find(".js-arrow-navigation").show();
+            floorplan.show();
         };
     };
 
-    generateBrochure.pageNavigation = function () {
+    generateBrochure.documentPagination = function () {
         var me = this;
         var main = $(".js-main-table:visible");
         var multiple = main.find(".js-multiple-page");
@@ -800,6 +780,53 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
             renderControls(currentPage);
         }
+    };
+
+    generateBrochure.bindDropEvents = function () {
+        var me = this;
+        var dropzone = $(".js-drop-zone");
+
+        dropzone.on('dragover', function (event) {
+            event.preventDefault();
+        });
+
+        dropzone.on('dragenter', function (event) {
+            event.preventDefault();
+        });
+
+        dropzone.on('drop', function (event) {
+            event.preventDefault();
+            me.drop(event);
+        });
+
+        $(".js-draggable").on('dragstart', function (event) {
+            me.drag(event)
+        });
+    };
+
+    generateBrochure.showRotateButton = function () {
+        var me = this;
+        var button = $(".js-rotate-image");
+        var fp = $(".js-multiple-page[active='true'] .js-floor-plan");
+
+        (fp.length > 0) ? button.show() : button.hide();
+        button.off('click').on('click', function () {
+            if (fp.find('img').length > 0) {
+                me.rotation = (me.rotation == 0) ? 270 : me.rotation - 90;
+                fp.find('img').attr('style', '-webkit-transform: rotate(' + me.rotation + 'deg); -moz-transform: rotate(' + me.rotation + 'deg); -ms-transform: rotate(' + me.rotation + 'deg); -o-transform: rotate(' + me.rotation + 'deg); transform: rotate(' + me.rotation + 'deg);');
+            }
+        });
+    };
+
+    generateBrochure.addEditTags = function (keep) {
+        var me = this;
+        var button = $(".js-button-edit");
+
+        if (button.length == 0 && me.Step.currentStep == 1) {
+            $(".js-edit-text:visible").append(this.editTextButton);
+        } else {
+            button.remove();
+        };
     };
 
     generateBrochure.addData = function () {
@@ -983,6 +1010,9 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                 el = main.find($(".linkedurl")).attr("href", (result.LinkedInUrl != "") ? result.LinkedInUrl : "#"); 
                 el = main.find($(".instaurl")).attr("href", (result.InstagramUrl != "") ? result.InstagramUrl : "#"); 
             });
+            el = main.find(".js-agent-officeAddr");
+            el.empty();
+            (agentData.AgentAddressHTML != '' && agentData.AgentAddressHTML != null)? el.text(agentData.AgentAddressHTML.replace(/(&nbsp;|<([^>]+)>)/ig, "")): el.remove(); 
         }
     };
 
@@ -1128,8 +1158,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         }, $(".js-email-pdf > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (response) {
             if (response.Status) {
             } else {
-                //TODO for Radu: Add exclamation mark to the right of the bottom panel and display the error message.
-
+                Growl.error({ title: "Error", text: "There was an error." });
             }
         });
     };
@@ -1144,13 +1173,10 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             pdfsettings: JSON.stringify(generateBrochure.template.pdfsettings) //!IMPORTANT stringify
         }, $(".js-share-pdf > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (response) {
             if (response.Status) {
-
                 //TODO: BRIAN QUESTION - the link once clicked opens quickly the tab window then downloads the pdf and automatically closes the tab...
                 //$(".js-share-pdf > span").html("<a href=" + response.Data + " target='_blank'><i class='icon-share-alt'></i></a>");
-
             } else {
-                //TODO for Radu: Add exclamation mark to the right of the bottom panel and display the error message.
-
+               Growl.error({ title: "Error", text: "There was an error." });
             }
         });
     };
@@ -1179,10 +1205,9 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                             style: "visibility:hidden;display:none"
                         }).appendTo('body');
                     }
-
                 });
             } else {
-                //TODO for Radu: Add exclamation mark to the right of the bottom panel and display the error message.
+                Growl.error({ title: "Error", text: "Not able to download brochure." });
             }
         });
     };
@@ -1659,7 +1684,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
         //this is available for template 013 for now but it can be used for other templates as well
         //refactor in order to avoid specifying template name
-        if (id== "000" || id == "013" || id == "012" || id == "014" || id == "016" || id == "019" || id == "020" || id == "022"|| id == "219" || id == "213") {
+        if (id== "000" || id == "013" || id == "012" || id == "014" || id == "016" || id == "019" || id == "020" || id == "022" || id == "023" || id == "219" || id == "213") {
             var template;
             $.ajax({
                 url: "/includes/js/templates/components/" + id + ".txt?v=2.0.1",

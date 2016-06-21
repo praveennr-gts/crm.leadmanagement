@@ -262,12 +262,12 @@
     right: 5px;
 }
 .minicolors-theme-default.minicolors {
-    width: auto;
-    display: inline-block;
+    /*width: auto;
+    display: inline-block;*/
 }
 .minicolors-theme-default .minicolors-input {
-    height: 20px;
-    width: auto;
+    /*height: 20px;
+    width: auto;*/
     display: inline-block;
     padding-left: 26px;
 }

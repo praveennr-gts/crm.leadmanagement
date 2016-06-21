@@ -81,7 +81,17 @@ var template = {
             ]
          }
       ]
-   }
+   },
+   {//page
+      "active":false,
+      "subsections":[
+         {
+            "title":"floorplan",
+            "layouts":false
+         }
+      ],
+      "name": "page"
+    }
   ],
    addData : function (generateBrochure, data) {
         var listingData = generateBrochure.listingData;
@@ -152,6 +162,39 @@ el = main.find(".js-website");
         $(".js-footer:visible").html(listingData.AdvertiserName);
 
         me.companyLogo(me.agentData, ".js-header-logo", "white");
+
+        $(".js-agent-content").on('click', function () {
+            var layout = $(this).attr("layout");
+            var main = $(".js-main-table:visible");
+            var name = $(".js-agent-name");
+            var photo = main.find(".js-agent-photo");
+            var title = main.find(".js-agent-title");
+            var email = main.find(".js-agent-email");
+            var phone = main.find(".js-agent-phoneM");
+            var cell = main.find(".js-agent-phoneO");
+            var url = main.find(".js-website")
+
+            switch (layout) {
+                case "0":
+               if (me.currentTemplateId == "201"){ 
+                    name.show().addClass("js-hidden-empty").css('font-weight','bold');
+                    name.show().addClass("js-hidden-empty").css('color','#666');
+                    photo.show().addClass("js-hidden-empty");
+                    cell.hide().removeClass("js-hidden-empty");
+                }
+                    break;
+                case "1":
+                 if (me.currentTemplateId== "201"){ 
+                    name.show().addClass("js-hidden-empty").css('font-weight','bold');
+                    name.show().addClass("js-hidden-empty").css('color','#666666');
+                    photo.hide().removeClass("js-hidden-empty");
+                    cell.show().addClass("js-hidden-empty");                    
+                }
+                break;
+            };
+
+            me.modifySource($(this), $(".js-agent-content"), "active");
+        });
 
         if (agentData.IdWebsite == 525) {
            main.find($(".js-header-title")).css("color","#666666");
@@ -257,7 +300,7 @@ el = main.find(".js-website");
                     '</td>'+
                     '<td class="js-agent-details" width="440" style="padding:1px; vertical-align: top">'+
                         '<h2 style="margin:0 0 0px;">' + 
-                          '<span class="js-agent-name" style="font-size:20px; line-height:120%; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:normal">'+
+                          '<span><a class="js-agent-name" target="_blank" style="font-size:20px;text-decoration:none; line-height:120%; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:normal"></a>'+
                           '</span>'+
                         '</h2>'+
                          

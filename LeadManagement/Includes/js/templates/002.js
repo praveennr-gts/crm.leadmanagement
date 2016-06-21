@@ -94,7 +94,17 @@ var template = {
             ]
          }
       ]
-   }
+   },
+   {//page
+      "active":false,
+      "subsections":[
+         {
+            "title":"floorplan",
+            "layouts":false
+         }
+      ],
+      "name": "page"
+    }
   ],
    changeHeaderLayout : function (layout, documentType) {
         var logo = $(".js-header-logo:visible");
@@ -184,6 +194,11 @@ var template = {
         main.find(".js-content-body").attr("height", "1173px");
         el.replaceWith(html);
       };
+      
+      if (agentData.IdWebsite == 514) {
+      main.find(".js-font-small").html('<div style="margin:0;padding:0;width:100%!important;line-height:100%!important; "><table border="0" cellspacing="0" cellpadding="0" align="center" width="100%"><tbody><tr><td style="color:#ffffff; font-size: 10px; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif; padding: 20px;text-align:justify;word-spacing:1px;">&copy;2016 BHH Affiliates, LLC. Real Estate Brokerage Services are offered through the network member franchisees of BHH Affiliates, LLC. Most franchisees are independently owned and operated. Berkshire Hathaway HomeServices and the Berkshire Hathaway HomeServices symbol are registered service marks of HomeServices of America, Inc.&reg; Information not verified or guaranteed. If your property is currently listed with a Broker, this is not intended as a solicitation. Equal Housing Opportunity.<img style="height:7px; vertical-align:top; display:inline;padding-right: 5px;" idfile="4191" src="https://s3.amazonaws.com/gtsmedia/[31843626-3004-406e-afae-277afa95752c]equalHousing.gif" title="equalHousing.gif" height="7"/><img style="height:7px; vertical-align:top; display:inline;" idfile="4192" src="https://s3.amazonaws.com/gtsmedia/[686de13a-6cd1-47ff-a8ae-4a5048d3f972]Realtor_logo.png" title="Realtor_logo.png" height="7"/></td></tr></tbody></table></div>');
+}
+
       if (agentData.IdWebsite == 525) {
         main.find($(".js-content-section js-content-footer js-theme-modifier")).css("color","#000");
         main.find($(".js-footer js-font-bottom")).css("color","#000");
@@ -356,7 +371,7 @@ var template = {
                     '</td>'+
                 '</tr>'+
 
-                '<tr class="js-content-section js-content-body" height="1205">' +
+                '<tr class="js-content-section js-content-body" height="1170">' +
                   '<td style="padding: 2% 4%; vertical-align: top;">' +
                     '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
                       '<tr>' + 
@@ -486,10 +501,6 @@ var template = {
 
                 '<tr class="js-content-section js-content-footer js-theme-modifier" height="109" bgcolor="#002B5E" modifier-type="background" style="">'+
                     '<td class="js-footer js-font-bottom" valign="top" style="padding: 20px 20px 25px; font-size:15px; text-align:center">' +
-                      '<div style="padding-bottom:5px">' +
-                      '<span style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 16px;">WEBSITE: </span>' +
-                      '<span class="js-broker-website" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 16px;"><a target="_blank" style="text-decoration:none;" href=""></a></span>' +
-                      /*'<span style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 16px;"> | Each Office is Independently Owned and Operated.</span>*/'</div>' +
                       '<div class="js-font-small" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 13px; font-style: italic;">The above information was gathered from sources deemed reliable but is not guaranteed by ' +
                         '<span class="js-broker-name"></span>' + 
                       ' or its agents. All square footage is approximate and may not match tax office records. </div>' + 

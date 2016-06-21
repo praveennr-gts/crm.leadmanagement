@@ -31,10 +31,6 @@ define(['config'], function (config) {
         apiRequest("/ajax/printOrders.aspx", "UpdatePrintOrderStatus", params, callback);
     };
     //---------------------------LISTING DOCUMENTS-------------------------------------------
-    api.getCustomerPaymentProfiles = function (callback) {
-
-        apiRequest("/ajax/processPayment.aspx", "GetCustomerPaymentProfiles", {}, callback);
-    };
     api.processPrintBrochurePayment = function (formData, callback) {
         var params = $.extend({}, formData);
         console.log(params);
@@ -182,10 +178,6 @@ define(['config'], function (config) {
 
             });
         }
-    };
-    api.startLeadRouting = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/leads.aspx", "StartLeadRouting", params, callback);
     };
     api.getLeadRoutingMode = function (formData, callback) {
         if (api.getViewCache("leadRoutingMode")) {

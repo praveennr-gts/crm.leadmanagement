@@ -82,7 +82,17 @@ var template = {
             ]
          }
       ]
-   }
+   },
+   {//page
+      "active":false,
+      "subsections":[
+         {
+            "title":"floorplan",
+            "layouts":false
+         }
+      ],
+      "name": "page"
+    }
   ],
    addData : function (generateBrochure, data) {
         var listingData = generateBrochure.listingData;
@@ -121,6 +131,14 @@ var template = {
         el = main.find(".sqft");
         el.empty();
         (listingData.SqFeetInteriorDisplay != '' && listingData.SqFeetInteriorDisplay != null)? el.text(listingData.SqFeetInteriorDisplay+" sq.ft"): el.remove(); 
+
+        el = main.find(".js-agent-offcaddr");
+        el.empty();
+        (agentData.AgentAddressHTML != '' && agentData.AgentAddressHTML != null)? el.text(agentData.AgentAddressHTML.replace(/(&nbsp;|<([^>]+)>)/ig, "")): el.remove(); 
+
+        el = main.find(".js-agent-offcname");
+        el.empty();
+        (listingData.AdvertiserName != '' && listingData.AdvertiserName != null)? el.text(listingData.AdvertiserName): el.remove(); 
                         
          var parser = document.createElement('a');
         parser.href = listingData.SeoURL;           
@@ -225,33 +243,35 @@ var template = {
         '<table cellpadding="0" cellspacing="0" border="0" width="600" bgcolor="#fffffff" style="background-color:#ffffff;">'+
           '<tbody>'+
             '<tr>'+
-              '<td width="100%" valign="bottom" bgcolor="#501e2f" style="background-color:#501e2f; vertical-align:bottom; padding:20px 10px 10px 20px;">'+
+              '<td width="100%" bgcolor="#501e2f" style="background-color:#501e2f;padding: 10px 17px;">'+
+                '<table cellpadding="0" cellspacing="0" border="0" width="100%">'+
+                  '<tbody>'+
+                  '<tr>'+
+                  '<td>'+
                     '<span style="color:#fbecd6; font-size: 36px; font-family: Georgia, Times, serif;">Just Listed'+
-                    '</span>'+
-                '</td>'+
-            '</tr>'+
-            '<td style="background-color:#501e2f;padding-left: 18px;">'+
-                '<p style="color:#ffffff; font-size: 14px; font-family: Georgia, Times, serif;">Optional text here. If you don&#39;t wish to include additional text, just delete this.</p>'+
-                '</span>'+
+                    '</span><br>'+
+                    '<span style="color:#ffffff; font-size: 14px; font-family: Georgia, Times, serif;">Optional text here. If you don&#39;t wish to include additional text, just delete this.</span>'+
+                    '</td>'+
+                    '</tr>'+
+                    '</tbody>'+
+                    '</table>'+
                 '</td>'+
             '</tr>'+
             '<tr>'+
-              '<td style="padding-top:3px;">'+
+              '<td style="padding:3px 0px">'+
                 '<table width="600" cellpadding="0" cellspacing="0" border="0">'+
                   '<tbody>'+
                     '<tr>'+
-                      '<td style="vertical-align:top;" valign="top" width="397">'+
-                        '<table border="0" cellpadding="0" cellspacing="0" width="397">'+
+                      '<td style="padding-right:3px" width="400">'+
+                        '<table border="0" cellpadding="0" cellspacing="0" width="100%">'+
                           '<tbody>'+
                             '<tr>'+
-                              '<td class="js-drop-zone js-big-image" width="397" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;background:#DDDDDD;height:279px;">Drop Image here</td>' +
+                              '<td class="js-drop-zone js-big-image" width="100%" bgcolor="#DDD" height="278" align="center" style="color:#FFFFFF; font-size:12px;background:#DDDDDD;height:278px;display: block;">Drop Image here</td>' +
                             '</tr>'+
                           '</tbody>'+
                         '</table>'+
                       '</td>'+
-                      '<td width="3">'+
-                      '</td>'+
-                      '<td width="200" bgcolor="#fbecd6" style="padding: 10px 10px 15px 10px;">'+
+                      '<td width="200" bgcolor="#fbecd6" style="">'+
                       '<table width="100%"  cellpadding="0" cellspacing="0" border="0" >'+
                       '<tbody>'+
                         '<tr>'+
@@ -266,10 +286,6 @@ var template = {
               '</td>'+
             '</tr>'+
             '<tr>'+
-              '<td width="100%" height="3" style="line-height:3px; font-size:3px;">&nbsp;'+
-              '</td>'+
-            '</tr>'+
-            '<tr>'+
               '<td class="address" width="100%" valign="middle" style="background-color:#501e2f; vertical-align:middle;font-family: Georgia, Times, serif; padding:12px 20px 12px 20px;font-size: 16px;color: #fbecd6;">'+
               '</td>'+
             '</tr>'+
@@ -278,19 +294,15 @@ var template = {
                 '<table width="600" cellpadding="0" cellspacing="0" border="0">'+
                   '<tbody>'+
                     '<tr>'+
-                      '<td width="397" valign="top" style="background-color:#E7E7E7; vertical-align:top;">'+
-            '<table width="397" cellpadding="0" cellspacing="0" border="0" style="font-family: &#39;Arial&#39;, &#39;Helvetica&#39;, &#39;sans-serif&#39;;font-size:13px;">'+
+                      '<td width="397" valign="top" style="background-color:#E7E7E7;vertical-align:top;">'+
+                      '<table width="397" cellpadding="0" cellspacing="0" border="0" style="font-family: &#39;Arial&#39;, &#39;Helvetica&#39;, &#39;sans-serif&#39;;font-size:13px;">'+
                           '<tbody>'+
                             '<tr>'+
-                              '<td style="line-height:20px;padding: 13px;"><p class="js-property-description" style="font-size:13px;">'+
+                              '<td style="line-height:20px;padding: 8px 8px 0px 13px;"><p class="js-property-description" style="font-size:13px;">'+
                             '</td>'+
                           '</tr>'+
                           '<tr>'+
-                            '<td><p>&nbsp;</p>'+
-                            '</td>'+
-                          '</tr>'+
-                          '<tr>'+
-                            '<td class="bedrooms" style="font-weight:bold;padding-left: 13px;">'+
+                            '<td class="bedrooms" style="font-weight:bold;padding-left: 13px;padding-top:13px;">'+
                             '</td>'+
                           '</tr>'+
                           '<tr>'+
@@ -304,17 +316,13 @@ var template = {
                           '<tr>'+
                             '<td class="built"  style="font-weight:bold;padding-left: 13px;">'+
                             '</td>'+
-                          '</tr>'+                        
-                            '<tr>'+
-                              '<td><p>&nbsp;</p>'+
-                              '</td>'+
-                            '</tr>'+
+                          '</tr>'+
                              '<tr>'+
-                            '<td style="padding-left: 13px;"><span style="font-size:10px;">OFFERED AT:</span><br><p><span class="price" style="font-size:20px; color:#501e2f;"></span></p>'+
+                            '<td style="padding-left: 13px;padding-top:13px"><span style="font-size:10px;">OFFERED AT:</span><br /><br><span class="price" style="font-size:20px; color:#501e2f;"></span>'+
                           '</td>'+
                         '</tr>'+
                         '<tr>'+
-                          '<td style="font-size:10px;padding-left: 13px;" class="mls">'+
+                          '<td style="font-size:10px;padding-left: 13px;padding-top:6px" class="mls">'+
                           '</td>'+
                         '</tr>'+ 
                           '</tbody>'+
@@ -327,35 +335,14 @@ var template = {
                         '<table width="200" cellpadding="0" cellspacing="0" border="0">'+
                           '<tbody>'+
                             '<tr>'+
-                            '<td class="js-drop-zone" width="200" height="200" align="center" style="color:#FFFFFF; font-size:12px;padding-bottom:3px">'+
-                              '<table border="0" cellpadding="0" cellspacing="0" height="200" width="200" style="padding-bottom: 3px;background: #ddd;">'+
-                                '<tr>'+
-                                  '<td class="js-small-image" align="center" height="200" width="200" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color:#FFFFFF; font-size:12px;">Drop image here '+
-                                  '</td>'+
-                                '</tr>'+
-                              '</table>'+
-                            '</td>'+
-                          '</tr>'+                            
+                              '<td width="100%" align="center" style="color:#FFFFFF; font-size:12px;padding-bottom:3px"><table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0"><tr><td class="js-small-image js-drop-zone" bgcolor="#DDD" width="100%" height="150" align="center" style="background:#DDDDDD;display:block;">Drop Image here</td></tr></table></td>' +
+                            '</tr>'+                            
                         '<tr>'+
-                          '<td class="js-drop-zone" width="200" height="200" align="center" style="color:#FFFFFF; font-size:12px;padding-bottom:3px">'+
-                            '<table border="0" cellpadding="0" cellspacing="0" height="200" width="200" style="padding-bottom: 3px;background: #ddd;">'+
-                              '<tr>'+
-                                '<td class="js-small-image" align="center" height="200" width="200" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color:#FFFFFF; font-size:12px;">Drop image here '+
-                                '</td>'+
-                              '</tr>'+
-                            '</table>'+
-                          '</td>'+
+                          '<td width="100%" align="center" style="color:#FFFFFF; font-size:12px;padding-bottom:3px"><table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0"><tr><td class="js-small-image js-drop-zone" bgcolor="#DDD" width="100%" height="150" align="center" style="background:#DDDDDD;display:block;">Drop Image here</td></tr></table></td>' +
                         '</tr>'+
                         '<tr>'+
-                          '<td class="js-drop-zone" width="200" height="200" align="center" style="color:#FFFFFF; font-size:12px;padding-bottom:3px">'+
-                            '<table border="0" cellpadding="0" cellspacing="0" height="200" width="200" style="padding-bottom: 3px;background: #ddd;">'+
-                              '<tr>'+
-                                '<td class="js-small-image" align="center" height="200" width="200" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color:#FFFFFF; font-size:12px;">Drop image here '+
-                                '</td>'+
-                              '</tr>'+
-                            '</table>'+
-                          '</td>'+
-                        '</tr>'+
+                        '<td width="100%" align="center" style="color:#FFFFFF; font-size:12px;"><table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0"><tr><td class="js-small-image js-drop-zone" bgcolor="#DDD" width="100%" height="150" align="center" style="background:#DDDDDD;display:block;">Drop Image here</td></tr></table></td>' +
+                      '</tr>'+
                       '</tbody>'+
                     '</table>'+
                   '</td>'+
@@ -389,11 +376,17 @@ var template = {
                                    '<span class="js-agent-title"></span><br>' +
                                    '<span class="js-agent-phoneM"></span><br>' +
                                    '<span class="js-agent-phoneO"></span><br>' +
+                                   '<span class="js-agent-offcname"></span><br>' +
+                                   '<span class="js-agent-offcaddr"></span><br>' +
                                    '<span class="js-agent-email"></span><br>' +
                                    '<span class="js-agent-website"></span><br>' +
-                                   '<span><a href="#" class="fburl" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[81d0ffb6-e809-46d4-a4dc-ee674156e996]facebook.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;"></a><img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" /><a href="#" class="twitterurl"  target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[2b561e75-37a4-4c0f-a3b8-68ef9c268c80]twitter.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Twitter" /></a><img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" /><a href="#" class="instaurl" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[728c731d-f6eb-4c6f-93aa-9b34d3856bfd]instagram.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Instagram" /></a></span>' +
                                 '</td>' +
                              '</tr>' +
+                             '<tr>' +
+                                  '<td style="color:#000000;padding-top: 5px;font-size: 10px;line-height: 1.3; font-family: Arial, Helvetica, sans-serif;">' +
+                                  '<span><a href="#"><img src="https://s3.amazonaws.com/gtsmedia/[81d0ffb6-e809-46d4-a4dc-ee674156e996]facebook.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;"></a><img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" /><a href="#" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[2b561e75-37a4-4c0f-a3b8-68ef9c268c80]twitter.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Twitter" /></a><img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" /><a href="#" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[728c731d-f6eb-4c6f-93aa-9b34d3856bfd]instagram.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Instagram" /></a></span>' +
+                                  '</td>' +
+                               '</tr>' +
                           '</table>' +
                       '</td>' +
 
@@ -416,9 +409,15 @@ var template = {
                                      '<span class="js-agent-title"></span><br>' +
                                      '<span class="js-agent-phoneM"></span><br>' +
                                      '<span class="js-agent-phoneO"></span><br>' +
+                                     '<span class="js-agent-offcname"></span><br>' +
+                                     '<span class="js-agent-offcaddr"></span><br>' +
                                      '<span class="js-agent-email"></span><br>' +
                                      '<span class="js-agent-website"></span><br>' +
-                                     '<span><a href="#"><img src="https://s3.amazonaws.com/gtsmedia/[81d0ffb6-e809-46d4-a4dc-ee674156e996]facebook.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;"></a><img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" /><a href="#" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[2b561e75-37a4-4c0f-a3b8-68ef9c268c80]twitter.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Twitter" /></a><img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" /><a href="#" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[728c731d-f6eb-4c6f-93aa-9b34d3856bfd]instagram.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Instagram" /></a></span>' +
+                                  '</td>' +
+                               '</tr>' +
+                               '<tr>' +
+                                  '<td style="color:#000000;padding-top: 5px;font-size: 10px; line-height: 1.3; font-family: Arial, Helvetica, sans-serif;">' +
+                                  '<span><a href="#"><img src="https://s3.amazonaws.com/gtsmedia/[81d0ffb6-e809-46d4-a4dc-ee674156e996]facebook.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;"></a><img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" /><a href="#" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[2b561e75-37a4-4c0f-a3b8-68ef9c268c80]twitter.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Twitter" /></a><img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" /><a href="#" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[728c731d-f6eb-4c6f-93aa-9b34d3856bfd]instagram.jpg" width="20" height="20" border="0" style="border:none;color:#ffffff;" alt="Visit me on Instagram" /></a></span>' +
                                   '</td>' +
                                '</tr>' +
                             '</table>' +

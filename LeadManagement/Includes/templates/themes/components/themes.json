@@ -3,116 +3,104 @@
     "privateGroup": "sir", 
     "img": "../includes/images/themes/001.jpg",
     "title": "Art & Home",
-    "description": "<b>Issue:</b> November 2015<br><b>Decription:</b> header, main section with photo and description, two sub-sections and footer",
-    "type": "predefined"
+    "description": "<b>Issue:</b> November 2015<br><b>Decription:</b> header, main section with photo and description, two sub-sections and footer"
 }, {
     "id": "002",
     "privateGroup": "sir",
     "img": "../includes/images/themes/002.jpg",
     "title": "Art & Home",
-    "description": "<b>Issue:</b> December 2015 - January 2016<br> <b>Decription:</b> header, main section with photo and description, two sub-sections and footer",
-    "type": "predefined"
+    "description": "<b>Issue:</b> December 2015 - January 2016<br> <b>Decription:</b> header, main section with photo and description, two sub-sections and footer"
 }, {
     "id": "003",
-    "privateID": "510",
+    "privateGroup": "sir",
     "img": "../includes/images/themes/003.jpg",
-    "title": "New Agent Announcement",
-    "description": "<b>Decription:</b> header, agent photo, agent details and footer",
-    "type": "predefined"
+    "title": "Art & Home",
+    "description": "<b>Issue:</b> February 2016 - March 2016<br><b>Decription:</b> header, main section with photo and description, two sub-sections and footer"
 }, {
     "id": "004",
     "privateGroup": "sir",
     "img": "../includes/images/themes/004.jpg",
     "title": "Art & Home",
-    "description": "<b>Issue:</b> February 2016 - March 2016<br><b>Decription:</b> header, main section with photo and description, two sub-sections and footer",
-    "type": "predefined"
+    "description": "<b>Issue:</b> April 2016<br><b>Decription:</b> header, main section with photo and description, two sub-sections and footer"
 }, {
     "id": "005",
-    "privateID": "533",
+    "privateGroup": "sir",
     "img": "../includes/images/themes/005.jpg",
-    "title": "Warburg Newsletter",
-    "description": "<b>Issue:</b> Wednesday, February 10, 2016 <br><b>Decription:</b> header, main section with photo and description, two sub-sections and footer",
-    "type": "predefined"
+    "title": "Art & Home",
+    "description": "<b>Issue:</b> May, 2016 <br><b>Decription:</b> header, main section with photo and description, two sub-sections and footer"
 }, {
     "id": "006",
-    "privateID": "533",
+    "privateID": "510",
     "img": "../includes/images/themes/006.jpg",
-    "title": "Warburg Agent Announcement",
-    "description": "<b>Issue:</b> Tuesday, February 23, 2016<br><b>Decription:</b> header, main section with photo and description, two sub-sections and footer",
-    "type": "predefined"
+    "title": "New Agent Announcement",
+    "description": "<b>Decription:</b> header, agent photo, agent details and footer"
 }, {
     "id": "007",
     "privateID": "533",
     "img": "../includes/images/themes/007.jpg",
-    "title": "Warburg Newsletter 2",
-    "description": "<b>Issue:</b> Wednesday, February 10, 2016<br><b>Decription:</b> header, main section with photo and description, two sub-sections and footer",
-    "type": "predefined"
+    "title": "Warburg Newsletter",
+    "description": "<b>Issue:</b> Wednesday, February 10, 2016 <br><b>Decription:</b> header, main section with photo and description, two sub-sections and footer"
 }, {
     "id": "008",
     "privateID": "533",
     "img": "../includes/images/themes/008.jpg",
-    "title": "Sample Newsletter Layout 1",
-    "description": "<b>Issue:</b> Wednesday, February 10, 2016<br><b>Decription:</b> header, main section with photo and description, two sub-sections and footer",
-    "type": "predefined"
+    "title": "Warburg Newsletter",
+    "description": "<b>Issue:</b> Wednesday, February 10, 2016 <br><b>Decription:</b> header, main section with photo and description, two sub-sections and footer"
 }, {
     "id": "009",
     "privateID": "533",
     "img": "../includes/images/themes/009.jpg",
-    "title": "Warburg Newsletter",
-    "description": "<b>Issue:</b> Wednesday, February 10, 2016 <br><b>Decription:</b> header, main section with photo and description, two sub-sections and footer",
-    "type": "predefined"
+    "title": "Warburg Newsletter 2",
+    "description": "<b>Issue:</b> Wednesday, February 10, 2016<br><b>Decription:</b> header, main section with photo and description, two sub-sections and footer"
 }, {
     "id": "010",
-    "privateGroup": "sir",
+    "privateID": "533",
     "img": "../includes/images/themes/010.jpg",
-    "title": "Art & Home",
-    "description": "<b>Issue:</b> April 2016<br><b>Decription:</b> header, main section with photo and description, two sub-sections and footer",
-    "type": "predefined"
+    "title": "Warburg Agent Announcement",
+    "description": "<b>Issue:</b> Tuesday, February 23, 2016<br><b>Decription:</b> header, main section with photo and description, two sub-sections and footer"
 }, {
     "id": "011",
-    "privateGroup": "nonsir",
-    "img": "../includes/images/themes/011.jpg",
-    "title": "Default",
-    "description": "<b>Decription:</b> header, main section with photo and description, two sub-sections and footer",
-    "type": "predefined"
+    "privateID": "533",
+    "img": "../includes/images/themes/008.jpg",
+    "title": "Sample Newsletter Layout 1",
+    "description": "<b>Issue:</b> Wednesday, February 10, 2016<br><b>Decription:</b> header, main section with photo and description, two sub-sections and footer"
 }, {
     "id": "012",
     "privateID": "514",
     "img": "../includes/images/themes/012.jpg",
     "title": "BHHS NJ",
-    "description": "<b>Issue:</b> Wednesday, June 6, 2016 <br><b>Decription:</b> header, main section with photo and description, two sub-sections and footer",
-	"type": "predefined"
-},{
+    "description": "<b>Issue:</b> Wednesday, June 6, 2016 <br><b>Decription:</b> header, main section with photo and description, two sub-sections and footer"
+}, {
     "id": "013",
-    "privateGroup": "sir",
+    "privateID": "533",
     "img": "../includes/images/themes/013.jpg",
-    "title": "Art & Home",
-    "description": "<b>Issue:</b> May, 2016 <br><b>Decription:</b> header, main section with photo and description, two sub-sections and footer",
-	"type": "predefined"
+    "title": "Fred's Quaterly Report",
+    "description": "<b>Issue:</b>Friday, April 01, 2016 <br><b>Decription:</b> header, main section with photo and description, two sub-sections and footer"
 }, {
     "id": "014",
     "privateID": "533",
     "img": "../includes/images/themes/014.jpg",
-    "title": "Fred's Quaterly Report",
-    "description": "<b>Issue:</b>Friday, April 01, 2016 <br><b>Decription:</b> header, main section with photo and description, two sub-sections and footer",
-	"type": "predefined"
-},{
-    "id": "015",
-    "privateID": "533",
-    "img": "../includes/images/themes/015.jpg",
     "title": "Fred's Blog",
-    "description": "<b>Issue:</b>April 19, 2016 <br><b>Decription:</b> header, main section with photo and description, two sub-sections and footer",
-	"type": "predefined"
-},{
+    "description": "<b>Issue:</b>April 19, 2016 <br><b>Decription:</b> header, main section with photo and description, two sub-sections and footer"
+}, {
+    "id": "015",
+    "privateID": "279",
+    "img": "../includes/images/themes/015.jpg",
+    "title": "Market Report",
+    "description": "<b>Decription:</b> header, main section with photo and description, two sub-sections and footer"
+}, {
     "id": "016",
     "img": "../includes/images/themes/016.jpg",
-    "title": "Letterhead",
-    "description": "<b>Decription:</b> header with logo, text and agent details",
-    "type": "generated"
-},{
-    "id": "017",
-    "privateID": "279",
-    "img": "../includes/images/themes/017.jpg",
-    "title": " Market Report",
+    "title": "Newsletter",
     "description": "<b>Decription:</b> header, main section with photo and description, two sub-sections and footer"
+}, {
+    "id": "017",
+    "img": "../includes/images/themes/017.jpg",
+    "title": "Letterhead",
+    "description": "<b>Decription:</b> header with logo, text and agent details"
+}, {
+    "id": "018",
+    "img": "../includes/images/themes/018.jpg",
+    "title": "Holiday Greetings",
+    "description": "<b>Decription:</b> header with logo, text and agent details"
 }]

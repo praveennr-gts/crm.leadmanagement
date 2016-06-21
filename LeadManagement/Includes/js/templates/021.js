@@ -82,8 +82,18 @@ var template = {
               ]
            }
         ]
-     }
-   ],
+   },
+   {//page
+      "active":false,
+      "subsections":[
+         {
+            "title":"floorplan",
+            "layouts":false
+         }
+      ],
+      "name": "page"
+    }
+  ],
    addData : function (generateBrochure, data) {
         var listingData = generateBrochure.listingData;
         var agentData = (data != undefined) ? data : generateBrochure.agentData;
@@ -263,14 +273,14 @@ var template = {
     '<table bgcolor="#FFF" class="js-main-container" align="center" width="1124" border="0" cellpadding="0" cellspacing="0">'+
       '<tr>'+
         '<td>' +
-            ' <table class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="0" active="true" width="1124" height="733" align="center" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#57585A">'+
+            ' <table class="js-multiple-page multiple-page" style="background-color:#FFF;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#57585A" page-number="0" active="true" width="100%" height="733" align="center" cellpadding="0" cellspacing="0" border="0">'+
             ' <tbody>'+  
               ' <tr height="549">'+
                 '<td valign="top">' +
-                    '<table style="border:none;" bgcolor="#FFF" width="100%" align="center" cellpadding="0" cellspacing="0">'+
+                    '<table style="border:none;" width="100%" align="center" cellpadding="0" cellspacing="0">'+
                     '<tr>'+
                       '<td valign="top">'+
-                        '<table width="100%" border="0" cellpadding="0" cellspacing="0" width="1124">'+
+                        '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
                           '<tr>'+
                             '<td class="js-big-image js-drop-zone" height="569" width="100%" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">'+
                               'Drop image here'+
@@ -283,21 +293,21 @@ var template = {
                 '</td>'+
               '</tr>'+
               ' <tr>'+
-              ' <td width="40%">'+
-              ' <table style="border:none;background-color:#00295C" cellspacing="0" cellpadding="0" width="100%">'+
-              ' <tr>'+
-                ' <td height="159" style="background-color:#00295C">'+
-                '<table style="border:none;" class="js-left-agent" cellspacing="0" cellspacing="0" width="100%">' +
-                '<tr>' +
-                    '<td class="js-edit-text edit-text" type="custom" align="left" style="text-align:left;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; padding-left:30px; font-size: 38px; color:#ffffff; border:none;" valign="top">' +
-                        '<div class="js-agent-name"></div>' +
-                       '</td>' + 
-                       '</tr>' + 
-                '<tr>'+ 
-                    '<td class="js-edit-text edit-text" type="custom"  style="color: #ffffff; font-weight:500; font-size: 28px; border:none; padding-left:30px" align="left"><div class="js-property-address1"></div>'+ 
-                    '</td>'+ 
-                   '</tr>'+      
-                  '</table>' +
+              ' <td width="40%" style="background-color:#00295C">'+
+                ' <table border="0" style="border:none;" cellspacing="0" cellpadding="0" width="100%">'+
+                ' <tr>'+
+                  ' <td height="159">'+
+                  '<table style="border:none;background-color:#00295C" class="js-left-agent" cellspacing="0" cellspacing="0" width="100%">' +
+                  '<tr>' +
+                      '<td class="js-edit-text edit-text" type="custom" align="left" style="text-align:left;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; padding-left:30px; font-size: 38px; color:#ffffff; border:none;" valign="top">' +
+                          '<div class="js-agent-name"></div>' +
+                         '</td>' + 
+                         '</tr>' + 
+                  '<tr>'+ 
+                      '<td class="js-edit-text edit-text" type="custom"  style="color: #ffffff; font-weight:500; font-size: 28px; border:none; padding-left:30px" align="left"><div class="js-property-address1"></div>'+ 
+                      '</td>'+ 
+                     '</tr>'+      
+                    '</table>' +
                   '</td>'+
                     ' <td width="20%">'+
                   ' <table style="border:none;" cellspacing="0" cellpadding="0" width="100%">'+
@@ -416,7 +426,7 @@ var template = {
                                      '<tr>' +
                                      '<td valign="top" class="js-font" style="color: #333; font-size: 17px; padding-top:10px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">' +
                                     
-                                    '<div style="color: #333; font-size: 17px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Web <span class="js-website"></span></div>' +
+                                    '<div style="color: #333; font-size: 17px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">web <span class="js-website"></span></div>' +
                                    
                                   '</td>' +
                                   '</tr>' +

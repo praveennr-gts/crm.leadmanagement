@@ -91,7 +91,17 @@ var template = {
             ]
          }
       ]
-   }
+   },
+   {//page
+      "active":false,
+      "subsections":[
+         {
+            "title":"floorplan",
+            "layouts":false
+         }
+      ],
+      "name": "page"
+    }
   ],
   addData: function(generateBrochure, data) {
         var listingData = generateBrochure.listingData;
@@ -136,6 +146,39 @@ var template = {
 
         //adding footer logo
         me.companyLogo(me.agentData, ".js-footer-logo", "white");
+
+        $(".js-agent-content").on('click', function () {
+            var layout = $(this).attr("layout");
+            var main = $(".js-main-table:visible");
+            var name = $(".js-agent-name");
+            var photo = main.find(".js-agent-photo");
+            var title = main.find(".js-agent-title");
+            var email = main.find(".js-agent-email");
+            var phone = main.find(".js-agent-phoneM");
+            var cell = main.find(".js-agent-phoneO");
+            var url = main.find(".js-website")
+
+            switch (layout) {
+                case "0":
+               if (me.currentTemplateId == "200"){ 
+                    name.show().addClass("js-hidden-empty").css('font-weight','bold');
+                    name.show().addClass("js-hidden-empty").css('color','#666');
+                    photo.show().addClass("js-hidden-empty");
+                    cell.hide().removeClass("js-hidden-empty");
+                }
+                    break;
+                case "1":
+                 if (me.currentTemplateId== "200"){ 
+                    name.show().addClass("js-hidden-empty").css('font-weight','bold');
+                    name.show().addClass("js-hidden-empty").css('color','#4AB4C4');
+                    photo.hide().removeClass("js-hidden-empty");
+                    cell.show().addClass("js-hidden-empty");                    
+                }
+                break;
+            };
+
+            me.modifySource($(this), $(".js-agent-content"), "active");
+        });
 
         if (agentData.IdWebsite == 525) {
            main.find($(".js-header-title")).css("color","#666");
@@ -241,15 +284,15 @@ var template = {
                                     '<table style="font-family: times new roman,times,serif;" border="0" cellpadding="0" cellspacing="0">' +
                                         '<tr>' +
                                             '<td>' + 
-                                                '<div style="color:#333; font-size:15px; padding:0 0 3px 3px; font-weight:bold; border-bottom:1px solid #333;">' +
-                                                    '<a style="color:#333; text-decoration:none;" class="js-agent-name" target="_blank"></a>' +
+                                                '<div style="color:#333; font-size:18px; padding:0 0 3px 0; border-bottom:1px solid #333;">' +
+                                                    '<a style="color:#666; text-decoration:none;font-weight:bold;" class="js-agent-name" target="_blank"></a>' +
                                                 '</div>' +
-                                                '<div class="js-agent-title" style="padding-top:5px;font-size:13px; color:#333;"></div>' +
-                                                '<div class="js-agent-phoneM" style="padding-top:2px; font-size:13px; color:#333;"></div>' +
-                                                '<div class="js-agent-phoneO" style="font-size:13px;"></div>' +
-                                                '<div class="js-agent-email" style="padding-top:2px;font-size:13px; color:#333;"></div>' +
-                                                '<div style="padding-top:2px;font-size:13px; color:#333;">'+
-                                                '<a class="js-website" href="" style="text-decoration:none;color:#333;"></a>'+
+                                                '<div class="js-agent-title" style="padding-top:5px;font-size:13px; color:#666;"></div>' +
+                                                '<div class="js-agent-phoneM" style="padding-top:2px; font-size:13px; color:#666;"></div>' +
+                                                '<div class="js-agent-phoneO" style="font-size:13px;color:#666;"></div>' +
+                                                '<div class="js-agent-email" style="padding-top:2px;font-size:13px; color:#666;"></div>' +
+                                                '<div style="padding-top:2px;font-size:13px; color:#666;">'+
+                                                '<a class="js-website" href="" style="text-decoration:none;color:#666;"></a>'+
                                                 '</div>' +
                                                 
                                             '</td>' +

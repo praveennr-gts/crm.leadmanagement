@@ -78,8 +78,18 @@ var template = {
               ]
            }
         ]
-     }
-   ],
+   },
+   {//page
+      "active":false,
+      "subsections":[
+         {
+            "title":"floorplan",
+            "layouts":false
+         }
+      ],
+      "name": "page"
+    }
+  ],
     addData: function(generateBrochure, data) {
         var listingData = generateBrochure.listingData;
         var agentData = (data != undefined) ? data : generateBrochure.agentData;
@@ -124,6 +134,39 @@ var template = {
 
         //adding footer logo
         me.companyLogo(me.agentData, ".js-footer-logo", "white");
+
+         $(".js-agent-content").on('click', function () {
+            var layout = $(this).attr("layout");
+            var main = $(".js-main-table:visible");
+            var name = $(".js-agent-name");
+            var photo = main.find(".js-agent-photo");
+            var title = main.find(".js-agent-title");
+            var email = main.find(".js-agent-email");
+            var phone = main.find(".js-agent-phoneM");
+            var cell = main.find(".js-agent-phoneO");
+            var url = main.find(".js-website")
+
+            switch (layout) {
+                case "0":
+               if (me.currentTemplateId == "204"){ 
+                    name.show().addClass("js-hidden-empty").css('font-weight','bold');
+                    name.show().addClass("js-hidden-empty").css('color','#ffffff');
+                    photo.show().addClass("js-hidden-empty");
+                    cell.hide().removeClass("js-hidden-empty");
+                }
+                    break;
+                case "1":
+                 if (me.currentTemplateId== "204"){ 
+                    name.show().addClass("js-hidden-empty").css('font-weight','bold');
+                    name.show().addClass("js-hidden-empty").css('color','#ffffff');
+                    photo.hide().removeClass("js-hidden-empty");
+                    cell.show().addClass("js-hidden-empty");                    
+                }
+                break;
+            };
+
+            me.modifySource($(this), $(".js-agent-content"), "active");
+        });
 
          if (agentData.IdWebsite == 525) {
            main.find($(".js-property-addrdisplay")).css("color","#001F50");
@@ -332,7 +375,7 @@ var template = {
                                       '<tr>' +
                                        '<td align="left" class="js-agent-photo" valign="middle" style=" padding: 5px 0;"></td>' +                             
                                         '<td align="left" valign="middle" width="auto" style="padding-left:6px;">' +
-                                            '<div class="js-agent-name" style="font-size: 15px; font-weight: 600; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>'+
+                                            '<div><a class="js-agent-name" target="_blank" style="font-size: 15px;text-decoration:none; font-weight: 600;color:#ffffff; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></a></div>'+
 
                                              '<div class="js-agent-title" style="font-size:14px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
 
@@ -352,16 +395,6 @@ var template = {
                                     '</td>' +
                                 '</tr>' +
 
-                                '<tr>'+
-                                    '<td valign="top" bgcolor="#002349">' +
-                                        '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#FFF" width="100%">' +  
-                                            '<tr class="js-footer2" valign="middle" >' +
-
-                                            '</tr>' +
-                                        '</table>' +
-                                    '</td>' +
-                                '</tr>'+
-
 
                             '</table>' +
                         '</div>' +
@@ -369,6 +402,17 @@ var template = {
                 '</tr>' +
             '</td>'+
         '</tr>' +
+
+
+        '<tr>'+
+            '<td valign="top">' +
+                '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#FFF" width="100%">' +  
+                    '<tr class="js-footer2" valign="middle" style="font-size:10px;text-align:center;color:#FFFFFF">' +
+
+                    '</tr>' +
+                '</table>' +
+            '</td>' +
+        '</tr>'+
 
     '</table>'
 }

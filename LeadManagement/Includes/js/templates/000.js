@@ -21,7 +21,8 @@ var template = {
               "title":"layout",
               "layouts":false
            }
-        ]
+        ],
+        "name": "header"
      },
      {//image
         "active":false,
@@ -33,7 +34,8 @@ var template = {
                  { "id":1, "active":false, "class":"js-activate-suboption", "type":"image", "name":"3 images"}
               ]
            }
-        ]
+        ],
+        "name": "image"
      },
      {//text
         "active":false,
@@ -45,7 +47,8 @@ var template = {
                  { "id":1, "active":false, "class":"js-activate-suboption", "type":"text", "name":"two column"}
               ]
            }
-        ]
+        ],
+        "name": "text"
      },
      {//agent
         "active":false,
@@ -72,7 +75,8 @@ var template = {
                  { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"current agent", "action":"source"}
               ]
            }
-        ]
+        ],
+        "name": "agent"
      },
      {//footer
         "active":false,
@@ -81,9 +85,10 @@ var template = {
               "title":"layout",
               "layouts":false
            }
-        ]
+        ],
+        "name": "footer"
      },
-     {//themes
+     {//theme
         "active":false,
         "subsections":[
            {
@@ -94,7 +99,21 @@ var template = {
                  { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
               ]
            }
-        ]
+        ],
+        "name": "theme"
+     },
+     {//page
+        "active":false,
+        "subsections":[
+           {
+              "title":"floorplan",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"page", "name":"active"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"page", "name":"inactive"}
+              ]
+           }
+        ],
+        "name": "page"
      }
   ],
   "config": { //each section is inserted inside the base html at a specific position, in this case 'content'
@@ -143,9 +162,16 @@ var template = {
     me.template.changeHeaderLayout("0", me, true); 
     me.template.changeImageLayout("0", me, true); 
     me.template.changeTextLayout("0", me, true); //agent is added within changeTextLayout
-    me.template.changeFooterLayout("0", me, true); 
+    me.template.changeFooterLayout("0", me, true);
+
+
     //keep track of the changes done to the agent menu
     me.template.updateAgentMenu(me);
+
+    // (me.agentData.IdWebsite == 514) ? '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important; "><table border="0" cellspacing="0" cellpadding="0" align="center" width="600"><tbody><tr><td style="color:#737373; font-size: 8px; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif; padding: 20px;">&copy;2016 BHH Affiliates, LLC. Real Estate Brokerage Services are offered through the network member franchisees of BHH Affiliates, LLC. Most franchisees are independently owned and operated. Berkshire Hathaway HomeServices and the Berkshire Hathaway HomeServices symbol are registered service marks of HomeServices of America, Inc.&reg; Information not verified or guaranteed. If your property is currently listed with a Broker, this is not intended as a solicitation. Equal Housing Opportunity.<img style="height:7px; vertical-align:top; display:inline;padding-right: 5px;" idfile="4191" src="https://s3.amazonaws.com/gtsmedia/[31843626-3004-406e-afae-277afa95752c]equalHousing.gif" title="equalHousing.gif" height="7"/><img style="height:7px; vertical-align:top; display:inline;" idfile="4192" src="https://s3.amazonaws.com/gtsmedia/[686de13a-6cd1-47ff-a8ae-4a5048d3f972]Realtor_logo.png" title="Realtor_logo.png" height="7"/></td></tr></tbody></table></div>'
+
+
+
   },
   //-------------sections--------------
   changeHeaderLayout : function(layout, me, add){
@@ -311,11 +337,16 @@ var template = {
 
     switch (layout) {
       case "0":
-        var options = {
-           text: (p.Listing.AdvertiserName != '') ? p.Listing.AdvertiserName : false
-        };
+        if(me.agentData.IdWebsite == 514){
+          var options = {};
+        }else{ 
+          var options = {
+             text: (p.Listing.AdvertiserName != '') ? p.Listing.AdvertiserName : false
+          };
+       }
         me.renderSection(section, "#footerlayout1", options, "footer");
       break;
+
     }
   },
   //-------------helpers--------------

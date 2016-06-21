@@ -75,7 +75,17 @@ var template = {
             ]
          }
       ]
-   }
+   },
+   {//page
+      "active":false,
+      "subsections":[
+         {
+            "title":"floorplan",
+            "layouts":false
+         }
+      ],
+      "name": "page"
+    }
   ],
    addData : function (generateBrochure, data) {
         var listingData = generateBrochure.listingData;
@@ -119,6 +129,10 @@ var template = {
         el.empty();
         (listingData.SqFeetInteriorDisplay != '' && listingData.SqFeetInteriorDisplay != null)? el.text(listingData.SqFeetInteriorDisplay+" sq.ft"): el.empty(); 
         
+        el = main.find(".js-agent-officeName");
+        el.empty();
+        (listingData.AdvertiserName != '' && listingData.AdvertiserName != null) ? el.text(listingData.AdvertiserName): el.remove();
+
         var parser = document.createElement('a');
         parser.href = listingData.SeoURL;           
         el = main.find(".website");
@@ -146,10 +160,10 @@ var template = {
                                           '<table style="background-color: #ffffff;" border="0" width="600" cellspacing="0" cellpadding="0" bgcolor="#ffffff">'+
                                              '<tbody>'+
                                                 '<tr>'+
-                                                   '<td width="100%" align="center" style="color:#FFFFFF; font-size:12px;"><table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0"><tr><td class="js-big-image js-drop-zone" bgcolor="#DDD" width="100%" align="center" height="400" style="background:#DDDDDD;display:block;">Drop Image here</td></tr></table></td>' +
+                                                   '<td width="100%" align="center" style="color:#FFFFFF; font-size:12px;padding-bottom:0px;"><table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0"><tr><td class="js-big-image js-drop-zone" bgcolor="#DDD" width="100%" align="center" height="400" style="background:#DDDDDD;display:block;">Drop Image here</td></tr></table></td>' +
                                                 '</tr>'+
                                                 '<tr>'+
-                                                   '<td style="padding-bottom:3px">'+
+                                                   '<td style="padding-bottom:3px;margin-top: 0px !important;margin-bottom: 0px !">'+
                                                       '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#501e2f" width="100%" style="background-color: #501e2f; vertical-align: top; ">'+
                                                          '<tr>'+
                                                             '<td style="font-size: 28px; font-family: &#39;Arial&#39;, &#39;Helvetica&#39;, &#39;sans-serif&#39;; color: #FFF;line-height: 1 !important;text-align: center;text-transform: uppercase; padding-top: 15px;" valign="top" bgcolor="#501e2f" width="100%">NEW LISTING'+
@@ -267,25 +281,15 @@ var template = {
                                                                                                 '</td>'+
                                                                                              '<tr>'+
                                                                                              '<tr>'+
-                                                                                                '<td class="js-agent-title" style="text-decoration: none; ">'+
-                                                                                                '</td>'+
-                                                                                             '<tr>'+
-                                                                                             '<tr>'+
-                                                                                                '<td class="js-agent-phoneM" >'+
-                                                                                                '</td>'+
-                                                                                             '<tr>'+
-                                                                                             '<tr>'+
-                                                                                                '<td class="js-agent-phoneO" >'+
-                                                                                                '</td>'+
-                                                                                             '<tr>'+
-                                                                                             '<tr>'+
-                                                                                                '<td class="js-agent-email" style="text-decoration: none; ">'+
-                                                                                                '</td>'+
-                                                                                             '<tr>'+
-                                                                                             
-                                                                                             '<tr>'+
-                                                                                                '<td class="website" style="text-decoration: underline;">'+
-                                                                                                '</td>'+
+                                                                                                '<td style="color:#FFFFFF; font-size: 10px; line-height: 1.3; font-family: Arial, Helvetica, sans-serif;">' +
+                                                                                                   '<span style="color:#fff;" class="js-agent-title"></span><br>' +
+                                                                                                   '<span style="color:#fff;" class="js-agent-phoneM"></span><br>' +
+                                                                                                   '<span style="color:#fff;" class="js-agent-phoneO"></span><br>' +
+                                                                                                   '<span style="color:#fff;" class="js-agent-officeName"></span><br>' +
+                                                                                                   '<span style="color:#fff;" class="js-agent-officeAddr"></span><br>' +
+                                                                                                   '<span style="color:#fff;" class="js-agent-email"></span><br>' +
+                                                                                                   '<a style="color:#fff;" target="_blank" class="js-agent-website"></a><br>' +
+                                                                                                '</td>' +
                                                                                              '<tr>'+
                                                                                              '<tr>'+
                                                                                                 '<td style="padding-top: 6px;" height="20">'+

@@ -2490,6 +2490,7 @@ $brochure-width: 1200px;
     .option-footer { background-position: -96px  0; }
     .option-agent  { background-position: -128px 0; }  
     .option-theme  { background-position: -160px 0; }  
+    .option-page   { background-position: -192px 0; }
 
 .step-two__center { 
     .rotate {
@@ -2519,13 +2520,16 @@ $brochure-width: 1200px;
             }
         }
         div[edit-align="right"]{
-            .text { right: 0}
+            .text { right: 0; left: auto; }
         }
         div[edit-align="left"]{
             .text { left: 0}
         }
     }
     .flyer-preview {
+        .main-table[position="right"] {
+            margin-left: -100%;
+        }
         .edit-text {
             .text {
                 line-height: $boxSize;
@@ -2541,7 +2545,7 @@ $brochure-width: 1200px;
             }
         }
         div[edit-align="right"]{
-            .text { right: 0}
+            .text { right: 0; left: auto; }
         }
         div[edit-align="left"]{
             .text { left: 0}
@@ -3749,8 +3753,11 @@ $brochure-width: 1200px;
 
 .search-listings .search-form {        
         @include box-shadow(0px 2px 4px #CCC);
-        padding: 10px;
-        input { width: 65%; height:32px; }
+        padding: 10px 5px;
+        input { 
+            height:32px; 
+            margin-bottom: 5px; 
+        }
         
         /*
         .uniform-wrapper 
@@ -3962,11 +3969,11 @@ $brochure-width: 1200px;
         }
     }
     .search-form {
+        text-align: center;
         display: none;
-        @include box-shadow(0px 2px 4px #CCC);
-        padding: 10px;
-        input { width: 70%; height: 28px; }
-        .btn { margin-left: 1%; width: 28%; }
+        padding: 10px 5px;
+        input { height: 28px; margin-bottom: 5px; }
+        .btn { width: 28%; }
         .btn-wrapper { text-align: center; }
         .listing-results {
             margin-top: 10px;
@@ -4003,10 +4010,15 @@ $brochure-width: 1200px;
             }
         }
     }
-    .step-two .searchbar-wrapper { 
-        width: 400px; 
-        margin-left: 15px;
-        padding-bottom: 20px;
+    .step-two{
+        .searchbar-wrapper { 
+            width: 400px; 
+            margin-left: 15px;
+            padding-bottom: 20px;
+        }
+        .next {
+            background-position: 0 -30px;
+        }
     }
     .step-three {
         &[preview="true"]{
@@ -4023,7 +4035,7 @@ $brochure-width: 1200px;
             }
         }
         .next {
-            @include rotate(90deg);
+            background-position: -30px -30px;
         }
     }
     .step-two, .step-three {
@@ -4142,6 +4154,69 @@ $brochure-width: 1200px;
         }
     }
     .aside {
+        ul { margin-bottom: 0; }
+        .edit__section--error {
+            display: none;
+            margin: 5px 0;
+            padding: 5px;
+            color: #ff0000;
+            background-color: #FFF0F0;
+            border: 1px solid #FFD7D7;
+        }
+        .edit__section-container {
+          margin: 15px 0 15px 15px;
+          background-color:#F5F5F5;
+          padding:0 10px 10px;
+          border-left: 1px solid #eee;
+          border-bottom: 1px solid #eee;
+          input[type="text"]{
+            width: 100%;
+          }
+        }
+        .edit__section--title {
+            background-color: #519FC7; //rgba(203,232,228,0.3)
+            margin: 0 -10px 10px;
+            color: #FFF; //#494C47
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+            padding: 13px 10px;
+        }
+        .edit__section-subtitle {
+          padding: 15px 0 10px;
+          color: #707070;
+          font-size: 13px;
+          font-weight: 600;
+        }
+        .edit__section--column { 
+            width: 30%; 
+            float:left;
+            &:nth-child(2) { 
+                margin:0 5%; 
+            }
+            .icon-info-sign {
+                color: #333;
+                margin-left: 25px;
+                font-size: 15px;
+            }
+        }
+        .edit__section--gallery {
+            max-height: 240px;
+            overflow: auto;
+        }
+        .edit__section-icon {
+            background: url("../images/template-studio-edit-icons.png") no-repeat;
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            margin: 0 5px -3px 0;
+            &.gallery    { background-position: 0     0;}
+            &.link       { background-position: -16px 0;}
+            &.width      { background-position: -32px 0;}
+            &.height     { background-position: -48px 0;}
+            &.padding    { background-position: -64px 0;}
+            &.background { background-position: -80px 0;}
+        }
         header {
             background-color: #F6F6F6;
             color: #002C5F;
@@ -4150,9 +4225,6 @@ $brochure-width: 1200px;
             margin-left: 15px;
             font-size: 15px;
             font-weight: 600;
-            &.ui-accordion-header {
-                cursor: pointer;
-            }
         }
         section {
             padding: 15px; overflow:hidden;
@@ -4198,7 +4270,8 @@ $brochure-width: 1200px;
             opacity: 1;
         }
         .next {
-            background: url("../images/template-studio.png") 0 -30px no-repeat;
+            background-repeat:  no-repeat;
+            background-image: url("../images/template-studio.png");
             width: 30px;
             height: 30px; 
             display: inline-block;
@@ -4395,10 +4468,10 @@ $brochure-width: 1200px;
         input[type="checkbox"]{
             vertical-align: sub;
         }
-        .image-name {
+        /*.image-name {
             color: #002C60;
             font-size: 12px;
-        }
+        }*/
     }
     .image-details__name {
         color: #002C5F;
@@ -4406,13 +4479,13 @@ $brochure-width: 1200px;
         font-size: 13px;
     }
 
-    .image-details__reactions {
+    .edit__section--gallery {
         max-height: 400px;
         overflow: auto;
         @include transition (all 200ms ease-in);
         font-size: 11px;
         .dotted {
-            border: 2px dashed #eee;
+            border: 2px dashed #ccc;
             text-align: center;
             @include transition (all 200ms ease-out);
             &:hover {
@@ -4541,7 +4614,7 @@ $brochure-width: 1200px;
                 &:hover, &[active="true"] {
                     cursor: pointer;
                     span {
-                        background-color: #00ADEE;
+                        background-color: #519FC7;
                         @include transition(all 200ms ease-in);  
                     }
                 }
@@ -4549,7 +4622,7 @@ $brochure-width: 1200px;
             figure {
                 span {
                     height: 4px;
-                    background-color: #F6F6F6;
+                    background-color: #E7E7E7;
                     display: inline-block;
                 }
             }
@@ -4575,17 +4648,19 @@ $brochure-width: 1200px;
                 font-size: 28px;
             }
             &[active='true'], &:hover {
-                background-color: #00adee;
+                background-color: #519FC7;
             }
         }
         ul { 
             list-style: none; 
         }
         .divider-section {
-            height: 210px;
-            select { width: 20%; }
-            input.size { 
-                width: 20%; 
+            select { 
+                width: 100%;
+                border: 1px solid #d7d7d7;
+                height: 26px;
+                margin:4px 0;
+                color: #858585;
             }
             input.color-picker {
                 width: 150px;
