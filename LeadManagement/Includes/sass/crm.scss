@@ -2527,8 +2527,11 @@ $brochure-width: 1200px;
         }
     }
     .flyer-preview {
-        .main-table[position="right"] {
+        .main-table[position="center"] {
             margin-left: -100%;
+        }
+        .main-table[position="right"] {
+            margin-left: -200%;
         }
         .edit-text {
             .text {
