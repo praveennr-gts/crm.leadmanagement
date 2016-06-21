@@ -53,15 +53,16 @@
     <Reference Include="Braintree-2.43.0">
       <HintPath>..\..\Users\irinak\Downloads\Braintree-2.43.0.dll</HintPath>
     </Reference>
-    <Reference Include="CsvHelper, Version=2.0.0.0, Culture=neutral, PublicKeyToken=8c4959082be5c823, processorArchitecture=MSIL">
-      <HintPath>..\packages\CsvHelper.2.10.0\lib\net40-client\CsvHelper.dll</HintPath>
+    <Reference Include="CsvHelper">
+      <HintPath>..\packages\CsvHelper.2.15.0.0\lib\net40\CsvHelper.dll</HintPath>
     </Reference>
     <Reference Include="log4net">
       <HintPath>..\LeadCore\lib\log4net.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.CSharp" />
-    <Reference Include="Newtonsoft.Json">
-      <HintPath>..\packages\Newtonsoft.Json.7.0.1\lib\net40\Newtonsoft.Json.dll</HintPath>
+    <Reference Include="Newtonsoft.Json, Version=8.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\packages\Newtonsoft.Json.8.0.3\lib\net40\Newtonsoft.Json.dll</HintPath>
     </Reference>
     <Reference Include="Nustache.Core">
       <HintPath>..\packages\Nustache.1.13.8.22\lib\net20\Nustache.Core.dll</HintPath>
@@ -192,6 +193,7 @@
     <Content Include="Includes\images\default-placeholder.png" />
     <Content Include="Includes\images\edit-template-icons.png" />
     <Content Include="Includes\images\event-icons.png" />
+    <Content Include="Includes\images\template-studio-edit-icons.png" />
     <Content Include="Includes\images\template-studio-logo.png" />
     <Content Include="Includes\images\template-studio.png" />
     <Content Include="Includes\images\templatescreen-sample.png" />
@@ -211,6 +213,9 @@
     <Content Include="Includes\images\themes\013.jpg" />
     <Content Include="Includes\images\themes\014.jpg" />
     <Content Include="Includes\images\themes\015.jpg" />
+    <Content Include="Includes\images\themes\016.jpg" />
+    <Content Include="Includes\images\themes\017.jpg" />
+    <Content Include="Includes\images\themes\018.jpg" />
     <Content Include="Includes\images\throbber.gif" />
     <Content Include="Includes\images\xcellerate.png" />
     <Content Include="Includes\index.html" />
@@ -954,21 +959,31 @@
     <Content Include="Includes\templates\themes\013.txt" />
     <Content Include="Includes\templates\themes\014.txt" />
     <Content Include="Includes\templates\themes\015.txt" />
+    <Content Include="Includes\templates\themes\016.txt" />
+    <Content Include="Includes\templates\themes\017.txt" />
+    <Content Include="Includes\templates\themes\018.txt" />
     <Content Include="Includes\templates\themes\components\js\section-006.js">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="Includes\templates\themes\components\js\section-010.js" />
     <Content Include="Includes\templates\themes\components\js\section-012.js">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="Includes\templates\themes\components\js\section-016.js" />
+    <Content Include="Includes\templates\themes\components\js\section-017.js" />
     <Content Include="Includes\templates\themes\components\sections-003.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="Includes\templates\themes\components\sections-006.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="Includes\templates\themes\components\sections-010.txt" />
     <Content Include="Includes\templates\themes\components\sections-012.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="Includes\templates\themes\components\sections-016.txt" />
+    <Content Include="Includes\templates\themes\components\sections-017.txt" />
+    <Content Include="Includes\templates\themes\components\sections-018.txt" />
     <Content Include="Includes\templates\themes\components\sections-common.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
