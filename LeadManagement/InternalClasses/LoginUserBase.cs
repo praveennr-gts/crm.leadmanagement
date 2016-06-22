@@ -1069,9 +1069,9 @@ namespace Gabriels.CRM.LeadManagement
             string id = (IdAgent ?? ((UserType == UserType.Agent) ? IdUser : null));
             return LeadController.GetLatestActivityCount(IdAccount, IdAccountGroup, Mode, IdActivityType, id);
         }
-        public List<ActivitySummary> GetAgentActivitySummary(int TimeUnit, string IdTeam)
+        public List<ActivitySummary> GetAgentActivitySummary(int TimeUnit, string IdTeam, int IdLeadStatus)
         {
-            return LeadController.GetAgentActivitySummary(IdAccountGroup, IdAccount,(UserType==UserType.Broker)?null:IdUser, TimeUnit, IdTeam);
+            return LeadController.GetAgentActivitySummary(IdAccountGroup, IdAccount,(UserType==UserType.Broker)?null:IdUser, TimeUnit, IdTeam, IdLeadStatus);
         }
         public List<KeyValuePair<string, int>> GetLeadStatusCount(string IdAgent = null)
         {

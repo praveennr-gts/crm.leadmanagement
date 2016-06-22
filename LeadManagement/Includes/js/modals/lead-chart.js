@@ -116,7 +116,10 @@
 
         function setData(data) {
             // parse data
-            var activityArr = data.Activities || [];
+            // should we use filtered or all activities - ask Brian
+            // on lead detail /bhhs contact details we use filtered activities for text display
+            
+            var activityArr = data.ActivitiesFiltered || [];
             if (activityArr.length === 0) return;
 
             var data = {};

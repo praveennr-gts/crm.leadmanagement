@@ -1353,7 +1353,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     $("#myLeads table").DataTable().row(nRow).data(aData).draw();
                 };
                 var adminMode = (api.getUserType() == "Broker");
-                contactManager.showEditLeadEditor(lead["IdLead"], adminMode, config.enableGTS, callback);
+                contactManager.showEditLeadEditor({ idlead: lead["IdLead"], adminMode: adminMode, enableGTS:config.enableGTS}, callback);
             },
             toggleCheck: function (e) {
                 var oTable = this.$("#myLeads table").DataTable();

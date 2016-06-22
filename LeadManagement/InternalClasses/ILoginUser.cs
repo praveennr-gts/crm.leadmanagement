@@ -102,7 +102,7 @@ namespace Gabriels.CRM.LeadManagement
         ProcessActionResult GetLatestLeadMessage(int RecordCount);
         List<KeyValuePair<string, int>> GetLatestLeadCount(int Mode, string IdAgent = null);
         List<KeyValuePair<string, int>> GetLatestActivityCount(int Mode, int IdActivityType, string IdAgent = null);
-        List<ActivitySummary> GetAgentActivitySummary(int TimeUnit, string IdTeam);
+        List<ActivitySummary> GetAgentActivitySummary(int TimeUnit, string IdTeam, int IdLeadStatus = 0);
         List<KeyValuePair<string, int>> GetLeadStatusCount(string IdAgent = null);
         List<KeyValuePair<string, int>> GetTagCount();
         List<KeyValuePair<string, int>> GetLeadStatus();

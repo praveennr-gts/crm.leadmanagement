@@ -368,7 +368,8 @@
                 $("#myLeads table").DataTable().row(nRow).data(aData).draw();
             };
             var adminMode = (api.getUserType() == "Broker");
-            contactManager.showEditLeadEditor(lead["IdLead"], adminMode, true, callback);
+
+            contactManager.showEditLeadEditor({ idlead: lead["IdLead"], adminMode: adminMode, enableGTS: true }, callback);
         },
         addVendor: function () {
             if (api.getViewCache("type") == "Vendor") {

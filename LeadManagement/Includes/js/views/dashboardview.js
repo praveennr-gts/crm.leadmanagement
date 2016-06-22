@@ -4,6 +4,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
 
         initialize: function (options) {
             console.log(config);
+            api.getLeadStatus();
             var me = this;
             AddonManager.getAddon(options.view, options, function (addon) {
                 api.setViewCache("addon", addon);

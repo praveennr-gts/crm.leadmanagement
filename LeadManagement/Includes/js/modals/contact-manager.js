@@ -57,19 +57,12 @@
         }
     };
 
-    /*contactManager.showUpdateEditor = function (id, callback, options) {
-    loadExtraInfoTemplates();
-    var leadMode = options["LeadMode"] || false;
-    var adminMode = options["adminMode"] || false;
-        
-    if (leadMode) {
-    showEditLeadEditor(id, callback);
-    } else {
-    showEditContactEditor(id, callback);
-    }
-    };*/
 
-    contactManager.showEditLeadEditor = function (idLead, adminMode, enableGTS, callback) {
+    contactManager.showEditLeadEditor = function (options, callback) {
+        var idLead = options["idlead"];
+        var adminMode = options["adminMode"];
+        var enableGTS = options["enableGTS"];
+        
         loadExtraInfoTemplates();
         api.getLeadDetail(idLead, function (response) {
             api.getReferralAgents({}, function (result) {

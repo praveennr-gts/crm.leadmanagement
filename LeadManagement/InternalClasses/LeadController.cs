@@ -192,7 +192,7 @@ namespace Gabriels.CRM.LeadManagement
            return leadcounts;
 
        }
-       public static List<ActivitySummary> GetAgentActivitySummary(int IdAccountGroup, int IdAccount, string IdAgent, int TimeUnit, string IdTeam)
+       public static List<ActivitySummary> GetAgentActivitySummary(int IdAccountGroup, int IdAccount, string IdAgent, int TimeUnit, string IdTeam, int IdLeadStatus)
        {
            List<ActivitySummary> summary = new List<ActivitySummary>();
            List<KeyValuePair<string, int>> activityLeadCount = new List<KeyValuePair<string, int>>();
@@ -203,8 +203,7 @@ namespace Gabriels.CRM.LeadManagement
                                               new SqlParameter("@IdAgent", IdAgent) ,
                                               new SqlParameter("@IdTeam", IdTeam) ,
                                               new SqlParameter("@TimeUnit", TimeUnit),
- 
-                                              
+                                              new SqlParameter("@IdLeadStatus", IdLeadStatus)
                                            };
 
            try

@@ -1,12 +1,17 @@
 ﻿define(["config", "api", "uimanager"], function (config, api, UIManager) {
     var dashboardview = {};
+    var contactmanagerview = {};
+
+    contactmanagerview.BHHSContact = function () {
+        return true;
+    };
 
     dashboardview.init = function () {
         initWidgets($("#widgets"));
     };
     function initWidgets(parentContainer) {
         var id = parentContainer.data("idwidgettemplate");
-        
+
         console.log(id);
 
         //we should add here page? 
@@ -45,14 +50,15 @@
                 })[0];
 
                 console.log({ bannerLeft: bannerLeft, bannerCenter: bannerCenter, bannerRight: bannerRight });
-                
+
                 parentContainer.html(UIManager.getTemplate({ path: "renderwidget/", template: id, data: { widgetConfig: { bannerLeft: bannerLeft, bannerCenter: bannerCenter, bannerRight: bannerRight}} })).carousel({ interval: false });
 
             }
         });
     };
-    //ENDLEADDETAIL
+    //END DASHBOARD
     return {
-        dashboardview: dashboardview
+        dashboardview: dashboardview,
+        contactmanagerview: contactmanagerview
     };
 });

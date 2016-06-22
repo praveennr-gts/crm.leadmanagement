@@ -86,12 +86,22 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                 });
 
                 eleTeams.append(select);
+                select.uniform();
+                var status = api.getLeadStatus();
+                console.log(status);
+                eleTeams.append("<label style='margin-right:10px; margin-left:10px;'>Lead Status: </label>");
+                select = $("<select/>").prop("name", "IdLeadStatus").addClass("uniform");
+                select.append("<option value='0'>All</option>");
+                $.each(status, function (ind, ele) {
+                    select.append("<option value='" + ele.Value + "'>" + ele.Key + "</option>");
+                });
 
+                eleTeams.append(select);
                 select.uniform();
             }
         });
 
-        $("body").on('change', "select[name='IdTeam']", function (e) {
+        $("body").on('change', "select[name='IdTeam'], select[name='IdLeadStatus'] ", function (e) {
             getActivityChart();
         });
 
@@ -242,10 +252,16 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
         var x = $("#chartArea").width();
         var mode = parseInt($("[name='activitymode']:checked").val() || 0);
         var idTeam = 0;
+        var idLeadStatus = 0;
+        
         var params = {};
         if ($("select[name='IdTeam']").length > 0) {
             idTeam = $("select[name='IdTeam']").val();
             $.extend(params, { IdTeam: idTeam });
+        }
+        if ($("select[name='IdLeadStatus']").length > 0) {
+            idLeadStatus = $("select[name='IdLeadStatus']").val();
+            $.extend(params, { idLeadStatus:idLeadStatus });
         }
         api.getAgentActivitySummary($.extend({}, params, { TimeUnit: mode }), function (response) {
             if (response.Status) {
@@ -358,6 +374,8 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                             $('#chartArea').html("No data returned.");
                         }
                     });
+                } else {
+                    $('#chartArea').html("No data returned.");
                 }
             }
         });

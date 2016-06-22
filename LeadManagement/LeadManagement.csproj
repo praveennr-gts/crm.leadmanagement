@@ -60,8 +60,7 @@
       <HintPath>..\LeadCore\lib\log4net.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.CSharp" />
-    <Reference Include="Newtonsoft.Json, Version=8.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
+    <Reference Include="Newtonsoft.Json">
       <HintPath>..\packages\Newtonsoft.Json.8.0.3\lib\net40\Newtonsoft.Json.dll</HintPath>
     </Reference>
     <Reference Include="Nustache.Core">
@@ -687,6 +686,7 @@
     <Content Include="Includes\js\templates\components\219.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="Includes\js\views\bhhscontactdetailview.js" />
     <Content Include="Includes\js\views\calendarmanagerview.js" />
     <Content Include="Includes\js\views\campaigndetailview.js" />
     <Content Include="Includes\js\views\campaignmanagerview.js" />
@@ -750,6 +750,7 @@
     <Content Include="Includes\splash\Default-Portrait%402x~ipad.png" />
     <Content Include="Includes\splash\Default-Portrait~ipad.png" />
     <Content Include="Includes\splash\Default~iphone.png" />
+    <Content Include="Includes\templates\bhhscontactdetail.txt" />
     <Content Include="Includes\templates\calendarmanager.txt" />
     <Content Include="Includes\templates\campaigndetail.txt" />
     <Content Include="Includes\templates\contactdetail.txt" />
@@ -795,6 +796,7 @@
     <Content Include="Includes\templates\expiredlistingmanager.txt" />
     <Content Include="Includes\templates\media.txt" />
     <Content Include="Includes\templates\misc\advancedfilters.txt" />
+    <Content Include="Includes\templates\misc\bhhscontact.txt" />
     <Content Include="Includes\templates\misc\chartwidget.txt" />
     <Content Include="Includes\templates\misc\impressions.txt" />
     <Content Include="Includes\templates\misc\listingdocuments.txt" />

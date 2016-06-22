@@ -61,6 +61,7 @@
             "campaigndetailview": "Listing Alert",
             "campaignmanagerview": "Listing Alert Manager",
             "contactdetailview": "Contact",
+            "bhhscontactdetailview":"BHHS Contact Detail",
             "contactmanagerview": "Contact Manager",
             "customerdetailview": "Customer Detail",
             "customermanagerview": "Customer Manager",

@@ -399,7 +399,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                     loadLeadData();
                 };
                 var adminMode = (api.getUserType() == "Broker");
-                contactManager.showEditLeadEditor(api.getViewCache("leadContext").IdLead, adminMode, config.enableGTS, callback);
+                contactManager.showEditLeadEditor({ idlead: api.getViewCache("leadContext").IdLead, adminMode: adminMode, enableGTS: config.enableGTS }, callback);
             },
 
             dripEmailWizzard: function () {

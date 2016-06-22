@@ -30,12 +30,15 @@
             "change .icheck": "toggleCheck",
             "change #btn_checkAll": "toggleCheckAll",
             "click .btn-contact-detail, .btn-lead-detail": "navigateToDetail",
+            "click .btn-bhhs-contact-detail": "navigateToBHHSContactDetail",
             "click .edit": 'editContact',
             "click .btn-call-mobile": "makeCall"
         },
 
         renderBrowser: function (options) {
-            var data = $.extend({}, options, { showEditGroupButton: api.getUserType() == "Agent" ? false : true, showDownload: !config.allowAgentAccessBrokerContacts && api.getUserType() == "Agent" });
+            var data = $.extend({}, options, { showEditGroupButton: api.getUserType() == "Agent" ? false : true,
+                showDownload: !config.allowAgentAccessBrokerContacts && api.getUserType() == "Agent"
+            });
             this.$el.html(UIManager.getTemplate({ template: "contactmanager", data: data }));
             UIManager.formatView(this);
 
@@ -495,7 +498,11 @@
             if (e.ctrlKey && !config.isMobile) return false;
             UIManager.navigateTo("ContactDetail", { id: id }, e.ctrlKey);
         },
-
+        navigateToBHHSContactDetail: function (e) {
+            var id = $(e.currentTarget).data("id");
+            if (e.ctrlKey && !config.isMobile) return false;
+            UIManager.navigateTo("BHHSContactDetail", { id: id }, e.ctrlKey);
+        },
         clearContact: function (eve, obj) {
             api.setViewCache("selectedContacts", []);
             $("th:eq(0)", obj.nthead).find("input").prop("checked", false);
@@ -594,7 +601,13 @@
             }
 
             $('td:eq(0)', nRow).html('<input type="checkbox"' + checked + ' class="icheck" id="' + aData.IdContact + '"/>');
-            $('td:eq(1)', nRow).html('<a href="/ContactDetail/' + aData.IdContact + '" data-id="' + aData.IdContact + '" class="btn-contact-detail">' + (aData.Name ? aData.Name : "[no name]") + '</a>' + tag);
+
+            if (api.getViewCache("addon").BHHSContact()) {
+                $('td:eq(1)', nRow).html('<a href="/BHHSContactDetail/' + aData.IdLead + '" data-id="' + aData.IdLead + '" class="btn-bhhs-contact-detail">' + (aData.Name ? aData.Name : "[no name]") + '</a>' + tag);
+            } else {
+                $('td:eq(1)', nRow).html('<a href="/ContactDetail/' + aData.IdContact + '" data-id="' + aData.IdContact + '" class="btn-contact-detail">' + (aData.Name ? aData.Name : "[no name]") + '</a>' + tag);
+            }
+
 
             if (aData.ContactGroupName == "Agent Private Group") {
                 aData.ContactGroupName = (api.getUserType() == "Broker") ? aData.ContactGroupName : aData.ContactGroupName.replace("Agent", api.getUserName() + "'s");
@@ -613,8 +626,14 @@
             } else {
                 $('td:eq(2)', nRow).html(aData.ContactGroupName);
                 $('td:eq(4)', nRow).html(displayPhoneFormatter(aData.Phone));
+
                 actionhtml = "<button class='tip btn btn-green edit' title='Edit' data-id='" + aData.IdContact + "'><i class='icon-edit'></i></button>" +
-                             "<button class='tip btn btn-blue btn-contact-detail' title='Details' data-id='" + aData.IdContact + "'><i class='icon-book'></i></button>";
+                            "<button class='tip btn btn-blue btn-contact-detail' title='Details' data-id='" + aData.IdContact + "'><i class='icon-book'></i></button>";
+                if (api.getViewCache("addon").BHHSContact()) {
+                    actionhtml = "<button class='tip btn btn-green edit' title='Edit' data-id='" + aData.IdContact + "'><i class='icon-edit'></i></button>" +
+                            "<button class='tip btn btn-blue btn-bhhs-contact-detail' title='Details' data-id='" + aData.IdLead + "'><i class='icon-book'></i></button>";
+                }
+                
                 $('td:eq(5)', nRow).html(actionhtml);
             }
             $(nRow).find(".tip").tooltip("destroy").tooltip();
@@ -629,7 +648,12 @@
                         var agents = $.extend(true, [], result);
                         agents.unshift({ "Key": "", "Value": "[unassigned]" });
                         var modal = UIManager.loadModal('modal-upload-contacts',
-                        { "title": "Upload Contacts", "contactgroup": data, ServiceUrl: response.ServiceUrl, agents: agents, showConvertToLead: true },
+                        { "title": "Upload Contacts",
+                            "contactgroup": data,
+                            ServiceUrl: response.ServiceUrl,
+                            agents: agents,
+                            showConvertToLead: true
+                        },
                         { IdContactGroup: 0, filename: "", IdFileType: FileTypeEnum.CSV, Token: response.Token },
                         function (formData, modalComplete) {
                             modal.find("form")[0].submit();
@@ -692,6 +716,7 @@
                 $("#myContacts table").DataTable().ajax.reload();
             };
             contactManager.showAddContactEditor({ idParentContact: 0, enableGTS: config.enableGTS }, callback);
+
         },
 
         editContact: function (e) {
@@ -713,7 +738,6 @@
 
                 $("#myContacts table").DataTable().row(nRow).data(aData).draw();
             };
-
             contactManager.showEditContactEditor($(e.currentTarget).data("id"), callback);
 
         },
@@ -844,7 +868,7 @@
         },
 
         updateCount: function () {
-            
+
             if (api.getViewCache("selectedContacts").length > 0) {
                 $("#moveGroup").find(".disabled").removeClass("disabled");
                 $("#deleteContact").find(".disabled").removeClass("disabled");
@@ -856,7 +880,7 @@
                 $("#deleteContact").find(".btn-red").addClass("disabled");
                 $("#moveGroup").hide();
                 $("#deleteContact").hide();
-                
+
             }
         },
 

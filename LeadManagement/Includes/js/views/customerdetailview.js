@@ -1351,7 +1351,8 @@
                     loadLeadData();
                 };
                 var adminMode = (api.getUserType() == "Broker");
-                contactManager.showEditLeadEditor(api.getViewCache("leadContext").IdLead, adminMode, true, callback);
+
+                contactManager.showEditLeadEditor({ idlead: api.getViewCache("leadContext").IdLead, adminMode: adminMode, enableGTS: true },callback);
 
             },
 
