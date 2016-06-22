@@ -113,7 +113,7 @@
             },
             loadRowData: function (nRow, aData) {
                 var disabled = aData.AllowUpdate === false ? " disabled style='visibility:hidden;' " : "";
-                var actionhtml = "<button class='tip btn btn-green editworkflow' title='Edit' data-id='" + aData.IdDripMarketingWorkflow + "'><i class='icon-edit'></i></button>&nbsp;" + 
+                var actionhtml = "<button class='tip btn btn-green editworkflow' title='Detail' data-id='" + aData.IdDripMarketingWorkflow + "'><i class='icon-book'></i></button>&nbsp;" + 
                                  "<button class='tip btn btn-gold copyworkflow' title='Copy' data-id='" + aData.IdDripMarketingWorkflow + "'><i class='icon-copy'></i></button>&nbsp;" + 
                                  "<button class='tip btn btn-red deleteworkflow' data-recipients='"+aData.CountActiveRecipient+"' data-idworkflow='" + aData.IdDripMarketingWorkflow + "' title='Delete' " + disabled +" data-id='" + aData.IdDripMarketingWorkflow + "'><i class='icon-trash'></i></button>";                
                 $('td:eq(0)', nRow).html("<a href='javascript:void(0);' data-id='" + aData.IdDripMarketingWorkflow + "' class='editworkflow'>" + aData.Name + "</a>");
