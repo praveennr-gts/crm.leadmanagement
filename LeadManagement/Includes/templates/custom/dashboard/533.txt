@@ -39,8 +39,8 @@
 
 <div class="container">
    
-{{#enableNewListingsWidget}}
     <div class="row">
+        {{#enableNewListingsWidget}}
         <div class="col-md-6">
             <div class="box">
                 <div class="box-header">
@@ -59,12 +59,25 @@
                             <tbody></tbody>
                         </table>
                     </div>
-			
+            
                 </div> 
             </div>
         </div>
+        {{/enableNewListingsWidget}}
+        <div class="col-md-6">
+            <div class="box">
+                <div class="box-header">
+                    <span class="title">Warburg U</span>        
+                </div>
+                <div class="box-content">
+                    <div style="width:100%;height:531px;text-align:center;padding-top:10px;">
+                    <h6>No session available...</h6>
+                    </div>
+                </div> 
+            </div>
+        </div>        
      </div>
-{{/enableNewListingsWidget}}
+     
     <div class="row ">
         <div class="col-md-6">
             <div class="box">
