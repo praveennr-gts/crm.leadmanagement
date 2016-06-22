@@ -1,3 +1,4 @@
+//flyer documents should have the resolution of 130.2 Pixels/In
 define(["uimanager", "api", "config", "mustache"], function (UIManager, api, config, Mustache) {
     var generateBrochure = {};
 
@@ -76,7 +77,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             agentOptions : '',
             agentScheme: [],
             cachedImages: '', //similar to multipleEdits; this stores all type of text (it's not limited only to property description); structure [{id: 0, data: "data"},{id: 1, data: "data"}]
-            contentBuiltSections : new Object(),
+            contentBuiltSections : '',
             contentBuildLast: '',
             currentTemplateId: '',
             currentTemplateParams : '',
@@ -174,23 +175,16 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     };
 
     generateBrochure.privateTemplates = function () {
-        var me = this;
-        var subtype = $(".js-select-type");
+        var me = this,
+            el = me.modal.find(".js-select-type");
 
-        subtype.each(function (index) {
+        el.each(function (index) {
+            var privateId = $(this).attr("private"), 
+                privateIdsArray = [];
 
-            var privateId = $(this).attr("private");
-            var privateIdsArray = [];
-
-            if (privateId != undefined && privateId.indexOf(",") > -1) {
-                privateIdsArray = privateId.split(",");
-            } else {
-                privateIdsArray.push(privateId);
-            }
+            (privateId != undefined && privateId.indexOf(",") > -1) ? privateIdsArray = privateId.split(",") : privateIdsArray.push(privateId);
             for (var i = 0; i < privateIdsArray.length; i++) {
-
                 if (privateIdsArray[i] != undefined && !(JSON.stringify(privateIdsArray).indexOf(('"' + (me.agentData.IdWebsite).toString() + '"')) > -1)) {
-
                     $(this).hide();
                 }
             }
@@ -198,12 +192,11 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     };
 
     generateBrochure.bindEvents = function () {
-        var me = this;
-        var subtype = $(".js-select-type"); //document type subcategory
+        var me = this,
+            el = me.modal.find(".js-select-type"); //document type subcategory
 
         me.bindNextButtonEvent();
-
-        $(".js-document-type").on('click', function () {
+        me.modal.find(".js-document-type").on('click', function () {
             me.selectDocumentType($(".js-document-types").children().index($(this).parent().parent()));
         });
 
@@ -213,13 +206,14 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         });
 
         //select one document
-        subtype.on('click', function (event) {
+        el.on('click', function (event) { 
+            me.contentBuiltSections = new Object();
             me.currentTemplateId = event.currentTarget.id;
 
             /*  example id == 234   2-- represents the document type, in this case newsletter
             -34 represents the newsletter #34 */
             me.StepTwo.visited = me.navigationCreated = false; //make sure listing data is loaded again if another document type is selected, make sure option layouts are created again
-            me.active(subtype, $(this));
+            me.active(el, $(this));
 
             //reset pagination value
             me.paginationCurrentPage = me.lastKnownHeight = '';
@@ -347,8 +341,14 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             multiple = $(".js-multiple-page:visible"),
             container = $(".js-main-container:visible"),
             width = parseInt(container.attr("width")),
-            newsletterWidth = (me.Step.currentStep == 1) ? 600 : 552; //this should not be hardcoded
-        scale = (me.StepOne.selectedDocumentType == 2) ? 'scale(' + newsletterWidth / width + ')' : 'scale(' + me.modal.find(".js-size-wrapper:visible").width() / width + ')';
+            newsletterWidth = (me.Step.currentStep == 1) ? 600 : 552, scale; //this should not be hardcoded
+        if (me.StepOne.selectedDocumentType == 2) { 
+            scale = 'scale(' + newsletterWidth / width + ')' 
+        } else { 
+            var s = me.modal.find(".js-size-wrapper:visible").width() / width;
+            s = me.template.custompreview && me.Step.currentStep == 1 ? s * 2 : s; //custom preview means we have for example 2 pages per view - we show 2 pages as a 4 page layout
+            scale = 'scale(' + s + ')';
+        }
         main.css({ "webkitTransform": scale, "MozTransform": scale, "msTransform": scale, "OTransform": scale, "transform": scale });
     };
 
@@ -636,7 +636,8 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             $(el[x]).empty().append('<style>' + me.font(me.template.fonts) + '</style>' + html);
             //if the data needs to be handled in a different way call the addData method from the current template file
             var data = (me.agentDataCustom != '') ? me.agentDataCustom[0] : me.agentData;
-            if(!me.edit){ me.template.addData != undefined ? me.template.addData(me, data) : this.addData()};
+            //add data for old type of templates
+            if(!me.edit && me.template.version != 2){ me.template.addData != undefined ? me.template.addData(me, data) : me.addData()};
             //we need to store each editable text and limit it before we start editing 
             if (me.template.version == 2 || me.template.version == 1.2) me.newTextEditor(me.modal.find(".js-main-table:visible .js-new-edit"));
             me.StepTwo.visited = true;
@@ -714,7 +715,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         var target = $(".js-preview-area[active='true']");
 
         //number of pages
-        var pageNumber = multiple.length;
+        var pageNumber = me.template.custompreview ? multiple.length * 2 : multiple.length;
         if (pageNumber > 0) {
             //current page
             var currentPage = (me.paginationCurrentPage != '') ? me.paginationCurrentPage : 1;
@@ -762,10 +763,11 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                     };
 
                     me.showRotateButton();
-                    me.lastKnownHeight = multiple[currentPage - 1].getBoundingClientRect().height;
-
-                    //change the wrap size
-                    me.wrap(multiple[currentPage - 1], true);
+                    if(!me.template.custompreview){
+                        me.lastKnownHeight = multiple[currentPage - 1].getBoundingClientRect().height;
+                        //change the wrap size
+                        me.wrap(multiple[currentPage - 1], true);
+                    }
 
                     // for further usage, when you go back from step 3 to step 2 we need to know where we left off
                     me.paginationCurrentPage = currentPage;
@@ -774,8 +776,21 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
             //show selected page
             var showCurrentSelection = function () {
-                multiple.attr('active', false);
-                $(multiple[currentPage - 1]).attr('active', true);
+                if (me.template.custompreview){ //2 page per view
+                    var even = function(x) {
+                      return x == parseFloat(x)? !(x%2) : void 0;
+                    };
+                    if (even(currentPage)){
+                        main.attr("position", "right");
+                    } else {
+                        main.removeAttr("position");
+                    };
+                    multiple.attr('active', false);
+                    $(multiple[Math.ceil(currentPage/2)-1]).attr('active', true);
+                } else {
+                    multiple.attr('active', false);
+                    $(multiple[currentPage - 1]).attr('active', true);
+                }
             };
 
             renderControls(currentPage);
