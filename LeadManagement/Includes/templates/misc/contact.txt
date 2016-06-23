@@ -35,9 +35,13 @@
                             <td><div>Status</div></td>
                             <td><div>{{#Active}}Active{{/Active}}{{^Active}}Inactive{{/Active}}</div></td>
                         </tr>
+                         <tr>
+                            <td><div>Status</div></td>
+                            <td><div>{{#Active}}Active{{/Active}}{{^Active}}Inactive{{/Active}}</div></td>
+                        </tr>
                         <tr>
-                            <td><div>Agent Name</div></td>
-                            <td><div>{{AgentName}}</div></td>
+                            <td><div>Tag</div></td>
+                            <td><div>{{Tag}}</div></td>
                         </tr>
                         <tr>
                             <td><div>Group</div></td>

@@ -95,6 +95,16 @@
                 if (response.Status) {
                     var result = response.Data.contact;
                     //we keep the original data for lookup
+                    try {
+                         if (result.Tag) {
+                            result.Tag = result.Tag.split(",").filter(function (t) {
+                                return t != "";
+                            }).join(",");
+                        }   
+                    }catch (ex) {
+                        //do nothing
+                    }
+                    
                     api.setViewCache("contactContext", result);
                     if (result.IdLead != -1) {
                         $("#btn_leadDetails").parent().show();
