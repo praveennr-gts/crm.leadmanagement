@@ -17,7 +17,6 @@
                 return this;
             },
 
-
             renderBrowser: function (options) {
 
                 var data = $.extend({}, options);
@@ -64,6 +63,11 @@
                                 var link = $('td:eq(3)', nRow).length == 1 ? "<a href='javascript:void(0);' data-idtask='" + aData.IdDripMarketingWorkflowTask + "' class='editworkflowtask'>" + aData.CalendarEvent_Title + "</a>" : aData.CalendarEvent_Title;
                                 var actionhtml = "<button class='tip btn btn-green editworkflowtask' title='Edit' data-idtask='" + aData.IdDripMarketingWorkflowTask + "'><i class='icon-edit'></i></button>&nbsp;" +
                                                  "<button class='tip btn btn-red removeworkflowtask' title='Remove' data-idtask='" + aData.IdDripMarketingWorkflowTask + "' data-idworkflow='" + aData.IdDripMarketingWorkflow + "'><i class='icon-trash'></i></button>";
+
+                                if (!allowUpdate) {
+                                    actionhtml = "<button class='tip btn btn-blue previewworkflowtask' title='Preview' data-idtask='" + aData.IdDripMarketingWorkflowTask + "'><i class='icon-eye-open'></i></button>&nbsp;";
+                                }
+
                                 $('td:eq(0)', nRow).html(aData.TaskType == 10 ? "<i class='icon-envelope-alt'/> " + aData.Email_Subject : "<i class='icon-calendar' /> " + link);
                                 $('td:eq(1)', nRow).html(aData.WorkflowTaskDescription);
                                 $('td:eq(2)', nRow).html("starts in " + aData.DelayInDays + " days");
@@ -75,9 +79,10 @@
                             }
                         });
 
-                        if (!allowUpdate) {
-                            oTableTasks.column(3).visible(false);
-                        }
+                        /* if (!allowUpdate) {
+                        oTableTasks.column(3).visible(false);
+                        }*/
+
                         var oTableRecipients = this.$("#workflowRecipients table").DataTable({
                             "autoWidth": false,
                             "lengthChange": false,
@@ -133,6 +138,7 @@
 
             events: {
                 "click .removeworkflowtask": "removeTask",
+                "click .previewworkflowtask": "previewWorkflowTask",
                 "click #btnAddTask": "addTask",
                 "click #btnAddRecipient": "addRecipient",
                 "click .editworkflowtask": "editTask",
@@ -290,7 +296,7 @@
                                 active(false);
                             });
 
-                            modal.find(".js-save").on('click', function () {
+                            modal.find(".js-save").on('click', function() {
                                 var o = api.getViewCache("currentEvent");
                                 if (o.eventtype == 'email') {
                                     var params = {
@@ -298,7 +304,7 @@
                                         "body": CKEDITOR.instances['textarea-edit'].getData(),
                                         "IdDripEmail": o.dripEmailDetails.IdDripEmail
                                     };
-                                    api.updateDripMarketingCampaign(params, function (result) {
+                                    api.updateDripMarketingCampaign(params, function(result) {
                                         if (response.Status) {
                                             UIManager.promptResult({ Status: true }, "Updating campaign");
 
@@ -315,7 +321,7 @@
                                         "title": modal.find('.js-title').val(),
                                         "description": modal.find('.js-description').val()
                                     };
-                                    api.editCalendarEvent(params, function (response) {
+                                    api.editCalendarEvent(params, function(response) {
 
                                         if (response.Status) {
                                             UIManager.promptResult({ Status: true }, "Updating campaign");
@@ -330,9 +336,10 @@
                                             Growl.error({ title: "Error", text: response.Message });
                                         }
                                     });
-                                };
+                                }
+                                ;
                                 active(false);
-                            })
+                            });
                         }
                     }
                 });
@@ -421,12 +428,43 @@
                 modal.find("[data-type='20']").hide();
 
             },
+            previewWorkflowTask: function (e) {
+                var idTask = $(e.currentTarget).data("idtask");
+                var task = api.getViewCache("workflowTasks").filter(function (w) {
+                    return w.IdDripMarketingWorkflowTask == idTask;
+                });
+                var defaults = $.extend({}, { updatemode: false }, task[0]);
+                var modal = UIManager.loadModal('modal-workflowtask',
+                    { title: "Preview Workflow Task" },
+                    defaults,
+                    null, true);
+                if (!modal.loaded) {
+                    modal.find("#TaskType").on("change", function () {
+                        var selected = $(this).find("option:selected");
+                        modal.find("[data-type='10']").hide();
+                        modal.find("[data-type='20']").hide();
+                        modal.find("[data-type='" + selected.val() + "']").show();
+                    });
+                    api.setViewCache("ckeditor", CKEDITOR.replace("myEditor", {
+                        customConfig: '../ckeditor/config_simple.js'
+                    }));
+                    //for some reason if you call setReadOnly not all objects are set (for example editable...)
+                    CKEDITOR.on('instanceReady', function (ev) {
+                        ev.editor.setReadOnly(true);
+                    });
+                }
+                modal.find("[data-type='10']").hide();
+                modal.find("[data-type='20']").hide();
+                modal.find("[data-type='" + defaults["TaskType"] + "']").show();
+                api.getViewCache("ckeditor").setData(defaults["Email_Body"]);
+                modal.modal("show");
+            },
             editTask: function (e) {
                 var idTask = $(e.currentTarget).data("idtask");
                 var task = api.getViewCache("workflowTasks").filter(function (w) {
                     return w.IdDripMarketingWorkflowTask == idTask;
                 });
-                var defaults = $.extend({}, task[0]);
+                var defaults = $.extend({}, { updatemode: true }, task[0]);
                 var modal = UIManager.loadModal('modal-workflowtask',
                     { title: "Edit Workflow Task" },
                     defaults,
