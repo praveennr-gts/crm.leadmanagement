@@ -296,7 +296,7 @@
                                 active(false);
                             });
 
-                            modal.find(".js-save").on('click', function() {
+                            modal.find(".js-save").on('click', function () {
                                 var o = api.getViewCache("currentEvent");
                                 if (o.eventtype == 'email') {
                                     var params = {
@@ -304,7 +304,7 @@
                                         "body": CKEDITOR.instances['textarea-edit'].getData(),
                                         "IdDripEmail": o.dripEmailDetails.IdDripEmail
                                     };
-                                    api.updateDripMarketingCampaign(params, function(result) {
+                                    api.updateDripMarketingCampaign(params, function (result) {
                                         if (response.Status) {
                                             UIManager.promptResult({ Status: true }, "Updating campaign");
 
@@ -321,7 +321,7 @@
                                         "title": modal.find('.js-title').val(),
                                         "description": modal.find('.js-description').val()
                                     };
-                                    api.editCalendarEvent(params, function(response) {
+                                    api.editCalendarEvent(params, function (response) {
 
                                         if (response.Status) {
                                             UIManager.promptResult({ Status: true }, "Updating campaign");
@@ -433,11 +433,13 @@
                 var task = api.getViewCache("workflowTasks").filter(function (w) {
                     return w.IdDripMarketingWorkflowTask == idTask;
                 });
-                var defaults = $.extend({}, { updatemode: false }, task[0]);
+                var defaults = $.extend({}, task[0]);
                 var modal = UIManager.loadModal('modal-workflowtask',
-                    { title: "Preview Workflow Task" },
+                    { title: "Workflow Task", updatemode: true },
                     defaults,
-                    null, true);
+                    function () {
+                        return;
+                    }, true);
                 if (!modal.loaded) {
                     modal.find("#TaskType").on("change", function () {
                         var selected = $(this).find("option:selected");
@@ -464,9 +466,9 @@
                 var task = api.getViewCache("workflowTasks").filter(function (w) {
                     return w.IdDripMarketingWorkflowTask == idTask;
                 });
-                var defaults = $.extend({}, { updatemode: true }, task[0]);
+                var defaults = $.extend({},  task[0]);
                 var modal = UIManager.loadModal('modal-workflowtask',
-                    { title: "Edit Workflow Task" },
+                    { title: "Workflow Task", updatemode: true  },
                     defaults,
                     function (formData, modalComplete) {
                         var params = $.extend({}, { "Email_Body": api.getViewCache("ckeditor").getData(),
