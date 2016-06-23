@@ -21,7 +21,7 @@
     <!-- Collect the nav links, forms, and other content for toggling -->
     <div class="collapse navbar-collapse navbar-collapse-top">
         <div class="navbar-right" style="position:relative;">
-            <ul class="nav navbar-nav navbar-left tools" style="position:absolute; bottom:0px; left: -40px">
+            <ul class="nav navbar-nav navbar-left tools" style="position:absolute; bottom:0px; left: -70px">
                 <li class="calendars">
                     <a id="Calendars" class="tip active" title="Calendar" data-ref="calendarmanager"><i class="icon-calendar"></i></a>
                     <span class="badge badge-cyan"></span>
@@ -32,7 +32,7 @@
             </ul>
 
             {{#enableAdminV4SSO}}
-            <ul class="nav navbar-nav navbar-left">
+            <ul class="nav navbar-nav navbar-left"  style="position:absolute; bottom:0px; left: -40px">
                 <li class="dropdown">
                     <a href="#" class="dropdown-toggle tip active" title="Admin Tool" data-toggle="dropdown">
                         <span>
