@@ -114,7 +114,7 @@
         PreviewEmailTemplate,
         GetEmailRecipientsCount,
         FilteredAgentsToCSV,
-        FilteredAgents,
+        
         GetWizardContext,
         MarkAsCompleted,
         ViewScheduled,
@@ -208,10 +208,10 @@
         AllowSiteSetup,
         CompleteBetaSiteCMSSetup,
         SendTestEmail,
-        GetForm,
-        GetToken,
+       
+       
         AddLeadListingAssociation,
-        GetRegisteredAgents,
+       
         StartLeadRouting,
         SaveCustomerAccountHealthSurvey,
         RequestFloorDuty,
@@ -230,7 +230,7 @@
         GetMassEmailReciepientGroups,
         ConvertToImageAndUpload,
         UpdateWidget,
-        GetListingWorkflows,
+        
         GetListingCalendarEvents,
         GetListingExpense,
         AddListingExpense,
@@ -252,10 +252,10 @@
         DeletePocketListing,
         GetEmailTemplateListingSection,
         UpdateDripMarketingCampaign,
-        Test,
+       
         AppendRecordLookup,
         GetReferralAgents,
-        DeleteListingNote,
+        
         AddListingNote,
         GetListingNotes,
         UpdateListingNote,
@@ -278,7 +278,6 @@
         RemoveWorkflow,
         GetWorkflowById,
         UpdateDripMarketingWorkflowTask,
-        GetWizardRecipient,
         AddDripMarketingCampaignRecipients,
         DeleteContacts,
         GetCustomerPaymentProfiles

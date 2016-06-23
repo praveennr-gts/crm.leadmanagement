@@ -213,8 +213,8 @@
                 data = $.extend(data, { "idleadtypegroups": leadtypegroups.join(",") });
 
                 //data = $.extend(data, { "body": myEditor.getData() });
-                data = $.extend(data, { "body": api.getViewCache("body") });
-                data = $.extend(data, { "bodyNoContactRender": api.getViewCache("bodyNoContactRender") });
+                //data = $.extend(data, { "body": api.getViewCache("body") });
+                data = $.extend(data, { "body": api.getViewCache("bodyNoContactRender") });
                 data = $.extend(data, { "idRecords": api.getViewCache("idRecords") });
                 return data;
             };
@@ -484,7 +484,7 @@
             wizardModal.cards["templates"].on("selected", function (card) {
                 console.log("triggered selected");
                 //we will enable next button because we are not catching the event on the ckeditor ...
-                
+
                 wizard.enableNextButton();
             });
 
@@ -551,6 +551,11 @@
                 if (myEditor.getData() == "") {
                     //$(".wizard-modal-footer").find(".wizard-next").addClass("disabled");
                     card.wizard.errorPopover($("#advanced"), "Template content is empty. Please use  editor to update the template or choose another template.");
+                    valid = false;
+                }
+                if (card.el.find(" input[name='Subject']").val() == "") {
+
+                    card.wizard.errorPopover($("#subject"), "Subject is empty. Please update subject field.");
                     valid = false;
                 }
 
@@ -760,7 +765,9 @@
                     var data = wizardModal.getWizardFormData();
                     wizardModal.templatePreviewer = null;
 
-                    api.emailLeads($.extend({ "type": wizardDefaults.type, "childContactsOnly": wizardDefaults.childContactsOnly }, data), function (oResult) {
+                    api.emailLeads($.extend({ "type": wizardDefaults.type,
+                        "childContactsOnly": wizardDefaults.childContactsOnly
+                    }, data), function (oResult) {
                         if (oResult.Status) {
                             w.submitSuccess();
                             w.hideButtons();

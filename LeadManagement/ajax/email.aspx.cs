@@ -1,10 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data.SqlClient;
-using System.Diagnostics;
 using System.Net;
-using System.Net.Mail;
-using System.Text.RegularExpressions;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
@@ -85,12 +82,9 @@ namespace LeadManagement.Includes.ajax
                             scheduledDateTime = ActionParameters.GetString("calendardate") + " " + ActionParameters.GetString("calendartime");
                         }
 
-                    string body = String.IsNullOrEmpty(ActionParameters.GetString("body"))
+                    string bodyNoContactRender = String.IsNullOrEmpty(ActionParameters.GetString("body"))
                                                  ? ""
                                                  : ActionParameters.GetString("body");
-                    string bodyNoContactRender = String.IsNullOrEmpty(ActionParameters.GetString("bodyNoContactRender"))
-                                                 ? ""
-                                                 : ActionParameters.GetString("bodyNoContactRender");
                     string idRecords = String.IsNullOrEmpty(ActionParameters.GetString("idRecords"))
                                                  ? ""
                                                  : ActionParameters.GetString("idRecords");
@@ -99,30 +93,30 @@ namespace LeadManagement.Includes.ajax
                                                   : ActionParameters.GetInt("numberofrecipients");
                     if (ActionParameters.Exists("childContactsOnly"))
                             childContactsOnly = ActionParameters.GetBool("childContactsOnly");
-                        
-                    
-                        string subject = ActionParameters.GetString("Subject");
+
+
+                        string subject = String.IsNullOrEmpty(ActionParameters.GetString("Subject")) ? "No Subject" : ActionParameters.GetString("Subject");
                         string cc = ActionParameters.GetString("DefaultCC");
                         string bcc = ActionParameters.GetString("DefaultBCC");
-
-                        string templateName = "[Blank]";
-                        Template dbtemplate = curLoginUser.GetTemplate(ActionParameters.GetInt("idtemplate"));
                         string from = "";
-                        if (dbtemplate != null)
+
+                        if (ActionParameters.Exists("idtemplate"))
                         {
-                            templateName = dbtemplate.Name;
-                            from = dbtemplate.DefaultFrom;
+                            Template dbtemplate = curLoginUser.GetTemplate(ActionParameters.GetInt("idtemplate"));
+                           
+                            if (dbtemplate != null)
+                            {
+                                from = dbtemplate.DefaultFrom;
+                            }
                         }
-
-                        string activityComments = String.Format("Template: [{0}]{1}",
-                                                                templateName,
-                                                                String.IsNullOrEmpty(
-                                                                    ActionParameters.GetString("idlistings"))
-                                                                    ? ""
-                                                                    : String.Format(" --- Listings: [{0}]",
-                                                                                    ActionParameters.GetString(
-                                                                                        "idlistings")));
-
+                        string activityComments = String.Format("Subject: [{0}]{1}",
+                                                                    subject,
+                                                                    String.IsNullOrEmpty(
+                                                                        ActionParameters.GetString("idlistings"))
+                                                                        ? ""
+                                                                        : String.Format(" --- Listings: [{0}]",
+                                                                                        ActionParameters.GetString(
+                                                                                            "idlistings")));
 
                         int campaignId = 0;
                         
@@ -131,13 +125,13 @@ namespace LeadManagement.Includes.ajax
                             !String.IsNullOrEmpty(ActionParameters.GetString("campaignname")))
                         {
                             campaignId =
-                            curLoginUser.AddMassEmailCampaign(ActionParameters.GetString("campaignname"), body, subject);
+                            curLoginUser.AddMassEmailCampaign(ActionParameters.GetString("campaignname"), bodyNoContactRender, subject);
                         }
                         else if(numberofrecipients > 5 && curLoginUser.Configuration.GetBool("enableMassEmailAudit"))
                         {
-                            string campaignName = "[" + templateName + "]" + DateTime.Now.ToShortDateString();
+                            string campaignName = "[" + subject + "]" + DateTime.Now.ToShortDateString();
                             campaignId =
-                            curLoginUser.AddMassEmailCampaign(campaignName, body, subject);
+                            curLoginUser.AddMassEmailCampaign(campaignName, bodyNoContactRender, subject);
                         }
                     string auth_token = curLoginUser.Token;
 
@@ -320,9 +314,6 @@ namespace LeadManagement.Includes.ajax
             {
                 ExceptionLogger.LogException(new CRMException(String.Format("QueueDripCampaignQueue [{0}] ", parametersValues), ex));
             }
-
-            
-
         }
        
 
