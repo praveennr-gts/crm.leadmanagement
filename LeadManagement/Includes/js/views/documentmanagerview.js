@@ -104,6 +104,7 @@
                                 var result = response.Data.files;
                                 var rootName = response.Data.root;
                                 //console.log(rootName);
+
                                 result.splice(0, 0, { "id": "0",
                                     "parent": "#",
                                     "text": rootName,
@@ -117,10 +118,10 @@
                                 },
                                 { "id": "10",
                                     "parent": "0",
-                                    "text": "Broker & Corporate",
+                                    "text": "Company",
                                     "type": "folder",
                                     "IdFile": "10",
-                                    "FileName": "Broker & Corporate",
+                                    "FileName": "Company",
                                     "Url": "",
                                     "DateCreated": "",
                                     "FileType": "folder",
@@ -136,18 +137,20 @@
                                     "DateCreated": "",
                                     "FileType": "folder",
                                     "state": { "opened": isOfficeAccount || isCorporateAccount }
-                                },
-                                { "id": "30",
+                                });
+                                if(isAgentAccount){
+                                    result.splice(3, 0, { "id": "30",
                                     "parent": "0",
-                                    "text": "Agents",
+                                    "text": "My Storage",
                                     "type": "folder",
                                     "IdFile": "30",
-                                    "FileName": "Agents",
+                                    "FileName": "My Storage",
                                     "Url": "",
                                     "DateCreated": "",
                                     "FileType": "folder",
-                                    "state": { "opened": true }
-                                });
+                                    "state": { "opened": true }});
+                                }
+                                
 
                                 cb.call(this, result);
                             }
