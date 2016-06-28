@@ -3,7 +3,7 @@
         <div class="area-top clearfix">
             <div class="pull-left header">
                 <h3 class="title"><i class="icon-dashboard"></i></h3>
-                <h5><span>Welcome <b>{{curUser}}</b><br/></span></h5>
+                <h5><span>Welcome <b>{{curUser}} {{#curUserTeam}}- Member of {{curUserTeam}} Team(s){{/curUserTeam}}</b><br/></span></h5>
             </div>
         </div>
     </div>

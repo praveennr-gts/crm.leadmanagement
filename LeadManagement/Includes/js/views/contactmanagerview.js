@@ -10,7 +10,6 @@
                 me.render(options);
             });
 
-
         },
 
         render: function (options) {
@@ -633,7 +632,7 @@
                     actionhtml = "<button class='tip btn btn-green edit' title='Edit' data-id='" + aData.IdContact + "'><i class='icon-edit'></i></button>" +
                             "<button class='tip btn btn-blue btn-bhhs-contact-detail' title='Details' data-id='" + aData.IdLead + "'><i class='icon-book'></i></button>";
                 }
-                
+
                 $('td:eq(5)', nRow).html(actionhtml);
             }
             $(nRow).find(".tip").tooltip("destroy").tooltip();
@@ -762,27 +761,36 @@
                 var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span><i class="icon-group"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
                 $.each(data, function (ind, ele) {
                     //change the value for private group for all the drop down...
-                    if (ele.Value == "Agent Private Group") {
-                        ele.Value = (api.getUserType() == "Broker") ? ele.Value : ele.Value.replace("Agent", api.getUserName() + "'s");
+                    if (ele.Name == "Agent Private Group") {
+                        ele.Name = (api.getUserType() == "Broker") ? ele.Name : ele.Name.replace("Agent", api.getUserName() + "'s");
                     }
-                    r += '<li><a data-statusdisplay= "' + ele.Value + '" data-status="' + ele.Key + '"><i class="icon-check-empty"></i>' + ele.Value + '</a></li>';
+                    r += '<li><a data-statusdisplay= "' + ele.Name + '" data-status="' + ele.IdContactGroup + '"><i class="icon-check-empty"></i>' + ele.Name + '</a></li>';
                 });
                 r += '<li class="divider"></li><li><a data-status="" data-statusdisplay="All"><i class="icon-check"></i>All</a></li></ul></div>';
 
                 var s = '<div class="btn-group"><button class="btn btn-default dropdown-toggle disabled" data-toggle="dropdown"><i class="icon-folder-open"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
                 $.each(data, function (ind, ele) {
                     api.setViewCache("moveGroups", data);
-                    if (ele.Value != "Agent Private Group") {
+                    if (ele.Name != "Agent Private Group") {
                         //this condition will exclude Agent Private Group from dropdown to move contact to the group - 
                         //only for broker login
-                        s += '<li><a data-status="' + ele.Key + '">' + ele.Value + '</a></li>';
+                        s += '<li><a data-status="' + ele.IdContactGroup + '">' + ele.Name + '</a></li>';
                     }
                 });
 
                 var t = '';
                 $.each(data, function (ind, ele) {
-                    var removeicon = (ele.Key < 10) ? "" : "<i class='icon-remove-sign'></i>";
-                    t += '<div class="btn btn-default" data-id="' + ele.Key + '">' + ele.Value + removeicon + '</div>';
+
+                    var removeicon = (ele.IdContactGroup < 10) ? "" : "<i class='icon-remove-sign'></i>";
+
+                    t += '<tr data-id="' + ele.IdContactGroup + '">' +
+                        '<td>' + ele.Name + '</td>' +
+                        '<td>' + ele.Description + '</td>' +
+                    //(ele.IsShared ? '<td style="text-align:center;"><label><span class="label label-blue "><i class="icon-check"></i></span></label></td>' : '<td></td>') +
+                            (ele.IsShared ? '<td style="text-align:center;"><i class="icon-ok" style="color:#3e89b9"></i></td>' : '<td></td>') +
+                        '<td><span class="btn label label-red btn-delete">' + removeicon + '</span></td>' +
+                    '</tr>';
+
                 });
                 //no removable same as default?
 
@@ -806,25 +814,56 @@
 
             var modal = UIManager.loadModal('modal-contactgroup', { "title": "Edit Groups" }, { "Name": "" });
             this.initGroups(false);
+            $(".jsShared").iCheck("uncheck");
 
             if (!modal.loaded) {
 
-                modal.on("click.addGroup", "#addNewGroup", function () {
-                    var group = $("#editGroups .name");
+                modal.on("click", ".btn-add", function () {
+                    var group = $("input[name='Name']");
                     if (group.val() !== '') {
                         var formData = $("#editGroups").serializeObject();
-                        api.addContactGroup(formData, function () {
-                            initGroups(true);
-                            group.val('');
+                        console.log(formData);
+                        //return;
+                        api.addContactGroup(formData, function (response) {
+
+                            UIManager.promptResult(response, "Add Contact Group");
+
+                            if (response.Status) {
+                                initGroups(true);
+                                var newIdContactGroup = response.Data.IdContactGroup;
+
+                                var removeicon = "<i class='icon-remove-sign'></i>";
+
+                                var newRowContent = '<tr data-id="' + newIdContactGroup + '">' +
+                                    '<td>' + formData.Name + '</td>' +
+                                    '<td>' + formData.Description + '</td>' +
+                                ///(formData.IsShared == 'Y' ? '<td style="text-align:center;"><label><span class="label label-blue "><i class="icon-check"></i></span></label></td>' : '<td></td>') +
+                                        (formData.IsShared == 'Y' ? '<td style="text-align:center;"><i class="icon-ok" style="color:#3e89b9"></i></td>' : '<td></td>') +
+                                    '<td><span class="btn label label-red btn-delete">' + removeicon + '</span></td>' +
+                                '</tr>';
+
+
+                                table.append($(newRowContent));
+                                $(".jsShared").iCheck("uncheck");
+                                modal.find("input[name=Name]").val("");
+                                modal.find("input[name=Description]").val("");
+                            }
+
                         });
                     }
                 });
                 $("body").on("click.removeGroup", "#editGroups .icon-remove-sign", function () {
-                    var id = $(this).closest(".btn").data("id");
+                    var id = $(this).closest("tr").data("id");
+                    console.log(id);
                     var formData = { "IdContactGroup": id };
-                    api.deleteContactGroup(formData, function () {
-                        initGroups(true);
-                        deleted = true;
+                    api.deleteContactGroup(formData, function (response) {
+                        UIManager.promptResult(response, "Delete Contact Group");
+                        if (response.Status) {
+                            initGroups(true);
+                            deleted = true;
+                            modal.find(".dataTable tbody > tr[data-id=" + id + "]").remove();
+                        }
+
                     });
                 });
 
@@ -837,6 +876,7 @@
                 });
             }
             modal.modal("show");
+            var table = modal.find(".dataTable tbody");
         },
 
         toggleCheck: function (e) {

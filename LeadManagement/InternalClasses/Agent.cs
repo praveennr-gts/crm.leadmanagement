@@ -8,15 +8,11 @@ namespace Gabriels.CRM.LeadManagement
     {
         #region Fields and Properties
        
-        
-       
         public override UserType UserType
         {
             get { return UserType.Agent; }
         }
-        
-        
-        
+      
         #endregion
 
         #region Constructor
@@ -89,7 +85,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public override Lead GetLead(int IdLead)
         {
-            bool allowAgentMindOtherPeopleBusiness = Configuration.GetBool("allowAgentAccessBrokerContacts");
+            bool allowAgentMindOtherPeopleBusiness = this.Teams.Count > 0 || Configuration.GetBool("allowAgentAccessBrokerContacts");
             Lead lead = LeadController.GetLead(IdLead, this.Token, allowAgentMindOtherPeopleBusiness ? "Y":"N") ;
 
             if(lead!=null)

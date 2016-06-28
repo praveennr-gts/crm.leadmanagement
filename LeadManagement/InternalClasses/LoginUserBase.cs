@@ -146,6 +146,16 @@ namespace Gabriels.CRM.LeadManagement
             return TeamController.GetTeamAgentsByTeamId(IdTeam);
         }
 
+        public string DisplayTeams
+        {
+            get { return _Teams.Count > 0 ? String.Join(",", _Teams.Select(T => T.Name).ToArray()) : ""; }
+        }
+
+        public List<Team> Teams
+        {
+            get { return _Teams; }
+        }
+
         public Dictionary<string, object> RenderContext
         {
             get { return _renderContext; }
@@ -206,6 +216,7 @@ namespace Gabriels.CRM.LeadManagement
             _IdPermissionGroup = IdPermissionGroup;
             _RestrictedViews = RestrictedViews;
             _RecordType = RecordType;
+            
             switch (RecordType)
             {
                 case RecordType.Virtual:
@@ -298,13 +309,16 @@ namespace Gabriels.CRM.LeadManagement
             HeaderLogo = TemplateHeaderLogo;
             _googleSyncEnabled = GoogleSyncEnabled;
             _renderContext = GetRenderContext();
+            _Teams = GetAgentTeams();
             _propertyWebsiteURL = GetPropertyWebsiteURL();
+            
         }
 
         #endregion
 
         #region Virtual Members - Must be overriden in inherited class
         public virtual UserType UserType { get; set; }
+     
         protected virtual List<AgentInfo> GetAgents()
         {
             throw new NotImplementedException();
@@ -379,6 +393,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region HelperMethods
+      
         private Dictionary<string, object>  GetRenderContext()
         {
             Dictionary<string, object> renderContext = new Dictionary<string, object>();
@@ -1200,7 +1215,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ContactController.GetPredefinedTagValues(this.IdAccount, this.IdAccountGroup);
         }
-        public List<KeyValuePair<int, string>> GetContactGroups()
+        public List<ContactGroup> GetContactGroups()
             {
                 return ContactController.GetContactGroups(this.UserType, this.IdUser, this.IdAccount, this.IdAccountGroup);
             }
@@ -1233,7 +1248,8 @@ namespace Gabriels.CRM.LeadManagement
                                                               this.IdAccount,
                                                               Parameters.GetString("Name"),
                                                               Parameters.GetString("Description"),
-                                                              Parameters.GetString("IdAgentList"));
+                                                              Parameters.GetString("IdAgentList"), 
+                                                              Parameters.GetString("IdAgentTeamLeaderList"));
                         if (idTeam == -1)
                         {
                             return new ProcessActionResult
@@ -1260,6 +1276,7 @@ namespace Gabriels.CRM.LeadManagement
                                                               Parameters.GetString("Name"),
                                                               Parameters.GetString("Description"),
                                                               Parameters.GetString("IdAgentList"),
+                                                              Parameters.GetString("IdAgentTeamLeaderList"),
                                                               Parameters.GetString("Active"));
                         return new ProcessActionResult
                         {
@@ -1994,7 +2011,7 @@ namespace Gabriels.CRM.LeadManagement
                         #region Case ReassignLead - agent is not authorized
 
                     case PageAction.ReassignLead:
-                        if (UserType == UserType.Agent && !Configuration.GetBool("enableGTS"))
+                        if (UserType == UserType.Agent && this.Teams.Count == 0 && !Configuration.GetBool("enableGTS"))
                             return new ProcessActionResult() {Status = false, Message = "ErrorAuthorizingAction"};
 
                         status = LeadController.ReassignAgentLead(Parameters.GetInt("idlead"),
@@ -2042,13 +2059,18 @@ namespace Gabriels.CRM.LeadManagement
                         #region Case AddContactGroup
 
                     case PageAction.AddContactGroup:
-                        status = ContactController.AddContactGroup(this.IdAccount, this.IdAccountGroup,
-                                                                   Parameters.GetString("Name"),
-                                                                   Parameters.GetString("Description"),
-                                                                   UserType == UserType.Agent ? IdUser : null);
+                        int idContactGroup = ContactController.AddContactGroup(this.IdAccount, this.IdAccountGroup,
+                                                                               Parameters.GetString("Name"),
+                                                                               Parameters.GetString("Description"),
+                                                                               Parameters.GetString("IsShared"),
+                                                                               UserType == UserType.Agent
+                                                                                   ? IdUser
+                                                                                   : null);
+                        status = (idContactGroup > -1);
                         return new ProcessActionResult
                                    {
                                        Status = status,
+                                       Data = new {IdContactGroup = idContactGroup},
                                        Message = (status) ? "New contact group has been created" : "Error creating group"
                                    };
 

@@ -1139,7 +1139,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/user.aspx", "UpdateProtectedFile", params, callback);
     };
-    api.requestLeadUpdate = function(formData, callback) {
+    api.requestLeadUpdate = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "RequestLeadUpdate", params, callback);
     };
@@ -1234,6 +1234,16 @@ define(['config'], function (config) {
             callback(response);
 
         });
+    };
+    api.getCachedAgents = function () {
+        if (!cache.Agents) {
+            apiRequest("/ajax/user.aspx", "ViewAll", {}, function (result) {
+                if (result.Status) {
+                    cache.Agents = result.Data.agents;
+                }
+            }, true);
+        } 
+        return cache.Agents;
     };
     api.getAgents = function (callback) {
         if (!cache.Agents) {

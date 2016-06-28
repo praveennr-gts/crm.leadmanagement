@@ -131,8 +131,8 @@ namespace LeadManagement.Includes.ajax
                             allTags = allTags.Where(T => !String.IsNullOrEmpty(T) && !predefinedTags.Contains(T)).ToArray();
 
                             var contacts = mycontacts.Select(C => new { Name = String.Format("{0} [{1}]", C.Name, C.Email), IdContact = C.IdContact, IdLead = C.IdLead }).ToArray();
-                            List<KeyValuePair<int, string>> groups = curLoginUser.GetContactGroups();
-                            var gr = groups.Select(G => new {IdGroup=G.Key, Name=G.Value}).ToArray();
+                            List<ContactGroup> groups = curLoginUser.GetContactGroups();
+                            var gr = groups.Select(G => new {IdGroup=G.IdContactGroup, Name=G.Name}).ToArray();
                             List<KeyValuePair<string, int>> leadStatus = curLoginUser.GetLeadStatus();
                         var statusgroup = leadStatus.Select(S => new {Name = S.Key, IdStatusGroup = S.Value}).ToArray();
 

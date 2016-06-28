@@ -21,7 +21,7 @@
                         <div id="agent" class="recipient">   
                             <div class="col-sm-6">
                                 <div class="form-group"> 
-                                    <label>Add agents to the team:</label>       
+                                    <label>Search and move agents to <span style="color:#cf6e20">"Team Leader"</span> or <span style="color:#3692BB">"Team Member"</span> :</label>       
                                     <input type="text" id="filter" />
                                     <button type="button" class="btn btn-default" id="search">Search</button>
                                     <button type="button" class="btn btn-default" id="reset">Reset</button>
@@ -30,7 +30,7 @@
                                         {{#initagents}}
                                         <span data-id='{{Key}}' class="tag agent">
                                             <span class="team-agent__name">{{Value}}</span>
-                                            <a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a>
+                                            <a class='add'><i class='icon-move'></i></a>
                                         </span>
                                         {{/initagents}}
                                     </div>
@@ -38,7 +38,11 @@
                             </div>
                             <div class="col-sm-6">
                                 <div class="form-group">
-                                    <label>Team:</label>
+                                    <label style="color:#cf6e20">Team Leader:</label>
+                                    <div class="teamleader  tagsinput team-container"></div>
+                                </div>
+                                 <div class="form-group">
+                                    <label style="color:#3692BB">Team Member:</label>
                                     <div class="agents tagsinput team-container"></div>
                                 </div>
                             </div>

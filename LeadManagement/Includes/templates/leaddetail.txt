@@ -171,7 +171,7 @@
                         <div class="dropdown-menu"> 
                             <div class="arrow">&nbsp;</div>
                             <ul>
-                                {{#AdminMode}}<li><a href="javascript:void(0);" class="activity" data-type='1'><i class="icon-hand-right"></i>Reassign</a></li>{{/AdminMode}}
+                                <li><a href="javascript:void(0);" class="activity" data-type='1'><i class="icon-hand-right"></i>Reassign</a></li>
                                 <li><a href="javascript:void(0);" class="activity" data-type='30'><i class="icon-plus-sign"></i>Add Note</a></li>
                                 <li><a href="javascript:void(0);" id="btn_addDeal"><i class="icon-plus-sign"></i>Add Deal</a></li>
                                 <li><a href="javascript:void(0);" id="btn_addEvent"><i class="icon-plus-sign"></i>Add Event</a></li>

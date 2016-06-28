@@ -1107,6 +1107,7 @@
     <Compile Include="InternalClasses\CalendarEvent.cs" />
     <Compile Include="InternalClasses\ChargeCreditCard.cs" />
     <Compile Include="InternalClasses\Configuration.cs" />
+    <Compile Include="InternalClasses\ContactGroup.cs" />
     <Compile Include="InternalClasses\CustomerInfo.cs" />
     <Compile Include="InternalClasses\CustomWidgetContoller.cs" />
     <Compile Include="InternalClasses\Deal.cs" />

@@ -156,10 +156,10 @@
 
                                     $.each(temp, function (ind, ele) {
                                         var cg = contactGroups.filter(function (g) {
-                                            return g.Key == ele;
+                                            return g.IdContactGroup == ele;
                                         });
                                         if (cg.length > 0) {
-                                            contactgroups.push(cg[0].Value);
+                                            contactgroups.push(cg[0].Name);
                                         }
                                     });
                                     displayGroups.push({ "name": "Contact Group", "value": contactgroups.join(",") });

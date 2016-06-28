@@ -1902,6 +1902,11 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
 }
 
 /* End of Wizard Modal Overwrite */
+.modal[data-title="Teams"] .modal-dialog {
+    @include respond-to(min-width, 768px) {
+        width: 850px;
+    }
+}
 .modal[data-title="Property Website"] .modal-dialog {
     @include respond-to(min-width, 768px) {
         width: 850px;
@@ -3119,12 +3124,14 @@ $brochure-width: 1200px;
 }
 
 .team-container { 
-    height: 310px;
+    height: 138px;
     overflow-y: auto; 
     .agent {
         width: 97%;
     }
 }
+
+.hoverclass{background:'yellow'}
 
 .agents-container {
     .agent {

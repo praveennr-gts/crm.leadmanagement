@@ -12,7 +12,8 @@ namespace Gabriels.CRM.LeadManagement
     {
         string Token { get; }
         string Name { get; }
-       
+        string DisplayTeams { get; }
+        List<Team> Teams { get; }
         string IdUser { get; }
         int IdAppUser { get; }
         int IdAccount { get; }
@@ -65,7 +66,7 @@ namespace Gabriels.CRM.LeadManagement
 
         ServiceProvider GetServiceProvider(int IdServiceProvider);
         List<string> GetPredefinedTagValues();
-        List<KeyValuePair<int, string>> GetContactGroups();
+        List<ContactGroup> GetContactGroups();
         List<KeyValuePair<int, string>> GetServiceProviderCategories();
         List<DripMarketingWorkflow> GetDripMarketingWorkflows(int IdCampaignType = 50);
 

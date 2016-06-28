@@ -89,6 +89,9 @@ namespace LeadManagement
 
                         config["curUser"] = curLoginUser.Name;
                         config["PhotoUrl"] = curLoginUser.PhotoUrl;
+
+                        config["curUserTeam"] = curLoginUser.UserType == UserType.Agent ? curLoginUser.DisplayTeams : "";
+                        
                         config["RestrictedViews"] = curLoginUser.RestrictedViews;
                         config["UserDetail"] =
                                 new

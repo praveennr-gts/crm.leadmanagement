@@ -12,7 +12,7 @@ namespace Gabriels.CRM.LeadManagement
     {
 
         #region Create
-        public static int CreateTeam(int IdAccountGroup, int IdAccount, string Name, string Description, string IdAgentList)
+        public static int CreateTeam(int IdAccountGroup, int IdAccount, string Name, string Description, string IdAgentList, string IdAgentTeamLeaderList)
         {
 
             int idTeam = -1;
@@ -22,7 +22,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdAccount", IdAccount),
                                                 new SqlParameter("@Name", Name),
                                                 new SqlParameter("@Description", Description),
-                                                new SqlParameter("@IdAgentList", IdAgentList)
+                                                new SqlParameter("@IdAgentList", IdAgentList),
+                                                new SqlParameter("@IdAgentTeamLeaderList", IdAgentTeamLeaderList)
                                             };
             try
             {
@@ -50,7 +51,7 @@ namespace Gabriels.CRM.LeadManagement
             SqlParameter[] parameters = new SqlParameter[]
                                                 {
                                                    new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                                    new SqlParameter("@IdAccount", IdAccount),
+                                                   new SqlParameter("@IdAccount", IdAccount),
                                                    new SqlParameter("@IdAgent", IdAgent),
                                                 };
 
@@ -75,7 +76,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #region update
-        public static bool UpdateAgentTeam(int IdTeam, string Name, string Description, string IdAgentList, string Active)
+        public static bool UpdateAgentTeam(int IdTeam, string Name, string Description, string IdAgentList, string IdAgentTeamLeaderList, string Active)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -84,6 +85,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@Description", Description),
                                                 new SqlParameter("@Active", Active),
                                                 new SqlParameter("@IdAgentList ", IdAgentList ),
+                                                new SqlParameter("@IdAgentTeamLeaderList", IdAgentTeamLeaderList)
                                             };
             try
             {

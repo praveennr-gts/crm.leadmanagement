@@ -48,9 +48,9 @@ namespace Gabriels.CRM.LeadManagement
             return new ProcessActionResult { Data = contacts, Status = false, Message = "", Signature = signature };
 
         }
-        public static List<KeyValuePair<int, string>> GetContactGroups(UserType UserType, string IdUser, int IdAccount, int IdAccountGroup)
+        public static List<ContactGroup> GetContactGroups(UserType UserType, string IdUser, int IdAccount, int IdAccountGroup)
         {
-            List<KeyValuePair<int, string>> contactsGroups = new List<KeyValuePair<int, string>>();
+            List<ContactGroup> contactsGroups = new List<ContactGroup>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAgent", (UserType==UserType.Agent)? IdUser:null),
@@ -62,7 +62,7 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet groups = DbHelperSQL.RunProcedure("usp_CRM_GetContactGroup", parameters, "ContactGroups");
                 if (groups != null)
                 {
-                    contactsGroups.AddRange(from DataRow record in groups.Tables[0].Rows select new KeyValuePair<int, string>(Convert.ToInt32(record["IdContactGroup"]), Convert.ToString(record["Name"])));
+                    contactsGroups.AddRange(from DataRow record in groups.Tables[0].Rows select new ContactGroup(record));
                     #region "old sort order"
                     ////order alphabeticaly
                     //contactsGroups = contactsGroups.OrderBy(Group => Group.Value).ToList();
@@ -77,8 +77,8 @@ namespace Gabriels.CRM.LeadManagement
                     //new sort order
                     //order first 10 by id 
                     //order the rest alphabetically
-                    var systemGroups = contactsGroups.Where(Group => Group.Key <= 10).OrderBy(Group => Group.Key).ToList();
-                    var customGroups = contactsGroups.Where(Group => Group.Key > 10).OrderBy(Group => Group.Value).ToList();
+                    var systemGroups = contactsGroups.Where(Group => Group.IdContactGroup <= 10).OrderBy(Group => Group.IdContactGroup ).ToList();
+                    var customGroups = contactsGroups.Where(Group => Group.IdContactGroup > 10).OrderBy(Group => Group.IdContactGroup).ToList();
 
                     for (int ind = 0; ind < systemGroups.Count; ind++ )
                     {
@@ -101,7 +101,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Add Contact / Add Contact Group
-        public static bool AddContactGroup(int IdAccount, int IdAccountGroup, string Name, string Description, string IdAgent = null)
+        public static int AddContactGroup(int IdAccount, int IdAccountGroup, string Name, string Description, string IsShared, string IdAgent = null)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -109,19 +109,20 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdAccount", IdAccount),
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup ),
                                                 new SqlParameter("@Name", Name),
+                                                new SqlParameter("@IsShared", IsShared),
                                                 new SqlParameter("@Description", Description)
                                             };
             try
             {
-                int rowsAffected = 0;
-                DbHelperSQL.RunProcedure("usp_CRM_CreateContactGroup", parameters, out rowsAffected);
-                return (rowsAffected > 0);
+                
+                DataSet ds = DbHelperSQL.RunProcedure("usp_CRM_CreateContactGroup", parameters, "group");
+                return Convert.ToInt32(ds.Tables[0].Rows[0]["IdContactGroup"]);
             }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException(String.Format("AddContactGroup IdAccount {0}", IdAccount), ex));
             }
-            return false;
+            return -1;
         }
         public static KeyValuePair<int, string> AddContact(int IdContactGroup, 
                                         int IdAccount, 

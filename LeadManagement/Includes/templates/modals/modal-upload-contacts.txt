@@ -21,7 +21,7 @@
                                     <label>Contact Group:</label>
                                     <select class="uniform" name="IdContactGroup">
                                         {{#contactgroup}}
-                                        <option value={{Key}}>{{Value}}</option>
+                                        <option value={{IdContactGroup}}>{{Name}}</option>
                                         {{/contactgroup}}
                                     </select>								
                                 </div>

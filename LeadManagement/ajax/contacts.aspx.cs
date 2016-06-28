@@ -95,7 +95,7 @@ namespace LeadManagement.Includes.ajax{
                 #endregion
                 #region ViewAllGroups
                 case PageAction.ViewAllGroups:
-                        List<KeyValuePair<int, string>> groups = curLoginUser.GetContactGroups();
+                        List<ContactGroup> groups = curLoginUser.GetContactGroups();
                         actionResult = new ProcessActionResult {Status = true, Data = new {groups = groups.ToArray()}};
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;

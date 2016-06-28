@@ -123,8 +123,8 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetTeamAgentsByTeamId:
                     var idTeam = ActionParameters.GetInt("idTeam");
                     List<AgentInfo> teamAgents = curLoginUser.GetTeamAgentsByTeamId(idTeam);
-                    actionResult = new ProcessActionResult { Status = true, Data = new { teamAgents = teamAgents.Select(A => A.AgentId).ToArray() } };
-                    //actionResult = new ProcessActionResult { Status = true, Data = new { teamAgents = teamAgents.ToArray()  } };
+                    //actionResult = new ProcessActionResult { Status = true, Data = new { teamAgents = teamAgents.Select(A => A.AgentId).ToArray() } };
+                    actionResult = new ProcessActionResult { Status = true, Data = new { teamAgents = teamAgents.ToArray()  } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                 case PageAction.GetTeams:
