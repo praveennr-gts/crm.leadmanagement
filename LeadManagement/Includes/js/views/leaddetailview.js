@@ -1,5 +1,5 @@
-define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager", "modals/filter-listings", "modals/xcelerateconnect-manager", "mobile", "config", "modals/lead-chart", "modals/calendar-manager", "modals/deal-manager", "modals/contact-manager", "modals/upload-protected-manager", "search-listings", "backbone"],
-    function (Mustache, UIManager, AddonManager, api, workflowManager, filter, xcelerateConnect, mobile, config, leadchart, calendarManager, dealManager, contactManager, protectedUpload) {
+define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-template", "modals/workflow-manager", "modals/filter-listings", "modals/xcelerateconnect-manager", "mobile", "config", "modals/lead-chart", "modals/calendar-manager", "modals/deal-manager", "modals/contact-manager", "modals/upload-protected-manager", "search-listings", "backbone"],
+    function (Mustache, UIManager, AddonManager, api, generateTemplate, workflowManager, filter, xcelerateConnect, mobile, config, leadchart, calendarManager, dealManager, contactManager, protectedUpload) {
         return Backbone.View.extend({
             el: "#mainContentView",
 
@@ -11,6 +11,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                     api.setViewCache("addon", addon);
                     api.setViewCache("contactContext", null);
                     api.setViewCache("leadContext", null);
+                    api.setViewCache("leadDetails", null);
                     api.setViewCache("idLead", options.id);
                     api.setViewCache("loaded", false);
                     api.setViewCache("isMobile", options.isMobile);
@@ -67,11 +68,12 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
             },
 
             renderBrowser: function (options) {
+                var adminMode = (options.UserDetail.UserType == "Broker"),
+                    enableXcelerateConnect = options.enableXcelerateConnect && !adminMode,
+                    allowAgentDeleteLead = options.allowAgentDeleteLead;
 
-                var adminMode = (options.UserDetail.UserType == "Broker");
-                var enableXcelerateConnect = options.enableXcelerateConnect && !adminMode;
-                var allowAgentDeleteLead = options.allowAgentDeleteLead;
                 api.setViewCache("allowAgentDeleteLead", allowAgentDeleteLead);
+                api.setViewCache("IdWebsite", options.UserDetail.IdWebsite);
 
                 this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: $.extend({}, options, { enableXcelerateConnect: enableXcelerateConnect, AdminMode: adminMode, allowAgentDeleteLead: allowAgentDeleteLead || adminMode }) }));
                 $("#btn_delete").hide();
@@ -81,7 +83,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
 
                 UIManager.formatView(this);
                 this.loadLeadData();
-
             },
 
             renderMobile: function (options) {
@@ -113,6 +114,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                 "click #showall": "toggleShowAll",
                 "click .btn-campaign-detail": "navigateToCampaignDetail",
                 "click .btn-campaignemail-detail": "getCampaignEmailById",
+                "click .js-send-email": "sendEmail",
                 "click #btn_drip": "dripEmailWizzard",
                 "click #btn_drip_campaign": "addDripCampaign",
                 "click .extra-info": "navigageToContactDetail",
@@ -422,6 +424,13 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                 });
             },
 
+            sendEmail: function (e) {
+                var el = $(e.currentTarget);
+                generateTemplate.render(api.getViewCache("IdWebsite"), el, api.getViewCache("leadDetails"));
+                el.append("<i class='icon-spinner icon-spin' style='position: absolute; top: 40px; font-size: 20px;'></i>");
+                return false;
+            },
+
             navigateToCampaignDetail: function (e) {
                 var idCampaign = $(e.currentTarget).data("id");
                 UIManager.navigateTo("CampaignDetail", { id: idCampaign });
@@ -485,6 +494,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/workflow-manager
                 api.getLeadDetail(idLead, function (responsedata) {
                     if (responsedata.Status) {
                         var result = responsedata.Data.lead;
+                        api.setViewCache("leadDetails", { "idContact": result.IdContact, "email": result.Email, "name": result.Name, "agentName": result.AgentName });
                         var allowAgentDeleteLead = (api.getUserType() == "Broker");
                         result.DisplayFlag = [];
                         if (result.Flag) {

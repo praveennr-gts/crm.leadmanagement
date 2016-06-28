@@ -92,15 +92,18 @@
     "id": "016",
     "img": "../includes/images/themes/016.jpg",
     "title": "Newsletter",
-    "description": "<b>Decription:</b> header, main section with photo and description, two sub-sections and footer"
+    "description": "<b>Decription:</b> header, main section with photo and description, two sub-sections and footer",
+    "lead": true
 }, {
     "id": "017",
     "img": "../includes/images/themes/017.jpg",
     "title": "Letterhead",
-    "description": "<b>Decription:</b> header with logo, text and agent details"
+    "description": "<b>Decription:</b> header with logo, text and agent details",
+    "lead": true
 }, {
     "id": "018",
     "img": "../includes/images/themes/018.jpg",
     "title": "Holiday Greetings",
-    "description": "<b>Decription:</b> header with logo, text and agent details"
+    "description": "<b>Decription:</b> header with logo, text and agent details",
+    "lead": true
 }]

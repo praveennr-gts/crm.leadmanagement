@@ -4046,6 +4046,9 @@ $brochure-width: 1200px;
         .next {
             background-position: -30px -30px;
         }
+        .email {
+            background-position: 0 -60px;
+        }
     }
     .step-two, .step-three {
         height: 100%;
@@ -4278,7 +4281,7 @@ $brochure-width: 1200px;
         &[visible="true"]{
             opacity: 1;
         }
-        .next {
+        .next, .email {
             background-repeat:  no-repeat;
             background-image: url("../images/template-studio.png");
             width: 30px;

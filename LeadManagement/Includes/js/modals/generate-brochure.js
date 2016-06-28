@@ -404,30 +404,44 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     };
 
     generateBrochure.generateLayoutOptions = function () {
-        var me = this;
-        var suboptions = me.modal.find(".js-document-suboptions");
+        var me = this, suboptions = me.modal.find(".js-document-suboptions"),
 
-        //make sure container is empty before adding new options
-        suboptions.empty();
+        filter = function(name){
+            return (o.sections[3].subsections.filter(function (obj) {
+                if (obj.title == name) return obj;
+            }))[0]
+        };
 
-        //see if the current website is supposed to have a custom theme
-        me.overrideTheme = ($.inArray(me.agentData.IdWebsite, me.themeIdOverride) != -1);
+        suboptions.empty(); //make sure container is empty before adding new options
+        me.overrideTheme = ($.inArray(me.agentData.IdWebsite, me.themeIdOverride) != -1); //see if the current website is supposed to have a custom theme
 
         var o = { sections: me.template.sections };
-        //handle theme layout information 
+
+        //THEME OPTIONS
         if (me.overrideTheme) o.sections[5].subsections[0].layouts = false; 
-        //handle agent layouts information 
-        //TODO:rdumitrescu go through the array and check the layout name
-        if (me.template.version == 2 && me.newAgentData.length <= o.sections[3].subsections[0].layouts.length) o.sections[3].subsections[0].layouts = false; //if we don't have more than 2 agents to show we don't show the agent layout section 
-        if (me.newAgentData.length == 1) {
-            o.sections[3].subsections.filter(function (obj) {
-                if (obj.title == "source") obj.layouts = false;
-            });
-        };
-        //handle agent layouts source 
-        if (!me.newAgentData.length >= 2) o.sections[3].subsections[2].layouts = false;
-        var html = Mustache.render($('#brochure-menu').html(), o);
-        suboptions.append(html);
+
+        //AGENT OPTIONS
+        var layouts = filter("layouts"),
+            source = filter("source");
+
+        switch(me.newAgentData.length){
+            case 0: //no agent
+            case 1: //default agent
+                if (source) source.layouts = false;
+                if (layouts) layouts.layouts = false; //for these cases we will display: "not available", because we can't have "Two Agents" layout made by default agent and listing agent
+            case 2: //default + one listing agent
+                if (layouts) layouts.layouts = false; 
+            break;
+            //three agents (default + two listing agents)
+            case 3:
+                if (layouts && layouts.layouts.length == 3) layouts.layouts.splice(2, 1); //in this case, last option must be removed because we have 3 layouts but only 2 listing agents to show
+            break;
+            //four agents (default + three listing agents)
+            case 4:
+            break;
+        }
+
+        suboptions.append(Mustache.render($('#brochure-menu').html(), o));
     };
 
     generateBrochure.initializeStepTwo = function () {
