@@ -124,6 +124,7 @@ namespace LeadManagement.Includes.ajax
                     var idTeam = ActionParameters.GetInt("idTeam");
                     List<AgentInfo> teamAgents = curLoginUser.GetTeamAgentsByTeamId(idTeam);
                     actionResult = new ProcessActionResult { Status = true, Data = new { teamAgents = teamAgents.Select(A => A.AgentId).ToArray() } };
+                    //actionResult = new ProcessActionResult { Status = true, Data = new { teamAgents = teamAgents.ToArray()  } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                 case PageAction.GetTeams:
@@ -331,9 +332,10 @@ namespace LeadManagement.Includes.ajax
                                               "&action=getToken" +
                                               "&section=" + section +
                                               "&username=" + curLoginUser.Email +
-                                              "&email=" + curLoginUser.Email +
-                                              "&idAgent=" + curLoginUser.IdUser +
+                                              //"&email=" + curLoginUser.Email +
+                                              //"&idAgent=" + curLoginUser.IdUser +
                                               "&idAccount=" + curLoginUser.IdAccount +
+                                              "&idAccountGroup=" + curLoginUser.IdAccountGroup +
                                               "&idWebsite=" + curLoginUser.Website.IdWebsite;
                             if (section == "paw.templates")
                             {
@@ -342,7 +344,7 @@ namespace LeadManagement.Includes.ajax
                                               "&action=getToken" +
                                               "&section=" + section +
                                               "&username=" + curLoginUser.Email +
-                                              "&email=" + curLoginUser.Email +
+                                              //"&email=" + curLoginUser.Email +
                                               "&idAgent=" + curLoginUser.IdUser +
                                               "&idWebsite=" + curLoginUser.Website.IdWebsite;
                             }
