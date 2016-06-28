@@ -64,7 +64,8 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             },
             setDefaultFilterByLeadType: function () {
             },
-            sortDefaultByLeadStatus: function () {
+            sortDefault: function (oTable) {
+                oTable.order([4, 'desc']).draw();
             },
             preProcessLeadEle: function (ele) {
                 //do nothing

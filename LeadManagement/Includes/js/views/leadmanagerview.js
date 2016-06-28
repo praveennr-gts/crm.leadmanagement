@@ -292,7 +292,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     }
                 });
 
-                api.getViewCache("addon").sortDefaultByLeadStatus();
+                api.getViewCache("addon").sortDefault(oTable);
                 api.getViewCache("addon").hideLeadTableColumns(hideAgentColumn, oTable);
 
                 $.each($(".show-browser th"), function (ind, oTh) {

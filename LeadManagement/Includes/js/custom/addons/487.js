@@ -2,8 +2,8 @@
 
     var leadmanagerview = {};
     //LEADMANAGER
-    leadmanagerview.sortDefaultByLeadStatus = function () {
-        $("#myLeads table").DataTable().order([11, 'asc']).draw();
+    leadmanagerview.sortDefault = function (oTable) {
+        oTable.order([11, 'asc']).draw();
     };
     /*leadmanagerview.appendCustomFilterControls = function (leadsTableHeader, oTable) {
     leadsTableHeader.append('<div id="referralAgent" class="clearfix"><input type="hidden"/></div>');
