@@ -395,7 +395,7 @@
                     $("#myWorkflows table").DataTable().ajax.reload();
                 };
                 var modal = UIManager.loadModal('modal-workflowtask',
-                    { title: "Add Workflow Task" },
+                    { title: "Add Workflow Task", updatemode: true },
                     {},
                     function (formData, modalComplete) {
 
@@ -435,7 +435,7 @@
                 });
                 var defaults = $.extend({}, task[0]);
                 var modal = UIManager.loadModal('modal-workflowtask',
-                    { title: "Workflow Task", updatemode: true },
+                    { title: "Workflow Task", updatemode: false },
                     defaults,
                     function () {
                         return;
