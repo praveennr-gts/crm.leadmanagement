@@ -161,18 +161,18 @@ var template = {
             switch (layout) {
                 case "0":
                if (me.currentTemplateId == "200"){ 
-                    name.show().addClass("js-hidden-empty").css('font-weight','bold');
-                    name.show().addClass("js-hidden-empty").css('color','#666');
-                    photo.show().addClass("js-hidden-empty");
-                    cell.hide().removeClass("js-hidden-empty");
+                    name.show().css('font-weight','bold');
+                    name.show().css('color','#666');
+                    photo.show().removeClass("js-hidden-empty");
+                    cell.hide().addClass("js-hidden-empty");
                 }
                     break;
                 case "1":
                  if (me.currentTemplateId== "200"){ 
-                    name.show().addClass("js-hidden-empty").css('font-weight','bold');
-                    name.show().addClass("js-hidden-empty").css('color','#4AB4C4');
-                    photo.hide().removeClass("js-hidden-empty");
-                    cell.show().addClass("js-hidden-empty");                    
+                    name.show().css('font-weight','bold');
+                    name.show().css('color','#4AB4C4');
+                    photo.hide().addClass("js-hidden-empty");
+                    cell.show().removeClass("js-hidden-empty");                    
                 }
                 break;
             };

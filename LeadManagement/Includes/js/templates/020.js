@@ -88,17 +88,17 @@ var template = {
               "layouts":false
            }
         ]
-   },
-   {//page
-      "active":false,
-      "subsections":[
-         {
-            "title":"floorplan",
-            "layouts":false
-         }
-      ],
-      "name": "page"
-    }
+     },
+     {//page
+        "active":false,
+        "subsections":[
+           {
+              "title":"floorplan",
+              "layouts":false
+           }
+        ],
+        "name": "page"
+      }
   ],
   "config": { //each section is inserted inside the base html at a specific position, in this case 'content'
     "header": 'content1',
@@ -113,7 +113,7 @@ var template = {
         A1 = (me.newAgentData[1]!=undefined) ? me.newAgentData[1] : false,
         A2 = (me.newAgentData[2]!=undefined) ? me.newAgentData[2] : false;
         A3 = (me.newAgentData[3]!=undefined) ? me.newAgentData[3] : false;
-
+        console.log('AD: '+AD+' A1: '+A1.AgentName+' A2 ' +A2.AgentName+'A3: '+me.newAgentData[3]);
     //general parameters
     me.currentTemplateParams = {
       'LogoURL': me.new_companyLogo(AD, me.template.logocolor), 
@@ -145,7 +145,7 @@ var template = {
     }
   },
   changeAgentLayout : function (layout, me, add, action) {
-    var section = (add == true) ? true : me.modal.find(".js-agent:visible"), conditions,conditions1; 
+    var section = (add == true) ? true : me.modal.find(".js-agent:visible"), conditions; 
 
     switch (action){
       case "layout":

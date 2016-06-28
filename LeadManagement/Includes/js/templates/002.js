@@ -125,7 +125,7 @@ var template = {
       var agentData = (data != undefined) ? data : me.agentData;
       var main = $(".js-main-table:visible");
       var el = undefined;
-      console.log(agentData);
+      // console.log(agentData);
       var tmk = listingData.RealEstateTaxMonthly;
       var tmk_data="";
       if(tmk == 0)

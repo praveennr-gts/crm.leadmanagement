@@ -19,7 +19,7 @@
                                       <td align="center" valign="top" style="padding-top:95px;">
                                         <table bgcolor="#fff" valign="top" align="center" border="0" cellpadding="0" cellspacing="0" style="position:relative; background-color:#FFF;" width="100%">
                                             <tr>
-                                              <td class="js-drop-zone" align="center" bgcolor="#DDD" height="1015" width="100%" style="color:#999; font-size:19px;">Drop image here</td>
+                                              <td valign="top" class="js-drop-zone" align="center" bgcolor="#DDD" height="1015" width="100%" style="color:#999; font-size:19px;display:block;">Drop image here</td>
                                             </tr>
                                             <tr>
                                               <td valign="top" width="994">
@@ -54,7 +54,7 @@
                                                                 <td class="js-small-image" width="600" style="padding-bottom: 10px;">
                                                                   <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="550" width="600">
                                                                     <tr>
-                                                                      <td class="js-drop-zone" align="center" bgcolor="#DDD" height="550" width="600" style="color:#999; font-size:19px;">Drop image here</td>
+                                                                      <td class="js-drop-zone" align="center" bgcolor="#DDD" height="550" width="600" style="color:#999; font-size:19px; display:block;">Drop image here</td>
                                                                     </tr>
                                                                   </table>
                                                                 </td>
@@ -67,9 +67,9 @@
                                                             <table border="0" cellpadding="0" cellspacing="0" width="100%">
                                                               <tr>
                                                                 <td class="js-small-image" width="600" style="padding-bottom: 20px;">
-                                                                  <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="415" width="600">
+                                                                  <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="375" width="600">
                                                                     <tr>
-                                                                      <td class="js-drop-zone" align="center" bgcolor="#DDD" height="415" width="600" style="color:#999; font-size:19px;">Drop image here</td>
+                                                                      <td class="js-drop-zone" align="center" bgcolor="#DDD" height="375" width="600" style="color:#999; font-size:19px; display:block;">Drop image here</td>
                                                                     </tr>
                                                                   </table>
                                                                 </td>

@@ -18,7 +18,7 @@ var template = {
         "active":true,
         "subsections":[
            {
-              "title":"layout",
+              "title":"layouts",
               "layouts":false
            }
         ],
@@ -28,7 +28,7 @@ var template = {
         "active":false,
         "subsections":[
            {
-              "title":"layout",
+              "title":"layouts",
               "layouts":[
                  { "id":0, "active":true , "class":"js-activate-suboption", "type":"image", "name":"4 images"},
                  { "id":1, "active":false, "class":"js-activate-suboption", "type":"image", "name":"3 images"}
@@ -41,7 +41,7 @@ var template = {
         "active":false,
         "subsections":[
            {
-              "title":"layout",
+              "title":"layouts",
               "layouts":[
                  { "id":0, "active":true , "class":"js-activate-suboption", "type":"text", "name":"one column"},
                  { "id":1, "active":false, "class":"js-activate-suboption", "type":"text", "name":"two column"}
@@ -54,7 +54,7 @@ var template = {
         "active":false,
         "subsections":[
            {
-              "title":"layout",
+              "title":"layouts",
               "layouts":[
                  //these options should be showing only if we have more than 3 agents available
                  { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"two agents", "action":"layout"},
@@ -82,7 +82,7 @@ var template = {
         "active":false,
         "subsections":[
            {
-              "title":"layout",
+              "title":"layouts",
               "layouts":false
            }
         ],
@@ -92,7 +92,7 @@ var template = {
         "active":false,
         "subsections":[
            {
-              "title":"layout",
+              "title":"layouts",
               "layouts":[
                  { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
                  { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
