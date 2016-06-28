@@ -56,6 +56,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                         if (listingResult.IsBrokerListing && api.getViewCache("addon").getPropertyWebsiteSettings((api.getUserType() == "Broker"), listingAgent))
                             $("#btn_propertyWebsite").parent().show();
 
+
                         if (listingResult.IsBrokerListing)
                             $("#btn_editListing").parent().show();
 

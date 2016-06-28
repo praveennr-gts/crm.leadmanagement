@@ -167,6 +167,9 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             init: function () {
                 api.setViewCache("curSymbol", "$");
             },
+            ShowPropertyWebsiteForMasterLoginOnly: function () {
+                return;
+            },
             loadDefaultFilter: function () {
                 return;
             },
@@ -181,6 +184,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
         listingdetailview: {
             init: function () {
                 api.setViewCache("curSymbol", "$");
+
             },
             addWebsiteUrlUnbrandedLink: function (url) {
                 return null;
@@ -199,7 +203,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                 return null;
             },
             getPropertyWebsiteSettings: function (isAdmin, isListingAgent) {
-                return (isAdmin || isListingAgent) && config.enablePropertyWebsite;
+                return (isAdmin || isListingAgent) && config.enablePropertyWebsite ;
             },
             overridePrintBrochureSettings: function (isAdmin) {
                 return false;

@@ -1,7 +1,12 @@
 ﻿define(["config", "api", "uimanager"], function (config, api, UIManager) {
     var dashboardview = {};
     var contactmanagerview = {};
-
+    var listingdetailview = {};
+    listingdetailview.getPropertyWebsiteSettings = function () {
+        
+        console.log(api.getUserRecordType());
+        return (api.getUserRecordType() == "Virtual");
+    };
     contactmanagerview.BHHSContact = function () {
         return true;
     };
@@ -59,6 +64,7 @@
     //END DASHBOARD
     return {
         dashboardview: dashboardview,
-        contactmanagerview: contactmanagerview
+        contactmanagerview: contactmanagerview,
+        listingdetailview: listingdetailview
     };
 });
