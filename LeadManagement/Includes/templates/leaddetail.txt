@@ -121,19 +121,22 @@
                         </a>
                         <span class="triangle-button orange"><i class="icon-table"></i></span>
                     </div> 
-
-                <!--<div class="col-sm-2 action-nav-button">
+                {{^enableSendEmailUsingTemplateStudio}}
+                <div class="col-sm-2 action-nav-button">
                     <a href="javascript:void(0);" id="btn_drip">                      
                         <span>Send Email</span>
                     </a>
                     <span class="triangle-button gold"><i class="icon-envelope"></i></span>
-                </div>-->
+                </div>
+                {{/enableSendEmailUsingTemplateStudio}}
+                {{#enableSendEmailUsingTemplateStudio}}
                 <div class="col-sm-2 action-nav-button">
                     <a class="js-send-email">                      
                         <span>Send Email</span>
                     </a>
                     <span class="triangle-button gold"><i class="icon-envelope"></i></span>
                 </div>
+                {{/enableSendEmailUsingTemplateStudio}}
                 {{#enableDripMarketing}}
 					<div class="col-sm-2 action-nav-button">
 						<a href="javascript:void(0);" id="btn_drip_campaign">                      
