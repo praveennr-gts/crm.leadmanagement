@@ -61,7 +61,8 @@ namespace Gabriels.CRM.LeadManagement
                     enableListingNotes = false,
                     enableListingDocumentPrintOrder = false,
                     enableMassEmailAudit = false,
-                    enableAdminV4SSO=false
+                    enableAdminV4SSO=false,
+                    enableSendEmailUsingTemplateStudio = false
                 };
         #endregion
 

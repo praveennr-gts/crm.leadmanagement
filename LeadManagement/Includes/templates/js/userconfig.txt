@@ -32,6 +32,7 @@
 'enableListingDocumentPrintOrder':false,
 'enableMassEmailAudit':false,
 'enableAdminV4SSO':false,
+'enableSendEmailUsingTemplateStudio':false,
 		templates:{}
 	};
     config = $.extend({ }, config, {{{options}}});

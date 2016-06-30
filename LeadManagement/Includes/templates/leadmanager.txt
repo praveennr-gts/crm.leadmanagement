@@ -203,8 +203,9 @@
 	    <thead>
 		    <tr>
 			    <td>Name</td>                                           
-			    <td>Date Registered</td>
-			    <td>Client Listing Portfolio</td>
+			    <td width="100">Registered</td>
+                <td width="100"> Last Actvive</td>
+			    <td width="165">Client Listing Portfolio</td>
 			    <td width="65">Action</td>
 		    </tr>
 	    </thead>
@@ -220,7 +221,8 @@
                         {{#AgentName}}<i class="icon-lock tip" title="{{AgentName}}"></i>{{/AgentName}}
 				    {{/IdLead}}
 			    </td> 
-			    <td>{{DateRegistered}}</td>				 
+			    <td>{{DateRegistered}}</td>	
+                 <td>{{DateLastActive}}</td>						 
 			    <td style="text-align:center">
 				    <a href="#" class="tip" title="Saved Listings">
 				        <i class="icon-home blue"></i>{{SavedListingsCount}}
