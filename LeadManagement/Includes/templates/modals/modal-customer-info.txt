@@ -99,22 +99,7 @@
                             </div>
                         </div>
                     </div>
-                    
-                    <div class="row">
-                        <div class="col-lg-6">
-                            <div class="form-group">
-                                <label>Beta Site Url:</label>
-                                <input type="text" name = "BetaSiteUrl" data-prompt-position="topLeft" />
-                            </div>
-                        </div>
-                        <div class="col-lg-6">
-                            <div class="form-group">
-                                <label>Production Launch Url:</label>
-                                <input type="text" name = "ProductionLaunchUrl" data-prompt-position="topLeft" />
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
+                     <div class="row">
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Powering Affinity:</label>
@@ -129,8 +114,10 @@
                                 <input type="text" name = "Powering_Xcelerate" class="validate[required, custom[number]]" data-prompt-position="topLeft" />
                             </div>
                         </div>
-                        
+                       
                     </div>
+                    
+                   
                     <div class="row">
                         <div class="col-lg-6">
                             <div class="form-group">
@@ -148,21 +135,43 @@
                         </div>
                         
                     </div>
-					<div class="row">
-					    <div class="col-lg-6">
-					        <div class="form-group">
-					            <label>Customer Tier:</label>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Monthly Advance Agent Website:</label>
+                                <input type="text" name = "Monthly_AdvanceAgentWebsite" class="validate[required, custom[number]]" data-prompt-position="topLeft" />
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Customer Tier:</label>
                                 
-					            <select class="uniform" name="CustomerTier" >
-					                <option value="">
-					                    -- Select Customer Tier --
-					                </option>
-					                {{#customerTier}}
-					                <option value="{{.}}">{{.}}</option>
-					                {{/customerTier}}
-					            </select>
-					        </div>
-					    </div>
+                                <select class="uniform" name="CustomerTier" >
+                                    <option value="">
+                                        -- Select Customer Tier --
+                                    </option>
+                                    {{#customerTier}}
+                                    <option value="{{.}}">{{.}}</option>
+                                    {{/customerTier}}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Beta Site Url:</label>
+                                <input type="text" name = "BetaSiteUrl" data-prompt-position="topLeft" />
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Production Launch Url:</label>
+                                <input type="text" name = "ProductionLaunchUrl" data-prompt-position="topLeft" />
+                            </div>
+                        </div>
+                    </div>
+                <div class="row">
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Estimated Launch Date:</label>

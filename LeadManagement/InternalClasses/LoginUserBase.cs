@@ -2977,6 +2977,7 @@ namespace Gabriels.CRM.LeadManagement
                             Parameters.GetInt("IdWebsite"),
                             Parameters.GetInt("ImplementationCycle"),
                             Parameters.GetInt("ImplementationType"),
+                            Parameters.GetIntOrNull("Monthly_AdvanceAgentWebsite"),
                             Parameters.GetIntOrNull("Powering_Affinity"),
                             Parameters.GetIntOrNull("Powering_Xcelerate"),
                             Parameters.GetIntOrNull("Implementation_Affinity"),

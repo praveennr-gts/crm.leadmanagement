@@ -28,6 +28,7 @@ namespace Gabriels.CRM.LeadManagement
         public int ImplementationType { get; set; }
         public int CustomerTier { get; set; }
         public string EstimatedLaunchDate { get; set; }
+        public int Monthly_AdvanceAgentWebsite { get; set; }
 
         #endregion
 
@@ -58,6 +59,7 @@ namespace Gabriels.CRM.LeadManagement
             AdminGroupId = Convert.ToInt32(Record["AdminGroupId"]);
             CustomerTier = Convert.ToInt32(Record["CustomerTier"]);
             EstimatedLaunchDate = Convert.ToDateTime(Record["EstimatedLaunchDate"]).ToShortDateString();
+            Monthly_AdvanceAgentWebsite = Convert.ToInt32(Record["Monthly_AdvanceAgentWebsite"]);
         }
 
 

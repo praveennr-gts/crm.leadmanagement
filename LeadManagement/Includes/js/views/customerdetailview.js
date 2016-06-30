@@ -702,6 +702,7 @@
                                 "idWebsite": info["IdWebsite"],
                                 "ImplementationCycle": info["ImplementationCycle"],
                                 "ImplementationType": info["ImplementationType"],
+                                "Monthly_AdvanceAgentWebsite": info["Monthly_AdvanceAgentWebsite"],
                                 "Powering_Xcelerate": info["Powering_Xcelerate"],
                                 "Powering_Affinity": info["Powering_Affinity"],
                                 "Implementation_Xcelerate": info["Implementation_Xcelerate"],

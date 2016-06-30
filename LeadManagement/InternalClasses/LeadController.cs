@@ -1045,6 +1045,7 @@ namespace Gabriels.CRM.LeadManagement
                                             int IdWebsite,
                                             int ImplementationCycle,
                                             int ImplementationType,
+                                            int? Monthly_AdvanceAgentWebsite = null,
                                             int? Powering_Affinity = null,
                                             int? Powering_Xcelerate = null,
                                             int? Implementation_Affinity = null,
@@ -1071,6 +1072,7 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@BetaSiteUrl", BetaSiteUrl),
                                             new SqlParameter("@ProductionLaunchUrl", ProductionLaunchUrl),
                                             new SqlParameter("@EstimatedLaunchDate", EstimatedLaunchDate),
+                                            new SqlParameter("@Monthly_AdvanceAgentWebsite", Monthly_AdvanceAgentWebsite)
                                         };
             try
             {

@@ -32,7 +32,7 @@ namespace Gabriels.CRM.LeadManagement
             SavedListingsCount = (!Record.Table.Columns.Contains("SavedListingsCount") || Record["SavedListingsCount"] is DBNull) ? 0 : Convert.ToInt32(Record["SavedListingsCount"]);
             SavedSearchesCount = (!Record.Table.Columns.Contains("SavedSearchesCount") || Record["SavedSearchesCount"] is DBNull) ? 0 : Convert.ToInt32(Record["SavedSearchesCount"]);
             DateRegistered = (Record["DateCreated"] is DBNull) ? null : Convert.ToDateTime(Record["DateCreated"]).ToShortDateString();
-            DateRegistered = (Record["DateLastActive"] is DBNull) ? null : Convert.ToDateTime(Record["DateLastActive"]).ToShortDateString();
+            DateLastActive = (Record["DateLastActive"] is DBNull) ? null : Convert.ToDateTime(Record["DateLastActive"]).ToShortDateString();
             IdAgent = (!Record.Table.Columns.Contains("IdAgent") || Record["IdAgent"] is DBNull) ? null : Convert.ToString(Record["IdAgent"]);
         }
         #endregion
