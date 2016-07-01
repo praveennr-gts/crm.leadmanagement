@@ -1,0 +1,524 @@
+<html>
+   <head>
+      <meta charset="utf-8">
+      <title>019</title>
+      <link rel="stylesheet" type="text/css" href="../includes/templates/themes/style.css">
+   </head>
+   <body style="padding:0; margin:0;">
+      <div class="js-main">
+      <table align="center" width="600" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif">
+      <tr>
+        <td>
+          <table theme="019" class="js-drop-zone" width="100%" cellpadding="0" cellspacing="0" style="background:#F9F8F6;font-family:Georgia, serif;color:#7B716F">
+                <tr>
+                  <td style="padding-top:12px;">
+                     <table width="100%" cellpadding="0" cellspacing="0">
+                        <tr>
+                           <td valign="middle" width="25%" style="background-color: rgb(0, 35, 73);">
+                              <table width="100%" cellpadding="0" cellspacing="0">
+                                 <tr  class="js-drop-item" draggable="true">
+                                    <td>
+                                       <div class="js-editable-section editable-section" type="image-text">
+                                          <table width="100%" cellpadding="0" cellspacing="0">
+                                             <tr>
+                                                <td>
+                                                   <table  width="100%" cellpadding="0" cellspacing="0">
+                                                      <tr class="js-image-section">
+                                                         <td align="center">
+                                                            <img src="https://xcelerate-us.s3.amazonaws.com/logos/dark/Deckerb.png" width="160">
+                                                         </td>
+                                                      </tr>
+                                                   </table>
+                                                </td>
+                                             </tr>
+                                          </table>
+                                       </div>
+                                    </td>
+                                 </tr>
+                              </table>
+                           </td>
+                           <td valign="top">
+                              <table width="100%" cellpadding="0" cellspacing="0">
+                                 <tr class="js-drop-item" draggable="true">
+                                    <td>
+                                       <div class="js-editable-section editable-section" type="agent">
+                                          <table width="100%" cellpadding="0" cellspacing="0">
+                                             <tr>
+                                                <td>
+                                                   <table  width="100%" cellpadding="0" cellspacing="0">
+                                                     <tr>                                                        
+                                                        <td valign="bottom" align="right" width="70%" style="padding:0 20px 0 10px; color: #231F20; font-size: 11px; font-weight:600; line-height: 15px;">
+                                                          <div style="font-family: 'Times New Roman', Georgia, Serif; font-size: 23px; font-weight: normal; padding-bottom:5px;">{{AgentName}}</div>
+                                                          Office: <span style="font-weight:bolder;">{{AgentPhoneOffice}}</span><br>
+                                                        </td>
+                                                        <td valign="top" align="right">
+                                                          <div style="background-color: #D8D8D8; width:105px; height: 120px;"></div>
+                                                        </td>
+                                                    </tr>
+                                                   </table>
+                                                </td>
+                                             </tr>
+                                          </table>
+                                       </div>
+                                    </td>
+                                 </tr>
+                              </table>
+                           </td>
+                        </tr>
+                     </table>
+                  </td>
+               </tr>
+                <tr class="js-drop-item" draggable="true">
+                         <td>
+                             <div class="js-editable-section editable-section" type="image">
+                                 <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                                     <tr class="js-image-section">
+                                         <td style="padding-top:6px">
+                                             <a href="javascript:void(0);">
+                                                <img alt="cover" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/190.jpg" width="600"/>
+                                             </a>
+                                         </td>
+                                     </tr>
+                                 </table>
+                             </div>
+                         </td>
+                     </tr>
+                     <tr class="js-drop-item" draggable="true">
+                        <td style="padding-top:10px;padding-bottom:5px;">
+                            <div class="js-editable-section editable-section" type="text">
+                                <table width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:0.5">
+                                   <tr class="js-text-section">
+                                      <td align="center" style="font-size:25px; font-family:Helvetica,Trebuchet,sans-serif; color:#999999; padding-top:30px;"><p>The Latest Market Statistics for Your Market</p>
+                                          <p align="left" style="font-size:13px; line-height:22px;font-family:Georgia, serif; color:#000000;">National existing-home sales remained low in March after tumbling in February due to historically low supply levels and steadfast price growth in several sections of the country. The volatility of the stock market has a disproportional impact on high net worth individuals who have increased exposure in the market as the income bracket increases. This has had a cooling effect on luxury sales on a national basis. There are some exceptions; Sotheby&rsquo;s International Realty represented the largest US Ranch sale, the W.T. Waggoner Ranch in Vernon, Texas, which was listed for $725 million, and closed in March setting a brand record.<br />
+                                          <br />
+                                          In Marin County, the inventory of homes for sale in March increased from 215 to 281, still remarkably low at 72% less than the inventory level in 2007 at the Peak. The added inventory was welcomed by frustrated buyers and supported the increase in sales and properties in contract for the month. To assist buyers searching for homes, our company website now provides access to our listings &ldquo;Not on MLS.&rdquo; This is located under the Property Search tab.<br />
+                                          &nbsp;</p>
+                                         </td>
+                                     </tr>
+                                 </table>
+                             </div>
+                           </td>
+                         </tr>
+                       </table>
+                      </td>
+                     </tr>
+                       <tr class="js-drop-item" draggable="true">
+                        <td>
+                          <div class="js-editable-section editable-section" type="image-text">
+                            <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                              <tr>
+                                <td valign="top">
+                                  <table  width="100%" cellpadding="0">
+                                   <tr class="js-text-section">
+                                   <td align="center" style="font-size:25px; font-family:Helvetica,Trebuchet,sans-serif; color:#999999;padding-bottom:8px">MARKET TRENDS</td>
+                                </tr>
+                              </table>
+                                  </td>
+                                </tr>
+                                <tr>
+                                <td>
+                            <table width="100%" cellpadding="0" cellspacing="0">
+                              <tr class="js-image-section">
+                                <td>
+                                  <a href="javascript:void(0);"><img border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/191.jpg" width="600"/></a>
+                                  <div style="font-size:25px; font-family:Helvetica,Trebuchet,sans-serif; color:#999999;padding-top:8px;text-align:center;font-style:italic">Information to help you make decisions</div></td>
+                                  </tr>
+                                </table>
+                                </td>
+                              </tr>
+                            </table>
+                          </div>
+                        </td>
+                      </tr>
+                       <tr class="js-drop-item" draggable="true">
+                        <td valign="top" style="padding-top:10px;padding-bottom:10px">
+                           <div class="js-editable-section editable-section" type="text">
+                              <table width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1.5">
+                                 <tr class="js-text-section">
+                                   <td align="center" style="font-size:25px; font-family:Helvetica,Trebuchet,sans-serif; color:#999999;padding-top:8px">
+                                     <span style="text-align:center; font-family: Trebuchet, sans-serif; color: #999999; font-size: 26px;">TRENDING <strong>NEWS</strong></span></td>
+                                  </tr>
+                              </table>
+                           </div>
+                        </td>
+                     </tr>
+                     <tr>
+                        <td>
+                           <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                              <tr>
+                                 <td valign="top" width="50%">
+                                    <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                                       <tr class="js-drop-item" draggable="true">
+                                          <td>
+                                             <div class="js-editable-section editable-section" type="image-text">
+                                                <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                                                   <tr>
+                                                      <td>
+                                                         <table  width="100%" border="0" cellpadding="0" cellspacing="0" style="color:#ffffff">
+                                                            <tr class="js-image-section">
+                                                               <td align="left">
+                                                                  <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/192.jpg" width="290">
+                                                               </td>
+                                                            </tr>
+                                                         </table>
+                                                      </td>
+                                                   </tr>
+                                                   <tr>
+                                                      <td valign="top" style="padding-top: 6px;">
+                                                         <table width="100%" cellpadding="0" cellspacing="0" border="0" style="font-family:Georgia, serif;">
+                                                            <tr class="js-text-section">
+                                                               <td style="line-height: 25px;">
+                                                                  <p style="font-family: Trebuchet,sans-serif; color: #999999;">This chart is for your information
+                                                                  </p>
+                                                                  <p  style="color:#000000;font-size:14px;">
+                                                                    In Marin County, the inventory of homes for sale in March increased from 215 to 281, still remarkably low at 72% less than the inventory level in 2007 at the Peak...<br>
+                                                                     <p style="color: #999999;font-family: Trebuchet,sans-serif;text-align:center;"><a href="#" style="text-decoration: none;color: #999999;"><b>LEARN MORE</b></a></p>
+                                                                  </p>
+                                                               </td>
+                                                            </tr>
+                                                         </table>
+                                                      </td>
+                                                   </tr>
+                                                </table>
+                                             </div>
+                                          </td>
+                                       </tr>
+                                    </table>
+                                 </td>
+                                 <td valign="top" width="50%">
+                                    <table width="100%" cellpadding="0" cellspacing="0">
+                                       <tr class="js-drop-item" draggable="true">
+                                          <td>
+                                             <div class="js-editable-section editable-section" type="image-text">
+                                                 <table width="100%" cellpadding="0" cellspacing="0">
+                                                   <tr>
+                                                      <td>
+                                                         <table  width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
+                                                            <tr class="js-image-section">
+                                                               <td align="right">
+                                                                  <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/193.jpg" width="290">
+                                                               </td>
+                                                            </tr>
+                                                         </table>
+                                                      </td>
+                                                   </tr>
+                                                   <tr>
+                                                      <td valign="top" style="padding-top: 6px;">
+                                                         <table width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;">
+                                                            <tr class="js-text-section">
+                                                               <td style="line-height: 25px;padding-left: 10px;">
+                                                                  <p style="font-family: Trebuchet,sans-serif; color: #999999;">This chart is for your information
+                                                                  </p>
+                                                                  <p  style="color:#000000;font-size:14px;">
+                                                                    The added inventory was welcomed by frustrated buyers and supported the increase in sales and properties in contract for the month. To assist buyers...<br>
+                                                                     <p style="color: #999999;font-family: Trebuchet,sans-serif;text-align:center;"><a href="#" style="text-decoration: none;color: #999999;"><b>LEARN MORE</b></a></p>
+                                                                  </p>
+                                                               </td>
+                                                            </tr>
+                                                         </table>
+                                                      </td>
+                                                   </tr>
+                                                </table>
+                                             </div>
+                                          </td>
+                                       </tr>
+                                    </table>
+                                 </td>
+                              </tr>
+                           </table>
+                        </td>
+                     </tr>
+                     <tr>
+                        <td>
+                           <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                              <tr>
+                                 <td valign="top" width="50%">
+                                    <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                                       <tr class="js-drop-item" draggable="true">
+                                          <td>
+                                             <div class="js-editable-section editable-section" type="image-text">
+                                                <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                                                   <tr>
+                                                      <td>
+                                                         <table  width="100%" border="0" cellpadding="0" cellspacing="0" style="color:#ffffff">
+                                                            <tr class="js-image-section">
+                                                               <td align="left">
+                                                                  <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/192.jpg" width="290">
+                                                               </td>
+                                                            </tr>
+                                                         </table>
+                                                      </td>
+                                                   </tr>
+                                                   <tr>
+                                                      <td valign="top" style="padding-top: 6px;">
+                                                         <table width="100%" cellpadding="0" cellspacing="0" border="0" style="font-family:Georgia, serif;">
+                                                            <tr class="js-text-section">
+                                                               <td style="line-height: 25px;">
+                                                                  <p style="font-family: Trebuchet,sans-serif; color: #999999;">This chart is for your information
+                                                                  </p>
+                                                                  <p  style="color:#000000;font-size:14px;">
+                                                                    In Marin County, the inventory of homes for sale in March increased from 215 to 281, still remarkably low at 72% less than the inventory level in 2007 at the Peak...<br>
+                                                                     <p style="color: #999999;font-family: Trebuchet,sans-serif;text-align:center;"><a href="#" style="text-decoration: none;color: #999999;"><b>LEARN MORE</b></a></p>
+                                                                  </p>
+                                                               </td>
+                                                            </tr>
+                                                         </table>
+                                                      </td>
+                                                   </tr>
+                                                </table>
+                                             </div>
+                                          </td>
+                                       </tr>
+                                    </table>
+                                 </td>
+                                 <td valign="top" width="50%">
+                                    <table width="100%" cellpadding="0" cellspacing="0">
+                                       <tr class="js-drop-item" draggable="true">
+                                          <td>
+                                             <div class="js-editable-section editable-section" type="image-text">
+                                                 <table width="100%" cellpadding="0" cellspacing="0">
+                                                   <tr>
+                                                      <td>
+                                                         <table  width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
+                                                            <tr class="js-image-section">
+                                                               <td align="right">
+                                                                  <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/193.jpg" width="290">
+                                                               </td>
+                                                            </tr>
+                                                         </table>
+                                                      </td>
+                                                   </tr>
+                                                   <tr>
+                                                      <td valign="top" style="padding-top: 6px;">
+                                                         <table width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;">
+                                                            <tr class="js-text-section">
+                                                               <td style="line-height: 25px;padding-left: 10px;">
+                                                                  <p style="font-family: Trebuchet,sans-serif; color: #999999;">This chart is for your information
+                                                                  </p>
+                                                                  <p  style="color:#000000;font-size:14px;">
+                                                                    The added inventory was welcomed by frustrated buyers and supported the increase in sales and properties in contract for the month. To assist buyers...<br>
+                                                                     <p style="color: #999999;font-family: Trebuchet,sans-serif;text-align:center;"><a href="#" style="text-decoration: none;color: #999999;"><b>LEARN MORE</b></a></p>
+                                                                  </p>
+                                                               </td>
+                                                            </tr>
+                                                         </table>
+                                                      </td>
+                                                   </tr>
+                                                </table>
+                                             </div>
+                                          </td>
+                                       </tr>
+                                    </table>
+                                 </td>
+                              </tr>
+                           </table>
+                        </td>
+                     </tr>
+                     <tr>
+                        <td style="padding-top:12px;">
+                           <table width="100%" cellpadding="0" cellspacing="0">
+                              <tr>
+                                 <td valign="top" width="33%">
+                                    <table width="100%" cellpadding="0" cellspacing="0">
+                                       <tr class="js-drop-item" draggable="true">
+                                          <td>
+                                             <div class="js-editable-section editable-section" type="image-text">
+                                                <table width="100%" cellpadding="0" cellspacing="0">
+                                                   <tr>
+                                                      <td>
+                                                         <table  width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
+                                                            <tr class="js-image-section">
+                                                               <td align="left">
+                                                                  <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/194.jpg" width="190">
+                                                               </td>
+                                                            </tr>
+                                                         </table>
+                                                      </td>
+                                                   </tr>
+                                                   <tr>
+                                                      <td valign="top" style="padding-top:15px">
+                                                         <table width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1.5">
+                                                            <tr class="js-text-section">
+                                                               <td>
+                                                                  <p style="color:#996200;font-weight:bold;">
+                                                                  <a href="#" style="color:#996200;font-size: 13px;">Italian street painting marin</a>
+                                                                  </p>
+                                                                  <p align="right" style="font-weight: bold;font-size: 19px;color:#999999; font-family: sans-serif;">JUNE 25-26
+                                                                  </p>
+                                                               </td>
+                                                            </tr>
+                                                         </table>
+                                                      </td>
+                                                   </tr>
+                                                </table>
+                                             </div>
+                                          </td>
+                                       </tr>
+                                    </table>
+                                 </td>
+                                 <td valign="top" width="33%" >
+                                    <table width="100%" cellpadding="0" cellspacing="0">
+                                       <tr class="js-drop-item" draggable="true">
+                                          <td>
+                                             <div class="js-editable-section editable-section" type="image-text">
+                                                <table width="100%" cellpadding="0" cellspacing="0">
+                                                   <tr>
+                                                      <td>
+                                                         <table  width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
+                                                            <tr class="js-image-section">
+                                                               <td align="center">
+                                                                  <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/194.jpg" width="190">
+                                                               </td>
+                                                            </tr>
+                                                         </table>
+                                                      </td>
+                                                   </tr>
+                                                   <tr>
+                                                      <td valign="top" style="padding-top:15px">
+                                                         <table width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1.5">
+                                                            <tr class="js-text-section">
+                                                               <td>
+                                                                  <p style="text-align:center;color:#996200;font-weight:bold;">
+                                                                  <a href="#" style="color:#996200;font-size: 13px;">Italian street painting marin</a>
+                                                                  </p>
+                                                                  <p align="right" style="font-weight: bold;font-size: 19px;color:#999999; font-family: sans-serif;">JUNE 25-26
+                                                                  </p>
+                                                               </td>
+                                                            </tr>
+                                                         </table>
+                                                      </td>
+                                                   </tr>
+                                                </table>
+                                             </div>
+                                          </td>
+                                       </tr>
+                                    </table>
+                                 </td>
+                                 <td valign="top" width="33%" >
+                                    <table  width="100%" cellpadding="0" cellspacing="0">
+                                       <tr class="js-drop-item" draggable="true">
+                                          <td>
+                                             <div class="js-editable-section editable-section" type="image-text">
+                                                <table width="100%" cellpadding="0" cellspacing="0">
+                                                   <tr>
+                                                      <td>
+                                                         <table  width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
+                                                            <tr class="js-image-section">
+                                                               <td align="right">
+                                                                  <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/194.jpg" width="190">
+                                                               </td>
+                                                            </tr>
+                                                         </table>
+                                                      </td>
+                                                   </tr>
+                                                   <tr>
+                                                      <td valign="top" style="padding-top:15px">
+                                                         <table width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1.5">
+                                                            <tr class="js-text-section">
+                                                               <td>
+                                                                  <p align="right" style="color:#996200;font-weight:bold;font-size: 13px;">
+                                                                  <a href="#" style="color:#996200;font-size: 13px;">Italian street painting marin</a>
+                                                                  </p>
+                                                                  <p align="right" style="font-weight: bold;font-size: 19px;color:#999999; font-family: sans-serif;">JUNE 25-26
+                                                                  </p>
+                                                               </td>
+                                                            </tr>
+                                                         </table>
+                                                      </td>
+                                                   </tr>
+                                                </table>
+                                             </div>
+                                          </td>
+                                       </tr>
+                                    </table>
+                                 </td>
+                              </tr>
+                           </table>
+                        </td>
+                     </tr>
+                     <tr>
+                      <td style="padding-top:12px;">
+                         <table width="100%" cellpadding="0" cellspacing="0">
+                            <tr>
+                               <td valign="top">
+                                  <table width="100%" cellpadding="0" cellspacing="0">
+                                     <tr class="js-drop-item" draggable="true">
+                                        <td>
+                                           <div class="js-editable-section editable-section" type="text">
+                                              <table width="100%" cellpadding="0" cellspacing="0">
+                                                 <tr>
+                                                    <td>
+                                                       <table  width="100%" cellpadding="0" cellspacing="0">
+                                                         <tr class="js-agent-section">
+                                                            <td align="left" width="50%" style="padding:0 20px 0 10px; color: #231F20; font-size: 13px; font-weight:600;">
+                                                              <div style="font-family: 'Times New Roman', Georgia, Serif;font-weight: normal;">Dave DuPont<br>
+                                                              100 Tiburon Blvd.. Suite 100<br>
+                                                              Mill Valley, CA 94941<br>
+                                                              CAL BRE# 01355045</div>
+                                                            </td>
+                                                        </tr>
+                                                       </table>
+                                                    </td>
+                                                 </tr>
+                                              </table>
+                                           </div>
+                                        </td>
+                                     </tr>
+                                  </table>
+                               </td>
+                               <td valign="middle" style="padding-top:13px;">
+                                  <table width="100%" cellpadding="0" cellspacing="0">
+                                     <tr  class="js-drop-item" draggable="true">
+                                        <td>
+                                           <div class="js-editable-section editable-section" type="image-text">
+                                              <table width="100%" cellpadding="0" cellspacing="0">
+                                                 <tr>
+                                                    <td>
+                                                       <table  width="100%" cellpadding="0" cellspacing="0">
+                                                          <tr class="js-image-section">
+                                                             <td align="center">
+                                                                <img alt="logo" border="0"  src="https://xcelerate-us.s3.amazonaws.com/logos/dark/deckerbullock.png" width="200"/>
+                                                             </td>
+                                                          </tr>
+                                                          <tr>
+                                                            <td style="padding-top:10px">
+                                                              <table  width="100%" cellpadding="0" cellspacing="0">
+                                                                <tr>
+                                                                  <td align="center"  valign="top" width="36">
+                                                                    <a href="https://www.facebook.com/DeckerBullockSothebysRealty" style="" target="_blank"><img border="0" height="31" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/196.jpg" width="36" /></a>
+                                                                    </td>
+                                                                    <td align="center"  valign="top" width="36">
+                                                                    <a href="https://twitter.com/DeckerBullock" style="" target="_blank"><img border="0" height="31" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/199.jpg"  width="36" /></a>
+                                                                    </td>
+                                                                    <td align="center"  valign="top" width="36">
+                                                                    <a href="https://www.instagram.com/deckerbullocksir" style="" target="_blank"><img border="0" height="31" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/195.jpg" width="36" /></a>
+                                                                    </td>
+                                                                    <td align="center"  valign="top" width="36">
+                                                                    <a href="https://www.youtube.com/channel/UCkQtChzwJpPwKdqyyOD_XbA" target="_blank"><img border="0" height="31" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/199a.jpg" width="36" /></a>
+                                                                    </td>
+                                                                    <td align="center"  valign="top" width="36">
+                                                                    <a href="https://www.pinterest.com/deckerbullock" style="" target="_blank"><img border="0" height="31" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/198.jpg" width="36" /></a>
+                                                                    </td>
+                                                                    <td align="center"  valign="top" width="36"><a href="https://www.linkedin.com/in/decker-bullock-00230780" target="_blank"><img border="0" height="31" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/197.jpg" width="36" /></a>
+                                                                    </td>
+                                                                  </tr>
+                                                                </table>
+                                                              </td>
+                                                            </tr>
+                                                       </table>
+                                                    </td>
+                                                 </tr>
+                                              </table>
+                                           </div>
+                                        </td>
+                                     </tr>
+                                  </table>
+                               </td>
+                            </tr>
+                         </table>
+                      </td>
+                   </tr>
+               </table>
+           </div>
+        </body>
+ </html>

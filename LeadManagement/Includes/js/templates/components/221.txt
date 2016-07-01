@@ -1,0 +1,304 @@
+{{=<% %>=}}
+<script type="text/mustache-template" id="html-base" class="js-template-remove">
+  	<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">
+      	<tr>
+          	<td width="100%">
+              	<table bgcolor="#FFF" class="js-main-container" width="600" align="center" border="0" cellpadding="0" cellspacing="0"  style="background-color:#FFF;border:1px solid #000;">
+                  {{{content1}}}
+                  <tr>
+                    <td width="100%">
+                      <table border="0" cellspacing="0" cellspacing="0" bgcolor="#FFF" width="100%">
+                        <tr>
+                          <td style="padding:0px 15px;" width="100%">
+                            <table border="0" cellspacing="0" cellspacing="0" bgcolor="#FFF" width="100%">
+                              <tr>
+                                <td valign="top" style="" width="100%">
+                                  <table border="0" cellspacing="0" cellspacing="0" bgcolor="#FFF"  width="100%">
+                                    {{{content4}}}
+                                    {{{content3}}}
+                                  </table>
+                                </td>
+                              </tr>
+                            </table>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td width="100%" valign="top">
+                      <table border="0" cellspacing="0" cellspacing="0" bgcolor="#A7A9AD" style="background-color:#A7A9AD" width="100%">
+                        <tr>
+                          <td style="padding: 10px 10px 10px 10px;" valign="top">
+                            <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                              <tr>
+                                <td style="text-align:left" valign="middle" width="230">
+                                  <a href="http://www.hgchristie.com/eng" TARGET="_blank">
+                                  <img src="https://xcelerate-us.s3.amazonaws.com/logos/custom/hgchristie/hgchristie-logo_1.png" height="auto" width="150"/></a>
+                                </td>
+                                <td style="text-align:right" valign="top" width="348">
+                                    <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                                        {{{content2}}}
+                                    </table>
+                                </td>
+                              </tr>
+                            </table>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                  
+                  <tr>
+                    <td width="100%">
+                      <table border="0" cellspacing="0" cellspacing="0" bgcolor="#FFF" width="100%">
+                        <tr>
+                          <td style="padding:10px 15px;" width="100%">
+                            <table border="0" cellspacing="0" cellspacing="0" bgcolor="#FFF" width="100%">
+                              <tr>
+                                <td valign="top" style="text-align:left" width="100%">
+                                  <a href="http://www.christiesrealestate.com/eng" TARGET="_blank">
+                                  <img src="https://xcelerate-us.s3.amazonaws.com/logos/custom/hgchristie/hgchristie-logo_2.png" width="150" height="auto" />
+                                  </a>
+                                </td>
+                              </tr>
+                            </table>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+             	  </table>
+          	</td>
+      	</tr>
+  	</table>
+</script>
+
+<script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
+  <tr class="js-agent">
+  {{#Agent1}}
+    <td valign="top" width="100%">
+        <table border="0" cellspacing="0" cellspacing="0" width="100%">
+            <tr>
+                <td align="right" valign="top" width="248" style="padding:0 10px;">
+                  <div style="word-break: break-word; color:#000; font-size: 10pt; line-height: 17pt;">Contact</div>
+                  <a href="{{{AgentUrl}}}" TARGET="_blank" style="color: #000;text-decoration:none;"><div style="word-break: break-word; color:#000; font-size: 12pt; line-height: 17pt;">{{{AgentName}}}</div></a>
+                  {{#AgentTitle}}
+                  <div style="word-break: break-word; color:#000; font-size: 10pt; line-height: 17pt; text-transform: uppercase;">{{{AgentTitle}}}</div>
+                  {{/AgentTitle}}                    
+                  <div style="word-break: break-word; color:#000; font-size: 10pt; line-height: 17pt;">HG Christie</div>
+                  <div style="word-break: break-word; color:#000; font-size: 10pt; line-height: 17pt; text-decoration:none;">{{{AgentPhonePrimary}}} {{{AgentEmail}}}</div>
+                  <a href="{{{AgentUrl}}}" TARGET="_blank" style="text-decoration:none; word-break: break-word; color:#000; font-size: 10pt; line-height: 17pt;">{{{AgentUrl}}}</a>
+                  <div style="word-break: break-word; color:#000; font-size: 10pt; line-height: 17pt; text-decoration:none;">
+                    {{#FacebookUrl}}
+                    <a href="https://{{{FacebookUrl}}}" class="fburl" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_facebook.png" width="20" height="20" border="0" style="border:none;color:#000000;" alt="Visit me on Facebook"  /></a><img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" />
+                    {{/FacebookUrl}}
+                    {{#TwitterUrl}}
+                    <a href="https://{{{TwitterUrl}}}" class="twitterurl"  target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_twitter.png" width="20" height="20" border="0" style="border:none;color:#000000;" alt="Visit me on Twitter" /></a><img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" />
+                    {{/TwitterUrl}}
+                    {{#InstagramUrl}}
+                    <a href="{{{InstagramUrl}}}" class="instaurl"  target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_instagram.png" width="20" height="20" border="0" style="border:none;color:#000000;" alt="Visit me on Instagram" /></a><img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" />
+                    {{/InstagramUrl}}
+                    {{#LinkedInUrl}}
+                    <a href="https://{{{LinkedInUrl}}}" class="linkedin"  target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_linkedin.png" width="20" height="20" border="0" style="border:none;color:#000000;" alt="Visit me on linkedin" /></a>
+                    <img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" />
+                    {{/LinkedInUrl}}
+                    <a href="https://plus.google.com/u/0/+JohnChristieBahamasRealEstate/posts" class="google+"  target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_GooglePlus.png" width="20" height="20" border="0" style="border:none;color:#000000;" alt="Visit me on linkedin" /></a>
+                    <img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" />
+                    <a href="https://www.pinterest.com/hgchristie/" class="pinterest"  target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_pinterest.png" width="20" height="20" border="0" style="border:none;color:#000000;" alt="Visit me on linkedin" /></a>
+                    <img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" />
+                    <a href="https://www.youtube.com/user/hgchristie" class="youtube"  target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_youtube.png" width="20" height="20" border="0" style="border:none;color:#000000;" alt="Visit me on linkedin" /></a>
+                    <img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" />
+                  </div>
+                </td>
+                {{#AgentPhoto}}
+                <td align="right" valign="top" width="{{imageWidth}}" height="{{imageHeight}}" style="padding-right:0px;">
+                  <img width="{{imageWidth}}" height="{{imageHeight}}" src="{{{AgentPhoto}}}"></img>
+                </td>
+                {{/AgentPhoto}}
+            </tr>
+        </table>
+    </td>
+  {{/Agent1}} 
+  </tr>
+</script>
+
+<script type="text/mustache-template" id="textlayout1" class="js-template-remove">
+   {{#text4}}
+    <tr>
+      <td width="100%" style="padding-bottom:15px;" bgcolor="#fff" >
+        <table border="0" cellspacing="0" cellspacing="0" width="100%">
+          <tr>
+            <td style="color:#000;font: normal 14px Arial, Helvetica, sans-serif;">Bedrooms: {{#bedroom}}{{bedroom}}{{/bedroom}}{{^bedroom}}-{{/bedroom}}</td>
+            <td style="color:#000; font-size:14px;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;">Bathrooms: {{#baths}}{{baths}}{{/baths}}{{^baths}}-{{/baths}}</td>
+          </tr>
+          <tr>
+            <td style="color:#000;font: normal 14px Arial, Helvetica, sans-serif;">Building Size: {{#surface}}{{surface}}{{/surface}}{{^surface}}-{{/surface}}</td>
+            <td style="color:#000; font-size:14px;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;">Year Built: {{#BuiltYear}}{{BuiltYear}}{{/BuiltYear}}{{^BuiltYear}}-{{/BuiltYear}}</td>
+          </tr>
+        </table>                                    
+      </td>
+    </tr>
+   {{/text4}} 
+   {{#text3}}
+    <tr>
+      <td width="100%" style="padding-bottom:15px;" bgcolor="#fff">
+        <table border="0" cellspacing="0" cellspacing="0" width="100%">
+          <tr>
+            <td  style="font: normal 14px Arial, Helvetica, sans-serif;color: #000; margin-top: 0px !important; margin-bottom: 0.35em !important; line-height: 17pt; text-align: left; vertical-align: top;" valign="top" width="100%"><div class="js-new-edit" edit-align="center" data-id="{{id}}" type="property-description" words="{{words}}" wpl="{{wordsPerLine}}"></div><a style="color: #b5121b;text-decoration:none;" href="{{{SeoURL}}}">Read More</a></td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+   {{/text3}}
+</script>
+
+<script type="text/mustache-template" id="headerlayout1" class="js-template-remove">
+    <tr class="js-header">
+      <td valign="top" width="100%">
+        <table border="0" cellspacing="0" cellpadding="0" width="100%">
+          <tbody>
+            <tr>
+              <td valign="middle" bgcolor="{{bgcolor}}" style="background-color:{{bgcolor}};" width="100%">
+                <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                  <tr>
+                    <td valign="middle" style="color:{{color}};font-size:28px;padding:10px;font-family:Arial,Helvetica    Neue,Helvetica,sans-serif;text-transform:inherit;width:100%;">
+                    {{#text6}}
+                      <div class="js-new-edit" edit-align="center" data-id="{{id}}" type="single-row" words="{{words}}" wpl="{{wordsPerLine}}" style="overflow: hidden; text-overflow: ellipsis;">{{text}}</div>
+                    {{/text6}}
+                     {{^text6}}
+                     {{title}}
+                     {{/text6}}
+                    </td>       
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </td>
+    </tr>
+</script>
+
+<script type="text/mustache-template" id="headerlayout2" class="js-template-remove">
+    <tr class="js-header">
+      <td valign="middle" bgcolor="{{bgcolor}}" style="background-color:{{bgcolor}};" width="100%">
+        <table border="0" cellspacing="0" cellspacing="0">
+          <tr>
+            <td valign="middle" style="color:{{color}};font-size:28px;padding:15px;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;text-transform:uppercase ;width:300px;top:0px;">
+              <img src="{{logo}}" width="200" height="auto" />
+            </td>
+            <td valign="middle" style="color:{{color}};font-size:12px;padding:15px 25px; font-family:Arial,Helvetica Neue,Helvetica,sans-serif;text-transform:inherit; width:300px; text-align: right; font-style: italic;">{{text}}
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+</script>
+
+<script type="text/mustache-template" id="imagelayout1" class="js-template-remove">
+  <tr class="js-images">
+    <td valign="top" >
+        <table width="100%" border="0" cellpadding="0" cellspacing="0">
+          {{#IMAGE}}
+              <tr>
+                  {{#url}}
+                      <td height="{{height}}" width="{{container}}" bgcolor="transparent" align="center" style="color:#FFFFFF; font-size:12px;">
+                        <a href="{{SeoURL}}" TARGET="_blank" style="text-decoration:none;display:block;">
+                          <div class="js-drop-zone js-big-image" style="height:400px;width:100%">
+                          <img class="js-dropped-image dummt" style="height:400px;width:100%" originalImage="{{urlO}}" src="{{url}}"/>
+                           </div>
+                        </a>
+                      </td>
+                  {{/url}}
+                  {{^url}}
+                      <td height="{{height}}" width="{{width}}" bgcolor="#DDD" align="center" style="color:#FFF; font-size:12px;">
+                       <a href="{{SeoURL}}" TARGET="_blank" style="text-decoration:none;display:block;">
+                          <div class="js-drop-zone js-big-image" style="height:400px;width:100%;">
+                          <span style="position: relative;top:175px">Drop image here</span>
+                          </div>
+                          </a>
+                      </td>
+                  {{/url}}
+              </tr>
+          {{/IMAGE}}
+            <tr >
+              <td width="100%">
+                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                  <tr>
+                    <td>
+                      <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                        <tr>
+                          <td width="100%" style="padding:10px 5px;" bgcolor="#EBEBEB" >
+                            <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                              <tr>
+                              {{#text1}}
+                                <td valign="top" style="color:#000;font: normal 20px Arial, Helvetica, sans-serif;"><div class="js-new-edit" edit-align="left" data-id="{{id}}" type="single-row" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 17pt;">{{text}}</div></td>
+                              {{/text1}}
+                              </tr>
+                              <tr>
+                              {{#text2}}
+                                <td valign="bottom" style="color:#000;font: normal 18px Arial, Helvetica, sans-serif; width: 70%;"><div class="js-new-edit" edit-align="left" data-id="{{id}}" type="single-row" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 17pt;padding-top: 10px;">{{text}}</div></td>
+                              {{/text2}}
+                              {{#text5}}
+                                <td valign="bottom" style="color:#B2111A; font: normal 20px Arial, Helvetica, sans-serif; width: 30%; text-align: right"><div class="js-new-edit" edit-align="right" data-id="{{id}}" type="single-row" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 17pt;">{{price}}</div></td>
+                              {{/text5}}
+                              </tr>
+                            </table>                                    
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr> 
+            
+          {{#small}}
+                <tr>
+                    <td valign="top" style="    padding-bottom: 10px;">
+                        <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                            <tr>
+                                {{#images}}
+                                    {{#url}}
+                                      <td class="js-small-image" width="{{containerwidth}}" style="padding: {{padding}};">
+                                          <table border="0" cellpadding="0" cellspacing="0" bgcolor="transparent" height="{{height}}" width="100%">
+                                              <tr>
+                                              <td align="center" bgcolor="transparent" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">
+                                                <a href="{{SeoURL}}" TARGET="_blank" style="text-decoration:none;display:block;">
+                                                  <div class="js-drop-zone" style="height:118px;width:100%">
+                                                  <img class="js-dropped-image" style="height:118px;width:100%" originalImage="{{urlO}}" src="{{url}}"/>
+                                                   </div>
+                                                </a>
+                                              </td>
+                                              </tr>
+                                          </table>
+                                      </td>
+                                    {{/url}}
+                                    {{^url}}
+                                      <td class="js-small-image" width="{{containerwidth}}" style="padding: {{padding}};">
+                                          <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="{{height}}" width="100%">
+                                              <tr>
+                                              <td align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFF; font-size:12px;">
+                                               <a href="{{SeoURL}}" TARGET="_blank" style="text-decoration:none;display:block;">
+                                                  <div class="js-drop-zone" style="height:118px;width:100%;">
+                                                  <span style="position: relative;top:48px">Drop image here</span>
+                                                  </div>
+                                                  </a>
+                                              </td>
+                                              </tr>
+                                          </table>
+                                      </td>
+                                    {{/url}}
+                                {{/images}}
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+          {{/small}}
+        </table>
+      </td>
+  </tr>
+</script>
+
+<%={{ }}=%>

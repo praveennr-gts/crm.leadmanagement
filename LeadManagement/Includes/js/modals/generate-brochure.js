@@ -1060,10 +1060,10 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         if(me.agentData.IdWebsite == "514" || me.agentData.IdWebsite == "530"){
             api.getUserDetail(function (result) {
                 //console.log("result"+JSON.stringify(result));
-                el = main.find($(".fburl")).attr("href", (result.FacebookUrl != "") ? result.FacebookUrl : "#");
-                el = main.find($(".twitterurl")).attr("href", (result.TwitterUrl != "") ? result.TwitterUrl : "#"); 
-                el = main.find($(".linkedurl")).attr("href", (result.LinkedInUrl != "") ? result.LinkedInUrl : "#"); 
-                el = main.find($(".instaurl")).attr("href", (result.InstagramUrl != "") ? result.InstagramUrl : "#"); 
+                el = (result.FacebookUrl != "") ? main.find($(".fburl")).attr("href",result.FacebookUrl) : main.find($(".fburl")).hide();
+                el = (result.TwitterUrl != "") ? main.find($(".twitterurl")).attr("href",result.TwitterUrl) : main.find($(".twitterurl")).hide(); 
+                el = (result.LinkedInUrl != "") ? main.find($(".linkedurl")).attr("href",result.LinkedInUrl) : main.find($(".linkedurl")).hide();
+                el = (result.InstagramUrl != "") ? main.find($(".instaurl")).attr("href",result.InstagramUrl) : main.find($(".instaurl")).hide();
             });
             el = main.find(".js-agent-officeAddr");
             el.empty();

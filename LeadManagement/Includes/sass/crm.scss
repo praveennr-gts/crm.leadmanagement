@@ -4527,13 +4527,10 @@ $brochure-width: 1200px;
             cursor: pointer;
             text-align:center; // changed for CLM-1908 TODO:rdumitrescu review if this is causing issues on other pages
         }
-        .dotted-text {
-            display: block;
-            text-align: center;
-            padding: 8px;
-        }
+        .dotted-text {}
         .icon-plus-sign {
             font-size: 20px;
+            margin: 20px auto 10px;
         }
         .tab-content {
             width: 100%;
@@ -4542,6 +4539,10 @@ $brochure-width: 1200px;
                 display:block;
             }
         }
+    }
+    .image-container__advanced {
+        text-align: left;
+        padding: 10px 0 5px;
     }
     .image-container__wrap {
             opacity: 0;
@@ -4555,30 +4556,31 @@ $brochure-width: 1200px;
             text-align: center;
             word-wrap: break-word;
         .bait {
-            height: 65px;
+            height: 100%;
             position: absolute;
             width: 100%;
+            left: 0;
+            top: 0;
+        }
+        .delete-photo {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            z-index: 2;
+            i {
+                color: #EA4335;
+                font-size: 20px;
+            }
         }
         .photo-name { 
             cursor: pointer;
             padding: 5px;
-            height: 35px;
+            height: 55px;
             color: #000;
-            font-size: 10px;
+            font-size: 11px;
             width: 100%;
             text-align: center;
             overflow: hidden;
-        }
-        .icon-wrapper {
-            width: 100%;
-            padding: 3px;
-        }
-        a { 
-            display: inline-block;
-        }
-        i {
-            color: #000;
-            font-size: 18px;
         }
     }
     .image-container{

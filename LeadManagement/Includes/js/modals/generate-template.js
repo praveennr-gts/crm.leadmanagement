@@ -557,36 +557,11 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 result.forEach(function (ele, ind) {
                     imgArr += createEle(ele);
                 });
-                $($.parseHTML(imgArr)).insertBefore(modal.find(".js-dotted"));
+                $($.parseHTML(imgArr)).insertAfter(modal.find(".js-dotted"));
+
+                //bind events after elements have been created
+                me.editImageEvents();
             }
-        });
-
-        modal.on('click', '.js-delete-photo', function(event){
-            me.deleteImage(event);
-        });
-
-        //change image width or height
-        modal.find('.js-image-size').on('focus keyup blur', function(event) {
-            me.imageResizeInputEvents(event);
-        });
-
-        //change image source
-        modal.on('click', '.js-select-photo', function(event){
-            var id = $(event.currentTarget).attr("data-id");
-            var el = iframe.find(".js-editable-section.active");
-            var newImg = $(this).closest('li').find('img');
-            var table = el.find('img').closest('table');
-            var oldImg = table.find("img");
-
-            var imageWidth = me.getImageNaturalWidth(newImg);
-
-            //set new attributes to the image
-            var width = (imageWidth < table.width()) ? imageWidth : table.width();
-            oldImg.attr({ 'src': newImg.attr("src"), 'name': newImg.attr("name"), 'width': width, 'height': ''});
-
-            //update panel values
-            var properties = { src: newImg.attr("src"), width: width, height: oldImg.height()};
-            me.updatePanelValues('image', properties);
         });
 
         //drag and drop 
@@ -628,6 +603,43 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         });
 
         if (!avoid) me.cancelSaveEvents('image', iframe.find(".js-editable-section.active"), null, add);
+    };
+
+    generateTemplate.editImageEvents = function(){
+        var me = this,
+            modal = api.getViewCache("generateTemplate"),
+            iframe = modal.find(".js-edit-zone").contents();
+
+        modal.find('.js-select-photo').off('click').on('click', function(event){
+            var id = $(event.currentTarget).attr("data-id"),
+                el = iframe.find(".js-editable-section.active"),
+                newImg = $(this).closest('li').find('img'),
+                table = el.find('img').closest('table'),
+                oldImg = table.find("img"),
+                imageWidth = me.getImageNaturalWidth(newImg);
+
+            //set new attributes to the image
+            var width = (imageWidth < table.width()) ? imageWidth : table.width();
+            oldImg.attr({ 'src': newImg.attr("src"), 'name': newImg.attr("name"), 'width': width, 'height': ''});
+
+            //update panel values
+            var properties = { src: newImg.attr("src"), width: width, height: oldImg.height()};
+            me.updatePanelValues('image', properties);
+        });
+
+        modal.find('.js-delete-photo').off('click').on('click', function(event){
+            me.deleteImage(event);
+        });
+
+        //change image width or height
+        modal.find('.js-image-size').off('click').on('focus keyup blur', function(event) {
+            me.imageResizeInputEvents(event);
+        });
+
+        modal.find('.js-advanced').off('click').on('click', function(){
+            modal.find(".js-advanced-panel").slideToggle("fast");
+            $(this).hide();
+        });
     };
 
     generateTemplate.editText = function(mainEl, add, avoid){
@@ -1360,11 +1372,13 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                         var message = JSON.parse(xmlHttpRequest.responseText);
                         if (message.status) {
                             var eleImg = me.createEle(message, true);
-                            imageContainer.find("li").last().before(eleImg);
+                            imageContainer.find("li").last().after(eleImg);
                             imageContainer.find("li img").last().on("load", function () {
                                 imageContainer.find(".js-loader").remove();
                                 Growl.success({ title: message.title, text: message.text });
                             });
+                            //bind events after element has been created
+                            me.editImageEvents();
                         }
                         else {
                             Growl.error({ title: message.title, text: message.text });
@@ -1397,7 +1411,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         api.deleteFile({ "IdFile": id }, function (result) {
             if (result.Status) {
                 el.remove();
-                Growl.success({ title: "Deleted", text: "The image was deleted" });
+                Growl.success({ title: "Deleted", text: "Image deleted" });
             }
         });
     };

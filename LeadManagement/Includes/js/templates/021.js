@@ -155,9 +155,6 @@ var template = {
         else
           el.text(0);
         
-        el = main.find(".js-agent-title");
-        (data.AgentTitle != '' && data.AgentTitle != null) ? el.text(data.AgentTitle) : el.empty();
-
     var parser = document.createElement('a');
         parser.href = listingData.SeoURL;           
         el = main.find(".js-agent-website");
@@ -241,6 +238,9 @@ var template = {
         (data.AgentPhoto != '' && data.AgentPhoneOffice != null) ? el.empty().attr("width", 90).html("<img src='" + me.generateImage(100, 130, data.AgentPhoto) + "'/>") : el.empty().attr("width", 0);
         el = mainEl.find(".js-agent-name");
         (data.AgentName != '' && data.AgentName != null) ? el.text(data.AgentName) : el.empty();
+        el = mainEl.find(".js-agent-title");
+        (data.AgentTitle != '' && data.AgentTitle != null) ? el.text(data.AgentTitle) : el.empty();
+
         el = mainEl.find(".js-agent-email");
         (data.AgentEmail != '' && data.AgentEmail != null) ? el.text(data.AgentEmail) : el.empty();
         el = mainEl.find(".js-agent-phoneM");
@@ -293,38 +293,38 @@ var template = {
                 '</td>'+
               '</tr>'+
               ' <tr>'+
-              ' <td width="40%" style="background-color:#00295C">'+
+              ' <td width="30%" style="background-color:#00295C">'+
                 ' <table border="0" style="border:none;" cellspacing="0" cellpadding="0" width="100%">'+
                 ' <tr>'+
                   ' <td height="159">'+
                   '<table style="border:none;background-color:#00295C" class="js-left-agent" cellspacing="0" cellspacing="0" width="100%">' +
                   '<tr>' +
-                      '<td class="js-edit-text edit-text" type="custom" align="left" style="text-align:left;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; padding-left:30px; font-size: 38px; color:#ffffff; border:none;" valign="top">' +
+                      '<td valign="top" class="js-edit-text edit-text" type="custom" align="left" style="text-align:left;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; padding-left:30px; padding-bottom:5px; font-size: 38px; color:#ffffff;">' +
                           '<div class="js-agent-name"></div>' +
                          '</td>' + 
                          '</tr>' + 
                   '<tr>'+ 
-                      '<td class="js-edit-text edit-text" type="custom"  style="color: #ffffff; font-weight:500; font-size: 28px; border:none; padding-left:30px" align="left"><div class="js-property-address1"></div>'+ 
+                      '<td valign="top" class="js-edit-text edit-text" type="custom" style="color: #ffffff; font-family:serif;; font-size: 30px; padding-left:30px; padding-top:0px;" align="left"><div class="js-property-address1"></div>'+ 
                       '</td>'+ 
                      '</tr>'+      
                     '</table>' +
                   '</td>'+
-                    ' <td width="20%">'+
-                  ' <table style="border:none;" cellspacing="0" cellpadding="0" width="100%">'+
-                   ' <tr>'+            
-                    ' <td width="100%" valign="bottom" align="middle" style="opacity:0.6">'+
-                    ' <p style="margin-top:-140px;"><img src="https://s3.amazonaws.com/gtsmedia/[60f12ce0-6c46-4ad6-b9ae-7c1a714b4df2]JUST-SOLD.png" title="JUST-SOLD.png" width="210px" /> </p>'+
+                    ' <td valign="bottom">'+
+                  ' <table cellspacing="0" cellpadding="0" width="100%">'+
+                   ' <tr rowspan="2">'+            
+                    ' <td align="middle">'+
+                    ' <div style="margin-top:-260px"><img src="https://s3.amazonaws.com/gtsmedia/[4447714f-44e5-4238-8ca6-ea3d58bbacdf]JUST-SOLD.png" title="JUST-SOLD.png" title="JUST-SOLD.png" width="210px" /> </div>'+
                      '</td>'+
                       '</tr>'+
                       '</table>'+
                       '</td>'+
                       '<td valign="middle" style="padding-right:50px" width="40%">'+
                       '<table cellspacing="0" cellpadding="0" width="100%">'+
-                      '<tr>'+
+                      '<tr rowspan="2">'+
                     ' <td align="right">'+
                    '  <img src="https://xcelerate-us.s3.amazonaws.com/logos/bright/GroupOne_Logo.png" width="300px" />'+
                 ' </td>'+
-              ' </tr>'+
+                ' </tr>'+
                   ' </table>'+
                   ' </td>'+
                     ' </tr>'+
@@ -337,9 +337,9 @@ var template = {
           ' <table class="js-multiple-page multiple-page" page-number="1" active="false" width="100%" height="733" align="center" style="background-color:#FFF; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#57585A">'+
               ' <tbody>'+
               ' <tr>'+
-                '<td valign="top">' +
+                '<td valign="top" height="120" style="padding-bottom:10px">' +
           '<table valign="top" width="100%" border="0" cellpadding="0" cellspacing="0">' +
-                              '<tr>' +
+              '<tr>' +
                 '<td valign="top" width="100%" style="padding-top:20px">' +
                   '<table align="left" width="100%" border="0" cellpadding="0" cellspacing="0" >' +
                       '<tr>' +
@@ -348,8 +348,8 @@ var template = {
                                   '<tr>' +
                                       '<td valign="top" class="js-agent-photo" align="left"></td>' +
                          ' <td valign="top" style="padding-left:10px">' +
-                         '<img src="https://s3.amazonaws.com/gtsmedia/[b4b3d6f1-5f0f-411b-a57f-73c8b415983e]logop.jpg" title="logop.jpg" width="120px" />'+
-                            '<p class="js-AgentAddressHTML" style="margin-left:5px;margin-top:10px;color:#57585A;font-size:16px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></p>'+
+                         '<img src="https://xcelerate-us.s3.amazonaws.com/logos/dark/logo_groupp1.png" title="logop.jpg" width="120px" />'+
+                            '<p class="js-AgentAddressHTML" style="margin-left:5px;margin-top:10px;color:#241F20;font-size:22px;font-family:serif;;"></p>'+
                           '</td>' +
                           '</tr>' +
                           '</table>' +
@@ -359,14 +359,14 @@ var template = {
                       ' </tbody>'+
                  ' </table>'+
                 ' <tr>'+
-                ' <td height="195" style="padding-left:20px;padding-top:20px">'+
+                ' <td valign="top" height="195" style="padding-left:20px;">'+
                 ' <table width="100%" border="0" cellspacing="0" cellpadding="0" >'+
                   ' <tbody>'+
                     ' <tr>'+           
-                       ' <td width="80%" style="padding-left:10px; color:#57585A; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;font-size:28px;color:#00295C;text-decoration:underline"><p>JUST SOLD</p></td>'+
+                       ' <td valign="top" width="80%" style="padding-left:10px; color:#57585A; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;font-size:28px;color:#00295C;text-decoration:underline"><p>JUST SOLD</p></td>'+
                        ' </tr>'+
                             ' <tr>'+
-                        ' <td class="js-edit-text edit-text" type="custom" valign="top" align="left" style="line-height: 2em;color:#3E3E3F;font-size:20px; padding-left:20px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">&#9632; I would love to help you sell too <br> &#9632; No-obligation market analysis<br/> &#9632; Professional prep &amp; staging <br/> &#9632; Professional listing photos <br/> &#9632; Local Realtor for over a decade'+
+                        ' <td class="js-edit-text edit-text" type="custom" valign="top" align="left" style="line-height: 2em;color:#3E3E3F;font-size:20px; padding-left:15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">&#9632; I would love to help you sell too <br> &#9632; No-obligation market analysis<br/> &#9632; Professional prep &amp; staging <br/> &#9632; Professional listing photos <br/> &#9632; Local Realtor for over a decade'+
                             // ' <ul style="list-style-type:square;">'+
                             //  ' <li style="margin-top:5px">I would love to help you sell too</li>'+
                             //      ' <li style="margin-bottom:5px">No-obligation market analysis</li>'+
@@ -382,51 +382,40 @@ var template = {
                 ' </td>'+
               ' </tr>'+
                  '<tr>' +
-                    '<td valign="top" style="padding-top:40px;padding-left:20px">'+
+                    '<td valign="top" style="padding-left:20px">'+
                         '<table border="0" cellspacing="0" cellspacing="0" width="100%">' + 
                           '<tr>' +
                             '<td valign="top" class="js-left-agent" width="50%" style="padding-left:10px;">' +
                               '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
                                 '<tr>' +
-                                  '<td class="left" align="left" valign="top" width="auto>' +
+                                  '<td class="left" align="left" valign="top">' +
                                   '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
                                   '<tr>' +
-                                  '<td valign="top" class="js-font" style="font-weight:bold; font-size: 24px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#002B5E;padding-bottom:10px;">' +
-                                    '<div class="js-agent-name" style="color:#002B5E; font-weight:bold; font-size: 24px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;><span>&#160;</span></div>' +
+                                  '<td valign="top" class="js-font" style="font-weight:bold; font-size: 24px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#002B5E;padding-bottom:7px;padding-top:35px">' +
+                                    '<div class="js-agent-name" style="color:#002B5E; font-weight:bold; font-size: 24px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"><span>&#160;</span></div>' +
                                     '</td>' +
                                     '</tr>' +
                                     '<tr>' +
-                                   '<td valign="top" class="js-font" style="color: #333; font-size: 17px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">' +
-                                     '<div class="js-agent-title" style="color: #333; font-size: 17px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;padding-bottom:5px"><span>&#160;</span></div>' +
+                                   '<td valign="top" class="js-font" style="color: #333; padding-bottom:7px; font-size: 17px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">' +
+                                     '<div style="color: #333; font-size: 17px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"><span class="js-agent-title"></span></div>' +
                                       '</td>' +
                                     '</tr>' +
 
                                     '<tr>' +
-                                     '<td valign="top" class="js-font" style="color: #333; font-size: 17px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;padding-bottom:10px">' +
-                                    '<div style="color: #333; font-size: 17px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">phone <span class="js-agent-phoneM"></span></div>' +
+                                     '<td valign="top" class="js-font" style="color: #333; font-size: 17px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;padding-bottom:7px">' +
+                                    '<div style="color: #333; font-size: 17px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">phone <span style="font-size:20px" class="js-agent-phoneM"></span></div>' +
                                      '</td>' +
                                     '</tr>' +
                                     
                                      '<tr>' +
-                                     '<td valign="top" class="js-font" style="color: #333; font-size: 17px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">' +
-                                     
-                                     '<table cellpadding="0" cellspacing="0">' +
-                                     '<tr>' +
-                                     '<td valign="top">' +
-                                    '<div style="color: #333; font-size: 17px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">email&#160; </div>' +
-                                    '</td>' +
-                                    '<td valign="top">' +
-                                    '<div style="color: #333; font-size: 17px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;" class="js-agent-email"></div>' +
+                                     '<td valign="top" class="js-font" style="color: #333; font-size: 17px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;padding-bottom:7px">' +
+                                    '<div style="color: #333; font-size: 17px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">email <span style="font-size:20px" class="js-agent-email"></span></div>' +
                                     '</td>' +
                                     '</tr>' +
-                                    '</table>' +
-                                     '</td>' +
-                                    '</tr>' +
-
+                  
                                      '<tr>' +
-                                     '<td valign="top" class="js-font" style="color: #333; font-size: 17px; padding-top:10px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">' +
-                                    
-                                    '<div style="color: #333; font-size: 17px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">web <span class="js-website"></span></div>' +
+                                     '<td valign="top" class="js-font" style="color: #333; font-size: 17px; padding-bottom:15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">' +
+                                    '<div style="color: #333; font-size: 17px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">web <span style="font-size:20px" class="js-website"></span></div>' +
                                    
                                   '</td>' +
                                   '</tr>' +
@@ -435,8 +424,8 @@ var template = {
                                 '</tr>' +
                               '</table>' + 
                             '</td>' + 
-                '</tr>'+
-                ' <tr>'+
+                        '</tr>'+
+                        ' <tr>'+
                   '<td style="padding-left: 45px;">'+
                     '<table valign="top" width="100%" border="0" cellpadding="0" cellspacing="0">' +
                   '<tr>' +
@@ -447,7 +436,7 @@ var template = {
                                 '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
                                     '<tr>' +
                                     '<td valign="top"><img src="https://s3.amazonaws.com/gtsmedia/[5861391d-c2d0-40da-8132-2a5cefbf0502]132.jpg" title="132.jpg" width="30px" /></td>' +
-                                        '<td valign="top" align="left" style="font-size:16px;padding-left:10px">If your property is listed with a real estate broker, please disregard. It is not our intention to solicit the offerings of other real estate brokers. We are happy to work with them and fully cooperate. Each office is independently owned and operated.</td>' +
+                                        '<td valign="top" align="left" style="font-size:16px;padding-left:10px;padding-top:10px">If your property is listed with a real estate broker, please disregard. It is not our intention to solicit the offerings of other real estate brokers. We are happy to work with them and fully cooperate. Each office is independently owned and operated.</td>' +
                                     '</tr>' +
                                 '</table>' +
                             '</td>' +

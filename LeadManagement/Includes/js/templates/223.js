@@ -109,7 +109,6 @@ var template = {
   changeHeaderLayout : function(layout, me, add){
     var section = (add == true) ? true : me.modal.find(".js-header:visible"),
         p = me.currentTemplateParams;
-        // console.log(p.Listing);
     //for this type of layout we don't have any options available so we only need to load the default content
     switch (layout) {
       case "0":
@@ -117,25 +116,6 @@ var template = {
            text6: {'id': 6, 'text': p.Listing.AddrDisplay , 'words': 0 , 'wordsPerLine': 0}
         };
         me.renderSection(section, "#headerlayout1", options, "header");
-      break;
-    //case "1":
-    // var options = {
-    //  title: 'Sold!', bgcolor: '#B2111A', color: '#FFF'
-    // };
-    //  me.renderSection(section, "#headerlayout1", options, "header");
-    // break;
-    // case "2":
-    //  var options = {
-    //   bgcolor: '#FFF', color: '#000',
-    //  text6: {'id': 6, 'text': p.Listing.AddrDisplay , 'words': 4 , 'wordsPerLine': 4}
-    // };
-    //  me.renderSection(section, "#headerlayout1", options, "header");
-    // break;
-    // case "3":
-    // var options = {
-    // bgcolor: '#FFF', color: '#000',logo: 'https://xcelerate-us.s3.amazonaws.com/logos/custom/hgchristie/hgchristie-logo-red.png' , text: 'Compliments of ' + p.Agent1.AgentName       
-    // };
-        me.renderSection(section, "#headerlayout2", options, "header");
       break;
     }
   },
@@ -150,7 +130,7 @@ var template = {
   changeTextLayout : function(layout, me, add) {
     var section = (add == true) ? true : me.modal.find(".js-text:visible");
     var l = me.currentTemplateParams.Listing, words = 35;
-    
+
     var options = {
        text3: {'id': 0, 'text': (me.getEditorText({'id': 0, 'words': words}) != '') ? me.getEditorText({'id': 0, 'words': words}) : l.CommentsShort, 'words': words , 'wordsPerLine': 8 ,'SeoURL': l.SeoURL },
        text4: {'id': 4, 
@@ -191,8 +171,11 @@ var template = {
   
   agentOptions: function(me, A1, image){
     var imageWidth = 100,
-        imageHeight = 120;
-
+        imageHeight = 120,
+        FacebookUrl = me.currentTemplateParams.DefaultAgent.FacebookUrl,
+        InstagramUrl = me.currentTemplateParams.DefaultAgent.InstagramUrl,
+        LinkedInUrl = me.currentTemplateParams.DefaultAgent.LinkedInUrl,
+        TwitterUrl = me.currentTemplateParams.DefaultAgent.TwitterUrl
     modifier = function(a){
       return (a == false) ? false : {
             'AgentName': a.AgentName,
@@ -203,7 +186,11 @@ var template = {
             'AgentUrl': a.AgentUrl,
             'AdvertiserName': a.AdvertiserName,
             'imageWidth': imageWidth,
-            'imageHeight': imageHeight
+            'imageHeight': imageHeight,
+            'FacebookUrl': (FacebookUrl)?FacebookUrl:false,
+            'InstagramUrl':(InstagramUrl)?InstagramUrl:false,
+            'LinkedInUrl':(LinkedInUrl)?LinkedInUrl:false,
+            'TwitterUrl':(TwitterUrl)?TwitterUrl:false
       }
     };
     return { 'Agent1': modifier(A1) }
