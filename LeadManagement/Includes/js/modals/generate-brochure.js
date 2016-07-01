@@ -346,7 +346,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             scale = 'scale(' + newsletterWidth / width + ')' 
         } else { 
             var s = me.modal.find(".js-size-wrapper:visible").width() / width;
-            s = me.template.custompreview && me.Step.currentStep == 1 ? s * 2 : s; //custom preview means we have for example 2 pages per view - we show 2 pages as a 4 page layout
+            s = me.template.custompreview && me.Step.currentStep == 1 ? s * me.template.pageperview : s; //custom preview means we have for example 2 pages per view - we show 2 pages as a 4 page layout
             scale = 'scale(' + s + ')';
         }
         main.css({ "webkitTransform": scale, "MozTransform": scale, "msTransform": scale, "OTransform": scale, "transform": scale });
@@ -598,18 +598,18 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             switch (layout) {
                 case "0":
                if (me.currentTemplateId == "200" || me.currentTemplateId == "201" || me.currentTemplateId == "202" || me.currentTemplateId == "203" || me.currentTemplateId == "204" || me.currentTemplateId == "205"){ 
-                    name.show().addClass("js-hidden-empty").css('font-weight','bold');
-                    name.show().addClass("js-hidden-empty").css('color','#666');
-                    photo.show().addClass("js-hidden-empty");
-                    cell.hide().removeClass("js-hidden-empty");
+                    name.show().css('font-weight','bold');
+                    name.show().css('color','#666');
+                    photo.show().removeClass("js-hidden-empty");
+                    cell.hide().addClass("js-hidden-empty");
                 }
                     break;
                 case "1":
                  if (me.currentTemplateId== "200" || me.currentTemplateId == "201" || me.currentTemplateId == "202" || me.currentTemplateId== "203" || me.currentTemplateId == "204" || me.currentTemplateId == "205"){ 
-                    name.show().addClass("js-hidden-empty").css('font-weight','bold');
-                    name.show().addClass("js-hidden-empty").css('color','#001F50');
-                    photo.hide().removeClass("js-hidden-empty");
-                    cell.show().addClass("js-hidden-empty");                    
+                    name.show().css('font-weight','bold');
+                    name.show().css('color','#001F50');
+                    photo.hide().addClass("js-hidden-empty");
+                    cell.show().removeClass("js-hidden-empty");                    
                 }
                 break;
             };
@@ -723,16 +723,17 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     };
 
     generateBrochure.documentPagination = function () {
-        var me = this;
-        var main = $(".js-main-table:visible");
-        var multiple = main.find(".js-multiple-page");
-        var target = $(".js-preview-area[active='true']");
+        var me = this,
+            main = $(".js-main-table:visible"),
+            multiple = main.find(".js-multiple-page"),
+            target = $(".js-preview-area[active='true']"),
+            currentPage;
 
         //number of pages
-        var pageNumber = me.template.custompreview ? multiple.length * 2 : multiple.length;
+        var pageNumber = me.template.custompreview ? me.template.pageperview * 2 : multiple.length;
         if (pageNumber > 0) {
             //current page
-            var currentPage = (me.paginationCurrentPage != '') ? me.paginationCurrentPage : 1;
+            currentPage = (me.paginationCurrentPage != '') ? me.paginationCurrentPage : 1;
 
             //generate html
             var renderControls = function (currentPage) {
@@ -790,17 +791,42 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
             //show selected page
             var showCurrentSelection = function () {
-                if (me.template.custompreview){ //2 page per view
-                    var even = function(x) {
-                      return x == parseFloat(x)? !(x%2) : void 0;
-                    };
-                    if (even(currentPage)){
-                        main.attr("position", "right");
+                if (me.template.custompreview){ 
+
+                    var position = function (p){
+                        main.attr("position", p);
+                    }
+
+                    if (me.template.pageperview == 2) { //2 page per view
+                        switch(currentPage){
+                            case 1:
+                            case 3:
+                                main.removeAttr("position");
+                            break;
+                            case 2:
+                            case 4:
+                                position("center");
+                            break;
+                        };
                     } else {
-                        main.removeAttr("position");
-                    };
+                        //3 page per view
+                        switch(currentPage){
+                            case 1:
+                            case 4:
+                                main.removeAttr("position");
+                            break;
+                            case 2:
+                            case 5:
+                                position("center");
+                            break;
+                            case 3:
+                            case 6:
+                                position("right");
+                            break;
+                        };
+                    }
                     multiple.attr('active', false);
-                    $(multiple[Math.ceil(currentPage/2)-1]).attr('active', true);
+                    currentPage > me.template.pageperview ? $(multiple[1]).attr('active', true) : $(multiple[0]).attr('active', true); 
                 } else {
                     multiple.attr('active', false);
                     $(multiple[currentPage - 1]).attr('active', true);
@@ -1510,8 +1536,8 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         };
         this.removeHidden();
         this.templateEmailSettings();
-        this.generateTemplateContent();
         this.addEditTags();
+        this.generateTemplateContent();
         this.rotatePage();
     };
 
@@ -1713,7 +1739,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
         //this is available for template 013 for now but it can be used for other templates as well
         //refactor in order to avoid specifying template name
-        if (id== "000" || id == "013" || id == "012" || id == "014" || id == "016" || id == "019" || id == "020" || id == "022" || id == "023" || id == "219" || id == "213") {
+        if (id== "000" || id == "013" || id == "012" || id == "014" || id == "016" || id == "019" || id == "020" || id == "022" || id == "023" || id == "024" || id == "219" || id == "213" || id == "221" || id == "223" || id == "224") {
             var template;
             $.ajax({
                 url: "/includes/js/templates/components/" + id + ".txt?v=2.0.1",

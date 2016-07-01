@@ -101,17 +101,20 @@ var template = {
     }
   ],
    addData : function (generateBrochure, data) {
+        var me = generateBrochure;
         var listingData = generateBrochure.listingData;
         var main = $(".js-main-table:visible");
         var el = undefined;
-        var me = generateBrochure;
-        var agentData = (data != undefined) ? data : generateBrochure.agentData;
+        var agentData = (data != undefined) ? data : me.agentData;
 
         var reg1 = /<\/?[^>]+(>|$)/g ; //remove html tags
         main.find($(".js-property-description")).html(listingData.CommentsLong.replace(reg1, ""));
-
-        //me.addAgentData(agentData);
+        
+        // me.addAgentData(agentData);
         me.template.addAgentData(me, 0);
+
+        //add logo
+        me.companyLogo(me.agentData, ".js-header-logo", "white", "200",null);
 
         var details = main.find(".js-property-details");
         el = details.find(".address");
@@ -144,25 +147,24 @@ var template = {
          }
 
 
-      if (agentData.IdWebsite == 479) {
-        html =  '<td class="js-font-bottom" valign="top" style="padding:0; font-size:15px; text-align:center;">' +
-                '<div style="padding: 5px 5px; background-color:#002349; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 11px;  width:100%; color:#FFF;">KAHALA OFFICE: 4211 Waialae Avenue, Suite 100 | Honolulu, HI 96816 | t 808.735.2411 | f 808.739.4411 | www.listsothebysrealty.com</div>' +
-                '<div class="js-font-small" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 10px; background-color:#FFF; color: #000; text-align:center; padding: 10px 10px;"> Each Office is Independently Owned and Operated.The above information was gathered from sources deemed reliable but is not guaranteed by LIST Sotheby&#39;s International Realty or its agents. All square footage is approximate and may not match tax office records</div>' + 
-              '</td>';
-        el = main.find(".js-footer2");
-        el.replaceWith(html);
-   };
+        if (agentData.IdWebsite == 479) {
+          html =  '<td class="js-font-bottom" valign="top" style="padding:0; font-size:15px; text-align:center;">' +
+                  '<div style="padding: 5px 5px; background-color:#002349; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 11px;  width:100%; color:#FFF;">KAHALA OFFICE: 4211 Waialae Avenue, Suite 100 | Honolulu, HI 96816 | t 808.735.2411 | f 808.739.4411 | www.listsothebysrealty.com</div>' +
+                  '<div class="js-font-small" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 10px; background-color:#FFF; color: #000; text-align:center; padding: 10px 10px;"> Each Office is Independently Owned and Operated.The above information was gathered from sources deemed reliable but is not guaranteed by LIST Sotheby&#39;s International Realty or its agents. All square footage is approximate and may not match tax office records</div>' + 
+                '</td>';
+          el = main.find(".js-footer2");
+          el.replaceWith(html);
+        };
+
    },
    addAgentData : function (generateBrochure, layout) {
       var me = generateBrochure;
       var main = $(".js-main-table:visible");
 
       //TODO: rdumitrescu review and refactor
-     // console.log(me.agentDataCustom.length+"kljvg"+layout);
+      console.log(me.agentDataCustom.length+"kljvg"+layout);
       if (me.agentDataCustom.length > 1 && layout == 0){
-       // console.log( JSON.stringify(me.agentDataCustom[0]));
-       // console.log( JSON.stringify(me.agentDataCustom[1]));
-
+     
         generateAgentData(main.find(".js-left-agent"), me.agentDataCustom[0]);
         generateAgentData(main.find(".js-right-agent"), me.agentDataCustom[1]);
         if ($(".js-activate-suboption[layout='0'][element='agent']").attr("active") != undefined){
@@ -175,45 +177,47 @@ var template = {
         generateAgentData(main.find($(".js-left-agent")), agentData);
         main.find(".js-right-agent").css("visibility", "hidden").addClass("js-hidden-empty");
         $(".js-activate-suboption[element='agent']").parent().hide();
+        $(".js-not-available").remove();
         $($(".js-activate-suboption[element='agent']")[0]).parent().before('<li class="js-not-available" style="text-transform:lowercase">not available</li>');
       };
 
-      function generateAgentData(mainEl, data){
-        el = mainEl.find(".photo");
-        (data.AgentPhoto != '' && data.AgentPhoto != null) ? el.empty().attr("width", 100).html("<img src='" + me.generateImage(100, 130, data.AgentPhoto) + "'/>") : el.empty().attr("width", 0);
+  function generateAgentData(mainEl, data){
+        // el = mainEl.find(".photo");
+        // (data.AgentPhoto != '' && data.AgentPhoto != null) ? el.empty().attr("width", 100).html("<img src='" + me.generateImage(100, 130, data.AgentPhoto) + "'/>") : el.empty().attr("width", 0);
         el = mainEl.find($(".js-agent-photo"));
         el.empty();
         if (data.AgentPhoto != '') {
-            el.html("<img src='" + me.generateImage(100, 140, data.AgentPhoto) + "'/>");
-        } else {
-            el.remove();
-        };
-        el = main.find($(".js-agent-name"));
-        el.empty();
-        if (agentData.AgentName != '' && el != undefined && agentData.AgentName != null) {
-            var url = (agentData.AgentUrl != '') ? agentData.AgentUrl : '#';
-            el.append(agentData.AgentName);
+            el.html("<img src='" + me.generateImage(60, 90, data.AgentPhoto) + "'/>");
+        } 
+        el = mainEl.find(".js-agent-name");
+       el.empty();
+        if (data.AgentName != '' && el != undefined && data.AgentName != null) {
+            var url = (data.AgentUrl != '') ? data.AgentUrl : '#';
+            el.append(data.AgentName);
             el.attr("href", url);
         };
+
         el = mainEl.find(".js-agent-title");
         (data.AgentTitle != '' && data.AgentTitle != null) ? el.text(data.AgentTitle) : el.empty();
         el = mainEl.find(".js-agent-email");
         (data.AgentEmail != '' && data.AgentEmail != null) ? el.text(data.AgentEmail) : el.empty();
 
-        el = main.find($(".js-agent-phoneM"));
+        el = mainEl.find($(".js-agent-phoneM"));
         el.empty();
         if (data.AgentPhonePrimary != '' && el != undefined && data.AgentPhonePrimary != null) {
             el.append('M: ' + data.AgentPhonePrimary);
         };
 
-        el = main.find($(".js-agent-phoneO"));
+        el = mainEl.find($(".js-agent-phoneO"));
         el.empty();
         if (data.AgentPhoneOffice != '' && el != undefined && data.AgentPhoneOffice != null) {
             el.append('O: ' + data.AgentPhoneOffice);
         };
 
+      
+
       //add website
-     el = main.find(".js-website");
+     el = mainEl.find(".js-website");
         el.empty();
         (data.AgentUrl != '' && el != undefined && data.AgentUrl != null)? el.append(data.AgentUrl).attr("href",data.AgentUrl): el.remove(); 
 
@@ -222,7 +226,7 @@ var template = {
 
       
 
-      me.companyLogo(me.agentData, ".js-header-logo", "white");
+      // me.companyLogo(me.agentData, ".js-header-logo", "white");
    },
    changeHeaderLayout : function (layout, documentType) {
         var title = $(".js-header-title:visible"),
@@ -255,142 +259,156 @@ var template = {
                 break;
         }
    },
-   "html": '<table class="js-main-table main-table" bgcolor="#FFFFFF" style="background-color:#FFF" border="0" cellpadding="0" cellspacing="0" width="100%">' + 
-     '<tr> <td> <div align="center">'+ 
-     ' <table class="js-header js-theme-modifier" modifier-type="background" bgcolor="#002349" border="0" cellspacing="0" cellpadding="0" width="600" style="background-color:#002349">'+
-                '<tr>' +
-                    '<td>' +
-                        '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
-                            '<tr width="100%">' +
-                                '<td class="js-header-title" align="left" style="border:none;margin:0; padding:10px; width:310px; font-family: times new roman,times,serif; font-size: 20px; color:#FFF;">' +
-                                    '<div style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:22px;">PRICE REDUCTION</div>' +
-                                    '<div style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: #888; font-size: 15px;">Shown by Appointment Only</div>' +
-                                '</td>' + 
-                                '<td class="js-header-logo" style="border:none;margin: 0; padding: 10px; width:250px">' +
-                                '</td>' +
-                            '</tr>' +
-                        '</table>' +
-                    '</td>' +
-                '</tr>' +
-          '</table>' +
-      '</div></td></tr>'+
-     '<tr> <td style="padding: 0 0 10px"> <div align="center"> <table border="0" cellspacing="0" cellspacing="0" width="600" bgcolor="#FFF" style="background-color:#FFF"> '+
-     '<tr> <td class="js-drop-zone js-big-image" height="400" width="600" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px; padding:0">Drop image here</td></tr>'+
-     '</table></div></td></tr>'+
-
-     '<tr>'+
-       '<td style="margin: 0 0 5px">' +
-          '<div align="center">' + 
-                '<table border="0" cellspacing="0" cellspacing="0" width="600" bgcolor="#FFF" style="background-color:#FFF">' +
-
-                    '<tr><td style="padding: 0 10px"><table border="0" cellspacing="0" cellspacing="0" style="border: 1px solid #EEE">' +
-                        '<tr>' + 
-                              '<td width="580" style="padding:10px 10px 5px; text-align:center; color: #000;">' +
-                                  '<table class="js-property-details" border="0" cellspacing="0" cellspacing="0" width="100%">' + 
-                                      '<tr><td style="padding-bottom:5px"><table border="0" cellspacing="0" cellspacing="0" width="100%">' +
-                                        '<tr>' +
-                                          '<td align="left" class="address" width="60%" valign="top" style="font-weight: 600; font-size: 15px; color: #002349; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></td>' +
-                                          '<td align="right" class="price" width="40%" valign="top" style="font-weight: 600; font-size: 15px; color: #002349; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></td>' +
-                                        '</tr>' +
-                                      '</tr></td></table>' +
+   "html": '<table class="js-main-table main-table" align="center" bgcolor="#FFFFFF" style="background-color:#FFF" border="0" cellpadding="0" cellspacing="0" width="100%">' + 
+      '<tr>'+
+        '<td>'+ 
+          '<table class="js-main-container js-theme-modifier" align="center" bgcolor="#FFFFFF" border="0" cellspacing="0" cellpadding="0" width="600" style="background-color:#FFFFFF">'+
+              '<tr class="js-theme-modifier"  modifier-type="background">'+
+                '<td valign="top">' +
+                    '<table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color:#002349">' +
+                      '<tr>' +
+                        '<td width="50%" class="js-header-title" align="left" style="border:none;margin:0; padding:10px; font-family: times new roman,times,serif; font-size: 20px; color:#FFF;">' +
+                            '<div style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:22px;">PRICE REDUCTION</div>' +
+                            '<div style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: #888; font-size: 15px;">Shown by Appointment Only</div>' +
+                        '</td>' + 
+                        '<td width="50%" class="js-header-logo" style="border:none;margin: 0; padding: 10px;">' +
+                        '</td>' +
+                      '</tr>' +
+                    '</table>' +
+                '</td>' +
+              '</tr>' +
+              '<tr class="js-images">'+
+                '<td width="100%" valign="top">'+
+                  '<table border="0" cellpadding="0" cellspacing="0" width="100%"> '+
+                    '<tr>'+
+                      '<td class="js-drop-zone js-big-image" height="400" width="100%" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px; padding:0">Drop image here</td>'+
+                    '</tr>'+
+                  '</table>'+
+                '</td>'+
+              '</tr>'+
+              '<tr>'+ //text
+                '<td align="center" valign="top">'+
+                  '<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%"> '+
+                    '<tr>'+
+                      '<td valign="top" style="border: 1px solid #EEE;">'+
+                        '<table border="0" cellpadding="0" cellspacing="0" width="100%"> '+
+                          '<tr>'+
+                            '<td valign="top" style="padding:10px 10px 5px;color: #000;">'+
+                              '<table border="0" cellpadding="0" cellspacing="0" width="100%" class="js-property-details"> '+
+                                '<tr>'+
+                                  '<td style="padding-bottom:5px">'+
+                                    '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
                                       '<tr>' +
-                                        '<td><table border="0" cellspacing="0" cellspacing="0" width="100%"><tr>' +
-                                              '<td align="left" width="50%" valign="top">' +
-                                                '<div class="mls" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
-                                                '<div class="bedrooms" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
-                                                '<div class="baths" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
-                                              '</td>' +
-                                              '<td align="right" width="50%" valign="top">' +
-                                                '<div class="exterior" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
-                                                '<div class="interior" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
-                                                '<div class="built" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
-                                              '</td>' +
-                                         '</tr></table></td>' +
-                                      '</tr>' +
-                                  '</table>' +
+                                        '<td align="left" class="address" width="60%" valign="top" style="font-weight: 600; font-size: 15px; color: #002349; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></td>' +
+                                        '<td align="right" class="price" width="40%" valign="top" style="font-weight: 600; font-size: 15px; color: #002349; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></td>' +
+                                      '</tr>'+
+                                    '</table>'+
+                                  '</td>'+
+                                '</tr>'+
+                                '<tr>'+
+                                  '<td style="padding-bottom:5px">'+
+                                    '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
+                                      '<tr>' +
+                                        '<td align="left" width="50%" valign="top">' +
+                                          '<div class="mls" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                          '<div class="bedrooms" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                          '<div class="baths" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                        '</td>' +
+                                        '<td align="right" width="50%" valign="top">' +
+                                          '<div class="exterior" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                          '<div class="interior" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                          '<div class="built" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
+                                        '</td>' +
+                                      '</tr>'+
+                                    '</table>'+
+                                  '</td>'+
+                                '</tr>'+
+                              '</table>'+
+                            '</td>'+
+                          '</tr>'+
+                          '<tr>'+
+                            '<td  align="center" class="js-property-description" style="padding:10px 10px 5px; text-align: justify; color: #000; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></td>' +
+                          '</tr>'+
+                          '<tr class="js-more">'+
+                            '<td align="center" style="padding:5px 0 15px">' + 
+                              '<table class="js-theme-modifier" modifier-type="background" bgcolor="#002349" border="0" cellspacing="0" cellspacing="0" style="background-color: #002349">' +
+                                '<tr>'+
+                                  '<td style="padding:5px 10px 5px 10px;"><a target="_blank" style="text-decoration:none; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#FFF;">View more info</a></td>'+
+                                '</tr>' + 
+                              '</table>' +
+                            '</td>'+
+                          '</tr>' +
+                        '</table>'+
+                      '</td>'+
+                    '</tr>'+
+                  '</table>'+
+                '</td>'+
+              '</tr>'+
+              '<tr>' + //agents
+                '<td align="center" valign="top" style="padding: 10px;">' +
+                  '<table align="center" border="0" cellspacing="0" cellspacing="0" width="100%">' + 
+                    '<tr>' +
+                      '<td class="js-left-agent"  width="45%" valign="top">' +
+                        '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
+                          '<tr>' +
+                            '<td align="left" class="js-agent-photo" valign="top" width="80"></td>' +
+                            '<td  align="left" valign="top" style="font-size: 11px;padding-left: 5px;">' +
+                                '<div><a class="js-agent-name" target="_blank" style="font-size: 17px; font-weight: 600; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;text-decoration:none;"></a></div>' +
+                                '<div class="js-agent-title" style=" font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;"></div>' +
+                                '<div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;"></div>' +
+                                '<div class="js-agent-phoneO" style="font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;color: #000;"></div>'+
+                                '<div class="js-agent-email" style="text-decoration:none;word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;"></div>' +
+                                '<div>'+
+                                '<a class="js-website" href="" style="text-decoration:none;color:#000;word-break: break-all;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">'+
+                                '</a>'+
+                                '</div>' +                                
+                            '</td>' +
+                          '</tr>' +
+                        '</table>' + 
+                      '</td>' + 
+                      '<td class="js-right-agent" width="45%" valign="top">'+
+                        '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
+                          '<tr>' +
+                            '<td align="right" valign="top" style="font-size: 11px;padding-right: 5px;">' +
+                                '<div><a class="js-agent-name" target="_blank" style="font-size: 17px; font-weight: 600; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;text-decoration:none;"></a></div>' +
+                                '<div class="js-agent-title" style=" font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;"></div>' +
+                                '<div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;"></div>' +
+                                '<div class="js-agent-phoneO" style="font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;color: #000;"></div>'+
+                                '<div class="js-agent-email" style="text-decoration:none;word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;"></div>' +
+                                '<div>'+
+                                '<a class="js-website" href="" style="text-decoration:none;color:#000;word-break: break-all;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">'+
+                                '</a>'+
+                                '</div>' +
+                            '</td>' +
+                            '<td align="right" class="js-agent-photo" valign="top" width="80"></td>' +
+                          '</tr>' +
+                        '</table>' + 
+                      '</td>' +
+                    '</tr>' +
+                  '</table>' +
+                '</td>' +
+              '</tr>' +
+              '<tr>'+
+                '<td align="center" style="padding: 10px 0 0" valign="top">'+
+                  '<table align="center" class="js-theme-modifier" modifier-type="background" border="0" cellspacing="0" cellspacing="0" width="600" style="background:#002349;">'+
+                    '<tr>' + 
+                      '<td style="border:none; padding:10px 0px">' + 
+                        '<div style="font-size:15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:13px; color:#FFF;">'+
+                          '<table border="0" cellspacing="0" cellspacing="0" width="100%">' + 
+                            '<tr>' +
+                              '<td valign="top" class="js-footer" style="padding: 5px 0; text-align:center">'+
+                                '<div style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:11px; color:#FFF;"></div>' +
                               '</td>' +
-                        '</tr>' +
-                        '<tr>' + 
-                              '<td class="js-property-description" width="580" style="padding:10px 10px 5px; text-align: justify; color: #000; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></td>' +
-                        '</tr>' +
-                        '<tr class="js-more"><td align="center" style="padding:5px 0 15px">' + 
-                          '<table class="js-theme-modifier" modifier-type="background" bgcolor="#002349" border="0" cellspacing="0" cellspacing="0" style="background-color: #002349">' +
-                            '<tr><td style="padding:5px 10px 5px 10px;"><a target="_blank" style="text-decoration:none; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">View more info</a></td></tr>' + 
-                          '</table>' +
-                        '</td></tr>' +
-                        '</table></td></tr>' +
-
-                  '<tr>' + 
-                    '<td>' +
-                      '<table border="0" cellspacing="0" cellspacing="0" width="100%">' + 
-                        '<tr>' +
-                          '<td class="js-left-agent" width="290" style="padding-left:10px">' +
-                            '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
-                              '<tr>' +
-                                '<td align="left" class="js-agent-photo" valign="bottom" width="100" style="padding-top:10px"></td>' +
-                                '<td class="left" align="left" valign="bottom" width="auto" style="padding-left:6px">' +
-                                    '<div><a class="js-agent-name" target="_blank" style="color: #000; font-size: 17px; font-weight: 600; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;text-decoration:none;"></a></div>' +
-                                    '<div class="js-agent-title" style="color: #000; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
-                                    '<div class="js-agent-phoneM" style="color: #000; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
-                                    '<div class="js-agent-phoneO" style="color: #000; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
-                                    '<div class="js-agent-email" style="color: #000; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
-                                    '<div style="padding-top:2px; font-size:13px;">'+
-                                    '<a class="js-website" href="" style="text-decoration:none;color:#333;word-break: break-all;">'+
-                                    '</a>'+
-                                    '</div>' +
-                                    
-                                '</td>' +
-                              '</tr>' +
-                            '</table>' + 
-                          '</td>' + 
-                          '<td class="js-right-agent" style="text-align:right; padding-right:10px" width="290">'+
-                            '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
-                              '<tr>' +
-                                '<td align="right" valign="bottom" width="auto" style="padding-right:6px">' +
-                                    '<div><a class="js-agent-name" target="_blank" style="font-size: 17px; font-weight: 600; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;text-decoration:none;"></a></div>' +
-                                    '<div class="js-agent-title" style=" font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;"></div>' +
-                                    '<div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;"></div>' +
-                                    '<div class="js-agent-phoneO" style="font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;color: #000;"></div>'+
-                                    '<div class="js-agent-email" style="word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;"></div>' +
-                                    '<div style="padding-top:2px; font-size:13px;">'+
-                                    '<a class="js-website" href="" style="text-decoration:none;color:#333;word-break: break-all;">'+
-                                    '</a>'+
-                                    '</div>' +
-                                    
-                                '</td>' +
-                                '<td align="right" class="js-agent-photo" valign="bottom" width="100" style="padding-top:10px"></td>' +
-                              '</tr>' +
-                            '</table>' + 
-                          '</td>' +
-                        '</tr>' +
-                      '</table>' +
-                    '</td>' +
-                  '</tr>' +
-                '</table>' +
-           '</div>' +
-       '</td>' +
-     '</tr>'+
-
-     '<tr> <td style="padding: 10px 0 0"> <div align="center"> <table class="js-theme-modifier" modifier-type="background" border="0" cellspacing="0" cellspacing="0" width="600" style="background:#002349;">'+
-        '<tr>' + 
-          '<td style="border:none; padding:10px 20px">' + 
-            '<div style="font-size:15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:13px; color:#FFF;">'+
-              '<table border="0" cellspacing="0" cellspacing="0" width="100%">' + 
-                '<tr>' +
-                  '<td valign="top" class="js-footer" style="padding: 5px 0; text-align:center">'+
-                    '<div style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:11px; color:#FFF;"><a style="text-decoration:none;" href=""></a></div>' +
-                  '</td>' +
-                '</tr>' +
-              '</table>'+
-            '</div>' +
-          '</td>' + 
-        '</tr>'+
-     '</table> </div></td>'+
-     '</tr>'+
-
-     '<tr class="js-footer2">'+
-        
+                            '</tr>' +
+                          '</table>'+
+                        '</div>' +
+                      '</td>' + 
+                    '</tr>'+
+                 '</table>'+
+                '</td>'+
+              '</tr>'+
+          '</table>' +
+        '</td>'+
       '</tr>'+
-
-'</table>'
+    '</table>'
 }

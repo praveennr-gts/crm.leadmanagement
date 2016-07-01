@@ -177,18 +177,18 @@ el = main.find(".js-website");
             switch (layout) {
                 case "0":
                if (me.currentTemplateId == "201"){ 
-                    name.show().addClass("js-hidden-empty").css('font-weight','bold');
-                    name.show().addClass("js-hidden-empty").css('color','#666');
-                    photo.show().addClass("js-hidden-empty");
-                    cell.hide().removeClass("js-hidden-empty");
+                    name.show().css('font-weight','bold');
+                    name.show().css('color','#666');
+                    photo.show().removeClass("js-hidden-empty");
+                    cell.hide().addClass("js-hidden-empty");
                 }
                     break;
                 case "1":
                  if (me.currentTemplateId== "201"){ 
-                    name.show().addClass("js-hidden-empty").css('font-weight','bold');
-                    name.show().addClass("js-hidden-empty").css('color','#666666');
-                    photo.hide().removeClass("js-hidden-empty");
-                    cell.show().addClass("js-hidden-empty");                    
+                    name.show().css('font-weight','bold');
+                    name.show().css('color','#666666');
+                    photo.hide().addClass("js-hidden-empty");
+                    cell.show().removeClass("js-hidden-empty");                     
                 }
                 break;
             };
@@ -292,13 +292,13 @@ el = main.find(".js-website");
           '<table border="0" cellspacing="0" cellspacing="0" width="600" bgcolor="#FFF" style="background-color:#FFF"> <tr> <td valign="top" style="border:none; border-top:dotted #DDDDDD 1px; padding:0"> <table border="0" cellspacing="0" cellspacing="0" width="100%">'+
             '<tr>'+
               '<td style="padding:20px">'+
-                '<table border="0" cellspacing="0" cellspacing="0" width="560">'+
+                '<table border="0" cellspacing="0" cellspacing="0">'+
                   '<tr>'+
-                    '<td class="js-agent-photo" width="120" valign="top" style="padding:1">'+
+                    '<td class="js-agent-photo" width="80" valign="top" style="padding:1">'+
                       '<p><span style="font-size:9.0pt; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;; color:#777777"></span>'+
                       '</p>'+
                     '</td>'+
-                    '<td class="js-agent-details" width="440" style="padding:1px; vertical-align: top">'+
+                    '<td class="js-agent-details" style="padding:1px; vertical-align: top">'+
                         '<h2 style="margin:0 0 0px;">' + 
                           '<span><a class="js-agent-name" target="_blank" style="font-size:20px;text-decoration:none; line-height:120%; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:normal"></a>'+
                           '</span>'+
