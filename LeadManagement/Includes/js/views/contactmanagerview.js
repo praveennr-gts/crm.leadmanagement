@@ -781,7 +781,7 @@
                 var t = '';
                 $.each(data, function (ind, ele) {
 
-                    var removeicon = (ele.IdContactGroup < 10) ? "" : "<i class='icon-remove-sign'></i>";
+                    var removeicon = (ele.IdContactGroup < 10) ? "" : "<i class='icon-trash'></i>";
 
                     t += '<tr data-id="' + ele.IdContactGroup + '">' +
                         '<td>' + ele.Name + '</td>' +
