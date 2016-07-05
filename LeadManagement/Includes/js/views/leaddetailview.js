@@ -470,7 +470,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
             },
 
             deleteLead: function () {
-                var defaults = { "title": "Delete Lead", idcontact: api.getViewCache("leadContext").IdContact }
+                var defaults = { "title": "Delete Lead", idcontact: api.getViewCache("leadContext").IdContact };
                 var modal = UIManager.loadModal('modal-delete-lead', defaults, {},
                 function (formData, modalComplete) {
                     api.deleteLead($.extend({}, formData, { idlead: api.getViewCache("idLead") }), function (result) {
@@ -482,7 +482,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                     });
                 });
                 modal.modal("show");
-                modal.find("[name='markAsSpam']").prop('checked', markAsSpam);
+                modal.find("[name='markAsSpam']").prop('checked', false);
                 modal.find(".icheck").iCheck('update');
             },
 
