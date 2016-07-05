@@ -832,7 +832,7 @@
                                 initGroups(true);
                                 var newIdContactGroup = response.Data.IdContactGroup;
 
-                                var removeicon = "<i class='icon-remove-sign'></i>";
+                                var removeicon = "<i class='icon-trash'></i>";
 
                                 var newRowContent = '<tr data-id="' + newIdContactGroup + '">' +
                                     '<td>' + formData.Name + '</td>' +
@@ -852,7 +852,7 @@
                         });
                     }
                 });
-                $("body").on("click.removeGroup", "#editGroups .icon-remove-sign", function () {
+                $("body").on("click.removeGroup", "#editGroups .icon-trash", function () {
                     var id = $(this).closest("tr").data("id");
                     console.log(id);
                     var formData = { "IdContactGroup": id };
