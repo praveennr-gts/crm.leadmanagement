@@ -656,6 +656,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
             int BathsFul = 0, 
             List<string> RecordAttributes = null, 
             string CustomFilters = null, 
+            bool IncludeRecentSales = false,
             Pipeline PipelineType = Pipeline.ActiveListings, 
             string SearchInterface = null,
             string IdAgent = null,
@@ -666,14 +667,19 @@ namespace Gabriels.CRM.LeadCore.Utilities
             List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
             TotalRecords = 0;
             string eqlMatchSelectedIds = "";
+            string eqlRecordType = "RecordType=\"L\"";
             if (!String.IsNullOrEmpty(Ids))
             {
                 eqlMatchSelectedIds = String.Format(" and endeca:matches(., \"IdSearch\", \"{0}\" , \"any\")", Ids);
             }
-            
+            if(IncludeRecentSales)
+            {
+                eqlRecordType = "(RecordType=\"L\" or RecordType=\"R\")";
+            }
             ENEQuery eneQuery = new ENEQuery
             {
-                NavRecordStructureExpr = String.Format("collection()/record[RecordType=\"L\" and IdClient={0} {1} ]", IdWebsite.ToString(), eqlMatchSelectedIds),
+
+                NavRecordStructureExpr = String.Format("collection()/record[{0} and IdClient={1} {2} ]", eqlRecordType, IdWebsite.ToString(), eqlMatchSelectedIds),
                 NavDescriptors = new DimValIdList(),
                 NavRangeFilters = new RangeFilterList(),
                 NavERecSearches = new ERecSearchList(),

@@ -567,9 +567,10 @@ namespace Gabriels.CRM.LeadManagement
         public static KeyValuePair<long, List<Listing>> GetFilteredListings(int IdAccount, 
             int IdAccountGroup, 
             Website Website, 
-            ActionParams Parameters, 
+            ActionParams Parameters,
             string IdAgent = null, 
             bool BrokerListingsOnly = false,
+            bool IncludeRecentSales = false,
             bool UsePriceLocal = false,
             Pipeline Pipeline = Pipeline.OfflineListings)
         {
@@ -730,6 +731,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "MonthlyCCMaintainence",
                                                                     "DateNewGTS","DateNewSource"
                                                                  }, customFilters,
+                                                                 IncludeRecentSales:IncludeRecentSales,
                                                                  PipelineType:Pipeline,
                                                                  SearchInterface: Parameters.GetString("si"), 
                                                                  IdAgent: IdAgent, 

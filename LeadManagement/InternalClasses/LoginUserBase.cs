@@ -1040,9 +1040,10 @@ namespace Gabriels.CRM.LeadManagement
                 return ListingController.GetFilteredListings(this.IdAccount, 
                     this.IdAccountGroup, 
                     this.Website, 
-                    Parameters, 
+                    Parameters,
                     UserType == UserType.Agent ? IdUser : null, 
-                    (UserType == UserType.Broker), 
+                    (UserType == UserType.Broker),
+                    IncludeRecentSales: true,
                     UsePriceLocal: usePriceLocal, 
                     Pipeline: Pipeline);
             }
