@@ -8,6 +8,7 @@
         'enableDripMarketing' : false,
         'enableSingleAccount' : false,
         'enablePropertyWebsite':false,
+        'enablePropertyDomain':true,
         'allowGoogleSync':false,
         'allowAgentAccessBrokerContacts':false,
         'enableLeadDocuments': false,

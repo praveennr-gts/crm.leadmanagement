@@ -47,7 +47,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
         events: {
             "click .icheck": "toggleCheck",
             "click .checkRow": "toggleCheckRow",
-            "click #btn_drip": "dripEmailWizard",
+            /*"click #btn_drip": "dripEmailWizard",*/
             "click #btn_saveCampaign": "addLeadCampaign",
             "click #btn_checkAll": "toggleCheckAll",
             "click #btn_filter": "showFilterListingsWizard",
@@ -856,12 +856,12 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             if (api.getViewCache("selectedListingIds").length > 0) {
                 $(".action-nav-button").removeClass("btn-disabled");
                 $(".sel-counter").removeClass("label-default").addClass("label-blue");
-                $(".btn-drip-email").removeClass("disabled").addClass("gold");
+                //$(".btn-drip-email").removeClass("disabled").addClass("gold");
 
             } else {
                 $(".action-nav-button").addClass("btn-disabled");
                 $(".sel-counter").addClass("label-default").removeClass("label-blue");
-                $(".btn-drip-email").addClass("disabled").removeClass("gold");
+                //$(".btn-drip-email").addClass("disabled").removeClass("gold");
 
             }
         },

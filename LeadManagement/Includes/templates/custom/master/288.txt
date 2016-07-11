@@ -107,7 +107,7 @@
 		
         <li class="dark-nav">
             <span class="glow"></span>
-            <a class="accordion-toggle collapsed" data-toggle="collapse" href="#leads">
+            <a class="accordion-toggle collapsed" data-toggle="collapse" href="#leads" data-ref="leadmanager">
                 <i class="icon-user icon-2x"></i>
                 <span>Leads<i class="icon-caret-down"></i></span>
             </a>
@@ -121,9 +121,7 @@
                     <a data-ref="campaignmanager">
                         Listing Alerts
                     </a>
-                </li>
-                
-				
+                </li>				
             </ul>
         </li>
 		

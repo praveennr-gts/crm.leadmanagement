@@ -42,12 +42,12 @@
                     </a>
                    <span class="triangle-button btn-generate-template green"><i class="icon-edit"></i></span>
                 </div>
-                <div class="col-sm-3 action-nav-button ">
+                <!--div class="col-sm-3 action-nav-button">
                     <a href="javascript:void(0);" id="btn_drip">                      
                         <span>Send Email</span>
                     </a>
                     <span class="triangle-button disabled btn-drip-email"><i class="icon-envelope"></i></span>
-                </div>
+                </div-->
 				{{#enableXcelerateConnect}}
                 <div class="col-sm-3 action-nav-button ">
                     <a href="javascript:void(0);" id="btn_xcelerate">                      

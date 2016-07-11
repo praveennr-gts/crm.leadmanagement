@@ -531,7 +531,7 @@
 
         });
 
-        $(".primary-sidebar li a, #ios-footer .btn-group a.link, #Calendars").click(function () {
+        $(".primary-sidebar li a:not(.accordion-toggle), #ios-footer .btn-group a.link, #Calendars").click(function () {
             var view = $(this).data("ref");
             if (view) UIManager.navigateTo(view);
         });

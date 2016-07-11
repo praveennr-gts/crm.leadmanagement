@@ -65,6 +65,16 @@
                     </a>
                     <span class="triangle-button grey"><i class="icon-file"></i></span>
                 </div>
+                
+                {{#enablePropertyDomain}}
+                <div class="col-sm-2 action-nav-button">
+                    <a href="javascript:void(0);" id="btn_propertyDomain">                      
+                        <span>Property Domain</span>
+                    </a>
+                    <span class="triangle-button blue"><i class="icon-tag"></i></span>
+                </div>
+                {{/enablePropertyDomain}}
+
                 {{#enablePropertyWebsite}}
                 <div class="col-sm-2 action-nav-button">
                     <a href="javascript:void(0);" id="btn_propertyWebsite">                      
@@ -73,6 +83,7 @@
                     <span class="triangle-button blue"><i class="icon-home"></i></span>
                 </div>
                 {{/enablePropertyWebsite}}
+
                 {{#enableListingEnhancement}}
                 <div class="col-sm-2 action-nav-button">
                     <a href="javascript:void(0);" id="btn_editListing">                      
