@@ -1,0 +1,20 @@
+﻿<div class="modal fade" data-title="{{title}}">
+    <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+            <h6 class="modal-title">{{title}}</h6>
+          </div>
+          <div class="modal-body">
+          <div data-status="NO_SITE" class="website-status">
+              No agent blog is created for {{name}}.
+              Please click Create to create blog.
+          </div>
+          </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-blue btn-submit btn-create" data-submittype="create">Create</button>
+				<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
