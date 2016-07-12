@@ -161,7 +161,7 @@
                 {{#enablePocketListing}}
                 <li>
                     <a data-ref="pocketlistingmanager">
-                        Pocket Listings
+                        Exclusive Listings
                     </a>
                 </li>
                 {{/enablePocketListing}}
