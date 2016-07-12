@@ -24,7 +24,7 @@
         <div class="navbar-right">
             <ul class="nav navbar-nav navbar-left tools">
                 <li>
-                    <a href="mailto:http://webmail.bhhsnj.com/" class="tip active" title="Email" ><i class="icon-envelope"></i></a>                        
+                    <a href="http://webmail.bhhsnj.com/" class="tip active" title="Email" href="_blank" ><i class="icon-envelope"></i></a>                        
                 </li>
                 {{#enableMessageCenter}}
                 <li class="messages">
@@ -55,9 +55,11 @@
                     </a>
                     <ul class="dropdown-menu">
                         <li data-section="realestate.listings" ><a  href="javascript:void(0);" class="admin4sso">Listing Management</a></li>
+                        <!-- 
                         {{^AdminMode}} <li class="divider"></li>
                             <li data-section="paw.templates" ><a href="javascript:void(0);" class="admin4sso">Website Management</a></li>
                         {{/AdminMode}}
+                        -->
                     </ul>
                 </li>
 

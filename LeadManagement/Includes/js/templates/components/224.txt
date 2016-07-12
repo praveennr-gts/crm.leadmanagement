@@ -3,17 +3,17 @@
     <table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">
         <tr>
             <td width="100%">
-                <table bgcolor="#FFF" class="js-main-container" width="600" align="center" border="0" cellpadding="0" cellspacing="0"  style="border:1px solid #000;">
+                <table bgcolor="#FFF" class="js-main-container" width="600" align="center" border="0" cellpadding="0" cellspacing="0"  style="border:1px solid #000;background-color:#FFF">
                   {{{content1}}}
                   <tr>
                     <td width="100%">
-                      <table border="0" cellspacing="0" cellspacing="0" bgcolor="#FFF" width="100%">
+                      <table border="0" cellspacing="0" cellspacing="0" bgcolor="#FFF" width="100%" style="background-color:#FFF">
                         <tr>
                           <td style="padding:0px 15px;" width="100%">
-                            <table border="0" cellspacing="0" cellspacing="0" bgcolor="#FFF" width="100%">
+                            <table border="0" cellspacing="0" cellspacing="0" bgcolor="#FFF" width="100%" style="background-color:#FFF">
                               <tr>
                                 <td valign="top" style="" width="100%">
-                                  <table border="0" cellspacing="0" cellspacing="0" bgcolor="#FFF"  width="100%">
+                                  <table border="0" cellspacing="0" cellspacing="0" bgcolor="#FFF"  width="100%" style="background-color:#FFF">
                                     {{{content4}}}
                                     {{{content3}}}
                                   </table>
@@ -25,6 +25,7 @@
                       </table>
                     </td>
                   </tr>
+                  
                   <tr>
                     <td width="100%" valign="top">
                       <table border="0" cellspacing="0" cellspacing="0" bgcolor="#A7A9AD" style="background-color:#A7A9AD" width="100%">
@@ -48,25 +49,25 @@
                       </table>
                     </td>
                   </tr>
-                    <tr>
-                          <td width="100%">
-                            <table border="0" cellspacing="0" cellspacing="0" bgcolor="#FFF" width="100%">
+                  <tr>
+                    <td width="100%">
+                      <table border="0" cellspacing="0" cellspacing="0" bgcolor="#FFF" width="100%" style="background-color:#FFF">
+                        <tr>
+                          <td style="padding:10px 15px;" width="100%">
+                            <table border="0" cellspacing="0" cellspacing="0" bgcolor="#FFF" width="100%" style="background-color:#FFF">
                               <tr>
-                                <td style="padding:10px 15px;" width="100%">
-                                  <table border="0" cellspacing="0" cellspacing="0" bgcolor="#FFF" width="100%">
-                                    <tr>
-                                      <td valign="top" style="text-align:left" width="100%">
-                                        <a href="http://www.christiesrealestate.com/eng" TARGET="_blank">
-                                        <img src="https://xcelerate-us.s3.amazonaws.com/logos/custom/hgchristie/hgchristie-logo_2.png" width="150" height="auto" />
-                                        </a>
-                                      </td>
-                                    </tr>
-                                  </table>
+                                <td valign="top" style="text-align:left" width="100%">
+                                  <a href="http://www.christiesrealestate.com/eng" TARGET="_blank">
+                                  <img src="https://xcelerate-us.s3.amazonaws.com/logos/custom/hgchristie/hgchristie-logo_2.png" width="150" height="auto" />
+                                  </a>
                                 </td>
                               </tr>
                             </table>
                           </td>
                         </tr>
+                      </table>
+                    </td>
+                  </tr>
                 </table>
             </td>
         </tr>
@@ -122,11 +123,12 @@
   </tr>
 </script>
 
-<script type="text/mustache-template" id="textlayout1" class="js-template-remove"> 
+<script type="text/mustache-template" id="textlayout1" class="js-template-remove">
+    
    {{#text3}}
     <tr>
-      <td width="100%" style="padding-bottom:15px;" bgcolor="#fff">
-        <table border="0" cellspacing="0" cellspacing="0" width="100%">
+      <td width="100%" style="padding-bottom:15px;background-color:#FFFFFF" bgcolor="#fff">
+        <table border="0" cellspacing="0" cellspacing="0" width="100%" style="background-color:#FFFFFF">
           <tr>
             <td  style="font: normal 14px Arial, Helvetica, sans-serif;color: #000; margin-top: 0px !important; margin-bottom: 0.35em !important; line-height: 17pt; text-align: left; vertical-align: top;" valign="top" width="100%"><div class="js-new-edit" edit-align="center" data-id="{{id}}" type="property-description" words="{{words}}" wpl="{{wordsPerLine}}"></div><a style="color: #b5121b;text-decoration:none;" href="{{{SeoURL}}}">Read More</a></td>
           </tr>
@@ -216,15 +218,15 @@
                             <table border="0" cellspacing="0" cellspacing="0" width="100%">
                               <tr>
                               {{#text1}}
-                                <td valign="top" style="color:#000;font: normal 20px Arial, Helvetica, sans-serif;"><div class="js-new-edit" edit-align="left" data-id="{{id}}" type="single-row" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 17pt;">{{text}}</div></td>
+                                <td valign="top" style="color:#000;"><div class="js-new-edit" edit-align="left" data-id="{{id}}" type="single-row" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 17pt;font-size:18px;font-family: Arial, Helvetica, sans-serif;">{{text}}</div></td>
                               {{/text1}}
                               </tr>
                               <tr>
                               {{#text2}}
-                                <td valign="bottom" style="color:#000;font: normal 18px Arial, Helvetica, sans-serif; width: 70%;"><div class="js-new-edit" edit-align="left" data-id="{{id}}" type="single-row" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 17pt;padding-top: 10px;">{{text}}</div></td>
+                                <td valign="top" style="color:#000;width: 70%;"><div class="js-new-edit" edit-align="left" data-id="{{id}}" type="single-row" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 17pt;font-size:18px;margin-top:6px;font-family:Arial, Helvetica, sans-serif; ">{{text}}</div></td>
                               {{/text2}}
                               {{#text5}}
-                                <td valign="bottom" style="color:#B2111A; font: normal 20px Arial, Helvetica, sans-serif; width: 30%; text-align: right"><div class="js-new-edit" edit-align="right" data-id="{{id}}" type="single-row" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 17pt;">{{price}}</div></td>
+                                <td valign="top" style="color:#B2111A; width: 30%; text-align: right"><div class="js-new-edit" edit-align="right" data-id="{{id}}" type="single-row" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 17pt;font-size:20px;margin-top:6px;font-family: Arial, Helvetica, sans-serif; ">{{price}}</div></td>
                               {{/text5}}
                               </tr>
                             </table>                                    
@@ -239,7 +241,7 @@
             
           {{#small}}
                 <tr>
-                    <td valign="top" style="    padding-bottom: 10px;">
+                    <td valign="top" style="padding-bottom: 10px;">
                         <table width="100%" border="0" cellspacing="0" cellpadding="0">
                             <tr>
                                 {{#images}}

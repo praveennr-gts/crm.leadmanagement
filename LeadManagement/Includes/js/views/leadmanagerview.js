@@ -48,8 +48,10 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
             },
 
             renderBrowser: function (options) {
-                var showLeadRouting = !config.enableGTS && api.getUserType() == "Broker";
-                var showAllPortfolioUsers = !config.enableGTS && api.getUserType() == "Broker" && api.getPermissionGroup() == 1000;
+                var showLeadRouting, showAllPortfolioUsers;
+
+                showLeadRouting =  showAllPortfolioUsers = !config.enableGTS && api.getUserType() == "Broker" && api.getPermissionGroup() == 1000;
+                
                 //setting leads to agent's filtered leads by default for agent login
                 var agents = api.getCachedAgents();
 

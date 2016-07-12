@@ -271,7 +271,21 @@
 				  				</figure>
 				  				<div class="js-name">Bi-Folder Brochure (4 pages)</div>
 				  				<div class="dimensions">11" x 17" (double sided)</div>
-				  			</a>		
+				  			</a>
+				  			<a class="flyer-type common-type js-select-type" id="023" type="0" private="533">
+				  				<figure>
+				  					<span class="inside-object text" style="height: 5%; margin-top: 10%;"></span>
+				  					<span class="inside-object image" style="margin-top: 0;"></span>
+				  					<div style="height: 20%;margin-left: 11.5%; margin-right: 11.5%; margin-top: -9%;">
+					  					<span class="inside-object text" style="width: 58%; float:left; height: 100%;"></span>
+					  					<span class="inside-object text" style="width: 40%; float:left; height: 100%;margin-left: 1%;"></span>
+				  					</div>
+				  					<span class="inside-object text" style="margin-top: 0; height:3%;"></span>
+				  					<span class="inside-object text" style="margin-top: 0; height:3%;"></span>
+				  				</figure>
+				  				<div class="js-name">Warburg Listing Showsheet</div>
+				  				<div class="dimensions">Letter (4 pages)</div>
+				  			</a>
 				  		</div>
 
 				  		<!-- HTML Newsletter Section-->

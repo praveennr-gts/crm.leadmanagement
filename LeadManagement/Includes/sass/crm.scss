@@ -2332,6 +2332,27 @@ $brochure-width: 1200px;
                     display: none;
                 }
             }
+            .newsletter-type {
+                display:inline-block;
+                &[id="200"] {
+                    display: none;
+                }
+                &[id="201"] {
+                    display: none;
+                }
+                &[id="202"] {
+                    display: none;
+                }
+                &[id="203"] {
+                    display: none;
+                }
+                &[id="204"] {
+                    display: none;
+                }        
+                &[id="205"] {
+                    display: none;
+                }                                        
+            }
         }
     }
 

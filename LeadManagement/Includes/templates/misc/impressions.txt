@@ -148,7 +148,7 @@
                 {{#Leads}}
                 <tr>
                     <td>{{InquiryDate}}</td>                    
-                    <td><a href="/LeadDetail/{{IdLead}}">{{Name}}</a></td>
+                    <td><a href="/LeadDetail/{{IdLead}}">{{{Name}}}</a></td>
                     <td>{{LeadStatusName}}</td>
                     <td>{{InquiryMessage}}</td>
                 </tr>
