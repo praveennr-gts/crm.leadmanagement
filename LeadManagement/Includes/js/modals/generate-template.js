@@ -84,8 +84,11 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             setVariables();
             if (!modal.loaded) {
                 modal.find('.icheck').prop('checked', (api.getUserType() == "Broker"));
-
-                modal.find(".js-generate").prop('checked', true);
+                if (me.access)
+                    modal.find(".js-generate").prop('checked', true);
+                else {
+                    modal.find(".js-write").prop('checked', true);
+                }
                 modal.find('.icheck').iCheck('update');
 
                 var w = modal.find(".js-write"),    //selects write your own template
@@ -120,7 +123,10 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                     }
                 });
                 //Irina - simply checking the button will not trigger ifChecked.
-                modal.find(".js-generate").trigger("ifChecked");
+                if (me.access) {
+                    modal.find(".js-generate").trigger("ifChecked");
+                }
+                
 
             }
         };
