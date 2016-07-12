@@ -49,12 +49,12 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
 
             renderBrowser: function (options) {
                 var showLeadRouting = !config.enableGTS && api.getUserType() == "Broker";
-                var showAllPortfolioUsers = !config.enableGTS && api.getUserType() == "Broker";
+                var showAllPortfolioUsers = !config.enableGTS && api.getUserType() == "Broker" && api.getPermissionGroup() == 1000;
                 //setting leads to agent's filtered leads by default for agent login
                 var agents = api.getCachedAgents();
 
                 var hideAgentColumn = !(options.UserDetail.UserType !== "Agent" || config.allowAgentAccessBrokerContacts == true || agents.length > 1);
-               
+
                 var typingFlag = false;
                 if (config.allowAgentAccessBrokerContacts) {
                     api.getUserDetail(function (user) {
@@ -488,7 +488,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 api.getContactGroups({}, function (data) {
                     api.getUtilityServiceContext({}, function (response) {
                         api.getAgents(function (agents) {
-                        var modal = UIManager.loadModal('modal-upload-contacts',
+                            var modal = UIManager.loadModal('modal-upload-contacts',
                         { "title": "Upload Leads", "contactgroup": data, ServiceUrl: response.ServiceUrl, agents: agents, showConvertToLead: false },
                         { IdContactGroup: 0, filename: "", IdFileType: FileTypeEnum.CSV, Token: response.Token },
                         function (formData, modalComplete) {
@@ -1356,7 +1356,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     $("#myLeads table").DataTable().row(nRow).data(aData).draw();
                 };
                 var adminMode = (api.getUserType() == "Broker");
-                contactManager.showEditLeadEditor({ idlead: lead["IdLead"], adminMode: adminMode, enableGTS:config.enableGTS}, callback);
+                contactManager.showEditLeadEditor({ idlead: lead["IdLead"], adminMode: adminMode, enableGTS: config.enableGTS }, callback);
             },
             toggleCheck: function (e) {
                 var oTable = this.$("#myLeads table").DataTable();

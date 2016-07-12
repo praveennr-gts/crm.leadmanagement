@@ -22,6 +22,7 @@
         events: {
             "click #btnAdd": "addUser",
             "click .action": "processAction",
+            "click .agentblog": "userblog",
             "click .register": "register"
         },
         renderMobile: function (options) {
@@ -30,6 +31,7 @@
         renderBrowser: function (options) {
             api.setViewCache("groups", api.getPermissionGroupsLookup());
             this.$el.html(UIManager.getTemplate({ template: "usermanager", data: options }));
+
             UIManager.formatView(this);
 
             var oTable = this.$("#myUsers table").DataTable({
@@ -71,9 +73,12 @@
                     if (aData.IdAppUser == 0) {
                         status = "Unregistered";
                     }
+
                     $('td:eq(4)', nRow).html(status);
-                    var actionContext = { row: [{ idrecord: aData.IdRecord, iduser: aData.IdAppUser, active: aData.Active, isAdmin: (aData.RecordType == 3)}] };
-                    var actionhtml = Mustache.render($("#tpl_action").html(), actionContext);
+                    var name = aData.FirstName + " " + aData.LastName;
+                    var actionContext = { row: [{ idrecord: aData.IdRecord, iduser: aData.IdAppUser, active: aData.Active, isAdmin: (aData.RecordType == 3), name: name}] };
+                    var actionhtml = UIManager.getTemplate({ path: "misc/", template: "admin_action", data: actionContext });
+                    //var actionhtml = Mustache.render($("#tpl_action").html(), actionContext);
                     $('td:eq(5)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
                 },
@@ -93,7 +98,15 @@
 
 
         },
-
+        userblog: function (e) {
+            var agentName = $(e.currentTarget).data("name");
+            console.log(agentName);
+            var modal = UIManager.loadModal('modal-agent-blog', { title: "Agent Blog", name: agentName }, {name:agentName},
+                        function (formData, modalComplete) {
+                        }
+                        , true);
+            modal.modal("show");
+        },
         addUser: function (e) {
             var myTable = $("#myUsers table").DataTable();
             var context = $.extend({}, { title: "Add User",

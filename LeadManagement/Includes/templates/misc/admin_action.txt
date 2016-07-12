@@ -1,0 +1,32 @@
+﻿{{#row}}
+    {{^iduser}}
+        <button class="btn btn-blue register" data-id="{{idrecord}}" title="Register" >Create Account</button>
+    {{/iduser}}
+    {{#iduser}}
+	    
+        <div class="btn-group">
+            <button class="btn btn-default dropdown-toggle" data-toggle="dropdown">
+                <i class="icon-cog"></i> <span class="caret"></span>
+            </button>
+            <ul class="dropdown-menu" data-id="{{iduser}}">
+                <li>
+                    <a href="javascript:void(0)" class="action" data-action="login">Login As</a>
+                </li>
+                <li class="divider"></li>     
+			
+                <li>
+                    <a href="javascript:void(0)" class="action"  data-action="update" data-type="resetpassword">Reset Password</a>
+                </li>
+            
+                <li>
+                    <a href="javascript:void(0)" class="action" data-action="update" data-type="changestatus" data-status="{{active}}">{{#active}}Deactivate{{/active}}{{^active}}Activate{{/active}}</a>
+                </li>
+                {{#isAdmin}}
+                <li>
+                    <a href="javascript:void(0)" class="action"  data-action="update" data-type="changepermission">Change Permission</a>
+                </li> 
+                {{/isAdmin}}
+            </ul>
+        </div>
+    {{/iduser}}
+{{/row}}
