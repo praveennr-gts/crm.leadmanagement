@@ -2318,19 +2318,8 @@ $brochure-width: 1200px;
         }
         &[website-id="514"]{
             .flyer-type {
-                display:inline-block;
-                &[id="001"] {
-                    display: none;
-                }
-                &[id="006"] {
-                    display: none;
-                }
-                &[id="008"] {
-                    display: none;
-                }
-                &[id="012"] {
-                    display: none;
-                }
+                display:none;
+                // remove all print brochure templates                
             }
             .newsletter-type {
                 display:inline-block;
