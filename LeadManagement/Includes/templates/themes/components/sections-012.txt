@@ -26,7 +26,7 @@
                                         {{#BrokerName}}{{BrokerName}}<br>{{/BrokerName}}
                                         {{#AgentAddressHTML}}{{{AgentAddressHTML}}}<br>{{/AgentAddressHTML}}
                                         {{#AgentEmail}}<a href="mailto:{{AgentEmail}}" style="text-decoration:none; color: #231F20;">Email: {{AgentEmail}}</a><br>{{/AgentEmail}}
-                                        {{#AgentUrl}}<a href="{{AgentUrl}}" style="text-decoration:none; color: #231F20; word-break: break-word;"><span style="font-weight:bolder;">{{AgentUrl}}</span></a>{{/url}}
+                                        {{#AgentUrl}}<a href="{{AgentUrl}}" style="text-decoration:none; color: #231F20; word-break: break-word;"><span style="font-weight:bolder;">{{AgentUrl}}</span></a>{{/AgentUrl}}
                                     </td>
                                 </tr>
                             </table>

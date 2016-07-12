@@ -24,7 +24,7 @@
         <div class="navbar-right">
             <ul class="nav navbar-nav navbar-left tools">
                 <li>
-                    <a href="http://webmail.bhhsnj.com/" class="tip active" title="Email" href="_blank" ><i class="icon-envelope"></i></a>                        
+                    <a href="http://webmail.bhhsnj.com/" class="tip active" title="Email" target="_blank" ><i class="icon-envelope"></i></a>                        
                 </li>
                 {{#enableMessageCenter}}
                 <li class="messages">

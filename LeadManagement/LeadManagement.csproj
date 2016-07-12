@@ -212,6 +212,7 @@
     <Content Include="Includes\images\themes\016.jpg" />
     <Content Include="Includes\images\themes\017.jpg" />
     <Content Include="Includes\images\themes\018.jpg" />
+    <Content Include="Includes\images\themes\019.jpg" />
     <Content Include="Includes\images\throbber.gif" />
     <Content Include="Includes\images\xcellerate.png" />
     <Content Include="Includes\index.html" />
@@ -632,6 +633,7 @@
     <Content Include="Includes\js\templates\020.js" />
     <Content Include="Includes\js\templates\021.js" />
     <Content Include="Includes\js\templates\022.js" />
+    <Content Include="Includes\js\templates\023.js" />
     <Content Include="Includes\js\templates\200.js" />
     <Content Include="Includes\js\templates\201.js" />
     <Content Include="Includes\js\templates\202.js" />
@@ -652,7 +654,10 @@
     <Content Include="Includes\js\templates\218.js" />
     <Content Include="Includes\js\templates\219.js" />
     <Content Include="Includes\js\templates\220.js" />
+    <Content Include="Includes\js\templates\221.js" />
     <Content Include="Includes\js\templates\222.js" />
+    <Content Include="Includes\js\templates\223.js" />
+    <Content Include="Includes\js\templates\224.js" />
     <Content Include="Includes\js\templates\components\000.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
@@ -678,13 +683,16 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="Includes\js\templates\components\022.txt" />
+    <Content Include="Includes\js\templates\components\023.txt" />
     <Content Include="Includes\js\templates\components\213.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="Includes\js\templates\components\219.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="Includes\js\templates\components\221.txt" />
     <Content Include="Includes\js\templates\components\223.txt" />
+    <Content Include="Includes\js\templates\components\224.txt" />
     <Content Include="Includes\js\views\bhhscontactdetailview.js" />
     <Content Include="Includes\js\views\calendarmanagerview.js" />
     <Content Include="Includes\js\views\campaigndetailview.js" />
@@ -817,6 +825,7 @@
     <Content Include="Includes\templates\modals\modal-add-event.txt" />
     <Content Include="Includes\templates\modals\modal-agent-blog.txt" />
     <Content Include="Includes\templates\modals\modal-confirmation.txt" />
+    <Content Include="Includes\templates\modals\modal-property-domain.txt" />
     <Content Include="Includes\templates\modals\modal-request-update.txt" />
     <Content Include="Includes\templates\modals\modal-route-lead.txt" />
     <Content Include="Includes\templates\modals\modal-template-lead.txt" />
@@ -968,6 +977,7 @@
     <Content Include="Includes\templates\themes\016.txt" />
     <Content Include="Includes\templates\themes\017.txt" />
     <Content Include="Includes\templates\themes\018.txt" />
+    <Content Include="Includes\templates\themes\019.txt" />
     <Content Include="Includes\templates\themes\components\js\section-006.js">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
@@ -990,6 +1000,7 @@
     <Content Include="Includes\templates\themes\components\sections-016.txt" />
     <Content Include="Includes\templates\themes\components\sections-017.txt" />
     <Content Include="Includes\templates\themes\components\sections-018.txt" />
+    <Content Include="Includes\templates\themes\components\sections-019.txt" />
     <Content Include="Includes\templates\themes\components\sections-common.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
