@@ -34,8 +34,7 @@ namespace Gabriels.CRM.LeadManagement
                 if (userContacts != null)
                 {
                     contacts.AddRange(from DataRow record in userContacts.Tables[0].Rows select new BaseContact(record));
-                    signature = Convert.ToString(userContacts.Tables[1].Rows[0]["Signature"]);
-                    return new ProcessActionResult {Data = contacts, Status = true, Message = "", Signature = signature};
+                    return new ProcessActionResult {Data = contacts, Status = true, Message = ""};
                 }
 
             }
@@ -45,7 +44,7 @@ namespace Gabriels.CRM.LeadManagement
                     new CRMException(String.Format("CRM Agent Retrieving contacts for {0} Error ", String.IsNullOrEmpty(IdAgent) ? IdAccount.ToString() : IdAgent), ex));
 
             }
-            return new ProcessActionResult { Data = contacts, Status = false, Message = "", Signature = signature };
+            return new ProcessActionResult { Data = contacts, Status = false, Message = "" };
 
         }
         public static List<ContactGroup> GetContactGroups(UserType UserType, string IdUser, int IdAccount, int IdAccountGroup)
