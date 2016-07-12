@@ -98,9 +98,9 @@ namespace Gabriels.CRM.LeadManagement
         
 #endregion
 
-        #region ValidateSignature
+        #region ValidateSignature - Not used 
 
-        public static bool ValidateSignature(string Signature, int IdAccount, int IdAccountGroup, string IdAgent=null)
+        /*public static bool ValidateSignature(string Signature, int IdAccount, int IdAccountGroup, string IdAgent=null)
         {
            SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -125,7 +125,7 @@ namespace Gabriels.CRM.LeadManagement
                 ExceptionLogger.LogException(new CRMException("ValidateSignature", ex));
             }
             return false;
-        }
+        }*/
 
         #endregion
         

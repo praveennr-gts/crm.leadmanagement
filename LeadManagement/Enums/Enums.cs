@@ -157,7 +157,6 @@
         CreateFolder,
         UpdateFile,
         UpdateProtectedFile,
-        ValidateSignature,
         AddPocketListing,
         PocketListingDetail,
         UpdatePocketListing,

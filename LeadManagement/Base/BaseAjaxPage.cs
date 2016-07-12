@@ -22,27 +22,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             base.OnLoad(e);
             ProcessActionResult data = new ProcessActionResult();
-            if(Action==PageAction.ValidateSignature)
-            {
-                string signature = ActionParameters.GetString("signature");
-                data.Status = false;
-                try
-                {
-                    bool isValid = LeadManagementHelper.ValidateSignature(signature, curLoginUser.IdAccount, curLoginUser.IdAccountGroup, curLoginUser.UserType==UserType.Agent?curLoginUser.IdUser:null);
-                    data.Status = isValid;
-
-                }catch(Exception ex)
-                {
-                   ExceptionLogger.LogException(new CRMException("ValidateSignature", ex));
-                }
-
-                if (!Response.IsClientConnected) return;
-                
-                String returnValue = LeadManagementHelper.Serialize(data);
-                returnValue = returnValue.Trim();
-                Response.Write(returnValue);
-
-            }
+            
         }
        
     }

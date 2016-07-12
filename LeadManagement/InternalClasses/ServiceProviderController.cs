@@ -43,7 +43,7 @@ namespace Gabriels.CRM.LeadManagement
         {
 
             List<ServiceProvider> providers = new List<ServiceProvider>();
-            string signature = null;
+            
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),

@@ -23,7 +23,6 @@ namespace LeadManagement.Includes.ajax{
                 {
                 ProcessActionResult contactsResult = curLoginUser.GetContacts();
                             
-                    string signature = contactsResult.Signature;
                     List<BaseContact> contacts = (List<BaseContact>)contactsResult.Data;
                     //remove extrainfo from results page
                                 

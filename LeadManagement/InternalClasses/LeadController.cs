@@ -36,7 +36,9 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         #endregion
-        #region GetLeadsById
+
+
+        /*
         public static ProcessActionResult  GetLeads_Cache(string IdAgent, int IdAccount, int IdAccountGroup, int Mode, string IdLeads)
        {
 
@@ -69,7 +71,8 @@ namespace Gabriels.CRM.LeadManagement
            }
 
            return  new ProcessActionResult{Status = true, Message = "", Data=leads, Signature = signature};
-       }
+       }*/
+        #region GetLeadsById
         public static List<Lead> GetLeads(string IdAgent, int IdAccount, int IdAccountGroup, int Mode, string IdLeads)
         {
 

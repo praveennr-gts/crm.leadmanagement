@@ -19,7 +19,7 @@ namespace Gabriels.CRM.LeadManagement
            
            
             List<BaseContact> contacts = new List<BaseContact>();
-            string signature = null;
+            
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAgent", String.IsNullOrEmpty(IdAgent)?null:IdAgent),
