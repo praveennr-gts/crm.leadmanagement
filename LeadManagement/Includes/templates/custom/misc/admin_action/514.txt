@@ -29,7 +29,7 @@
                 {{^isAdmin}}
                 <li class="divider"></li>     
                 <li>
-                    <a href="javascript:void(0)" class="agentblog"  data-name="{{name}}" data-type="agentblog">Agent Blog</a>
+                    <a href="javascript:void(0)" class="agentblog"  data-name="{{name}}" data-id="{{iduser}}" data-type="agentblog">Agent Blog</a>
                 </li>
                 {{/isAdmin}}     
             </ul>

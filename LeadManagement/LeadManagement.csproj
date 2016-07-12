@@ -815,6 +815,7 @@
     <Content Include="Includes\templates\modals\modal-add-deal.txt" />
     <Content Include="Includes\templates\modals\modal-add-drip.txt" />
     <Content Include="Includes\templates\modals\modal-add-event.txt" />
+    <Content Include="Includes\templates\modals\modal-agent-blog.txt" />
     <Content Include="Includes\templates\modals\modal-confirmation.txt" />
     <Content Include="Includes\templates\modals\modal-request-update.txt" />
     <Content Include="Includes\templates\modals\modal-route-lead.txt" />

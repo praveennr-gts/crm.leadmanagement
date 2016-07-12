@@ -158,25 +158,17 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
 
                     } else if (formData.submittype == "forward") {
                         api.forwardLead(params, function (result) {
-                            if (result.Status) {
-                                modalComplete(result);
-                                //should we refresh or redirect here - what is the leadtype or leadstatus at this point
-                            }
-
+                            modalComplete(result);
                         });
                     } else if (formData.submittype == "routing") {
                         api.startLeadRouting(params, function (result) {
-                            if (result.Status) {
-                                modalComplete(result);
-                            }
-
+                            modalComplete(result);
                         });
                     } else if (formData.submittype == "delete") {
-                        console.log(params);
+                        //console.log(params);
                         api.deleteLead(params, function (result) {
                             modalComplete(result);
                             if (result.Status) {
-                                //TODO: is it ok to use setTimeout in the view?
                                 setTimeout(function () { UIManager.navigateTo("leadmanager"); }, 500);
                             }
                         });

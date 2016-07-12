@@ -458,7 +458,9 @@ namespace LeadManagement.Includes.ajax
                     {
                         HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot set lead routing");
                     }
-                    actionResult = new ProcessActionResult { Status = LeadController.StartLeadRouting(ActionParameters.GetInt("idlead"))};                    
+                    bool stat = LeadController.StartLeadRouting(ActionParameters.GetInt("idlead"));
+
+                    actionResult = new ProcessActionResult { Status = stat, Message = stat ? "" : "Error starting lead routing" };                    
                     returnValue = LeadManagementHelper.Serialize(actionResult);
                     break;
                 case PageAction.GetLeadRouting:

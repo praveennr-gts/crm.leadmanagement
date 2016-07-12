@@ -352,7 +352,7 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM GetDBAgents  {0} Error ", IdAccount), ex));
+                    new CRMException(String.Format("CRM GetDBAgents  {0} - {1} Error ", IdAccount, ListingIdAgents), ex));
 
             }
             return contactListingAgents;
