@@ -1536,7 +1536,7 @@ namespace Gabriels.CRM.LeadManagement
                         if (!String.IsNullOrEmpty(Parameters.GetString("openhouse")))
                         {
                             //lookup for selected values
-                            List<KeyValuePair<string, string>> openhouse = searchlookup["Open House"];
+                            List<KeyValuePair<string, string>> openhouse = searchlookup["Open_House"];
                             var kvOpenHouse =
                                 openhouse.FirstOrDefault(
                                     Kvp => Kvp.Value.Split('|')[0] == Parameters.GetString("openhouse"));
@@ -1557,7 +1557,7 @@ namespace Gabriels.CRM.LeadManagement
                         {
                             //lookup for selected values
                             string[] arrTypes = Parameters.GetString("propertytype").Split(',');
-                            List<KeyValuePair<string, string>> proptypes = searchlookup["Property Type"];
+                            List<KeyValuePair<string, string>> proptypes = searchlookup["PropertyType"];
                             searchPropertyTypes = string.Join(",",
                                                               proptypes.Where(
                                                                   Kvp => arrTypes.Contains(Kvp.Value.Split('|')[0])).
@@ -1690,7 +1690,7 @@ namespace Gabriels.CRM.LeadManagement
                         if (!String.IsNullOrEmpty(Parameters.GetString("openhouse")))
                         {
                             //lookup for selected values
-                            List<KeyValuePair<string, string>> openhouse = lookup["Open House"];
+                            List<KeyValuePair<string, string>> openhouse = lookup["Open_House"];
                             var kvOpenHouse =
                                 openhouse.FirstOrDefault(
                                     Kvp => Kvp.Value.Split('|')[0] == Parameters.GetString("openhouse"));
@@ -1712,7 +1712,7 @@ namespace Gabriels.CRM.LeadManagement
                         {
                             //lookup for selected values
                             string[] arrTypes = Parameters.GetString("propertytype").Split(',');
-                            List<KeyValuePair<string, string>> proptypes = lookup["Property Type"];
+                            List<KeyValuePair<string, string>> proptypes = lookup["PropertyType"];
                             propertyTypes = string.Join(",",
                                                         proptypes.Where(
                                                             Kvp => arrTypes.Contains(Kvp.Value.Split('|')[0])).Select(
