@@ -704,6 +704,11 @@ define(['config'], function (config) {
         apiRequest("/ajax/utility.aspx", "CreatePropertyWebsite", params, callback);
     };
 
+    api.createPropertyDomain = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/utility.aspx", "CreatePropertyDomain", params, callback);
+    };
+
     api.getCampaingSocialCounts = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/utility.aspx", "GetCampaingSocialCounts", params, callback);

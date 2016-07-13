@@ -279,7 +279,8 @@
         UpdateDripMarketingWorkflowTask,
         AddDripMarketingCampaignRecipients,
         DeleteContacts,
-        GetCustomerPaymentProfiles
+        GetCustomerPaymentProfiles,
+        CreatePropertyDomain
     }
 
     

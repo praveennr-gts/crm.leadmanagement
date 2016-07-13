@@ -36,6 +36,7 @@ namespace Gabriels.CRM.LeadManagement
                     enableReporting = true,
                     enableDeal = true,
                     enablePropertyWebsite = false,
+                    enablePropertyDomain = false,
                     allowGoogleSync = false,
                     allowAgentAccessBrokerContacts = false,
                     enableLeadDocuments = false,

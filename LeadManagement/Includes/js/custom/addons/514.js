@@ -7,6 +7,10 @@
         console.log(api.getUserRecordType());
         return (api.getUserRecordType() == "Virtual");
     };
+    listingdetailview.getPropertyDomainSettings = function (isAdmin, isListingAgent) {
+        return (isAdmin || isListingAgent) && config.enablePropertyDomain;
+
+    };
     contactmanagerview.BHHSContact = function () {
         return true;
     };

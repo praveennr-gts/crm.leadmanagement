@@ -259,6 +259,79 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+                #region CreatePropertyDomain
+                case PageAction.CreatePropertyDomain:
+                    {
+                        string idListing = ActionParameters.GetString("idlisting");
+                        string domainName = ActionParameters.GetString("domainName");
+                        string websiteUrl = curLoginUser.Website.WebsiteUrl + "/id/" + idListing;
+                        if (!String.IsNullOrEmpty(idListing))
+                        {
+                            int idPropertyWebsite = ActionParameters.GetInt("IdPropertyWebsite") > 0 ?
+                                ActionParameters.GetInt("IdPropertyWebsite") :
+                                curLoginUser.CreatePropertyWebsite(idListing);
+
+                            if (idPropertyWebsite > 0)
+                            {
+
+                                try
+                                {
+                                    
+                                    url = LeadManagementHelper.FileServiceUrl + "/createDomainName";
+                                    postData = "domain=" + domainName;
+                                    postData += "&url=" + websiteUrl;
+                                    postData += "&redirectRecordType=URL301"; 
+                                    postData += "&idpropertywebsite=" + idPropertyWebsite;
+
+                                    ProcessActionResult result = GetUtilityActionResult(url, postData);
+
+                                    bool status = curLoginUser.UpdatePropertyWebsite(idPropertyWebsite, result.Status ? 1 : -1, "", result.Status? websiteUrl:"", null, "", "");
+
+                                    string messageCreateDomain = "";
+                                    if (result.Status)
+                                    {
+                                        curLoginUser.UpdatePropertyWebsite(idPropertyWebsite, 1,
+                                                                            DomainName: domainName);
+                                            
+                                        messageCreateDomain = "CreateDedicatedDomainSuccess";
+                                        returnValue =
+                                            LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { propertyWebsite = curLoginUser.GetPropertyWebsite(idListing), Message = messageCreateDomain, Status = true } });
+                                    }
+                                    else
+                                    {
+                                        messageCreateDomain = String.Format("CreateDedicatedDomainError[{0}]",
+                                                                            result.Message);
+                                        returnValue =
+                                            LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { propertyWebsite = new PropertyWebsite(-1), Message = messageCreateDomain, Status = false } });
+                                    }
+
+                                    
+
+                                }
+                                catch (Exception ex)
+                                {
+                                    ExceptionLogger.LogException(
+                                        new CRMException(
+                                            String.Format(
+                                                "CRM GetHTTPResponse to generate Property Domain  IdListing[ {0} ] Error ",
+                                                idListing), ex));
+                                    returnValue =
+                                        LeadManagementHelper.Serialize(new ProcessActionResult
+                                        {
+                                            Data = new { propertyWebsite = new PropertyWebsite(-1), Message = "Service Error Setting Up Website", Status = false }
+                                        });
+                                }
+                            }
+
+                        }
+                        else
+                            returnValue =
+                                       LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { propertyWebsite = new PropertyWebsite(-1), Message = "IdListing is expected", Status = false } });
+
+                        break;
+                    }
+                #endregion
+    
                 #region CreatePropertyWebsite
                 case PageAction.CreatePropertyWebsite:
                     {
@@ -287,16 +360,16 @@ namespace LeadManagement.Includes.ajax
                                 // 3. RETURN Status=true if gabriels url is created
                                 //    return Message="" if NO custom domain was requested
                                 //    return custom domain create status in Message ... ="CreateDedicatedDomainSuccess" or ... ="CreateDedicatedDomainError[ErrorDetailsFromUtility]"
-                                //     if custom domain WAS requested
+                                //    if custom domain WAS requested
                                 //----------------------------------------------------------------------------------------------------
                                 string propertyWebsiteUrl = curLoginUser.PropertyWebsiteURL;
                                 string serviceurl = propertyWebsiteUrl + idListing;
-                               
-                                if(idTemplate > 0)
+
+                                if (idTemplate > 0)
                                 {
                                     serviceurl += "&IdTemplate=" + idTemplate;
                                 }
-                                if(listingType==4) //offline listing
+                                if (listingType == 4) //offline listing
                                 {
                                     serviceurl = propertyWebsiteUrl + idListing + "-offline";
                                 }
@@ -331,12 +404,13 @@ namespace LeadManagement.Includes.ajax
                                                     url = LeadManagementHelper.FileServiceUrl + "/createDomainName";
                                                     postData = "domain=" + domainName;
                                                     postData += "&url=" + obj.WebsiteUrl;
+                                                    postData += "&redirectRecordType=FRAME";
                                                     postData += "&idpropertywebsite=" + idPropertyWebsite;
 
                                                     ProcessActionResult result = GetUtilityActionResult(url, postData);
-                                                    
+
                                                     //ExceptionLogger.LogException(new CRMException(String.Format("CRM Create Dedicated Domain Utility Response {0}", LeadManagementHelper.Serialize(result)), null));
-                                                    if(result.Status)
+                                                    if (result.Status)
                                                     {
                                                         curLoginUser.UpdatePropertyWebsite(idPropertyWebsite, 1, DomainName: domainName);
                                                         messageCreateDomain = "CreateDedicatedDomainSuccess";

@@ -57,6 +57,10 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                             $("#btn_propertyWebsite").parent().show();
 
 
+                        if (listingResult.IsBrokerListing && api.getViewCache("addon").getPropertyDomainSettings((api.getUserType() == "Broker"), listingAgent))
+                            $("#btn_propertyDomain").parent().show();
+
+
                         if (listingResult.IsBrokerListing)
                             $("#btn_editListing").parent().show();
 
@@ -245,7 +249,8 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 options)
             }));
             $("#btn_propertyWebsite").parent().hide();
-            $("#btn_editListing").parent().hide();            
+            $("#btn_propertyDomain").parent().hide();
+            $("#btn_editListing").parent().hide();
             $("#btn_workflow").parent().hide();
             api.getViewCache("addon").overrideGenerateBrochureButtonTitle();
             UIManager.formatView(this);
@@ -1193,8 +1198,8 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
         printSellerReport: function () {
             var modal = UIManager.loadModal("modal-seller-report", {}, {});
             modal.modal("show");
-        },        
-        getPropertyDomain: function(){
+        },
+        getPropertyDomain: function () {
             $.proxy(this.getPropertyWebsite, this)("property-domain");
         },
         getPropertyWebsite: function (mode) {
@@ -1205,8 +1210,9 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             var domainSuggested = "";
             if (tempParts.length > 0) {
                 domainSuggested = tempParts[0].replace(/\s+/g, "-").toLowerCase() + ".com";
+                domainSuggested = domainSuggested.replace(/\.{2,}/, ".");
             }
-
+            console.log(domainSuggested);
             var buttonLabel = ["Create", "Recreate"];
             if (mode == "property-domain")
                 buttonLabel = ["Order", null];
@@ -1215,8 +1221,8 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 modal.find(".website-status").each(function () {
                     $(this).hide();
                 });
-                var processStatus = siteData.ProcessStatus;                
-                
+                var processStatus = siteData.ProcessStatus;
+
                 modal.find(".btn-create").html(buttonLabel[0]);
                 modal.find(".btn-create").hide();
                 switch (processStatus) {
@@ -1271,8 +1277,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
 
                             modal.find("div[data-status='SITE']").show();
 
-                            if (buttonLabel[1])
-                            {
+                            if (buttonLabel[1]) {
                                 modal.find(".btn-create").show();
                                 modal.find(".btn-create").html(buttonLabel[1]);
                             }
@@ -1285,7 +1290,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             var modalName = "modal-property-website";
             var modalTitle = "Property Website";
 
-            if (mode == "property-domain"){
+            if (mode == "property-domain") {
                 modalName = "modal-property-domain";
                 modalTitle = "Property Domain";
             }
@@ -1310,9 +1315,16 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                              if (enableThemes) {
                                  params = $.extend({}, params, { IdTemplate: modal.find("#IdTemplate").val() });
                              }
-                             api.createPropertyWebsite(params, function (data) {
-                                 showSiteStatusSection(data.Data.propertyWebsite, data.Data.Message);
-                             });
+                             if (mode == "property-domain") {
+                                 api.createPropertyDomain(params, function (data) {
+                                     showSiteStatusSection(data.Data.propertyWebsite, data.Data.Message);
+                                 });
+                             } else {
+                                 api.createPropertyWebsite(params, function (data) {
+                                     showSiteStatusSection(data.Data.propertyWebsite, data.Data.Message);
+                                 });
+                             }
+
                          });
                 showSiteStatusSection(siteData);
 
@@ -1373,11 +1385,10 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                     });
 
                     // property domain special logic
-                    if (mode == "property-domain")
-                    {
+                    if (mode == "property-domain") {
                         modal.find(".btn-create").addClass("disabled");
                         modal.find("#checkDomainAvailability").show();
-                        modal.find(".btn-check-availability").show();                        
+                        modal.find(".btn-check-availability").show();
                     }
 
                 }

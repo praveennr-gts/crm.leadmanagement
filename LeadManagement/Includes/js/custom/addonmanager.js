@@ -204,7 +204,10 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                 return null;
             },
             getPropertyWebsiteSettings: function (isAdmin, isListingAgent) {
-                return (isAdmin || isListingAgent) && config.enablePropertyWebsite ;
+                return (isAdmin || isListingAgent) && config.enablePropertyWebsite;
+            },
+            getPropertyDomainSettings: function () {
+                return false;
             },
             overridePrintBrochureSettings: function (isAdmin) {
                 return false;
