@@ -439,6 +439,10 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                     var modal = UIManager.loadModal('modal-generate-template',
                         { "title": "Generate Listings Template", templates: response.Data.templates, sections: listingTemplateSections },
                         { Template: "", Name: "Active Listings - " + getTodayDate() }, function (formData, modalComplete) {
+                            if (formData["Template"] == "") {
+                                $("#Template").validationEngine('showPrompt', 'Please select template.', 'load');
+                                return false;
+                            }
                             var params = $.extend({}, getids(), formData);
                             api.generateTemplate(params, function (message) {
                                 modalComplete(message);
@@ -499,7 +503,6 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                                 $("#Template").validationEngine('showPrompt', 'Please select template.', 'load');
                                 return false;
                             }
-
                             var data = $.extend({}, getids(), form);
 
                             api.previewGeneratedTemplate(data, $(".btn-preview > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (previewResponse) {
