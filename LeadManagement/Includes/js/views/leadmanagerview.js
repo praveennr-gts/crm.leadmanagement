@@ -50,8 +50,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
             renderBrowser: function (options) {
                 var showLeadRouting, showAllPortfolioUsers;
 
-                showLeadRouting =  showAllPortfolioUsers = !config.enableGTS && api.getUserType() == "Broker" && api.getPermissionGroup() == 1000;
-                
+                showLeadRouting = showAllPortfolioUsers = !config.enableGTS && api.getUserType() == "Broker" && api.getPermissionGroup() == 1000;
+
                 //setting leads to agent's filtered leads by default for agent login
                 var agents = api.getCachedAgents();
 
@@ -139,9 +139,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                                     var leads = $.each(result.Data.leads, function (ind, ele) {
                                         ele.LeadType = paddingWithZeros(ele.LeadType);
                                         api.getViewCache("addon").preProcessLeadEle(ele);
-
                                     });
-
+                                    leads = api.getViewCache("addon").filterLeadByFlag(leads);
                                     callback({ "data": leads });
                                     $(".js-overlay").remove();
                                 });
@@ -293,7 +292,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                         $("#lbl_count").html(display.length);
                     }
                 });
-
+                //oTable.column(10).search("Company Lead").draw();
                 api.getViewCache("addon").sortDefault(oTable);
                 api.getViewCache("addon").hideLeadTableColumns(hideAgentColumn, oTable);
 
@@ -381,6 +380,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                         oTable.column(8).search((tagVal) ? "," + tagVal + "," : "").draw();
                     }
                 });
+
 
                 $("#Reset").on('click', function () {
 

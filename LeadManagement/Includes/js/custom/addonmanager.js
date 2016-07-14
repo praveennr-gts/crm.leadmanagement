@@ -62,6 +62,9 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
 
             init: function (options) {
             },
+            filterLeadByFlag: function (leads) {
+                return leads;
+            },
             setDefaultFilterByLeadType: function () {
             },
             sortDefault: function (oTable) {

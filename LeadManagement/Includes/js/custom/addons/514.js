@@ -2,8 +2,15 @@
     var dashboardview = {};
     var contactmanagerview = {};
     var listingdetailview = {};
+    var leadmanagerview = {};
+    leadmanagerview.filterLeadByFlag = function (leads) {
+        if (api.getUserRecordType() != "Virtual") return leads;
+        return leads.filter(function(lead) {
+            return lead["Flag"] == ",Company Lead,";
+        });
+    };
     listingdetailview.getPropertyWebsiteSettings = function () {
-        
+
         console.log(api.getUserRecordType());
         return (api.getUserRecordType() == "Virtual");
     };
@@ -65,10 +72,12 @@
             }
         });
     };
-    //END DASHBOARD
+
+
     return {
         dashboardview: dashboardview,
         contactmanagerview: contactmanagerview,
-        listingdetailview: listingdetailview
+        listingdetailview: listingdetailview,
+        leadmanagerview: leadmanagerview
     };
 });
