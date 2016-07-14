@@ -102,6 +102,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                             api.setViewCache("totalListingCount", response.Data.totalListingCount);
                             console.log("total count" + api.getViewCache("totalListingCount"));
                             if (overlay) overlay.remove();
+                            api.setViewCache("listingsResult", result);
                             loadCallback(result, callback);
                         }
                     };
@@ -189,11 +190,11 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             $("#myListings table").DataTable().order([8, 'desc']).draw();
             UIManager.formatView(this);
 
-           
+
             //myListings.column(n).visible(false);
-           
+
             api.getViewCache("addon").hideActionColumn(options["id"], 9, myListings);
-            
+
             var onResize = function () { UIManager.resizeTables(myListings, [1, 4, 5, 6, 7, 8]); };
             $(window).bind("resize", onResize);
 
@@ -320,21 +321,13 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             /*var listingTemplateSections = [{ Key: "Listings", Value: "Listings", Type: PipelineTypeEnum.ACTIVE },
 
             { Key: "Open House", Value: "OpenHouse", Type: PipelineTypeEnum.ACTIVE },
-            { Key: "Price Updated", Value: "PriceUpdated", Type: PipelineTypeEnum.ACTIVE },
-            { Key: "Just Listed", Value: "JustListed", Type: PipelineTypeEnum.ACTIVE },
-            { Key: "For Rent", Value: "ForRent", Type: PipelineTypeEnum.ACTIVE },
-            { Key: "Status Update: ACS", Value: "StatusUpdateACS", Type: PipelineTypeEnum.ACTIVE },
-            { Key: "Status Update: Pending", Value: "StatusUpdatePending", Type: PipelineTypeEnum.ACTIVE },
-            { Key: "Featured", Value: "Featured", Type: PipelineTypeEnum.ACTIVE },
-            { Key: "First Open", Value: "FirstOpen", Type: PipelineTypeEnum.ACTIVE },
-            { Key: "Back On Market", Value: "BackOnMarket", Type: PipelineTypeEnum.ACTIVE },
-            { Key: "Sold", Value: "Sold", Type: PipelineTypeEnum.OFFLINE }
+            ...
             ];*/
 
             var listingTemplateSections = api.getViewCache("listingTemplateSections");
-            
-            var showListingTemplateSections = function (templateSection, reload) {
-                
+
+            var showListingTemplateSections = function (templateSection, reload, listingSectionsLookup) {
+
                 var selected = $("[name=Template]").find("option:selected");
                 sections = selected.data("sections") || "Listings";
                 var selectedTemplateSections = [];
@@ -345,24 +338,36 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                     });
                 }
                 $(".listingSection > option").hide();
-
+                var temp = [];
                 $.each(listingTemplateSections, function (i, templateS) {
                     var section = templateS.Value;
                     if ($.inArray(section, sections.split(",")) > -1) {
                         $(".listingSection option[value='" + section + "']").show();
+                        temp.push(section);
                         $.uniform.update();
                     }
                 });
+
                 if (templateSection) {
                     $("#templateListings > tbody .listingSection").last().val(templateSection.val());
                     $.uniform.update();
                 }
-                if(reload) {
-                    $(".listingSection").val(selectedTemplateSections[0].Value);
+
+                if (reload) {
+                    if (listingSectionsLookup) {
+                        for (var key in listingSectionsLookup) {
+                            if ($.inArray(listingSectionsLookup[key], temp) == -1) {
+                                $(".listingSection[data-idlisting='" + key + "']").val(selectedTemplateSections[0].Value);
+                            }
+                        }
+                        $(".listingSection").last().val(selectedTemplateSections[0].Value);
+                    } else {
+                        $(".listingSection").val(selectedTemplateSections[0].Value);
+                    }
                     $.uniform.update();
                 }
-                
-               
+
+
             };
 
             var getids = function () {
@@ -415,15 +420,15 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                         if (data.Status) {
                             var listing = data.Data.listing;
                             //TODO - QUESTION: now we allow duplicates because the same listing can end up in different sections?
-                            
+
                             $("#templateListings > tbody").append(renderListingEle(listing));
                             if (templateSection) {
                                 showListingTemplateSections(templateSection, false);
-                            }else {
+                            } else {
                                 showListingTemplateSections(null, true);
                             }
                             $(".uniform").uniform();
-                           
+
                         } else {
                             $("#mls").val('');
                         }
@@ -431,6 +436,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
 
 
                 });
+
             };
 
             api.getTemplates({ Type: EmailTemplateTypeEnum.LISTINGS }, function (response) {
@@ -450,20 +456,34 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                                     setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: message.Data }); }, 700);
                                 }
                             });
-                        });
+                        }, true);
+
                     modal.find("#templateListings > tbody").html("");
+
                     if (api.getViewCache("selectedListingIds").length) {
                         $.each(api.getViewCache("selectedListingIds"), function (ind, id) {
-                            api.getListing({ idlisting: id }, function (data) {
-                                if (data.Status) {
-                                    var listing = data.Data.listing;
-                                    $("#templateListings > tbody").append(renderListingEle(listing));
-                                    $(".uniform").uniform();
-                                    showListingTemplateSections(null, true);
-                                }
+                            var listing = api.getViewCache("listingsResult").filter(function(ele) {
+                                return ele["IdListing"] == id;
                             });
+                            if(listing.length==0) {
+                                api.getListing({ idlisting: id }, function (data) {
+                                    if (data.Status) {
+                                        listing = data.Data.listing;
+                                        $("#templateListings > tbody").append(renderListingEle(listing));
+                                        $(".uniform").uniform();
+                                        showListingTemplateSections(null, true);
+                                    }
+                                }); 
+                            }else {
+                                $("#templateListings > tbody").append(renderListingEle(listing[0]));
+                                $(".uniform").uniform();
+                                showListingTemplateSections(null, true);
+                            }
+                            
                         });
 
+                    } else {
+                        showListingTemplateSections(null, true);
                     }
 
                     if (!modal.loaded) {
@@ -471,8 +491,21 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                             $("#Template").validationEngine('hide');
                             var selected = $(this).find("option:selected");
                             modal.find("[name='Name']").val(selected.text() + " - " + getTodayDate());
-                            showListingTemplateSections(null, true);
-                            
+                            var associatedListingTemplateLookup = null;
+
+                            //if we select template and listings are selected we pass lookup for the listings-template association that already was choosen
+                            if (selected.data("sections") != "" && $("#templateListings > tbody .listingSection").length > 0) {
+                                associatedListingTemplateLookup = {};
+                                $.each($(".listingSection"), function (i, s) {
+                                    if ($(s).data("idlisting")) {
+                                        associatedListingTemplateLookup[$(s).data("idlisting")] = $(s).val();
+                                    }
+                                });
+                                showListingTemplateSections(null, true, associatedListingTemplateLookup);
+                            } else {
+                                showListingTemplateSections(null, true, null);
+                            }
+
                         });
                         modal.on("click", ".btn-add-listing", function () {
                             var section = $("#addNewListing .listingSection").find("option:selected");

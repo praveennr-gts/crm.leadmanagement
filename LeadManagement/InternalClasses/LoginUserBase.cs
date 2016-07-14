@@ -3046,16 +3046,9 @@ namespace Gabriels.CRM.LeadManagement
                         
                         #region AddLeadListingAssociation
                         case PageAction.AddLeadListingAssociation:
-                        Lead lead = GetLead(Parameters.GetInt("IdLead"));
-                        status = LeadController.AddLeadListingAssociation(this.Website.IdWebsite, 
-                            this.IdAccount,
-                            lead.Name,
-                            lead.Email,
-                            lead.Phone,
+                        status = LeadController.AddLeadListingAssociation(Parameters.GetInt("IdLead"), 
                             Parameters.GetString("message"),
-                            UserType == UserType.Broker ? null : IdUser, //Ask Brian what value should we use for contactIdAgent
                             Parameters.GetString("IdListing"),
-                            lead.IdUser,
                             Parameters.GetString("title"),
                             Parameters.GetString("PropertyThumbnail"),
                             Parameters.GetString("Channel")
