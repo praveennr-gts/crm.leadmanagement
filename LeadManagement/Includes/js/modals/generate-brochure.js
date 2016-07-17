@@ -1190,7 +1190,13 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         if (numberOfWords > wordLimit) {
             for (i = 0; i < wordLimit; i++)
                 finalText = finalText + " " + text3[i] + " ";
-            return finalText + "...";
+             var me = this;
+            if(me.currentTemplateId == "230"){
+                return finalText + ".";
+            }
+            else{
+                return finalText + "...";
+            }
         } else
             return textToLimit;
     };
@@ -1739,7 +1745,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
         //this is available for template 013 for now but it can be used for other templates as well
         //refactor in order to avoid specifying template name
-        if (id== "000" || id == "013" || id == "012" || id == "014" || id == "016" || id == "019" || id == "020" || id == "022" || id == "023" || id == "024" || id == "219" || id == "213" || id == "221" || id == "223" || id == "224") {
+        if (id== "000" || id == "013" || id == "012" || id == "014" || id == "016" || id == "019" || id == "020" || id == "022" || id == "023" || id == "024" || id == "219" || id == "213" || id == "221" || id == "223" || id == "224" || id == "225" || id == "226" || id == "227" || id == "228" || id == "229" || id == "230") {
             var template;
             $.ajax({
                 url: "/includes/js/templates/components/" + id + ".txt?v=2.0.1",
