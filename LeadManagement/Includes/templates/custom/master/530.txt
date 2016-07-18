@@ -143,6 +143,11 @@
                         My Listings
                     </a>
                 </li>
+                 <li>
+                    <a  data-ref="recentlysoldlistingmanager" data-id="RecentlySoldListings">
+                       Recently Sold
+                    </a>
+                </li>
                 <li>
                     <a data-ref="listingmanager">
                         Active Listings

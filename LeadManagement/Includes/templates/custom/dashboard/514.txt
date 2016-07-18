@@ -89,7 +89,7 @@
                                     </li>
                                     <li>&nbsp;</li>                                
                                     <li>
-                                        <a href="http://onlineoffice.bhhsnj.com/ListHubPassThroughHandler.c" target="_blank">ListHub</a> 										
+                                        <a href="/ListHub" target="_blank">ListHub</a> 										
                                     </li>
                                     <li>
                                         <a href="/Xpressdocs" target="_blank">Xpressdocs</a>

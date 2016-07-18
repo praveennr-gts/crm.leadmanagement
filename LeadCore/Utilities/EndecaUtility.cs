@@ -674,7 +674,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
             }
             if(IncludeRecentSales)
             {
-                eqlRecordType = "(RecordType=\"L\" or RecordType=\"R\")";
+                eqlRecordType = "RecordType=\"R\"";
             }
             ENEQuery eneQuery = new ENEQuery
             {

@@ -98,7 +98,7 @@ namespace LeadManagement.Includes.ajax
                         Int64 totalListingCount = 0;
                         if (type == 1) //active listing
                         {
-                            KeyValuePair<Int64, List<Listing>> listingWithCount = curLoginUser.GetFilteredListings(ActionParameters, true);
+                            KeyValuePair<Int64, List<Listing>> listingWithCount = curLoginUser.GetFilteredListings(ActionParameters, ListingFilterType.AgentListings);
                             
                             mylistings = listingWithCount.Value;
                             totalListingCount = listingWithCount.Key;
@@ -111,7 +111,7 @@ namespace LeadManagement.Includes.ajax
                         }else if(type==4)
                         {
                             //offline listings?
-                            KeyValuePair<Int64, List<Listing>> offlinelistingsResult = curLoginUser.GetFilteredListings(ActionParameters, true, Pipeline: Pipeline.OfflineListings);
+                            KeyValuePair<Int64, List<Listing>> offlinelistingsResult = curLoginUser.GetFilteredListings(ActionParameters, ListingFilterType.AgentListings, Pipeline.OfflineListings);
                             totalListingCount = offlinelistingsResult.Key;
                             mylistings = offlinelistingsResult.Value;
 
@@ -133,7 +133,7 @@ namespace LeadManagement.Includes.ajax
                         Int64 totalListingCount = 0;
                         if (type == 1) //active listing
                         {
-                            KeyValuePair<Int64, List<Listing>> listingWithCount = curLoginUser.GetFilteredListings(ActionParameters, false, true);
+                            KeyValuePair<Int64, List<Listing>> listingWithCount = curLoginUser.GetFilteredListings(ActionParameters, ListingFilterType.CompanyListings);
                             
                             mylistings = listingWithCount.Value;
                             totalListingCount = listingWithCount.Key;
@@ -155,7 +155,27 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-                    
+                #region ViewRecentlySoldListings
+                case PageAction.ViewRecentlySoldListings:
+                    {
+                        Int64 totalListingCount = 0;
+                        
+                        KeyValuePair<Int64, List<Listing>> listingWithCount = curLoginUser.GetFilteredListings(ActionParameters, ListingFilterType.AgentRecentSalesListings);
+
+                        List<Listing> recentSales = listingWithCount.Value;
+                        totalListingCount = listingWithCount.Key;
+
+                        foreach (Listing listing in recentSales)
+                        {
+                            listing.CommentsLong = "";
+                        }
+
+
+                        result = new ProcessActionResult { Status = true, Data = new { totalListingCount = totalListingCount, listings = recentSales.ToArray() } };
+                        returnValue = LeadManagementHelper.Serialize(result);
+                        break;
+                    }
+                #endregion
                 #region PocketListingDetail
                 case PageAction.PocketListingDetail:
                     {

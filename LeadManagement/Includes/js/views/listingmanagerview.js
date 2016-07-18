@@ -15,7 +15,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                 api.setViewCache("selectedMLSListings", []);
                 api.setViewCache("agentListings", (options["id"] == "AgentListings"));
                 api.setViewCache("companyListings", (options["id"] == "CompanyListings"));
-
+                api.setViewCache("recentlySoldListings", (options["id"] == "RecentlySoldListings"));
                 me.filter = null;
                 me.wizardDripEmail = null;
                 me.render(options);
@@ -65,7 +65,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             var enableXcelerateConnect = options.enableXcelerateConnect && !adminMode;
 
             options = $.extend({}, options, {
-                agentListings: api.getViewCache("agentListings"),
+                agentListings: api.getViewCache("agentListings") || api.getViewCache("recentlySoldListings"),
                 companyListings: api.getViewCache("companyListings"),
                 enableXcelerateConnect: enableXcelerateConnect
             });
@@ -110,6 +110,9 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
 
                     if (options["id"] == "AgentListings") {
                         api.getMyListings(filters, listingsCallback);
+                    }
+                    else if (options["id"] == "RecentlySoldListings") {
+                        api.getRecentSalesListings(filters, listingsCallback);
                     }
                     else if (options["id"] == "CompanyListings") {
                         api.getCompanyListings(filters, listingsCallback);
@@ -462,10 +465,10 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
 
                     if (api.getViewCache("selectedListingIds").length) {
                         $.each(api.getViewCache("selectedListingIds"), function (ind, id) {
-                            var listing = api.getViewCache("listingsResult").filter(function(ele) {
+                            var listing = api.getViewCache("listingsResult").filter(function (ele) {
                                 return ele["IdListing"] == id;
                             });
-                            if(listing.length==0) {
+                            if (listing.length == 0) {
                                 api.getListing({ idlisting: id }, function (data) {
                                     if (data.Status) {
                                         listing = data.Data.listing;
@@ -473,13 +476,13 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                                         $(".uniform").uniform();
                                         showListingTemplateSections(null, true);
                                     }
-                                }); 
-                            }else {
+                                });
+                            } else {
                                 $("#templateListings > tbody").append(renderListingEle(listing[0]));
                                 $(".uniform").uniform();
                                 showListingTemplateSections(null, true);
                             }
-                            
+
                         });
 
                     } else {

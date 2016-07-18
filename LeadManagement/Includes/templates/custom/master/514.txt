@@ -31,7 +31,8 @@
                     <a id="Messages" class="tip active" title="Message Center" ><i class="icon-comments-alt"></i></a>
                     <span class="badge badge-cyan"></span>
                 </li>
-                {{/enableMessageCenter}}
+                {{/enableMessageCenter}}doc
+
                 <li class="calendars">
                     <a id="Calendars" class="tip active" title="Calendar" data-ref="calendarmanager"><i class="icon-calendar"></i></a>
                     <span class="badge badge-cyan"></span>
@@ -146,6 +147,11 @@
                 <li>
                     <a  data-ref="mylistingmanager" data-id="AgentListings" >
                         My Listings
+                    </a>
+                </li>
+                 <li>
+                    <a  data-ref="recentlysoldlistingmanager" data-id="RecentlySoldListings">
+                       Recently Sold
                     </a>
                 </li>
                 <li>

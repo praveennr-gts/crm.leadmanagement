@@ -280,10 +280,14 @@
         AddDripMarketingCampaignRecipients,
         DeleteContacts,
         GetCustomerPaymentProfiles,
-        CreatePropertyDomain
+        CreatePropertyDomain,
+        ViewRecentlySoldListings
     }
 
-    
+    public enum ListingFilterType
+    {
+        CompanyListings, AgentListings, AgentRecentSalesListings, All
+    }
 
 
 

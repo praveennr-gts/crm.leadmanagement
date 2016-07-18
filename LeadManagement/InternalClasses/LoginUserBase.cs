@@ -1030,12 +1030,11 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         public KeyValuePair<Int64, List<Listing>> GetFilteredListings(ActionParams Parameters, 
-            bool ShowLoginUserListingsOnly = false, 
-            bool ShowCompanyListingsOnly = false, 
-            Pipeline Pipeline = Pipeline.ActiveListings)
+           ListingFilterType filterType = ListingFilterType.All, 
+           Pipeline Pipeline = Pipeline.ActiveListings)
         {
             bool usePriceLocal = Configuration.GetBool("enableLocalCurrency");
-            if(ShowLoginUserListingsOnly)
+            if (filterType == ListingFilterType.AgentListings)
             {
                 return ListingController.GetFilteredListings(this.IdAccount, 
                     this.IdAccountGroup, 
@@ -1043,11 +1042,23 @@ namespace Gabriels.CRM.LeadManagement
                     Parameters,
                     UserType == UserType.Agent ? IdUser : null, 
                     (UserType == UserType.Broker),
-                    IncludeRecentSales: true,
+                    IncludeRecentSales: false,
                     UsePriceLocal: usePriceLocal, 
                     Pipeline: Pipeline);
             }
-            if (ShowCompanyListingsOnly)
+            if (filterType == ListingFilterType.AgentRecentSalesListings)
+            {
+                return ListingController.GetFilteredListings(this.IdAccount,
+                    this.IdAccountGroup,
+                    this.Website,
+                    Parameters,
+                    UserType == UserType.Agent ? IdUser : null,
+                    (UserType == UserType.Broker),
+                    IncludeRecentSales: true,
+                    UsePriceLocal: usePriceLocal,
+                    Pipeline: Pipeline);
+            }
+            if (filterType == ListingFilterType.CompanyListings)
             {
                 return ListingController.GetFilteredListings(this.IdAccount, this.IdAccountGroup, this.Website, Parameters, null, true, UsePriceLocal: usePriceLocal, Pipeline: Pipeline);
             }
