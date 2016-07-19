@@ -15,7 +15,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                 api.setViewCache("selectedMLSListings", []);
                 api.setViewCache("agentListings", (options["id"] == "AgentListings"));
                 api.setViewCache("companyListings", (options["id"] == "CompanyListings"));
-                api.setViewCache("recentlySoldListings", (options["id"] == "RecentlySoldListings"));
+                api.setViewCache("soldListings", (options["id"] == "SoldListings"));
                 me.filter = null;
                 me.wizardDripEmail = null;
                 me.render(options);
@@ -65,7 +65,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             var enableXcelerateConnect = options.enableXcelerateConnect && !adminMode;
 
             options = $.extend({}, options, {
-                agentListings: api.getViewCache("agentListings") || api.getViewCache("recentlySoldListings"),
+                agentListings: api.getViewCache("agentListings") || api.getViewCache("soldListings"),
                 companyListings: api.getViewCache("companyListings"),
                 enableXcelerateConnect: enableXcelerateConnect
             });
@@ -111,8 +111,8 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                     if (options["id"] == "AgentListings") {
                         api.getMyListings(filters, listingsCallback);
                     }
-                    else if (options["id"] == "RecentlySoldListings") {
-                        api.getRecentSalesListings(filters, listingsCallback);
+                    else if (options["id"] == "SoldListings") {
+                        api.getSoldListings(filters, listingsCallback);
                     }
                     else if (options["id"] == "CompanyListings") {
                         api.getCompanyListings(filters, listingsCallback);

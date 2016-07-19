@@ -614,14 +614,14 @@ define(['config'], function (config) {
             callback(data);
         }));
     };
-    api.getRecentSalesListings = function (formData, callback) {
+    api.getSoldListings = function (formData, callback) {
         var params = $.extend({}, { type: ListingTypeEnum.ACTIVE }, formData);
-        if (api.getViewCache("getRecentSalesListings")) {
-            api.getViewCache("getRecentSalesListings").abort();
+        if (api.getViewCache("getSoldListings")) {
+            api.getViewCache("getSoldListings").abort();
         }
-        api.setViewCache("getRecentSalesListings", apiRequest("/ajax/listings.aspx", "ViewRecentlySoldListings", params,
+        api.setViewCache("getSoldListings", apiRequest("/ajax/listings.aspx", "ViewSoldListings", params,
         function _callback(data) {
-            api.setViewCache("getRecentSalesListings", null);
+            api.setViewCache("getSoldListings", null);
             callback(data);
         }));
     };

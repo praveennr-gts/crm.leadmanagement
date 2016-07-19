@@ -281,12 +281,12 @@
         DeleteContacts,
         GetCustomerPaymentProfiles,
         CreatePropertyDomain,
-        ViewRecentlySoldListings
+        ViewSoldListings
     }
 
     public enum ListingFilterType
     {
-        CompanyListings, AgentListings, AgentRecentSalesListings, All
+        CompanyListings, AgentListings, AgentSoldListings, All
     }
 
 

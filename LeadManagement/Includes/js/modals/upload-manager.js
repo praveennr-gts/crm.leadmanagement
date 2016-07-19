@@ -38,19 +38,18 @@
                         var typesPrompt = "* Only image/jpeg, image/jpg, image/gif, image/png";
 
                         if (fileManagerDefaults.IdFileType == FileTypeEnum.DOCUMENT) {
-                            types = ['image/jpeg', 'image/jpg', 'image/gif', 'image/png', 'image/bmp', 'application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/msword', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/vnd.ms-excel'];
+                            types = ['image/jpeg', 'image/jpg', 'image/gif', 'image/png', 'image/bmp', 'application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/msword', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel'];
                             typesPrompt = "* Only image/jpeg, image/jpg, image/gif, image/bmp, application/pdf, application/msword and application/excel files are allowed";
                         }
                         var isMac = (navigator.platform.toLowerCase().indexOf('mac') != -1);
                         //TODO: more types? 
                         $.each(e.target.files, function (key, value) {
                             var isInvalidType = ($.inArray(value.type, types) == -1);
-                            
                             //add additional checks for Mac
                             if (isMac && !isInvalidType) { //&& value.type == "binary/octet-stream" ?? 
                                 var extension = (/[.]/.exec(value.name)) ? /[^.]+$/.exec(value.name) : undefined;
                                 if (extension) {
-                                    isInvalidType = ($.inArray(extension[0], ['txt', 'jpeg', 'jpg', 'gif', 'png', 'bmp', 'pdf', 'doc', 'docx']) == -1);
+                                    isInvalidType = ($.inArray(extension[0], ['txt', 'jpeg', 'jpg', 'gif', 'png', 'bmp', 'pdf', 'doc', 'docx', 'xlsx','xls','csv' ]) == -1);
                                 }
                             }
 
@@ -73,17 +72,17 @@
 
         var getFiles = function (callback) {
             api.getPublicFiles({ IdFileType: fileManagerDefaults.IdFileType }, function (data) {
-                
+
                 if (callback)
                     callback(data);
             });
         };
 
         this.getFiles = getFiles;
-        
+
         //TODO: BRIAN - this is something we need to discuss as we have it two files - i think we need to move it to uimanager 
         //TODO: or even global and pass callback to that function....
-        
+
         UIManager.bindMessageEvents(fileManagerDefaults.IdFileType, function (message) {
             if (message.status) {
                 Growl.success({ title: message.title, text: message.text });
@@ -94,8 +93,8 @@
                 Growl.error({ title: message.title, text: message.text });
             }
         });
-        
-       
+
+
 
 
     };

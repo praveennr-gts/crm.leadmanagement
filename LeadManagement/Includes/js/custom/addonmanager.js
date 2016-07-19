@@ -210,7 +210,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                 return (isAdmin || isListingAgent) && config.enablePropertyWebsite;
             },
             getPropertyDomainSettings: function () {
-                return false;
+                return true;
             },
             overridePrintBrochureSettings: function (isAdmin) {
                 return false;

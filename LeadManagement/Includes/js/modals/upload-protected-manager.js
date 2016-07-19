@@ -57,7 +57,7 @@
                             if (isMac && isInvalidType) { //&& value.type == "binary/octet-stream" ?? 
                                 var extension = (/[.]/.exec(value.name)) ? /[^.]+$/.exec(value.name) : undefined;
                                 if (extension) {
-                                    isInvalidType = ($.inArray(extension[0], ['txt', 'jpeg', 'jpg', 'gif', 'png', 'bmp', 'pdf', 'doc', 'docx']) == -1);
+                                    isInvalidType = ($.inArray(extension[0], ['txt', 'jpeg', 'jpg', 'gif', 'png', 'bmp', 'pdf', 'doc', 'docx', 'xlsx', 'xls', 'csv']) == -1);
                                 }
                             }
 

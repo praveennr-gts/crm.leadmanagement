@@ -145,8 +145,8 @@
                     </a>
                 </li>
                 <li>
-                <a  data-ref="recentlysoldlistingmanager" data-id="RecentlySoldListings">
-                    Recently Sold
+                <a  data-ref="soldlistingmanager" data-id="SoldListings">
+                    Sold Listings
                 </a>
                 </li>
                 <li>

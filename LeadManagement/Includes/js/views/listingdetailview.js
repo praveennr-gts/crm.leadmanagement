@@ -1298,6 +1298,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             var appendRecordLookup = $.proxy(this.appendRecordLookup, this);
             api.getPropertyWebsite({ idlisting: idListing }, function (response) {
                 //if (response.Status) {
+                console.log(response);
                 var siteData = response.Data.propertyWebsite;
                 var themes = response.Data.themes;
                 var enableThemes = false;

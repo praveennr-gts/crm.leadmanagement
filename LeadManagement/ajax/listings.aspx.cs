@@ -155,23 +155,23 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-                #region ViewRecentlySoldListings
-                case PageAction.ViewRecentlySoldListings:
+                #region ViewSoldListings
+                case PageAction.ViewSoldListings:
                     {
                         Int64 totalListingCount = 0;
                         
-                        KeyValuePair<Int64, List<Listing>> listingWithCount = curLoginUser.GetFilteredListings(ActionParameters, ListingFilterType.AgentRecentSalesListings);
+                        KeyValuePair<Int64, List<Listing>> listingWithCount = curLoginUser.GetFilteredListings(ActionParameters, ListingFilterType.AgentSoldListings);
 
-                        List<Listing> recentSales = listingWithCount.Value;
+                        List<Listing> soldListings = listingWithCount.Value;
                         totalListingCount = listingWithCount.Key;
 
-                        foreach (Listing listing in recentSales)
+                        foreach (Listing listing in soldListings)
                         {
                             listing.CommentsLong = "";
                         }
 
 
-                        result = new ProcessActionResult { Status = true, Data = new { totalListingCount = totalListingCount, listings = recentSales.ToArray() } };
+                        result = new ProcessActionResult { Status = true, Data = new { totalListingCount = totalListingCount, listings = soldListings.ToArray() } };
                         returnValue = LeadManagementHelper.Serialize(result);
                         break;
                     }

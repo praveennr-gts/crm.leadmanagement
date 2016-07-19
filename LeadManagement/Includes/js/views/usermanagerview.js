@@ -100,7 +100,8 @@
         },
         userblog: function (e) {
             var agentName = $(e.currentTarget).data("name");
-            console.log(agentName);
+            api.getAgentBlogByIdAgent()
+
             var modal = UIManager.loadModal('modal-agent-blog', { title: "Agent Blog", name: agentName }, {name:agentName},
                         function (formData, modalComplete) {
                         }

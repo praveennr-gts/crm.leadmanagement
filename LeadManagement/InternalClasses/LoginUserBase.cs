@@ -1046,7 +1046,7 @@ namespace Gabriels.CRM.LeadManagement
                     UsePriceLocal: usePriceLocal, 
                     Pipeline: Pipeline);
             }
-            if (filterType == ListingFilterType.AgentRecentSalesListings)
+            if (filterType == ListingFilterType.AgentSoldListings)
             {
                 return ListingController.GetFilteredListings(this.IdAccount,
                     this.IdAccountGroup,
