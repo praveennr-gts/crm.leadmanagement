@@ -6,10 +6,22 @@
             <h6 class="modal-title">{{title}}</h6>
           </div>
           <div class="modal-body">
-          <div data-status="NO_SITE" class="website-status">
-              No agent blog is created for {{name}}.
-              Please click Create to create blog.
-          </div>
+                  <div data-status="NO_BLOG" class="blog-status">
+                      No agent blog is created for {{name}}.
+                      Please click Create to create blog.
+                  </div>
+                <div data-status="IN_PROGRESS" class="blog-status">
+                    Agent Blog Setup In Progress <i class='icon-spinner icon-spin'></i>
+                </div>
+                <div data-status="ERROR" class="blog-status">
+                    ERROR!
+                </div>
+                <div data-status="SITE" class="blog-status form-group">
+                    <div>
+                        <label>Agent Blog:</label>
+                        <a name="AgentBlogUrl" target="_blank" style="color:#3d94c0; text-decoration:underline"></a>
+                    </div>
+                </div>
           </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-blue btn-submit btn-create" data-submittype="create">Create</button>

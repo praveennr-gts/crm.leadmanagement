@@ -1115,6 +1115,16 @@ define(['config'], function (config) {
     //--------------------------------END STATISTICS----------------------------------------
 
     //--------------------------------USER-FILES, CONTEXT, USERDATA-------------------------
+    api.getAgentBlog = function(formData, callback) {
+        var params = $.extend({ }, formData);
+        apiRequest("/ajax/user.aspx", "GetAgentBlog", params, callback);
+    };
+    
+    api.createAgentBlog = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/user.aspx", "CreateAgentBlog", params, callback);
+    };
+    
     api.getAllMessages = function (showAll) {
         showAll = showAll || false;
         if (userDetail.UserType != "Broker") return;
@@ -1258,7 +1268,7 @@ define(['config'], function (config) {
                     cache.Agents = result.Data.agents;
                 }
             }, true);
-        } 
+        }
         return cache.Agents;
     };
     api.getAgents = function (callback) {
@@ -1507,15 +1517,15 @@ define(['config'], function (config) {
         }
         return null;
     };
-//    api.getSessionDataSignature = function (k) {
-//        var data = api.loadSessionData(k);
-//        if (data) {
+    //    api.getSessionDataSignature = function (k) {
+    //        var data = api.loadSessionData(k);
+    //        if (data) {
 
-//            return data["Signature"] || null;
-//        }
-//        return null;
+    //            return data["Signature"] || null;
+    //        }
+    //        return null;
 
-//    };
+    //    };
     //--------------------------------END SESSION STORAGE----------------------------------
 
     //--------------------------------LOCAL STORAGE----------------------------------------

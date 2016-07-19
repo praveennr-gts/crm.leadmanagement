@@ -61,7 +61,12 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Overrides
+        public override AgentBlog GetAgentBlog(int Id)
+        {
+            //should we check if id is under the broker account?
 
+            return GetAgentBlogById(Id);
+        }
         public override List<Lead> GetLeads(int Mode, string IdLeads, string IdAgent)
         {
             if(string.IsNullOrEmpty(IdAgent))

@@ -8,6 +8,12 @@
         MassEmail = 1000
     }
 
+    public enum SSOProvider
+    {
+        ToolkitCMA=10, XpressDocs = 20,  Default=0
+ 
+    }
+
     public enum ValidationStatus
     {   Unread = 0,
         Opened = 1,
@@ -281,7 +287,9 @@
         DeleteContacts,
         GetCustomerPaymentProfiles,
         CreatePropertyDomain,
-        ViewSoldListings
+        ViewSoldListings,
+        CreateAgentBlog,
+        GetAgentBlog
     }
 
     public enum ListingFilterType

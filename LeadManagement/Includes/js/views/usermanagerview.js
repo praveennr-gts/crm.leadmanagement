@@ -100,13 +100,63 @@
         },
         userblog: function (e) {
             var agentName = $(e.currentTarget).data("name");
-            api.getAgentBlogByIdAgent()
+            var iduser = $(e.currentTarget).closest("ul").data("id");
+            var modal = { };
+            console.log(iduser);
+            var showBlogStatusSection = function (blogData, message) {
+                modal.find(".blog-status").each(function () {
+                    $(this).hide();
+                });
+                var processStatus = blogData.ProcessStatus;
 
-            var modal = UIManager.loadModal('modal-agent-blog', { title: "Agent Blog", name: agentName }, {name:agentName},
-                        function (formData, modalComplete) {
+                modal.find(".btn-create").hide();
+                switch (processStatus) {
+                    case -10:
+                        {
+                            modal.find("div[data-status='NO_BLOG']").show();
+                            modal.find(".btn-create").show();
+                            break;
                         }
-                        , true);
-            modal.modal("show");
+                    case -1:
+                        {
+                            modal.find("div[data-status='ERROR']").show();
+                            break;
+                        }
+                    case 0:
+                    case 2:
+                        {
+                            modal.find("div[data-status='IN_PROGRESS']").show();
+                            break;
+                        }
+                    case 1:
+                        {
+
+                            var agentBlogUrl = modal.find("a[name='AgentBlogUrl']").first();
+                            agentBlogUrl.attr("href", "http://" + blogData.AgentBlogUrl);
+                            agentBlogUrl.text(blogData.AgentBlogUrl);
+                            modal.find("[name='Username']").text(blogData.Username);
+                            modal.find("[name='Password']").text(blogData.Password);
+
+                            modal.find("div[data-status='SITE']").show();
+                            modal.find(".btn-create").show();
+                            break;
+                        }
+                }
+            };
+
+            api.getAgentBlog({ IdAppUser: iduser }, function (response) {
+                var blogData = response.Data.agentBlog;
+                modal = UIManager.loadModal('modal-agent-blog', { title: "Agent Blog", name: agentName }, { name: agentName },
+                function (formData, modalComplete) {
+                    var params = { IdAppUser: iduser }; //parameters here are authentication token? 
+                    showBlogStatusSection({ ProcessStatus: 0 });
+                    api.createAgentBlog(params, function (data) {
+                        showBlogStatusSection(data.Data.agentBlog, data.Data.Message);
+                    });
+                }, true);
+                showBlogStatusSection(blogData);
+                modal.modal("show");
+            });
         },
         addUser: function (e) {
             var myTable = $("#myUsers table").DataTable();

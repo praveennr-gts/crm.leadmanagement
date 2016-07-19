@@ -166,7 +166,7 @@ namespace Gabriels.CRM.LeadManagement
         CustomWidgetConfig GetCustomWidgetByIdWidgetTemplate(int IdCustomWidgetTemplate);
         CampaignReciepientGroups GetMassEmailReciepientGroups(int GetInt);
 
-        SsoCredentials GetSSOLoginCredentials();
+        SsoCredentials GetSSOLoginCredentials(SSOProvider SsoProvider);
 
         List<RecommendedListing> GetRecommendedListings(string RecommendedLeadToken);
 
@@ -197,6 +197,10 @@ namespace Gabriels.CRM.LeadManagement
         List<KeyValuePair<int, string>> GetPropertyWebsiteThemes();
 
         DripMarketingWorkflow GetDripMarketingWorkflowById(int IDDripMarketingWorkflow);
+
+        AgentBlog GetAgentBlog(int IdAppUser);
+
+        bool AppendAgentBlogLog(string IdAgent, string WebsiteUrl, string Username, string Password);
     }
 
     

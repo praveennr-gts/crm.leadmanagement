@@ -103,6 +103,12 @@ namespace Gabriels.CRM.LeadManagement
             }
             return lead;
         }
+
+        public override AgentBlog GetAgentBlog(int Id)
+        {
+            //should agent be able to get his own agent blog?
+            return GetAgentBlogById(this.IdAppUser);
+        }
         #endregion
 
     }

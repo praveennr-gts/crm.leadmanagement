@@ -1118,6 +1118,7 @@
       <DependentUpon>Impersonate.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="InternalClasses\AgentBlog.cs" />
     <Compile Include="InternalClasses\AgentInfo.cs" />
     <Compile Include="InternalClasses\AppUserInfo.cs" />
     <Compile Include="InternalClasses\CalendarController.cs" />

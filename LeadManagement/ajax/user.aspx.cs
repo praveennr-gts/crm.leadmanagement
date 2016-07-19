@@ -262,6 +262,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+                #region SendFeedback
                 case PageAction.SendFeedback:
                     {
                         if (!String.IsNullOrEmpty(ActionParameters.GetString("comments")))
@@ -307,12 +308,16 @@ namespace LeadManagement.Includes.ajax
                         break;
 
                     }
+                #endregion
+                #region GetCustomerDocumentTypes
                 case PageAction.GetCustomerDocumentTypes:
                     {
                         List<KeyValuePair<string, int>> types = curLoginUser.GetCustomerDocumentTypes();
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = true, Data = new { customerDocumentTypes = types.ToArray() } });
                         break;
                     }
+                #endregion
+                #region GetUserAdminSSOLoginToken
                 case PageAction.GetUserAdminSSOLoginToken:
                     {
                         string section = ActionParameters.GetString("section");
@@ -406,9 +411,94 @@ namespace LeadManagement.Includes.ajax
                         }
                         
                         break;
-                        
+
                     }
-                    
+                #endregion
+
+                #region AgentBlog
+                case PageAction.CreateAgentBlog:
+                    {
+                        int idAppUser = ActionParameters.GetInt("IdAppUser");
+                        AgentBlog agentBlog = curLoginUser.GetAgentBlog(idAppUser);
+                        if(agentBlog.ProcessStatus==1)
+                        {
+                            returnValue =
+                                LeadManagementHelper.Serialize(new ProcessActionResult
+                                                                   {
+                                                                       Data = new {agentBlog = agentBlog.ToAgentBlogWrapper()},
+                                                                       Message = "",
+                                                                       Status = true
+                                                                   });
+                        }
+                        else if(agentBlog.ProcessStatus == -10)
+                        {
+                            //TODO: I need token by idAppUser
+                            string serviceUrl = "http://172.20.3.55:13000/GenerateAgentBlog?token=" + agentBlog.AuthenticationToken;
+
+                            HttpWebRequest httpWReq = (HttpWebRequest)WebRequest.Create(serviceUrl);
+                            httpWReq.Timeout = 300000;
+                            httpWReq.Method = "GET";
+                            try
+                            {
+
+                                HttpWebResponse response = (HttpWebResponse)httpWReq.GetResponse();
+                                Stream streamTxt = response.GetResponseStream();
+
+                                if (streamTxt != null)
+                                {
+                                    string responseString = new StreamReader(streamTxt).ReadToEnd();
+                                    GenerateAgentStatusResponse obj = (GenerateAgentStatusResponse)LeadManagementHelper.Deserialize(responseString, typeof(GenerateAgentStatusResponse));
+                                    if (!obj.Equals(default(GenerateAgentStatusResponse)))
+                                    {
+                                    
+                                        bool createBlogStatus = obj.Status;
+
+                                        bool stat = false;
+                                        if(createBlogStatus){
+
+                                            stat = curLoginUser.AppendAgentBlogLog(agentBlog.IdAgent, obj.WebsiteUrl, obj.Username, obj.Password);
+
+                                        }
+
+                                       agentBlog = curLoginUser.GetAgentBlog(idAppUser);
+
+                                       returnValue = LeadManagementHelper.Serialize((createBlogStatus && stat) ?
+                                            new ProcessActionResult { Data = new { agentBlog = agentBlog }, Message = "", Status = (agentBlog.ProcessStatus == 1 )} :
+                                            new ProcessActionResult { Data = new { agentBlog = new AgentBlog(-1) }, Message = obj.Message + "[" + obj.TimeStamp + "]", Status = false });
+                                    }
+                                }
+
+                            }
+                            catch (Exception ex)
+                            {
+                                ExceptionLogger.LogException(new CRMException(String.Format("CRM GetHTTPResponse to generate AgentBlog  IdAppUser[ {0} ] Error ", idAppUser), ex));
+                                returnValue =
+                                LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { agentBlog = new AgentBlog(-1) }, Message = "Service Error Setting Up Agent Blog", Status = false });
+                            }
+                        }else
+                        {
+                            returnValue =
+                                LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { agentBlog = new AgentBlog(-1) }, Message = "Service Error Setting Up Agent Blog", Status = false });
+                        }
+                        
+                        break;
+                    }
+                
+                case PageAction.GetAgentBlog:
+                    {
+                        int idAppUser = ActionParameters.GetInt("IdAppUser");
+                        AgentBlog agentBlog = curLoginUser.GetAgentBlog(idAppUser);
+                        returnValue =
+                                LeadManagementHelper.Serialize(new ProcessActionResult
+                                {
+                                    Data = new { agentBlog = agentBlog.ToAgentBlogWrapper() },
+                                    Message = "",
+                                    Status = true
+                                });
+
+                        break;
+                    }
+                #endregion
 
             }
             if (!Response.IsClientConnected) return;

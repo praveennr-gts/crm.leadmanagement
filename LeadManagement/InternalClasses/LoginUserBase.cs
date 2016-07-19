@@ -327,6 +327,36 @@ namespace Gabriels.CRM.LeadManagement
         {
             throw new NotImplementedException();
         }
+        public virtual AgentBlog GetAgentBlog(int Id)
+        {
+            throw new NotImplementedException();
+        }
+
+        public bool AppendAgentBlogLog(string IdAgent, string WebsiteUrl, string Username, string Password)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAgent", IdAgent),
+                                                new SqlParameter("@AgentBlogUrl", WebsiteUrl),
+                                                new SqlParameter("@Username", Username),
+                                                new SqlParameter("@Password", Password)
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_TMP_BHHSNJ_AppendAgentBlogLog", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+               
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM AppendAgentBlogLog  {0},{1},{2},{3} Error ", IdAgent, WebsiteUrl, Username, Password), ex));
+
+            }
+            return false;
+        }
+
         List<ListingAgent> ILoginUser.GetContactListingAgentInfo(string ListingIdAgents, int IdAccountListing)
         {
             List<ListingAgent> agents = new List<ListingAgent>();
@@ -455,6 +485,35 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Methods
+        protected AgentBlog GetAgentBlogById(int Id)
+        {
+
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAppUser", Id)
+                                            };
+            AgentBlog ab = new AgentBlog(-1);
+            try
+            {
+                DataSet agentBlog = DbHelperSQL.RunProcedure("usp_TMP_BHHSNJ_GetAgentBlogByIdAppUser", parameters, "blog");
+                if (agentBlog != null && agentBlog.Tables.Count > 0 && agentBlog.Tables[0].Rows.Count > 0)
+                {
+                    ab =  new AgentBlog(agentBlog.Tables[0].Rows[0]);
+                }else
+                {
+                     ab = new AgentBlog(-10);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM GetAgentBlog  {0} Error ", Id), ex));
+
+            }
+            return ab;
+        }
+
         public virtual LeadRouting GetLeadRouting()
         {
             LeadRouting lRouting = LeadController.GetLeadRouting(IdAccount, IdAccountGroup);
@@ -641,6 +700,8 @@ namespace Gabriels.CRM.LeadManagement
         {
             return CampaignController.GetDripMarketingWorkflowById(IDDripMarketingWorkflow, this.Token);
         }
+
+      
 
         protected List<AgentInfo> GetAgentsByBrokerEndecaId(string BrokerEndecaId)
         {
@@ -834,26 +895,26 @@ namespace Gabriels.CRM.LeadManagement
             return CampaignController.GetMassEmailReciepientGroups(IdCampaign);
         }
 
-        public SsoCredentials GetSSOLoginCredentials()
+        public SsoCredentials GetSSOLoginCredentials(SSOProvider SsoProvider)
         {
-            return new SsoCredentials();
-            //SqlParameter[] parameters = new SqlParameter[] { new SqlParameter("@AuthenticationToken", this.Token) };
-            //try
-            //{
-            //    DataSet loginData = DbHelperSQL.RunProcedure("", parameters, "toolkitcmacredentials");
-            //    if (loginData != null && loginData.Tables.Count > 0 && loginData.Tables[0].Rows.Count > 0)
-            //    {
-            //        return new SsoCredentials(loginData.Tables[0].Rows[0]);
-            //    }
+            SqlParameter[] parameters = new SqlParameter[] { new SqlParameter("@AuthenticationToken", this.Token),
+                                                            new SqlParameter("@IdSSOProvider", (int)SsoProvider)};
+            try
+            {
+                DataSet loginData = DbHelperSQL.RunProcedure("usp_Utility_GetSSOMetaDataByAuthenticationToken", parameters, "toolkitcmacredentials");
+                if (loginData != null && loginData.Tables.Count > 0 && loginData.Tables[0].Rows.Count > 0)
+                {
+                    return new SsoCredentials(loginData.Tables[0].Rows[0]);
+                }
 
-            //}
-            //catch (Exception ex)
-            //{
-            //    ExceptionLogger.LogException(
-            //        new CRMException(String.Format("GetToolkitCmaLoginCredentials  {0} Error ", Token), ex));
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("GetToolkitCmaLoginCredentials  {0} Error ", Token), ex));
 
-            //}
-            //return null;
+            }
+            return null;
         }
 
         public List<RecommendedListing> GetRecommendedListings(string RecommendedLeadToken)
