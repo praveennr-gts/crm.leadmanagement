@@ -334,7 +334,7 @@ namespace LeadManagement.Includes.ajax
                                               "&username=" + curLoginUser.Email +
                                               //"&email=" + curLoginUser.Email +
                                               //"&idAgent=" + curLoginUser.IdUser +
-                                              "&idAccount=" + curLoginUser.IdAccount +
+                                              "&idAccount=" + (curLoginUser.IdAccount==0 ? 1 : curLoginUser.IdAccount) +
                                               "&idAccountGroup=" + curLoginUser.IdAccountGroup +
                                               "&idWebsite=" + curLoginUser.Website.IdWebsite;
                             if (section == "paw.templates")
