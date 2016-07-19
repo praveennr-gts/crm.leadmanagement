@@ -31,7 +31,7 @@
                     <a id="Messages" class="tip active" title="Message Center" ><i class="icon-comments-alt"></i></a>
                     <span class="badge badge-cyan"></span>
                 </li>
-                {{/enableMessageCenter}}doc
+                {{/enableMessageCenter}}
 
                 <li class="calendars">
                     <a id="Calendars" class="tip active" title="Calendar" data-ref="calendarmanager"><i class="icon-calendar"></i></a>
