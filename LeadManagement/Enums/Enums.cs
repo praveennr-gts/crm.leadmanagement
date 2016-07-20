@@ -289,7 +289,8 @@
         CreatePropertyDomain,
         ViewSoldListings,
         CreateAgentBlog,
-        GetAgentBlog
+        GetAgentBlog,
+        SendSSOLoginData
     }
 
     public enum ListingFilterType

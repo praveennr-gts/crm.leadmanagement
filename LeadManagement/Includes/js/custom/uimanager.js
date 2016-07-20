@@ -220,9 +220,10 @@
             var modal = UIManager.loadModal(
                 'modal-support',
                 {},
-                { comments: "" },
+                { comments: "", name: api.getUserType() == "Agent" ? api.getUserName() : "", email: api.getUserType() == "Agent" ? api.getUserEmail() : "" },
                 function (formData, modalComplete) {
-                    api.sendFeedback(formData.comments, function (data) {
+                    
+                    api.sendFeedback(formData, function (data) {
                         modalComplete(data);
                     });
                 });

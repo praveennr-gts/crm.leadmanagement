@@ -1115,16 +1115,16 @@ define(['config'], function (config) {
     //--------------------------------END STATISTICS----------------------------------------
 
     //--------------------------------USER-FILES, CONTEXT, USERDATA-------------------------
-    api.getAgentBlog = function(formData, callback) {
-        var params = $.extend({ }, formData);
+    api.getAgentBlog = function (formData, callback) {
+        var params = $.extend({}, formData);
         apiRequest("/ajax/user.aspx", "GetAgentBlog", params, callback);
     };
-    
+
     api.createAgentBlog = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/user.aspx", "CreateAgentBlog", params, callback);
     };
-    
+
     api.getAllMessages = function (showAll) {
         showAll = showAll || false;
         if (userDetail.UserType != "Broker") return;
@@ -1187,8 +1187,9 @@ define(['config'], function (config) {
         }
     };
 
-    api.sendFeedback = function (comments, callback) {
-        apiRequest("/ajax/user.aspx", "SendFeedback", { "comments": comments }, callback);
+    api.sendFeedback = function (formData, callback) {
+        var params = $.extend({ }, formData);
+        apiRequest("/ajax/user.aspx", "SendFeedback", params, callback);
     };
 
     api.getUserAdminSSOLoginToken = function (formData, callback, spinnerTarget, spinnerEl) {
@@ -1357,6 +1358,9 @@ define(['config'], function (config) {
     };
     api.getUserName = function () {
         return (userDetail) ? userDetail.Name : null;
+    };
+    api.getUserEmail = function () {
+        return (userDetail) ? userDetail.Email : null;
     };
     api.getIdUser = function () {
         return (userDetail) ? userDetail.IdUser : null;

@@ -262,6 +262,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+
                 #region SendFeedback
                 case PageAction.SendFeedback:
                     {
@@ -274,7 +275,12 @@ namespace LeadManagement.Includes.ajax
                                 renderData.Add("Feedback", true);
                                 renderData.Add("User", curLoginUser.IdUser);
                                 renderData.Add("Email",  curLoginUser.Email);
+
                                 renderData.Add("Comments", ActionParameters.GetString("comments"));
+                                renderData.Add("Name", ActionParameters.GetString("name"));
+                                renderData.Add("UserProvidedEmail", ActionParameters.GetString("email"));
+                                
+                            
                             
                                  //0 For Reassign, 1/2 for Sign Up/Register, 3 for Support
                                 Template dbtemplate = TemplateController.GetNotificationTemplate(3);
@@ -282,7 +288,7 @@ namespace LeadManagement.Includes.ajax
                                 Nustache.Core.Render.StringToString(dbtemplate.Body, renderData);
 
                                     SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
-                                    MailMessage mailMessage = MailUtility.GetMailMessage(BaseConfiguration.GTSSupportEmail, dbtemplate.Subject , message);
+                                    MailMessage mailMessage = MailUtility.GetMailMessage(BaseConfiguration.GTSSupportEmail, dbtemplate.Subject, message, ReplyTo: (!String.IsNullOrEmpty(ActionParameters.GetString("email")) ? ActionParameters.GetString("email") : ""));
                                     smtpClient.Send(mailMessage);
                                 returnValue =
                                     LeadManagementHelper.Serialize(new ProcessActionResult()
@@ -305,6 +311,58 @@ namespace LeadManagement.Includes.ajax
                             }
                             
                         }
+                        break;
+
+                    }
+                #endregion
+                #region SendFeedback
+                case PageAction.SendSSOLoginData:
+                    {
+                        
+                        //lets send the email with either fileurl or/and comments
+                        string ssotype = ActionParameters.GetString("ssotype");
+                        try
+                        {
+                           
+                            Dictionary<string, object> renderData = new Dictionary<string, object>();
+                            renderData.Add("User", curLoginUser.IdUser);
+                            renderData.Add("Email", curLoginUser.Email);
+                         
+                            renderData.Add("Comments", ActionParameters.GetString("comments"));
+                            renderData.Add("Name", ActionParameters.GetString("name"));
+                            renderData.Add("UserProvidedEmail", ActionParameters.GetString("email"));
+                            renderData.Add("OfficeName", ActionParameters.GetString("officename"));
+                            
+                            renderData.Add("Feedback", true);
+                            //0 For Reassign, 1/2 for Sign Up/Register, 3 for Support
+                            Template dbtemplate = TemplateController.GetNotificationTemplate(3);
+                            string message =
+                            Nustache.Core.Render.StringToString(dbtemplate.Body, renderData);
+
+                            SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
+                            MailMessage mailMessage = MailUtility.GetMailMessage(BaseConfiguration.GTSSupportEmail, "Request " + ssotype + " Login Support", message, ReplyTo: ActionParameters.GetString("email"));
+                            smtpClient.Send(mailMessage);
+                            returnValue =
+                                LeadManagementHelper.Serialize(new ProcessActionResult()
+                                {
+                                    Status = true,
+                                    Message = "Your " + ssotype + " login request has been sent!"
+                                });
+
+                        }
+                        catch (Exception ex)
+                        {
+                            ExceptionLogger.LogException(new CRMException(String.Format("Send toolkit/xpressdoc login data account: {0} user:{1}, comments:{2}", curLoginUser.IdAccount, curLoginUser.UserType == UserType.Agent ? curLoginUser.IdUser : "", ActionParameters.GetString("comments")), ex));
+                            returnValue =
+                                LeadManagementHelper.Serialize(new ProcessActionResult()
+                                {
+                                    Status = false,
+                                    Message = "Error sending " + ssotype + " login request."
+                                });
+
+                        }
+
+                      
                         break;
 
                     }

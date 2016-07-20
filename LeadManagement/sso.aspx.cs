@@ -12,38 +12,49 @@ namespace LeadManagement
     public class SSO : BasePage
     {
         protected string ssoType;
+        protected string ssoTypeDisplay;
+        protected string url;
         protected SsoCredentials LoginSSO = new SsoCredentials();
+       
         protected void Page_Load(object sender, EventArgs e)
         {
+            url = (Request.IsSecureConnection ? "https://" : "http://") + Request.Url.Host + "/ajax/user.aspx";
+            if (curLoginUser==null)
+            {
+                Response.Redirect("home");
+                Response.End();
+                return;
+            }
+            
             ssoType = Request.QueryString["type"];
-            SSOProvider provider = (ssoType == "toolkitcma") ? SSOProvider.ToolkitCMA : SSOProvider.XpressDocs;
-            LoginSSO = curLoginUser.GetSSOLoginCredentials(provider);
+            switch (ssoType)
+            {
+                case "toolkitcma":
+                    {
+                        LoginSSO = curLoginUser.GetSSOLoginCredentials(SSOProvider.ToolkitCMA);
+                        ssoTypeDisplay = "Toolkit CMA";
+                        break;
+                    }
+                case "xpressdocs":
+                    {
+                        LoginSSO = curLoginUser.GetSSOLoginCredentials(SSOProvider.XpressDocs);
+                        ssoTypeDisplay = "Xpressdocs";
+                        break;
+                    }
+                case "listhub":
+                    {
+                        ssoTypeDisplay = "ListHub";
+                        break;
+                        //
+                    }
+            }
+            
             if(LoginSSO!=null)
             {
                 LoginSSO.UserType = curLoginUser.UserType == UserType.Agent ? "Agent" : "Office";
             }
             
-            /*switch (ssoType)
-            {
-                case "toolkitcma"  :
-                    {
-                        LoginSSO = curLoginUser.GetSSOLoginCredentials(SSOProvider.ToolkitCMA );
-                        LoginSSO.UserType = curLoginUser.UserType == UserType.Agent ? "Agent" : "Office";
-                        break;
-                    }
-                case "xpressdocs":
-                    {
-                        curLoginUser.GetSSOLoginCredentials(SSOProvider.XpressDocs);
-                        break;
-                    }
-                case "listhub":
-                    {
-                        //what do we do here?
-                        Response.Redirect("/home");
-                        Response.End();
-                        break;
-                    }
-            }*/
+            
           
         }
     }
@@ -70,39 +81,41 @@ namespace LeadManagement
         public string OfficePhone { get; set; }
         public string OfficeFax { get; set; }
         public string CellPhoneMobile { get; set; }
-        
+
+        public string AgentPhoto { get; set; }
 
         public SsoCredentials()
         {
         }
         public SsoCredentials(DataRow Record)
         {
-            Login = (Record.Table.Columns.Contains("Email")) ? Convert.ToString(Record["Email"]) : "";
-            UserID = (Record.Table.Columns.Contains("Agent Link ID")) ? Convert.ToString(Record["Agent Link ID"]) :"";
-            UId = (Record.Table.Columns.Contains("Agent Link ID")) ? Convert.ToString(Record["Agent Link ID"]) : "";
-            FirstName = (Record.Table.Columns.Contains("First Name")) ? Convert.ToString(Record["First Name"]) : "";
-            LastName = (Record.Table.Columns.Contains("Last Name")) ? Convert.ToString(Record["Last Name"]) : "";
-            EmailAddress = (Record.Table.Columns.Contains("Email")) ? Convert.ToString(Record["Email"]) : "";
-            OfficeName = (Record.Table.Columns.Contains("Office Name")) ? Convert.ToString(Record["Office Name"]) : "";
+            Login = (Record.Table.Columns.Contains("Login")) ? Convert.ToString(Record["Login"]) : "";
+            UserID = (Record.Table.Columns.Contains("UserId")) ? Convert.ToString(Record["UserId"]) : "";
+            UId = (Record.Table.Columns.Contains("AgentLinkID")) ? Convert.ToString(Record["AgentLinkID"]) : "";
+            FirstName = (Record.Table.Columns.Contains("FirstName")) ? Convert.ToString(Record["FirstName"]) : "";
+            LastName = (Record.Table.Columns.Contains("LastName")) ? Convert.ToString(Record["LastName"]) : "";
+            EmailAddress = (Record.Table.Columns.Contains("EmailAddress")) ? Convert.ToString(Record["EmailAddress"]) : "";
+            OfficeName = (Record.Table.Columns.Contains("OfficeName")) ? Convert.ToString(Record["OfficeName"]) : "";
             Company = (Record.Table.Columns.Contains("CompanyId")) ? Convert.ToString(Record["CompanyId"]) : "";
-            OfficeID = (Record.Table.Columns.Contains("Office Link Id")) ? Convert.ToString(Record["Office Link Id"]) : "";
-            OfficeAddress1 = (Record.Table.Columns.Contains("Address 1")) ? Convert.ToString(Record["Address 1"]) : "";
+            OfficeID = (Record.Table.Columns.Contains("OfficeLinkId")) ? Convert.ToString(Record["OfficeLinkId"]) : "";
+            OfficeAddress1 = (Record.Table.Columns.Contains("OfficeAddress1")) ? Convert.ToString(Record["OfficeAddress1"]) : "";
 
-            OfficeCity = (Record.Table.Columns.Contains("City")) ? Convert.ToString(Record["City"]) : "";
-            OfficeState = (Record.Table.Columns.Contains("State")) ? Convert.ToString(Record["State"]) : "";
-            OfficeZip = (Record.Table.Columns.Contains("Zip")) ? Convert.ToString(Record["Zip"]) : "";
-            OfficeCountry = (Record.Table.Columns.Contains("Country")) ? Convert.ToString(Record["Coutry"]) : "US";
-            OfficePhone = (Record.Table.Columns.Contains("Phone 1")) ? Convert.ToString(Record["Phone 1"]) : "";
+            OfficeCity = (Record.Table.Columns.Contains("OfficeCity")) ? Convert.ToString(Record["OfficeCity"]) : "";
+            OfficeState = (Record.Table.Columns.Contains("OfficeState")) ? Convert.ToString(Record["OfficeState"]) : "";
+            OfficeZip = (Record.Table.Columns.Contains("OfficeZip")) ? Convert.ToString(Record["OfficeZip"]) : "";
+            OfficeCountry = (Record.Table.Columns.Contains("OfficeCountry")) ? Convert.ToString(Record["OfficeCountry"]) : "US";
+            OfficePhone = (Record.Table.Columns.Contains("OfficePhone")) ? Convert.ToString(Record["OfficePhone"]) : "";
             if(!string.IsNullOrEmpty( OfficePhone) && OfficePhone.Contains("Office:"))
             {
                 OfficePhone = OfficePhone.Split(':')[1].Trim();
             }
-            OfficeFax = (Record.Table.Columns.Contains("Fax")) ? Convert.ToString(Record["Fax"]) : "";
-            CellPhoneMobile = (Record.Table.Columns.Contains("Phone 2")) ? Convert.ToString(Record["Phone 2"]) : "";
+            OfficeFax = (Record.Table.Columns.Contains("OfficeFax")) ? Convert.ToString(Record["OfficeFax"]) : "";
+            CellPhoneMobile = (Record.Table.Columns.Contains("CellPhoneMobile")) ? Convert.ToString(Record["CellPhoneMobile"]) : "";
             if (!string.IsNullOrEmpty(CellPhoneMobile) && CellPhoneMobile.Contains("Cell:"))
             {
                 CellPhoneMobile = CellPhoneMobile.Split(':')[1].Trim();
             }
+            AgentPhoto = (Record.Table.Columns.Contains("Agent_Photo")) ? Convert.ToString(Record["Agent_Photo"]) : "";
 
         }
     }
