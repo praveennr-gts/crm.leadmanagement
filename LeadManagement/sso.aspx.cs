@@ -12,38 +12,57 @@ namespace LeadManagement
     public class SSO : BasePage
     {
         protected string ssoType;
-        protected SsoCredentials LoginSSO = null;
+        protected SsoCredentials LoginSSO = new SsoCredentials();
         protected void Page_Load(object sender, EventArgs e)
         {
             ssoType = Request.QueryString["type"];
-            //LoginSSO = curLoginUser.GetSSOLoginCredentials();
-            //LoginSSO.UserType = curLoginUser.UserType == UserType.Agent ? "Agent" : "Office";
-            switch (ssoType)
+            SSOProvider provider = (ssoType == "toolkitcma") ? SSOProvider.ToolkitCMA : SSOProvider.XpressDocs;
+            LoginSSO = curLoginUser.GetSSOLoginCredentials(provider);
+            if(LoginSSO!=null)
+            {
+                LoginSSO.UserType = curLoginUser.UserType == UserType.Agent ? "Agent" : "Office";
+            }
+            
+            /*switch (ssoType)
             {
                 case "toolkitcma"  :
                     {
+                        LoginSSO = curLoginUser.GetSSOLoginCredentials(SSOProvider.ToolkitCMA );
+                        LoginSSO.UserType = curLoginUser.UserType == UserType.Agent ? "Agent" : "Office";
                         break;
                     }
                 case "xpressdocs":
                     {
+                        curLoginUser.GetSSOLoginCredentials(SSOProvider.XpressDocs);
                         break;
                     }
-            }
+                case "listhub":
+                    {
+                        //what do we do here?
+                        Response.Redirect("/home");
+                        Response.End();
+                        break;
+                    }
+            }*/
+          
         }
     }
     public class SsoCredentials
     {
         public string Login { get; set; } //toolkitcma loging - seems the same as email address
-        public int UserID { get; set; } //unique agent identifier for toolkitcma
+
+        public string UserID { get; set; } //unique agent identifier for toolkitcma
         public string UId { get; set; } //unique agent identifier for xpressdocs
+
         public string UserType { get; set; } //xpressdocs "Agent", "Office" or "Company"
         public string FirstName{ get; set; }
         public string LastName{ get; set; }
         public string EmailAddress{ get; set; }
         public string OfficeName{ get; set; } //toolkitcma only 
-        public int OfficeID { get; set; } //xpressdocs only
+
+        public string Company { get; set; } //xpressdocs only
+        public string OfficeID { get; set; } //xpressdocs only
         public string OfficeAddress1{ get; set; }
-        public string OfficeAddress2 { get; set; }
         public string OfficeCity{ get; set; }
         public string OfficeState{ get; set; }
         public string OfficeZip{ get; set; }
@@ -51,47 +70,40 @@ namespace LeadManagement
         public string OfficePhone { get; set; }
         public string OfficeFax { get; set; }
         public string CellPhoneMobile { get; set; }
-        public string Office_Group { get; set; } //toolkitcma only
-        public string AgentWebpage { get; set; } //xpressdocs only
-        public string Agent_Photo { get; set; }
         
+
         public SsoCredentials()
         {
-            //Login = "dana.stephenson@bhhsnj.com"; //email
-            //UserID = 77182; //UserId from BHHS NJ ToolkitCMA Roster.xlsx
-            //FirstName = "Dana";
-            //LastName = "Stephenson";
-            //EmailAddress = "dana.stephenson@bhhsnj.com";
-            //OfficeName = "Basking Ridge";
-            //OfficeAddress = "665 Martinsville Road, Suite 108";
-            //OfficeCity = "Basking Ridge";
-            //OfficeState = "NJ";
-            //OfficeZip = "07920";
-            //OfficePhone = "908-580-5000";
-            //OfficeFax = "908-580-5022";
-            //CellPhoneMobile = "908-727-0591";
-            //Office_Group = "Corporate";
-            //Agent_Photo = "http://RealEstateAdminImages.gabriels.net/514/514-20150715092034226-929.jpg";
-            
-            Login = "dana.stephenson@bhhsnj.com"; //email
-            UserID = 77182; //UserId from BHHS NJ ToolkitCMA Roster.xlsx
-            FirstName = "Dana";
-            LastName = "Stephenson";
-            EmailAddress = "dana.stephenson@bhhsnj.com";
-            OfficeName = "Basking Ridge";
-            OfficeAddress1 = "665 Martinsville Road, Suite 108";
-            OfficeCity = "Basking Ridge";
-            OfficeState = "NJ";
-            OfficeZip = "07920";
-            OfficePhone = "908-580-5000";
-            OfficeFax = "908-580-5022";
-            CellPhoneMobile = "";
-            Office_Group = "";
-            Agent_Photo = "http://RealEstateAdminImages.gabriels.net/514/514-20150715092034226-929.jpg";
         }
         public SsoCredentials(DataRow Record)
         {
-           
+            Login = (Record.Table.Columns.Contains("Email")) ? Convert.ToString(Record["Email"]) : "";
+            UserID = (Record.Table.Columns.Contains("Agent Link ID")) ? Convert.ToString(Record["Agent Link ID"]) :"";
+            UId = (Record.Table.Columns.Contains("Agent Link ID")) ? Convert.ToString(Record["Agent Link ID"]) : "";
+            FirstName = (Record.Table.Columns.Contains("First Name")) ? Convert.ToString(Record["First Name"]) : "";
+            LastName = (Record.Table.Columns.Contains("Last Name")) ? Convert.ToString(Record["Last Name"]) : "";
+            EmailAddress = (Record.Table.Columns.Contains("Email")) ? Convert.ToString(Record["Email"]) : "";
+            OfficeName = (Record.Table.Columns.Contains("Office Name")) ? Convert.ToString(Record["Office Name"]) : "";
+            Company = (Record.Table.Columns.Contains("CompanyId")) ? Convert.ToString(Record["CompanyId"]) : "";
+            OfficeID = (Record.Table.Columns.Contains("Office Link Id")) ? Convert.ToString(Record["Office Link Id"]) : "";
+            OfficeAddress1 = (Record.Table.Columns.Contains("Address 1")) ? Convert.ToString(Record["Address 1"]) : "";
+
+            OfficeCity = (Record.Table.Columns.Contains("City")) ? Convert.ToString(Record["City"]) : "";
+            OfficeState = (Record.Table.Columns.Contains("State")) ? Convert.ToString(Record["State"]) : "";
+            OfficeZip = (Record.Table.Columns.Contains("Zip")) ? Convert.ToString(Record["Zip"]) : "";
+            OfficeCountry = (Record.Table.Columns.Contains("Country")) ? Convert.ToString(Record["Coutry"]) : "US";
+            OfficePhone = (Record.Table.Columns.Contains("Phone 1")) ? Convert.ToString(Record["Phone 1"]) : "";
+            if(!string.IsNullOrEmpty( OfficePhone) && OfficePhone.Contains("Office:"))
+            {
+                OfficePhone = OfficePhone.Split(':')[1].Trim();
+            }
+            OfficeFax = (Record.Table.Columns.Contains("Fax")) ? Convert.ToString(Record["Fax"]) : "";
+            CellPhoneMobile = (Record.Table.Columns.Contains("Phone 2")) ? Convert.ToString(Record["Phone 2"]) : "";
+            if (!string.IsNullOrEmpty(CellPhoneMobile) && CellPhoneMobile.Contains("Cell:"))
+            {
+                CellPhoneMobile = CellPhoneMobile.Split(':')[1].Trim();
+            }
+
         }
     }
 }
