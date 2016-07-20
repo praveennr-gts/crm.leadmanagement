@@ -151,7 +151,7 @@
                 </li>
 				 <li>
                     <a data-ref="offlinelistingmanager">
-                        Offine Listings
+                        Offline Listings
                     </a>
                 </li>
                 <li>
