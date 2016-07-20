@@ -71,7 +71,9 @@
                                                                             <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                                                                 <tr class="js-image-section">
                                                                                     <td style="padding: 15px; border: 1px solid rgb(205, 205, 205);">
-                                                                                        <img height="282" src="https://s3.amazonaws.com/gtsmedia/[5b543452-be45-4116-ace1-a84e5cb01a3d]Merry-Christmas.jpg" title="Autumn Landscape by Paul Gauguin.jpg" width="492" />
+                                                                                        <a href="javascript:void(0);">
+                                                                                            <img src="https://s3.amazonaws.com/gtsmedia/[5b543452-be45-4116-ace1-a84e5cb01a3d]Merry-Christmas.jpg" height="282" width="492" />
+                                                                                        </a>
                                                                                     </td>
                                                                                 </tr>
                                                                             </table>

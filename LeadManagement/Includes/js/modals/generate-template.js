@@ -1068,6 +1068,10 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         //save edit
         save.on('click', function () {
             switch (type) {
+                case "image":
+                case "image-text":
+                    table.find('a').attr("href", $(".js-href-image").val());
+                break;
                 case "listing":
                     el.find(".js-listing:hidden").remove();
                     break;
@@ -1094,8 +1098,6 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             if (editor) editor.destroy();
             //remove sections
             modal.find(".js-edit-placeholder").empty();
-            //destroy accordion
-            //if(modal.find(".js-accordion").data("ui-accordion")) modal.find(".js-accordion").accordion("destroy");
         }
     };
 
