@@ -290,7 +290,8 @@
         ViewSoldListings,
         CreateAgentBlog,
         GetAgentBlog,
-        SendSSOLoginData
+        SendSSOLoginData,
+        ForwardLead
     }
 
     public enum ListingFilterType

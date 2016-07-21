@@ -357,6 +357,7 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
 
+       
         List<ListingAgent> ILoginUser.GetContactListingAgentInfo(string ListingIdAgents, int IdAccountListing)
         {
             List<ListingAgent> agents = new List<ListingAgent>();
@@ -485,6 +486,11 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Methods
+        public bool ForwardLead(int IdLead, string Email)
+        {
+           return LeadController.ForwardLead(IdLead, Email, this.Token);
+        }
+
         protected AgentBlog GetAgentBlogById(int Id)
         {
 

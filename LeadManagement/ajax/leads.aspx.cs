@@ -513,7 +513,18 @@ namespace LeadManagement.Includes.ajax
                     }
                     bool status = LeadController.RequestLeadUpdate(ActionParameters.GetInt("idlead"), ActionParameters.GetString("comments"));
                     returnValue = LeadManagementHelper.Serialize(new ProcessActionResult {Status = status});
-                    //no return ?
+                    break;
+                #endregion
+                #region ForwardLead
+                case PageAction.ForwardLead:
+                    if (curLoginUser.UserType == UserType.Agent)
+                    {
+                        HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot forward lead");
+                    }
+                    bool forwardLeadStatus = curLoginUser.ForwardLead(ActionParameters.GetInt("idlead"), ActionParameters.GetString("email"));
+                    //TODO: should I email the lead info - any particular format, or we will do it on scheduled mailer process?
+                    returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = forwardLeadStatus });
+                    
                     break;
                 #endregion
                 #region GetCustomerInfo

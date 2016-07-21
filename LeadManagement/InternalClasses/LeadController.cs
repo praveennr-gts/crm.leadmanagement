@@ -1223,6 +1223,28 @@ namespace Gabriels.CRM.LeadManagement
 
             return leads;
         }
+
+        public static bool ForwardLead(int IdLead , string Email, string AuthenticationToken)
+        {
+            return true;
+            List<SqlParameter> parameters = new List<SqlParameter>
+                                        {
+                                            new SqlParameter("@IdLead", IdLead),
+                                            new SqlParameter("@Email", Email),
+                                            new SqlParameter("@AuthenticationToken", AuthenticationToken)
+                                        };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("PROCEDURE_TO_FORWARD_LEAD", parameters.ToArray(), out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("ForwardLead LeadId {0} to email [{1}] token [{2}]", IdLead, Email, AuthenticationToken), ex));
+            }
+            return false;
+        }
     }
 
 }

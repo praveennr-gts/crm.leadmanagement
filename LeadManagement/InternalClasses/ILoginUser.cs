@@ -201,6 +201,8 @@ namespace Gabriels.CRM.LeadManagement
         AgentBlog GetAgentBlog(int IdAppUser);
 
         bool AppendAgentBlogLog(string IdAgent, string WebsiteUrl, string Username, string Password);
+
+        bool ForwardLead(int IdLead, string Email);
     }
 
     

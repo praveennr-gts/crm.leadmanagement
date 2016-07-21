@@ -157,6 +157,13 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                         return false;
 
                     } else if (formData.submittype == "forward") {
+                        var email = modal.find("#email").val();
+                        //validate email 
+                        var mailformat = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
+                        if (!email.match(mailformat)) {
+                            $("#email").validationEngine('showPrompt', 'Please provide email in the valid email format!', 'load');
+                            return false;
+                        }
                         api.forwardLead(params, function (result) {
                             modalComplete(result);
                         });
@@ -175,6 +182,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                     }
 
                 }, true);
+                modal.find("#email").on("click", function() { $("#email").validationEngine('hide'); });
                 modal.modal("show");
             },
             getCampaignEmailById: function (e) {

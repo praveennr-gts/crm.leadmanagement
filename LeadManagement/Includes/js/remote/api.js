@@ -183,6 +183,10 @@ define(['config'], function (config) {
             });
         }
     };
+    api.forwardLead = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/leads.aspx", "ForwardLead", params, callback);
+    };
     api.startLeadRouting = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "StartLeadRouting", params, callback);
@@ -1350,11 +1354,8 @@ define(['config'], function (config) {
             });
         }
     };
-
-
-
     api.getUserToken = function () {
-
+        //TODO:WHY do we have this function?
     };
     api.getUserName = function () {
         return (userDetail) ? userDetail.Name : null;
