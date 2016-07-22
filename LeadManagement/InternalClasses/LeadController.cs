@@ -1226,7 +1226,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public static bool ForwardLead(int IdLead , string Email, string AuthenticationToken)
         {
-            return true;
+            //return true;
             List<SqlParameter> parameters = new List<SqlParameter>
                                         {
                                             new SqlParameter("@IdLead", IdLead),
@@ -1236,7 +1236,7 @@ namespace Gabriels.CRM.LeadManagement
             try
             {
                 int rowsAffected = 0;
-                DbHelperSQL.RunProcedure("PROCEDURE_TO_FORWARD_LEAD", parameters.ToArray(), out rowsAffected);
+                DbHelperSQL.RunProcedure("usp_CRM_ForwardLead", parameters.ToArray(), out rowsAffected);
                 return (rowsAffected > 0);
             }
             catch (Exception ex)
