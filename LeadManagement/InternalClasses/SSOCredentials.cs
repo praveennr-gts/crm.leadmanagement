@@ -1,0 +1,162 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+
+namespace Gabriels.CRM.LeadManagement
+{
+    public class SsoCredentials
+    {
+        public string Login { get; set; } //toolkitcma loging - seems the same as email address
+
+        public string UserID { get; set; } //unique agent identifier for toolkitcma
+        public string UId { get; set; } //unique agent identifier for xpressdocs
+
+        public string UserType { get; set; } //xpressdocs "Agent", "Office" or "Company"
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        public string EmailAddress { get; set; }
+        public string OfficeName { get; set; } //toolkitcma only 
+
+        public string CompanyID { get; set; } //xpressdocs only
+        public string OfficeID { get; set; } //xpressdocs only
+        public string OfficeAddress1 { get; set; }
+        public string OfficeCity { get; set; }
+        public string OfficeState { get; set; }
+        public string OfficeZip { get; set; }
+        public string OfficeCountry { get; set; } //xpressdocs 2 letter country code?
+        public string OfficePhone { get; set; }
+        public string OfficeFax { get; set; }
+        public string CellPhoneMobile { get; set; }
+
+        public string AgentPhoto { get; set; }
+        public bool IsValid { get; set; }
+
+        private string _secretKey = "VdeWMVjARkFfmwar9KqJ3feLXrNrXPNNHXmi";
+        private string _urlFormat =
+            "https://app.listhub.com/accounts/sso.action?res&source=PRUNJ&user={0}&time={1}&hash={2}";
+
+        public SsoCredentials()
+        {
+            IsValid = false;
+        }
+
+        public SsoCredentials(DataRow Record, SSOProvider Provider)
+        {
+            //we need to check validity for each provider
+
+            IsValid = true;
+
+            Login = (Record.Table.Columns.Contains("Login")) ? Convert.ToString(Record["Login"]) : "";
+            UserID = (Record.Table.Columns.Contains("UserId")) ? Convert.ToString(Record["UserId"]) : "";
+            UId = (Record.Table.Columns.Contains("AgentLinkID")) ? Convert.ToString(Record["AgentLinkID"]) : "";
+            FirstName = (Record.Table.Columns.Contains("FirstName")) ? Convert.ToString(Record["FirstName"]) : "";
+            LastName = (Record.Table.Columns.Contains("LastName")) ? Convert.ToString(Record["LastName"]) : "";
+            EmailAddress = (Record.Table.Columns.Contains("EmailAddress"))
+                               ? Convert.ToString(Record["EmailAddress"])
+                               : "";
+            OfficeName = (Record.Table.Columns.Contains("OfficeName")) ? Convert.ToString(Record["OfficeName"]) : "";
+            CompanyID = (Record.Table.Columns.Contains("CompanyId")) ? Convert.ToString(Record["CompanyId"]) : "";
+            OfficeID = (Record.Table.Columns.Contains("OfficeLinkId")) ? Convert.ToString(Record["OfficeLinkId"]) : "";
+            OfficeAddress1 = (Record.Table.Columns.Contains("OfficeAddress1"))
+                                 ? Convert.ToString(Record["OfficeAddress1"])
+                                 : "";
+
+            OfficeCity = (Record.Table.Columns.Contains("OfficeCity")) ? Convert.ToString(Record["OfficeCity"]) : "";
+            OfficeState = (Record.Table.Columns.Contains("OfficeState")) ? Convert.ToString(Record["OfficeState"]) : "";
+            OfficeZip = (Record.Table.Columns.Contains("OfficeZip")) ? Convert.ToString(Record["OfficeZip"]) : "";
+            OfficeCountry = (Record.Table.Columns.Contains("OfficeCountry"))
+                                ? Convert.ToString(Record["OfficeCountry"])
+                                : "US";
+            OfficePhone = (Record.Table.Columns.Contains("OfficePhone")) ? Convert.ToString(Record["OfficePhone"]) : "";
+            if (!string.IsNullOrEmpty(OfficePhone) && OfficePhone.Contains("Office:"))
+            {
+                OfficePhone = OfficePhone.Split(':')[1].Trim();
+            }
+            OfficeFax = (Record.Table.Columns.Contains("OfficeFax")) ? Convert.ToString(Record["OfficeFax"]) : "";
+            CellPhoneMobile = (Record.Table.Columns.Contains("CellPhoneMobile"))
+                                  ? Convert.ToString(Record["CellPhoneMobile"])
+                                  : "";
+            if (!string.IsNullOrEmpty(CellPhoneMobile) && CellPhoneMobile.Contains("Cell:"))
+            {
+                CellPhoneMobile = CellPhoneMobile.Split(':')[1].Trim();
+            }
+            AgentPhoto = (Record.Table.Columns.Contains("Agent_Photo")) ? Convert.ToString(Record["Agent_Photo"]) : "";
+            List<string> loginData = new List<string>();
+
+            switch (Provider)
+            {
+                case SSOProvider.XpressDocs:
+                    {
+                        loginData.AddRange(new List<string>
+                                               {
+                                                   CompanyID,
+                                                   OfficeID,
+                                                   UId,
+                                                   FirstName,
+                                                   LastName,
+                                                   EmailAddress,
+                                                   CellPhoneMobile,
+                                                   OfficePhone,
+                                                   OfficeName,
+                                                   OfficeAddress1,
+                                                   OfficeCity,
+                                                   OfficeState,
+                                                   OfficeZip,
+                                                   OfficeCountry
+                                               });
+                        break;
+                    }
+                case SSOProvider.ToolkitCMA:
+                    {
+
+                        loginData.AddRange(new List<string>
+                                               {CompanyID, Login, UserID, FirstName, LastName, EmailAddress});
+                        break;
+                    }
+                case SSOProvider.ListHub:
+                    {
+                        loginData.AddRange(new List<string> {UserID});
+                        break;
+                    }
+            }
+
+            if (loginData.Count == 0 || loginData.Where(String.IsNullOrEmpty).ToList().Any())
+            {
+                IsValid = false;
+
+            }
+
+        }
+
+        public string GetListHubRedirectURL()
+        {
+            try
+            {
+                //UserID = "73372";
+                string timestamp = DateTime.Now.ToString("yyyy:MM:dd:HH:mm");
+                string s = String.Format("{0}|{1}|{2}", UserID, timestamp, _secretKey);
+                byte[] bytes = Encoding.UTF8.GetBytes(s);
+
+                var sha1 = SHA1.Create();
+                byte[] hashBytes = sha1.ComputeHash(bytes);
+                var sb = new StringBuilder(hashBytes.Length*2);
+                foreach (byte b in hashBytes)
+                {
+                    sb.Append(b.ToString("x2"));
+                }
+                string hash = sb.ToString();
+                return String.Format(_urlFormat, UserID, timestamp, hash);
+
+            }
+            catch (Exception ex)
+            {
+                IsValid = false;
+            }
+            return null;
+
+        }
+    }
+}

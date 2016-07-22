@@ -9,14 +9,14 @@
 <body id="pageContent">
     <script src="/includes/js/libs/application-min.js" type="text/javascript"></script>
   <script src="/includes/js/custom/extension.js" type="text/javascript"></script>
-    <% if (LoginSSO != null)
+    <% if (LoginSSO.IsValid)
        {%>
     <% if (ssoType == "toolkitcma")
        {%>
         <script Language="JavaScript" src="http://www.toolkitcma.com/signuplink/asu.js"></script>
         <form action="http://www.toolkitcma.com/signuplink/" method="POST" id="form_sso">
                 <input type="hidden" name="login" value="<%= LoginSSO.Login %>" >
-                <input type="hidden" name="cid" value="<%= LoginSSO.Company %>">
+                <input type="hidden" name="cid" value="<%= LoginSSO.CompanyID %>">
                 <input type="hidden" name="userid" value="<%= LoginSSO.UserID %>">
                 <input type="hidden" name="firstname" value="<%= LoginSSO.FirstName %>">
                 <input type="hidden" name="lastname" value="<%= LoginSSO.LastName %>">
@@ -36,7 +36,7 @@
        else if (ssoType == "xpressdocs")
        {%>
         <form name="Xpressdocslink" action="https://www.Xpressdocs.com/next/default_link.php" method="post" id="form_sso">
-            <input type="hidden" name="company" value="<%= LoginSSO.Company %>">
+            <input type="hidden" name="company" value="<%= LoginSSO.CompanyID %>">
             <input type="hidden" name="officeid" value="<%= LoginSSO.OfficeID %>">
             <input type="hidden" name="userid" value="<%= LoginSSO.UId %>">
             <input type="hidden" name="usertype" value="<%= LoginSSO.UserType %>">
@@ -60,9 +60,7 @@
                $("#form_sso").submit();
            });
        </script>
-        <% }
-       else
-       {%>
+        <% } else { // invalid login data or not found%> 
        
        
        <div class="row">

@@ -910,7 +910,7 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet loginData = DbHelperSQL.RunProcedure("usp_Utility_GetSSOMetaDataByAuthenticationToken", parameters, "toolkitcmacredentials");
                 if (loginData != null && loginData.Tables.Count > 0 && loginData.Tables[0].Rows.Count > 0)
                 {
-                    return new SsoCredentials(loginData.Tables[0].Rows[0]);
+                    return new SsoCredentials(loginData.Tables[0].Rows[0], SsoProvider);
                 }
 
             }
@@ -920,7 +920,7 @@ namespace Gabriels.CRM.LeadManagement
                     new CRMException(String.Format("GetToolkitCmaLoginCredentials  {0} Error ", Token), ex));
 
             }
-            return null;
+            return new SsoCredentials();
         }
 
         public List<RecommendedListing> GetRecommendedListings(string RecommendedLeadToken)

@@ -1150,6 +1150,7 @@
     <Compile Include="InternalClasses\ServiceProvider.cs" />
     <Compile Include="InternalClasses\ServiceProviderController.cs" />
     <Compile Include="InternalClasses\ServiceProviderReview.cs" />
+    <Compile Include="InternalClasses\SSOCredentials.cs" />
     <Compile Include="InternalClasses\Team.cs" />
     <Compile Include="InternalClasses\TeamController.cs" />
     <Compile Include="InternalClasses\UploadedProtectedFile.cs" />
