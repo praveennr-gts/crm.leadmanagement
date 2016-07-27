@@ -2343,6 +2343,20 @@ $brochure-width: 1200px;
                 }                                        
             }
         }
+        &[website-id="533"]{
+            .flyer-type {
+                display:none;   
+                &[private="533"] {
+                    display:inline-block;
+                }                             
+            }
+            .newsletter-type {
+                display: none;
+                &[private="533"] {
+                    display:inline-block;
+                }                                      
+            }
+        }        
     }
 
 
@@ -2612,7 +2626,6 @@ $brochure-width: 1200px;
     .preview-area { 
         position:relative;
         background-color: #FFF;
-        @include box-shadow(0 2px 4px #ccc);
         display:none;
         &[active="true"]{
             display:block;
@@ -2776,6 +2789,8 @@ $brochure-width: 1200px;
 
     .keep-bounded {
         overflow: hidden;
+        @include box-shadow(0 2px 4px #ccc);
+        margin-bottom: 5px;
     }
 
     .brochure-preview {

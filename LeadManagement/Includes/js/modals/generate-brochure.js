@@ -337,29 +337,24 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     //the width of the viewable area is 635px; in order to view all the template we need to downsize it
     generateBrochure.calculateScale = function () {
         var me = this,
-            main = $(".js-main-table:visible"),
-            multiple = $(".js-multiple-page:visible"),
-            container = $(".js-main-container:visible"),
-            width = parseInt(container.attr("width")),
-            newsletterWidth = (me.Step.currentStep == 1) ? 600 : 552, scale; //this should not be hardcoded
-        if (me.StepOne.selectedDocumentType == 2) { 
-            scale = 'scale(' + newsletterWidth / width + ')' 
-        } else { 
-            var s = me.modal.find(".js-size-wrapper:visible").width() / width;
-            s = me.template.custompreview && me.Step.currentStep == 1 ? s * me.template.pageperview : s; //custom preview means we have for example 2 pages per view - we show 2 pages as a 4 page layout
-            scale = 'scale(' + s + ')';
-        }
-        main.css({ "webkitTransform": scale, "MozTransform": scale, "msTransform": scale, "OTransform": scale, "transform": scale });
+            mainTable = me.modal.find(".js-main-table:visible"),
+            templateWidth = parseInt(me.modal.find(".js-main-container:visible").attr("width"));
+
+        if (isNaN(templateWidth) && me.StepOne.selectedDocumentType == 2) { templateWidth = 600 }; //if the document doesn't have a width defined we use a default of 600px
+        var scale = me.modal.find(".js-size-wrapper:visible").width() / templateWidth;
+            scale = me.template.custompreview && me.Step.currentStep == 1 ? scale * me.template.pageperview : scale; //custom preview means we have for example 2 pages per view - we show 2 pages as a 4 page layout
+            scale = 'scale(' + scale + ')';
+        mainTable.css({ "webkitTransform": scale, "MozTransform": scale, "msTransform": scale, "OTransform": scale, "transform": scale });
     };
 
     generateBrochure.wrap = function (element, pagination) {
         //TODO:rdumitrescu improve this method
         //we may need to handle the case when no image is available
         var me = this;
-        var imgs = $(element).find('img');
-        var count = imgs.length;
+        var images = $(element).find('img');
+        var count = images.length;
 
-        imgs.load(function () {
+        images.load(function () {
             count--;
             if (!count) {
                 //wrap after images are loaded; for correct height measurements
@@ -1745,7 +1740,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
         //this is available for template 013 for now but it can be used for other templates as well
         //refactor in order to avoid specifying template name
-        if (id== "000" || id == "013" || id == "012" || id == "014" || id == "016" || id == "019" || id == "020" || id == "022" || id == "023" || id == "024" || id == "219" || id == "213" || id == "221" || id == "223" || id == "224" || id == "225" || id == "226" || id == "227" || id == "228" || id == "229" || id == "230") {
+        if (id== "000" || id == "013" || id == "012" || id == "014" || id == "016" || id == "019" || id == "020" || id == "022" || id == "023" || id == "024" || id == "219" || id == "213" || id == "221" || id == "223" || id == "224" || id == "225" || id == "226" || id == "227" || id == "228" || id == "229" || id == "230" || id == "231"|| id == "232" || id == "233" || id == "234") {
             var template;
             $.ajax({
                 url: "/includes/js/templates/components/" + id + ".txt?v=2.0.1",
