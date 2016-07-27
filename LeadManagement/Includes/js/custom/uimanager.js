@@ -355,8 +355,8 @@
                          { name: "Send Listing To Lead", link: "http://screencast.com/t/SuiA1wP3eDC" },
                          { name: "CRM Tutorial - Mass Email (Newsletter / Holiday Greetings)", link: "http://screencast.com/t/Qv3EfJU2JD1f" },
                          { name: "CRM Tutorial - Upload Contacts", link: "http://screencast.com/t/ypGXrr822qpV" },
-                         { name: "Feature Spotlight - Custom Listing Filter", link: "http://screencast.com/t/qjWIbM1fgwm" },
-                         { name: "Feature Spotlight - Template Generation", link: "http://screencast.com/t/8uncYO38p" },
+                         //{ name: "Feature Spotlight - Custom Listing Filter", link: "http://screencast.com/t/qjWIbM1fgwm" },
+                         //{ name: "Feature Spotlight - Template Generation", link: "http://screencast.com/t/8uncYO38p" },
                          { name: "Feature Spotlight - Campaign Social Share", link: "http://screencast.com/t/ddExT4Sva" },
                          { name: "Xcelerate CRM Webinar - Introduction to Xcelerate CRM", link: "https://www.youtube.com/watch?v=XzEI_Lq02RA"}];
 

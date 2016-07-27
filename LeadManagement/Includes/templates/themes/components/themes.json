@@ -114,4 +114,12 @@
     "title": "PERPECTIVES Market Report",
     "description": "<b>Section:</b> header with logo, text and agent details",
     "lead": true
+},
+{
+    "id": "021",
+    "privateID": "487",
+    "img": "../includes/images/themes/021.jpg",
+    "title": "Redefining Urban Living",
+    "description": "<b>Decription:</b> header with logo, text and agent details",
+    "lead": true
 }]

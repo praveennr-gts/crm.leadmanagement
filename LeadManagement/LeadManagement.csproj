@@ -658,6 +658,12 @@
     <Content Include="Includes\js\templates\222.js" />
     <Content Include="Includes\js\templates\223.js" />
     <Content Include="Includes\js\templates\224.js" />
+    <Content Include="Includes\js\templates\225.js" />
+    <Content Include="Includes\js\templates\226.js" />
+    <Content Include="Includes\js\templates\227.js" />
+    <Content Include="Includes\js\templates\228.js" />
+    <Content Include="Includes\js\templates\229.js" />
+    <Content Include="Includes\js\templates\230.js" />
     <Content Include="Includes\js\templates\components\000.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
@@ -693,6 +699,12 @@
     <Content Include="Includes\js\templates\components\221.txt" />
     <Content Include="Includes\js\templates\components\223.txt" />
     <Content Include="Includes\js\templates\components\224.txt" />
+    <Content Include="Includes\js\templates\components\225.txt" />
+    <Content Include="Includes\js\templates\components\226.txt" />
+    <Content Include="Includes\js\templates\components\227.txt" />
+    <Content Include="Includes\js\templates\components\228.txt" />
+    <Content Include="Includes\js\templates\components\229.txt" />
+    <Content Include="Includes\js\templates\components\230.txt" />
     <Content Include="Includes\js\views\bhhscontactdetailview.js" />
     <Content Include="Includes\js\views\calendarmanagerview.js" />
     <Content Include="Includes\js\views\campaigndetailview.js" />
@@ -802,6 +814,7 @@
     <Content Include="Includes\templates\custom\modals\modal-filter-listings\352.txt" />
     <Content Include="Includes\templates\custom\modals\modal-filter-listings\483.txt" />
     <!--Content Include="Includes\templates\custom\pocketlistingdetail\258.txt" /-->
+    <Content Include="Includes\templates\custom\modals\modal-help\514.txt" />
     <Content Include="Includes\templates\custom\modals\modal-save-campaign\288.txt" />
     <Content Include="Includes\templates\custom\modals\modal-showing\483.txt" />
     <Content Include="Includes\templates\expiredlistingmanager.txt" />
@@ -981,6 +994,7 @@
     <Content Include="Includes\templates\themes\017.txt" />
     <Content Include="Includes\templates\themes\018.txt" />
     <Content Include="Includes\templates\themes\019.txt" />
+    <Content Include="Includes\templates\themes\021.txt" />
     <Content Include="Includes\templates\themes\components\js\section-006.js">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
@@ -1004,6 +1018,7 @@
     <Content Include="Includes\templates\themes\components\sections-017.txt" />
     <Content Include="Includes\templates\themes\components\sections-018.txt" />
     <Content Include="Includes\templates\themes\components\sections-019.txt" />
+    <Content Include="Includes\templates\themes\components\sections-021.txt" />
     <Content Include="Includes\templates\themes\components\sections-common.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>

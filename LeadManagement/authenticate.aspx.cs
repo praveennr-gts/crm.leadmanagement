@@ -33,7 +33,7 @@ namespace LeadManagement
                     string postData = "code=" + _code;
                     postData += "&client_id=" + LeadManagementHelper.GoogleSyncConfiguration.client_id; // 258969611679-cvidrtf19s7mm8vkhj6fonl0ie97795p.apps.googleusercontent.com
                     postData += "&client_secret=" + LeadManagementHelper.GoogleSyncConfiguration.client_secret;  //"0MFBB953_IvmHg7id2eG9YCo"
-                    postData += "&redirect_uri=" + "http://" + Request.Url.Host + "/auth";
+                    postData += "&redirect_uri=" + (Request.IsSecureConnection ? "https://" : "http://") + Request.Url.Host + "/auth";
                     postData += "&grant_type=authorization_code";
                     
                     byte[] data = Encoding.UTF8.GetBytes(postData);
