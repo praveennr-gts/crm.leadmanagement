@@ -291,7 +291,9 @@
         CreateAgentBlog,
         GetAgentBlog,
         SendSSOLoginData,
-        ForwardLead
+        ForwardLead,
+        GetLeadStatusTypeAndFlag,
+        GetStaticConfigurations
     }
 
     public enum ListingFilterType

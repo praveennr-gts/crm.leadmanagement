@@ -56,7 +56,8 @@ $.urlParam = function(name) {
 };
 var CacheTypeEnum = { LEADSTATUSTYPE:1100,
                       CUSTOMERSTATUSTYPE: 2100,
-                      LEADTYPE:1200,
+                      LEADTYPE: 1200,
+                      LEADFLAG: 4200,
                       AGENTS:3000,
                       BROKERAGENTS:3100
                   };

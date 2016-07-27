@@ -62,7 +62,6 @@ namespace LeadManagement.Includes.ajax
                     break;
             }
 
-
             Response.Write(string.Format("{{ \"id\" : \"{0}\", \"success\" : {1}, \"token\" : \"{2}\", \"message\" : \"{3}\" }}", id, (result) ? "true" : "false", token, message));
         }
     }

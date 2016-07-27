@@ -14,12 +14,13 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     api.setViewCache("idagent", "");
                     api.setViewCache("tag", "");
                     api.setViewCache("selectedLeads", []);
+
                 });
 
             },
 
             render: function (options) {
-                api.getLeadStatus();
+
                 if (options.isMobile) {
                     this.renderMobile(options);
                 }
@@ -304,6 +305,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
 
                 $("#myLeads .table-header").append('<div id="tableFilter" class="clearfix"><input type="text" placeholder="Search Name" /></div>');
                 $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
+
+                
                 $("#leadStatus").append(this.loadSelect()).find(".title").hide();
 
                 if (!hideAgentColumn) {
@@ -348,7 +351,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
 
                 var showAdvanced = false;
                 $("#Advanced").on("click", function () {
-                    console.log("triggered");
+                    
                     if (!showAdvanced) {
                         $("#advancedSearch").show();
                         $(this).children(".btn").text("Hide");
@@ -1062,10 +1065,13 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
             loadSelect: function () {
                 var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span><i class="icon-magic"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
                 var leadStatus = api.getLeadStatus();
+                
                 $.each(leadStatus, function (ind, ele) {
                     r += '<li><a data-status="' + ele.Key + '"><i class="icon-check-empty"></i>' + ele.Key + '</a></li>';
                 });
-                return r + '<li class="divider"></li><li><a data-status=""><i class="icon-check"></i>All</a></li></ul></div>';
+                var dropDownHtml = (r + '<li class="divider"></li><li><a data-status=""><i class="icon-check"></i>All</a></li></ul></div>');
+               
+                return dropDownHtml;
             },
 
             loadAgentSelect: function (usertype) {
@@ -1337,7 +1343,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 var lead = $("#myLeads table").DataTable().row(nRow).data();
                 var callback = function (formData, response) {
                     var aData = response.Data.lead;
-                    console.log(aData);
+                    //console.log(aData);
                     var newTagList = formData.Tag.split(",");
                     var ind = api.getViewCache("tags").length;
                     $.each(newTagList, function (i, e) {

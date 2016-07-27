@@ -70,27 +70,28 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             UIManager.navigateTo("signup");
         },
         onLoginClicked: function () {
-            if (this.$("form").validationEngine("validate")) {
-                var formData = this.$("form").serializeObject();
+            var loginForm = this.$("form");
+            if (loginForm.validationEngine("validate")) {
+                var formData = loginForm.serializeObject();
                 formData.saveData = ($("input[name='remember']").is(':checked'));
                 this.processLogin(formData);
             }
         },
 
         processLogin: function (data) {
-            api.loginUser(data, function (result) {
+
+            var loginCallback = function (result) {
                 if (result.success) {
                     api.getUserDetail(function () {
-                        if ($.urlParam('redirectUrl')) {
+                        api.loadStaticConfigurations(function (d) {
+                            if ($.urlParam('redirectUrl')) {
+                                window.location = $.urlParam('redirectUrl');
+                            } else {
+                                UIManager.navigateTo("dashboard");
+                            }
 
-                            window.location = $.urlParam('redirectUrl');
-
-                        } else {
-                            
-                            UIManager.navigateTo("dashboard");
-                        }
-                       
-                        mobile.registerPushNotification();
+                            mobile.registerPushNotification();
+                        });
                     });
                 } else {
                     Growl.error({
@@ -101,7 +102,13 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                     if (this.$("form").length == 0)
                         UIManager.navigateTo("home");
                 }
-            });
+            };
+
+            api.loginUser(data, loginCallback);
+
+
+
+
         },
         enterDetect: function (e) {
             if (e.which == 13) this.onLoginClicked();

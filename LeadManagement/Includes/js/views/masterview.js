@@ -18,11 +18,11 @@
             else {
                 if (options["UserDetail"])
                     options = $.extend({}, options, { "enableMessageCenter": (config.enableMessageCenter && options.UserDetail.UserType == "Broker"),
-                        "enableAdminV4SSO": config.enableAdminV4SSO , "AdminMode": (options.UserDetail.UserType == "Broker"), "TemplateHeaderLogo": options.UserDetail.TemplateHeaderLogo
+                        "enableAdminV4SSO": config.enableAdminV4SSO, "AdminMode": (options.UserDetail.UserType == "Broker"), "TemplateHeaderLogo": options.UserDetail.TemplateHeaderLogo
                     });
 
                 if (options["PhotoUrl"] == '')
-                    options["PhotoUrl"] = "/Includes/Images/default-placeholder.png"
+                    options["PhotoUrl"] = "/Includes/Images/default-placeholder.png";
                 else
                     options["PhotoUrl"] = "http://imagescdn.gabriels.net/nova/imagereader.aspx?w=200&h=200&BestFit=true&imageurl=" + options["PhotoUrl"];
             }

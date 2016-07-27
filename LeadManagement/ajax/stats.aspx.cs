@@ -124,16 +124,47 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-                #region GetLeadType
-                case PageAction.GetLeadType:
+                #region GetLeadStatusTypeAndFlag
+                case PageAction.GetStaticConfigurations:
                     {
-                        //gets the enum values for lead type
+                        //gets the enum values for lead status
+                        List<KeyValuePair<string, int>> leadStatus = curLoginUser.GetLeadStatus();
                         List<KeyValuePair<string, int>> leadType = curLoginUser.GetLeadType();
-                        actionResult = new ProcessActionResult { Status = true, Data = new { leadType = leadType.ToArray() } };
+                        List<KeyValuePair<string, string>> leadFlag = curLoginUser.GetLeadFlag();
+
+
+                        actionResult = new ProcessActionResult { Status = true, 
+                            Data = new { 
+                                leadStatus = leadStatus.ToArray(), 
+                                leadType = leadType.ToArray(), 
+                                leadFlag = leadFlag.ToArray() 
+                            } };
+
                         returnValue = LeadManagementHelper.Serialize(actionResult);
-                       
                         break;
                     }
+                #endregion
+                #region GetLeadType 
+                //case PageAction.GetLeadType:
+                //    {
+                //        //gets the enum values for lead type
+                //        List<KeyValuePair<string, int>> leadType = curLoginUser.GetLeadType();
+                //        actionResult = new ProcessActionResult { Status = true, Data = new { leadType = leadType.ToArray() } };
+                //        returnValue = LeadManagementHelper.Serialize(actionResult);
+                       
+                //        break;
+                //    }
+                #endregion
+                #region GetLeadFlag
+                //case PageAction.GetLeadFlag:
+                //    {
+                //        //gets the enum values for lead type
+                //        List<KeyValuePair<string, string>> leadType = curLoginUser.GetLeadFlag();
+                //        actionResult = new ProcessActionResult { Status = true, Data = new { leadFlag = leadType.ToArray() } };
+                //        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                //        break;
+                //    }
                 #endregion
                 #region GetActivityType
                 case PageAction.GetActivityType:
@@ -249,17 +280,7 @@ namespace LeadManagement.Includes.ajax
                     }
 
                 #endregion
-                #region GetLeadFlag
-                case PageAction.GetLeadFlag:
-                    {
-                        //gets the enum values for lead type
-                        List<KeyValuePair<string, string>> leadType = curLoginUser.GetLeadFlag(); 
-                        actionResult = new ProcessActionResult { Status = true, Data = new { leadFlag = leadType.ToArray() } };
-                        returnValue = LeadManagementHelper.Serialize(actionResult);
-                       
-                        break;
-                    }
-                #endregion
+                
                 #region GetFollowUps
                 case PageAction.GetFollowUps:
                     {

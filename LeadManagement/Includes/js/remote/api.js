@@ -978,6 +978,36 @@ define(['config'], function (config) {
         }
         return cache.PredefinedTagValues;
     };
+
+
+    api.loadStaticConfigurations = function (callback) {
+
+        apiRequest("/ajax/stats.aspx", "GetStaticConfigurations", {}, function (response) {
+            if (response.Status) {
+                var resultLeadStatus = response.Data.leadStatus;
+                var resultLeadFlag = response.Data.leadFlag;
+                var resultLeadType = response.Data.leadType;
+
+                var leadStatus = resultLeadStatus.filter(function (status) {
+                    return status.Value < 1000;
+                });
+                var customerStatus = resultLeadStatus.filter(function (status) {
+                    return status.Value >= 1000;
+                });
+                api.saveSessionData(CacheTypeEnum.LEADSTATUSTYPE, leadStatus);
+                api.saveSessionData(CacheTypeEnum.CUSTOMERSTATUSTYPE, customerStatus);
+                api.saveSessionData(CacheTypeEnum.LEADTYPE, resultLeadType);
+                api.saveSessionData(CacheTypeEnum.LEADFLAG, resultLeadFlag);
+                api.saveSessionData(CacheTypeEnum.CUSTOMERSTATUSTYPE, customerStatus);
+                console.log("success:saving static configurations in session");
+                callback({ status: false, leadStatus: leadStatus, customerStatus: customerStatus });
+            } else {
+                console.log("error:saving static configurations in session");
+                callback({ status: false, leadStatus: [], customerStatus: [] });
+            }
+        });
+    };
+
     api.getLeadStatus = function (mode) {
 
         mode = mode || 1;
@@ -988,30 +1018,10 @@ define(['config'], function (config) {
             idCacheType = CacheTypeEnum.CUSTOMERSTATUSTYPE;
         }
         var data = api.loadSessionData(idCacheType);
-        console.log("calling get lead status mode=" + mode);
         if (data) {
             return data;
         } else {
-            apiRequest("/ajax/stats.aspx", "GetLeadStatus", {}, function (response) {
-                if (response.Status) {
-                    var result = response.Data.leadStatus;
-                    var leadStatus = result.filter(function (status) {
-                        return status.Value < 1000;
-                    });
-                    var customerStatus = result.filter(function (status) {
-                        return status.Value >= 1000;
-                    });
-                    api.saveSessionData(CacheTypeEnum.LEADSTATUSTYPE, leadStatus);
-                    api.saveSessionData(CacheTypeEnum.CUSTOMERSTATUSTYPE, customerStatus);
-                    if (mode == 1) {
-                        return leadStatus;
-                    } else if (mode == 2) {
-                        return customerStatus;
-                    }
-                }
-
-            }, true);
-
+            return [];
         }
     };
 
@@ -1020,25 +1030,31 @@ define(['config'], function (config) {
         if (data) {
             return data;
         } else {
-            apiRequest("/ajax/stats.aspx", "GetLeadType", {}, function (response) {
-                if (response.Status) {
-                    api.saveSessionData(CacheTypeEnum.LEADTYPE, response.Data.leadType);
-                    return response.Data.leadType;
-                }
-            }, true);
+            /*apiRequest("/ajax/stats.aspx", "GetLeadType", {}, function (response) {
+            if (response.Status) {
+            api.saveSessionData(CacheTypeEnum.LEADTYPE, response.Data.leadType);
+            return response.Data.leadType;
+            }
+            }, true);*/
+            return [];
         }
     };
-    api.getLeadFlag = function () {
-        if (!cache.LeadFlagLookup) {
-            apiRequest("/ajax/stats.aspx", "GetLeadFlag", {}, function (response) {
-                if (response.Status) {
-                    cache.LeadFlagLookup = response.Data.leadFlag;
-                }
 
-            }, true);
-        }
-        return cache.LeadFlagLookup;
+    api.getLeadFlag = function () {
+        var data = api.loadSessionData(CacheTypeEnum.LEADFLAG);
+        if (data) {
+            return data;
+        } else {
+            /*apiRequest("/ajax/stats.aspx", "GetLeadFlag", {}, function (response) {
+            if (response.Status) {
+            cache.LeadFlagLookup = response.Data.leadFlag;
+            }
+
+            }, true);*/
+            return [];}
+        
     };
+
     api.getActivityType = function () {
         if (!cache.ActivityTypeLookup) {
             apiRequest("/ajax/stats.aspx", "GetActivityType", {}, function (response) {
@@ -1192,7 +1208,7 @@ define(['config'], function (config) {
     };
 
     api.sendFeedback = function (formData, callback) {
-        var params = $.extend({ }, formData);
+        var params = $.extend({}, formData);
         apiRequest("/ajax/user.aspx", "SendFeedback", params, callback);
     };
 
@@ -1500,6 +1516,7 @@ define(['config'], function (config) {
                 v = JSON.stringify(v);
                 if (v)
                     window.sessionStorage.setItem(k, v);
+
                 else
                     window.sessionStorage.removeItem(k);
                 return true;
