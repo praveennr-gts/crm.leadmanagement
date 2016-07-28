@@ -5,29 +5,7 @@
     leadmanagerview.sortDefault = function (oTable) {
         oTable.order([11, 'asc']).draw();
     };
-    /*leadmanagerview.appendCustomFilterControls = function (leadsTableHeader, oTable) {
-    leadsTableHeader.append('<div id="referralAgent" class="clearfix"><input type="hidden"/></div>');
-    var loadReferralAgents = function () {
-    api.getReferralAgents({}, function (response) {
 
-    var agents = $.extend(true, [], response);
-    agents.unshift({ "Key": "[all]", "Value": "" });
-    var data = [];
-    for (var i = 0; i < agents.length; i++) {
-    data.push({ id: agents[i].Value, text: agents[i].Key });
-    }
-    leadsTableHeader.find("#referralAgent > input").select2({ data: data, placeholder: "Select Referral Agent" });
-    });
-    };
-    loadReferralAgents();
-    //add here event handler as well..
-    $("#referralAgent").on('change', 'input[type="hidden"]', function () {
-    var agent = $("#referralAgent").find("input").select2("data").text;
-    console.log(agent);
-    var searchvalue = agent == "[all]" ? "" : agent;
-    oTable.column(12).search(searchvalue).draw();
-    });
-    };*/
     leadmanagerview.resetCustomFilters = function () {
         if ($("#leadType").find("select").val() !== "") {
             $("#leadType").find("select").val("");
@@ -65,23 +43,24 @@
             //we aff from all change.advanced on #advanced click event
             $("#refAgents").on('change.advanced', 'select', function () {
                 var typeVal = $(this).find("option:selected").val();
-                if (typeVal !== "") oTable.column(12).search(typeVal).draw();
-                else oTable.column(12).search("").draw();
+                if (typeVal !== "") oTable.column(13).search(typeVal).draw();
+                else oTable.column(13).search("").draw();
             });
             $("#countries").on('change.advanced', 'select', function () {
                 var typeVal = $(this).find("option:selected").val();
                 if (typeVal !== "") oTable.column(11).search(typeVal).draw();
-                else oTable.column(11).search("").draw();
+                else oTable.column(12).search("").draw();
             });
             $("#leadType").on('change.advanced', 'select', function () {
                 var typeVal = $(this).find("option:selected").val();
-                if (typeVal !== "") oTable.column(8).search(paddingWithZeros(typeVal)).draw(); //assume column 5 holds the data of lead type
-                else oTable.column(8).search("").draw();
+                console.log(typeVal);
+                if (typeVal !== "") oTable.column(9).search(paddingWithZeros(typeVal)).draw(); //assume column 5 holds the data of lead type
+                else oTable.column(9).search("").draw();
 
             });
             $("#leadFlag").on('change.advanced', 'select', function () {
                 var typeVal = $(this).find("option:selected").val();
-                if (typeVal !== "") oTable.column(9).search(typeVal).draw();
+                if (typeVal !== "") oTable.column(10).search(typeVal).draw();
                 else oTable.column(9).search("").draw();
             });
 
@@ -115,6 +94,7 @@
        ];
     };
     leadmanagerview.preProcessLeadEle = function (ele) {
+
         ele["Country"] = "";
         ele["ReferralAgent"] = "";
         try {
@@ -139,6 +119,7 @@
             }
 
         } catch (ex) {
+            console.log("parsing");
             console.log(ex);
         }
     };
@@ -200,10 +181,10 @@
                 html += '<tr>' +
                             '<td class="blue"><div class="bold">' + otherinfo[i].othername + '</div></td>' +
                             '<td><div>' + otherinfo[i].othervalue + '</div></td> ' +
-                            '<td class="blue"><div class="bold">' + otherinfo[i+1].othername + '</div></td>' +
-                            '<td>' + otherinfo[i+1].othervalue + '</td>' +
+                            '<td class="blue"><div class="bold">' + otherinfo[i + 1].othername + '</div></td>' +
+                            '<td>' + otherinfo[i + 1].othervalue + '</td>' +
                          '</tr>';
-                
+
             }
             $(".dataTable").append(html);
         }
