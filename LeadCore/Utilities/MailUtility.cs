@@ -69,10 +69,12 @@ namespace Gabriels.CRM.LeadCore.Utilities
             String Subject, 
             string Message, 
             string LocalTestEmail = "",
-            string ReplyTo = "crm@gabriels.net")
+            string ReplyTo = "crm@gabriels.net",
+            string EmailAddressFrom = "crm@gabriels.net",
+            string EmailAddressFromDisplayName = "Xcelerate CRM")
         {
             // Simplified logic for notification email only
-            MailAddress fromAddress = new MailAddress("crm@gabriels.net", "Xcelerate CRM");
+            MailAddress fromAddress = new MailAddress(EmailAddressFrom, EmailAddressFromDisplayName);
             ReplyTo = string.IsNullOrEmpty(ReplyTo) ? "crm@gabriels.net" : ReplyTo;
             MailAddress replyToAddress = new MailAddress(ReplyTo);
 

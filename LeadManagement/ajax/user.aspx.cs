@@ -288,7 +288,21 @@ namespace LeadManagement.Includes.ajax
                                 Nustache.Core.Render.StringToString(dbtemplate.Body, renderData);
 
                                     SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
-                                    MailMessage mailMessage = MailUtility.GetMailMessage(BaseConfiguration.GTSSupportEmail, dbtemplate.Subject, message, ReplyTo: (!String.IsNullOrEmpty(ActionParameters.GetString("email")) ? ActionParameters.GetString("email") : ""));
+                                MailMessage mailMessage = MailUtility.GetMailMessage(BaseConfiguration.GTSSupportEmail,
+                                                                                     dbtemplate.Subject, message,
+                                                                                     ReplyTo:
+                                                                                         (!String.IsNullOrEmpty(
+                                                                                             ActionParameters.GetString(
+                                                                                                 "email"))
+                                                                                              ? ActionParameters.
+                                                                                                    GetString("email")
+                                                                                              : ""),
+                                                                                     EmailAddressFrom:
+                                                                                         ActionParameters.GetString(
+                                                                                             "email"),
+                                                                                     EmailAddressFromDisplayName:
+                                                                                         ActionParameters.GetString(
+                                                                                             "email"));
                                     smtpClient.Send(mailMessage);
                                 returnValue =
                                     LeadManagementHelper.Serialize(new ProcessActionResult()
