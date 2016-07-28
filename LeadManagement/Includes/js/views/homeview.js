@@ -83,15 +83,15 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             var loginCallback = function (result) {
                 if (result.success) {
                     api.getUserDetail(function () {
-                        api.loadStaticConfigurations(function (d) {
-                            if ($.urlParam('redirectUrl')) {
-                                window.location = $.urlParam('redirectUrl');
-                            } else {
-                                UIManager.navigateTo("dashboard");
-                            }
+                        
+                        if ($.urlParam('redirectUrl')) {
+                            window.location = $.urlParam('redirectUrl');
+                        } else {
+                            UIManager.navigateTo("dashboard");
+                        }
 
-                            mobile.registerPushNotification();
-                        });
+                        mobile.registerPushNotification();
+                      
                     });
                 } else {
                     Growl.error({

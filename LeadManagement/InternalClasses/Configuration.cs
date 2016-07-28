@@ -64,23 +64,37 @@ namespace Gabriels.CRM.LeadManagement
                     enableMassEmailAudit = false,
                     enableAdminV4SSO=false,
                     enableSendEmailUsingTemplateStudio = false
+                   
                 };
         #endregion
 
         #region Constructor
-        public Configuration(string Configuration = null, int IdWebsite = -1)
+        public Configuration(string Configuration = null, int IdWebsite = -1, int IdAccount = -1, int IdAccountGroup = -1)
         {
-            
+
+            Dictionary<string, object> c = String.IsNullOrEmpty(Configuration) ?
+                    new Dictionary<string, object>()
+                    : (Dictionary<string, object>)LeadManagementHelper.Deserialize(Configuration, typeof(Dictionary<string, object>)); ;
+           
+            if(IdAccount > -1 && IdAccountGroup > -1)
+            {
+                c.Add("leadType", LeadController.GetLeadType(IdAccount, IdAccountGroup));
+                c.Add("leadFlag", LeadController.GetLeadFlag(IdAccount, IdAccountGroup));
+                c.Add("leadStatus", LeadController.GetLeadStatus(IdAccount, IdAccountGroup));
+            }
+
             if (LeadManagementHelper.CustomTemplateCollection.ContainsKey(IdWebsite))
             {
                 templates = LeadManagementHelper.CustomTemplateCollection[IdWebsite];
-                Dictionary<string, object> c = String.IsNullOrEmpty(Configuration) ? 
-                     new Dictionary<string, object>()
-                     :(Dictionary<string, object>)LeadManagementHelper.Deserialize(Configuration, typeof (Dictionary<string, object>));;
                 c.Add("templates", templates);
-                Configuration = LeadManagementHelper.Serialize(c);
-                
             }
+
+            if(c.Count>0)
+            {
+                Configuration = LeadManagementHelper.Serialize(c);
+            }
+            
+
             JSONConfiguration = (string.IsNullOrEmpty(Configuration)
                                      ? LeadManagementHelper.Serialize(_defaultConfiguration)
                                      : Configuration);
@@ -132,5 +146,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
     }
+
+
 
 }

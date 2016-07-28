@@ -321,6 +321,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
         generateTemplate: function () {
 
             var PipelineTypeEnum = { "ACTIVE": 1, "OFFLINE": 4 };
+
             /*var listingTemplateSections = [{ Key: "Listings", Value: "Listings", Type: PipelineTypeEnum.ACTIVE },
 
             { Key: "Open House", Value: "OpenHouse", Type: PipelineTypeEnum.ACTIVE },
@@ -542,9 +543,9 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                             var data = $.extend({}, getids(), form);
 
                             api.previewGeneratedTemplate(data, $(".btn-preview > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (previewResponse) {
-
+                                console.log(previewResponse);
                                 if (previewResponse.Status) {
-                                    var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
+                                    var previewWindow = window.open("", 'Previewer', "width=800, height=900, scrollbars=yes");
                                     previewWindow.document.body.innerHTML = previewResponse.Data.html;
                                 }
 

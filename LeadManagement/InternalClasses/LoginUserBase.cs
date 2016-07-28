@@ -305,7 +305,8 @@ namespace Gabriels.CRM.LeadManagement
             ContactWebsite = UserContactWebsite;
             InstagramUrl = UserInstagramUrl;
             this.IdNotificationPreference = IdNotificationPreference;
-            _Configuration = new Configuration(Configuration, Website.IdWebsite);
+            _Configuration = new Configuration(Configuration, Website.IdWebsite, IdAccount, IdAccountGroup);
+            
             HeaderLogo = TemplateHeaderLogo;
             _googleSyncEnabled = GoogleSyncEnabled;
             _renderContext = GetRenderContext();

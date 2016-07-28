@@ -284,7 +284,7 @@ namespace Gabriels.CRM.LeadManagement
                                            };
            try
            {
-               DataSet leadStatus = DbHelperSQL.RunProcedure("usp_Configuration_LeadStatus;usp_Configuration_LeadType", parameters, "LeadStatus");
+               DataSet leadStatus = DbHelperSQL.RunProcedure("usp_Configuration_LeadStatus", parameters, "LeadStatus");
                if (leadStatus != null)
                {
                    result.AddRange(from DataRow record in leadStatus.Tables[0].Rows select (new KeyValuePair<string, int>(Convert.ToString(record["Name"]), Convert.ToInt32(record["IdLeadStatus"]))));
