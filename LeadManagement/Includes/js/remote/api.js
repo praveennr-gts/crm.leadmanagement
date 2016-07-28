@@ -980,8 +980,6 @@ define(['config'], function (config) {
     };
 
 
-
-
     api.getLeadStatus = function (mode) {
 
         mode = mode || 1;
