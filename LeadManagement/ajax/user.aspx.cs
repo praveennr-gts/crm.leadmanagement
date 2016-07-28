@@ -290,19 +290,9 @@ namespace LeadManagement.Includes.ajax
                                     SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
                                 MailMessage mailMessage = MailUtility.GetMailMessage(BaseConfiguration.GTSSupportEmail,
                                                                                      dbtemplate.Subject, message,
-                                                                                     ReplyTo:
-                                                                                         (!String.IsNullOrEmpty(
-                                                                                             ActionParameters.GetString(
-                                                                                                 "email"))
-                                                                                              ? ActionParameters.
-                                                                                                    GetString("email")
-                                                                                              : ""),
-                                                                                     EmailAddressFrom:
-                                                                                         ActionParameters.GetString(
-                                                                                             "email"),
-                                                                                     EmailAddressFromDisplayName:
-                                                                                         ActionParameters.GetString(
-                                                                                             "email"));
+                                                                                     ReplyTo:(!String.IsNullOrEmpty(ActionParameters.GetString("email"))? ActionParameters.GetString("email"): ""),
+                                                                                     EmailAddressFrom:ActionParameters.GetString("email"),
+                                                                                     EmailAddressFromDisplayName:ActionParameters.GetString("name"));
                                     smtpClient.Send(mailMessage);
                                 returnValue =
                                     LeadManagementHelper.Serialize(new ProcessActionResult()
