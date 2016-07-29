@@ -144,9 +144,9 @@
         {{/enableGTS}}
 		{{^enableGTS}}
 		<div class="row">
-		    <div class="col-sm-6" id="agents">
+		    <div class="col-sm-5" id="agents" >
 		        <label>Agent: </label>
-		        <select class="uniform" name="idagent">
+		        <select  name="idagent" style='max-width:400px;'>
 		            <option value="">[All Agents]</option>
 		            {{#agents}}
 		            <option value="{{AgentId}}">
