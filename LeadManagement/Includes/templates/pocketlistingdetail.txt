@@ -281,8 +281,10 @@
 				
                 {{#allowUpdate}}	
 				    <button class="btn btn-blue submit" >Submit</button>
+				{{/allowUpdate}}	
+				{{#showDelete}}
 				    <button class="btn btn-danger button-delete" >Delete</button>
-                {{/allowUpdate}}	
+				{{/showDelete}}                
 				</div>
 			</div>			
 					

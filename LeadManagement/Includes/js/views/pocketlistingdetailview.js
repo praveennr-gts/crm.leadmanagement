@@ -24,7 +24,7 @@
 
         events: {
             "click .submit": "processListing",
-            "click .button-delete":"deleteListing",
+            "click .button-delete": "deleteListing",
             "click #btn-addressDetail": "handleBtnAddressDetail"
 
         },
@@ -51,7 +51,7 @@
                 title = "Edit Listing";
             } else if (action == "Add") {
                 title = "New Listing";
-            }else {
+            } else {
                 title = "View Details";
             }
 
@@ -72,12 +72,13 @@
                     var templateData = $.extend({}, options, {
                         enableMapLookup: api.getViewCache("enableMapLookup"),
                         title: title,
-                        allowUpdate:(data.Listing.AllowUpdate=="Y"),
+                        allowUpdate: (action == "Add") ? true : (data.Listing.AllowUpdate == "Y"),
+                        showDelete: (api.getViewCache("idListing") > 0 && data.Listing.AllowUpdate == "Y"),
                         ServiceUrl: data.ServiceUrl
                     }, filtercontext, api.getViewCache("addon").getContactInfo(data.ContactInfo));
 
                     api.setViewCache("ServiceUrl", data.ServiceUrl);
-                    
+                    console.log(data.Listing.AllowUpdate == "Y");
                     $el.html(UIManager.getTemplate({ template: "pocketlistingdetail", data: templateData }));
                     UIManager.formatView(self);
                     showHideAddressDetails("hide");
@@ -165,7 +166,7 @@
 
         },
         deleteListing: function () {
-            api.updatePocketListing({ IdListing: api.getViewCache("idListing"), active:'N' }, function (data) {
+            api.updatePocketListing({ IdListing: api.getViewCache("idListing"), active: 'N' }, function (data) {
                 if (data.Status) {
                     Growl.success({ title: "Delete Pocket Listing", text: "Success Deleting Pocket Listing" });
                     window.setTimeout(function () {
