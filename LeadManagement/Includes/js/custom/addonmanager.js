@@ -2,6 +2,11 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
     var AddonManager = {};
 
     var defaultAddon = {
+        documentmanagerview: {
+            getManagerFolder: function () {
+                return null;
+            }
+        },
         dealdetailview: {
             init: function () {
             }

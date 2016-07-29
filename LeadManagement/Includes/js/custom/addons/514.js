@@ -3,9 +3,29 @@
     var contactmanagerview = {};
     var listingdetailview = {};
     var leadmanagerview = {};
+    var documentmanagerview = {};
+    documentmanagerview.getManagerFolder = function () {
+        if (api.getUserRecordType() == "Agent") {
+            return null;
+        }else {//only corporate or manager can see the managers folder
+            return {
+                "id": "15",
+                "parent": "10",
+                "text": "Managers",
+                "type": "folder",
+                "IdFile": "15",
+                "FileName": "Managers",
+                "Url": "",
+                "DateCreated": "",
+                "FileType": "folder",
+                "state": { "opened": true }
+            };
+        }
+    };
+
     leadmanagerview.filterLeadByFlag = function (leads) {
         if (api.getUserRecordType() != "Virtual") return leads;
-        return leads.filter(function(lead) {
+        return leads.filter(function (lead) {
             return lead["Flag"] == ",Company Lead,";
         });
     };
@@ -78,6 +98,7 @@
         dashboardview: dashboardview,
         contactmanagerview: contactmanagerview,
         listingdetailview: listingdetailview,
-        leadmanagerview: leadmanagerview
+        leadmanagerview: leadmanagerview,
+        documentmanagerview:documentmanagerview
     };
 });

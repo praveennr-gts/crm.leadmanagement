@@ -5,7 +5,9 @@
         initialize: function (options) {
 
             var me = this;
+
             AddonManager.getAddon(options.view, options, function (addon) {
+
                 api.setViewCache("addon", addon);
                 me.file = new publicUpload({ IdFileType: FileTypeEnum.DOCUMENT });
                 api.setViewCache("file", me.file); //just in case..
@@ -50,7 +52,6 @@
             } else if (isAgentAccount) {
                 level = "30";
             }
-
             api.setViewCache("level", level); //setting it for custom menu logic
 
             var customMenu = $.proxy(this.customMenu, this);
@@ -59,9 +60,6 @@
                 "core": {
                     "animation": 0,
                     "check_callback": function (operation, node, parent, position, more) {
-
-
-
                         if (operation === "move_node" || operation === "copy_node") {
 
                             if (parent.type !== "folder") {
@@ -99,6 +97,7 @@
 
                     "data": function (obj, cb) {
                         api.getPublicFiles({ IdFileType: FileTypeEnum.DOCUMENT }, function (response) {
+                            console.log(response);
                             if (response.Status) {
                                 //api.setViewCache("documents", result);
                                 var result = response.Data.files;
@@ -138,20 +137,24 @@
                                     "FileType": "folder",
                                     "state": { "opened": isOfficeAccount || isCorporateAccount }
                                 });
-                                if(isAgentAccount){
+                                if (isAgentAccount) {
                                     result.splice(3, 0, { "id": "30",
-                                    "parent": "0",
-                                    "text": "My Storage",
-                                    "type": "folder",
-                                    "IdFile": "30",
-                                    "FileName": "My Storage",
-                                    "Url": "",
-                                    "DateCreated": "",
-                                    "FileType": "folder",
-                                    "state": { "opened": true }});
-                                }
+                                        "parent": "0",
+                                        "text": "My Storage",
+                                        "type": "folder",
+                                        "IdFile": "30",
+                                        "FileName": "My Storage",
+                                        "Url": "",
+                                        "DateCreated": "",
+                                        "FileType": "folder",
+                                        "state": { "opened": true }
+                                    });
+                                } 
                                 
-
+                                var managerFolder = api.getViewCache("addon").getManagerFolder();
+                                if (managerFolder != null) {
+                                    result.splice(2, 0, managerFolder);
+                                }
                                 cb.call(this, result);
                             }
 
@@ -175,11 +178,13 @@
 
             //related UI change on #fileDetail
             $("#fileBrowser").on("changed.jstree", function (e, data) {
+
                 if (data.selected.length == 0 || data.selected == "fileroot") {
                     $("#fileDetail").html("");
                 } else {
                     var ele = {};
                     var selected = data.instance.get_node(data.selected[0]).original;
+                    
                     ele.FileName = selected.FileName;
                     if (ele.Url !== "") ele.Url = selected.Url;
                     ele.DateCreated = selected.DateCreated;
@@ -306,6 +311,7 @@
             root cannot be modified
            
             */
+            console.log(node.parents);
 
             if ($.inArray(level, node.parents) == -1 && node.id != level) {
 
@@ -316,7 +322,7 @@
             }
 
 
-            if (node.id == level) {
+            if (node.id == level || (node.id == "15" && level == "10")) {
                 items = { "create": items.create,
                     "paste": items.paste
                 };
@@ -326,9 +332,11 @@
 
             var index = $.inArray(level, rootfolders);
             rootfolders.splice(index, 1);
+            console.log(rootfolders);
             if ($.inArray(node.id, rootfolders) > -1) {
                 items = {};
             }
+
             return items;
         }
 
