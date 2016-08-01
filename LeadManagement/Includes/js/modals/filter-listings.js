@@ -32,7 +32,6 @@
                 $.uniform.update();
             }
             selectedFilters.location = (filterkey == "location") ? "" : JSON.stringify(selectedFilters.location);
-            //console.log($.extend({}, { source: "filter module remove" }, selectedFilters));
             callback(selectedFilters);
         };
         this.showModal = function (callback, defaults) {
@@ -144,7 +143,7 @@
                         //console.log(result.Data.filters);
                         for (var key in result.Data.filters) {
                             if (result.Data.filters.hasOwnProperty(key)) {
-                                wizardContext[key.replace(" ", "").replace("_","").toLowerCase()] = result.Data.filters[key];
+                                wizardContext[key.replace(" ", "").replace("_", "").toLowerCase()] = result.Data.filters[key];
                             }
                         }
                         //show customfilters if defined only on Listings view... the campaigns and all are not...
@@ -180,6 +179,8 @@
                 "sizemax": "999000000|Max sq.ft.",
                 "openhouse": "",
                 "datasourcetype": "",
+                "parking": "",
+                "lotacreage": "",
                 "customfilters": "",
                 "tcounty": "",
                 "agent": ""
@@ -434,19 +435,33 @@
 
         function getSelectedFilters(formData) {
             //locations
+            formData = $.extend({ },  {
+                "lifestyle": "",
+                "propertytype": "",
+                "petpolicy": "",
+                "beds": "0|0+",
+                "baths": "0|0+",
+                "keyword": "",
+                "si": "address",
+                "channel": "",
+                "location": "",
+                "pricemin": "0|$0",
+                "pricemax": "999000000|$Max",
+                "sizemin": "0|0 sq.ft.",
+                "sizemax": "999000000|Max sq.ft.",
+                "openhouse": "",
+                "datasourcetype": "",
+                "parking": "",
+                "lotacreage": "",
+                "customfilters": "",
+                "tcounty": "",
+                "agent": ""
+            }, formData);
+            
             var locations = [];
             $.each($("#multilocation .location"), function (ind, ele) {
                 locations.push($(ele).data("id"));
             });
-
-            //pricemin, pricemax
-
-            //            var priceRangeArr = $(".ranged-slider-ui.normal.price").slider("values");
-            //            var pricemin = priceLookup[priceRangeArr[0]];
-            //            pricemin = pricemin + "|" + nFormatter(pricemin, api.getViewCache("curSymbol"));
-            //            var pricemax = priceLookup[priceRangeArr[1]];
-            //            pricemax = pricemax + "|" + nFormatter(pricemax, api.getViewCache("curSymbol"));
-
 
 
             var min = parseInt($("[name=pricemin]").val().split('|')[0]);

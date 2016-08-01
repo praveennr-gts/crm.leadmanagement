@@ -263,7 +263,9 @@ namespace Gabriels.CRM.LeadCore.Utilities
                                                       "Open_House",
                                                       "DataSourceType",
                                                       "PetPolicy",
-                                                      "TCounty"
+                                                      "TCounty",
+                                                      "Parking",
+                                                      "Lot_Acreage"
                                                   };
             if (!RefinementsLookup.ContainsKey(IdWebsite) || RefinementsLookup[IdWebsite] == null)
             {
@@ -418,15 +420,14 @@ namespace Gabriels.CRM.LeadCore.Utilities
         /// <param name="Ids"></param>
         /// <param name="RecordAttributes"></param>
         /// <returns></returns>
-        public static List<Dictionary<string, string>> GetRecords(int IdWebsite, List<string> Ids, List<string> RecordAttributes = null)
+        public static List<Dictionary<string, string>> GetRecords(int IdWebsite, List<string> Ids, List<string> RecordAttributes = null, Pipeline PipelineType = Pipeline.ActiveListings)
         {
             List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
             if (Ids.Count == 0)
             {
                 return recList;
             }
-            string erecsIds = String.Join(" ", Ids.ToArray());
-            return GetRecords(IdWebsite, erecsIds, RecordAttributes);
+            return GetRecords(IdWebsite, Ids.ToArray(), RecordAttributes);
         }
         /// <summary>
         /// 
@@ -436,11 +437,27 @@ namespace Gabriels.CRM.LeadCore.Utilities
         /// <param name="RecordAttributes"></param>
         /// <param name="PipelineType"></param>
         /// <returns></returns>
-        public static List<Dictionary<string, string>> GetRecords(int IdWebsite, string ErecsIds, List<string> RecordAttributes = null, Pipeline PipelineType = Pipeline.ActiveListings)
+        public static List<Dictionary<string, string>> GetRecords(int IdWebsite, string[] Ids, List<string> RecordAttributes = null, Pipeline PipelineType = Pipeline.ActiveListings)
         {
             // TODO: lets think of property list that we are not bringing heavy data
             List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
-            ENEQuery eneQuery = new ENEQuery {ERecs = new ERecIdList(ErecsIds)};
+            if (Ids == null || !Ids.Any())
+            {
+
+                return recList;
+
+            }
+            ENEQuery eneQuery = new ENEQuery
+            {
+                NavDescriptors = new DimValIdList(),
+                NavNumERecs = 100,
+                NavRecordStructureExpr = String.Format("collection()/record[{0}]", String.Join(" or ", Ids.Select(S => String.Format("IdListing=\"{0}\"", S)).ToList())),
+                NavERecSearches = new ERecSearchList(),
+                NavRangeFilters = new RangeFilterList()
+            };
+            eneQuery.NavDescriptors.AddDimValueId(0);
+            
+            
             ENEQueryResults eneQueryResults;
             try
             {
@@ -453,7 +470,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Querying Endeca {0}", ErecsIds)));
+                ExceptionLogger.LogException(new CRMException(String.Format("Querying Endeca {0}", Ids)));
                 return recList;
             }
 
@@ -462,8 +479,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
                 return recList;
             }
 
-            ERecList records = eneQueryResults.ERecs;
-            if (eneQueryResults.ERecs == null) { return recList; }
+            ERecList records = eneQueryResults.Navigation.ERecs;
+            if (eneQueryResults.Navigation.ERecs == null) { return recList; }
             recList.AddRange(from ERec rec in records
                              select
                                  rec.Properties.Keys.Cast<string>().ToDictionary(Key => Key, Key => rec.Properties[Key].ToString()));
@@ -484,7 +501,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
             {
                 return new Dictionary<string, string>();
             }
-            List<Dictionary<string, string>> records = GetRecords(IdWebsite, Id, RecordAttributes, PipelineType);
+            List<Dictionary<string, string>> records = GetRecords(IdWebsite, new List<string> { Id }.ToArray() , RecordAttributes, PipelineType);
 
             if (records.Count == 0) return new Dictionary<string, string>();
             return records[0];

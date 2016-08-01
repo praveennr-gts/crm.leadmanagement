@@ -182,7 +182,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                     }
 
                 }, true);
-                modal.find("#email").on("click", function() { $("#email").validationEngine('hide'); });
+                modal.find("#email").on("click", function () { $("#email").validationEngine('hide'); });
                 modal.modal("show");
             },
             getCampaignEmailById: function (e) {
@@ -334,7 +334,10 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                     arrCampaignNameParts.push("Open House");
                 if (displayFilters.datasourcetype !== "")
                     arrCampaignNameParts.push(displayFilters.datasourcetype);
-
+                if (displayFilters.lotacreage !== "")
+                    arrCampaignNameParts.push(displayFilters.lotacreage);
+                if (displayFilters.parking !== "")
+                    arrCampaignNameParts.push(displayFilters.parking);
 
                 var filtersNoCustom = $.extend({}, selectedFilters);
                 delete filtersNoCustom["customfilters"];
@@ -494,6 +497,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                 api.getLeadDetail(idLead, function (responsedata) {
                     if (responsedata.Status) {
                         var result = responsedata.Data.lead;
+                        var isRegisteredUser = (result.IdUser > 0);
                         api.setViewCache("leadDetails", { "idContact": result.IdContact, "email": result.Email, "name": result.Name, "agentName": result.AgentName });
                         var allowAgentDeleteLead = (api.getUserType() == "Broker");
                         result.DisplayFlag = [];
@@ -795,7 +799,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                                     };
 
                                     console.log(result);
-                                    var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: $.extend(result, { enableGTS: config.enableGTS, enableDripCampaign: config.enableDripCampaign }) });
+                                    var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: $.extend(result, { isRegisteredUser:isRegisteredUser, enableGTS: config.enableGTS, enableDripCampaign: config.enableDripCampaign }) });
                                     $("#dataLead").html(leadhtml).find(".tip").tooltip();
 
                                     api.getViewCache("addon").addCustomLeadData(result);
@@ -910,8 +914,27 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                         }
 
                         var ele = "";
+                        
+                        (displayFilters[key] !== "" &&
+                    displayFilters[key] !== (api.getViewCache("curSymbol") + "0") &&
+                    displayFilters[key] !== (api.getViewCache("curSymbol") + "Max") &&
+                    displayFilters[key] !== "0+" &&
+                    displayFilters[key] !== "0 sq.ft." &&
+                    displayFilters[key] !== "Max sq.ft." &&
+                    displayFilters[key] !== "0 sq.m." &&
+                    displayFilters[key] !== "Max sq.m.") ||
+                    (displayFilters[key] == (api.getViewCache("curSymbol") + "0") && key.toUpperCase() == "PRICEMAX")
+
+
                         for (var key in displayFilters) {
-                            if (displayFilters[key] !== "" && displayFilters[key] !== "$0" && displayFilters[key] !== "$Max" && displayFilters[key] !== "0+") {
+                            if (displayFilters[key] !== "" &&
+                                displayFilters[key] !== (api.getViewCache("curSymbol") + "0") &&
+                                    displayFilters[key] !== (api.getViewCache("curSymbol") + "Max")  && 
+                                        displayFilters[key] !== "0+" &&
+                                        displayFilters[key] !== "0 sq.ft." &&
+                                        displayFilters[key] !== "Max sq.ft." &&
+                                        displayFilters[key] !== "0 sq.m." &&
+                                        displayFilters[key] !== "Max sq.m.") {
                                 ele += " <span class='label label-blue'>" + ((key == "datasourcetype") ? "LISTINGS" : key.toUpperCase()) + ":" + displayFilters[key] + "</span> ";
                             }
                         }
@@ -920,31 +943,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                     });
                 }
             },
-            /*processLead: function () {
-            var name = api.getViewCache("leadContext").Name;
-            var email = api.getViewCache("leadContext").Email;
-            var phone = api.getViewCache("leadContext").Phone;
-            var lastActive = api.getViewCache("leadContext").LastActive;
-            var leadStatus = getValueByKey(api.getLeadStatus(), api.getViewCache("leadContext").LeadStatus);
-            var leadType = getValueByKey(api.getLeadType(), api.getViewCache("leadContext").LeadType);
-
-            loadLeadData = $.proxy(this.loadLeadData, this);
-            var modal = UIManager.loadModal(
-            'modal-lead',
-            { "title": "Edit Details","leadMode":true, "leadstatus": api.getLeadStatus(), "leadtype": api.getLeadType(), showAgents: null },
-            { idagent: "", "Name": name, "Email": email, "Phone": phone, "Comments": "", "LastActive": lastActive, "LeadStatus": leadStatus, "LeadType": leadType },
-            function (formData, modalComplete) {
             
-            api.updateLead(api.getViewCache("idLead"), formData, function (result) {
-            modalComplete(result);
-            loadLeadData();
-            });
-            },
-            true
-            );
-            modal.modal("show");
-            },*/
-
             addToContacts: function () {
                 //TODO:Ask Brian about btn-submit and modal.load
                 var modal = UIManager.loadModal('modal-add-contact', {

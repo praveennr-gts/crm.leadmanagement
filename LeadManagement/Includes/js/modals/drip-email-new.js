@@ -285,6 +285,7 @@
                     card.el.find('div[id="' + recipientType + '"]').show();
                     if (recipientType == "group") {
                         if (wizardModal.agents) {
+                            card.el.find("select[name=idagent]").select2();
                             card.el.find("#agents").show();
                         }
                     } else {

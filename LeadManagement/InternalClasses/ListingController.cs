@@ -607,6 +607,15 @@ namespace Gabriels.CRM.LeadManagement
                 {
                     refinements.Add(Convert.ToInt64(Parameters.GetString("datasourcetype")));
                 }
+
+                if (!String.IsNullOrEmpty(Parameters.GetString("parking")))
+                {
+                    refinements.AddRange(Parameters.GetString("parking").Split(',').Select(Int64.Parse).ToList());
+                }
+                if (!String.IsNullOrEmpty(Parameters.GetString("lotacreage")))
+                {
+                    refinements.Add(Convert.ToInt64(Parameters.GetString("lotacreage")));
+                }
                 
                 if (!String.IsNullOrEmpty(Parameters.GetString("channel")))
                 {
@@ -858,7 +867,7 @@ namespace Gabriels.CRM.LeadManagement
         public static List<Listing> GetListingsByIds(string IDs, Website Website, Pipeline PipelineType = Pipeline.ActiveListings)
         {
             List<Listing> listingsByIds = new List<Listing>();
-            List<Dictionary<string, string>> eneRecords =  EndecaUtility.GetRecords(Website.IdWebsite, IDs.Replace(",", " "));
+            List<Dictionary<string, string>> eneRecords = EndecaUtility.GetRecords(Website.IdWebsite, IDs.Split(','), null,  PipelineType);
             if(eneRecords.Count > 0)
             {
                 listingsByIds.AddRange(eneRecords.Select(ENERecord => new Listing(ENERecord, Website, Pipeline: PipelineType)));

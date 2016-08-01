@@ -141,6 +141,8 @@
             "sizemax": "999000000|Max sq.ft.",
             "openhouse": "",
             "datasourcetype": "",
+            "parking": "",
+            "lotacreage": "",
             "customfilters": "",
             "tcounty": "",
             "dateavailablefrom": "",

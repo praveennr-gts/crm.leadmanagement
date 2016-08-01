@@ -676,6 +676,11 @@
             if (displayFilters.datasourcetype !== "")
                 arrCampaignNameParts.push(displayFilters.datasourcetype);
 
+            if (displayFilters.parking !== "")
+                arrCampaignNameParts.push(displayFilters.parking);
+            if (displayFilters.lotacreage !== "")
+                arrCampaignNameParts.push(displayFilters.lotacreage);
+            
             api.getLeads({ "mode": 0 }, function (result) {
                 var context = { "leads": result.Data.leads, "title": "Save Listing Alert", showFilters: true };
                 var modal = UIManager.loadModal(

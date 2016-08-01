@@ -126,6 +126,8 @@
                 "sizemax": "999000000|Max sq.ft.",
                 "openhouse": "",
                 "datasourcetype": "",
+                "parking": "",
+                "lotacreage": "",
                 "customfilters": "",
                 "tcounty": "121091:200006006041|MARIN COUNTY:200006006041",
                 "agent": ""
@@ -229,6 +231,8 @@
             "sizemax": "999000000|Max sq.ft.",
             "openhouse": "",
             "datasourcetype": "",
+            "parking": "",
+            "lotacreage": "",
             "customfilters": "",
             "tcounty": "121091:200006006041|MARIN COUNTY:200006006041",
             "agent": ""

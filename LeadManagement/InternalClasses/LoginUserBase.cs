@@ -1564,6 +1564,8 @@ namespace Gabriels.CRM.LeadManagement
                                                ? "Campaign status has been updated successfully"
                                                : "Error Updating Campaign Status"
                                    };
+                        #endregion
+                    #region UpdateCampaignFilters
                     case PageAction.UpdateCampaignFilters:
 
                         Dictionary<string, List<KeyValuePair<string, string>>> searchlookup =
@@ -1574,6 +1576,9 @@ namespace Gabriels.CRM.LeadManagement
                         string searchIdregion = "";
                         string openHouse = "";
                         string datasource = "";
+
+                        string searchlotacreage = "";
+                        string searchparking = "";
 
                         string searchIdRegionCounty = "";
                         string searchInterface = "";
@@ -1627,11 +1632,32 @@ namespace Gabriels.CRM.LeadManagement
                         {
                             //lookup for selected values
                             List<KeyValuePair<string, string>> dstype = searchlookup["DataSourceType"];
-                            var kvDSType =
+                            var kvDsType =
                                 dstype.FirstOrDefault(
                                     Kvp => Kvp.Value.Split('|')[0] == Parameters.GetString("datasourcetype"));
-                            datasource = (kvDSType.Equals(default(KeyValuePair<string, string>))) ? "" : kvDSType.Key;
+                            datasource = (kvDsType.Equals(default(KeyValuePair<string, string>))) ? "" : kvDsType.Key;
                         }
+
+                        if (!String.IsNullOrEmpty(Parameters.GetString("lotacreage")))
+                        {
+                            //lookup for selected values
+                            List<KeyValuePair<string, string>> dsLa = searchlookup["Lot_Acreage"];
+                            var kvLotAcreage =
+                                dsLa.FirstOrDefault(
+                                    kvp => kvp.Value.Split('|')[0] == Parameters.GetString("lotacreage"));
+                            searchlotacreage = (kvLotAcreage.Equals(default(KeyValuePair<string, string>))) ? "" : kvLotAcreage.Key;
+                        }
+                        if (!String.IsNullOrEmpty(Parameters.GetString("parking")))
+                        {
+                            //lookup for selected values
+                            string[] arrParking = Parameters.GetString("parking").Split(',');
+                            List<KeyValuePair<string, string>> parkings = searchlookup["Parking"];
+                            searchparking = string.Join(",",
+                                                              parkings.Where(
+                                                                  kvp => arrParking.Contains(kvp.Value.Split('|')[0])).
+                                                                  Select(kvp => kvp.Key).Distinct().ToArray());
+                        }
+
                         if (!String.IsNullOrEmpty(Parameters.GetString("propertytype")))
                         {
                             //lookup for selected values
@@ -1639,8 +1665,8 @@ namespace Gabriels.CRM.LeadManagement
                             List<KeyValuePair<string, string>> proptypes = searchlookup["PropertyType"];
                             searchPropertyTypes = string.Join(",",
                                                               proptypes.Where(
-                                                                  Kvp => arrTypes.Contains(Kvp.Value.Split('|')[0])).
-                                                                  Select(Kvp => Kvp.Key).Distinct().ToArray());
+                                                                  kvp => arrTypes.Contains(kvp.Value.Split('|')[0])).
+                                                                  Select(kvp => kvp.Key).Distinct().ToArray());
                         }
                         if (!String.IsNullOrEmpty(Parameters.GetString("lifestyle")))
                         {
@@ -1703,7 +1729,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                   searchChannel, openHouse, datasource,
                                                                   Convert.ToInt32(searchBeds),
                                                                   Convert.ToInt32(searchBaths), searchPriceMin,
-                                                                  searchPriceMax, searchFilters);
+                                                                  searchPriceMax, searchparking, searchlotacreage, searchFilters);
 
                         return new ProcessActionResult
                                    {
@@ -1725,6 +1751,8 @@ namespace Gabriels.CRM.LeadManagement
                         string propertyTypes = "";
                         string oHouse = "";
                         string datasourcetype = "";
+                        string parking = "";
+                        string lotacreage = "";
                         string lifeStyles = "";
                         string channel = "";
                         string idregion = "";
@@ -1774,6 +1802,24 @@ namespace Gabriels.CRM.LeadManagement
                                 openhouse.FirstOrDefault(
                                     Kvp => Kvp.Value.Split('|')[0] == Parameters.GetString("openhouse"));
                             oHouse = (kvOpenHouse.Equals(default(KeyValuePair<string, string>))) ? "" : kvOpenHouse.Key;
+                        }
+                        if (!String.IsNullOrEmpty(Parameters.GetString("lotacreage")))
+                        {
+                            //lookup for selected values
+                            List<KeyValuePair<string, string>> dsLa = lookup["Lot_Acreage"];
+                            var kvLotAcreage =
+                                dsLa.FirstOrDefault(
+                                    kvp => kvp.Value.Split('|')[0] == Parameters.GetString("lotacreage"));
+                            lotacreage = (kvLotAcreage.Equals(default(KeyValuePair<string, string>))) ? "" : kvLotAcreage.Key;
+                        }
+                        if (!String.IsNullOrEmpty(Parameters.GetString("parking")))
+                        {
+                            string[] arrParking = Parameters.GetString("parking").Split(',');
+                            List<KeyValuePair<string, string>> parkings = lookup["Parking"];
+                            parking = string.Join(",",
+                                                              parkings.Where(
+                                                                  kvp => arrParking.Contains(kvp.Value.Split('|')[0])).
+                                                                  Select(kvp => kvp.Key).Distinct().ToArray());
                         }
                         if (!String.IsNullOrEmpty(Parameters.GetString("datasourcetype")))
                         {
@@ -1857,6 +1903,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                     channel, oHouse, datasourcetype,
                                                                     idregion, priceMax, priceMin, beds, baths, sAddress,
                                                                     sKeyword,
+                                                                    parking, lotacreage,
                                                                     serializedFilters);
                         status = (IdCampaign > 0);
                         return new ProcessActionResult

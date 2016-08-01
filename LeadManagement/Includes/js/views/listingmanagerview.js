@@ -697,6 +697,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             var recentFilters = api.loadSessionData("selectedFilters");
             //console.log($.extend({}, { sourcecode: 'loading last filters' }, recentFilters));
             if (recentFilters != null) {
+                console.log(recentFilters);
 
                 this.filter = new filter("Filter Listings", recentFilters, $("#filters"), $("<div/>").append("<i class='icon-spinner icon-spin'></i><span> Loading Filters...</span>"));
                 this.filterCallback(recentFilters);
@@ -781,6 +782,10 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                 arrCampaignNameParts.push("Open House");
             if (displayFilters.datasourcetype !== "")
                 arrCampaignNameParts.push(displayFilters.datasourcetype);
+            if (displayFilters.lotacreage !== "")
+                arrCampaignNameParts.push(displayFilters.lotacreage);
+            if (displayFilters.parking !== "")
+                arrCampaignNameParts.push(displayFilters.parking);
 
             api.getLeads({ "mode": 0 }, function (result) {
                 var context = { "leads": result.Data.leads, "title": "Save Listing Alert", showFilters: true };

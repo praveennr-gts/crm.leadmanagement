@@ -169,8 +169,8 @@
                             });
                         }
                     });
-                    
-                    
+
+
                 }
             });
         },
@@ -217,6 +217,7 @@
                                 selectedFilters["location"] = [];
                             }
                         }
+                        console.log(typeof selectedFilters[key] + " " + key + " " + selectedFilters[key]);
                         if (typeof selectedFilters[key] == "object") {
                             //for multiselect 
                             $.each(selectedFilters[key], function (ind, o) {
@@ -245,6 +246,7 @@
                     if (response.Status) {
                         //TODO: we can include the name in response to suggest for update 
                         UIManager.promptResult({ Status: true }, "Success Updating Campaign Filters");
+
                         api.getViewCache("campaignContext").SerializedFilters = selectedFilters;
                         filterCallback();
                     } else {
@@ -257,6 +259,7 @@
 
         filterCallback: function () {
             var defaults = api.getViewCache("campaignContext").SerializedFilters;
+
             var displayFilters = {};
 
             for (var key in defaults) {
@@ -292,15 +295,16 @@
 
             $("#campaignFilters").html("");
             var ele = "";
+            console.log(displayFilters);
             for (key in displayFilters) {
                 if ((displayFilters[key] !== "" &&
-                    displayFilters[key] !== (api.getViewCache("curSymbol") + "0") && 
-                    displayFilters[key] !== (api.getViewCache("curSymbol") + "Max") && 
+                    displayFilters[key] !== (api.getViewCache("curSymbol") + "0") &&
+                    displayFilters[key] !== (api.getViewCache("curSymbol") + "Max") &&
                     displayFilters[key] !== "0+" &&
                     displayFilters[key] !== "0 sq.ft." &&
                     displayFilters[key] !== "Max sq.ft." &&
                     displayFilters[key] !== "0 sq.m." &&
-                    displayFilters[key] !== "Max sq.m.") ||(displayFilters[key] == (api.getViewCache("curSymbol") + "0") && key.toUpperCase()=="PRICEMAX") ) {
+                    displayFilters[key] !== "Max sq.m.") || (displayFilters[key] == (api.getViewCache("curSymbol") + "0") && key.toUpperCase() == "PRICEMAX")) {
                     var dKey = key.toUpperCase();
                     if (dKey == "DATASOURCETYPE") {
                         dKey = "LISTINGS";

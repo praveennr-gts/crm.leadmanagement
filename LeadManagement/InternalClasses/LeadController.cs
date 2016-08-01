@@ -841,7 +841,7 @@ namespace Gabriels.CRM.LeadManagement
             try
             {
                 DataSet result = DbHelperSQL.RunProcedure("usp_CRM_GetSavedEntries", parameters, (Type == EntryType.Listing) ? "Listing" : "Search");
-                entries.AddRange(from DataRow row in result.Tables[0].Rows select new SavedEntry(row, Type, Website.WebsiteUrl));
+                entries.AddRange(from DataRow row in result.Tables[0].Rows select new SavedEntry(row, Type, Website));
             }
             catch (Exception ex)
             {

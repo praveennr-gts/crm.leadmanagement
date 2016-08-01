@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using Gabriels.CRM.LeadCore.Exceptions;
 
 
 namespace Gabriels.CRM.LeadManagement
@@ -36,21 +37,35 @@ namespace Gabriels.CRM.LeadManagement
         /// saved by user 
         /// </summary>
         public string Title { get; set; }
+        public bool IsSaved { get; set; }
         /// <summary>
         /// combines title and searched location when applicable
         /// </summary>
         public string DisplayTitle { get; set; }
+
+        public string IdListing { get; set; }
         #endregion
 
         #region Constructor
-        public SavedEntry(DataRow Record, EntryType Type, string WebsiteUrl)
+        public SavedEntry(DataRow Record, EntryType Type, Website Website)
         {
             
             this.Channel = Convert.ToString(Record["Channel"]);
-            this.SeoURL = String.Format((Type == EntryType.Listing) ? "{0}/id/{1}" : "{0}/{1}", WebsiteUrl, Convert.ToString(Record["CallString"]));
+            this.Title = Convert.ToString(Record["Title"]);
+            this.IsSaved = !String.IsNullOrEmpty(Convert.ToString(Record["Title"]));
+
+            if(Type == EntryType.Listing)
+            {
+                IdListing = Convert.ToString(Record["CallString"]);
+                this.SeoURL = String.Format("{0}/id/{1}" ,  Website.WebsiteUrl, IdListing);
+            }else
+            {
+                this.SeoURL = String.Format("{0}/{1}" ,  Website.WebsiteUrl, Convert.ToString(Record["CallString"]));
+            }
+            
             this.SeoURL = String.Format("http://{0}", this.SeoURL.Replace("//", "/"));
             this.DateCreated = Convert.ToString(Record["DateCreated"]);
-            this.Title = Convert.ToString(Record["Title"]);
+           
             this.IsAlert = Convert.ToBoolean(Record["IsAlert"]);
             if (!String.IsNullOrEmpty(Convert.ToString(Record["SearchLocation"])))
             {
@@ -68,6 +83,36 @@ namespace Gabriels.CRM.LeadManagement
                                 : String.Format("{0} - {1}", Title, SearchLocation));
 
         }
+        public string GetTitle(Listing rec)
+        {
+            try
+            {
+                var titleParts = new List<string>
+                                              {
+                                                  rec.Address,
+                                                  rec.AddrCity,
+                                                  rec.AddrStateAbbr,
+                                                  rec.AddrZip
+                                              };
+            
+                titleParts.RemoveAll(String.IsNullOrEmpty);
+
+                var r = string.Join(", ", titleParts);
+                r += rec.Price ;
+                r += String.Format(" {0} BD / {1} BA", rec.Bedroom , rec.BathsFull);
+                return r;
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("GetTitle for [{0}]", rec.IdListing), ex), true);
+            }
+
+            return "";
+
+        }
+        
+
+        
         #endregion
     }
 }

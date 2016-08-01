@@ -2,8 +2,8 @@
 <div class="box">
     <div class="box-header">
         <span class="title">Lead Details {{#EmailPreference}}<a class="tip" data-original-title="Unsubscribed"><i class="icon-warning-sign"></i></a>{{/EmailPreference}}</span>
-		
-	</div>
+        
+    </div>
     <div class="box-content">
         
         <div id="detailLead">
@@ -104,46 +104,46 @@
     </div>
 </div>
 <div class="row">
-    <div class="col-md-6">	
+    <div class="col-md-6">  
         <div id="Docs"></div>
-	</div>
+    </div>
 </div>
 <!--Lead Child Contacts-->
 {{#allowChildContactsPerAccount}}
     <div class="box">
-		<div class="box-header">
-			<span class="title">Contacts</span>
-			<ul class="box-toolbar">
-			    <li><span class="label label-green">{{ContactsCount}}</span></li>
-				<li class="toolbar-link">
+        <div class="box-header">
+            <span class="title">Contacts</span>
+            <ul class="box-toolbar">
+                <li><span class="label label-green">{{ContactsCount}}</span></li>
+                <li class="toolbar-link">
                     <a id="btn_add_contact" class="tip" data-id='{{IdContact}}' title="Add Contact"><i class="icon-plus-sign"></i></a>
                 </li>
-			</ul>
-		</div>
-		<div class="box-content">
-			<div id="childContacts" >
-				<table class="dataTable table-normal">
-					<thead>
-						<tr>
-							<th><div>Name</div></th>
-							<th><div>Email</div></th>
-							<th><div>Title</div></th>                                          
-							<th><div>Phone</div></th>
-						</tr>
-					</thead>
-					<tbody>
-						{{#ChildContacts}}
-						<tr class="datarow">
-							<td><div><a href="javascript:void(0);" class="toContactDetail" data-id="{{IdContact}}">{{Name}}</a></div></td>													<td><div>{{Email}}</div></td>							
-							<td><div>{{Title}}</div></td>
-							<td><div>{{Phone}}</div></td>
-						</tr>
-						{{/ChildContacts}}
-					</tbody>
-				</table>    
-		    </div>
-		</div>  
-	</div>
+            </ul>
+        </div>
+        <div class="box-content">
+            <div id="childContacts" >
+                <table class="dataTable table-normal">
+                    <thead>
+                        <tr>
+                            <th><div>Name</div></th>
+                            <th><div>Email</div></th>
+                            <th><div>Title</div></th>                                          
+                            <th><div>Phone</div></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#ChildContacts}}
+                        <tr class="datarow">
+                            <td><div><a href="javascript:void(0);" class="toContactDetail" data-id="{{IdContact}}">{{Name}}</a></div></td>                                                  <td><div>{{Email}}</div></td>                           
+                            <td><div>{{Title}}</div></td>
+                            <td><div>{{Phone}}</div></td>
+                        </tr>
+                        {{/ChildContacts}}
+                    </tbody>
+                </table>    
+            </div>
+        </div>  
+    </div>
 {{/allowChildContactsPerAccount}}  
 
 {{#showCalendarEvents}}
@@ -163,11 +163,11 @@
                     <tr>
                         <th><div>Date</div></th>                                           
                         <th><div>Title</div></th>
-						{{^isMobile}}
+                        {{^isMobile}}
                         <th><div>Description</div></th>
                         <th><div>Status</div></th>
-						{{/isMobile}}
-						<th width="50"><div>Action</div></th>
+                        {{/isMobile}}
+                        <th width="50"><div>Action</div></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -175,11 +175,11 @@
                     <tr class="datarow" data-id="{{IdCalendarEvent}}" data-status="{{IdEventStatus}}">
                         <td><div>{{StartDate}}</div></td>                                           
                         <td><div>{{Title}}</div></td>
-						{{^isMobile}}
-						<td><div>{{Description}}</div></td>
+                        {{^isMobile}}
+                        <td><div>{{Description}}</div></td>
                         <td width="15%"><div>{{#displayEventStatus}}{{IdEventStatus}}{{/displayEventStatus}}</div></td>
-						{{/isMobile}}
-						<td><div><button class="tip btn btn-blue edit-event" data-original-title="Edit Event"><i class="icon-edit"></i></button></div></td>
+                        {{/isMobile}}
+                        <td><div><button class="tip btn btn-blue edit-event" data-original-title="Edit Event"><i class="icon-edit"></i></button></div></td>
                     </tr>
                     {{/CalendarEvents}}
                 </tbody>
@@ -194,11 +194,11 @@
 <div class="box">
     <div class="box-header">
         <span class="title">Activity History</span>
-		<ul class="box-toolbar clearfix">
-		    <li><span class="label label-green">{{ActivityCount}}</span></li>
+        <ul class="box-toolbar clearfix">
+            <li><span class="label label-green">{{ActivityCount}}</span></li>
             <li style="width:1px; background-color: #cecece;padding: 0;">&nbsp;</li>
             <li class="toolbar-link"><input class='iButton-icons' name="showChart" type='checkbox' checked="true" /></li>
-		</ul>
+        </ul>
     </div>
     <div class="box-content">
         <div id="leadChart"></div>
@@ -238,7 +238,7 @@
                         <th><div>Activity Type</div></th>                                           
                         <th width="146"><div>Date Created</div></th>
                         <th><div>Comments</div></th>
-						<th><div>Action</div></th>
+                        <th><div>Action</div></th>
                     </tr>
                 </thead>
                 <tfoot>
@@ -256,7 +256,7 @@
                         <td><div class="comments">{{#wrapped}}{{{Comments}}}{{/wrapped}}</div></td>
                         <td style="width:60px;">
                             {{#IdCampaignEmail}}
-								<button class="tip btn-campaignemail-detail btn btn-blue" data-id="{{IdCampaignEmail}}"  title="" data-original-title="Details"><i class="icon-book"></i></button>
+                                <button class="tip btn-campaignemail-detail btn btn-blue" data-id="{{IdCampaignEmail}}"  title="" data-original-title="Details"><i class="icon-book"></i></button>
                             {{/IdCampaignEmail}}
                         </td>
                     </tr>
@@ -268,6 +268,8 @@
     </div>  
 </div>
 
+
+
 <div class="box">
   <div class="box-header">
       <ul class="nav nav-tabs nav-tabs-left">
@@ -276,20 +278,6 @@
                   <i class="icon-home"></i>
                   <span>Inquiries</span>
                   <span class="label label-green">{{ContactListingsCount}}</span> 
-              </a>
-          </li>
-          <li>
-              <a href="#savedlistings" data-toggle="tab">
-                  <i class="icon-home"></i>
-                  <span>Listings</span>
-                  <span class="label label-green">{{SavedListingsCount}}</span>
-              </a>
-          </li>
-          <li>
-              <a href="#savedsearches" data-toggle="tab">
-                  <i class="icon-search"></i>
-                  <span>Searches</span>
-                  <span class="label label-green">{{SavedSearchesCount}}</span> 
               </a>
           </li>
           <li>
@@ -332,21 +320,21 @@
                             <th width="13%"><div>Listings</div></th>
                             <th width="43%"><div>Listing Info</div></th>
                             <th width="34%"><div>Message</div></th>
-							<th width="15%"><div>Date Contacted</div></th>
+                            <th width="15%"><div>Date Contacted</div></th>
                         </tr>
                     </thead>
                     <tbody>
                         {{#ContactListings}}
                             <tr>
                                 <td><div><span class="label label-{{Channel}}">{{Channel}}</span></div></td>
-								{{#SEOUrl}}
-								<td><div><a href="{{SEOUrl}}">{{Title}}</a></div></td>
-								{{/SEOUrl}}
-								{{^SEOUrl}}
-								 <td><div>{{Title}}</div></td>
+                                {{#SEOUrl}}
+                                <td><div><a href="{{SEOUrl}}">{{Title}}</a></div></td>
+                                {{/SEOUrl}}
+                                {{^SEOUrl}}
+                                 <td><div>{{Title}}</div></td>
                                 {{/SEOUrl}} 
                                 <td><div style="word-wrap:break-word;">{{{Message}}}</div></td>  
-								<td><div>{{DateCreated}}</div></td>                             
+                                <td><div>{{DateCreated}}</div></td>                             
                             </tr>
                       {{/ContactListings}}
                       {{^ContactListings}}
@@ -377,7 +365,7 @@
                                 <div>{{Title}}</div>
                                 {{/SEOUrl}}
                                 <div style="word-wrap:break-word; margin-top:5px;">{{{Message}}}</div>
-								<div>{{DateCreated}}</div>                     
+                                <div>{{DateCreated}}</div>                     
                             </td>   
                         </tr>
                     {{/ContactListings}}
@@ -390,127 +378,7 @@
             </div>
       </div>
 
-      <div class="tab-pane" id="savedlistings">
-        <div id="savedListings">
-            {{^isMobile}}
-            <table class="dataTable table-normal">
-                <thead>
-                    <tr>
-                        <th width="15%"><div>Listings</div></th>
-                        <th width="65%"><div>Listing Info</div></th>
-                        <th width="20%""><div>Date Saved</div></th>                            
-                    </tr>
-                    </thead>
-                    <tbody>
-                    {{#SavedListings}}
-                        <tr>
-                            <td><div><span class="label label-{{Channel}}">{{Channel}}</span></div></td>
-                            {{#SeoURL}}
-                            <td><div><a href="{{SeoURL}}">{{DisplayTitle}}</a></div></td>
-                            {{/SeoURL}}
-                            {{^SeoURL}}
-                             <td><div>{{DisplayTitle}}</div></td>
-                            {{/SeoURL}}
-                            <td><div>{{DateCreated}}</div></td>                                
-                        </tr>
-                      {{/SavedListings}}
-                      {{^SavedListings}}
-                      <tr><td>No record.</td></tr>
-                      {{/SavedListings}}
-                    </tbody>
-            </table>    
-            {{/isMobile}}
-            {{#isMobile}}
-            <table class="dataTable table-normal">
-                <thead>
-                    <tr>
-                        <th><div>Saved Listings</div></th>                          
-                    </tr>
-                    </thead>
-                    <tbody>
-                    {{#SavedListings}}
-                        <tr>
-                            <td>
-                                <div><span class="label label-{{Channel}}">{{Channel}}</span></div>
-                                {{#SeoURL}}
-                                <div><a href="{{SeoURL}}">{{DisplayTitle}}</a></div>
-                                {{/SeoURL}}
-                                {{^SeoURL}}
-                                <div>{{DisplayTitle}}</div>
-                                {{/SeoURL}}                                
-                                <div>{{DateCreated}}</div>   
-                           </td>                            
-                        </tr>
-                    {{/SavedListings}}
-                    {{^SavedListings}}
-                    <tr><td>No record.</td></tr>
-                    {{/SavedListings}}
-                    </tbody>
-            </table>    
-            {{/isMobile}}
-        </div>
-      </div>
-
-      <div class="tab-pane" id="savedsearches">
-        <div id="savedSearches">
-            {{^isMobile}}
-            <table class="dataTable table-normal">
-                <thead>
-                    <tr>
-                        <th width="15%"><div>Searches</div></th>
-                        <th width="65%"><div>Search Title</div></th>                            
-                        <th width="20%"><div>Date Saved</div></th>                            
-                    </tr>
-                </thead>
-                <tbody>
-                    {{#SavedSearches}}
-                    <tr>
-                        <td><div><span class="label label-{{Channel}}">{{Channel}}</span></div></td>
-                        {{#SeoURL}}
-                        <td><div><a href="{{SeoURL}}">{{DisplayTitle}}</a></div></td>
-                        {{/SeoURL}}
-                        {{^SeoURL}}
-                        <td><div>{{DisplayTitle}}</div></td>
-                        {{/SeoURL}}                                
-                        <td><div>{{DateCreated}}</div></td>                                
-                    </tr>
-                    {{/SavedSearches}}
-                    {{^SavedSearches}}
-                    <tr><td>No record.</td></tr>
-                    {{/SavedSearches}}
-                </tbody>
-            </table>  
-            {{/isMobile}}
-            {{#isMobile}}
-            <table class="dataTable table-normal">
-                <thead>
-                    <tr>
-                        <th><div>Saved Searches</div></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {{#SavedSearches}}
-                    <tr>
-                        <td>
-                            <div><span class="label label-{{Channel}}">{{Channel}}</span></div>
-                            {{#SeoURL}}
-                            <div><a href="{{SeoURL}}">{{DisplayTitle}}</a></div>
-                            {{/SeoURL}}
-                            {{^SeoURL}}
-                            <div>{{DisplayTitle}}</div>
-                            {{/SeoURL}}                                
-                            <div>{{DateCreated}}</div>
-                        </td>                                
-                    </tr>
-                    {{/SavedSearches}}
-                    {{^SavedSearches}}
-                    <tr><td>No record.</td></tr>
-                    {{/SavedSearches}}
-                </tbody>
-            </table>  
-            {{/isMobile}}
-        </div>
-      </div>
+      
      <div class="tab-pane" id="myCampaigns">
             <div id="leadCampaigns" >
                 {{^isMobile}}
@@ -520,9 +388,9 @@
                             <th ><div>Campaign Name</div></th>
                             <th ><div>Date</div></th>
                             <th ><div>Filters</div></th>
-							<th style="width: 70px;"><div>Status</div></th>
+                            <th style="width: 70px;"><div>Status</div></th>
                             <th style="width: 100px;"><div>Emails Sent</div></th>
-							<th style="width: 60px;"><div>Action</div></th>
+                            <th style="width: 60px;"><div>Action</div></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -531,7 +399,7 @@
                             <td><div>{{Name}}</div></td>  
                              <td><div>{{DateCreated}}</div></td>                                             
                             <td><div class="display-filters" style="line-height:2.4"></div></td>
-							<td ><div>{{Active}}</div></td>               
+                            <td ><div>{{Active}}</div></td>               
                             <td >    
                                 <div class="progress tip" title="{{EmailOpened}} Checked">
                                     <div class="progress-bar progress-blue" data-percent="{{Ratio}}" style="width: {{Ratio}}%"></div>
@@ -576,8 +444,8 @@
                 {{/isMobile}}
             </div>
         </div>
-		{{#enableDripMarketing}}
-		<div class="tab-pane" id="dripmarketingcampaigns">
+        {{#enableDripMarketing}}
+        <div class="tab-pane" id="dripmarketingcampaigns">
         <div id="leadDripMarketingCampaigns" >
             {{^isMobile}}
             <table class="dataTable table-normal">
@@ -586,7 +454,7 @@
                         <th><div>Campaign Name</div></th>
                         <th><div>Date Created</div></th>
                         <th><div>Start Date</div></th>
-						<th><div>Task(s) Completed</div></th>
+                        <th><div>Task(s) Completed</div></th>
                         <th><div>Status</div></th>                       
                     </tr>
                 </thead>
@@ -595,9 +463,9 @@
                     <tr class="datarow">
                         <td><div>{{Name}}</div></td>                                   
                         <td><div>{{DateCreated}}</div></td>
-						<td><div>{{StartDate}}</div></td>
-						<td><div>{{Sequence}} out of {{MaxSequence}}</div></td>
-						<td><div>{{Active}}</div></td>                        
+                        <td><div>{{StartDate}}</div></td>
+                        <td><div>{{Sequence}} out of {{MaxSequence}}</div></td>
+                        <td><div>{{Active}}</div></td>                        
                     </tr>
                    {{/DripMarketingCampaigns}}
                    {{^DripMarketingCampaigns}}
@@ -630,10 +498,170 @@
             {{/isMobile}}
         </div>
       </div>
-	  {{/enableDripMarketing}}
+      {{/enableDripMarketing}}
 
     </div>
 
   </div>
 
 </div>
+
+{{#isRegisteredUser}}
+<div class="box">
+    <div class="box-header">
+          <ul class="nav nav-tabs nav-tabs-left">
+              
+              <li class="active savedlistings">
+                  <a href="#savedlistings" data-toggle="tab">
+                      <i class="icon-home"></i>
+                      <span>Listings</span>
+                      <span class="label label-green">{{SavedListingsCount}}</span>
+                  </a>
+              </li>
+              <li>
+                  <a href="#savedsearches" data-toggle="tab">
+                      <i class="icon-search"></i>
+                      <span>Searches</span>
+                      <span class="label label-green">{{SavedSearchesCount}}</span> 
+                  </a>
+              </li>
+        </ul>
+    </div>
+    <div class="box-content">
+        <div class="tab-content">
+            
+         <div class="tab-pane active" id="savedlistings">
+            <div id="savedListings">
+                {{^isMobile}}
+                <table class="dataTable table-normal">
+                    <thead>
+                        <tr>
+                            <th width="15%"><div>Listings</div></th>
+                            <th width="65%"><div>Listing Info</div></th>
+                            <th width="20%""><div>Date Saved</div></th>                            
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {{#SavedListings}}
+                            <tr>
+                                <td><div><span class="label label-{{Channel}}">{{Channel}}</span></div></td>
+                                <td><div>
+								{{#IsSaved}}
+								<i class='icon-home' style='color: #3C91BC;'></i>
+								{{/IsSaved}}
+								{{#SeoURL}}
+                                <a href="{{SeoURL}}">{{DisplayTitle}}</a></div></td>
+                                {{/SeoURL}}
+                                {{^SeoURL}}
+                                {{DisplayTitle}}
+                                {{/SeoURL}}
+								</div></td>
+                                <td><div>{{DateCreated}}</div></td>                                
+                            </tr>
+                          {{/SavedListings}}
+                          {{^SavedListings}}
+                          <tr><td>No record.</td></tr>
+                          {{/SavedListings}}
+                        </tbody>
+                </table>    
+                {{/isMobile}}
+                {{#isMobile}}
+                <table class="dataTable table-normal">
+                    <thead>
+                        <tr>
+                            <th><div>Saved Listings</div></th>                          
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {{#SavedListings}}
+                            <tr>
+                                <td>
+                                    <div><span class="label label-{{Channel}}">{{Channel}}</span></div>
+									<div>
+									{{#IsSaved}}
+										<i class='icon-home' style='color: #3C91BC;'></i>
+									{{/IsSaved}}
+                                    {{#SeoURL}}
+                                    <a href="{{SeoURL}}">{{DisplayTitle}}</a></div>
+                                    {{/SeoURL}}
+                                    {{^SeoURL}}
+                                    {{DisplayTitle}}
+                                    {{/SeoURL}} 
+									</div>                               
+                                    <div>{{DateCreated}}</div>   
+                               </td>                            
+                            </tr>
+                        {{/SavedListings}}
+                        {{^SavedListings}}
+                        <tr><td>No record.</td></tr>
+                        {{/SavedListings}}
+                        </tbody>
+                </table>    
+                {{/isMobile}}
+            </div>
+          </div>
+
+          <div class="tab-pane" id="savedsearches">
+            <div id="savedSearches">
+                {{^isMobile}}
+                <table class="dataTable table-normal">
+                    <thead>
+                        <tr>
+                            <th width="15%"><div>Searches</div></th>
+                            <th width="65%"><div>Search Title</div></th>                            
+                            <th width="20%"><div>Date Saved</div></th>                            
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#SavedSearches}}
+                        <tr>
+                            <td><div><span class="label label-{{Channel}}">{{Channel}}</span></div></td>
+                            {{#SeoURL}}
+                            <td><div><a href="{{SeoURL}}">{{DisplayTitle}}</a></div></td>
+                            {{/SeoURL}}
+                            {{^SeoURL}}
+                            <td><div>{{DisplayTitle}}</div></td>
+                            {{/SeoURL}}                                
+                            <td><div>{{DateCreated}}</div></td>                                
+                        </tr>
+                        {{/SavedSearches}}
+                        {{^SavedSearches}}
+                        <tr><td>No record.</td></tr>
+                        {{/SavedSearches}}
+                    </tbody>
+                </table>  
+                {{/isMobile}}
+                {{#isMobile}}
+                <table class="dataTable table-normal">
+                    <thead>
+                        <tr>
+                            <th><div>Saved Searches</div></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#SavedSearches}}
+                        <tr>
+                            <td>
+                                <div><span class="label label-{{Channel}}">{{Channel}}</span></div>
+                                {{#SeoURL}}
+                                <div><a href="{{SeoURL}}">{{DisplayTitle}}</a></div>
+                                {{/SeoURL}}
+                                {{^SeoURL}}
+                                <div>{{DisplayTitle}}</div>
+                                {{/SeoURL}}                                
+                                <div>{{DateCreated}}</div>
+                            </td>                                
+                        </tr>
+                        {{/SavedSearches}}
+                        {{^SavedSearches}}
+                        <tr><td>No record.</td></tr>
+                        {{/SavedSearches}}
+                    </tbody>
+                </table>  
+                {{/isMobile}}
+            </div>
+          </div>
+    </div>
+</div>
+{{/isRegisteredUser}}
+

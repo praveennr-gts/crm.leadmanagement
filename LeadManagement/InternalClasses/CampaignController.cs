@@ -102,24 +102,26 @@ namespace Gabriels.CRM.LeadManagement
         {
             return UpdateCampaign(Id, Type, Name);
         }
-        /// <summary>
-        /// Updates Filters and corresponding search properties
-        /// </summary>
-        /// <param name="IdCampaign"></param>
-        /// <param name="RegionId"></param>
-        /// <param name="SearchAddress"></param>
-        /// <param name="SearchKeyword"></param>
-        /// <param name="PropertyType"></param>
-        /// <param name="LifeStyles"></param>
-        /// <param name="Channel"></param>
-        /// <param name="OpenHouse"></param>
-        /// <param name="DataSourceType"></param>
-        /// <param name="Beds"></param>
-        /// <param name="Baths"></param>
-        /// <param name="PriceMin"></param>
-        /// <param name="PriceMax"></param>
-        /// <param name="SerializedFilters"></param>
-        /// <returns></returns>
+       /// <summary>
+       /// 
+       /// </summary>
+       /// <param name="IdCampaign"></param>
+       /// <param name="RegionId"></param>
+       /// <param name="SearchAddress"></param>
+       /// <param name="SearchKeyword"></param>
+       /// <param name="PropertyType"></param>
+       /// <param name="LifeStyles"></param>
+       /// <param name="Channel"></param>
+       /// <param name="OpenHouse"></param>
+       /// <param name="DataSourceType"></param>
+       /// <param name="Beds"></param>
+       /// <param name="Baths"></param>
+       /// <param name="PriceMin"></param>
+       /// <param name="PriceMax"></param>
+       /// <param name="Parking"></param>
+       /// <param name="LotAcreage"></param>
+       /// <param name="SerializedFilters"></param>
+       /// <returns></returns>
         public static bool UpdateFilters(int IdCampaign,
             string RegionId,
             string SearchAddress, 
@@ -133,6 +135,8 @@ namespace Gabriels.CRM.LeadManagement
             int Baths, 
             string PriceMin, 
             string PriceMax,
+            string Parking, 
+            string LotAcreage,
             string SerializedFilters)
         {
             Int32 priceMax, priceMin;
@@ -151,6 +155,8 @@ namespace Gabriels.CRM.LeadManagement
                                   SearchBathroom: Baths,
                                   SearchPriceMax: (Int32.TryParse(PriceMax, out priceMax) && !String.IsNullOrEmpty(PriceMax) ? priceMax.ToString() : null),
                                   SearchPriceMin: (Int32.TryParse(PriceMin, out priceMin) && !String.IsNullOrEmpty(PriceMin) ? priceMin.ToString() : null),
+                                  SearchParking:Parking,
+                                  SearchLotAcreage: LotAcreage,
                                   SerializedFilters: SerializedFilters);
         }
         /// <summary>
@@ -578,7 +584,7 @@ namespace Gabriels.CRM.LeadManagement
 
         #region Add Campaign
         /// <summary>
-        /// Adds New Lead Campaign
+        /// AddLeadCompaign - adds campgaign AKA listing search alert 
         /// </summary>
         /// <param name="IdAccount"></param>
         /// <param name="IdAccountGroup"></param>
@@ -596,8 +602,10 @@ namespace Gabriels.CRM.LeadManagement
         /// <param name="PriceMin"></param>
         /// <param name="Beds"></param>
         /// <param name="Baths"></param>
-        /// <param name="SearchKeyword"></param>
         /// <param name="SearchAddress"></param>
+        /// <param name="SearchKeyword"></param>
+        /// <param name="Parking"></param>
+        /// <param name="LotAcreage"></param>
         /// <param name="SerializedFilters"></param>
         /// <returns></returns>
         public static int AddLeadCompaign(int IdAccount, 
@@ -618,6 +626,8 @@ namespace Gabriels.CRM.LeadManagement
                                             string Baths, 
                                             string SearchAddress,
                                             string SearchKeyword,
+                                            string SearchParking, 
+                                            string SearchLotAcreage,
                                             string SerializedFilters)
         {
             Int32 priceMax = 999000000;
@@ -644,6 +654,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@SearchBathroom", Baths),
                                                 new SqlParameter("@SearchPriceMin", priceMin),
                                                 new SqlParameter("@SearchPriceMax", priceMax),
+                                                new SqlParameter("@SearchParking", SearchParking),
+                                                new SqlParameter("@SearchLotAcreage", SearchLotAcreage),
                                                 new SqlParameter("@SerializedFilters", SerializedFilters),
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                 new SqlParameter("@CreatedBy", Id )
@@ -746,6 +758,8 @@ namespace Gabriels.CRM.LeadManagement
                             int? SearchBathroom = null,
                             string SearchPriceMin = null,
                             string SearchPriceMax = null,
+                            string SearchLotAcreage = null,
+                            string SearchParking = null,
                             string SerializedFilters = null,
                             string CreatedBy = null,
                             char? Active = null,
@@ -771,6 +785,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@SearchBathroom", SearchBathroom),
                                                 new SqlParameter("@SearchPriceMin", SearchPriceMin),
                                                 new SqlParameter("@SearchPriceMax", SearchPriceMax),
+                                                new SqlParameter("@SearchParking", SearchPriceMax),
+                                                new SqlParameter("@SearchLotAcreage", SearchLotAcreage),
                                                 new SqlParameter("@SerializedFilters", SerializedFilters),
                                                 new SqlParameter("@Active", Active),
                                                 new SqlParameter("@Reset", Reset),

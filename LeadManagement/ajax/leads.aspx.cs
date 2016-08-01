@@ -248,7 +248,34 @@ namespace LeadManagement.Includes.ajax
                                     lead.SavedListings =
                                     LeadController.GetSavedEntries(EntryType.Listing, lead.IdUser, curLoginUser.Website)
                                         .ToArray();
-                                    lead.SavedListingsCount = lead.SavedListings.Length;
+
+                                    if (lead.SavedListingsCount > 0)
+                                    {
+                                        List<SavedEntry> viewedListings =
+                                            lead.SavedListings.Where(l => String.IsNullOrEmpty(l.Title)).ToList();
+
+                                       List<string> savedIds =
+                                            lead.SavedListings.Where(l => !String.IsNullOrEmpty(l.Title)).Select(l => l.IdListing).ToList();
+
+
+                                        string ids = String.Join(",", (from s in viewedListings where !savedIds.Contains(s.IdListing) select s.IdListing).ToArray());
+
+                                        List<Listing> temp = ListingController.GetListingsByIds(ids,curLoginUser.Website, Pipeline.ExpiredListings);
+
+                                        foreach(Listing l in temp)
+                                        {
+                                            SavedEntry s =
+                                                lead.SavedListings.FirstOrDefault(m => m.IdListing == l.IdListing && String.IsNullOrEmpty(m.Title));
+                                            if (s != null)
+                                            {
+                                                s.Title = s.GetTitle(l);
+                                                s.DisplayTitle = s.GetTitle(l);
+                                                s.Channel = l.PriceUnformatted >= 50000? "sales" : "rentals";
+                                            }
+                                        }
+                                        lead.SavedListings = lead.SavedListings.Where(x => !String.IsNullOrEmpty(x.Title)).ToArray();
+                                        lead.SavedListingsCount = lead.SavedListings.Count();
+                                    }
 
                                     lead.SavedSearches =
                                     LeadController.GetSavedEntries(EntryType.Search, lead.IdUser, curLoginUser.Website)
@@ -260,7 +287,6 @@ namespace LeadManagement.Includes.ajax
                                     lead.SavedListingsCount = 0;
                                     lead.SavedSearchesCount = 0;
                                 }
-
 
                                 List<ActivityType> lookup = curLoginUser.GetAllActivityType();
                                     

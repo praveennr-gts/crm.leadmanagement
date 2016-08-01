@@ -200,7 +200,10 @@
                     arrCampaignNameParts.push("Open House");
                 if (displayFilters.datasourcetype !== "")
                     arrCampaignNameParts.push(displayFilters.datasourcetype);
-
+                if (displayFilters.parking !== "")
+                    arrCampaignNameParts.push(displayFilters.parking);
+                if (displayFilters.lotacreage !== "")
+                    arrCampaignNameParts.push(displayFilters.lotacreage);
 
                 var filtersNoCustom = $.extend({}, selectedFilters);
                 delete filtersNoCustom["customfilters"];
