@@ -95,7 +95,7 @@ namespace Gabriels.CRM.LeadManagement
                                                    CompanyID,
                                                    OfficeID,
                                                    UId,
-                                                   FirstName,
+                                                   //FirstName,
                                                    LastName,
                                                    EmailAddress,
                                                    //CellPhoneMobile,
