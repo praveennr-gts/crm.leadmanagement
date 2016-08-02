@@ -6,6 +6,7 @@ using System.Text;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadManagement;
 using System.Security.Cryptography;
 namespace LeadManagement
@@ -59,7 +60,19 @@ namespace LeadManagement
                         //
                     }
             }
-            LoginSSO.UserType = curLoginUser.UserType == UserType.Agent ? "Agent" : "Office";
+
+            switch  (curLoginUser.RecordType)
+            {
+                case RecordType.Agent :
+                    LoginSSO.UserType = "Agent";
+                    break;
+                case RecordType.Virtual:
+                    LoginSSO.UserType = "Company";
+                    break;
+                case RecordType.Broker:
+                    LoginSSO.UserType = "Office";
+                    break;
+            }
             
             
             
