@@ -92,7 +92,9 @@
             "usermanagerview": "User Manager",
             "printmanagerview": "Print Manager",
             "workflowmanagerview": "Workflow Manager",
-            "workflowdetailview": "Workflow Detail"
+            "workflowdetailview": "Workflow Detail",
+            "rsvpmanagerview": "RSVP Manager",
+            "rsvpdetailview": "RSVP Event Detail"
         };
 
         if (viewname.toLowerCase().indexOf("customer") > -1 && id && id.toLowerCase().indexOf("vendor") > -1) {

@@ -357,5 +357,178 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
+
+        #region Get RSVPEvents
+          public static List<RsvpEvent> GetRsvpEvents (int IdAccountGroup, int IdAccount)
+          {
+              List<RsvpEvent> events = new List<RsvpEvent>();
+              SqlParameter[] parameters = new SqlParameter[]
+                                                {
+                                                    new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                    new SqlParameter("@IdAccount", IdAccount)
+                                              
+                                                };
+              try
+              {
+                  DataSet eventResult = DbHelperSQL.RunProcedure("usp_CRM_GetRSVPEvents", parameters, "Events");
+                  if (eventResult != null)
+                  {
+                      events.AddRange(from DataRow record in eventResult.Tables[0].Rows select new RsvpEvent(record));
+                      }
+
+              }
+              catch (Exception ex)
+              {
+                  ExceptionLogger.LogException(new CRMException(String.Format("CRM Retrieving RSVP Events for {0} Error ", IdAccount.ToString()), ex));
+
+              }
+
+              return events;
+          }
+        
+        #endregion
+
+        #region Get RSVP Event Recipients
+      public static List<string> GetRsvpEventRecipientsById(int IdRSVPEvent)
+      {
+          List<string> recipients = new List<string>();
+          SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdRSVPEvent", IdRSVPEvent)
+                                              
+                                            };
+          try
+          {
+              DataSet eventResult = DbHelperSQL.RunProcedure("usp_CRM_GetRSVPEvents", parameters, "Events");
+              if (eventResult != null)
+              {
+                  recipients.AddRange(from DataRow record in eventResult.Tables[0].Rows select Convert.ToString(record["Name"]));
+              }
+
+          }
+          catch (Exception ex)
+          {
+              ExceptionLogger.LogException(new CRMException(String.Format("CRM GetRsvpEventRecipientsById {0} Error ", IdRSVPEvent.ToString()), ex));
+              
+          }
+
+          return recipients;
+      } 
+      #endregion
+
+        #region AddRsvpEvent
+      public static int AddRsvpEvent(int IdAccountGroup,
+                                      int IdAccount,
+                                      string Name,
+                                      string Description,
+                                      string StartDate,
+                                      string EndDate,
+                                      char IsAllDay,
+                                      int ParticipantLimit = 0){
+                SqlParameter[] parameters = new SqlParameter[]
+                                                {
+                                                    new SqlParameter("@IdAccountGroup", IdAccountGroup ),
+                                                    new SqlParameter("@IdAccount", IdAccount ),
+                                                    new SqlParameter("@Name", Name),
+                                                    new SqlParameter("@Description", Description),
+                                                    new SqlParameter("@StartDate", StartDate),
+                                                    new SqlParameter("@EndDate", EndDate),
+                                                    new SqlParameter("@IsAllDay", IsAllDay),
+                                                    new SqlParameter("@ParticipantLimit", ParticipantLimit)
+                                                
+                                               
+                                                };
+                try
+                {
+                    DataSet newEvent = DbHelperSQL.RunProcedure("usp_CRM_CreateRSVPEvent", parameters, "Event");
+                    if (newEvent != null)
+                    {
+                        DataRow row = newEvent.Tables[0].Rows[0];
+                        return Convert.ToInt32(row["IdRSVPEvent"]);
+                    }
+
+                }
+                catch (Exception ex)
+                {
+                    ExceptionLogger.LogException(new CRMException(String.Format("CRM Adding RSVP Events for {0} Error ",IdAccount.ToString()), ex));
+
+                }
+                return -1;
+        }
+          
+#endregion
+
+        #region Update RSVP Event
+        public static bool UpdateRsvpEvent(int IdRsvpEvent,
+                                        string Name,
+                                        string Description,
+                                        string StartDate,
+                                        string EndDate,
+                                        string IsAllDay,
+                                        int ParticipantLimit,
+                                        string Active = null
+                                       )
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdRsvpEvent", IdRsvpEvent),
+                                                new SqlParameter("@Name", Name),
+                                                new SqlParameter("@Description", Description),
+                                                new SqlParameter("@StartDate", StartDate),
+                                                new SqlParameter("@EndDate", EndDate),
+                                                new SqlParameter("@IsAllDay", IsAllDay),
+                                                new SqlParameter("@ParticipantLimit", ParticipantLimit ),
+                                                new SqlParameter("@Active", Active )                                           
+                                            };
+
+            string parametersValues = String.Join(",", parameters.Where(P => P.Value != null).Select(P => String.Format(" {0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
+            
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_UpdateRSVPEvent", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("UpdateRsvpEvent [{0}]", parametersValues), ex));
+            }
+            return false;
+
+        }
+        #endregion
+
+
+        #region Acknowledge RSVPEvent
+
+        //
+        public static bool AcknowledgeRsvpEvent(int IdAccountGroup, int IdAccount, string IdAgent, int IdRsvpEvent)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@IdAccount", IdAccount),
+                                                new SqlParameter("@IdAgent", IdAgent),
+                                                new SqlParameter("@IdRsvpEvent", IdRsvpEvent)                                           
+                                            };
+
+            string parametersValues = String.Join(",", parameters.Where(P => P.Value != null).Select(P => String.Format(" {0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
+           
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_AcknowledgeRSVPEvent", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("AcknowledgeRSVPEvent [{0}]", parametersValues), ex));
+            }
+            return false;
+
+        }
+        #endregion
+
+
     }
 }

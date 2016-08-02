@@ -293,7 +293,12 @@
         SendSSOLoginData,
         ForwardLead,
         GetLeadStatusTypeAndFlag,
-        GetStaticConfigurations
+        GetStaticConfigurations,
+        ViewAllRsvpEvents,
+        UpdateRsvpEvent,
+        AcknowledgeRsvpEvent,
+        GetRsvpEventRecipientsById,
+        CreateRsvpEvent
     }
 
     public enum ListingFilterType

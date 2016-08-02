@@ -247,6 +247,7 @@
                     </a>
                 </li>      
                 {{/enableServiceProvider}}  
+			
             </ul>
         </li>
         {{#AdminMode}}
@@ -267,6 +268,13 @@
                         Users
                     </a>
                 </li>
+					{{#enableRSVP}}
+				<li>
+                    <a data-ref="rsvpmanager">
+                        RSVP
+                    </a>
+                </li> 
+				{{/enableRSVP}} 
                 
             </ul>
         </li>

@@ -15,6 +15,33 @@ namespace LeadManagement.Includes.ajax
             ProcessActionResult actionResult;
             switch (Action)
             {
+                #region AcknowledgeRsvpEvent
+                case PageAction.AcknowledgeRsvpEvent:
+                    bool acknowledged = curLoginUser.AcknowledgeRsvpEvent(ActionParameters.GetInt("IdRsvpEvent"));
+
+
+                    returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = acknowledged });
+                        break; 
+                #endregion
+                #region ViewAllRsvpEvents
+                case PageAction.ViewAllRsvpEvents:
+                    {
+                        List<RsvpEvent> rsvpEvents = curLoginUser.GetRsvpEvents();
+                        actionResult = new ProcessActionResult { Status = true, Data = new { rsvpEvents = rsvpEvents } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                #endregion
+                #region GetRsvpEventRecipientsById
+                case PageAction.GetRsvpEventRecipientsById:
+                    {
+                        List<string> recipients = CalendarController.GetRsvpEventRecipientsById(ActionParameters.GetInt("IdRsvpEvent"));
+                        actionResult = new ProcessActionResult { Status = true, Data = new { rsvpEvents = recipients } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                #endregion
+
                 case PageAction.AddEvent:
                 case PageAction.AddRecurringEvent:
                 case PageAction.UpdateEvent:
@@ -22,6 +49,8 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.DeleteEvent:
                 case PageAction.DeleteRecurringEvent:
                 case PageAction.MarkAsCompleted:
+                case PageAction.UpdateRsvpEvent:
+                case PageAction.CreateRsvpEvent:
                     {
                         actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(actionResult);

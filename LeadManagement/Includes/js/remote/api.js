@@ -21,6 +21,28 @@ define(['config'], function (config) {
     api.getViewCache = function (key) {
         return cache[key];
     };
+    //---------------------------RSVP Events-------------------------------------------
+    api.getRSVPEvents = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/calendar.aspx", "ViewAllRsvpEvents", params, callback);
+    };
+    api.acknowledgeRsvpEvent = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/calendar.aspx", "AcknowledgeRsvpEvent", params, callback);
+    };
+    api.getRsvpEventRecipientsById = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/calendar.aspx", "GetRsvpEventRecipientsById", params, callback);
+    };
+    api.updateRsvpEvent = function(formData, callback) {
+        var params = $.extend({ }, formData);
+        apiRequest("/ajax/calendar.aspx", "UpdateRsvpEvent", params, callback);
+    };
+    api.createRsvpEvent = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/calendar.aspx", "CreateRsvpEvent", params, callback);
+    };
+    
     //---------------------------PRINT ORDERS-------------------------------------------
     api.getPrintOrders = function (formData, callback) {
         var params = $.extend({}, formData);
@@ -985,14 +1007,14 @@ define(['config'], function (config) {
         mode = mode || 1;
         if (mode == 1) {
             return config.leadStatus.filter(function (ele) {
-                 return ele.Value < 1000;
+                return ele.Value < 1000;
             });
         } else if (mode == 2) {
-             return config.leadStatus.filter(function (ele) {
-                 return ele.Value >= 1000;
-             });
+            return config.leadStatus.filter(function (ele) {
+                return ele.Value >= 1000;
+            });
         }
-       
+
     };
 
     api.getLeadType = function () {

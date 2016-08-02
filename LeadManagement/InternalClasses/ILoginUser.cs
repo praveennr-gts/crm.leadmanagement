@@ -203,6 +203,10 @@ namespace Gabriels.CRM.LeadManagement
         bool AppendAgentBlogLog(string IdAgent, string WebsiteUrl, string Username, string Password);
 
         bool ForwardLead(int IdLead, string Email);
+       
+        List<RsvpEvent> GetRsvpEvents();
+
+        bool AcknowledgeRsvpEvent(int getInt);
     }
 
     

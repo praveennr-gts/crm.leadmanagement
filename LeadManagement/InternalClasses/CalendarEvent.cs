@@ -130,4 +130,41 @@ namespace Gabriels.CRM.LeadManagement
 
         #endregion
     }
+
+    public class RsvpEvent
+    {
+        #region Fields and Properties
+
+        public int IdRSVPEvent { get; set; }
+        public string Name { get; set; }
+        public string Description { get; set; }
+        public string DateCreated { get; set; }
+        public string StartDate { get; set; }
+        public string EndDate { get; set; }
+        public char IsAllDay { get; set; }
+        public int ParticipantLimit { get; set; }
+
+        #endregion
+        #region Constructor
+
+
+        public RsvpEvent()
+        {
+        }
+
+        public RsvpEvent(DataRow Record)
+        {
+            IdRSVPEvent = Convert.ToInt32(Record["IdRSVPEvent"]);
+            Name = Convert.ToString(Record["Name"]);
+            Description = Convert.ToString(Record["Description"]);
+            StartDate = Convert.ToString(Record["StartDate"]);
+            EndDate = Convert.ToString(Record["EndDate"]);
+            DateCreated = Convert.ToDateTime(Record["DateCreated"]).ToShortDateString();
+            IsAllDay = Convert.ToChar(Record["IsAllDay"]);
+            ParticipantLimit = Convert.ToInt32(Record["ParticipantLimit"]);
+       }
+
+
+        #endregion
+    }
 }

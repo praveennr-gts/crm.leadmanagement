@@ -32,7 +32,8 @@
         'enableListingDocumentPrintOrder': false,
         'enableMassEmailAudit': false,
         'enableAdminV4SSO': false,
-        'enableSendEmailUsingTemplateStudio':false,
+        'enableSendEmailUsingTemplateStudio': false,
+        'enableRSVP':false,
         'templates' : []
     };
     return config;

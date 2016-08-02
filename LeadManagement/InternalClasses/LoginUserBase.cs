@@ -324,6 +324,8 @@ namespace Gabriels.CRM.LeadManagement
         {
             throw new NotImplementedException();
         }
+
+       
         protected virtual List<AgentInfo> GetBrokerAgents()
         {
             throw new NotImplementedException();
@@ -487,10 +489,22 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Methods
+
+        
         public bool ForwardLead(int IdLead, string Email)
         {
            return LeadController.ForwardLead(IdLead, Email, this.Token);
         }
+
+        public List<RsvpEvent> GetRsvpEvents()
+        {
+            return CalendarController.GetRsvpEvents(this.IdAccountGroup, this.IdAccount);
+        }
+        public  bool AcknowledgeRsvpEvent(int IdRsvpEvent)
+        {
+            return CalendarController.AcknowledgeRsvpEvent(IdAccountGroup, IdAccount, UserType == UserType.Agent?IdUser:null, IdRsvpEvent);
+        }
+        
 
         protected AgentBlog GetAgentBlogById(int Id)
         {
@@ -1321,6 +1335,61 @@ namespace Gabriels.CRM.LeadManagement
 
                 switch (Action)
                 {
+                    #region Create RsvpEvent
+                    case PageAction.CreateRsvpEvent :
+                        int idRsvpEvent = CalendarController.AddRsvpEvent(IdAccountGroup,
+                                                                                IdAccount,
+                                                                                Parameters.GetString("Name"),
+                                                                                Parameters.GetString("Description"),
+                                                                                Parameters.GetString("startdate"),
+                                                                                Parameters.GetString("enddate"),
+                                                                                (Parameters.Exists("isallday")
+                                                                                     ? (Parameters.GetString("isallday") ==
+                                                                                        "Y"
+                                                                                            ? 'Y'
+                                                                                            : 'N')
+                                                                                     : 'N'),
+                                                                                !Parameters.Exists("ParticipantLimit")
+                                                                                    ? 0
+                                                                                    : Parameters.GetInt("ParticipantLimit"));
+                            if (idRsvpEvent > 0)
+                            {
+                                status = true;
+                            }
+
+                            return new ProcessActionResult
+                                       {
+                                           Status = status,
+                                           Message = (status) ? "New RSVP Event is added" : "Error creating RSVP Event",
+                                           Data = new {idRsvpEvent = idRsvpEvent}
+                                       };
+                    #endregion
+                    #region Update RsvpEvent
+                        case PageAction.UpdateRsvpEvent:
+                        status = CalendarController.UpdateRsvpEvent(
+                                                                Parameters.GetInt("idRsvpEvent"),
+                                                                Parameters.GetString("name"),
+                                                                Parameters.GetString("description"),
+                                                                Parameters.GetString("startdate"),
+                                                                Parameters.GetString("enddate"),
+                                                                (Parameters.Exists("isallday")
+                                                                     ? (Parameters.GetString("isallday") == "Y"
+                                                                            ? "Y"
+                                                                            : "N")
+                                                                     : null),
+                                                               Parameters.GetInt("ParticipantLimit"), 
+                                                               Parameters.GetString("Active"));
+
+                        return new ProcessActionResult
+                                   {
+                                       Status = status,
+                                       Message =
+                                           (status) ? "Success updating RSVP event" : "Error updating RSVP event"
+                                   };
+
+                  
+                    #endregion
+
                     #region Case CreateTeam
                     case PageAction.CreateTeam:
                         //int IdAccountGroup, int IdAccount, string Name, string Description, string IdAgentList

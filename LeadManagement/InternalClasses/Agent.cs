@@ -42,7 +42,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Overrides
-
+        
         public override List<Lead> GetLeads(int Mode = 1, string IdLeads = null, string IdAgent = null)
         {
             return LeadController.GetLeads(Configuration.GetBool("allowAgentAccessBrokerContacts") ? null:this.IdUser, this.IdAccount, this.IdAccountGroup, Mode, IdLeads);

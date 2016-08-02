@@ -268,7 +268,14 @@
                     <a data-ref="usermanager">
                         Users
                     </a>
-                </li>              
+                </li> 
+				{{#enableRSVP}}
+				<li>
+                    <a data-ref="rsvpmanager">
+                        RSVP
+                    </a>
+                </li> 
+				{{/enableRSVP}}              
             </ul>
         </li>
         {{/AdminMode}}
