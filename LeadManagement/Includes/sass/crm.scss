@@ -4909,6 +4909,10 @@ $brochure-width: 1200px;
     }
 }
 
+#rsvpDetails {     
+    .blue { background: #F3F4F8; }
+}
+
 form.fill-up .cke_toolbar * {
     @include box-sizing(content-box);
 }

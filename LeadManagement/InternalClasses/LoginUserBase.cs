@@ -498,13 +498,18 @@ namespace Gabriels.CRM.LeadManagement
 
         public List<RsvpEvent> GetRsvpEvents()
         {
-            return CalendarController.GetRsvpEvents(this.IdAccountGroup, this.IdAccount);
+            return CalendarController.GetRsvpEvents(this.IdAccountGroup, this.IdAccount, this.UserType==UserType.Agent?IdUser:null);
         }
         public  bool AcknowledgeRsvpEvent(int IdRsvpEvent)
         {
             return CalendarController.AcknowledgeRsvpEvent(IdAccountGroup, IdAccount, UserType == UserType.Agent?IdUser:null, IdRsvpEvent);
         }
-        
+
+        public RsvpEvent GetRsvpEventById(int IdRsvpEvent)
+        {
+            return CalendarController.GetRsvpEventById(IdRsvpEvent, this.Token);
+        }
+
 
         protected AgentBlog GetAgentBlogById(int Id)
         {

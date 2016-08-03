@@ -206,7 +206,8 @@ namespace Gabriels.CRM.LeadManagement
        
         List<RsvpEvent> GetRsvpEvents();
 
-        bool AcknowledgeRsvpEvent(int getInt);
+        bool AcknowledgeRsvpEvent(int IdRsvpEvent);
+        RsvpEvent GetRsvpEventById(int IdRsvpEvent);
     }
 
     

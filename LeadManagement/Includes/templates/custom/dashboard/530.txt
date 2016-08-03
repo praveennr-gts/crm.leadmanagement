@@ -253,5 +253,46 @@
                     </div>	
                 </div>
             {{/enableNewListingsWidget}}
+			{{#enableRSVP}}
+        <div class="col-md-6">
+            <div class="box">
+                <div class="box-header">
+                    <span class="title">RSVP Events</span>  
+					<ul class="box-toolbar">
+						<li><span id="lbl_count" class="label label-green">-</span></li>
+					</ul>      
+                </div>
+                <div class="box-content">
+                    <div id="rsvpEvents" >
+                     <table cellpadding="0" cellspacing="0" border="0" >				
+                    
+						 <thead class="show-browser">
+							<tr>
+								<th>
+									<div>Name</div>
+								</th>
+								<th>
+									<div>Description</div>
+								</th>
+								<th>
+									<div>Start</div>
+								</th>
+								 <th>
+									<div>End</div>
+								</th>
+								<th>
+									<div>Confirmed</div>
+								</th>								
+								<th><div>Action</div></th>
+							</tr>
+						</thead>
+                   
+                    <tbody></tbody>
+                </table>
+                    </div>
+                </div> 
+            </div>
+        </div>
+	{{/enableRSVP}}   
     </div>
 

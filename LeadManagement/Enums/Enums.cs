@@ -298,7 +298,8 @@
         UpdateRsvpEvent,
         AcknowledgeRsvpEvent,
         GetRsvpEventRecipientsById,
-        CreateRsvpEvent
+        CreateRsvpEvent,
+        ViewRsvpEventDetail
     }
 
     public enum ListingFilterType

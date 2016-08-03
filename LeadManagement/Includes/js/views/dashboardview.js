@@ -35,7 +35,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
             var getLeadMessage = $.proxy(this.getLeadMessage, this);
             var loadTab = $.proxy(this.loadTab, this);
             var getNewListings = $.proxy(this.getNewListings, this);
-
+            var getRsvpEvents = $.proxy(this.getRsvpEvents, this);
             var $el = this.$el;
 
 
@@ -52,6 +52,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
 
                 api.getViewCache("addon").init();
                 getNewListings();
+                getRsvpEvents();
                 UIManager.formatView(view);
 
                 $("#leadsummary [data-toggle=crm-buttons]").data("action", getCountChart);
@@ -72,6 +73,34 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                         $btn.addClass("active");
                         $btngroup.data("action")();
                         e.preventDefault();
+                    }
+                });
+            });
+            var loadEvents = $.proxy(this.loadEvents, this);
+            $("body").on('click', ".btn-rsvp", function (e) {
+                var btn = $(e.currentTarget);
+                var id = btn.data("id");
+                api.acknowledgeRsvpEvent({ IdRsvpEvent: id }, function (response) {
+                    if (response.Status) {
+                        var nRow = btn.closest("tr")[0];
+                        var myTable = $("#rsvpEvents table").DataTable();
+                        var aData = api.getViewCache("rsvpEvents").filter(function (data) {
+                            return data.IdRSVPEvent == id;
+                        });
+                        var data = aData[0];
+                        data["IsConfirmed"] = 'Y';
+                        data["ConfirmedParticipantCount"] += 1;
+                        myTable.row(nRow).data(aData[0]).draw();
+                        loadEvents();
+                        Growl.success({
+                            title: "Confirming RSVP Event",
+                            text: "Confirming RSVP Success."
+                        });
+                    } else {
+                        Growl.error({
+                            title: "Confirming RSVP Event Error",
+                            text: "Confirming RSVP Event failed. Please retry."
+                        });
                     }
                 });
             });
@@ -116,6 +145,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
             "click #dashboardTabs li > a": "loadTab",
             "click .events": "loadEvents",
             "click #btnCompleted": "completeEvent",
+            "click .btn-rsvp": "acknowledgeRsvpEvent",
             "click #btn_test": "testZillowConnect"//"testCustomSqlType"
 
         },
@@ -194,7 +224,8 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
         },
 
         loadEvents: function (e) {
-            var tab = $(e.currentTarget).attr("href");
+            var tab = "upcomingEvents";
+            if (e) tab = $(e.currentTarget).attr("href") || "upcomingEvents";
             if (tab.indexOf("upcomingEvents") > -1) {
                 this.getUpcomingEvents();
             } else if (tab.indexOf("upcomingShowings") > -1) {
@@ -617,6 +648,60 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
 
             }
         },
+
+        getRsvpEvents: function () {
+            var oTable = this.$("#rsvpEvents table").DataTable({
+                "autoWidth": false,
+                "language": {
+                    "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                    "emptyTable": "<span> No records found ...</span>"
+                },
+                "pagingType": "full_numbers",
+                "dom": "t<\"table-footer\"p>",
+                "ajax": function (data, callback) {
+                    api.getRSVPEvents({}, function (result) {
+                        if (result.Status) {
+                            api.setViewCache("rsvpEvents", result.Data.rsvpEvents);
+                            callback({ "data": result.Data.rsvpEvents });
+                        }
+                    });
+                },
+                "columns": [
+                    { "data": "Name", "width": "160px" },
+                    { "data": "Description", "width": "260px" },
+                    { "data": "StartDate", "width": "140px" },
+                    { "data": "EndDate", "width": "140px" },
+                    { "data": "ParticipantLimit", "width": "130px" },
+                    { "data": null, "width": "70px" }
+                ],
+                "columnDefs": [
+                    { "orderable": false, "targets": [2, 3, 4, 5] },
+                    { "className": "center", "targets": [4, 5] }
+                ],
+                "rowCallback": function (nRow, aData) {
+                    $('td:eq(3)', nRow).html((aData.IsAllDay == "Y") ? "All Day" : aData.EndDate);
+
+                    var confirmed = aData.ConfirmedParticipantCount;
+                    if (aData.ParticipantLimit > 0) {
+                        confirmed += " out of " + aData.ParticipantLimit;
+                    }
+                    $('td:eq(4)', nRow).html(confirmed);
+
+                    var actionHtml = "<button class='tip btn btn-blue btn-rsvp' style= 'width:80px;' title='RSVP' data-id='" + aData.IdRSVPEvent + "'>Confirm</button>";
+                    if (aData.IsConfirmed == 'Y') {
+                        actionHtml = "<button class='tip btn btn-default' title='RSVP' disabled>Confirmed</button>";
+                    }
+                    $('td:eq(5)', nRow).html(actionHtml);
+                    $(nRow).find(".tip").tooltip("destroy").tooltip();
+                },
+                "footerCallback": function (thead, data, start, end, display) {
+                    $("#lbl_count").html(display.length);
+                }
+            });
+
+            oTable.column(5).visible((api.getUserType() == "Agent"));
+
+        },
         getNewListings: function () {
             var myListings = $("#newListings table").DataTable({
                 "autoWidth": false,
@@ -683,11 +768,10 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                     });
 
                     var listingAgent = [];
-                    
-                    if (aData.AgentDirectoryEmails)
-                    {
+
+                    if (aData.AgentDirectoryEmails) {
                         for (var j = 0; j < aData.AgentDirectoryEmails.length; j++) {
-                            listingAgent.push("<a href='mailto:" + aData.AgentDirectoryEmails[j] + "' target='_blank' ><i class='icon-envelope'/></a> " + aData.AgentDirectoryNames[j]);
+                            listingAgent.push("<a href='mailto:" + aData.AgentDirectoryEmails[j] + "' target='_blank' ><i class='icon-envelope'/> " + aData.AgentDirectoryNames[j] + "</a>");
                         }
                     }
 

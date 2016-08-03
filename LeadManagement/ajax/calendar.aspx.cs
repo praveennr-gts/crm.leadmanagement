@@ -23,6 +23,20 @@ namespace LeadManagement.Includes.ajax
                     returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = acknowledged });
                         break; 
                 #endregion
+                #region ViewRsvpEventDetail
+                case PageAction.ViewRsvpEventDetail:
+                        RsvpEvent rsvpEvent = curLoginUser.GetRsvpEventById(ActionParameters.GetInt("id"));
+                        if(rsvpEvent==null)
+                        {
+                            HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized to view event");
+                           
+                        }else
+                        {
+                            actionResult = new ProcessActionResult { Status = true, Data = new { rsvpEvent = rsvpEvent } };
+                            returnValue = LeadManagementHelper.Serialize(actionResult);
+                        }
+                    break;
+                #endregion
                 #region ViewAllRsvpEvents
                 case PageAction.ViewAllRsvpEvents:
                     {
@@ -36,7 +50,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetRsvpEventRecipientsById:
                     {
                         List<string> recipients = CalendarController.GetRsvpEventRecipientsById(ActionParameters.GetInt("IdRsvpEvent"));
-                        actionResult = new ProcessActionResult { Status = true, Data = new { rsvpEvents = recipients } };
+                        actionResult = new ProcessActionResult { Status = true, Data = new { participants = recipients } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }

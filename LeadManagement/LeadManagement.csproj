@@ -163,7 +163,6 @@
     <Content Include="Billing\js\vendor\jqueryui-editable.min.js" />
     <Content Include="Billing\js\vendor\modernizr.js" />
     <Content Include="Billing\js\vendor\placeholder.js" />
-    <Content Include="docusign.aspx" />
     <Content Include="Impersonate.aspx" />
     <!--Content Include="Includes\css\accordion.css" /-->
     <Content Include="Includes\css\application.css" />
@@ -617,6 +616,7 @@
     <Content Include="Includes\js\remote\browser.js" />
     <Content Include="Includes\js\remote\config.js" />
     <Content Include="Includes\js\remote\mobile.js" />
+    <Content Include="Includes\js\views\rsvpdetailview.js" />
     <Content Include="Includes\js\views\rsvpmanagerview.js" />
     <Content Include="Includes\js\templates\000.js" />
     <Content Include="Includes\js\templates\001.js" />
@@ -951,6 +951,7 @@
     <Content Include="Includes\templates\renderwidget\1000.txt" />
     <Content Include="Includes\templates\renderwidget\2000.txt" />
     <Content Include="Includes\templates\reportmanager.txt" />
+    <Content Include="Includes\templates\rsvpdetail.txt" />
     <Content Include="Includes\templates\rsvpmanager.txt" />
     <Content Include="Includes\templates\serviceproviderdetail.txt" />
     <Content Include="Includes\templates\serviceprovidermanager.txt" />
@@ -1139,10 +1140,6 @@
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Billing\InternalClasses\BillingController.cs" />
-    <Compile Include="docusign.aspx.cs">
-      <DependentUpon>docusign.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
     <Compile Include="Impersonate.aspx.cs">
       <DependentUpon>Impersonate.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>

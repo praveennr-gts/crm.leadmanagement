@@ -359,13 +359,14 @@ namespace Gabriels.CRM.LeadManagement
 
 
         #region Get RSVPEvents
-          public static List<RsvpEvent> GetRsvpEvents (int IdAccountGroup, int IdAccount)
+          public static List<RsvpEvent> GetRsvpEvents (int IdAccountGroup, int IdAccount, string IdAgent = null)
           {
               List<RsvpEvent> events = new List<RsvpEvent>();
               SqlParameter[] parameters = new SqlParameter[]
                                                 {
                                                     new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                                    new SqlParameter("@IdAccount", IdAccount)
+                                                    new SqlParameter("@IdAccount", IdAccount),
+                                                    new SqlParameter("@IdAgent", IdAgent)
                                               
                                                 };
               try
@@ -399,7 +400,7 @@ namespace Gabriels.CRM.LeadManagement
                                             };
           try
           {
-              DataSet eventResult = DbHelperSQL.RunProcedure("usp_CRM_GetRSVPEvents", parameters, "Events");
+              DataSet eventResult = DbHelperSQL.RunProcedure("usp_CRM_GetRSVPEventRecipientsById", parameters, "Events");
               if (eventResult != null)
               {
                   recipients.AddRange(from DataRow record in eventResult.Tables[0].Rows select Convert.ToString(record["Name"]));
@@ -529,6 +530,29 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
+        public static RsvpEvent GetRsvpEventById(int IdRSVPEvent, string AuthenticationToken)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                               new SqlParameter("@IdRSVPEvent", IdRSVPEvent),
+                                              new SqlParameter("@AuthenticationToken", AuthenticationToken),
+                                            };
+            try
+            {
+                DataSet eventResult = DbHelperSQL.RunProcedure("usp_CRM_GetRSVPEventById", parameters, "Events");
+                if (eventResult != null && eventResult.Tables.Count > 0 && eventResult.Tables[0].Rows.Count > 0 )
+                {
+                    return new RsvpEvent(eventResult.Tables[0].Rows[0]);
+                }
 
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM GetRsvpEventRecipientsById {0} Error ", IdRSVPEvent.ToString()), ex));
+                return null;
+            }
+
+            return null;
+        }
     }
 }

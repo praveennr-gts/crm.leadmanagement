@@ -143,6 +143,8 @@ namespace Gabriels.CRM.LeadManagement
         public string EndDate { get; set; }
         public char IsAllDay { get; set; }
         public int ParticipantLimit { get; set; }
+        public string IsConfirmed { get; set; }
+        public int ConfirmedParticipantCount { get; set; }
 
         #endregion
         #region Constructor
@@ -159,10 +161,14 @@ namespace Gabriels.CRM.LeadManagement
             Description = Convert.ToString(Record["Description"]);
             StartDate = Convert.ToString(Record["StartDate"]);
             EndDate = Convert.ToString(Record["EndDate"]);
-            DateCreated = Convert.ToDateTime(Record["DateCreated"]).ToShortDateString();
+            DateCreated = Convert.ToDateTime(Record["DateCreated"]).ToShortDateString() + " " + Convert.ToDateTime(Record["DateCreated"]).ToShortTimeString();
             IsAllDay = Convert.ToChar(Record["IsAllDay"]);
             ParticipantLimit = Convert.ToInt32(Record["ParticipantLimit"]);
-       }
+            IsConfirmed = (Record.Table.Columns.Contains("IsConfirmed")) ? Convert.ToString(Record["IsConfirmed"]) : null;
+            ConfirmedParticipantCount = (Record.Table.Columns.Contains("ConfirmedParticipantCount")) ? Convert.ToInt32(Record["ConfirmedParticipantCount"]):-1;
+
+
+        }
 
 
         #endregion
