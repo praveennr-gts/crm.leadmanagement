@@ -305,7 +305,7 @@ namespace Gabriels.CRM.LeadManagement
             ContactWebsite = UserContactWebsite;
             InstagramUrl = UserInstagramUrl;
             this.IdNotificationPreference = IdNotificationPreference;
-            _Configuration = new Configuration(Configuration, Website.IdWebsite, IdAccount, IdAccountGroup);
+            _Configuration = new Configuration(Configuration, Website.IdWebsite, IdAccountGroup, IdAccount);
             
             HeaderLogo = TemplateHeaderLogo;
             _googleSyncEnabled = GoogleSyncEnabled;
@@ -888,7 +888,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public List<KeyValuePair<string, string>> GetLeadFlag()
         {
-            return LeadController.GetLeadFlag(IdAccount, IdAccountGroup);
+            return LeadController.GetLeadFlag(IdAccountGroup, IdAccount);
         }
 
         public ListingImpressionsReportData GetListingImpressions(string IdListing, int Mode)

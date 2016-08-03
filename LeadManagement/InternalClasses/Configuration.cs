@@ -70,7 +70,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Constructor
-        public Configuration(string Configuration = null, int IdWebsite = -1, int IdAccount = -1, int IdAccountGroup = -1)
+        public Configuration(string Configuration = null, int IdWebsite = -1, int IdAccountGroup = -1, int IdAccount = -1)
         {
 
             Dictionary<string, object> c = String.IsNullOrEmpty(Configuration) ?
@@ -79,9 +79,9 @@ namespace Gabriels.CRM.LeadManagement
            
             if(IdAccount > -1 && IdAccountGroup > -1)
             {
-                c.Add("leadType", LeadController.GetLeadType(IdAccount, IdAccountGroup));
-                c.Add("leadFlag", LeadController.GetLeadFlag(IdAccount, IdAccountGroup));
-                c.Add("leadStatus", LeadController.GetLeadStatus(IdAccount, IdAccountGroup));
+                c.Add("leadType", LeadController.GetLeadType(IdAccountGroup, IdAccount));
+                c.Add("leadFlag", LeadController.GetLeadFlag(IdAccountGroup, IdAccount));
+                c.Add("leadStatus", LeadController.GetLeadStatus(IdAccountGroup, IdAccount));
             }
 
             if (LeadManagementHelper.CustomTemplateCollection.ContainsKey(IdWebsite))

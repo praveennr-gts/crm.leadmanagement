@@ -986,7 +986,7 @@ namespace Gabriels.CRM.LeadManagement
 
             return 1;
         }
-        public static List<KeyValuePair<string,string>> GetLeadFlag(int IdAccount, int IdAccountGroup)
+        public static List<KeyValuePair<string,string>> GetLeadFlag(int IdAccountGroup, int IdAccount)
         {
             List<KeyValuePair<string, string>> leadFlag = new List<KeyValuePair<string, string>>();
             SqlParameter[] parameters = new SqlParameter[]
