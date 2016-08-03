@@ -1100,13 +1100,14 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
 
-        public static List<Showing> GetAllShowings(int IdAccount, int IdAccoungGroup)
+        public static List<Showing> GetAllShowings(int IdAccount, int IdAccoungGroup, string IdAgent = null)
         {
             List<Showing> listingShowings = new List<Showing>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                               new SqlParameter("@IdAccount", IdAccount),
-                                               new SqlParameter("@IdAccountGroup", IdAccoungGroup)
+                                              new SqlParameter("@IdAccountGroup", IdAccoungGroup),
+                                              new SqlParameter("@IdAgent", IdAgent)
                                             };
             try
             {

@@ -1052,7 +1052,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         public List<Showing> GetAllShowings()
         {
-            return ListingController.GetAllShowings(this.IdAccount, this.IdAccountGroup);
+            return ListingController.GetAllShowings(this.IdAccount, this.IdAccountGroup, (this.UserType==UserType.Agent)? IdUser:null);
         }
         public List<Showing> GetShowings(string IdListing)
         {
