@@ -435,7 +435,7 @@
 
         function getSelectedFilters(formData) {
             //locations
-            formData = $.extend({ },  {
+            formData = $.extend({}, {
                 "lifestyle": "",
                 "propertytype": "",
                 "petpolicy": "",
@@ -457,12 +457,13 @@
                 "tcounty": "",
                 "agent": ""
             }, formData);
-            
+
             var locations = [];
+            console.log($("#multilocation .location"));
             $.each($("#multilocation .location"), function (ind, ele) {
                 locations.push($(ele).data("id"));
             });
-
+            formData.location = (locations.length == 0) ? "" : JSON.stringify(locations);
 
             var min = parseInt($("[name=pricemin]").val().split('|')[0]);
             var max = parseInt($("[name=pricemax]").val().split('|')[0]);
@@ -490,12 +491,14 @@
                 sqfeetmax = sqfeetmax + "|" + formatSqMeter(sqmeterLookup[sqmeterRangeArr[1]]);
             }
 
-
+            formData["sizemine"] = sqfeetmin;
+            formData["sizemax"] = sqfeetmax;
+            
             if (formData["keyword"] == "") {
                 formData["si"] = "";
             }
 
-            var sel = $.extend({}, wizardDefaults, { sizemin: sqfeetmin, sizemax: sqfeetmax, location: (locations.length == 0) ? "" : JSON.stringify(locations) }, formData);
+            var sel = $.extend({}, wizardDefaults,  formData);
             console.log($.extend({}, { 'source': 'filter module - getSelectedFilters' }, sel));
             return sel;
         };
