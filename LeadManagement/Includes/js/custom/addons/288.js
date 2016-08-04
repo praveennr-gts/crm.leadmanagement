@@ -6,6 +6,10 @@
     var templatemanagerview = {};
     var dashboardview = {};
     var calendarmanagerview = {};
+    var pocketlistingmanagerview = {};
+    pocketlistingmanagerview.enableMarketingButton = function () {
+        $(".btn-listing-marketing").hide();
+    };
     dashboardview.init = function () {
         initWidgets($("#widgets"));
     };
@@ -20,8 +24,8 @@
     dashboardview.enableShowings = function () {
         return config.enableShowings && api.getUserType() == "Agent";
     };
-    dashboardview.filterShowings = function(showingsResult) {
-        return showingsResult.filter(function(ele) {
+    dashboardview.filterShowings = function (showingsResult) {
+        return showingsResult.filter(function (ele) {
             return ele.IdListingAgent == api.getIdUser();
         });
     };
@@ -246,6 +250,7 @@
         pocketlistingdetailview: pocketlistingdetailview,
         templatemanagerview: templatemanagerview,
         dashboardview: dashboardview,
-        calendarmanagerview: calendarmanagerview
+        calendarmanagerview: calendarmanagerview,
+        pocketlistingmanagerview: pocketlistingmanagerview
     };
 });

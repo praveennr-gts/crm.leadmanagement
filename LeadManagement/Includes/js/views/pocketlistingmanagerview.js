@@ -37,7 +37,7 @@
             "click .checkRow": "toggleCheckRow",
             "click #btn_drip": "dripEmailWizard",
             "click #btn_checkAll": "toggleCheckAll",
-            "click .btn-listing-detail": "navigateToDetail"
+            "click .btn-listing-detail,.btn-listing-marketing": "navigateToDetail"
         },
 
 
@@ -66,6 +66,9 @@
                 },
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\">t<\"table-footer\"ip>",
+                "initComplete": function (settings) {
+                    api.getViewCache("addon").enableMarketingButton();
+                },
                 "ajax": function (data, callback) {
                     api.getPocketListings({}, function (response) {
                         if (response.Status) {
@@ -129,6 +132,9 @@
                     "emptyTable": "<span> No records found ...</span>"
                 },
                 "pagingType": "full_numbers",
+                "initComplete": function (settings) {
+
+                },
                 "dom": "<\"table-header\"fl>t<\"table-footer\"ip>",
                 "ajax": function (data, callback) {
                     api.getPocketListings({}, function (response) {
@@ -209,8 +215,10 @@
                     var detailUrl = "/ListingDetail/" + aData.IdListing + "-pocket" + "?referer=" + location.pathname.replace('/', '');
                     //TODO: ask Brian should we disable the details button if allowUpdate = false? and use Details instead of Edit tip?
                     var title = allowUpdate ? "Edit" : "Details";
-                    //actionhtml = "<a href='" + detailUrl + "' class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + idPocketListing + "'><i class='icon-book'></i></a> ";
-                    actionhtml += " <button class='tip btn btn-gold btn-listing-detail' title='" + title + "' data-id='" + aData.IdListing + "'><i class='icon-edit'></i></button>";
+                    var icon = allowUpdate ? "icon-edit" : "icon-book";
+
+                    actionhtml = "<a href='" + detailUrl + "' class='tip btn btn-blue btn-listing-marketing' title='Marketing' data-id='" + idPocketListing + "'><i class='icon-bullhorn'></i></a> ";
+                    actionhtml += " <button class='tip btn btn-gold btn-listing-detail' title='" + title + "' data-id='" + aData.IdListing + "'><i class='" + icon + "'></i></button>";
 
                     $('td:eq(9)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
@@ -287,7 +295,8 @@
         },
 
         navigateToDetail: function (e) {
-            var id = String($(e.currentTarget).closest(".btn-listing-detail").data("id")); //really??? it returns number and brakes on indexOf - wow...
+            var id = String($(e.currentTarget).closest(".btn").data("id")); //really??? it returns number and brakes on indexOf - wow...
+            console.log(id);
             if (id.indexOf("pocket") > -1) {
                 UIManager.navigateTo("ListingDetail", { id: id, referer: location.pathname.replace('/', '') });
             } else {

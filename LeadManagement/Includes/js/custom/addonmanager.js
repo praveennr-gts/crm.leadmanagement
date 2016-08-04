@@ -18,6 +18,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                 return aData.DealSide;
             }
         },
+       
         dashboardview: {
             init: function () {
             },
@@ -225,6 +226,11 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             },
             showUserNameAndPassword: function () {
                 return true;
+            }
+        },
+        pocketlistingmanagerview: {
+            enableMarketingButton: function () {
+                $(".btn-listing-marketing").show();
             }
         },
         pocketlistingdetailview: {
