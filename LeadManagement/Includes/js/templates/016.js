@@ -12,6 +12,7 @@ var template = {
     "page-width" : "8.63in",       //1124px
     "page-count" : 1
   },
+  "hasLayoutsInComponentsFolder": true,
   "fonts": [{name: 'BentonSans-Book', file: 'BentonSans-Book.otf'}],
    //"wordsnumber":120, this was removed; some text sections have an attribute called "words" or the attribute is missing if the text has only one row and ellipsis
   "sections":[

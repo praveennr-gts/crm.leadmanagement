@@ -12,6 +12,7 @@ var template = {
     "page-width" : "8.63in",
     "page-count" : 1
   },
+  "hasLayoutsInComponentsFolder": false,
   "wordsnumber": 130, 
   "sections":[
    {//header

@@ -13,6 +13,7 @@ var template = {
     "page-width" : "8.63in",
     "page-count" : 2
   },
+  "hasLayoutsInComponentsFolder": false,
   "sections":[
    {//header
       "active":true,

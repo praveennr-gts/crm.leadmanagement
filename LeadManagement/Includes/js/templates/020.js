@@ -13,6 +13,7 @@ var template = {
     "page-width" : "8.63in",      //1124px
     "page-count" : 2
   },
+  "hasLayoutsInComponentsFolder": true,
   "fonts": [{name: 'FreigTexProBook', file: 'FreigTexProBook.otf'},
             {name: 'FreigSanMedSC',   file: 'FreigSanMedSC.otf'},
             {name: 'FreigDisProMed',  file: 'FreigDisProMed.otf'}],

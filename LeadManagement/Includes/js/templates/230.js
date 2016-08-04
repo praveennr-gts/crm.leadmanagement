@@ -7,6 +7,7 @@ var template = {
   },
   "imageasbackground": false,
   "multipleagents": true,
+  "hasLayoutsInComponentsFolder": true,
   "logocolor": 'black',
   "sections":[
      {//header

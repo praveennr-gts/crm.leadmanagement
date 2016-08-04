@@ -1738,9 +1738,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     generateBrochure.getLayouts = function (id) {
         var me = this;
 
-        //this is available for template 013 for now but it can be used for other templates as well
-        //refactor in order to avoid specifying template name
-        if (id== "000" || id == "013" || id == "012" || id == "014" || id == "016" || id == "019" || id == "020" || id == "022" || id == "023" || id == "024" || id == "219" || id == "213" || id == "221" || id == "223" || id == "224" || id == "225" || id == "226" || id == "227" || id == "228" || id == "229" || id == "230" || id == "231"|| id == "232" || id == "233" || id == "234") {
+        if (me.template.hasLayoutsInComponentsFolder) { //load layouts from components folder
             var template;
             $.ajax({
                 url: "/includes/js/templates/components/" + id + ".txt?v=2.0.1",

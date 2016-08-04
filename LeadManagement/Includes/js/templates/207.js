@@ -7,6 +7,7 @@ var template = {
   },
   "imageasbackground": false,
   "multipleagents": true,          //for layouts with multiple agents (value: true or false)
+  "hasLayoutsInComponentsFolder": false,
   "wordsnumber": false,            //when set to false we do not limit the words number; this can be false or a number
   "sections":[
    {//header

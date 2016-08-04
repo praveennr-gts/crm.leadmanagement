@@ -12,6 +12,7 @@ var template = {                   //SIR Terrace Print Brouchure 2 Page
     "page-width" : "11.25in",
     "page-count" : 2
   },
+  "hasLayoutsInComponentsFolder": true,
   "wordsnumber": 225, 
   "fonts": [{name: 'Minion', file: 'MinionProRegular.otf'},{name: 'PalatinoItalic', file: 'PalatinoItalic.ttf'}],
   "sections":[

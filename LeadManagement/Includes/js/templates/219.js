@@ -7,6 +7,7 @@ var template = {
    },
    "imageasbackground": false,
    "multipleagents": true,         // for layouts with multiple agents (value: true or false)
+   "hasLayoutsInComponentsFolder": true,
     //"wordsnumber":120, this was removed; some text sections have an attribute called "words" or the attribute is missing if the text has only one row and ellipsis
    "wordsnumber": 65,
    "sections":[

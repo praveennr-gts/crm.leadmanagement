@@ -7,6 +7,7 @@ var template = {
    },
     "imageasbackground": false,
     "multipleagents": true, // for layouts with multiple agents (value: true or false)
+    "hasLayoutsInComponentsFolder": false,
     // "pdfsettings": {
     //     "page-height": "14.13in", // 1840px --> 130.2 Pixels/Inch
     //     "page-width": "8.63in",  //1124px

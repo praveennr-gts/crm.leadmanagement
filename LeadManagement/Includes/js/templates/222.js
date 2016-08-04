@@ -7,6 +7,7 @@ var template = {                   //Warburg Listing Announcement
   },
   "imageasbackground": false,
   "multipleagents": false, 
+  "hasLayoutsInComponentsFolder": false,
   "fonts": [{name: 'FreigTexProBook', file: 'FreigTexProBook.otf'},{name: 'FreigSanMedSC', file: 'FreigSanMedSC.otf'}],        // for layouts with multiple agents (value: true or false)
   "sections":[
    {//header

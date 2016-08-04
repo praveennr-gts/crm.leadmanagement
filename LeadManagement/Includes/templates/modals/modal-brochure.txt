@@ -697,6 +697,21 @@
 					  			<div class="js-name">BHHS - Just Sold</div>
 					  			<div class="dimensions">5 thumb images</div>
 				  			</a>
+				  			<a class="newsletter-type common-type js-select-type" id="236" type="2" private="514">
+				  				<figure>
+				  				    <span class="inside-object image" style="height: 20%; margin-top: 5%; width="90%"></span>
+				  					<span class="inside-object image" style="height: 10%; margin-top: 0%; width="90%"></span>
+				  					<span class="inside-object image" style="width: 40%; height:20%; float:left; margin-left:12%; margin-top: 0%"></span>
+				  					<span class="inside-object image" style="width: 30%; height:20%; float:right; margin-right:12%; margin-top:0%"></span>
+				  					<div style="height: 40%;margin-top: 5%;margin-left: 12%; margin-right: 12%;">
+					  					<span class="inside-object text" style="width: 52%; float:left; margin-top: 0; height: 40%;"></span>
+					  					<span class="inside-object text" style="margin-top: 0; width: 40%; height: 40%; float:right; margin-left: 1%; "></span>
+				  					</div>	
+				  					<span class="inside-object text" style="height: 10%; margin-top: 0%; width="90%"></span>
+				  				</figure>
+				  				<div class="js-name">BHHS Lux - NewToMarket</div>
+				  				<div class="dimensions">2 thumb images</div>
+				  			</a>
 				  		</div>
 				  	</div>
 				  	<div class="note">* please select your option from the list above</div>

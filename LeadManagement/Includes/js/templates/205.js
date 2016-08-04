@@ -7,6 +7,7 @@ var template = {
   },
   "imageasbackground": false,
   "multipleagents": false,         //for layouts with multiple agents (value: true or false)
+  "hasLayoutsInComponentsFolder": false,
   "sections":[
    {//header
       "active":true,

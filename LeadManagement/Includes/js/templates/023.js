@@ -13,6 +13,7 @@ var template = {
     "page-width" : "17.13in",     //2230px
     "page-count" : 2              
   },
+  "hasLayoutsInComponentsFolder": true,
   "custompreview": true,          //this document needs to preview 2 pages per line and the pdf file should have 2 pages per line
   "pageperview": 2,
   "fonts": [{name: 'FreigTexProBook', file: 'FreigTexProBook.otf'},

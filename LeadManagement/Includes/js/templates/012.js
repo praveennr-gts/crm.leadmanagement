@@ -12,6 +12,7 @@ var template = {
     "page-width" : "11.13in",
     "page-count" : 2
   },
+  "hasLayoutsInComponentsFolder": true,
   "fonts": [{name: 'BentonSans-Book', file: 'BentonSans-Book.otf'}],
   "sections":[
      {

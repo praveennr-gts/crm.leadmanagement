@@ -7,6 +7,7 @@ var template = {                   //Listing announcement
   },
   "imageasbackground": false,
   "multipleagents": true,
+  "hasLayoutsInComponentsFolder": true,
   "sections":[
    {
       "active":true,
