@@ -537,18 +537,16 @@
                     <thead>
                         <tr>
                             <th width="15%"><div>Listings</div></th>
-                            <th width="65%"><div>Listing Info</div></th>
-                            <th width="20%""><div>Date Saved</div></th>                            
+                            <th width="45%"><div>Listing Info</div></th>
+							<th width="20%"><div>Listing Status</div></th>
+                            <th width="20%""><div>Listing Last Viewed</div></th>                            
                         </tr>
                         </thead>
                         <tbody>
                         {{#SavedListings}}
                             <tr>
                                 <td><div><span class="label label-{{Channel}}">{{Channel}}</span></div></td>
-                                <td><div>
-								{{#IsSaved}}
-								<i class='icon-home' style='color: #3C91BC;'></i>
-								{{/IsSaved}}
+                                <td><div>								
 								{{#SeoURL}}
                                 <a href="{{SeoURL}}">{{DisplayTitle}}</a></div></td>
                                 {{/SeoURL}}
@@ -556,6 +554,7 @@
                                 {{DisplayTitle}}
                                 {{/SeoURL}}
 								</div></td>
+								<td><div>{{#IsSaved}}Saved{{/IsSaved}}{{^IsSaved}}Viewed{{/IsSaved}}</div></td>
                                 <td><div>{{DateCreated}}</div></td>                                
                             </tr>
                           {{/SavedListings}}

@@ -98,7 +98,7 @@ namespace Gabriels.CRM.LeadManagement
                 titleParts.RemoveAll(String.IsNullOrEmpty);
 
                 var r = string.Join(", ", titleParts);
-                r += rec.Price ;
+                r += " " + rec.Price ;
                 r += String.Format(" {0} BD / {1} BA", rec.Bedroom , rec.BathsFull);
                 return r;
             }
