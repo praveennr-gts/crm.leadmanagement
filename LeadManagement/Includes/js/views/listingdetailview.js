@@ -48,14 +48,18 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                         var adminOrListingAgent = false;
                         var enableListingNotes = false;
                         var listingAgent = false;
+                        
                         if (listingResult.IdAgents && listingResult.IdAgents != '') {
                             listingAgent = listingResult.IdAgents.indexOf(api.getIdUser()) > -1;
                             adminOrListingAgent = api.getUserType() == "Broker" || listingAgent;
                         }
 
+
                         if (listingResult.IsBrokerListing && api.getViewCache("addon").getPropertyWebsiteSettings((api.getUserType() == "Broker"), listingAgent))
                             $("#btn_propertyWebsite").parent().show();
 
+                        if (api.getViewCache("listingType") == ListingTypeEnum.POCKET && api.getViewCache("addon").getPropertyWebsiteSettings((api.getUserType() == "Broker"), listingAgent))
+                            $("#btn_propertyWebsite").parent().show();
 
                         if (listingResult.IsBrokerListing && api.getViewCache("addon").getPropertyDomainSettings((api.getUserType() == "Broker"), listingAgent))
                             $("#btn_propertyDomain").parent().show();
@@ -216,20 +220,23 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             //console.log(options.enableListingEnhancement && api.getViewCache("listingType") == ListingTypeEnum.ACTIVE);
             //(options.enableListingEnhancement && api.getViewCache("listingType") == ListingTypeEnum.ACTIVE)
             this.$el.html(UIManager.getTemplate({ template: "listingdetail",
-                data: $.extend({}, { enableListingEnhancement: options.enableListingEnhancement, enableListingNotes: options.enableListingNotes, enableShowings: options.enableShowings, listingType: api.getViewCache("listingType"), wrappedTypeDisplay: function () {
-                    return function (text, render) {
-                        var type = render(text);
-                        if (type == 1) {
-                            return "Listings";
-                        } else if (type == 2) {
-                            return "Expired Listings";
-                        } else if (type == 3) {
-                            return "Pocket Listings";
-                        } else if (type == 4) {
-                            return "Offline Listings";
-                        }
-                    };
-                },
+                data: $.extend({}, { enableListingEnhancement: options.enableListingEnhancement,
+                    enableListingNotes: options.enableListingNotes,
+                    enableShowings: options.enableShowings,
+                    listingType: api.getViewCache("listingType"), wrappedTypeDisplay: function () {
+                        return function (text, render) {
+                            var type = render(text);
+                            if (type == 1) {
+                                return "Listings";
+                            } else if (type == 2) {
+                                return "Expired Listings";
+                            } else if (type == 3) {
+                                return "Pocket Listings";
+                            } else if (type == 4) {
+                                return "Offline Listings";
+                            }
+                        };
+                    },
                     wrappedDataRef: function () {
                         return function (text, render) {
                             var type = render(text);

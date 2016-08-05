@@ -892,7 +892,7 @@ namespace Gabriels.CRM.LeadManagement
                     string allowUpdate = record.Table.Columns.Contains("AllowUpdate")
                                              ? Convert.ToString(record["AllowUpdate"])
                                              : null;
-                    Listing l = new Listing(Convert.ToString(record["ListingInfo"]),
+                    Listing l = new Listing(Convert.ToString(record["ListingInfo"]), Convert.ToString(record["IdAgent"]),
                                             Convert.ToString(record["IdPocketListing"]), "PocketListing", Int32.MaxValue, allowUpdate);
                     return l;
                 }
@@ -905,7 +905,7 @@ namespace Gabriels.CRM.LeadManagement
 
             }
             //
-            return new Listing("", "", "");
+            return new Listing("", "", "", "");
 
         }
         public static List<Listing> GetPocketListings(int IdAccountGroup, int IdAccount)
@@ -921,7 +921,7 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet pListings = DbHelperSQL.RunProcedure("usp_Listing_GetPocketListings", parameters, "pocketListings");
                 if (pListings != null)
                 {
-                    pocketListings.AddRange(from DataRow record in pListings.Tables[0].Rows select new Listing(Convert.ToString(record["ListingInfo"]), Convert.ToString(record["IdPocketListing"]), "PocketListing", AllowUpdate: Convert.ToString(record["AllowUpdate"])));
+                    pocketListings.AddRange(from DataRow record in pListings.Tables[0].Rows select new Listing(Convert.ToString(record["ListingInfo"]), Convert.ToString(record["IdAgent"]), Convert.ToString(record["IdPocketListing"]), "PocketListing", AllowUpdate: Convert.ToString(record["AllowUpdate"])));
                 }
 
             }

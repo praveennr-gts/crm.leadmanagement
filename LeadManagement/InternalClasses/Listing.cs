@@ -783,7 +783,7 @@ namespace Gabriels.CRM.LeadManagement
            
         }
 
-        public Listing(string JsonListingInfo, string IdPocketListing, string Type, int NOfPhotos = 6, string AllowUpdate = null)
+        public Listing(string JsonListingInfo, string IdAgent,  string IdPocketListing, string Type, int NOfPhotos = 6, string AllowUpdate = null)
         {
             _NumberOfPhotos = NOfPhotos;
             try
@@ -795,6 +795,7 @@ namespace Gabriels.CRM.LeadManagement
                 //later we will refactor listing object - not now...
                 //! propertytype
                 data["IdListing"] = IdPocketListing;
+                data["IdAgents"] = IdAgent;
                 this._Source = new Dictionary<string, string>(data);
                 this._Source.Add("AllowUpdate", AllowUpdate);
                 data["RecordType"] = Type;

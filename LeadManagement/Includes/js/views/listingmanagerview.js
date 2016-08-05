@@ -766,25 +766,25 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             var params = $("#filters").data("filters");
             var displayFilters = $("#filters").data("displayfilters");
             var display = $("#filters").data("display");
-
+            console.log(displayFilters);
             var arrCampaignNameParts = [];
             if (typeof (displayFilters.keyword) != "undefined" && displayFilters.keyword != "")
                 arrCampaignNameParts.push("Keyword:" + displayFilters.keyword.toUpperCase());
             if (typeof (displayFilters["tcounty"]) != "undefined" && displayFilters["tcounty"] !== "")
                 arrCampaignNameParts.push(displayFilters.tcounty);
-            if (displayFilters.location.length != 0)
+            if (typeof (displayFilters.location) != "undefined" && displayFilters.location.length != 0)
                 arrCampaignNameParts.push(displayFilters.location.split(";").join("; "));
             if (displayFilters.pricemin !== (api.getViewCache("curSymbol") + "0") || displayFilters.pricemax != (api.getViewCache("curSymbol") + "Max"))
                 arrCampaignNameParts.push(displayFilters.pricemin + "-" + displayFilters.pricemax);
-            if (displayFilters.channel !== "")
+            if (typeof (displayFilters.channel) != "undefined" && displayFilters.channel !== "")
                 arrCampaignNameParts.push(displayFilters.channel);
-            if (displayFilters.openhouse !== "")
+            if (typeof (displayFilters.chaopenhousennel) != "undefined" && displayFilters.openhouse !== "")
                 arrCampaignNameParts.push("Open House");
-            if (displayFilters.datasourcetype !== "")
+            if (typeof (displayFilters.datasourcetype) != "undefined" && displayFilters.datasourcetype !== "")
                 arrCampaignNameParts.push(displayFilters.datasourcetype);
-            if (displayFilters.lotacreage !== "")
+            if (typeof (displayFilters.lotacreage) != "undefined" && displayFilters.lotacreage !== "")
                 arrCampaignNameParts.push(displayFilters.lotacreage);
-            if (displayFilters.parking !== "")
+            if (typeof (displayFilters.parking) != "undefined" && displayFilters.parking.length !== 0)
                 arrCampaignNameParts.push(displayFilters.parking);
 
             api.getLeads({ "mode": 0 }, function (result) {
@@ -803,19 +803,19 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                             delete filtersNoCustom["dateavailableto"];
                             delete filtersNoCustom["rentalterms"];
 
-                            api.addLeadCampaign($.extend({}, formData, params, { "filters": JSON.stringify(filtersNoCustom) }), function (data) {
-                                modalComplete(data);
-                            });
+                            /*api.addLeadCampaign($.extend({}, formData, params, { "filters": JSON.stringify(filtersNoCustom) }), function (data) {
+                            modalComplete(data);
+                            });*/
 
-                            /*var data = $.extend({}, formData, params, { "filters": JSON.stringify($.extend({}, filters)) });
+                            var data = $.extend({}, formData, params, { "filters": JSON.stringify($.extend({}, filters)), idcampaign: -1 });
 
                             api.previewListingAlertResults(data, $("#btn_saveCampaign > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (previewResponse) {
-                            console.log(previewResponse);
-                            if (previewResponse.Status) {
-                            var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
-                            previewWindow.document.body.innerHTML = previewResponse.Data.html;
-                            }
-                            });*/
+
+                                if (previewResponse.Status) {
+                                    var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
+                                    previewWindow.document.body.innerHTML = previewResponse.Data.html;
+                                }
+                            });
 
 
 
