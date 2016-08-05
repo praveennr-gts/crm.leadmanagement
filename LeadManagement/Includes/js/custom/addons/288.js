@@ -92,7 +92,8 @@
     };
 
     listingmanagerview.disableGenerateTemplateButton = function (listingType) {
-        return listingType != "AgentListings";
+        //listingType is null for All Listings -> MLS+SIR 
+        return listingType && listingType != "AgentListings";
     };
     listingmanagerview.hideActionColumn = function (listingType, n, oTable) {
         if (listingType != "AgentListings") {
