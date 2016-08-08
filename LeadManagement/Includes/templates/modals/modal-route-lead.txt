@@ -46,7 +46,7 @@
                             <div class="form-group">
                                 <label ><strong>Forward Lead</strong></label>
                                 <blockquote id="jsForwardLeadEmailValidation" class="note" style="padding:5px">Forward the selected lead to third party recipients. The notification email contains detailed lead information, including contact info, listing inquiry history, etc. </blockquote>                                                        
-                                <input type="text" id="email" style="display:inline-block; width:70%; margin-left:5px;" placeholder="enter recipient email"  />
+                                <input type="text" name="email" id="email" style="display:inline-block; width:70%; margin-left:5px;" placeholder="enter recipient email"  />
                             </div>
                         </div>
                         <div class="col-lg-4">
