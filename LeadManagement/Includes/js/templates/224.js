@@ -41,8 +41,11 @@ var template = {
         "active":false,
         "subsections":[
            {
-              "title":"layouts",
-              "layouts":false
+              "title":"source",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"listing agent","action":"source"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"current agent","action":"source"}
+              ]
            }
         ]
      },
@@ -86,18 +89,14 @@ var template = {
     me.agentScheme = [0, 0, 0]; //default agent scheme; this means: One Agent, Complex, Listing Agent
 
     var AD =  me.newAgentData[0],
-        A1 = (me.newAgentData[1]!=undefined) ? me.newAgentData[1] : false,
-        A2 = (me.newAgentData[2]!=undefined) ? me.newAgentData[2] : false;
-        A3 = (me.newAgentData[3]!=undefined) ? me.newAgentData[3] : false;
+        A1 = (me.newAgentData[1]!=undefined) ? me.newAgentData[1] : false;
 
     //general parameters
     me.currentTemplateParams = {
       'LogoURL': me.new_companyLogo(AD, me.template.logocolor), 
       'Listing': me.listingData,
       'DefaultAgent': AD,
-      'Agent1': A1,
-      'Agent2': A2,
-      'Agent3': A3
+      'Agent1': A1
     }; 
 
     //load each section
@@ -121,12 +120,22 @@ var template = {
     }
   },
   changeAgentLayout : function (layout, me, add, action) {
-    var section = (add == true) ? true : me.modal.find(".js-agent:visible"), 
-      p = me.currentTemplateParams,
-      A1 = p.Agent1;
-    options = me.template.agentOptions(me, A1, true);      //generated JSON for the mustache template
-    console.log(p.Agent1);
-    me.renderSection(section, "#agentlayout1", options, "agent");        //generate the HTML
+    var section = (add == true) ? true : me.modal.find(".js-agent:visible"), conditions; 
+
+    switch (action){
+      case "layout":
+        conditions = [ me.agentScheme[2] == 1, layout == 1 && me.agentScheme[2] == 0, me.agentScheme[1] == 0];
+        me.template.changeData(me, 0, layout, section, conditions);
+      break;
+      case "content":
+        conditions = [ me.agentScheme[2] == 1, me.agentScheme[0] == 1 && me.agentScheme[2] == 0, layout == 0]; 
+        me.template.changeData(me, 1, layout, section, conditions);
+      break;
+      case "source":
+        conditions = [ layout == 1, me.agentScheme[0] == 1 && layout == 0, me.agentScheme[1] == 0]; 
+        me.template.changeData(me, 2, layout, section, conditions);
+      break;
+    }
   },
   changeTextLayout : function(layout, me, add) {
     var section = (add == true) ? true : me.modal.find(".js-text:visible");
@@ -162,14 +171,42 @@ var template = {
            title: 'New Price',
            text5: { 'id': 5, 'price': p.Listing.Price},
            IMAGE: { 'height': size[0], width: size[1], url: images[0], urlO: me.cachedImages[0] , SeoURL: p.Listing.SeoURL },
-           small: { 'images': [{height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[1], containerwidth:size[3],                  padding: '0px 2px 0 0', SeoURL: p.Listing.SeoURL},
+           small: { 'images': [{height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[1], containerwidth:size[3],  padding: '0px 2px 0 0', SeoURL: p.Listing.SeoURL},
                                 {height: size[2], width: size[3], url: images[2], urlO: me.cachedImages[2], containerwidth:size[3], padding: '0px 2px 0 2px', SeoURL: p.Listing.SeoURL},
                                 {height: size[2], width: size[3], url: images[3], urlO: me.cachedImages[3], containerwidth:size[3], padding: '0 0 0 2px', SeoURL: p.Listing.SeoURL}] 
                       }
         };
     me.renderSection(section, "#imagelayout1", options, "image");
   },
-  
+  //-------------helpers--------------
+  updateAgentMenu: function(me){
+    modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
+    switch(JSON.stringify(me.agentScheme)){
+      case '[0,0,0]':
+      case '[0,1,0]':
+        modifier('layout',  1, 'available', true );
+      break;
+      case '[0,0,1]':
+      case '[1,0,1]':
+      case '[0,1,1]':
+      case '[1,1,1]':
+        modifier('layout',  1, 'active', false ),
+        modifier('layout',  1, 'available', false ),
+        modifier('layout',  0, 'active', true);
+      break;
+      case '[1,0,0]':
+        modifier('layout',  1, 'available', true ),
+        modifier('layout',  1, 'active', true ),
+        modifier('layout',  0, 'active', false );
+      break;
+      case '[1,1,0]':
+        modifier('layout',  1, 'available', true ),
+        modifier('layout',  1, 'active', true ),
+        modifier('layout',  0, 'active', false )
+      break;
+    }
+    console.log(me.agentScheme);
+  },
   agentOptions: function(me, A1, image){
     var imageWidth = 100,
         imageHeight = 120,
@@ -197,7 +234,17 @@ var template = {
     };
     return { 'Agent1': modifier(A1) }
   },
-  
+   changeData: function(me, schemeNumber, layout, section, conditions){
+    var p = me.currentTemplateParams,
+        A1   = conditions[0] || p.Agent1 == false ? p.DefaultAgent : p.Agent1,    
+        img  = conditions[2] ? true : false,
+        name = "#agentlayout1";
+        options = me.template.agentOptions(me, A1, img);      //generated JSON for the mustache template
+
+    me.renderSection(section, name, options, "agent");            //generate the HTML
+    me.agentScheme[schemeNumber] = parseInt(layout);              //update scheme
+    me.template.updateAgentMenu(me);                              //update UI
+  },
   textEditor : function(e, me){
     var el = $(e.currentTarget),
         content = '',

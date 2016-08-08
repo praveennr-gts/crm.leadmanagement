@@ -297,6 +297,112 @@ var template = {
         break;
     }
   },
+   textEditor : function (e, generateBrochure) {
+        var me = generateBrochure,
+            el = $(e.currentTarget),
+            content = el.html();
+
+        content = el.html().replace(/<br\s*[\/]?>/gi, "\n").replace(/<\/?[^>]+(>|$)/g, "");
+
+        if(el.toString().indexOf('$(".js-property-address1")'.toString())) {
+
+        var html ='<div class="js-edit-box edit-box">' + '<textarea rows="4" maxlength="60" class="js-editing-textarea textarea" style="height:50px;">' + content + '</textarea>' +
+                '<div class="wrap-btn">' +
+                    '<button type="button" class="js-cancel-editing btn btn-default">Close</button>' +
+                    '<button type="button" class="js-done-editing btn btn-blue">Save</button>' +
+                    '<label> &nbsp;&nbsp;&nbsp;Note:&nbsp;maximum character limit is 60</label>'+
+                '</div>' +
+
+            '</div>';
+          }
+          else{
+
+             var html ='<div class="js-edit-box edit-box">' + '<textarea class="js-editing-textarea textarea">' + content + '</textarea>' +
+                '<div class="wrap-btn">' +
+                    '<button type="button" class="js-cancel-editing btn btn-default">Close</button>' +
+                    '<button type="button" class="js-done-editing btn btn-blue">Save</button>' +
+                '</div>' +
+
+            '</div>';
+
+          }
+
+        //avoid having multiple boxes opened
+        if (typeof $(".js-edit-box") != undefined) {
+            $(".js-edit-box").remove();
+        };
+
+        //generate box content
+        $(".js-preview-area:visible").append(html);
+
+        //button events
+        $('.js-cancel-editing').on('click', function () {
+            $(".js-edit-box").remove();
+        });
+
+        $('.js-done-editing').on('click', function () {
+          var content = $(".js-editing-textarea").val().replace(/\r\n|\r|\n/g , "<br/>");
+
+       // if(main.find(".js-message"))
+       //   content = me.limitWords(content, me.template.wordsnumber);
+
+        el.empty().html(content + me.editTextButton);
+          $(".js-edit-box").remove();
+        });
+   },
+   // textEditor : function (e, generateBrochure) {
+   //      var me = generateBrochure,
+   //          el = $(e.currentTarget),
+   //          content = el.html();
+           
+   //      content = el.html().replace(/<br\s*[\/]?>/gi, "\n").replace(/<\/?[^>]+(>|$)/g, "");
+
+   //      if(el.toString().indexOf('$(".js-property-address1")'.toString())) {
+
+   //        var html ='<div class="js-edit-box edit-box">' + '<textarea class="js-editing-textarea textarea">' + content + '</textarea>' +
+   //              '<div class="wrap-btn" style="float:left">' +
+   //                  '<button type="button" class="js-cancel-editing btn btn-default">Close</button>' +
+   //                  '<button type="button" class="js-done-editing btn btn-blue">Save</button>' +
+   //              '</div>' +                 
+   //                  '<div style="color:#000;margin-top: 15px;"> &nbsp;&nbsp;Note: maximum character limit is 150</div>'+               
+   //          '</div>';
+           
+   //      }
+   //      else{
+
+   //        var html ='<div class="js-edit-box edit-box">' + '<textarea class="js-editing-textarea textarea">' + content + '</textarea>' +
+   //              '<div class="wrap-btn" style="float:left">' +
+   //                  '<button type="button" class="js-cancel-editing btn btn-default">Close</button>' +
+   //                  '<button type="button" class="js-done-editing btn btn-blue">Save</button>' +
+   //              '</div>' +                
+   //          '</div>';
+
+   //       }
+
+   //      //avoid having multiple boxes opened
+
+   //      if (typeof $(".js-edit-box") != undefined) {
+   //          $(".js-edit-box").remove();
+   //      };
+
+   //      //generate box content
+   //      $(".js-preview-area:visible").append(html);
+
+   //      //button events
+   //      $('.js-cancel-editing').on('click', function () {
+   //          $(".js-edit-box").remove();
+   //      });
+
+   //      $('.js-done-editing').on('click', function () {
+   //        var content = $(".js-editing-textarea").val().replace(/\r\n|\r|\n/g , "<br/>");
+
+   //     // if(main.find(".js-message"))
+   //     //   content = me.limitWords(content, me.template.wordsnumber);
+
+   //      el.empty().html(content + me.editTextButton);
+   //        $(".js-edit-box").remove();
+   //      });
+   // },
 "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
   '<tr>' +
     '<td>' +
@@ -408,7 +514,7 @@ var template = {
                                             '<td valign="top" width="70%" style="font-size: 19pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;" align="left">' +
                                               '<div data-id="5" edit-align="left" class="js-new-edit" style="color: #002B5E; margin: 10px 0 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; float:left;">www.deckerbullocksir.com</div>' + 
                                             '</td>' +
-                                            '<td class="js-edit-text edit-text" type="custom" valign="top" width="30%" style="font-size: 19pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;" align="right">' + 
+                                            '<td class="js-new-edit" type="custom" valign="top" width="30%" style="font-size: 19pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;" align="right">' + 
                                               '<div edit-align="right" class="js-property-price" style="color: #002B5E; margin: 10px 0 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; float:right;"></div>' +
                                             '</td>'+
                                           '</tr>'+

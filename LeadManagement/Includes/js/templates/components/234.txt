@@ -1,0 +1,171 @@
+{{=<% %>=}}
+<script type="text/mustache-template" id="html-base" class="js-template-remove">
+   <table class="main-table js-main-table" style="font-family: &#39;Arial&#39;, &#39;Helvetica&#39;, &#39;sans-serif&#39;; background-color:#FFF;" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">
+   <tbody>
+      <tr>
+         <td>
+            <table style="background: #FFFFFF;" border="0" width="100%" cellspacing="0" cellpadding="0" align="center" bgcolor="#FFFFFF">
+               <tbody>
+                  <tr>
+                     <td>
+                        <table style="background: #FFFFFF;" border="0" width="600" cellspacing="0" cellpadding="0" align="center" bgcolor="#FFFFFF">
+                           <tbody>
+                              <tr>
+                                 <td>
+                                    <table style="background-color: #ffffff;" border="0" width="600" cellspacing="0" cellpadding="0" bgcolor="#ffffff">
+                                       <tbody>
+                                          <tr>
+                                             <td>
+                                                <table  width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">
+                                                   <tr>
+                                                      <td align="center"><img src="https://xcelerate-us.s3.amazonaws.com/logos/custom/bhhsnj/bhhs_lux_luxurycollection.png" width="600" style="display: block;"></td>
+                                                   </tr>
+                                                </table>
+                                             </td>
+                                          </tr>
+                                          <tr>
+                                             <td width="100%" align="center" style="color:#FFFFFF; font-size:12px;padding:16px 16px 16px 16px;background:#552448">
+                                                <table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">
+                                                   <tr>
+                                                      <td class="js-big-image js-drop-zone" bgcolor="#DDD" width="568" align="center" height="400" style="background:#DDDDDD;display:block;">Drop Image here</td>
+                                                   </tr>
+                                                </table>
+                                             </td>
+                                          </tr>
+                                          <tr>
+                                             <td>
+                                                <table border="0" cellpadding="0" cellspacing="0" width="100%" style=" vertical-align: top; ">
+                                                   <tr>
+                                                      <td><img src="https://xcelerate-us.s3.amazonaws.com/logos/custom/bhhsnj/bhhs_lux_pricereduction.png" width="600" style="display: block;"></td>
+                                                   </tr>
+                                                </table>
+                                             </td>
+                                          </tr>
+                                          <tr>
+                                             <td valign="top" style="color:#FFFFFF; font-size:12px;background:#552448;padding:18px">
+                                                <table border="0" width="100%" cellspacing="0" cellpadding="0">
+                                                   <tbody>
+                                                      <tr>
+                                                         <td class="js-drop-zone" width="50%" height="209"  bgcolor="#552448" align="center" style="color:#FFFFFF; font-size:12px;padding: 0px 10px 0px 0px;">
+                                                            <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="100%" width="100%">
+                                                               <tr>
+                                                                  <td class="js-small-image" align="center" bgcolor="#DDD" height="100%" width="273" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color:#FFFFFF; font-size:12px;">Drop image here</td>
+                                                               </tr>
+                                                            </table>
+                                                         </td>
+                                                         <td class="js-drop-zone" width="50%" height="209" bgcolor="#552448" align="center" style="color:#FFFFFF; font-size:12px;padding: 0px 0px 0px 10px">
+                                                            <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="100%" width="100%">
+                                                               <tr>
+                                                                  <td class="js-small-image" align="center" bgcolor="#DDD" height="100%" width="273" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color:#FFFFFF; font-size:12px;">Drop image here</td>
+                                                               </tr>
+                                                            </table>
+                                                         </td>
+                                                      </tr>
+                                                   </tbody>
+                                                </table>
+                                             </td>
+                                          </tr>
+                                          <tr>
+                                             <td>
+                                                <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                                                  {{{content3}}}
+                                                </table>
+                                             </td>
+                                          </tr>
+                                          <tr>
+                                             <td>
+                                                <table  width="100%" border="0" cellpadding="0" cellspacing="0">
+                                                {{{content2}}}
+                                                </table>
+                                             </td>
+                                          </tr>
+                                          <tr>
+                                             <td width="100%" valign="top" style="padding:15px 0">
+                                                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                   <tr>
+                                                      <td height="25" width="108"><img border="0" height="25" src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" style="display:block;" width="108" /></td>
+                                                      <td height="25" style="border-right:1px solid #cdcdcd;" width="95"><a  track-click="false" href="https://www.facebook.com/sharer/sharer.php?u={CampaignPublicAccessUrl}" style="color: #444444;" target="_blank"><img alt="Facebook Share" border="0" height="25" src="https://s3.amazonaws.com/gtsmedia/[ed300ca2-8851-4ed1-9086-33288d231931]facebook.jpg" style="display:block;" width="95" /></a></td>
+                                                      <td height="25" style="border-right:1px solid #cdcdcd;" width="91"><a  track-click="false" href="https://twitter.com/home?status={CampaignPublicAccessUrl}" style="color: #444444;" target="_blank"><img alt="Tweet" border="0" height="25" src="https://s3.amazonaws.com/gtsmedia/[14933b21-0859-437f-8601-aea5c2091493]twitter.jpg" style="display:block;" width="91" /> </a></td>
+                                                      <td height="25" style="border-right:1px solid #cdcdcd;" width="89"><a  track-click="false" href="https://www.linkedin.com/shareArticle?mini=true&url={CampaignPublicAccessUrl}" style="color: #444444;" target="_blank"><img alt="Linkedin Share" border="0" height="25" src="https://s3.amazonaws.com/gtsmedia/[b52fa68c-2f2e-4559-8a91-fc88fb5cc972]linkedin.jpg" style="display:block;" width="89" /> </a></td>
+                                                      <td height="25" width="105"><a track-click="false" href="mailto:?&subject=ForSale&body={CampaignPublicAccessUrl}" style="color: #444444;"><img alt="Forward" border="0" height="25" src="https://s3.amazonaws.com/gtsmedia/[95a3a4f4-3e27-426f-8b51-b4ff42749083]mail.jpg" style="display:block;" width="105" /> </a></td>
+                                                      <td height="25" width="109"><img border="0" height="25" src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" style="display:block;" width="109" /></td>
+                                                   </tr>
+                                                </table>
+                                             </td>
+                                          </tr>
+                                       </tbody>
+                                    </table>
+                                 </td>
+                              </tr>
+                           </tbody>
+                        </table>
+                     </td>
+                  </tr>
+               </tbody>
+            </table>
+         </td>
+      </tr>
+   </tbody>
+</table>
+</script>
+
+<script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
+  <tr class="js-agent">
+  {{#Agent1}}
+<td width="100%" style="padding-top:35px">
+<table width="100%" border="0" cellpadding="0" cellspacing="0">
+   <tr>
+    {{#AgentPhoto}}
+    <td align="left" valign="top" width="{{imageWidth}}" height="{{imageHeight}}" style="padding-right:10px;padding-left: 15px;">
+      <img width="{{imageWidth}}" height="{{imageHeight}}" src="{{{AgentPhoto}}}"></img>
+    </td>
+    {{/AgentPhoto}}
+    <td align="left" valign="top" width="100%" style="padding:0 0px;line-height:21px;font-family: 'Lucida Sans Unicode', 'Lucida Grande', 'sans-serif'">
+     <a href="{{{AgentUrl}}}" TARGET="_blank" style="color: #414041;text-decoration:none;"><span style="word-break: break-word; color:#414041; font-size: 18px; line-height: 17pt;">{{{AgentName}}}</span></a><br>
+      {{#AgentTitle}}
+      <span style="word-break: break-word; color:#414041; font-size: 14px; line-height: 13pt; text-transform: initial;">{{{AgentTitle}}}</span><br>
+      {{/AgentTitle}}                  
+      <span style="word-break: break-word; color:#414041; font-size: 12px; line-height: 13pt; text-decoration:none;">{{#AgentPhonePrimary}}Cell: {{{AgentPhonePrimary}}}<br>{{/AgentPhonePrimary}}{{#AgentPhoneOffice}}Office: {{{AgentPhoneOffice}}}<br>{{/AgentPhoneOffice}} {{{AdvertiserName}}}<br>{{{AgentAddress}}} <br>{{{AgentEmail}}}</span><br>
+      <a href="{{{AgentUrl}}}" TARGET="_blank" style="text-decoration:none; word-break: break-word; color:#414041; font-size: 12px; line-height: 13pt;">{{{AgentUrl}}}</a>                  
+    </td> 
+      <td align="right" valign="top">
+      <div>
+      <img src="https://xcelerate-us.s3.amazonaws.com/logos/custom/bhhsnj/bhhsnj_logorent.png" width="180">
+      </div>
+      </td> 
+    </tr>
+    </table>
+    </td>
+  {{/Agent1}} 
+  </tr>
+</script>
+
+<script type="text/mustache-template" id="textlayout1" class="js-template-remove">
+    <tr>
+    <td style="background-color:#E1E1E1;text-align:center; font-family:'Lucida Grande', 'Lucida Sans Unicode', 'Lucida Sans', Verdana, sans-serif; font-size:13px;padding:35px 30px 0px;text-align:center;line-height:22px;color:#000000">
+                   {{#text4}}
+                        <div style="text-align:center;font-size:19px; color:#552448;font-weight:bold">{{Address1}},&nbsp;{{Address2}}</div>
+                   {{/text4}} 
+
+                   {{#text3}}
+                         <div><span>&nbsp;</span></div>
+                         <div class="js-new-edit" edit-align="center" data-id="{{id}}" type="property-description" words="{{words}}" wpl="{{wordsPerLine}}" style="font-size:13px;text-align:center;color:#000000"></div>
+                         <div><span>&nbsp;</span></div>
+                   {{/text3}}
+                   {{#text4}}                        
+                          <div>Bedrooms: {{#bedroom}}{{bedroom}}{{/bedroom}}{{^bedroom}}-{{/bedroom}}</div>
+                          <div>Bathrooms: {{#baths}}{{baths}}{{/baths}}{{^baths}}-{{/baths}}</div>
+                          <div>{{#surface}}{{surface}}{{/surface}}{{^surface}}-{{/surface}}{{#acres}} on {{acres}} acres{{/acres}}{{^acres}}-{{/acres}}</div>
+                          <div>Year Built: {{#BuiltYear}}{{BuiltYear}}{{/BuiltYear}}{{^BuiltYear}}-{{/BuiltYear}}</div>
+                          <div><span>&nbsp;</span></div>
+                          <div>MLS# {{#mls}}{{mls}}{{/mls}}{{^mls}}-{{/mls}}</div>
+                          <div><span>&nbsp;</span></div>
+                          <div><a href="{{{SeoURL}}}" style="color:#000;text-decoration:underline;">Click here for more details</a></div>
+                          <div><span>&nbsp;</span></div>
+                   {{/text4}}
+    </td>
+</tr>
+</script>
+
+
+<%={{ }}=%>

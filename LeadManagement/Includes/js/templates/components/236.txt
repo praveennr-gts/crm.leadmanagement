@@ -18,7 +18,7 @@
                   <td valign="top" width="366" style="color:#000;padding-right:0px;">
                     <table border="0" cellpadding="0" cellspacing="0" width="100%">
                       <tr>
-                        <td valign="middle" width="100%" style="color:#000;">
+                        <td valign="middle" width="366" style="color:#000;">
                           <table border="0" cellpadding="0" cellspacing="0" width="100%">
                             <tr>
                               <td valign="top" class="js-drop-zone" align="center" bgcolor="#DDD" height="248" width="100%" style="color:#999; font-size:12px;display:block">Drop image here</td>
@@ -31,14 +31,14 @@
                         <td valign="top" width="100%" style="color:#000;padding-top:5px;">
                           <table border="0" cellpadding="0" cellspacing="0" width="100%">
                             <tr>
-                              <td valign="bottom" width="50%" style="color:#000;padding-top:0px; padding-right:3px;">
+                              <td valign="bottom" width="50%" style="color:#000;padding-top:0px; padding-right:6px;">
                                 <table border="0" cellpadding="0" cellspacing="0" width="100%">
                                   <tr>
                                     <td valign="middle" class="js-drop-zone" align="center" bgcolor="#DDD" height="119" width="100%" style="color:#999; font-size:12px;">Drop image here</td>
                                   </tr>
                                 </table>
                               </td>
-                              <td valign="bottom" width="50%" style="color:#000;padding-top:0px; padding-left:3px;">
+                              <td valign="bottom" width="50%" style="color:#000;padding-top:0px;">
                                 <table border="0" cellpadding="0" cellspacing="0" width="100%">
                                   <tr>
                                     <td valign="middle" class="js-drop-zone" align="center" bgcolor="#DDD" height="119" width="100%" style="color:#999; font-size:12px;">Drop image here</td>
@@ -128,11 +128,11 @@
                 </td>
                 {{/AgentPhoto}}
                 <td align="left" valign="top" width="60%" style="padding:0 0px;font-family: 'Lucida Sans Unicode', 'Lucida Grande', 'sans-serif'">
-                  <a href="{{{AgentUrl}}}" TARGET="_blank" style="color: #262626;text-decoration:none;"><div style="word-break: break-word; color:#262626; font-size: 18px; line-height: 19pt;">{{{AgentName}}}</div></a>
+                  <a href="{{{AgentUrl}}}" TARGET="_blank" style="color: #262626;text-decoration:none;"><span style="word-break: break-word; color:#262626; font-size: 18px; line-height: 19pt;">{{{AgentName}}}</span></a><br>
                   {{#AgentTitle}}
-                  <div style="word-break: break-word; color:#262626; font-size: 14px; line-height: 13pt; text-transform: initial;">{{{AgentTitle}}}</div>
+                  <span style="word-break: break-word; color:#262626; font-size: 14px; line-height: 13pt; text-transform: initial;">{{{AgentTitle}}}</span><br>
                   {{/AgentTitle}}                    
-                  <div style="word-break: break-word; color:#262626; font-size: 12px; line-height:13pt; text-decoration:none;">{{#AgentPhonePrimary}}Cell: {{{AgentPhonePrimary}}}{{/AgentPhonePrimary}} <br>{{#AgentPhoneOffice}}Office: {{{AgentPhoneOffice}}}{{/AgentPhoneOffice}} <br>{{{AdvertiserName}}}<br>{{{AgentAddress}}} <br>{{{AgentEmail}}}</div>
+                  <span style="word-break: break-word; color:#262626; font-size: 12px; line-height:13pt; text-decoration:none;">{{#AgentPhonePrimary}}Cell: {{{AgentPhonePrimary}}}<br>{{/AgentPhonePrimary}} {{#AgentPhoneOffice}}Office: {{{AgentPhoneOffice}}}<br>{{/AgentPhoneOffice}} {{{AdvertiserName}}}<br>{{{AgentAddress}}} <br>{{{AgentEmail}}}</span>
                   <a href="{{{AgentUrl}}}" TARGET="_blank" style="text-decoration:none; word-break: break-word; color:#262626; font-size: 12px; line-height: 13pt;">{{{AgentUrl}}}</a>                 
                 </td>
                 <td  valign="bottom" align="right" width="38%" style="padding-right:10px"><img src="https://xcelerate-us.s3.amazonaws.com/logos/custom/bhhsnj/bhhsnj_logopricep1.png" width="160" /></td>
@@ -169,14 +169,28 @@
 
 <script type="text/mustache-template" id="imagelayout1" class="js-template-remove">
   <tr class="js-images">
-    <td valign="top" style="padding-top:5px">
+    <td valign="top" width="100%" height="100%" style="padding-top:5px;padding-right:1px">
         <table width="100%" border="0" cellpadding="0" cellspacing="0">
           <tr>
             {{#text5}}
-        <td width="100%" style="background-color:#4A4C4D; height:60px; padding-top:0px;"><div align="center" style="color: #FFFFFF; font-size:18px;font-family:'Palatino Linotype', 'Book Antiqua', 'Palatino', 'serif';text-align: center; ">{{Address1}}, {{Address2}}</div>
-        </td>
-        {{/text5}}
-      </tr>
+               <td valign="middle" bgcolor="#xxxxxx" style="background:url('https://xcelerate-us.s3.amazonaws.com/logos/custom/bhhsnj/bg_justlisted.png') no-repeat top / 366px; text-align:center;" width="100%">
+              <!--[if gte mso 9]>
+                <v:image xmlns:v="urn:schemas-microsoft-com:vml" id="theImage" style='behavior: url(#default#VML); display:inline-block; width:365px; top:0; height:50; left:0; bottom:-10; border:0; z-index:1; color:#FFFFFF; font-size:14px; align:middle;' src="https://xcelerate-us.s3.amazonaws.com/logos/custom/bhhsnj/bg_justlisted.png"/>
+                <v:shape xmlns:v="urn:schemas-microsoft-com:vml" id="theText" style='behavior: url(#default#VML); display:inline-block; position: absolute; width:365px; top:0; left:0; border:0; z-index:2; color:#FFFFFF; font-size:14px;'>
+              <![endif]-->
+              <table cellpadding="0" cellspacing="0" width="100%" border="0">
+                <tr>
+                  <td width="100%" style="color:#FFFFFF; font-size:14px; text-align:center; padding-top:8px; padding-bottom:8px">
+                     {{Address1}}, {{Address2}}
+                  </td>
+                </tr> 
+              </table>
+              <!--[if gte mso 9]>
+                </v:shape>
+              <![endif]-->
+            </td>
+              {{/text5}}
+          </tr>
         </table>
     </td>
   </tr>

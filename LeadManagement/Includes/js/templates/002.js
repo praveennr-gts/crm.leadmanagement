@@ -1,132 +1,284 @@
 var template = {
-  "version": 1.1,                   //version 1.1
-  "documenttype":"flyer",           //specify document type (value: flyer or newsletter)
+  "version": 2,                   //version 2.0
+  "documenttype":"flyer",         //specify document type (value: flyer or newsletter)
   "templayouts": { 
-    "agent": 0,                     //this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
-    "text": 0                       //this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
-  },
-  "imageasbackground": false,
-  "multipleagents": true,           //for layouts with multiple agents (value: true or false)
+    "agent": 0,                   //this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
+    "text": 0                     //this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
+  },                              //agent images are used as div image background because of the reason below
+  "imageasbackground": false,     //we have a weird behaviour when images are used in the bottom of the page (PDF) so we use them as background to avoid the content going on two pages
+  "multipleagents": true,         //for layouts with multiple agents (value: true or false)
   "pdfsettings": {
-    "page-height" : "11.13in",
-    "page-width" : "8.63in",
-    "page-count" : 1
+    "page-height" : "11.13in",    //1449px
+    "page-width" : "8.63in",      //1124px
+    "page-count" : 1            
   },
-  "hasLayoutsInComponentsFolder": false,
-  "wordsnumber": 130, 
+  "hasLayoutsInComponentsFolder": true,
+  "logocolor": 'white',
   "sections":[
-   {//header
-      "active":true,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":[
+     {//header
+        "active":true,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
                { "id":0, "active":true , "class":"js-activate-suboption", "type":"header", "name":"logo left"},
                { "id":1, "active":false, "class":"js-activate-suboption", "type":"header", "name":"logo right"}
             ]
-         }
-      ]
-   },
-   {//image
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
-   },
-   {//text
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
-   },
-   {//agent
-      "active":false,
-      "subsections":[
-          {
-            "title":"layouts",
-            "layouts":[                 
-               { "id":1, "active":true, "class":"js-activate-suboption", "type":"agent", "name":"one agent"},
-               { "id":0, "active": false, "class":"js-activate-suboption", "type":"agent", "name":"two agents"}
-            ]
-         },
-         {
-            "title":"content",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
-               { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
-            ]
-         },
-         {
-            "title":"source",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
-               { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
-            ]
-         }
-      ]
-   },
-   {//footer
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":[
+           }
+        ],
+        "name": "header"
+     },
+     {//image
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ],
+        "name": "image"
+     },
+     {//text
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":false
+           }
+        ],
+        "name": "text"
+     },
+     {//agent
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
+                 //these options should be showing only if we have more than 3 agents available
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"two agents", "action":"layout"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"one agent", "action":"layout"}
+              ]
+           },
+           {
+              "title":"content",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"standard a", "action":"content"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"standard b", "action":"content"}
+              ]
+           },
+           {
+              "title":"source",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"listing agent", "action":"source"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"current agent", "action":"source"}
+              ]
+           }
+        ],
+        "name": "agent"
+     },
+     {//footer
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
                { "id":0, "active":true , "class":"js-activate-suboption", "type":"footer", "name":"centered"},
                { "id":1, "active":false, "class":"js-activate-suboption", "type":"footer", "name":"left aligned"}
             ]
-         }
-      ]
-   },
-   {//themes
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
-               { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
-               { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
-            ]
-         }
-      ]
-   },
-   {//page
-      "active":false,
-      "subsections":[
-         {
-            "title":"floorplan",
-            "layouts":false
-         }
-      ],
-      "name": "page"
-    }
+           }
+        ],
+        "name": "footer"
+     },
+     {//theme
+        "active":false,
+        "subsections":[
+           {
+              "title":"layouts",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
+                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
+              ]
+           }
+        ],
+        "name": "theme"
+     },
+     {//page
+        "active":false,
+        "subsections":[
+           {
+              "title":"floorplan",
+              "layouts":false
+           }
+        ],
+        "name": "page"
+     }
   ],
-   changeHeaderLayout : function (layout, documentType) {
-        var logo = $(".js-header-logo:visible");
+  "config": { //each section is inserted inside the base html at a specific position, in this case 'content'
+     "header": 'content1',
+     "text":   'content2',
+     "footer": 'content3',
+     "agent":  'content4'
+  },
+  //-------------render--------------
+  render : function (me) {
+    //Layout option 'Two Agents' is available only with Source set to 'Listing Agent'
 
+    //[layout,content,source] Example: [-1, 0, 1], we do not have any layouts available, content is set to 'Standard A' and 'Current Agent' is selected as source
+    // -1: not available, 0: option #0, 1: option #1
+    me.agentScheme = [-1,-1,-1]; //as default we suppose we do not have any information available for any option
+
+    var AD =  me.newAgentData[0],
+        A1 = (me.newAgentData[1]!=undefined) ? me.newAgentData[1] : false,
+        A2 = (me.newAgentData[2]!=undefined) ? me.newAgentData[2] : false;
+
+    //general parameters
+    me.currentTemplateParams = {
+      'LogoURL': me.new_companyLogo(AD, me.template.logocolor), 
+      'Listing': me.listingData,
+      'agentData': me.agentData,
+      'DefaultAgent': AD,
+      'Agent1': A1,
+      'Agent2': A2
+    }; 
+
+    //load agentScheme array with the initial settings - this should be custom for every theme 
+    if (A2 != false) { 
+      me.agentScheme[0] = 0; //we set the Layout setting on 'Two Agents'
+      A1.AgentTitle!=void 0 || A2.AgentTitle!=void 0 ? me.agentScheme[1]=0 : me.agentScheme[1]=1; // set Content to 'Standard A' or 'Standard B' ('Standard B' doesn't show agent title)
+      me.agentScheme[2] = 0; //the 'Two Agents' option accepts as Source only 'Listing Agent' (option 0)
+    } else {
+      if (A1!=false){
+        A1.AgentTitle!=void 0 ? me.agentScheme[1]=0 : me.agentScheme[1]=1;
+        me.agentScheme[2] = 0;
+      } else {
+        AD.AgentTitle!=void 0? me.agentScheme[1]=0 : me.agentScheme[1]=1;
+        me.agentScheme[2] = 1;
+      }
+    };
+
+    //load each section
+     me.template.changeHeaderLayout("0", me, true); 
+     me.template.changeAgentLayout("0", me, true, 'layout'); 
+     me.template.changeTextLayout("0", me, true); //agent is added within changeTextLayout
+     me.template.changeFooterLayout("0", me, true);
+
+
+     // keep track of the changes done to the agent menu
+     //me.template.updateAgentMenu(me);
+
+  },
+  changeHeaderLayout : function(layout, me, add){
+    var section = (add == true) ? true : me.modal.find(".js-header:visible"),
+        p = me.currentTemplateParams;
+        width = 400,
+        height = 100,
+        options = {};
+
+   switch (layout) {
+      case "0":
+        options = { 
+          "logo": p.LogoURL,
+          "height": height , 
+          "align": "left",
+          "width": width
+        };
+        me.renderSection(section, "#headerlayout1", options, "header");
+    break;
+    case "1":
+        options = { 
+          "logo": p.LogoURL,
+          "height": height,
+          "align": "right",
+          "width": width
+        };
+        me.renderSection(section, "#headerlayout1", options, "header");
+    break;
+    }
+  },
+  changeAgentLayout : function(layout, me, add, action) {
+    var section = (add == true) ? true : me.modal.find(".js-agent:visible");
+    var p = me.currentTemplateParams;
+
+    switch (action){
+      //LAYOUT
+      case "layout":
+        me.agentScheme[2] == 0 ? (A1 = p.Agent1, A2 = p.Agent2) : (A1 = p.DefaultAgent, A2 = false);
         switch (layout) {
-            case "0":
-              logo.attr("align", "left");
-              break;
-            case "1":
-              logo.attr("align", "right");
-              break;
-        }
-   },
-   addData : function (generateBrochure, data) {
-      var me = generateBrochure;
+          case "0":
+                var options = me.template.agentOptions(me, A1, A2, me.agentScheme[1]==1);
+                me.renderSection(section, "#agentlayout1", options, "agent");
+          break;
+          case "1": 
+                var options = me.template.agentOptions(me, A1, false, me.agentScheme[1]==1);
+                me.renderSection(section, "#agentlayout1", options, "agent");
+          break;
+        };
+        me.agentScheme[0] = parseInt(layout);
+        me.template.updateAgentMenu(me);
+      break;
+      //CONTENT
+      case "content":
+        me.agentScheme[2] == 0 ? (A1 = p.Agent1, A2 = p.Agent2) : (A1 = p.DefaultAgent, A2 = false);
+        A2 = (me.agentScheme[0] == 1) ? false : A2;
+        switch (layout) {
+          case "0":
+                var options = me.template.agentOptions(me, A1, A2, false);
+                me.renderSection(section, "#agentlayout1", options, "agent");
+          break;
+          case "1":
+                var options = me.template.agentOptions(me, A1, A2, true);
+                me.renderSection(section, "#agentlayout1", options, "agent");
+          break;
+        };
+        me.agentScheme[1] = parseInt(layout);
+        me.template.updateAgentMenu(me);
+      break;
+      //SOURCE
+      case "source":
+        me.agentScheme[0] == 1 ? (A1 = p.Agent1, A2 = false) : (A1 = p.Agent1, A2 = p.Agent2);
+        switch (layout) {
+          case "0":
+                var options = {
+                   'Agent1': (A1 == false) ? false :{
+                    'AgentName': A1.AgentName,
+                    'AgentTitle': (me.agentScheme[1]==1 || (A1.AgentTitle == void 0 && A1.AgentTitle == void 0)) ? false : A1.AgentTitle,
+                    'AgentEmail': A1.AgentEmail,
+                    'AgentPhonePrimary': A1.AgentPhonePrimary,
+                    'AgentPhoto': me.generateImage(80, 102, A1.AgentPhoto, true)
+                   },
+                   'Agent2': (A2 == false) ? false : {
+                    'AgentName': A2.AgentName,
+                    'AgentTitle': (me.agentScheme[1]==1 || (A2.AgentTitle == void 0 && A2.AgentTitle == void 0)) ? false : A2.AgentTitle,
+                    'AgentEmail': A2.AgentEmail,
+                    'AgentPhonePrimary': A2.AgentPhonePrimary,
+                    'AgentPhoto': me.generateImage(80, 102, A2.AgentPhoto, true)
+                   },
+                };
+                me.renderSection(section, "#agentlayout1", options, "agent");
+          break;
+          case "1":
+                if (p.DefaultAgent.AgentTitle == void 0) { me.agentScheme[1]=1 }
+                me.agentScheme[0] = 1;
+                var options = {
+                   'Agent1': p.DefaultAgent,
+                   'Agent2': false
+                };
+                me.renderSection(section, "#agentlayout1", options, "agent");
+          break;
+        };
+        me.agentScheme[2] = parseInt(layout);
+        me.template.updateAgentMenu(me);
+      break;
+    }
+  },
+  changeTextLayout : function(layout, me, add) {
+    var section = (add == true) ? true : me.modal.find(".js-text:visible");
+    var p = me.currentTemplateParams;
+    
+     //add property details
+      var units = "", content = "", listingData = p.Listing;
 
-      var listingData = me.listingData;
-      var agentData = (data != undefined) ? data : me.agentData;
-      var main = $(".js-main-table:visible");
-      var el = undefined;
-      // console.log(agentData);
       var tmk = listingData.RealEstateTaxMonthly;
       var tmk_data="";
       if(tmk == 0)
@@ -134,28 +286,10 @@ var template = {
       else
         tmk_data=tmk+"/month";
 
-      //add logo
-      me.companyLogo(me.agentData, ".js-header-logo", "white", "400px");
-
-      //add title
-      el = main.find(".js-property-address");
-      if (listingData.Address != '' && listingData.Address != null) el.text(listingData.Address + ' | ');
-      el = main.find(".js-property-price");
-      if (listingData.Price != '' && listingData.Price != null) el.text(listingData.Price);
-
-      //add property description
-      if (listingData.CommentsLong != '' && listingData.CommentsLong != null) {
-        var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, ""); // used to remove all html tags
-        me.flyerContent.propertyDetail = data;
-        main.find($(".js-property-description")).html('<div class="js-edit-text edit-text" data-type="text">' + me.limitWords(data, me.template.wordsnumber) + '</div>');
-      };
-
-      //add property details
-      var content = '';
       var x = ['TMK', 'MLS#', 'BEDROOM', 'BATH', 'INTERIOR AREA', 'OTHER AREA','GARBAGE AREA','LAND AREA', 'YEAR BUILT','TAXES','INCLUSIONS'];
-      var y = [listingData.TaxRollNumber, listingData.IdMLS, listingData.Bedroom, listingData.BathsCombined, listingData.SqFeetInteriorDisplay, "","",listingData.LotSizeDisplay, listingData.BuiltYear,tmk_data,listingData.Inclusions];
+      var y = [listingData.TaxRollNumber, listingData.IdMLS, listingData.Bedroom, listingData.BathsCombined, listingData.SqFeetInteriorDisplay, "","",listingData.LotSizeDisplay, listingData.BuiltYear, tmk_data,listingData.Inclusions];
 
-      for ( i=0; i < x.length; i++) {
+      for (var i=0; i < x.length; i++) {
         switch(x[i]) {
           case 'INTERIOR AREA':
             units = 'SF';
@@ -167,348 +301,214 @@ var template = {
             units = '';
         };
 
-         content += (y[i] != '' && y[i] != null) ? '<tr><td style="text-align:right; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;" width="50%">'+ x[i] +':</td><td style="text-align:left; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 20px; color: #000; padding-left:2%;word-break: break-word;" width="48%">'+ y[i] + ' ' + units +'</td></tr>' : '';   
-
-      };
-
-      main.find(".js-property-details").html(content);
-
-      //add agent details
-      // me.addAgentData(agentData);
-      me.template.addAgentData(me, 0);
-
-      //footer information
-      el = main.find(".js-broker-name");
-      if (me.agentData.BrokerName != '' && me.agentData.BrokerName != null) el.text(me.agentData.BrokerName);
-      el = main.find(".js-broker-website");
-      (me.agentData.WebsiteURL != '' && me.agentData.WebsiteURL != null) ? el.find('a').attr("href", 'http://' + me.agentData.WebsiteURL).text(me.agentData.WebsiteURL) : el.empty();
-      if (agentData.IdWebsite == 479) {
-        html = '<td class="js-footer js-font-bottom" valign="top" style="padding: 20px 50px 25px; font-size:15px; text-align:center">' +
-                '<div style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 16px; font-weight:bold; padding-bottom:10px;">KAHALA OFFICE: 4211 Waialae Avenue, Suite 100 | Honolulu, HI 96816 | t 808.735.2411 | f 808.739.4411</div>' +
-                '<div style="padding-bottom:10px">' +
-                  '<span style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 16px; color: #FFFFFF;">WEBSITE/EMAIL: <a style="color: #FFFFFF; text-decoration:none;" href="mailto:info@listsothebysrealty.com">info@listsothebysrealty.com</a> | <a href="www.listsothebysrealty.com" style="color: #FFFFFF; text-decoration:none;">www.listsothebysrealty.com</a> | Each Office is Independently Owned and Operated.</span>' + 
-                '</div>' +
-                '<div class="js-font-small" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 13px; font-style: italic; color: #FFFFFF;">The above information was gathered from sources deemed reliable but is not guaranteed by LIST Sotheby&#39;s International Realty or its agents. All square footage is approximate and may not match tax office records</div>' + 
-              '</td>';
-        el = main.find(".js-footer");
-        main.find(".js-content-footer").attr("height", "141px");
-        main.find(".js-content-body").attr("height", "1173px");
-        el.replaceWith(html);
-      };
-      
-      if (agentData.IdWebsite == 514) {
-      main.find(".js-font-small").html('<div style="margin:0;padding:0;width:100%!important;line-height:100%!important; "><table border="0" cellspacing="0" cellpadding="0" align="center" width="100%"><tbody><tr><td style="color:#ffffff; font-size: 10px; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif; padding: 20px;text-align:justify;word-spacing:1px;">&copy;2016 BHH Affiliates, LLC. Real Estate Brokerage Services are offered through the network member franchisees of BHH Affiliates, LLC. Most franchisees are independently owned and operated. Berkshire Hathaway HomeServices and the Berkshire Hathaway HomeServices symbol are registered service marks of HomeServices of America, Inc.&reg; Information not verified or guaranteed. If your property is currently listed with a Broker, this is not intended as a solicitation. Equal Housing Opportunity.<img style="height:7px; vertical-align:top; display:inline;padding-right: 5px;" idfile="4191" src="https://s3.amazonaws.com/gtsmedia/[31843626-3004-406e-afae-277afa95752c]equalHousing.gif" title="equalHousing.gif" height="7"/><img style="height:7px; vertical-align:top; display:inline;" idfile="4192" src="https://s3.amazonaws.com/gtsmedia/[686de13a-6cd1-47ff-a8ae-4a5048d3f972]Realtor_logo.png" title="Realtor_logo.png" height="7"/></td></tr></tbody></table></div>');
-}
-
-      if (agentData.IdWebsite == 525) {
-        main.find($(".js-content-section js-content-footer js-theme-modifier")).css("color","#000");
-        main.find($(".js-footer js-font-bottom")).css("color","#000");
-        main.find($(".js-broker-website")).css("color","#000");
+        content += (y[i] != '' && y[i] != null) ? '<tr><td style="text-align:right; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;" width="50%">'+ x[i] +':</td><td style="text-align:left; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 20px; color: #000; padding-left:2%;word-break: break-word;" width="48%">'+ y[i] + ' ' + units +'</td></tr>' : '';   
       }
-      else {
-        main.find($(".js-content-section js-content-footer js-theme-modifier")).css("color","#fff");
-        main.find($(".js-broker-website")).css("color","#FFF");
-        main.find($(".js-footer")).css("color","#FFFFFF");
+
+    me.agentScheme[2] == 0 ? (A1 = p.Agent1, A2 = p.Agent2) : (A1 = p.DefaultAgent, A2 = false);
+    var options = {
+      text0: {'id': 0, 'text': (me.getEditorText({id: 0, words: 100}) != '') ? me.getEditorText({id: 0, words: 100}) : p.Listing.CommentsLong, 'words': 100 , 'wordsPerLine': 14 },
+       text1: {'id': 3, 'address': p.Listing.AddrDisplay, 'price' : " | " + p.Listing.Price},
+       text2: {'id': 4, 'text': content},
+       agent: me.template.agentOptions(me, A1, A2, me.agentScheme[1]==1)
+    };
+    switch (layout) {
+      case "0":
+            me.renderSection(section, "#textlayout1", options, "text");
+      break;
+    }
+  },
+  changeFooterLayout : function(layout, me, add){
+    var section = (add == true) ? true : me.modal.find(".js-footer:visible");
+    var p = me.currentTemplateParams;
+    var options = {};
+    var color = "#FFF";
+    var agent479 = false;
+    var agent514 = false;
+
+    if (p.agentData.IdWebsite == 525) {
+       color = "#000";
+    }
+
+    if (p.agentData.IdWebsite == 514) {
+      agent514 = true;
+    }
+
+    if (p.agentData.IdWebsite == 479) {
+      agent479 = true;
+    }
+
+    switch (layout) {
+      case "0":
+       options = { 
+          "align": "center",
+          "color" : color,
+          "agent479":agent479,
+          "agent514":agent514,
+          "brokerName":p.agentData.BrokerName
+        };
+        me.renderSection(section, "#footerlayout1", options, "footer");
+      break;
+      case "1":
+        options = { 
+          "align": "left",
+          "color" : color,
+          "agent479":agent479,
+          "agent514":agent514,
+          "brokerName":p.agentData.BrokerName
+        };
+        me.renderSection(section, "#footerlayout1", options, "footer");
+      break;
+    }
+  },
+  //-------------helpers--------------
+  updateAgentMenu: function(me){
+    modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
+    switch(JSON.stringify(me.agentScheme)){
+      case '[0,0,0]':
+      case '[0,1,0]':
+        modifier('source',  1, 'active',    false);
+      break;
+      case '[1,0,0]':
+        modifier('layout',  0, 'available', true ),
+        modifier('content', 0, 'available', true ),
+        modifier('source',  1, 'available', true ),
+        modifier('content', 0, 'active',    true ),
+        modifier('content', 1, 'active',    false);
+      break;
+      case '[1,0,1]':
+        modifier('layout',  0, 'active',    false);
+      break;
+      case '[1,1,0]':
+        modifier('layout',  0, 'available', true ),
+        modifier('content', 0, 'available', true ),
+        modifier('source',  1, 'available', true );
+      break;
+      case '[1,1,1]':
+        modifier('layout',  0, 'available', false),
+        modifier('layout',  0, 'active',    false),
+        modifier('layout',  1, 'active',    true ),
+        modifier('content', 0, 'available', false),
+        modifier('content', 0, 'active',    false),
+        modifier('content', 1, 'active',    true );
+      break;
+    }
+    console.log(me.agentScheme);
+  },
+  agentOptions: function(me, A1, A2, title){
+    modifier = function(A){
+      return (A == false) ? false : {
+            'AgentName': A.AgentName,
+            'AgentTitle': title ? false : A.AgentTitle,
+            'AgentEmail': A.AgentEmail,
+            'AgentPhonePrimary': A.AgentPhonePrimary,
+            'AgentPhoto': me.generateImage(80, 102, A.AgentPhoto, true)
       }
-   },
-   textEditor : function (e, generateBrochure) {
-        var me = generateBrochure,
-            el = $(e.currentTarget),
-            content = '',
-            listingData = me.listingData;
-        var x = [], y = [], i;
+    }
+    return {
+        'Agent1': modifier(A1),
+        'Agent2': modifier(A2)
+    }
+  },
+  textEditor : function(e, me){
+    var el = $(e.currentTarget),
+        content = '',
+        listingData = me.listingData;
+    var x = [], y = [], i;
 
-        $.each($(".js-property-details tr"), function(index, value ) {
-          x[index] = $(value).find("td:first-child").text();
-          y[index] = $(value).find("td:last-child").text();
-        });
+    $.each($(".js-property-details tr"), function(index, value ) {
+      x[index] = $(value).find("td:first-child").text();
+      y[index] = $(value).find("td:last-child").text();
+    });
 
-        for ( i=0; i < x.length; i++) {
-          content += '<div><i class="icon-move"></i><label>'+ x[i] +'</label><input type="text" value="'+ y[i] + '"/><i class="js-remove-item icon-minus-sign"></i></div>';
-        };
+    for ( i=0; i < x.length; i++) {
+      content += '<div><i class="icon-move"></i><label>'+ x[i] +'</label><input type="text" value="'+ y[i] + '"/><i class="js-remove-item icon-minus-sign"></i></div>';
+    };
 
-        var html = '' +
-            '<div class="js-edit-box edit-box small" style="min-height: 120px;"">' + '<div class="js-editing-textarea textarea">' + content + '</div>' +
-                '<div class="js-add-info add-info">Add new</div>' +
-                '<div class="wrap-btn">' +
-                    '<button type="button" class="js-cancel-editing btn btn-default">Cancel</button>' +
-                    '<button type="button" class="js-done-editing btn btn-blue">Save</button>' +
-                '</div>' +
-                '<div class="js-info-overlay info-overlay">'+
-                  '<div><input name="name" type="text" placeholder="Name"></div>' +
-                  '<div><input name="value" type="text" placeholder="Value"></div>' +
-                  '<div>' +
-                    '<button style="margin-right: 4px;" type="button" class="js-cancel-adding btn btn-default">Cancel</button>' +
-                    '<button type="button" class="js-add-input btn btn-blue">Add</button>' +
-                  '</div>' +
-                '</div>'
-            '</div>';
+    var html = '' +
+        '<div class="js-edit-box edit-box small" style="min-height: 120px;">' + '<div class="js-editing-textarea textarea">' + content + '</div>' +
+            '<div class="js-add-info add-info">Add new</div>' +
+            '<div class="wrap-btn">' +
+                '<button type="button" class="js-cancel-editing btn btn-default">Cancel</button>' +
+                '<button type="button" class="js-done-editing btn btn-blue">Save</button>' +
+            '</div>' +
+            '<div class="js-info-overlay info-overlay">'+
+              '<div><input name="name" type="text" placeholder="Name"></div>' +
+              '<div><input name="value" type="text" placeholder="Value"></div>' +
+              '<div>' +
+                '<button style="margin-right: 4px;" type="button" class="js-cancel-adding btn btn-default">Cancel</button>' +
+                '<button type="button" class="js-add-input btn btn-blue">Add</button>' +
+              '</div>' +
+            '</div>'
+        '</div>';
 
-        //avoid having multiple boxes opened
-        if (typeof $(".js-edit-box") != undefined) {
-            $(".js-edit-box").remove();
-        };
+    //avoid having multiple boxes opened
+    if (typeof $(".js-edit-box") != undefined) {
+        $(".js-edit-box").remove();
+    };
 
-        //generate box content
-        $(".js-preview-area:visible").append(html);
+    //generate box content
+    $(".js-preview-area:visible").append(html);
 
-        //make it sortable
-        $(".js-editing-textarea").sortable();
+    //make it sortable
+    $(".js-editing-textarea").sortable();
 
-        //button events
-        $('.js-cancel-editing').on('click', function () {
-            $(".js-edit-box").remove();
-        });
+    //button events
+    $('.js-cancel-editing').on('click', function () {
+        $(".js-edit-box").remove();
+    });
 
-        //remove item
-        $('.js-editing-textarea').on('click', '.js-remove-item', function () {
-            $(this).parent().remove();
-        });
+    //remove item
+    $('.js-editing-textarea').on('click', '.js-remove-item', function () {
+        $(this).parent().remove();
+    });
 
-        $('.js-done-editing').on('click', function () {
-              var content = '';
-              var i = 0;
-              var j = 0;
-              var x = [];
-              var y = [];
-            $.each($(".js-editing-textarea > div"), function(index, value ) {
-              if ($(value).find('input').val() != ''){
-                x[index] = $(value).find('input').val();
-                y[index] = $(value).find('label').text().toUpperCase();
-              };
-            });
-            $(".js-edit-box").remove();
-            for ( i=0; i < x.length; i++) {
-              content += (x[i] != '' && x[i] != null) ? '<tr><td style="text-align:right; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;" width="50%">'+ y[i] +'</td><td style="text-align:left; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 20px; color: #000; padding-left:2%;" width="48%">'+ x[i] + '</td></tr>' : '';
-            };
-            $(".js-property-details tbody").empty().html(content);
-        });
-
-        $('.js-add-info').on('click', function () {
-          if ($(".js-editing-textarea input").length < 10){
-            $(".js-info-overlay").show();
-          }
-        });
-
-        $('.js-add-input').on('click', function () {
-          var overlay = $(".js-info-overlay");
-          var name = overlay.find("input[name='name']").val();
-          var value = overlay.find("input[name='value']").val();
-          if (name != '') {
-            $(".js-editing-textarea").append('<div><i class="icon-move"></i><label style="text-transform: uppercase;">'+ name +' :</label><input type="text" value="'+ value + '"/><i class="js-remove-item icon-minus-sign"></i></div>')
+    $('.js-done-editing').on('click', function () {
+        var content = '',i = 0,j = 0,x = [],y = [],color;
+        $.each($(".js-editing-textarea > div"), function(index, value ) {
+          if ($(value).find('input').val() != ''){
+            x[index] = $(value).find('input').val();
+            y[index] = $(value).find('label').text().toUpperCase();
           };
-          overlay.find("input").val('');
-          overlay.hide();
         });
+        $(".js-edit-box").remove();
+        for ( i=0; i < x.length; i++) {
 
-        $('.js-cancel-adding').on('click', function () {
-          $(".js-info-overlay").hide();
-        });
-        
-   },
-   addAgentData : function (generateBrochure, layout) {
-      var me = generateBrochure;
-      var main = $(".js-main-table:visible");
-      console.log(me.agentDataCustom);
-      //TODO: rdumitrescu review and refactor
-      if (me.agentDataCustom.length > 1 && layout == 0){
-        generateAgentData(main.find(".js-left-agent"), me.agentDataCustom[0]);
-        generateAgentData(main.find(".js-right-agent"), me.agentDataCustom[1]);
-        if ($(".js-activate-suboption[layout='0'][element='agent']").attr("active") != undefined){
-          main.find(".js-right-agent").css("visibility", "hidden").removeClass("js-hidden-empty");
+           var units = '';
+           switch(y[i]) {
+              case 'INTERIOR AREA':
+                units = 'SF';
+              break;
+              case 'LAND AREA':
+                units = 'Acres';
+              break;
+              default:
+                units = '';
+            };
+
+          content += (x[i] != '' && x[i] != null) ? '<tr><td width="50%" style="text-align:right; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;">'+y[i]+'</td><td style="text-align:left; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 20px; color: #000; padding-left:2%;word-break: break-word;" width="48%">'+ x[i]+ ' ' + units+'</td></tr>' : '';
         };
-        $(".js-activate-suboption[element='agent']").parent().show();
-        $(".js-not-available").remove();
-      } else {
-        var agentData = (me.agentDataCustom != '' && layout == 0) ? me.agentDataCustom[0] : me.agentData;
-        generateAgentData(main.find($(".js-left-agent")), agentData);
-        main.find(".js-right-agent").css("visibility", "hidden").addClass("js-hidden-empty");
-        $(".js-activate-suboption[element='agent']").parent().hide();
-        $($(".js-activate-suboption[element='agent']")[0]).parent().before('<li class="js-not-available" style="text-transform:lowercase">not available</li>');
-      };
+        $(".js-property-details tbody").empty().html(content);
+    });
 
-      function generateAgentData(mainEl, data){
-        el = mainEl.find(".photo");
-        (data.AgentPhoto != '' && data.AgentPhoto != null) ? el.empty().attr("width", 90).html("<img src='" + me.generateImage(100, 130, data.AgentPhoto) + "'/>") : el.empty().attr("width", 0);
-        el = mainEl.find(".js-agent-name");
-        (data.AgentName != '' && data.AgentName != null) ? el.text(data.AgentName) : el.empty();
-        el = mainEl.find(".js-agent-title");
-        (data.AgentTitle != '' && data.AgentTitle != null) ? el.text(data.AgentTitle) : el.empty();
-        el = mainEl.find(".js-agent-email");
-        (data.AgentEmail != '' && data.AgentEmail != null) ? el.text(data.AgentEmail) : el.empty();
-        el = mainEl.find(".js-agent-phoneM");
-        (data.AgentPhonePrimary != '' && data.AgentPhonePrimary != null) ? el.text(data.AgentPhonePrimary) : el.empty();
-      }; 
-   },
-   changeAgentLayout : function (layout, documentType) {
-      var photo = $(".js-agent-photo:visible");
-      var details = $(".js-agent-details:visible");
-      var right = $(".js-right-agent");
-      var left = $(".js-left-agent");
-
-      switch (layout) {
-          case "0":
-              photo.before(details);
-              right.css("visibility", "visible").removeClass("js-hidden-empty");
-              break;
-          case "1":
-              details.before(photo);
-              right.css("visibility", "hidden").addClass("js-hidden-empty");
-              break;
+    $('.js-add-info').on('click', function () {
+      if ($(".js-editing-textarea input").length < 10){
+        $(".js-info-overlay").show();
       }
-    },
-   "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
-    '<tr>'+
-        '<td>'+
-            '<table bgcolor="#FFF" class="js-main-container" width="1124" align="center" border="0" cellpadding="0" cellspacing="0">'+
+    });
 
-                '<tr class="js-content-section js-theme-modifier" height="135" modifier-type="background" bgcolor="#002B5E">'+
-                    '<td valign="middle" style="padding: 30px 55px;">'+
-                        '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
-                            '<tr style="font-size:14px;">'+
-                                '<td class="js-header-logo" valign="middle" width="50%" height="100" align="left" style="border:none;color:#FFFFFF;"></td>'+
-                            '</tr>'+
-                        '</table>'+
-                    '</td>'+
-                '</tr>'+
+    $('.js-add-input').on('click', function () {
+      var overlay = $(".js-info-overlay");
+      var name = overlay.find("input[name='name']").val();
+      var value = overlay.find("input[name='value']").val();
+      if (name != '') {
+        $(".js-editing-textarea").append('<div><i class="icon-move"></i><label style="text-transform: uppercase;">'+ name +'</label><input type="text" value="'+ value + '"/><i class="js-remove-item icon-minus-sign"></i></div>')
+      };
+      overlay.find("input").val('');
+      overlay.hide();
+    });
 
-                '<tr class="js-content-section js-content-body" height="1170">' +
-                  '<td style="padding: 2% 4%; vertical-align: top;">' +
-                    '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
-                      '<tr>' + 
-
-                        //left column
-                        '<td width="65%" style="vertical-align:top;">' +
-                          '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
-                            '<tr>' +
-                              '<td class="js-drop-zone js-big-image" height="414" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">' +
-                                'Drop image here' +
-                              '</td>' +
-                            '</tr>' +
-                            '<tr>' +
-                              '<td style="text-align:center; padding: 5px 0;">' +
-                                '<span class="js-property-address" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 23px; font-weight: bold; color: #000;"></span>' + 
-                                '<span class="js-property-price" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 23px; font-weight: bold; color: #000;"></span>' +
-                              '</td>' +
-                            '</tr>' +
-                            '<tr>' +
-                             '<td class="js-property-description" style="text-align:justify; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;">' +
-                             '</td>' +
-                            '</tr>' +
-                            '<tr>' +
-                              '<td style="padding-top:10px">' +
-                                '<table class="js-property-details js-edit-text edit-text" type="custom" width="100%" border="0" cellpadding="0" cellspacing="0" style="word-break: break-all">' +
-                                  //content goes here
-                                '</table>' +
-                              '</td>' +
-                            '</tr>' +
-                            //agent details
-                            '<tr>' +
-                              '<td valign="top"  style="padding:10px 0px;">'+
-                                '<table border="0" cellspacing="0" cellspacing="0" width="100%">' + 
-                                  '<tr>' +
-                                    // Left agent
-                                    '<td valign="top"  class="js-left-agent" width="50%" style="padding-left:10px">' +
-                                      '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
-                                        '<tr>' +
-                                          '<td align="left" class="photo" valign="top" width="80" height="102" style="padding-right:10px;"></td>' +
-                                          '<td class="left" align="left" valign="top" width="auto" style="padding-left:6px">' +
-                                            '<div style="font-weight:bold; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 17px; color:#000;">LISTED BY</div>' +
-                                            '<div class="js-agent-name" style="font-weight:bold; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color:#000;"></div>' +
-                                            '<div class="js-agent-title" style="font-size: 14px; color: #000; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; "></div>' +                                       
-                                            '<div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;"></div>' +
-                                            '<div class="js-agent-email" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 14px; color: #000; word-break: break-word;"></div>'+
-                                          '</td>' +
-                                        '</tr>' +
-                                      '</table>' + 
-                                    '</td>' + 
-                                    //right-agent
-                                    '<td valign="top"  class="js-right-agent" width="50%" style="text-align:right; padding-right:125px" width="290">'+
-                                            '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
-                                              '<tr>' +
-                                                '<td align="right" valign="top" width="auto" style="padding-right:6px">' +
-                                                 '<div style="font-weight:bold; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 17px; color:#000;">LISTED BY</div>' +
-                                                  '<div class="js-agent-name" style="font-weight:bold; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color:#000;"></div>' +
-
-                                                  '<div class="js-agent-title" style="font-size: 14px; color: #000; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; "></div>' +                                       
-                                                  '<div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;"></div>' +
-                                                  '<div class="js-agent-email" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 14px; color: #000; word-break: break-word;"></div>' +
-                                                '</td>' +
-                                                '<td align="right" class="photo" valign="top" width="80" height="102" style="padding-right:40px;position:absolute"></td>' +
-                                              '</tr>' +
-                                            '</table>' + 
-                                    '</td>' +
-                                  '</tr>' +
-                                '</table>' +
-                              '</td>' + 
-                            '</tr>' +
-                          '</table>' +
-                        '</td>' +
-
-                        //right column
-                        '<td width="33.5%" style="padding-left:1.5%; vertical-align:top;">' +
-                          '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
-                            '<tr>' +
-                              '<td class="js-small-image" height="217" style="padding-bottom: 6%">'+
-                                '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="100%" width="100%">'+
-                                    '<tr>'+
-                                      '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
-                                    '</tr>'+
-                                '</table>'+
-                              '</td>'+
-                            '</tr>' +
-                            '<tr>' +
-                              '<td class="js-small-image" height="217" style="padding-bottom: 6%">'+
-                                '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="100%" width="100%">'+
-                                    '<tr>'+
-                                      '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
-                                    '</tr>'+
-                                '</table>'+
-                              '</td>'+
-                            '</tr>' +
-                            '<tr>' +
-                              '<td class="js-small-image" height="217" style="padding-bottom: 6%">'+
-                                '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="100%" width="100%">'+
-                                    '<tr>'+
-                                      '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
-                                    '</tr>'+
-                                '</table>'+
-                              '</td>'+
-                            '</tr>' +
-                            '<tr>' +
-                              '<td class="js-small-image" height="217" style="padding-bottom: 6%">'+
-                                '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="100%" width="100%">'+
-                                    '<tr>'+
-                                      '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
-                                    '</tr>'+
-                                '</table>'+
-                              '</td>'+
-                            '</tr>' +
-                            '<tr>' +
-                              '<td class="js-small-image" height="217">'+
-                                '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="100%" width="100%">'+
-                                    '<tr>'+
-                                      '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
-                                    '</tr>'+
-                                '</table>'+
-                              '</td>'+
-                            '</tr>' +
-                          '</table>' +
-                        '</td>' +
-                      '</tr>' +
-                    '</table>' +
-                  '</td>' +
-                '</tr>' +
-
-                '<tr class="js-content-section js-content-footer js-theme-modifier" height="109" bgcolor="#002B5E" modifier-type="background" style="">'+
-                    '<td class="js-footer js-font-bottom" valign="top" style="padding: 20px 20px 25px; font-size:15px; text-align:center">' +
-                      '<div class="js-font-small" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 13px; font-style: italic;">The above information was gathered from sources deemed reliable but is not guaranteed by ' +
-                        '<span class="js-broker-name"></span>' + 
-                      ' or its agents. All square footage is approximate and may not match tax office records. </div>' + 
-                    '</td>' +
-                '</tr>'+
-            '</table>'+
-        '</td>'+ 
-    '</tr>'+
-'</table>'
+    $('.js-cancel-adding').on('click', function () {
+      $(".js-info-overlay").hide();
+    });
+  }
 }

@@ -219,7 +219,7 @@ var template = {                   //Warburg Listing Announcement
                     '<td valign="middle" style="padding:20px;">'+
                         '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
                             '<tr style="font-size:15px;">'+
-                              '<td valign="middle" width="50%"align="left" style="border:none;color:#FFFFFF;font-size:40px;font-family:Georgia, serif;" class="newListing">New Listing.'+
+                              '<td valign="middle" width="50%" align="left" style="border:none;color:#FFFFFF;font-size:40px;font-family:Georgia, serif;" class="newListing">New Listing.'+
                               '</td>'+
                               
                               '<td align="right"  width="50%">'+
