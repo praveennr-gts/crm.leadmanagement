@@ -249,7 +249,7 @@ namespace LeadManagement.Includes.ajax
                                     LeadController.GetSavedEntries(EntryType.Listing, lead.IdUser, curLoginUser.Website)
                                         .ToArray();
 
-                                    if (lead.SavedListingsCount > 0)
+                                    if (lead.SavedListings.Length > 0)
                                     {
                                         List<SavedEntry> viewedListings =
                                             lead.SavedListings.Where(l => String.IsNullOrEmpty(l.Title)).ToList();
