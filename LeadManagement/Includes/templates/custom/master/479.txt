@@ -222,6 +222,11 @@
                         <span>Documents</span>
                     </a>
                 </li>
+				 <li>
+                    <a href='https://docs.google.com/document/d/1CBxYzcVYya3ZJgNVEEJdLG9ur-Vem-HPqvGCX3HZBvc/edit' target="_blank">
+                        <span>Policy Manual</span>
+                    </a>
+                </li>
                 {{#enableReporting}}
                 <li>
                     <a data-ref="reportmanager">
