@@ -25,8 +25,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 api.setViewCache("agentContactInfo", null);
                 api.setViewCache("agentContactInfoCustom", null);
                 me.render(options);
-                api.setViewCache("colorArr", [{ Key: "Direct Mail", Value: "#E8EEF1" }, { Key: "Website", Value: "#6BAED6" }, { Key: "Advertisement", Value: "#5198CB" }, { Key: "Property Flyer / Brochure", Value: "#A1D99B" }, { Key: "Open House", Value: "#4da944" }, { Key: "Miscellaneous", Value: "#d8efd6"}]);
-
+                api.setViewCache("colorArr", addon.getColorArr());
             });
         },
 
