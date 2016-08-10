@@ -164,16 +164,23 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                             $("#email").validationEngine('showPrompt', 'Please provide email in the valid email format!', 'load');
                             return false;
                         }
+                        console.log(params);
                         api.forwardLead(params, function (result) {
+                            //console.log(result);
+                            modal.data("title", "Forward Lead");
                             modalComplete(result);
+                           
+                            
                         });
                     } else if (formData.submittype == "routing") {
                         api.startLeadRouting(params, function (result) {
+                            modal.data("title", "Start Lead Routing");
                             modalComplete(result);
                         });
                     } else if (formData.submittype == "delete") {
                         //console.log(params);
                         api.deleteLead(params, function (result) {
+                            modal.data("title", "Delete Lead");
                             modalComplete(result);
                             if (result.Status) {
                                 setTimeout(function () { UIManager.navigateTo("leadmanager"); }, 500);
@@ -799,7 +806,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                                     };
 
                                     console.log(result);
-                                    var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: $.extend(result, { isRegisteredUser:isRegisteredUser, enableGTS: config.enableGTS, enableDripCampaign: config.enableDripCampaign }) });
+                                    var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: $.extend(result, { isRegisteredUser: isRegisteredUser, enableGTS: config.enableGTS, enableDripCampaign: config.enableDripCampaign }) });
                                     $("#dataLead").html(leadhtml).find(".tip").tooltip();
 
                                     api.getViewCache("addon").addCustomLeadData(result);
@@ -914,7 +921,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                         }
 
                         var ele = "";
-                        
+
                         (displayFilters[key] !== "" &&
                     displayFilters[key] !== (api.getViewCache("curSymbol") + "0") &&
                     displayFilters[key] !== (api.getViewCache("curSymbol") + "Max") &&
@@ -929,7 +936,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                         for (var key in displayFilters) {
                             if (displayFilters[key] !== "" &&
                                 displayFilters[key] !== (api.getViewCache("curSymbol") + "0") &&
-                                    displayFilters[key] !== (api.getViewCache("curSymbol") + "Max")  && 
+                                    displayFilters[key] !== (api.getViewCache("curSymbol") + "Max") &&
                                         displayFilters[key] !== "0+" &&
                                         displayFilters[key] !== "0 sq.ft." &&
                                         displayFilters[key] !== "Max sq.ft." &&
@@ -943,7 +950,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                     });
                 }
             },
-            
+
             addToContacts: function () {
                 //TODO:Ask Brian about btn-submit and modal.load
                 var modal = UIManager.loadModal('modal-add-contact', {
