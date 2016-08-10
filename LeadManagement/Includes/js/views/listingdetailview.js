@@ -17,6 +17,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             AddonManager.getAddon(options.view, options, function (addon) {
                 api.setViewCache("addon", addon);
                 api.setViewCache("idListing", options["id"]);
+                api.setViewCache("idListingWithType", options["id"]);
                 api.setViewCache("view", options["view"]);
                 api.setViewCache("addressDisplay", null);
                 api.setViewCache("channel", null);
@@ -48,7 +49,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                         var adminOrListingAgent = false;
                         var enableListingNotes = false;
                         var listingAgent = false;
-                        
+
                         if (listingResult.IdAgents && listingResult.IdAgents != '') {
                             listingAgent = listingResult.IdAgents.indexOf(api.getIdUser()) > -1;
                             adminOrListingAgent = api.getUserType() == "Broker" || listingAgent;
@@ -1303,7 +1304,8 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             }
 
             var appendRecordLookup = $.proxy(this.appendRecordLookup, this);
-            api.getPropertyWebsite({ idlisting: idListing }, function (response) {
+            console.log(api.getViewCache("idListingWithType"));
+            api.getPropertyWebsite({ idlisting: api.getViewCache("idListingWithType") }, function (response) {
                 //if (response.Status) {
                 console.log(response);
                 var siteData = response.Data.propertyWebsite;

@@ -86,17 +86,17 @@
      <form>
 	    <div class="row">
 	        {{#StartDate}}
-            <div class="col-sm-4">			
+            <div class="col-sm-3">			
 		        <label>Start Date: </label><input type="text" value="" name="StartDate" class="form_datetime"/>
             </div>           
 		    {{/StartDate}}
 	        {{#EndDate}}
-            <div class="col-sm-4">	
+            <div class="col-sm-3">	
 		        <label>End Date: </label><input type="text" value="" name="EndDate" class="form_datetime"/>
             </div>
 		    {{/EndDate}}
 			{{#IdAgent}}
-		    <div class="col-sm-4">		
+		    <div class="col-sm-3">		
 			    <label>Agent:</label>			
 			    <select class="uniform" name="IdAgent">
 			        {{#showAll}}
@@ -111,7 +111,7 @@
 		    </div>
 		    {{/IdAgent}}
 			{{#IdTeam}}
-			 <div class="col-sm-4">		
+			 <div class="col-sm-3">		
 			    <label>Team:</label>			
 			    <select class="uniform" name="IdTeam">
 				<option value="">
@@ -125,6 +125,21 @@
 			    </select>					
 		    </div>
 			{{/IdTeam}}
+			{{#IdLeadStatus}}
+				<div class="col-sm-3">		
+					<label>Lead Status:</label>			
+					<select class="uniform" name="IdLeadStatus">
+					<option value="">
+						   Select Lead Status
+					</option>
+					{{#leadstatus}}
+					<option value="{{Value}}">
+						{{Key}}
+					</option>
+					{{/leadstatus}}
+					</select>					
+				</div>
+			{{/IdLeadStatus}}
 		    <div class="col-sm-11">		
 			    <button class="btn btn-blue btn-report">Run Report</button> 
 			    <button class="btn btn-blue btn-print">Print</button>

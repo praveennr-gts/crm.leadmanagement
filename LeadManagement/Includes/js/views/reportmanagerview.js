@@ -88,6 +88,7 @@
                 }
             });
 
+           
             UIManager.formatView(this);
 
             $("body").on('click', '.report-name', function () {
@@ -111,7 +112,7 @@
                             $.each(reportConfig[0].StoredProcedureParams, function (ind, ele) {
                                 data[ele] = true;
                             });
-                            data = $.extend({}, data, { teams: api.getViewCache("teams"), agents: api.getViewCache("agents"), showAll: (api.getUserType() == "Broker") });
+                            data = $.extend({}, data, { teams: api.getViewCache("teams"), agents: api.getViewCache("agents"), showAll: (api.getUserType() == "Broker"), leadstatus:api.getLeadStatus() });
                             var template = $("#tpl_config").text();
                             var html = Mustache.render(template, data);
 

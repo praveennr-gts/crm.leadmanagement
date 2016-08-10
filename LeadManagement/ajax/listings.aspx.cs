@@ -424,10 +424,11 @@ namespace LeadManagement.Includes.ajax
                     
                 case PageAction.GetPropertyWebsite:
                     {
+                        //ListingTypeEnum = { ACTIVE: 1, EXPIRED: 2, POCKET: 3, OFFLINE:4 };
                         string idListing = ActionParameters.GetString("idlisting");
                         if (!String.IsNullOrEmpty(idListing))
                         {
-                            idListing = idListing.Replace("-offline", "").Replace("-expired", "");
+                            //idListing = idListing.Replace("-offline", "").Replace("-expired", "");
                             PropertyWebsite propertWebsite = curLoginUser.GetPropertyWebsite(idListing);
                             List<KeyValuePair<int, string>> themes = curLoginUser.GetPropertyWebsiteThemes();
                                 returnValue =

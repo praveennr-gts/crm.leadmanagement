@@ -337,6 +337,17 @@ namespace LeadManagement.Includes.ajax
                     {
                         string idListing = ActionParameters.GetString("idlisting");
                         int listingType = ActionParameters.GetInt("listingtype"); //var ListingTypeEnum = { ACTIVE: 1, EXPIRED: 2, POCKET: 3, OFFLINE:4 };
+                        if (listingType == 4) //offline listing
+                        {
+                            idListing = idListing + "-offline";
+                        }else if(listingType == 3)
+                        {
+                            idListing = idListing + "-pocket";
+                        }else if(listingType == 2) //do we support the expired listings property website?
+                        {
+                            idListing = idListing + "-expired";
+                        }
+
                         int processStatus = ActionParameters.GetInt("ProcessStatus");
                         bool createDedicatedDomain = ActionParameters.GetBool("createDedicatedDomain");
                         string domainName = ActionParameters.GetString("domainName");
@@ -368,10 +379,6 @@ namespace LeadManagement.Includes.ajax
                                 if (idTemplate > 0)
                                 {
                                     serviceurl += "&IdTemplate=" + idTemplate;
-                                }
-                                if (listingType == 4) //offline listing
-                                {
-                                    serviceurl = propertyWebsiteUrl + idListing + "-offline";
                                 }
 
                                 if (!string.IsNullOrEmpty(propertyWebsiteUrl))
@@ -422,7 +429,7 @@ namespace LeadManagement.Includes.ajax
 
                                                 }
                                                 returnValue = LeadManagementHelper.Serialize(createPropertyWebsiteStatus ?
-                                                    new ProcessActionResult { Data = new { propertyWebsite = curLoginUser.GetPropertyWebsite(idListing), }, Message = messageCreateDomain, Status = true } :
+                                                    new ProcessActionResult { Data = new { propertyWebsite = curLoginUser.GetPropertyWebsite(idListing) }, Message = messageCreateDomain, Status = true } :
                                                     new ProcessActionResult { Data = new { propertyWebsite = new PropertyWebsite(-1) }, Message = obj.Message + "[" + obj.TimeStamp + "]", Status = false });
                                             }
                                         }

@@ -303,6 +303,24 @@ namespace Gabriels.CRM.LeadManagement
             }
             set { _commentsLong = value; }
         }
+       
+        public string CommentsShort
+        {
+            get { return !_EneListing.ContainsKey("CommentsShort") ? "" : Convert.ToString(_EneListing["CommentsShort"]); }
+            set { }
+        }
+        public string CommentsAlternative
+        {
+            get { return !_EneListing.ContainsKey("CommentsAlternative") ? "" : Convert.ToString(_EneListing["CommentsAlternative"]); }
+            set { }
+        }
+        public string CommentsAlternativeShort
+        {
+            get { return !_EneListing.ContainsKey("CommentsAlternativeShort") ? "" : Convert.ToString(_EneListing["CommentsAlternativeShort"]); }
+            set { }
+        }
+        
+        
         
         public int DaysOnMarket { get { return !_EneListing.ContainsKey("DaysOnMarket") ? -1 : Convert.ToInt32(_EneListing["DaysOnMarket"]); } set { }
         }
