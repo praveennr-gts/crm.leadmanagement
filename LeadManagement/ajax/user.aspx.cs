@@ -234,14 +234,25 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
+                case PageAction.GetFileTags:{
+                        //TODO:once procedure completed remove the comments and comment out previous line;
+                        List<string> tags = curLoginUser.GetFileTags(ActionParameters.GetInt("IdFileType"));
+                        actionResult = new ProcessActionResult { Status = true, Data = new {  tags = tags } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
                 case PageAction.GetFiles:
                     {
                         //null - all tags
                         //"" - default tag
                         string tag = (ActionParameters.GetString("Tag") == null || ActionParameters.GetString("Tag") == "all") ? null : ActionParameters.GetString("Tag");
                         List<UploadedFile> result = curLoginUser.GetFiles(ActionParameters.GetInt("IdFileType"), tag);
+
                         List<string> tags = result.Select(R => R.Tag).Distinct().ToList();
+                        //TODO:once procedure completed remove the comments and comment out previous line;
+                        //List<string> tags = curLoginUser.GetFileTags(ActionParameters.GetInt("IdFileType"));
                         tags.RemoveAll(String.IsNullOrEmpty);
+
                         if(tag!=null)
                         {
                             result = result.Where(R => R.Tag == tag).ToList();

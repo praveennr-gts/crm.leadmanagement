@@ -38,15 +38,15 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/calendar.aspx", "GetRsvpEventRecipientsById", params, callback);
     };
-    api.updateRsvpEvent = function(formData, callback) {
-        var params = $.extend({ }, formData);
+    api.updateRsvpEvent = function (formData, callback) {
+        var params = $.extend({}, formData);
         apiRequest("/ajax/calendar.aspx", "UpdateRsvpEvent", params, callback);
     };
     api.createRsvpEvent = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/calendar.aspx", "CreateRsvpEvent", params, callback);
     };
-    
+
     //---------------------------PRINT ORDERS-------------------------------------------
     api.getPrintOrders = function (formData, callback) {
         var params = $.extend({}, formData);
@@ -1228,6 +1228,11 @@ define(['config'], function (config) {
     api.getPublicFiles = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/user.aspx", "GetFiles", params, callback);
+    };
+    api.getFileTags = function (formData, callback) {
+        //must pass IdFileType parameter to procedure
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/user.aspx", "GetFileTags", params, callback);
     };
     api.getUserDetail = function (callback) {
         if (isMobile && userDetail)

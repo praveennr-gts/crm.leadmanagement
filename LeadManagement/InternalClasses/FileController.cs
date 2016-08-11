@@ -123,6 +123,39 @@ namespace Gabriels.CRM.LeadManagement
             return media;
 
         }
+        public static List<String> GetFileTags(int IdFileType, int IdAccount, int IdAccountGroup, string IdAgent = null)
+        {
+            // either one parameter is null - if you pass idlisting the files would be retrieved for idlisting
+            // if you pass idlead the files for lead will be retrieved
+            List<String> tags = new List<String>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                                {
+                                                   new SqlParameter("@IdFileType", IdFileType),
+                                                   new SqlParameter("@IdAccount", IdAccount),
+                                                   new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                   new SqlParameter("@IdAgent", IdAgent)
+                                                };
+
+            try
+            {
+                DataSet fileTags = DbHelperSQL.RunProcedure("usp_Configuration_FileTags", parameters, "Tags");
+                if (fileTags != null)
+                {
+                    tags.AddRange(from DataRow record in fileTags.Tables[0].Rows select Convert.ToString(record["Tag"]));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException("GetFileTags", ex));
+
+            }
+
+            return tags;
+
+        }
+
 
         public static bool UpdateFile(int IdFile, int IdParentFile, string FileName, string IdAgent,string AuthenticationToken, string Tag = null)
         {
