@@ -1714,8 +1714,8 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
             overflow: hidden; margin-bottom: 16px; padding-bottom: 11px; border-bottom: 1px solid #ddd; color: #666; 
             * { color: #666; }
             .thumbnail { 
-                float: left; max-width: 80px; max-height: 80px; margin-top: 5px; margin-bottom: 5px; margin-right: 10px; 
-                img { display: block; max-width: 80px; max-height: 80px; margin: 0 auto; }
+                float: left; max-width: 280px; max-height: 280px; margin-top: 5px; margin-bottom: 5px; margin-right: 10px; 
+                img { display: block; max-width: 280px; max-height: 280px; margin: 0 auto; }
             }
             .details { float: left; max-width: 100%; }
             .filename { font-weight: 700; color: #464646; word-wrap: break-word; white-space: normal; margin-top: 3px; margin-bottom: 3px; }
@@ -1724,7 +1724,9 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
             display: block; margin: 1px 0; float: left; width: 100%;
             span { float: left; min-width: 26%; min-height: 22px; margin-right: 4%; padding-top: 8px; line-height: 16px; text-align: right; font-weight: 400; color: #666; }
             input { float: left; width: 63%; margin: 1px; padding: 3px 5px; line-height: 16px; }
+
         }
+
     }
 
 }

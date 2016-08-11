@@ -45,31 +45,40 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
 				    {
 				        type: 'html',
 				        id: 'library',
-				        html: '<div><div class="media-library clearfix"><div class="media-lib"><i class="icon-spinner icon-spin"></i></div><div class="media-detail"><div><h3>Media Details</h3><div class="attachment-info clearfix"></div><form class="attachment-setting clearfix"><label><span>Title</span><input type="text" name="title"></label><label><span>Alt Text</span><input type="text" name="alt"></label><label><span>Width</span><input type="text" name="width"></label><label><span>Height</span><input type="text" name="height"></label><label><input type="hidden" name="idfile"><button type="button" class="btn btn-red btn-delete-file">Delete</button></label></form></div></div></div></div></div>',
+				        html: '<div><div class="media-library clearfix"><div class="media-lib"><i class="icon-spinner icon-spin"></i></div><div class="media-detail"><div><h3>Media Details</h3><div class="attachment-info clearfix"></div><form class="attachment-setting clearfix"><div class="jsmediatype"></div><label><span>Title</span><input type="text" name="title"></label><label><span>Alt Text</span><input type="text" name="alt"></label><label><span>Width</span><input type="text" name="width"></label><label><span>Height</span><input type="text" name="height"></label><label><input type="hidden" name="idfile"><button type="button" class="btn btn-red btn-delete-file">Delete</button></label></form></div></div></div></div></div>',
 				        setup: function () {
 				            var element = this;
+				            var tagvalue     = $('#' + element.domId).find(".tags").val() || "all";
+				        
 				            require(["api"], function (api) {
-				                api.getPublicFiles({ IdFileType: FileTypeEnum.MEDIA, tag: "" }, function (response) {
+				                api.getPublicFiles({ IdFileType: FileTypeEnum.MEDIA, tag: tagvalue }, function (response) {
 				                    if (response.Status) {
 				                        var result = response.Data.files;
-				                        
 				                        var tags = response.Data.tags;
+
+
 				                        if ($(".add-media-container").length == 0) {
 
 				                            var mediaTypeDropDowns = "<div class='add-media-container'>";
 				                            var mediaTypeTagsDropDown = "";
 
 				                            if (tags.length) {
-				                                mediaTypeTagsDropDown = "Media Type: <select class='tags' data-domid='" + element.domId + "'>";
+				                                mediaTypeTagsDropDown = "<select class='tags' data-domid='" + element.domId + "'>";
+				                                mediaTypeTagsDropDown += "<option value='all'>All</option>";
 				                                mediaTypeTagsDropDown += "<option value=''>Default</option>";
 				                                for (var i = 0; i < tags.length; i++) {
 				                                    mediaTypeTagsDropDown += "<option value='" + tags[i] + "'>" + tags[i].replace("_", " ").toProperCase() + "</option>";
 				                                }
 				                                mediaTypeTagsDropDown += "</select>";
+
 				                            }
+
 				                            var switchViewButtons = "<button class='btn btn-default view thumb' data-domid='" + element.domId + "'> <i class='icon-th' /></button> <button class='btn btn-default view list' data-domid='" + element.domId + "'> <i class='icon-list' /></button> <input class='search' type='text' data-domid='" + element.domId + "'/>"
-				                            mediaTypeDropDowns += switchViewButtons + mediaTypeTagsDropDown + "</div>";
+				                            mediaTypeDropDowns += switchViewButtons + ((mediaTypeTagsDropDown == "") ? "" : ("<label>Media Type:</label> " + mediaTypeTagsDropDown)) + "</div>";
 				                            $('#' + element.domId).find(".media-library").before(mediaTypeDropDowns);
+
+				                            element.getDialog().tagsDropDown = mediaTypeTagsDropDown.replace("tags", "addtags").replace("<option value='all'>All</option>");
+
 
 				                        }
 				                        var imgArr = '<div class="thumbview jsview"><ul class="attachments clearfix">';
@@ -77,13 +86,14 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
 
 
 				                        result.forEach(function (ele, ind) {
-				                            imgArr += '<li class="attachment"><div class="attachment-preview"><div class="thumbnail"><div class="centered"><img src="' + ele.Url + '" data-date="' + ele.DateCreated + '" data-name="' + ele.FileName + '" data-id="' + ele.IdFile + '"></div></div><a class="check" title="Deselect"><i class="icon-ok"></i></a></div></li>';
-				                            listView += '<tr data-name="' + ele.FileName + '"><td class="attachment"><div class="attachment-preview"><div class="thumbnail"><img src="' + ele.Url + '" data-date="' + ele.DateCreated + '" data-name="' + ele.FileName + '" data-id="' + ele.IdFile + '"></div></div></td><td>' + ele.FileName + '</td><td>' + ele.DateCreated + '</td></tr>';
+				                            imgArr += '<li class="attachment"><div class="attachment-preview"><div class="thumbnail"><div class="centered"><img src="' + ele.Url + '" data-tag="' + ele.Tag + '" data-date="' + ele.DateCreated + '" data-name="' + ele.FileName + '" data-id="' + ele.IdFile + '"></div></div><a class="check" title="Deselect"><i class="icon-ok"></i></a></div></li>';
+				                            listView += '<tr data-name="' + ele.FileName + '"><td class="attachment"><div class="attachment-preview"><div class="thumbnail"><img src="' + ele.Url + '" data-tag="' + ele.Tag + '" data-date="' + ele.DateCreated + '" data-name="' + ele.FileName + '" data-id="' + ele.IdFile + '"></div></div></td><td>' + ele.FileName + '</td><td>' + ele.DateCreated + '</td></tr>';
 				                        });
 				                        imgArr += '</ul></div>';
 				                        listView += '</tbody></table></div>';
 
 				                        $('#' + element.domId).find(".media-lib").html(imgArr + listView);
+
 				                        if (element.getDialog().view == "listview") {
 				                            $('#' + element.domId).find(".listview").show();
 				                            $('#' + element.domId).find(".thumbview").hide();
@@ -123,27 +133,59 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
             dialog.uploaded = false;
             dialog.deleted = false;
             dialog.view = "thumbview";
+            dialog.tagsDropDown = "";
             dialog.setupContent();
 
             $dom.on("change", ".tags", function (e) {
                 var tag = $dom.find(".tags").val();
-                var domId = $dom.find(".tags").data("domid");
-                var element = $('#' + domId);
+
                 require(["api"], function (api) {
                     api.getPublicFiles({ IdFileType: FileTypeEnum.MEDIA, tag: tag }, function (response) {
                         if (response.Status) {
                             var result = response.Data.files;
-                            var imgArr = '<div><ul class="attachments clearfix">';
+
+                            
+                            var imgArr = '<div class="thumbview jsview"><ul class="attachments clearfix">';
+                            var listView = '<div class="listview jsview" ><table><tbody>';
+
 
                             result.forEach(function (ele, ind) {
-                                imgArr += '<li class="attachment"><div class="attachment-preview"><div class="thumbnail"><div class="centered"><img src="' + ele.Url + '" data-date="' + ele.DateCreated + '" data-name="' + ele.FileName + '" data-id="' + ele.IdFile + '"></div></div><a class="check" title="Deselect"><i class="icon-ok"></i></a></div></li>';
+                                imgArr += '<li class="attachment"><div class="attachment-preview"><div class="thumbnail"><div class="centered"><img src="' + ele.Url + '" data-tag="' + ele.Tag + '" data-date="' + ele.DateCreated + '" data-name="' + ele.FileName + '" data-id="' + ele.IdFile + '"></div></div><a class="check" title="Deselect"><i class="icon-ok"></i></a></div></li>';
+                                listView += '<tr data-name="' + ele.FileName + '"><td class="attachment"><div class="attachment-preview"><div class="thumbnail"><img src="' + ele.Url + '" data-tag="' + ele.Tag + '" data-date="' + ele.DateCreated + '" data-name="' + ele.FileName + '" data-id="' + ele.IdFile + '"></div></div></td><td>' + ele.FileName + '</td><td>' + ele.DateCreated + '</td></tr>';
                             });
                             imgArr += '</ul></div>';
+                            listView += '</tbody></table></div>';
 
-                            element.find(".media-lib").html(imgArr);
+                            $dom.find(".media-lib").html(imgArr + listView);
+
+                            if (dialog.view == "listview") {
+                                $dom.find(".listview").show();
+                                $dom.find(".thumbview").hide();
+                                $dom.find(".list").trigger("click");
+                            } else {
+                                $dom.find(".listview").hide();
+                                $dom.find(".thumbview").show();
+                                $dom.find(".thumb").trigger("click");
+                            }
+
 
                         }
 
+                    });
+                });
+                e.preventDefault();
+            });
+            $dom.on("change", ".addtags", function (e) {
+                var tag = $dom.find(".addtags").val();
+                require(["api"], function (api) {
+                    var id = $dom.find("input[name=idfile]").val();
+                    api.updateFile({ "IdFile": id, "Tag": tag }, function (result) {
+                        if (result.Status) {
+                            dialog.deleted = true;
+                            $dom.find(".media-detail > div").hide();
+                            dialog.setupContent();
+
+                        }
                     });
                 });
                 e.preventDefault();
@@ -196,7 +238,7 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
                 if (selected.length > 0) {
                     var id = selected.find("img").data("id");
                     var lastselected = $dom.find("." + dialog.view + " img[data-id='" + id + "']").closest(".attachment");
-                    
+
                     if (lastselected.length > 0) {
                         lastselected.trigger("click");
                     }
@@ -206,7 +248,7 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
             });
 
             $dom.on("click", ".btn-delete-file", function (e) {
-                
+
                 require(["api"], function (api) {
                     var id = $dom.find("input[name=idfile]").val();
                     api.deleteFile({ "IdFile": id }, function (result) {
@@ -242,7 +284,7 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
             });
 
             $dom.on("click", ".jsview .attachment", function () {
-                
+
                 $dom.find(".attachment").removeClass("selected");
 
                 $(this).closest(".attachment").addClass("selected");
@@ -253,16 +295,19 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
                 var date = $(this).find("img").data("date");
                 var name = $(this).find("img").data("name");
                 var idfile = $(this).find("img").data("id");
+                var tag = $(this).find("img").data("tag");
 
-
-                var element = '<div class="thumbnail"><img src="' + url + '"></div><div class="details"><div class="filename">' + name + '</div><div class="uploaded">' + date + '</div></div>';
+                var element = '<div class="thumbnail"><img src="' + url + '"></div><div class="details"><div class="filename">' + name + '</div><div class="uploaded">' + date + '</div>' + dialog.tagsDropDown + '</div>';
 
                 $dom.find(".attachment-info").html(element);
-
+                //$dom.find('.addtags option[value='+ tag +']').attr('selected', 'selected');
+                $dom.find(".addtags").val(tag);
                 $dom.find(".media-detail").find("form").find("input").val("");
                 $dom.find(".media-detail").find("form").find("input[name=title]").val(name);
                 $dom.find(".media-detail").find("form").find("input[name=idfile]").val(idfile);
                 $dom.find(".media-detail > div").show();
+
+
             });
             $dom.on("mouseover", ".check", function () {
                 if ($(this).find("i").hasClass("icon-ok")) $(this).find("i").removeClass("icon-ok").addClass("icon-minus");
@@ -322,9 +367,9 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
                     } else {
                         dialog.uploaded = true;
                         dialog.selectPage("tab-lib");
-                        $dom.find(".search").val("");         
+                        $dom.find(".search").val("");
                         dialog.setupContent();
-                                       
+
                     }
                 };
 
@@ -340,8 +385,8 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
                     if (message.status) {
                         dialog.uploaded = true;
                         dialog.selectPage("tab-lib");
-                        $dom.find(".search").val("");         
-                        dialog.setupContent();                        
+                        $dom.find(".search").val("");
+                        dialog.setupContent();
                     }
                     else {
                         $dom.find(".upload-bar").append("<span class='error'>" + message.error + "</span>");

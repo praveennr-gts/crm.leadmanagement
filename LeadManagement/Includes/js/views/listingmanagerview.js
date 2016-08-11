@@ -16,6 +16,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                 api.setViewCache("agentListings", (options["id"] == "AgentListings"));
                 api.setViewCache("companyListings", (options["id"] == "CompanyListings"));
                 api.setViewCache("soldListings", (options["id"] == "SoldListings"));
+                
                 me.filter = null;
                 me.wizardDripEmail = null;
                 me.render(options);
@@ -803,19 +804,20 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                             delete filtersNoCustom["dateavailableto"];
                             delete filtersNoCustom["rentalterms"];
 
-                            /*api.addLeadCampaign($.extend({}, formData, params, { "filters": JSON.stringify(filtersNoCustom) }), function (data) {
-                            modalComplete(data);
-                            });*/
+                            api.addLeadCampaign($.extend({}, formData, params, { "filters": JSON.stringify(filtersNoCustom) }), function (data) {
+                                modalComplete(data);
+                                var alertSearchData = $.extend({}, formData, params, { "filters": JSON.stringify($.extend({}, filters)), idcampaign: -1 });
 
-                            var data = $.extend({}, formData, params, { "filters": JSON.stringify($.extend({}, filters)), idcampaign: -1 });
+                                api.previewListingAlertResults(alertSearchData, $("#btn_saveCampaign > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (previewResponse) {
 
-                            api.previewListingAlertResults(data, $("#btn_saveCampaign > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (previewResponse) {
-
-                                if (previewResponse.Status) {
-                                    var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
-                                    previewWindow.document.body.innerHTML = previewResponse.Data.html;
-                                }
+                                    if (previewResponse.Status) {
+                                        var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
+                                        previewWindow.document.body.innerHTML = previewResponse.Data.html;
+                                    }
+                                });
                             });
+
+                            
 
 
 
