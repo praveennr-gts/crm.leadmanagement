@@ -806,15 +806,15 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
 
                             api.addLeadCampaign($.extend({}, formData, params, { "filters": JSON.stringify(filtersNoCustom) }), function (data) {
                                 modalComplete(data);
-                                var alertSearchData = $.extend({}, formData, params, { "filters": JSON.stringify($.extend({}, filters)), idcampaign: -1 });
+//                                var alertSearchData = $.extend({}, formData, params, { "filters": JSON.stringify($.extend({}, filters)), idcampaign: -1 });
 
-                                api.previewListingAlertResults(alertSearchData, $("#btn_saveCampaign > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (previewResponse) {
+//                                api.previewListingAlertResults(alertSearchData, $("#btn_saveCampaign > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (previewResponse) {
 
-                                    if (previewResponse.Status) {
-                                        var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
-                                        previewWindow.document.body.innerHTML = previewResponse.Data.html;
-                                    }
-                                });
+//                                    if (previewResponse.Status) {
+//                                        var previewWindow = window.open('', 'Previwer', "width=800, height=900, scrollbars=yes");
+//                                        previewWindow.document.body.innerHTML = previewResponse.Data.html;
+//                                    }
+//                                });
                             });
 
                             
