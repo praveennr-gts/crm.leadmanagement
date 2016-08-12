@@ -160,7 +160,8 @@
     <div class="box-header">
         <span class="title">Calendar Events</span>
 		<ul class="box-toolbar clearfix">
-           <li><span class="label label-green">{{CalendarEventsCount}}</span></li>
+           <li><span class="label label-green">{{CalendarEventsCount}}</span></li>		   
+           <li class="toolbar-link"><input class='iButton-icons' name="calendarFilter" type='checkbox' checked="true" /></li>
 		</ul>
     </div>
     <div class="box-content">
@@ -179,14 +180,14 @@
                 </thead>
                 <tbody>
                     {{#CalendarEvents}}
-                    <tr class="datarow" data-id="{{IdCalendarEvent}}">
+                    <tr class="datarow" data-id="{{IdCalendarEvent}}" data-status="{{IdEventStatus}}">
                         <td><div>{{StartDate}}</div></td>                                           
                         <td><div>{{Title}}</div></td>
-						{{^isMobile}}
-						<td><div>{{Description}}</div></td>
-                        <td><div>{{#displayEventStatus}}{{IdEventStatus}}{{/displayEventStatus}}</div></td>
-						{{/isMobile}}
-						<td><div><button class="tip btn btn-blue edit-event" data-original-title="Edit Event"><i class="icon-edit"></i></button></div></td>
+                        {{^isMobile}}
+                        <td><div>{{Description}}</div></td>
+                        <td width="15%"><div>{{#displayEventStatus}}{{IdEventStatus}}{{/displayEventStatus}}</div></td>
+                        {{/isMobile}}
+                        <td><div><button class="tip btn btn-blue edit-event" data-original-title="Edit Event"><i class="icon-edit"></i></button></div></td>
                     </tr>
                     {{/CalendarEvents}}
                 </tbody>
@@ -203,8 +204,7 @@
         <span class="title">Activity History</span>
 		<ul class="box-toolbar clearfix">
 		    <li><span class="label label-green">{{ActivityCount}}</span></li>
-            <li style="width:1px; background-color: #cecece;padding: 0;">&nbsp;</li>
-            <li class="toolbar-link"><input class='iButton-icons' type='checkbox' checked="true"/></li>
+            <li class="toolbar-link"><input class='iButton-icons' name="showChart" type='checkbox' checked="true"/></li>
 		</ul>
     </div>
     <div class="box-content">

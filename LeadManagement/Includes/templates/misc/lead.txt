@@ -152,7 +152,6 @@
         <span class="title">Calendar Events</span>
         <ul class="box-toolbar clearfix">
             <li><span class="label label-green">{{CalendarEventsCount}}</span></li>
-            <li style="width:1px; background-color: #cecece;padding: 0;">&nbsp;</li>
             <li class="toolbar-link"><input class='iButton-icons' name="calendarFilter" type='checkbox' checked="true" /></li>
         </ul>
     </div>
@@ -196,7 +195,6 @@
         <span class="title">Activity History</span>
         <ul class="box-toolbar clearfix">
             <li><span class="label label-green">{{ActivityCount}}</span></li>
-            <li style="width:1px; background-color: #cecece;padding: 0;">&nbsp;</li>
             <li class="toolbar-link"><input class='iButton-icons' name="showChart" type='checkbox' checked="true" /></li>
         </ul>
     </div>
