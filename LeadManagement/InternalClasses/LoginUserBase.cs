@@ -1062,9 +1062,9 @@ namespace Gabriels.CRM.LeadManagement
         {
             return FileController.GetFiles(IdFileType, Tag, this.IdAccount, this.IdAccountGroup, this.UserType == UserType.Agent  ? IdUser : null);
         }
-        public List<String> GetFileTags(int IdFileType)
+        public List<String> GetFileTag(int IdFileType)
         {
-            return FileController.GetFileTags(IdFileType, this.IdAccount, this.IdAccountGroup, this.UserType == UserType.Agent ? IdUser : null);
+            return FileController.GetFileTag(IdFileType, this.IdAccount, this.IdAccountGroup, this.UserType == UserType.Agent ? IdUser : null);
         }
         public List<ReportConfig> GetReports()
         {

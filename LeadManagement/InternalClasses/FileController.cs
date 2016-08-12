@@ -123,10 +123,8 @@ namespace Gabriels.CRM.LeadManagement
             return media;
 
         }
-        public static List<String> GetFileTags(int IdFileType, int IdAccount, int IdAccountGroup, string IdAgent = null)
+        public static List<String> GetFileTag(int IdFileType, int IdAccount, int IdAccountGroup, string IdAgent = null)
         {
-            // either one parameter is null - if you pass idlisting the files would be retrieved for idlisting
-            // if you pass idlead the files for lead will be retrieved
             List<String> tags = new List<String>();
             SqlParameter[] parameters = new SqlParameter[]
                                                 {
@@ -138,17 +136,17 @@ namespace Gabriels.CRM.LeadManagement
 
             try
             {
-                DataSet fileTags = DbHelperSQL.RunProcedure("usp_Configuration_FileTags", parameters, "Tags");
+                DataSet fileTags = DbHelperSQL.RunProcedure("usp_Configuration_FileTag", parameters, "Tags");
                 if (fileTags != null)
                 {
-                    tags.AddRange(from DataRow record in fileTags.Tables[0].Rows select Convert.ToString(record["Tag"]));
+                    tags.AddRange(from DataRow record in fileTags.Tables[0].Rows select Convert.ToString(record["TAG"]));
                 }
 
             }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(
-                    new CRMException("GetFileTags", ex));
+                    new CRMException("GetFileTag", ex));
 
             }
 

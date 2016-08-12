@@ -128,7 +128,7 @@ namespace Gabriels.CRM.LeadManagement
         List<Showing> GetShowings(string IdListing);
         List<UploadedProtectedFile> GetProtectedFiles(string IdSource, int IdFileType);
         List<UploadedFile> GetFiles(int IdFileType, string Tag = null);
-        List<String> GetFileTags(int IdFileType);
+        List<String> GetFileTag(int IdFileType);
         List<ReportConfig> GetReports();
         
         List<MassEmailCampaign> GetMassEmails();

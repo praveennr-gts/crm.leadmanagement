@@ -1230,9 +1230,9 @@ define(['config'], function (config) {
         apiRequest("/ajax/user.aspx", "GetFiles", params, callback);
     };
     api.getFileTags = function (formData, callback) {
-        //must pass IdFileType parameter to procedure
+        //form data must  pass IdFileType parameter to procedure
         var params = $.extend({}, formData);
-        apiRequest("/ajax/user.aspx", "GetFileTags", params, callback);
+        apiRequest("/ajax/user.aspx", "GetFileTag", params, callback);
     };
     api.getUserDetail = function (callback) {
         if (isMobile && userDetail)
