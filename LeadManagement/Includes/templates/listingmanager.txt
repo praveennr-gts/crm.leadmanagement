@@ -99,12 +99,13 @@
                         <th><input type="checkbox" id="btn_checkAll" /></th>
                         <th><div>Thumbnail</div></th>
                         <th><div>MLS Id</div></th>
-                        <th><div>Address</div></th>
+                        <th><div>Address</div></th>						
                         <th><div>Property Type</div></th>
                         <th><div>Price</div></th>
                         <th><div>Beds</div></th>
                         <th><div>Baths</div></th>
                         <th><div>Date</div></th>
+						<th><div>Market Status</div></th>
                         <th><div>Action</div></th>
                     </thead>
                     {{/isMobile}}

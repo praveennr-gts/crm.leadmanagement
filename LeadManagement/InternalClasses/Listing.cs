@@ -325,6 +325,12 @@ namespace Gabriels.CRM.LeadManagement
         public int DaysOnMarket { get { return !_EneListing.ContainsKey("DaysOnMarket") ? -1 : Convert.ToInt32(_EneListing["DaysOnMarket"]); } set { }
         }
 
+        public int CodeMarketStatus
+        {
+            get { return !_EneListing.ContainsKey("CodeMarketStatus") ? -1 : Convert.ToInt32(_EneListing["CodeMarketStatus"]); }
+            set { }
+        }
+
         
         public string AgentDirectoryName
         {

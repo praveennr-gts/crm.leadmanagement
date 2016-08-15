@@ -90,7 +90,7 @@
                     { "data": null, "width": "100px" }
                 ],
                 "columnDefs": [
-                    { "orderable": false, "targets": [1, 2, 8] },
+                    { "orderable": false, "targets": [1, 2, 8,9] },
                     { "className": "center", "targets": [8, 9] }
                 ],
                 "rowCallback": function (nRow, aData) {

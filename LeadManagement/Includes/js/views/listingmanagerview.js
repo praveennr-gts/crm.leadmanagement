@@ -65,7 +65,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             var adminMode = (options.UserDetail.UserType == "Broker");
             var enableXcelerateConnect = options.enableXcelerateConnect && !adminMode;
 
-            options = $.extend({}, options, {
+            options = $.extend({ }, options, {
                 agentListings: api.getViewCache("agentListings") || api.getViewCache("soldListings"),
                 companyListings: api.getViewCache("companyListings"),
                 enableXcelerateConnect: enableXcelerateConnect
@@ -74,17 +74,17 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             console.log("render view completed");
 
             UIManager.formatView(this);
-            $('#myListings tr').click(function () {
+            $('#myListings tr').click(function() {
                 $(this).toggleClass('row_selected');
             });
 
             var loadRowData = $.proxy(this.loadRowData, this);
-            var loadCallback = $.proxy(function (result, callback) {
+            var loadCallback = $.proxy(function(result, callback) {
                 this.clearListingSelections();
                 api.setViewCache("listingsLookup", result);
                 callback({ "data": result });
             }, this);
-
+           
             var myListings = $("#myListings table").DataTable({
                 "autoWidth": false,
                 "lengthChange": false,
@@ -133,12 +133,13 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                     { "data": "Bedroom", "width": "70px" },
                     { "data": "BathsFull", "width": "80px" },
                     { "data": "DateNewSource", "width": "80px" },
+                    { "data": "CodeMarketStatus", "width": "150px" },
                     { "data": null, "width": "70px" }
                 ],
                 "columnDefs": [
                     { "type": "currency", "targets": [5] },
-                    { "orderable": false, "targets": [1, 9] },
-                    { "className": "center", "targets": [9] }
+                    { "orderable": false, "targets": [1, 10] },
+                    { "className": "center", "targets": [10] }
                 ],
                 "rowCallback": function (nRow, aData) {
                     loadRowData(nRow, aData, options.isMobile);
@@ -157,10 +158,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             });
 
             var filterButton = "";
-            //check if filters are saved...
-            //var recentFilters = api.loadSessionData("selectedFilters");
-            //if (recentFilters) {
-
+           
             filterButton = "<div class='btn-group'>" +
                                     "<button class='btn btn-gold'  id='btn_filter'>" +
                                         "<i class='icon-filter'></i> Filter Listings" +
@@ -171,15 +169,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                                     "<ul class='dropdown-menu'>" +
                                         "<li><a id='btn_clearLastSearchFilter' href='#'>Clear Last Filters</a></li>" +
                                     "</ul>" +
-                                "</div>";
-            //            } else {
-            //                filterButton = "<div>" +
-            //                                    "<button class='btn btn-gold'  id='btn_filter'>" +
-            //                                        "<i class='icon-filter'></i> Filter Listings" +
-            //                                    "</button>" +
-            //                                "</div>";
-            //            }
-
+    
 
             $("#myListings .table-header")
                 .addClass("clearfix")
@@ -194,12 +184,9 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
             $("#myListings table").DataTable().order([8, 'desc']).draw();
             UIManager.formatView(this);
 
-
-            //myListings.column(n).visible(false);
-
-            api.getViewCache("addon").hideActionColumn(options["id"], 9, myListings);
-
-            var onResize = function () { UIManager.resizeTables(myListings, [1, 4, 5, 6, 7, 8]); };
+            api.getViewCache("addon").hideActionColumn(options["id"], 10, myListings);
+           
+            var onResize = function () { UIManager.resizeTables(myListings, [1, 4, 5, 6, 7, 8, 9]); };
             $(window).bind("resize", onResize);
 
         },
@@ -265,7 +252,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
         },
         loadRowData: function (nRow, aData, isMobile) {
             var checked = "";
-
+            var marketStatus = { 1: "Available", 2: "Contract Pending", 4:"Sold", 16: "Under Contract" };
             var match = $.grep(api.getViewCache("selectedListingIds"), function (e) { return e == aData.IdListing; });
             if (match.length > 0) {
                 checked = " checked ";
@@ -303,9 +290,10 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                     $('td:eq(6)', nRow).html(aData.Bedroom);
                     $('td:eq(7)', nRow).html(aData.BathsFull);
                     $('td:eq(8)', nRow).html(aData.DateNewSource);
+                    $('td:eq(9)', nRow).html(marketStatus[aData.CodeMarketStatus] || "");
                     var detailUrl = "/ListingDetail/" + aData.IdListing + "?referer=" + location.pathname.replace('/', '');
                     var actionhtml = "<a href='" + detailUrl + "' class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + aData.IdListing + "'><i class='icon-book'></i></a>";
-                    $('td:eq(9)', nRow).html(actionhtml);
+                    $('td:eq(10)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
                 }
 
