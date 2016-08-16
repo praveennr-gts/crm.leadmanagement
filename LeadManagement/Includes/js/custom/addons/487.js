@@ -166,10 +166,15 @@
                         '<td>' + country + '</td>' +
                             '</tr>';
         $(".dataTable").append(html);
-
-        var otherinfo = result.ExtraInfoOther.filter(function (ele) {
+        var otherinfo = "";
+        try {
+            otherinfo = result.ExtraInfoOther.filter(function (ele) {
             return ele.othername != "otherreferralagents" && ele.othername != "othercountry";
-        });
+            });
+        } catch (ex) {
+            console.log(ex);
+        }
+       
 
         if (otherinfo.length > 0) {
             html = "";
