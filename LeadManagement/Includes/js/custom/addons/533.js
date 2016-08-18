@@ -18,6 +18,10 @@
                 { Key: "Wall Street Journal Digital", Value: "#67EEBD" }
         ];
     };
+    listingdetailview.init = function() {
+        api.setViewCache("curSymbol", "$");
+        api.setViewCache("enableListingSupport", true);
+    };
     return {
         listingdetailview: listingdetailview
     };

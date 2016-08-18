@@ -601,6 +601,7 @@
     <Content Include="Includes\js\modals\generate-lead-template.js" />
     <Content Include="Includes\js\modals\generate-template.js" />
     <Content Include="Includes\js\modals\listing-notes.js" />
+    <Content Include="Includes\js\modals\listing-support.js" />
     <Content Include="Includes\js\modals\order-prints.js" />
     <Content Include="Includes\js\modals\serviceprovider-manager.js" />
     <Content Include="Includes\js\modals\showing-manager.js" />
@@ -613,6 +614,7 @@
     <Content Include="Includes\js\modals\workflow-chart.js" />
     <Content Include="Includes\js\modals\workflow-manager.js" />
     <Content Include="Includes\js\modals\xcelerateconnect-manager.js" />
+    <Content Include="Includes\js\modules\multiselect-block.js" />
     <Content Include="Includes\js\remote\api.js" />
     <Content Include="Includes\js\remote\browser.js" />
     <Content Include="Includes\js\remote\config.js" />
@@ -835,6 +837,7 @@
     <Content Include="Includes\templates\misc\impressions.txt" />
     <Content Include="Includes\templates\misc\listingdocuments.txt" />
     <Content Include="Includes\templates\misc\listingevents.txt" />
+    <Content Include="Includes\templates\misc\listingsupport.txt" />
     <Content Include="Includes\templates\misc\messagequeueitem.txt" />
     <Content Include="Includes\templates\misc\notes.txt" />
     <Content Include="Includes\templates\misc\printimpressions.txt" />
@@ -851,6 +854,7 @@
     <Content Include="Includes\templates\modals\modal-add-rsvpevent.txt" />
     <Content Include="Includes\templates\modals\modal-agent-blog.txt" />
     <Content Include="Includes\templates\modals\modal-confirmation.txt" />
+    <Content Include="Includes\templates\modals\modal-listing-support.txt" />
     <Content Include="Includes\templates\modals\modal-property-domain.txt" />
     <Content Include="Includes\templates\modals\modal-request-update.txt" />
     <Content Include="Includes\templates\modals\modal-route-lead.txt" />
@@ -1034,6 +1038,7 @@
     <Content Include="Includes\templates\themes\components\sections-common.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="Includes\templates\themes\components\themes.json" />
     <Content Include="Includes\templates\themes\style.css" />
     <Content Include="Includes\templates\usermanager.txt" />
     <Content Include="Includes\templates\vendordetail.txt" />
@@ -1356,9 +1361,6 @@
     <None Include="Includes\sass\print.scss" />
     <None Include="Includes\sass\screen.scss" />
     <Content Include="packages.config" />
-    <Content Include="Includes\templates\themes\components\themes.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
   </ItemGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" />

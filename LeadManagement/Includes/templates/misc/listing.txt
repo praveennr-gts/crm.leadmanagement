@@ -14,7 +14,7 @@
             </div>
             <div class="box-content">
                 <div id="detailLead" class="padded">
-                    <div class="thumbnail">                                 
+                    <div class="thumbnail" >                                 
                             <img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=480&H=0&ImageUrl={{{PropertyThumbnail}}}&Option=P" />                        
                     </div>                    
                     <dl class="info">

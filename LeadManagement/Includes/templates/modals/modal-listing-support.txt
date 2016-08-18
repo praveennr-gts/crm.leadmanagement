@@ -1,0 +1,14 @@
+﻿<div class="modal fade fullscreen" data-title="{{title}}" data-type="listingsupport">
+    <div class="modal-dialog">
+        <div class="modal-content js-modal-content">
+			<div class="modal-header">
+				<button type="button" class="close nav" data-dismiss="modal" aria-hidden="true"></button>
+				<h6 class="modal-title js-modal-title">{{title}}</h6>
+				<button type="button" class="back nav js-back" aria-hidden="true"></button>
+			</div>
+			<div class="modal-body js-modal-body">		
+			<div id="content-listingsupport"></div>		
+			</div>  
+        </div>
+    </div>
+</div>

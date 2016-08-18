@@ -1,5 +1,5 @@
-define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "modals/calendar-manager", "modals/workflow-manager", "modals/showing-manager", "modals/generate-brochure", "modals/order-prints", "modals/upload-protected-manager", "modals/deal-manager", "modals/listing-notes", "backbone", "sapling", "zabuto-calendar"],
-function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManager, workflowManager, showingManager, generateBrochure, orderPrints, protectedUpload, dealManager, notesManager) {
+define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "modals/calendar-manager", "modals/workflow-manager", "modals/showing-manager", "modals/generate-brochure", "modals/order-prints", "modals/upload-protected-manager", "modals/deal-manager", "modals/listing-notes", "modals/listing-support", "backbone", "sapling", "zabuto-calendar"],
+function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManager, workflowManager, showingManager, generateBrochure, orderPrints, protectedUpload, dealManager, notesManager, listingSupport) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -24,6 +24,8 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 api.setViewCache("sumDoc", 0);
                 api.setViewCache("agentContactInfo", null);
                 api.setViewCache("agentContactInfoCustom", null);
+                var modal = UIManager.loadModal('modal-listing-support', { 'title': 'Listing Support - Step 1: Select From Support Menu' });
+                api.setViewCache("modal-listing-support", modal);
                 me.render(options);
                 api.setViewCache("colorArr", addon.getColorArr());
             });
@@ -82,6 +84,13 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                         if (options.enableListingNotes && adminOrListingAgent) {
                             enableListingNotes = true;
                             $("#btn_notes").parent().show();
+                        }
+
+                        //sold listings
+                        var showButtonListingSupport = !(api.getViewCache("listingType") != ListingTypeEnum.ACTIVE || listingResult.CodeMarketStatus == 4) && api.getViewCache("enableListingSupport");
+
+                        if (showButtonListingSupport) {
+                            $("#btn_listingSupport").parent().show();
                         }
 
                         if (api.getViewCache("listingType") == ListingTypeEnum.POCKET ||
@@ -190,6 +199,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
 
         render: function (options) {
             api.getViewCache("addon").init();
+
             var listingType = ListingTypeEnum.ACTIVE;
             api.setViewCache("idListing", options["id"]);
 
@@ -204,7 +214,6 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 api.setViewCache("idListing", options["id"].split("-offline")[0]);
             }
             api.setViewCache("listingType", listingType);
-
 
             var getListingImpressions = $.proxy(this.getListingImpressions, this);
             var getListingImpressionsChart = $.proxy(this.getListingImpressionsChart, this);
@@ -222,6 +231,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             this.$el.html(UIManager.getTemplate({ template: "listingdetail",
                 data: $.extend({}, { enableListingEnhancement: options.enableListingEnhancement,
                     enableListingNotes: options.enableListingNotes,
+                    enableListingSupport: api.getViewCache("enableListingSupport"),
                     enableShowings: options.enableShowings,
                     listingType: api.getViewCache("listingType"), wrappedTypeDisplay: function () {
                         return function (text, render) {
@@ -259,6 +269,8 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             $("#btn_propertyDomain").parent().hide();
             $("#btn_editListing").parent().hide();
             $("#btn_workflow").parent().hide();
+            $("#btn_listingSupport").parent().hide();
+
             api.getViewCache("addon").overrideGenerateBrochureButtonTitle();
             UIManager.formatView(this);
 
@@ -323,7 +335,17 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 getListingImpressionsChart(document.getElementById('ImpressionsChart'));
             });
 
-
+            $("body").on("listingsupport.requestListingSupportResult", function (e, data) {
+                if (data.Status) {
+                    Growl.success({ title: "Success Requesting Listing Support", text: "Listing Support Request has been sent!" });
+                    api.getViewCache("modal-listing-support").find('button.close').trigger('click');
+                } else {
+                    Growl.error({ title: "Listing Support Request Error", text: "Listing Support Request Error - Please contact ..." });
+                };
+            });
+            $("body").on("listingsupport.navigate", function (e, data) {
+                api.getViewCache("modal-listing-support").find('.js-modal-title').html(data.StepTitle);
+            });
 
             return this;
         },
@@ -347,10 +369,16 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             "click #btn_editListing": "editListing",
             "click .js-delete-document": "deleteDocument",
             "click .js-order-print": "orderPrints",
-            "click .js-edit-document": "generateBrochure"
+            "click .js-edit-document": "generateBrochure",
+            "click #btn_listingSupport": "showListingSupportManager"
 
         },
-
+        showListingSupportManager: function () {
+            //maybe we have full screen modal like UIManager.loadFullScreenModal or something ? 
+            var modal = api.getViewCache("modal-listing-support");
+            modal.modal("show");
+            var listingView = new listingSupport({ listing: $.extend({}, api.getViewCache("listingData"), { AgentBudgetBalance: "$1000.00", CreditCardOnFile: "XXXX-XXXX-XXXX-1234" }) });
+        },
         editListing: function () {
 
             //helper functions

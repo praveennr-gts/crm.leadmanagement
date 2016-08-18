@@ -300,7 +300,8 @@
         GetRsvpEventRecipientsById,
         CreateRsvpEvent,
         ViewRsvpEventDetail,
-        GetFileTag
+        GetFileTag,
+        RequestListingSupport
     }
 
     public enum ListingFilterType

@@ -333,7 +333,7 @@ namespace LeadManagement.Includes.ajax
 
                     }
                 #endregion
-                #region SendFeedback
+                #region SendSSOLoginData
                 case PageAction.SendSSOLoginData:
                     {
                         
@@ -385,6 +385,8 @@ namespace LeadManagement.Includes.ajax
 
                     }
                 #endregion
+
+
                 #region GetCustomerDocumentTypes
                 case PageAction.GetCustomerDocumentTypes:
                     {
@@ -573,6 +575,94 @@ namespace LeadManagement.Includes.ajax
                                 });
 
                         break;
+                    }
+                #endregion
+
+
+
+                #region RequestListingSupport
+                case PageAction.RequestListingSupport:
+                    {
+                        try{
+                            Dictionary<string, object> renderData = new Dictionary<string, object>();
+                            
+                            if(!String.IsNullOrEmpty(ActionParameters.GetString("advertising")))
+                            {
+                                renderData.Add("advertising", ActionParameters.GetString("advertising").Split(';'));
+                            }
+                            if (!String.IsNullOrEmpty(ActionParameters.GetString("quicklisting")))
+                            {
+                                renderData.Add("quicklisting", ActionParameters.GetString("quicklisting").Split(';'));
+                            }
+                            if (!String.IsNullOrEmpty(ActionParameters.GetString("quicklisting")))
+                            {
+                                renderData.Add("postcard", ActionParameters.GetString("postcard").Split(';'));
+                            }
+                            if (!String.IsNullOrEmpty(ActionParameters.GetString("bookphotography")))
+                            {
+                                renderData.Add("bookphotography", ActionParameters.GetString("bookphotography").Split(';'));
+                            }
+                            if (!String.IsNullOrEmpty(ActionParameters.GetString("templates")))
+                            {
+                                renderData.Add("templates", ActionParameters.GetString("templates").Split(';'));
+                            }
+                            if (!String.IsNullOrEmpty(ActionParameters.GetString("copyforeblast")))
+                            {
+                                renderData.Add("copyforeblast", ActionParameters.GetString("copyforeblast").Split(';'));
+                            }
+                            if (!String.IsNullOrEmpty(ActionParameters.GetString("allselected")))
+                            {
+                                renderData.Add("allselected", ActionParameters.GetString("allselected"));
+                            }
+
+                            Listing listing = ListingController.GetListingByIdMLS(ActionParameters.GetString("IdMLS"),
+                                                                                  curLoginUser.Website);
+
+                            renderData.Add("listing", listing);
+
+                            string template = @"{{#listing}}"+
+                                              "<img src=\"{{{PropertyThumbnail}}}\" width=\"450\" height=\"450\" align=\'left\' style=\"padding:10px;\">" +
+                                              "<p><strong>{{Address}} - [IdMLS:{{IdMLs}}] {{/listing}}</strong></p>" +
+                                              "<p><strong>All requested: {{allselected}}</strong></p>" +
+                                              "<p><strong>Request Digital Advertising Options</strong></p>" +
+                                              "{{#advertising}}{{.}}<br/>{{/advertising}}" +
+                                              "<p><strong>Request Digital EBlast Templates</strong></p>" +
+                                              "{{#templates}}{{.}}<br/>{{/templates}}" +
+                                              "<p><strong>Request Digital EBlast Copy</strong></p>" +
+                                              "{{#copyforeblast}}{{.}}<br/>{{/copyforeblast}}" +
+                                              "<p><strong>Book Photography Calendar</strong></p>" +
+                                              "{{#bookphotography}}{{.}}<br/>{{/bookphotography}}"; 
+
+                            string message =
+                                Nustache.Core.Render.StringToString(template, renderData);
+
+                            SmtpClient mailclient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
+                            MailMessage mailMessage = MailUtility.GetMailMessage(BaseConfiguration.LocalTestEmail,
+                                                                                    "Request Listing Support", message);
+                            mailclient.Send(mailMessage);
+                            returnValue =
+                                LeadManagementHelper.Serialize(new ProcessActionResult()
+                                {
+                                    Status = true,
+                                    Message = "Your listing support request has been sent."
+                                });
+
+                        }
+                        catch (Exception ex)
+                        {
+                            ExceptionLogger.LogException(new CRMException(String.Format("Send listing support request account: {0} user:{1}, listing:{2}", curLoginUser.IdAccount, curLoginUser.UserType == UserType.Agent ? curLoginUser.IdUser : "", ActionParameters.GetString("listing")), ex));
+                            returnValue =
+                                LeadManagementHelper.Serialize(new ProcessActionResult()
+                                {
+                                    Status = false,
+                                    Message = "Error sending listing support request."
+                                });
+
+                        }
+
+                        
+                        break;
+
                     }
                 #endregion
 

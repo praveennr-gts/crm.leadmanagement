@@ -6,7 +6,7 @@
 
     contactManager.showAddContactEditor = function (modalOptions, callback) {
         loadExtraInfoTemplates();
-
+        console.log(modalOptions);
         var leadMode = modalOptions["LeadMode"] || false;
         var vendor = modalOptions["Vendor"] || false;
         var adminMode = modalOptions["adminMode"] || false;
@@ -17,8 +17,8 @@
                 formData["LeadFlag"] = formData["LeadFlag"].join(",");
             }
             if (modalOptions.LeadMode) {
-                if(formData["Email"]=="" || formData["Phone"]=="") {
-                    
+                if (formData["Email"] == "" || formData["Phone"] == "") {
+
                 }
             }
             formData = $.extend(formData, { LeadMode: modalOptions.LeadMode, "extraInfo": JSON.stringify(info), "idparentcontact": modalOptions.idParentContact });
@@ -53,7 +53,17 @@
 
             });
         } else {
-            modalLoad($.extend({}, modalOptions), modalCallback, []);
+            api.getAgents(function (result) {
+                var agents = $.extend(true, [], result);
+                agents.unshift({ "Key": "", "Value": "[unassigned]" });
+                modalOptions = $.extend({ }, modalOptions, {
+                    "showAgents": { agents: agents },
+                    "idagent": ""
+                });
+                
+                modalLoad($.extend({ }, modalOptions), modalCallback, []);
+            });
+
         }
     };
 
@@ -62,7 +72,7 @@
         var idLead = options["idlead"];
         var adminMode = options["adminMode"];
         var enableGTS = options["enableGTS"];
-        
+
         loadExtraInfoTemplates();
         api.getLeadDetail(idLead, function (response) {
             api.getReferralAgents({}, function (result) {
@@ -115,53 +125,60 @@
             });
         });
     };
-    contactManager.showEditContactEditor = function (idContact, callback) {
+    contactManager.showEditContactEditor = function ( idContact, callback) {
         loadExtraInfoTemplates();
-        api.getContact({ idcontact: idContact }, function (response) {
-            if (response.Status) {
-                var contact = response.Data.contact;
-                var extraInfo = [];
-                try {
-                    if (contact.ExtraInfo)
-                        extraInfo = JSON.parse(contact.ExtraInfo);
-                } catch (err) {
-                }
+        
+        api.getAgents(function (result) {
+            var agents = $.extend(true, [], result);
+            agents.unshift({ "Key": "", "Value": "[unassigned]" });
+        
+                api.getContact({ idcontact: idContact }, function (response) {
+                    if (response.Status) {
+                        var contact = response.Data.contact;
+                        var extraInfo = [];
+                        try {
+                            if (contact.ExtraInfo)
+                                extraInfo = JSON.parse(contact.ExtraInfo);
+                        } catch (err) {
+                        }
 
-                var modalCallback = function (formData, modalComplete) {
-                    var contactDetails = $("#contactDetails");
-                    var info = getContactInfo(contactDetails);
-                    if (formData.submittype == "delete") {
-                        api.deleteContact({ "idcontact": idContact }, function (result) {
-                            modalComplete(result);
-                            if (result.Status)
-                                if (callback) callback(formData, event);
-                        });
-                    } else {
-                        formData = $.extend(formData, { "idcontact": idContact, "extraInfo": JSON.stringify(info) });
-                        api.updateContact(formData, function (result) {
-                            if (result.Status) {
-                                if (callback) callback(formData, result);
+                        var modalCallback = function (formData, modalComplete) {
+                            var contactDetails = $("#contactDetails");
+                            var info = getContactInfo(contactDetails);
+                            if (formData.submittype == "delete") {
+                                api.deleteContact({ "idcontact": idContact }, function (result) {
+                                    modalComplete(result);
+                                    if (result.Status)
+                                        if (callback) callback(formData, event);
+                                });
+                            } else {
+                                formData = $.extend(formData, { "idcontact": idContact, "extraInfo": JSON.stringify(info) });
+                                api.updateContact(formData, function (result) {
+                                    if (result.Status) {
+                                        if (callback) callback(formData, result);
+                                    }
+                                    modalComplete(result);
+                                });
                             }
-                            modalComplete(result);
+                        };
+                        var modalOptions = $.extend({}, {
+                            "title": "Edit Contact",
+                            "Name": contact.Name,
+                            "Tag": contact.Tag,
+                            "Email": contact.Email,
+                            "Phone": contact.Phone,
+                            "IdContactGroup": contact.IdContactGroup,
+                            "IdEmailPreference": contact.IdEmailPreference,
+                            "ChildContact": contact.IdParentContact != 0,
+                            "LeadMode": false,
+                            "IdLead": -1,
+                            "showAgents":  { agents: agents },
+                            "idagent":contact.IdAgent
                         });
+                        modalLoad(modalOptions, modalCallback, extraInfo);
                     }
-                };
-                var modalOptions = $.extend({}, {
-                    "title": "Edit Contact",
-                    "Name": contact.Name,
-                    "Tag": contact.Tag,
-                    "Email": contact.Email,
-                    "Phone": contact.Phone,
-                    "IdContactGroup": contact.IdContactGroup,
-                    "IdEmailPreference": contact.IdEmailPreference,
-                    "ChildContact": contact.IdParentContact != 0,
-                    "LeadMode": false,
-                    "IdLead": -1,
-                    "showAgents": null
                 });
-                modalLoad(modalOptions, modalCallback, extraInfo);
-            }
-        });
+            });
 
     };
 

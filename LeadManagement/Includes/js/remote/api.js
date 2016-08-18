@@ -46,6 +46,11 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/calendar.aspx", "CreateRsvpEvent", params, callback);
     };
+    api.requestListingSupport = function (formData, callback) {
+        console.log(formData);
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/user.aspx", "RequestListingSupport", params, callback);
+    };
 
     //---------------------------PRINT ORDERS-------------------------------------------
     api.getPrintOrders = function (formData, callback) {

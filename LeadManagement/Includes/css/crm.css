@@ -7369,3 +7369,69 @@ form.fill-up .cke_toolbar * {
 .popover-container table tr {
   border-top: none;
 }
+
+/* line 4956, ../sass/crm.scss */
+#content-listingsupport {
+  display: table;
+  background-color: #FFF;
+  width: 770px;
+  height: 100%;
+  padding: 0 70px;
+  margin: 0 auto;
+  -moz-box-shadow: 0px 0px 4px #999;
+  -webkit-box-shadow: 0px 0px 4px #999;
+  box-shadow: 0px 0px 4px #999;
+  text-transform: uppercase;
+}
+@media (max-width: 700px) {
+  /* line 4956, ../sass/crm.scss */
+  #content-listingsupport {
+    width: 100%;
+    padding: 0 15px;
+  }
+}
+/* line 4968, ../sass/crm.scss */
+#content-listingsupport .inside {
+  display: table-cell;
+  vertical-align: middle;
+  padding-bottom: 60px;
+}
+/* line 4977, ../sass/crm.scss */
+#content-listingsupport .wrapper-multiselect-detail p {
+  padding: 11px;
+}
+/* line 4979, ../sass/crm.scss */
+#content-listingsupport .wrapper-multiselect-detail .datetime {
+  font-size: 1.3em;
+  background-color: #d4d4d4;
+  height: 50px;
+  font-size: 1.3em;
+  margin: 10px auto;
+  padding: 16px;
+  font-weight: bold;
+  width: 100%;
+  cursor: pointer;
+}
+/* line 4991, ../sass/crm.scss */
+#content-listingsupport .wrapper-multiselect-detail .selected {
+  color: #C03331;
+}
+/* line 4995, ../sass/crm.scss */
+#content-listingsupport .wrapper-multiselect-detail .template {
+  width: 20%;
+  background-color: #d4d4d4;
+  height: 50px;
+  margin: 10px auto;
+  font-weight: bold;
+  display: inline;
+  padding: 11px;
+  cursor: pointer;
+}
+/* line 5006, ../sass/crm.scss */
+#content-listingsupport .wrapper-multiselect-detail .advertising {
+  text-align: left;
+}
+/* line 5008, ../sass/crm.scss */
+#content-listingsupport .wrapper-multiselect-detail .advertising input {
+  padding: 5px;
+}

@@ -644,6 +644,7 @@
             api.getContactGroups({}, function (data) {
                 api.getUtilityServiceContext({}, function (response) {
                     api.getAgents(function (result) {
+                        
                         var agents = $.extend(true, [], result);
                         agents.unshift({ "Key": "", "Value": "[unassigned]" });
                         var modal = UIManager.loadModal('modal-upload-contacts',
