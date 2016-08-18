@@ -16,10 +16,10 @@
                                 </td>
                             </tr>
                             <tr>
-                                <td width="363">
+                                <td>
                                     <table width="100%" height="100%" cellpadding="0" cellspacing="0" border="0">
                                         <tr>
-                                            <td valign="top"  style="background:#DDD">
+                                            <td valign="top" width="361"  style="background:#DDD">
                                                 <table width="100%" cellpadding="0" cellspacing="0" border="0">
                                                     <tr>
                                                         <td style="background:#DDD">
@@ -30,8 +30,8 @@
                                                                             <table border="0" cellpadding="0" cellspacing="0" width="100%">
                                                                                 <tbody>
                                                                                     <tr>
-                                                                                        <td width="100%" height="190" align="center" style="font-size:60px;color: #5C314F;font-family:'Brush Script MT','Helvetica', 'Lucida Grande', 'Lucida Sans Regular', Verdana, sans-serif" style="height:187px !important;">
-                                                                                        <img src="https://xcelerate-us.s3.amazonaws.com/logos/custom/bhhsnj/bhhs_lux_recentlysold.png" height="153" width="314" />
+                                                                                        <td width="100%" height="190" align="center" style="font-size:60px;color: #5C314F;font-family:'Brush Script MT','Helvetica', 'Lucida Grande', 'Lucida Sans Regular', Verdana, sans-serif" style="height:187px !important;display:block">
+                                                                                        <img src="https://xcelerate-us.s3.amazonaws.com/logos/custom/bhhsnj/bhhsnj_recentlysoldnew1.png" height="153" width="314" style="display:block" />
                                                                                         </td>
                                                                                     </tr>
                                                                                 </tbody>
@@ -245,15 +245,15 @@
 
 <script type="text/mustache-template" id="headerlayout1" class="js-template-remove">
 <tr class="js-header">
-        <td valign="middle" width="361">
+        <td valign="middle" width="362">
             <table border="0" cellpadding="0" cellspacing="0" width="100%">
                 <tr>
-                    <td valign="middle" class="js-drop-zone" align="center" bgcolor="#DDD" height="210"  width="363" style="color:#999; font-size:12px;display:block;">Drop image here
+                    <td valign="middle" class="js-drop-zone" align="center" bgcolor="#DDD" height="210"  width="362" style="color:#999; font-size:12px;display:block;">Drop image here
                     </td>
                 </tr>
             </table>
         </td>
-        <td style="background-color:#FFF" valign="middle" width="5">
+        <td width="5">
         </td>
         <td valign="top" width="234" style="padding-left: 0px;">
             <table border="0" cellpadding="0" cellspacing="0" width="100%">

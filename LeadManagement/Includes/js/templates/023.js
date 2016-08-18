@@ -175,8 +175,7 @@ var template = {
     var l = me.currentTemplateParams.Listing, words = 50;
     // console.log(l)
     var options = {  
-        text3: {'id': 0, 'text': (me.getEditorText({'id': 0, 'words': words}) != '') ? me.getEditorText({'id': 0, 'words': words}) : l.CommentsLong, 'words': words , 'wordsPerLine': 8 },   
-        text4: {'id': 4, 
+        text4: {'id': 0, 
                'bedroom': l.Bedroom,
                'baths':   l.BathsFull,
                'price':   l.Price,

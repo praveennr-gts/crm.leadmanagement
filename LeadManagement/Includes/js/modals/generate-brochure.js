@@ -272,16 +272,21 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         var me = this;
 
         var p = me.modal.find(".js-preloader");
+    
         //show overlay
         p.addClass('active');
         //load Mustache layouts
-        me.getLayouts(me.currentTemplateId);
+        //me.getLayouts(me.currentTemplateId);
         me.flyerContent.multipleEdits = '';
 
         //load template with AJAX
         $.getScript("/includes/js/templates/" + me.currentTemplateId + '.js')
             .done(function (data, textStatus, jqxhr) {
                 me.template = template;
+                
+                //load Mustache layouts
+                me.getLayouts(me.currentTemplateId);
+               
                 p.removeClass('active'); //hide loader overlay
                 if (me.edit) {
                     me.selectStep(1); //jump to step 2

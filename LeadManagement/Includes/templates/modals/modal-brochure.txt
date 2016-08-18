@@ -601,12 +601,12 @@
 				  					<span class="inside-object text" style="margin-top: 0; width:40%; height: 5%; float:left; margin-left: 12%; margin-bottom:1%"></span>
 				  					<span class="inside-object text" style="margin-top: 0; height:5%;"></span>
 				  				</figure>
-				  				<div class="js-name" style="margin-left:-10px">New To The Market</div>
-				  				<div class="dimensions">1 cover image, 3 thumb images</div>
+				  				<div class="js-name">HGC New To The Market</div>
+				  				<div class="dimensions" style="margin-left:-10px">1 cover image, 3 thumb images</div>
 				  			</a>
 
 				  			<a class="newsletter-type common-type js-select-type" id="224" type="2" private="529">
-				  				<figure style="margin-left:-10px">
+				  				<figure>
 				  					<span class="inside-object text" style="height: 5%; margin-top: 10%;"></span>
 				  					<span class="inside-object image" style="margin-top: 0;margin-bottom: 0;"></span>
 				  					<div style="height: 13%;margin-left: 11.5%; margin-right: 11.5%; margin-top: 1%;">
@@ -617,8 +617,8 @@
 				  					<span class="inside-object text" style="margin-top: 0; height:4%;"></span>
 				  					<span class="inside-object text" style="margin-top: 0; height:7%;"></span>
 				  				</figure>
-				  				<div class="js-name" style="margin-left:-10px">Customized For Vacant Land</div>
-				  				<div class="dimensions">1 cover image, 3 thumb images</div>
+				  				<div class="js-name">HGC Customized For Vacant Land</div>
+				  				<div class="dimensions" style="margin-left:-10px">1 cover image, 3 thumb images</div>
 				  			</a>
 				  			<a class="newsletter-type common-type js-select-type" id="225" type="2" private="530">
 				  				<figure>
