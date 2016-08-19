@@ -168,7 +168,8 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                                     "</button>" +
                                     "<ul class='dropdown-menu'>" +
                                         "<li><a id='btn_clearLastSearchFilter' href='#'>Clear Last Filters</a></li>" +
-                                    "</ul>" +
+                                    "</ul>"+
+                            "</div>";
     
 
             $("#myListings .table-header")
