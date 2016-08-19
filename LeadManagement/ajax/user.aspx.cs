@@ -620,18 +620,99 @@ namespace LeadManagement.Includes.ajax
 
                             renderData.Add("listing", listing);
 
-                            string template = @"{{#listing}}"+
-                                              "<img src=\"{{{PropertyThumbnail}}}\" width=\"450\" height=\"450\" align=\'left\' style=\"padding:10px;\">" +
-                                              "<p><strong>{{Address}} - [IdMLS:{{IdMLs}}] {{/listing}}</strong></p>" +
-                                              "<p><strong>All requested: {{allselected}}</strong></p>" +
-                                              "<p><strong>Request Digital Advertising Options</strong></p>" +
-                                              "{{#advertising}}{{.}}<br/>{{/advertising}}" +
-                                              "<p><strong>Request Digital EBlast Templates</strong></p>" +
-                                              "{{#templates}}{{.}}<br/>{{/templates}}" +
-                                              "<p><strong>Request Digital EBlast Copy</strong></p>" +
-                                              "{{#copyforeblast}}{{.}}<br/>{{/copyforeblast}}" +
-                                              "<p><strong>Book Photography Calendar</strong></p>" +
-                                              "{{#bookphotography}}{{.}}<br/>{{/bookphotography}}"; 
+                            string template = @"
+   <table border='0' cellpadding='0' cellspacing='0' style='color:#707070;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:160%' width='680'>
+      <tbody>
+      {{#listing}}
+         <tr>
+            <td colspan='2'><span style='color:#1c66c7;font-weight:bold'>{{Address}}, {{AddrCity}}, {{AddrStateAbbr}}, {{AddrZip}}, {{NameCountryISO3}}</span></td>
+         </tr>
+         <tr>
+            <td valign='top' align='left' width='180'>
+               <img alt='Property Thumnail' src='{{PropertyThumbnail}}' width='190' />
+            </td>
+            <td valign='top' width='480' align='left'>
+               <p style='margin-bottom:0px;margin-top:0px;'><b>Price: </b> {{Price}}</p>        
+               <p style='margin-bottom:0px;margin-top:0px;'><b>Bedrooms: </b> {{Bedroom}}</p>
+               <p style='margin-bottom:0px;margin-top:0px;'><b>Bathrooms: </b> {{BathsFull}}</p>
+               <p style='margin-bottom:0px;margin-top:0px;'><b>Bathrooms: </b> {{BathsFull}}</p>
+               {{#DecodePropertyType}}
+               <p style='margin-bottom:0px;margin-top:0px;'><b>Property Type: </b> {{DecodePropertyType}}</p>
+               {{/DecodePropertyType}}
+               {{#DecodeLifeStyle}}
+               <p style='margin-bottom:0px;margin-top:0px;'><b>Life Style: </b> {{DecodeLifeStyle}}</p>
+               {{/DecodeLifeStyle}}               
+            </td>
+         </tr>
+         {{/listing}}   
+         <tr>
+            <td valign='top' colspan='2' style='font-weight:bold;padding-bottom:20px'>
+              All: {{allselected}}
+            </td>
+         </tr>
+         {{#advertising.0}}
+          <tr>
+            <td valign='top' align='left' width='200'  style='font-weight:bold;'>
+               Request Digital Advertising 
+            </td>
+            <td valign='top' width='480' align='left'>
+               {{#advertising}}{{.}}<br/>{{/advertising}}
+            </td>
+         </tr>
+         {{/advertising.0}}
+         {{#templates.0}}
+          <tr>
+            <td valign='top' align='left' width='200'  style='font-weight:bold;'>
+               Request Digital EBlast Templates
+            </td>
+            <td valign='top' width='480' align='left'>
+               {{#templates}}{{.}}</br>{{/templates}} 
+            </td>
+         </tr>
+         {{/templates.0}}
+         {{#copyforeblast}}
+          <tr>
+            <td valign='top' align='left' width='200'  style='font-weight:bold;'>
+               Request Digital EBlast Copy
+            </td>
+            <td valign='top' width='480' align='left'>
+               {{.}}
+            </td>
+         </tr>
+         {{/copyforeblast}}
+         {{#bookphotography.0}}
+          <tr>
+            <td valign='top' align='left' width='200'  style='font-weight:bold;'>
+               Book Photography
+            </td>
+            <td valign='top' width='480' align='left'>
+             {{#bookphotography}}{{.}} </br>{{/bookphotography}}
+            </td>
+         </tr>
+         {{/bookphotography.0}}  
+        {{#quicklistings.0}}
+          <tr>
+            <td valign='top' align='left' width='200'  style='font-weight:bold;'>
+               QuickListings
+            </td>
+            <td valign='top' width='480' align='left'>
+             {{#quicklistings}}{{.}}<br/>{{/quicklistings}}
+            </td>
+         </tr>
+         {{/quicklistings.0}}  
+         {{#postcard.0}}
+          <tr>
+            <td valign='top' align='left' width='200'  style='font-weight:bold;'>
+               PostCard
+            </td>
+            <td valign='top' width='480' align='left'>
+             {{#postcard}}{{.}}<br/>{{/postcard}}
+            </td>
+         </tr>
+         {{/postcard.0}}  
+      </tbody>
+   </table>
+"; 
 
                             string message =
                                 Nustache.Core.Render.StringToString(template, renderData);

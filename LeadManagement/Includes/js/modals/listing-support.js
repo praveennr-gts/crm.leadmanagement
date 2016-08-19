@@ -71,9 +71,9 @@
                 "advertising": advertising,
                 "quicklisting": quicklisting,
                 "postcard": formData["Request PostCard"] ? formData["Request PostCard"] : null,
-                "templates": templates.join(";"),
+                "templates": templates.length>0 ? templates.join(";"):null,
                 "copyforeblast": formData["Copy for EBlast"] || null,
-                "bookphotography": datetimes.join(";"),
+                "bookphotography": datetimes.length>0?datetimes.join(";") : null,
                 "IdMLS": data.listing["IdMLS"]
             });
             
@@ -105,10 +105,9 @@
         moveToStep: function (e) {
             var step = e ? $(e.currentTarget).data("step") : 1;
             if (step == 1) {
-
+                this.$el.find(".js-next").attr("disabled", true);
                 this.$el.find(".js-save-edit").addClass("js-next").removeClass("js-save-edit").html("Next");
                 this.$el.find(".js-back").attr("disabled", true);
-                this.$el.find(".js-next").attr("disabled", true);
                 this.$el.find(".wrapper-multiselect-detail > div").hide();
                 this.$el.find(".wrapper-multiselect").show();
                 $("body").trigger("listingsupport.navigate", [{ StepTitle: "Listing Support - Step 1: Select From Support Menu"}]);
