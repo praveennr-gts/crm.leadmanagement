@@ -2372,12 +2372,14 @@ namespace Gabriels.CRM.LeadManagement
                         #region Case UpdatedContact
 
                     case PageAction.UpdateContact:
-                        status = ContactController.UpdateContact(Parameters.GetInt("IdContact"),
+                        status = ContactController.UpdateContact(this.Token, 
+                                                                 Parameters.GetInt("IdContact"),
                                                                  Parameters.GetInt("IdContactGroup"),
                                                                  Parameters.GetString("Name"),
                                                                  Parameters.GetString("Email"),
                                                                  Parameters.GetString("Phone"),
                                                                  Parameters.GetString("ExtraInfo"),
+                                                                 Parameters.GetString("IdAgent"),
                                                                  Parameters.GetIntOrNull("IdEmailPreference"),
                                                                  Parameters.GetString("Tag"),
                                                                  Parameters.GetString("Active"));

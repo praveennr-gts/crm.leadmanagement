@@ -252,12 +252,14 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Update Contact
-        public static bool UpdateContact(int IdContact, 
+        public static bool UpdateContact(string AuthenticationToken, 
+                                            int IdContact, 
                                             int IdContactGroup, 
                                             string Name, 
                                             string Email, 
                                             string Phone, 
                                             string ExtraInfo,
+                                            string IdAgent,
                                             int? IdEmailPreference = null,
                                             string Tag=null, 
                                             string Active = null)
@@ -269,12 +271,14 @@ namespace Gabriels.CRM.LeadManagement
             }
             SqlParameter[] parameters = new SqlParameter[]
                                             {
+                                                new SqlParameter("@AuthenticationToken", AuthenticationToken),
                                                 new SqlParameter("@IdContactGroup", IdContactGroup),
                                                 new SqlParameter("@IdContact", IdContact),
                                                 new SqlParameter("@Name", Name),
                                                 new SqlParameter("@Email", Email),
                                                 new SqlParameter("@Phone", Phone),
                                                 new SqlParameter("@ExtraInfo", ExtraInfo),
+                                                new SqlParameter("@IdAgent", IdAgent),
                                                 new SqlParameter("@Tag", Tag),
                                                 new SqlParameter("@IdEmailPreference",IdEmailPreference),
                                                 new SqlParameter("@ACTIVE", String.IsNullOrEmpty(Active) ? null : Convert.ToBoolean(Active) ? "Y" : "N")
