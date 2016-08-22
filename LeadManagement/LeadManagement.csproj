@@ -51,22 +51,19 @@
       <HintPath>..\packages\AuthorizeNet.1.8.10\lib\AuthorizeNet.dll</HintPath>
       <Private>True</Private>
     </Reference>
-    <Reference Include="CsvHelper, Version=2.0.0.0, Culture=neutral, PublicKeyToken=8c4959082be5c823, processorArchitecture=MSIL">
+    <Reference Include="CsvHelper">
       <HintPath>..\packages\CsvHelper.2.16.0.0\lib\net40\CsvHelper.dll</HintPath>
-      <Private>True</Private>
     </Reference>
-    <Reference Include="log4net, Version=1.2.15.0, Culture=neutral, PublicKeyToken=669e0ddf0bb1aa2a, processorArchitecture=MSIL">
+    <Reference Include="log4net">
       <HintPath>..\packages\log4net.2.0.5\lib\net40-full\log4net.dll</HintPath>
-      <Private>True</Private>
     </Reference>
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="Newtonsoft.Json, Version=9.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
       <HintPath>..\packages\Newtonsoft.Json.9.0.1\lib\net40\Newtonsoft.Json.dll</HintPath>
-      <Private>True</Private>
     </Reference>
-    <Reference Include="Nustache.Core, Version=1.16.0.1, Culture=neutral, PublicKeyToken=efd6f3d8f76ecd9f, processorArchitecture=MSIL">
+    <Reference Include="Nustache.Core">
       <HintPath>..\packages\Nustache.1.16.0.1\lib\net20\Nustache.Core.dll</HintPath>
-      <Private>True</Private>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Data" />
@@ -218,6 +215,8 @@
     <Content Include="Includes\images\themes\017.jpg" />
     <Content Include="Includes\images\themes\018.jpg" />
     <Content Include="Includes\images\themes\019.jpg" />
+    <Content Include="Includes\images\themes\021.jpg" />
+    <Content Include="Includes\images\themes\022.jpg" />
     <Content Include="Includes\images\throbber.gif" />
     <Content Include="Includes\images\xcellerate.png" />
     <Content Include="Includes\index.html" />
@@ -619,6 +618,19 @@
     <Content Include="Includes\js\remote\browser.js" />
     <Content Include="Includes\js\remote\config.js" />
     <Content Include="Includes\js\remote\mobile.js" />
+    <Content Include="Includes\js\templates\231.js" />
+    <Content Include="Includes\js\templates\232.js" />
+    <Content Include="Includes\js\templates\233.js" />
+    <Content Include="Includes\js\templates\234.js" />
+    <Content Include="Includes\js\templates\235.js" />
+    <Content Include="Includes\js\templates\236.js" />
+    <Content Include="Includes\js\templates\components\002.txt" />
+    <Content Include="Includes\js\templates\components\231.txt" />
+    <Content Include="Includes\js\templates\components\232.txt" />
+    <Content Include="Includes\js\templates\components\233.txt" />
+    <Content Include="Includes\js\templates\components\234.txt" />
+    <Content Include="Includes\js\templates\components\235.txt" />
+    <Content Include="Includes\js\templates\components\236.txt" />
     <Content Include="Includes\js\views\rsvpdetailview.js" />
     <Content Include="Includes\js\views\rsvpmanagerview.js" />
     <Content Include="Includes\js\templates\000.js" />
@@ -1011,6 +1023,7 @@
     <Content Include="Includes\templates\themes\018.txt" />
     <Content Include="Includes\templates\themes\019.txt" />
     <Content Include="Includes\templates\themes\021.txt" />
+    <Content Include="Includes\templates\themes\022.txt" />
     <Content Include="Includes\templates\themes\components\js\section-006.js">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
