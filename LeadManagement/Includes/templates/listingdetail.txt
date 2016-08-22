@@ -60,12 +60,11 @@
                     </div>
                 {{/enableShowings}}
                 <div class="col-sm-2 action-nav-button">
-                    <a id="btn_generateBrochure">                      
-                        <span>Generate Brochure</span>
+                    <a id="btn_generateBrochure">
+                        <span>{{generateBrochureButtonAndTitleName}}</span>
                     </a>
                     <span class="triangle-button grey"><i class="icon-file"></i></span>
                 </div>
-                
                 {{#enablePropertyDomain}}
                 <div class="col-sm-2 action-nav-button">
                     <a href="javascript:void(0);" id="btn_propertyDomain">                      

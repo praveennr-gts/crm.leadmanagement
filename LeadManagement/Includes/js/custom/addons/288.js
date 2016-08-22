@@ -13,10 +13,7 @@
     dashboardview.init = function () {
         initWidgets($("#widgets"));
     };
-
-    listingdetailview.overrideGenerateBrochureButtonTitle = function () {
-        $("#btn_generateBrochure span").text("Property Marketing");
-    };
+    listingdetailview.generateBrochureButtonAndTitleName = "Property Marketing";
     listingdetailview.showUserNameAndPassword = function () {
         return (api.getPermissionGroup() == 800 || api.getPermissionGroup() == 1000);
     };

@@ -14,6 +14,12 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 me.trigger("googleInitComplete", options);
             });
 
+            /*sellers Report donut chart for print Window*/
+            require(["goog!visualization,1.1,{packages:[corechart]"], function () {
+                api.setViewCache("googlePieChart", google);
+                me.trigger("googleInitComplete", options);
+            }); 
+
             AddonManager.getAddon(options.view, options, function (addon) {
                 api.setViewCache("addon", addon);
                 api.setViewCache("idListing", options["id"]);
@@ -233,6 +239,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                     enableListingNotes: options.enableListingNotes,
                     enableListingSupport: api.getViewCache("enableListingSupport"),
                     enableShowings: options.enableShowings,
+                    generateBrochureButtonAndTitleName: api.getViewCache("addon").generateBrochureButtonAndTitleName != undefined ? api.getViewCache("addon").generateBrochureButtonAndTitleName : "Generate Brochure",
                     listingType: api.getViewCache("listingType"), wrappedTypeDisplay: function () {
                         return function (text, render) {
                             var type = render(text);
@@ -272,6 +279,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             $("#btn_listingSupport").parent().hide();
 
             api.getViewCache("addon").overrideGenerateBrochureButtonTitle();
+
             UIManager.formatView(this);
 
             $("body").on("change", "#Start", function () {
@@ -359,6 +367,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             "click #btn_addDeal": "addDeal",
             "click #btn_printShowing": "printShowings",
             "click #btn_printImpressions": "printImpressions",
+            "click #btn_sellersReport": "sellersReport",
             "click #btn_generateBrochure": "generateBrochure",
             "click #btn_propertyWebsite": "getPropertyWebsite",
             "click #btn_propertyDomain": "getPropertyDomain",
@@ -1172,6 +1181,9 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                         impressions[0]["DisplayDate"] = monthNames[date.getMonth()] + ", " + date.getFullYear();
                     }
 
+                     /*sellers Report chart Agent data*/
+                    var chartAgentDetail = api.getViewCache("agentContactInfoCustom");
+
                     var html = UIManager.getTemplate({
                         path: "misc/",
                         template: template,
@@ -1179,6 +1191,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                             Leads: listingLeadData,
                             LeadCount: leadCount,
                             Impressions: impressions,
+                            ChartAgentDetail: chartAgentDetail,
                             ChartModeOption: [{ mode: 2, icon: (mode == 2 ? "icon-check" : "icon-check-empty"), label: "Monthly View" },
                                  { mode: 3, icon: (mode == 3 ? "icon-check" : "icon-check-empty"), label: "Weekly View"}],
                             address: api.getViewCache("addressDisplay"),
@@ -1220,6 +1233,82 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 printWindow.document.write(html);
                 getListingImpressionsChart(printWindow.document.getElementById('ImpressionsChart'));
             });
+
+        },
+        sellersReport: function () {
+            var getSellersReportChart = $.proxy(this.getSellersReportChart, this);
+            this.getListingImpressionReportData(api.getViewCache("chartModeOption"), "sellersReport", function (html) {
+                var printSellersWindow = window.open("", 'sellersReport', "resizable=0, width=750, height=950, scrollbars=yes");
+                printSellersWindow.document.write(html);
+                printSellersWindow.addEventListener("resize", function(){
+                    printSellersWindow.resizeTo(750, 950);
+                });
+
+                getSellersReportChart(printSellersWindow);
+            });
+        },
+         getSellersReportChart: function (printWindow) {
+            var type = $("#chartType").val();
+            var chartData = api.getViewCache(type);
+
+            var chartContainerDonut = printWindow.document.getElementById('SellersReportChartArea');
+            var chartContainerArea = printWindow.document.getElementById('SellersReportChartArea1');
+            
+            console.log("chartData.."+JSON.stringify(chartData));
+
+            var google = api.getViewCache("googlePieChart");
+
+            var total = 0;
+            for (var kj = 0; kj < chartData.data.length; kj++) {
+                for (var k = 0; k < chartData.data[0].length; k++) {
+                    if(!isNaN(chartData.data[kj][k])){  
+                      total += parseInt(chartData.data[kj][k]);
+                    }
+                } 
+            }
+
+            var donutChartData = chartData.data;
+
+            for (var ik = 1; ik < chartData.data.length; ik++) {
+                var arrTotal = 0, perc = "";
+                for (var k = 0; k < chartData.data[1].length; k++) {
+                    if(!isNaN(parseInt(chartData.data[ik][k]))){  
+                      arrTotal += parseInt(chartData.data[ik][k]);
+
+                      perc =  (((parseInt(arrTotal) / total) * 100).toFixed(1)) + "%";
+                    }
+                } 
+                //donutChartData[ik][0] = (donutChartData[0][ik] != undefined) ? donutChartData[0][ik] + " - " + donutChartData[ik][0] + " (" + perc + ")" : donutChartData[ik][0] + " (" + perc + ")";
+                donutChartData[ik][0] = donutChartData[ik][0] + " (" + perc + ")";
+                donutChartData[ik][1] = arrTotal;
+            }   
+
+            var chartDataDonut = google.visualization.arrayToDataTable(donutChartData);
+            var chartDonut = new google.visualization.PieChart(chartContainerDonut);
+            var chartOptionsDonut = {
+              pieHole: 0.4,
+              width: 730,
+              legend: { position: 'bottom', textStyle: {color: 'black'}, maxLines: 2 },
+              titleTextStyle: { fontSize: 15, bold: true }
+            };
+            chartDonut.draw(chartDataDonut, chartOptionsDonut);
+
+            var chartDataArea = google.visualization.arrayToDataTable(chartData.data);
+            var chartArea = new google.visualization.AreaChart(chartContainerArea);
+            var chartOptionsArea = {
+              width: 730,
+              hAxis: {title: '',  titleTextStyle: {color: '#333'}},
+              vAxis: {minValue: 0},
+              legend: { position: 'bottom', textStyle: {color: 'black'}, maxLines: 2 },
+              titleTextStyle: { fontSize: 15, bold: true }
+            };
+            chartArea.draw(chartDataArea, chartOptionsArea);
+
+            printWindow.document.getElementById('chartTitle').innerHTML = chartData.options.chart.title;
+            printWindow.document.getElementById('chartSubTitle').innerHTML = chartData.options.chart.subtitle;
+            printWindow.document.getElementById('chartTitleCount').innerHTML = "Total Views: "+total;
+
+            $(".overlay").remove();
 
         },
         getListingImpressionsChart: function (container) {
@@ -1478,7 +1567,13 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
         generateBrochure: function (e) {
             this.appendRecordLookup();
             var documentData = $.proxy(this.getDocumentData, this);
-            generateBrochure.render(api.getViewCache("listingData"), api.getViewCache("agentContactInfo"), api.getViewCache("agentContactInfoCustom"), documentData(e));
+            var title = api.getViewCache("addon").generateBrochureButtonAndTitleName != undefined ? api.getViewCache("addon").generateBrochureButtonAndTitleName : "Generate Brochure";
+            generateBrochure.render(
+                title,
+                api.getViewCache("listingData"),
+                api.getViewCache("agentContactInfo"), 
+                api.getViewCache("agentContactInfoCustom"), 
+                documentData(e));
             return false;
         },
 

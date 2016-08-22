@@ -1,0 +1,195 @@
+{{=<% %>=}}
+<script type="text/mustache-template" id="html-base" class="js-template-remove">
+  <table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">
+    <tr>
+        <td>
+            <table bgcolor="#FFF" class="js-main-container" width="1124" height="1449" align="center" border="0" cellpadding="0" cellspacing="0">
+                {{{content1}}}
+                <tr class="js-content-section js-content-body">
+                    <td height="1180" style="padding: 25px 45px; vertical-align: top;">
+                        <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                            <tr>
+                                <td width="690" style="vertical-align:top;">
+                                    <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                                        <tr>
+                                            <td class="js-drop-zone js-big-image" height="414" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
+                                        </tr>
+                                         {{{content2}}}  
+                                        <tr>
+                                            <td valign="top" style="padding:10px 0px;">
+                                                <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                                                    {{{content4}}}
+                                                </table>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                                <td width="344" style="padding-left:20px; vertical-align:top;">
+                                    <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                                        <tr>
+                                            <td class="js-small-image" height="217" style="padding-bottom: 20px">
+                                                <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="100%" width="100%">
+                                                    <tr>
+                                                        <td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
+                                                    </tr>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="js-small-image" height="217" style="padding-bottom: 20px">
+                                                <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="100%" width="100%">
+                                                    <tr>
+                                                        <td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
+                                                    </tr>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="js-small-image" height="217" style="padding-bottom: 20px">
+                                                <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="100%" width="100%">
+                                                    <tr>
+                                                        <td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
+                                                    </tr>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="js-small-image" height="217" style="padding-bottom: 20px">
+                                                <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="100%" width="100%">
+                                                    <tr>
+                                                        <td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
+                                                    </tr>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="js-small-image" height="217">
+                                                <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="100%" width="100%">
+                                                    <tr>
+                                                        <td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
+                                                    </tr>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                {{{content3}}}  
+            </table>
+        </td>
+    </tr>
+</table>
+</script>
+
+<script type="text/mustache-template" id="headerlayout1" class="js-template-remove">
+    <tr class="js-header js-theme-modifier" height="135" modifier-type="background" bgcolor="#002B5E">
+        <td valign="middle" style="padding: 30px 55px;">
+            <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                <tr style="font-size:14px;">
+                    <td valign="middle" width="50%" height="100" align="{{align}}" style="border:none;color:#FFFFFF;">
+                        <img height="{{height}}" src="{{logo}}"/>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</script>
+
+<script type="text/mustache-template" id="textlayout1" class="js-template-remove">
+    {{#text1}}
+         <tr>
+            <td style="text-align:center; padding: 5px 0;"><span class="js-property-address" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 23px; font-weight: bold; color: #000;">{{{address}}}</span><span class="js-property-price" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 23px; font-weight: bold; color: #000;">{{{price}}}</span>
+            </td>
+        </tr>
+    {{/text1}}
+    {{#text0}}
+        <tr>
+            <td class="js-property-description js-edit-text edit-text" type="text" style="text-align:justify; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;">{{{text}}}</td>
+        </tr>
+    {{/text0}}
+    {{#text2}}
+        <tr>
+            <td style="padding-top:10px">
+                <table class="js-property-details js-edit-text edit-text" type="custom" width="100%" border="0" cellpadding="0" cellspacing="0" style="word-break: break-all">{{{text}}}</table>
+            </td>
+        </tr>
+    {{/text2}}
+</script>
+
+<script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
+    <tr class="js-agent">
+      {{#Agent1}}
+            <td valign="top" class="js-left-agent" width="50%" style="padding-left:10px; padding-top:10px;">
+                <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                    <tr>
+                        <td align="left" class="photo" valign="top" width="80" height="102" style="padding-right:10px;">
+                            <div width="80px" height="102px" style="background-image: url({{{AgentPhoto}}}); height: 102px; width: 80px; background-size: 80px 102px;"></div>
+                        </td>
+                        <td class="left" align="left" valign="top" width="auto" style="padding-left:6px">
+                            <div style="font-weight:bold; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 17px; color:#000;">LISTED BY</div>
+                            <div class="js-agent-name" style="font-weight:bold; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color:#000;">{{{AgentName}}}</div>
+                            {{#AgentTitle}}
+                             <div class="js-agent-title" style="font-size: 14px; color: #000; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; ">{{{AgentTitle}}}</div>
+                            {{/AgentTitle}}
+                            <div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;">{{{AgentPhonePrimary}}}</div>
+                            <div class="js-agent-email" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 14px; color: #000; word-break: break-word;">{{{AgentEmail}}}</div>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        {{/Agent1}}
+        {{#Agent2}}
+            <td valign="top" class="js-right-agent" width="50%" style="text-align:right;padding-top:10px; padding-right:125px" width="290">
+                <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                    <tr>
+                        <td align="right" valign="top" width="auto" style="padding-right:6px">
+                            <div style="font-weight:bold; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 17px; color:#000;">LISTED BY</div>
+                            <div class="js-agent-name" style="font-weight:bold; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color:#000;">{{{AgentName}}}</div>
+                            {{#AgentTitle}}
+                                <div class="js-agent-title" style="font-size: 14px; color: #000; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; ">{{{AgentTitle}}}</div>
+                            {{/AgentTitle}}    
+                            <div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;">{{{AgentPhonePrimary}}}</div>
+                            <div class="js-agent-email" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 14px; color: #000; word-break: break-word;">{{{AgentEmail}}}</div>
+                        </td>
+                        <td align="right" class="photo" valign="top" width="80" height="102" style="padding-right:40px;position:absolute">
+                         <div width="80px" height="102px" style="background-image: url({{{AgentPhoto}}}); height: 102px; width: 80px; background-size: 80px 102px;"></div>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        {{/Agent2}}   
+    </tr>
+</script>
+
+<script type="text/mustache-template" id="footerlayout1" class="js-template-remove">
+     <tr class="js-content-section js-content-footer js-theme-modifier" height="109" bgcolor="#002B5E" modifier-type="background">
+         {{#agent479}}
+            <td class="js-footer js-font-bottom" align="{{align}}" valign="top" style="padding: 20px 50px 25px; font-size:15px; text-align:{{{align}}}"> 
+                <div style="color:{{color}}; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 16px; font-weight:bold; padding-bottom:10px;">KAHALA OFFICE: 4211 Waialae Avenue, Suite 100 | Honolulu, HI 96816 | t 808.735.2411 | f 808.739.4411</div> 
+                <div style="padding-bottom:10px"> 
+                  <span style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 16px; color: #FFFFFF;">WEBSITE/EMAIL: <a style="color:{{color}}; text-decoration:none;" href="mailto:info@listsothebysrealty.com">info@listsothebysrealty.com</a> | <a href="www.listsothebysrealty.com" style="color: #FFFFFF; text-decoration:none;">www.listsothebysrealty.com</a> | Each Office is Independently Owned and Operated.</span>  
+                </div> 
+                <div class="js-font-small" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 13px; font-style: italic;color:{{color}};">The above information was gathered from sources deemed reliable but is not guaranteed by LIST Sotheby&#39;s International Realty or its agents. All square footage is approximate and may not match tax office records</div>  
+              </td>  
+         {{/agent479}}
+         {{^agent479}}
+            {{#agent514}}
+                <td class="js-footer js-font-bottom" align="{{align}}" valign="top" style="padding: 20px 20px 25px; font-size:15px; text-align: {{{align}}}"> 
+                  <div class="js-font-small" style="color:{{color}}; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 13px; font-style: italic;">
+                     <div style="margin:0;padding:0;width:100%!important;line-height:100%!important; "><table border="0" cellspacing="0" cellpadding="0" align="center" width="100%"><tbody><tr><td style="color:{{color}}; font-size: 10px; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif; padding: 20px;text-align:justify;word-spacing:1px;">&copy;2016 BHH Affiliates, LLC. Real Estate Brokerage Services are offered through the network member franchisees of BHH Affiliates, LLC. Most franchisees are independently owned and operated. Berkshire Hathaway HomeServices and the Berkshire Hathaway HomeServices symbol are registered service marks of HomeServices of America, Inc.&reg; Information not verified or guaranteed. If your property is currently listed with a Broker, this is not intended as a solicitation. Equal Housing Opportunity.<img style="height:7px; vertical-align:top; display:inline;padding-right: 5px;" idfile="4191" src="https://s3.amazonaws.com/gtsmedia/[31843626-3004-406e-afae-277afa95752c]equalHousing.gif" title="equalHousing.gif" height="7"/><img style="height:7px; vertical-align:top; display:inline;" idfile="4192" src="https://s3.amazonaws.com/gtsmedia/[686de13a-6cd1-47ff-a8ae-4a5048d3f972]Realtor_logo.png" title="Realtor_logo.png" height="7"/></td></tr></tbody></table></div>
+                   </div>  
+                </td> 
+            {{/agent514}} 
+            {{^agent514}}
+                <td class="js-footer js-font-bottom" align="{{align}}" valign="top" style="padding: 20px 20px 25px; font-size:15px; text-align: {{{align}}}"> 
+                  <div class="js-font-small" style="color:{{color}}; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 13px; font-style: italic;">The above information was gathered from sources deemed reliable but is not guaranteed by {{{brokerName}}} or its agents. All square footage is approximate and may not match tax office records. </div>  
+                </td> 
+            {{/agent514}}   
+        {{/agent479}}
+    </tr>      
+</script>
+
+<%={{ }}=%>

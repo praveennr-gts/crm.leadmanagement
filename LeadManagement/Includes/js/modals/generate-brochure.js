@@ -20,7 +20,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         });
     };
 
-    generateBrochure.render = function (listingData, agentData, agentDataCustom, edit) {
+    generateBrochure.render = function (title, listingData, agentData, agentDataCustom, edit) {
         var me = this;
 
         me.loadDefaultValues();
@@ -37,7 +37,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         var modal = UIManager.loadModal('modal-brochure',
             {
                 id: agentData.IdWebsite,
-                title: 'Generate Template',
+                title: title,
                 documentTypes: me.documentTypes,
                 steps: me.steps,
                 options: me.menu,
@@ -346,10 +346,20 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             templateWidth = parseInt(me.modal.find(".js-main-container:visible").attr("width"));
 
         if (isNaN(templateWidth) && me.StepOne.selectedDocumentType == 2) { templateWidth = 600 }; //if the document doesn't have a width defined we use a default of 600px
+        if(me.currentTemplateId != 220){
+                 console.log("..."+me.currentTemplateId);
         var scale = me.modal.find(".js-size-wrapper:visible").width() / templateWidth;
             scale = me.template.custompreview && me.Step.currentStep == 1 ? scale * me.template.pageperview : scale; //custom preview means we have for example 2 pages per view - we show 2 pages as a 4 page layout
-            scale = 'scale(' + scale + ')';
+            scale = 'scale(' + scale + ')';  
         mainTable.css({ "webkitTransform": scale, "MozTransform": scale, "msTransform": scale, "OTransform": scale, "transform": scale });
+    }else{
+              console.log("..."+me.currentTemplateId);
+        var scale = me.modal.find(".js-size-wrapper:visible").width() / templateWidth;
+            scale = me.template.custompreview && me.Step.currentStep == 1 ? scale * me.template.pageperview : scale; //custom preview means we have for example 2 pages per view - we show 2 pages as a 4 page layout
+            scale = 'scale(0.5783)';  
+        mainTable.css({ "webkitTransform": scale, "MozTransform": scale, "msTransform": scale, "OTransform": scale, "transform": scale });
+   
+    }
     };
 
     generateBrochure.wrap = function (element, pagination) {
@@ -391,6 +401,12 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                         "height": me.lastKnownHeight
                     });
                 };
+                if(me.currentTemplateId == 220){
+                     me.modal.find(".js-size-wrapper:visible").css({
+                        "width": "650px"
+                    });
+                }
+                
             }
         }).filter(function () { return this.complete; }).load();
     };
@@ -597,7 +613,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
             switch (layout) {
                 case "0":
-               if (me.currentTemplateId == "200" || me.currentTemplateId == "201" || me.currentTemplateId == "202" || me.currentTemplateId == "203" || me.currentTemplateId == "204" || me.currentTemplateId == "205"){ 
+               if (me.currentTemplateId == "200" || me.currentTemplateId == "201" || me.currentTemplateId == "202" || me.currentTemplateId == "203" || me.currentTemplateId == "204" || me.currentTemplateId == "205" || me.currentTemplateId == "001" || me.currentTemplateId == "006" || me.currentTemplateId == "008"){ 
                     name.show().css('font-weight','bold');
                     name.show().css('color','#666');
                     photo.show().removeClass("js-hidden-empty");
@@ -605,7 +621,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                 }
                     break;
                 case "1":
-                 if (me.currentTemplateId== "200" || me.currentTemplateId == "201" || me.currentTemplateId == "202" || me.currentTemplateId== "203" || me.currentTemplateId == "204" || me.currentTemplateId == "205"){ 
+                 if (me.currentTemplateId== "200" || me.currentTemplateId == "201" || me.currentTemplateId == "202" || me.currentTemplateId== "203" || me.currentTemplateId == "204" || me.currentTemplateId == "205" || me.currentTemplateId == "001" || me.currentTemplateId == "006" || me.currentTemplateId == "008"){ 
                     name.show().css('font-weight','bold');
                     name.show().css('color','#001F50');
                     photo.hide().addClass("js-hidden-empty");
@@ -1337,9 +1353,11 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             switch (layout) {
                 case "0":
                     title.before(logo);
+                    logo.attr("align", "left");
                     break;
                 case "1":
                     logo.before(title);
+                    logo.attr("align", "right");
                     break;
             }
         }
@@ -1761,7 +1779,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             me.modal.find(".js-template-remove").remove();
             //add new sections
             me.modal.find(".js-brochure-step[active='true']").append(Mustache.render(template));
-        }
+         }
     };
 
     generateBrochure.renderSection = function (el, id, options, type) {
