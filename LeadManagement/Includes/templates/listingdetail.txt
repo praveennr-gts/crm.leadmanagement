@@ -102,7 +102,7 @@
                     <a href="javascript:void(0);" id="btn_listingSupport">                      
                         <span>Listing Support</span>
                     </a>
-                    <span class="triangle-button green"><i class="icon-edit"></i></span>
+                    <span class="triangle-button blue"><i class="icon-tasks"></i></span>
                 </div>
 				{{/enableListingSupport}}
                 <div class="col-sm-2 action-nav-button">

@@ -87,7 +87,7 @@
                     { "data": "Bedroom", "width": "70px" },
                     { "data": "BathsFull", "width": "80px" },
                     { "data": "Category", "width": "100px" },
-                    { "data": null, "width": "100px" }
+                    { "data": null, "width": "120px" }
                 ],
                 "columnDefs": [
                     { "orderable": false, "targets": [1, 2, 8,9] },
@@ -181,7 +181,7 @@
                 contactInfo.push(aData.ContactEmail);
                 contactInfo.push(aData.ContactPhone);
                 $('td:eq(2)', nRow).html(contactInfo.join());
-                //TODO: ask Brian should we disable the details button if allowUpdate = false?
+
                 actionhtml = "<button class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + aData.IdListing + "'><i class='icon-book'></i></button>";
                 $('td:eq(3)', nRow).html(actionhtml);
                 $(nRow).find(".tip").tooltip("destroy").tooltip();
@@ -217,7 +217,7 @@
                     var title = allowUpdate ? "Edit" : "Details";
                     var icon = allowUpdate ? "icon-edit" : "icon-book";
 
-                    actionhtml = "<a href='" + detailUrl + "' class='tip btn btn-blue btn-listing-marketing' title='Marketing' data-id='" + idPocketListing + "'><i class='icon-bullhorn'></i></a> ";
+                    actionhtml = "<a href='" + detailUrl + "'><button class='tip btn btn-blue btn-listing-marketing' title='Marketing' data-id='" + idPocketListing + "'><i class='icon-bullhorn'></i></button></a>";
                     actionhtml += " <button class='tip btn btn-gold btn-listing-detail' title='" + title + "' data-id='" + aData.IdListing + "'><i class='" + icon + "'></i></button>";
 
                     $('td:eq(9)', nRow).html(actionhtml);
