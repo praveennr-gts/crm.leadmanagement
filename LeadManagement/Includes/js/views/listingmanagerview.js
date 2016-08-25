@@ -133,7 +133,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                     { "data": "Bedroom", "width": "70px" },
                     { "data": "BathsFull", "width": "80px" },
                     { "data": "DateNewSource", "width": "80px" },
-                    { "data": "CodeMarketStatus", "width": "150px" },
+                    { "data": "CodeMarketStatus", "width": "80px" },
                     { "data": null, "width": "70px" }
                 ],
                 "columnDefs": [
