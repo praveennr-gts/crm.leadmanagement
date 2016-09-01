@@ -72,7 +72,7 @@ namespace Gabriels.CRM.LeadManagement
                 return null;
             }
         }
-        public string GetString(string Key)
+        public string GetString(string Key, string DefaultValue = null)
         {
             try
             {
@@ -80,7 +80,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                return null;
+                return DefaultValue;
             }
         }
         public bool GetBool(string Key)

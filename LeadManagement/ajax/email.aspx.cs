@@ -149,11 +149,11 @@ namespace LeadManagement.Includes.ajax
                         }
                     }
                     PushDripCampaignQueue(
-                                ActionParameters.GetString("idcontacts"),
-                                ActionParameters.GetString("idstatusgroups"),
-                                ActionParameters.GetString("idgroups"),
-                                ActionParameters.GetString("idtaggroups"),
-                                ActionParameters.GetString("idleadtypegroups"),
+                               ActionParameters.GetString("idcontacts", ""),
+                                ActionParameters.GetString("idstatusgroups", ""),
+                                ActionParameters.GetString("idgroups", ""),
+                                ActionParameters.GetString("idtaggroups", ""),
+                                ActionParameters.GetString("idleadtypegroups", ""),
                                 auth_token,
                                 campaignId,
                                 activityComments,
