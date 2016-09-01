@@ -357,7 +357,9 @@
         viewCampaign: function (e) {
             var $target = $(e.currentTarget);
             var token = $target.data("token");
-            window.open('http://stmservice.crm.gabriels.net/viewInBrowser?accesstoken=' + token, '_blank');
+            api.getUtilityServiceContext({}, function (data) {
+                window.open(data.ServiceUrl + '/viewInBrowser?accesstoken=' + token, '_blank');
+            });
         },
         downloadCSV: function (e) {
             var $target = $(e.currentTarget);
