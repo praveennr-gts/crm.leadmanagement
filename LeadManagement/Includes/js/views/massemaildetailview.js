@@ -358,7 +358,7 @@
             var $target = $(e.currentTarget);
             var token = $target.data("token");
             api.getUtilityServiceContext({}, function (data) {
-                window.open(data.ServiceUrl + '/viewInBrowser?accesstoken=' + token, '_blank');
+                window.open(data.EmailServiceUrl + '/viewInBrowser?accesstoken=' + token, '_blank');
             });
         },
         downloadCSV: function (e) {
