@@ -22,7 +22,7 @@ namespace Gabriels.CRM.LeadManagement
         public char IsPrivate { get; set; }
         public char AllowUpdate { get; set; }
         public int IdEventType { get; set; }
-        public int IdContact { get; set; }
+        //public int IdContact { get; set; }
         public int IdEventStatus { get; set; }
         public string ListingTitle { get; set;  }
         public string IdListing { get; set; }
@@ -40,7 +40,7 @@ namespace Gabriels.CRM.LeadManagement
             IdCalendarEvent = Convert.ToInt32(Record["IdCalendarEvent"]);
             IdLead = Convert.ToInt32(Record["IdLead"]);
             LeadName = Convert.ToString(Record["LeadName"]);
-            IdContact = Convert.ToInt32(Record["IdContact"]);
+            //IdContact = Convert.ToInt32(Record["IdContact"]);
             IdEventType = Convert.ToInt32(Record["IdEventType"]);
             Title = Convert.ToString(Record["Title"]);
             Description = Convert.ToString(Record["Description"]);

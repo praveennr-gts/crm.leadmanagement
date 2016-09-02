@@ -2475,9 +2475,6 @@ namespace Gabriels.CRM.LeadManagement
                                                                             !Parameters.Exists("idlead")
                                                                                 ? -1
                                                                                 : Parameters.GetInt("idlead"),
-                                                                            !Parameters.Exists("idcontact")
-                                                                                ? -1
-                                                                                : Parameters.GetInt("idcontact"),
                                                                             UserType == UserType.Agent ? IdUser : null);
                         if (idRecurringEvent > 0)
                         {
@@ -2520,10 +2517,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                                 !Parameters.Exists("idlead")
                                                                                     ? -1
                                                                                     : Parameters.GetInt("idlead"),
-                                                                                !Parameters.Exists("idcontact")
-                                                                                    ? -1
-                                                                                    : Parameters.GetInt("idcontact"),
-                                                                                UserType == UserType.Agent ? IdUser : null,
+                                                                                 UserType == UserType.Agent ? IdUser : null,
                                                                                  Parameters.GetString("idlisting"));
                             if (idCalendarEvent > 0)
                             {
@@ -2560,8 +2554,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                             : "N")
                                                                      : null),
                                                                 Parameters.GetString("ideventtype"),
-                                                                Parameters.GetString("idlead"),
-                                                                Parameters.GetString("idcontact"));
+                                                                Parameters.GetString("idlead"));
 
                         return new ProcessActionResult
                                    {
@@ -2611,10 +2604,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                     : Parameters.GetInt("ideventtype"),
                                                                 !Parameters.Exists("idlead")
                                                                     ? -1
-                                                                    : Parameters.GetInt("idlead"),
-                                                                !Parameters.Exists("idcontact")
-                                                                    ? -1
-                                                                    : Parameters.GetInt("idcontact"));
+                                                                    : Parameters.GetInt("idlead"));
 
                         return new ProcessActionResult
                         {

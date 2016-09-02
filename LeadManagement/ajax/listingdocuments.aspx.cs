@@ -32,7 +32,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-                #region Delete
+                #region Delete, Add, Update
                 case PageAction.AddListingDocument:
                 case PageAction.UpdateListingDocument:
                 case PageAction.DeleteListingDocument:

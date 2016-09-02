@@ -20,8 +20,7 @@ namespace Gabriels.CRM.LeadManagement
                                         string EndDate,
                                         string IsAllDay,
                                         string IdEventType,
-                                        string IdLead, 
-                                        string IdContact)
+                                        string IdLead)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -34,7 +33,6 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@EndDate", EndDate),
                                                 new SqlParameter("@IsAllDay", IsAllDay),
                                                 new SqlParameter("@IdLead", IdLead ),
-                                                new SqlParameter("@IdContact", IdContact ),
                                                 new SqlParameter("@AuthenticationToken", AuthenticationToken)                                               
                                             };
 
@@ -66,7 +64,6 @@ namespace Gabriels.CRM.LeadManagement
                                     char IsAllDay ,
                                     int IdEventType = 10,
                                     int IdLead = -1, 
-                                    int IdContact = -1, 
                                     string IdAgent = null,
                                     string IdListing = null)
         {
@@ -84,7 +81,6 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@EndDate", EndDate),
                                                 new SqlParameter("@IsAllDay", IsAllDay),
                                                 new SqlParameter("@IdLead", IdLead ),
-                                                new SqlParameter("@IdContact", IdContact ),
                                                 new SqlParameter("@IdListing", IdListing )
                                                
                                             };
@@ -232,7 +228,6 @@ namespace Gabriels.CRM.LeadManagement
                                     string EndTime,
                                     int IdEventType = 10,
                                     int IdLead = -1,
-                                    int IdContact = -1,
                                     string IdAgent = null)
         {
             
@@ -253,8 +248,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@StartTime", StartTime),
                                                 new SqlParameter("@EndTime", EndTime),
                                                 new SqlParameter("@IdEventType", IdEventType),
-                                                new SqlParameter("@IdLead", IdLead),
-                                                new SqlParameter("@IdContact", IdContact)
+                                                new SqlParameter("@IdLead", IdLead)
                                             };
             try
             {
@@ -289,8 +283,7 @@ namespace Gabriels.CRM.LeadManagement
                                         string StartTime,
                                         string EndTime,
                                         int IdEventType = 10,
-                                        int IdLead = -1,
-                                        int IdContact = -1)
+                                        int IdLead = -1)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -309,7 +302,6 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@EndTime", EndTime),
                                                 new SqlParameter("@IsAllDay ", IsAllDay),
                                                 new SqlParameter("@IdLead", IdLead ),
-                                                new SqlParameter("@IdContact", IdContact ),
                                                 new SqlParameter("@AuthenticationToken", AuthenticationToken)                                               
                                             };
 
