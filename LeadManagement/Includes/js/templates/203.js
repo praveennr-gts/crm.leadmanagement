@@ -70,10 +70,7 @@ var template = {
       "subsections":[
          {
             "title":"layouts",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-activate-suboption", "type":"footer", "name":"logo centered"},
-               { "id":1, "active":false, "class":"js-activate-suboption", "type":"footer", "name":"logo left"}
-            ]
+            "layouts": false,
          }
       ]
    },
@@ -149,13 +146,19 @@ var template = {
 
 
         if (agentData.IdWebsite == 479) {
-          html =  '<td class="js-font-bottom" valign="top" style="padding:0; font-size:15px; text-align:center;">' +
-                  '<div style="padding: 5px 5px; background-color:#002349; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 11px;  width:100%; color:#FFF;">KAHALA OFFICE: 4211 Waialae Avenue, Suite 100 | Honolulu, HI 96816 | t 808.735.2411 | f 808.739.4411 | www.listsothebysrealty.com</div>' +
-                  '<div class="js-font-small" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 10px; background-color:#FFF; color: #000; text-align:center; padding: 10px 10px;"> Each Office is Independently Owned and Operated.The above information was gathered from sources deemed reliable but is not guaranteed by LIST Sotheby&#39;s International Realty or its agents. All square footage is approximate and may not match tax office records</div>' + 
-                '</td>';
-          el = main.find(".js-footer2");
-          el.replaceWith(html);
-        };
+        html = '<td>'+
+                '<table width="600" align="center" border="0" cellpadding="0" cellspacing="0" style="background:#012B5D"><tr>'+
+                '<td valign="center" style="padding:10px 0px;text-align:center"><img src="https://xcelerate-us.s3.amazonaws.com/logos/bright/listsir.png" width="200">'+
+                '</td>'+
+                '</tr><tr>'+
+                  '<td style="font-size: 9px;color: #ffffff;text-align:center">'+
+                  '<div>KAHALA OFFICE:42&nbsp;|&nbsp;|&nbsp;Waialae Avenue Suite 100&nbsp;|&nbsp;Honolulu. HI 96816&nbsp;| t 808.735.2411&nbsp;| f808.739.4411&nbsp;|&nbsp; <a href="www.listsothebysrealty.com" style="color:#ffffff;text-decoration:none">www.listsothebysrealty.com</a></div>'+
+                  '</td></tr><tr><td align="center" style="font-size: 9px;color: #ffffff; padding: 5px 4px;word-break: break-word;">'+
+                 '<div>Each Office is independently Owned and Operated.the above information was gathered from sources deemed releable but is not guaranted by LIST Sotheby&#39;s International Realty ot its agents. All square footage is approximate and may not match tax office records.</div></td></tr><tr><td>&nbsp;</td></tr></table></td>';
+
+        el = main.find(".js-footer-list");
+        el.replaceWith(html);
+    };
 
    },
    addAgentData : function (generateBrochure, layout) {
@@ -182,7 +185,7 @@ var template = {
         $($(".js-activate-suboption[element='agent']")[0]).parent().before('<li class="js-not-available" style="text-transform:lowercase">not available</li>');
       };
 
-  function generateAgentData(mainEl, data){
+      function generateAgentData(mainEl, data){
         // el = mainEl.find(".photo");
         // (data.AgentPhoto != '' && data.AgentPhoto != null) ? el.empty().attr("width", 100).html("<img src='" + me.generateImage(100, 130, data.AgentPhoto) + "'/>") : el.empty().attr("width", 0);
         el = mainEl.find($(".js-agent-photo"));
@@ -232,14 +235,18 @@ var template = {
    changeHeaderLayout : function (layout, documentType) {
         var title = $(".js-header-title:visible"),
             logo = $(".js-header-logo:visible");
-
+          console.clear();
+          console.log('layout',layout);
         switch (layout) {
             case "0":
                 logo.before(title);
+                logo.attr("align", "right");
                 title.attr("align", "left");
                 break;
             case "1":
-                title.before(logo).attr("align", "right");
+                title.before(logo);
+                logo.attr("align", "left");
+                title.attr("align", "right");
                 break;
         }
    },
@@ -264,15 +271,15 @@ var template = {
       '<tr>'+
         '<td>'+ 
           '<table class="js-main-container js-theme-modifier" align="center" bgcolor="#FFFFFF" border="0" cellspacing="0" cellpadding="0" width="600" style="background-color:#FFFFFF">'+
-              '<tr class="js-theme-modifier"  modifier-type="background">'+
+              '<tr >'+
                 '<td valign="top">' +
-                    '<table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color:#002349">' +
+                    '<table class="js-theme-modifier" modifier-type="background" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color:#002349">' +
                       '<tr>' +
                         '<td width="50%" class="js-header-title" align="left" style="border:none;margin:0; padding:10px; font-family: times new roman,times,serif; font-size: 20px; color:#FFF;">' +
                             '<div style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:22px;">PRICE REDUCTION</div>' +
                             '<div style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: #888; font-size: 15px;">Shown by Appointment Only</div>' +
                         '</td>' + 
-                        '<td width="50%" class="js-header-logo" style="border:none;margin: 0; padding: 10px;">' +
+                        '<td width="50%" class="js-header-logo" style="border:none;margin: 0; padding: 10px;" align="right">' +
                         '</td>' +
                       '</tr>' +
                     '</table>' +
@@ -390,8 +397,8 @@ var template = {
                 '</td>' +
               '</tr>' +
               '<tr>'+
-                '<td align="center" style="padding: 10px 0 0" valign="top">'+
-                  '<table align="center" class="js-theme-modifier" modifier-type="background" border="0" cellspacing="0" cellspacing="0" width="600" style="background:#002349;">'+
+                '<td align="center" class="js-footer-list" style="padding: 10px 0 0" valign="top">'+
+                  '<table align="center" class="js-theme-modifier" modifier-type="background" border="0" cellspacing="0" cellspacing="0" width="600">'+
                     '<tr>' + 
                       '<td style="border:none; padding:10px 0px">' + 
                         '<div style="font-size:15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:13px; color:#FFF;">'+

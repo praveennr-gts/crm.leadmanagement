@@ -1,5 +1,5 @@
 var template = {                   
-  "version": 1.2,                  //version 1.2
+  "version": 1.3,                  //version 1.2
   "documenttype":"flyer",          //specify document type (value: flyer or newsletter)
   "templayouts": { 
     "agent": 0,                    //this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
@@ -15,6 +15,7 @@ var template = {
   "hasLayoutsInComponentsFolder": true,
   "fonts": [{name: 'BentonSans-Book', file: 'BentonSans-Book.otf'}],
    //"wordsnumber":120, this was removed; some text sections have an attribute called "words" or the attribute is missing if the text has only one row and ellipsis
+  "supportForAgentCustomization": true,
   "sections":[
      {
         "active":true,
@@ -54,21 +55,26 @@ var template = {
            }
         ]
      },
-     {
+     {//agent
         "active":false,
         "subsections":[
            {
               "title":"layouts",
               "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"one agent"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"one agent simple"},
-                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"2 agents"},
-                 { "id":3, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"2 agents simple"},
-                 { "id":4, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"3 agents"},
-                 { "id":5, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"3 agents simple"}
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"one agent", "action":"layout"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"2 agents", "action":"layout"},
+                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"3 agents", "action":"layout"}
+              ]
+           },
+           {
+              "title":"content",
+              "layouts":[
+                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"complex", "action":"content"},
+                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"simple", "action":"content"}
               ]
            }
-        ]
+        ],
+        "name": "agent"
      },
      {
         "active":false,
@@ -102,21 +108,21 @@ var template = {
   changeTextLayout : function(layout, documentType, me) {
     var section = me.modal.find(".js-text:visible");
 
-    switch (layout) {
-      case "0":
+    switch (parseInt(layout)) {
+      case 0:
             var options = {
                text0:  {id: 2, text: me.getEditorText({id: 2, words: 120}), words: 120, wordsPerLine: 20 }
             }; 
             me.renderSection(section, "#textlayout1", options, "text");
       break;
-      case "1":
+      case 1:
             var options = {
                text1: {id: 2, text: me.getEditorText({id: 2, words: 70}), words: 70 , wordsPerLine: 12},
                text2: {id: 4, text: me.getEditorText({id: 4, words: 55}), words: 55 , wordsPerLine: 3 }
             };
             me.renderSection(section, "#textlayout2", options, "text");
       break;
-      case "2":
+      case 2:
             var options = {
                text0: {id: 5, text: me.getEditorText({id: 5, words: 120}), words: 140 , wordsPerLine: 5 }
             };
@@ -207,99 +213,94 @@ var template = {
       var agentData = (data != undefined) ? data : me.agentData;
       var main = $(".js-main-table:visible");
 
-      //Todo this for CLM-2036
-      el = main.find(".js-property-address1");
+      me.companyLogo(me.agentData, ".js-header-logo", "white", "400","90px");
+
+      var el = main.find(".js-property-address1");
       el.text(listingData.Address+ ', ' +listingData.AddrCity+ ', '+ listingData.AddrStateAbbr + ' '+listingData.AddrZip);
 
-
       me.template.addAgentData(me);
-      me.addCustomDetails(listingData);
-      me.companyLogo(me.agentData, ".js-header-logo", "white", "400","90px");
   },
   addAgentData : function (me) {
-    var section = me.modal.find(".js-agents:visible");
-    //use as default the listing agent data (if that is available)
-    //we should add options to let the user choose which agent info to select
-    var d = (me.agentDataCustom != undefined && me.agentDataCustom!= '') ? me.agentDataCustom : [me.agentData];
-    var n = (me.agentDataCustom != undefined && me.agentDataCustom!= '') ? d.length *2 : d.length, i;
+    var section = me.modal.find(".js-agents:visible"),
+        agentData = (me.agentDataCustom != undefined && me.agentDataCustom!= '') ? me.agentDataCustom : [me.agentData], //use as default the listing agent data (if that is available)
+        options = { 
+          "agent": me.template.agentOptions(me, agentData[0], true, 130, 145, 0, 400) 
+        };
 
-    var el = me.modal.find(".js-activate-suboption[element='agent']");
-    //based on the number of agents we hide the unavailable options
-    for (i = 0; i < el.length; i++){
-      if (i >= n){
-        $(el[i]).hide();
-      }
-    };
-
-    var options = {
-       sections: {left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail,
-                          image: (d[0].AgentPhoto == undefined || d[0].AgentPhoto == '') ? false : me.generateImage(130, 145, d[0].AgentPhoto, true), width: "100%" }, 
-                  right: false }
-    }; 
     me.renderSection(section, "#agentlayout1", options, "agent");
   },
-  changeAgentLayout : function (layout, documentType, me) {
-    var section = me.modal.find(".js-agents:visible");
-    var d = (me.agentDataCustom != undefined && me.agentDataCustom!= '') ? me.agentDataCustom : me.agentData;
-    switch (layout) {
-        case "0":
-          var options = {
-           sections: {left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail,
-                              image: me.generateImage(130, 145, d[0].AgentPhoto, true), width: "100%", container: 130 }, 
-                      right: false }
-          }; 
+ changeAgentLayout : function (layout, documentType, me, add, action, selectedAgentData, id, showShowingAgentText) { //selectedAgentData comes from the 'modal' used to edit agent data
+    var section = me.modal.find(".js-agents:visible"), options,
+        agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : me.agentData,
+        layout = parseInt(layout);
+
+    var showingAgent = function(){
+      showShowingAgentText ? 
+          $.extend(agentData[id], {'ShowingAgent': true}) :
+          $.extend(agentData[id], {'ShowingAgent': false});
+    };
+
+    if (action=="layout") me.selectedAgentLayout = layout; //move this inside changeAgentLayout after each template is update to v2
+    if (action=="content") me.selectedAgentContent = layout;
+
+    if (id != undefined){
+      if (selectedAgentData != undefined) {
+        $.extend(selectedAgentData, { 'AgentName': selectedAgentData.AgentNameFirst +' '+ selectedAgentData.AgentNameLast });
+        agentData[id] = selectedAgentData;
+      };
+      showingAgent();
+    };
+
+    var showImage = (parseInt(me.selectedAgentContent) == 0) ? true : false;
+    switch (parseInt(me.selectedAgentLayout)) {
+        case 0:
+          options = { 
+            "agent": me.template.agentOptions(me, agentData[0], showImage, 130, 145, 0, 400) 
+          };
           me.renderSection(section, "#agentlayout1", options, "agent");
         break;
-        case "1":
-          var options = {
-               sections: { left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail,
-                                   image: false, width: "100%"},
-                           right: false }
-          }; 
-          me.renderSection(section, "#agentlayout1", options, "agent");
-        break;
-        case "2":
-          var options = {
-               sections: { left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail, 
-                                  image: me.generateImage(130, 145, d[0].AgentPhoto, true), width: 532, container: 130},
-                           right: { name:  d[1].AgentName, phone: d[1].AgentPhonePrimary.replace(/\+1/g,""), title: d[1].AgentTitle, email: d[1].AgentEmail,
-                                  image: me.generateImage(130, 145, d[1].AgentPhoto, true), width: 532, container: 130}}
-          }; 
-          me.renderSection(section, "#agentlayout1", options, "agent");
-        break;
-        case "3":
-          var options = {
-               sections: { left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail,
-                                  image: false, width: 532},
-                           right: { name:  d[1].AgentName, phone: d[1].AgentPhonePrimary.replace(/\+1/g,""), title: d[1].AgentTitle, email: d[1].AgentEmail,
-                                  image: false, width: 532}}
-          }; 
-          me.renderSection(section, "#agentlayout1", options, "agent");
-        break;
-        case "4":
-          var options = {
-           sections: [{name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail,
-                       image: me.generateImage(95, 115, d[0].AgentPhoto, true), width: 355, container: 95},
-                      {name:  d[1].AgentName, phone: d[1].AgentPhonePrimary.replace(/\+1/g,""), title: d[1].AgentTitle, email: d[1].AgentEmail,
-                       image: me.generateImage(95, 115, d[1].AgentPhoto, true), width: 354, container: 95},
-                      {name:  d[2].AgentName, phone: d[2].AgentPhonePrimary.replace(/\+1/g,""), title: d[2].AgentTitle, email: d[2].AgentEmail,
-                       image: me.generateImage(95, 115, d[2].AgentPhoto, true), width: 355, container: 95}]
+        case 1:
+          options = {
+              left: { 
+                "agent": me.template.agentOptions(me, agentData[0], showImage, 130, 145, 0, 537) 
+              },
+              right: { 
+                "agent": me.template.agentOptions(me, agentData[1], showImage, 130, 145, 1, 537) 
+              }
           }; 
           me.renderSection(section, "#agentlayout2", options, "agent");
         break;
-        case "5":
-          var options = {
-           sections: { left: [{name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail,
-                              image: false, width: 355 },
-                             {name:  d[1].AgentName, phone: d[1].AgentPhonePrimary.replace(/\+1/g,""), title: d[1].AgentTitle, email: d[1].AgentEmail,
-                              image: false, width: 354},
-                             {name:  d[2].AgentName, phone: d[2].AgentPhonePrimary.replace(/\+1/g,""), title: d[2].AgentTitle, email: d[2].AgentEmail,
-                              image: false, width: 355}], 
-                       right: false }
+        case 2:
+          options = {
+            sections: [{
+              "agent": me.template.agentOptions(me, agentData[0], showImage, 115, 135, 0, 355)
+            },{
+              "agent": me.template.agentOptions(me, agentData[1], showImage, 115, 135, 1, 354)
+            },{
+              "agent": me.template.agentOptions(me, agentData[2], showImage, 115, 135, 2, 355)
+            }]
           }; 
-          me.renderSection(section, "#agentlayout1", options, "agent");
+          me.renderSection(section, "#agentlayout3", options, "agent");
         break;
     }
+    me.addAgentEditButtons();
+  },
+  agentOptions: function(me, agent, image, imageWidth, imageHeight, id, containerWidth){
+    modifier = function(agent){
+      return (agent == false) ? false : {
+        'id': id,
+        'showingAgent': (agent.ShowingAgent == undefined) ? false : agent.ShowingAgent,
+        'name' : agent.AgentName, 
+        'phone': agent.AgentPhonePrimary.replace(/\+1/g,""), 
+        'title': agent.AgentTitle, 
+        'email': agent.AgentEmail, 
+        'image': (agent.AgentPhoto == undefined || agent.AgentPhoto == '' || image == false) ? false : me.generateImage(imageWidth, imageHeight, agent.AgentPhoto, true, true),
+        'width': containerWidth,
+        'imageHeight': imageHeight,
+        'imageWidth': imageWidth
+      }
+    };
+    return modifier(agent);
   },
  "html": '<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
     '<tr>'+

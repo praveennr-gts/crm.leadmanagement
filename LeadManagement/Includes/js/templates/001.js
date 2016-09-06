@@ -167,7 +167,7 @@ var template = {
                 '<tr> <td class="js-agent-email" style="color: #002B5E; font-size: 16px;"></td></tr>' +
                 '</table> </td></tr></table> </td>' + 
                 '<td width="50%" style="padding: 20px 0; vertical-align:top">' + 
-                  '<table width="100%" border="0" cellspacing="0" cellpadding="0"> <tr> <td class="js-second-logo js-theme-modifier" modifier-type="text" style="padding:10px 0 10px 20px; color: #002B5E"></td></tr></table> </td></tr></table> </td></tr>' +
+                  '<table width="100%" border="0" cellspacing="0" cellpadding="0"> <tr> <td class="js-second-logo js-theme-modifier" modifier-type="text" style="padding:10px 14px; color: #002B5E"></td></tr></table> </td></tr></table> </td></tr>' +
             '</table>' +
           '</td>' +
           '</tr>' +

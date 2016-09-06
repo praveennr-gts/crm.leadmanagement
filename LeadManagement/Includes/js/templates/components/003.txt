@@ -1,0 +1,224 @@
+{{=<% %>=}}
+<script type="text/mustache-template" id="html-base" class="js-template-remove">
+    <table class="main-table js-main-table" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF"> 
+        <tr> 
+            <td> 
+                <table bgcolor="#FFF" class="js-main-container" width="1124" height="1840" align="center" border="0" cellpadding="0" cellspacing="0"> 
+                    {{{content1}}}
+                    <tr class="js-content-section js-content-body"> 
+                        <td style="padding: 20px 1%; vertical-align: top;"> 
+                            <table width="100%" border="0" cellpadding="0" cellspacing="0"> 
+                                <tr> 
+                                    <td width="100%" style="vertical-align:top;"> 
+                                        <table width="100%" border="0" cellpadding="0" cellspacing="0"> 
+                                            <td class="js-drop-zone js-big-image" height="800" bgcolor="#DDD" align="center" style="color:#999; font-size:19px;">
+                                                Drop image here
+                                            </td>
+                                            {{{content2}}}  
+                                        </table> 
+                                    </td> 
+                                </tr> 
+                            </table> 
+                        </td> 
+                    </tr> 
+                </table>
+            </td>
+        </tr>
+    </table>
+</script>
+
+<script type="text/mustache-template" id="headerlayout1" class="js-template-remove">
+    <tr class="js-header js-theme-modifier" height="135" modifier-type="background"> 
+        <td valign="middle" style="padding: 30px 55px 5px;"> 
+            <table width="100%" border="0" cellpadding="0" cellspacing="0"> 
+                <tr> 
+                    <td class="js-header-logo" valign="middle" align="{{align}}" style="border:none;color:#FFFFFF;">
+                     <img height="{{height}}" src="{{logo}}"/>
+                    </td> 
+                </tr> 
+            </table> 
+        </td> 
+    </tr> 
+</script>
+
+<script type="text/mustache-template" id="textlayout1" class="js-template-remove">
+    <tr class="js-text"> 
+        <td style="padding:60px 0;">  
+        <table width="100%" border="0" cellpadding="0" cellspacing="0">  
+            <tr>
+                <td width="100%" class="js-property-address" style="padding-bottom: 20px; font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 40px; color: #000; text-align: center;">
+                    {{#text3}}
+                        {{{text}}}
+                    {{/text3}}
+                </td>
+            </tr> 
+            <tr> 
+                <td> 
+                    <table width="100%" border="0" cellpadding="0" cellspacing="0">  
+                        <tr> 
+                            <td width="25%" style="padding:10px 20px 10px 0; font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; text-align: right; border-right:2px solid #000" valign="top"> 
+                                <table width="100%" border="0" cellpadding="0" cellspacing="0">  
+                                    <tr>  
+                                        <td align="right" style="font-size: 20px; color: #000;"> 
+                                            <table width="100%" border="0" cellpadding="0" cellspacing="0" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; text-align: right; font-size: 26px; color: #000;">
+                                                 {{#text2}}
+                                                    <tr>
+                                                        <td class="js-edit-text edit-text" type="custom"> 
+                                                          <div class="js-empty-this" style="text-align: right; width:100%">{{{text}}}</div> 
+                                                        </td> 
+                                                    </tr> 
+                                                    <tr> 
+                                                        <td> 
+                                                            <br><br> 
+                                                            <div class="js-type-selector" option="0" style="color: #FF0000; font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 40px; text-align:right;">In Contract</div> 
+                                                            <br><br> 
+                                                            <div class="js-property-price" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 45px; color: #000; ">{{{textPrice}}}</div>
+                                                            <br> 
+                                                            <div style="text-align: right; font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 17px; font-weight: 600; font-style: italic;color: #1D1B25;">Local Expertise. Global Exposure.</div> 
+                                                        </td> 
+                                                    </tr> 
+                                                {{/text2}}    
+                                            </table>  
+                                        </td>  
+                                    </tr> 
+                                </table>  
+                            </td>  
+                            <td width="64%" style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 23px; color: #000;" valign="top">  
+                                <table valign="top" width="100%" border="0" cellpadding="0" cellspacing="0" style="color: #000;">  
+                                    <tr>  
+                                        <td valign="top" height="520" style="padding:0 0 0 10px;"> 
+                                            <table width="100%" border="0" cellpadding="0" cellspacing="0"> 
+                                                <tr><br></tr> 
+                                                {{#text1}}
+                                                <tr>
+                                                    <td>
+                                                        <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                                                            <tr>
+                                                                <td valing="top" style="width: 100%; font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; text-align:left; font-size: 22px; line-height: 1.1; color: #000; padding:10px 0;">
+                                                                    <div class="js-new-edit" data-id="{{id}}" type="property-description" words="{{words}}" wpl="{{wordsPerLine}}">
+                                                                        <div class="js-edit-text edit-text" data-type="text">{{{text}}}
+                                                                            <div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                                {{/text1}}     
+                                            </table> 
+                                        </td> 
+                                    </tr> 
+                                    {{#agent}}
+                                     <tr class="js-agent">
+                                        <td width="100%" style="padding:0px 0px 0 10px; word-break: break-all;"> 
+                                            <table width="100%" cellspacing="0" cellpadding="0"> 
+                                                <tr> 
+                                                    {{#Agent1}} 
+                                                    <td width="50%"> 
+                                                        <table align="left" width="100%" border="0" cellpadding="0" cellspacing="0"> 
+                                                            <tr> 
+                                                                <td width="{{AgentPhotoWidth}}" align="left" valign="bottom">
+                                                                    <div width="{{AgentPhotoWidth}}px" height="{{AgentPhotoHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{AgentPhotoHeight}}px; width: {{AgentPhotoWidth}}px; background-size: {{AgentPhotoWidth}}px {{AgentPhotoHeight}}px;"></div>
+                                                                </td> 
+                                                                <td align="left" valign="bottom" style="text-align:left; padding:0 10px;"> 
+                                                                    <div style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 20px; color:#000;">{{{AgentName}}}</div> 
+                                                                    {{#AgentTitle}}
+                                                                    <div style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 20px; color:#000;">{{{AgentTitle}}}</div> 
+                                                                    {{/AgentTitle}}
+                                                                    <div style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color: #000;">{{{AgentPhonePrimary}}}</div> 
+                                                                    <div style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color: #000;"></div> 
+                                                                    <div style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 18px; color: #000; word-break: normal;">{{{AgentEmail}}}</div> 
+                                                                </td> 
+                                                            </tr> 
+                                                        </table> 
+                                                    </td> 
+                                                    {{/Agent1}}
+                                                    {{#Agent2}} 
+                                                    <td width="50%"> 
+                                                        <table align="left" width="100%" border="0" cellpadding="0" cellspacing="0"> 
+                                                            <tr> 
+                                                                <td align="left" valign="bottom" width="{{AgentPhotoWidth}}">
+                                                                    <div width="{{AgentPhotoWidth}}px" height="{{AgentPhotoHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{AgentPhotoHeight}}px; width: {{AgentPhotoWidth}}px; background-size: {{AgentPhotoWidth}}px {{AgentPhotoHeight}}px;"></div>
+                                                                </td> 
+                                                                <td align="left" valign="bottom" style="padding:0 10px;"> 
+                                                                    <div style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 20px; color:#000;">{{{AgentName}}}</div> 
+                                                                    {{#AgentTitle}}
+                                                                    <div style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 20px; color:#000;">{{{AgentTitle}}}</div> 
+                                                                    {{/AgentTitle}}
+                                                                    <div style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color: #000;">{{{AgentPhonePrimary}}}</div> 
+                                                                    <div style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color: #000;"></div> 
+                                                                    <div style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 18px; color: #000; word-break: normal;">{{{AgentEmail}}}</div> 
+                                                                </td> 
+                                                            </tr> 
+                                                        </table> 
+                                                    </td> 
+                                                    {{/Agent2}}
+                                                 </tr> 
+                                             </table> 
+                                        </td> 
+                                    </tr> 
+                                   {{/agent}}
+                                </table>  
+                            </td> 
+                        </tr> 
+                    </table> 
+                </td> 
+            </tr>  
+        </table> 
+        </td>  
+    </tr>  
+</script>
+
+<script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
+    <tr class="js-agent">
+        <td width="100%" style="padding:0px 0px 0 10px; word-break: break-all;"> 
+            <table width="100%" cellspacing="0" cellpadding="0"> 
+                <tr> 
+                    {{#Agent1}} 
+                    <td width="50%"> 
+                        <table align="left" width="100%" border="0" cellpadding="0" cellspacing="0"> 
+                            <tr> 
+                                <td width="{{AgentPhotoWidth}}" align="left" valign="bottom">
+                                    <div width="{{AgentPhotoWidth}}px" height="{{AgentPhotoHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{AgentPhotoHeight}}px; width: {{AgentPhotoWidth}}px; background-size: {{AgentPhotoWidth}}px {{AgentPhotoHeight}}px;"></div>
+                                </td> 
+                                <td align="left" valign="bottom" style="text-align:left; padding:0 10px;"> 
+                                    <div style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 20px; color:#000;">{{{AgentName}}}</div> 
+                                    {{#AgentTitle}}
+                                    <div style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 20px; color:#000;">{{{AgentTitle}}}</div> 
+                                    {{/AgentTitle}}
+                                    <div style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color: #000;">{{{AgentPhonePrimary}}}</div> 
+                                    <div style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color: #000;"></div> 
+                                    <div style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 18px; color: #000; word-break: normal;">{{{AgentEmail}}}</div> 
+                                </td> 
+                            </tr> 
+                        </table> 
+                    </td> 
+                    {{/Agent1}}
+                    {{#Agent2}} 
+                    <td width="50%"> 
+                        <table align="left" width="100%" border="0" cellpadding="0" cellspacing="0"> 
+                            <tr> 
+                                <td align="left" valign="bottom" width="{{AgentPhotoWidth}}">
+                                    <div width="{{AgentPhotoWidth}}px" height="{{AgentPhotoHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{AgentPhotoHeight}}px; width: {{AgentPhotoWidth}}px; background-size: {{AgentPhotoWidth}}px {{AgentPhotoHeight}}px;"></div>
+                                </td> 
+                                <td align="left" valign="bottom" style="padding:0 10px;"> 
+                                    <div style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 20px; color:#000;">{{{AgentName}}}</div> 
+                                    {{#AgentTitle}}
+                                    <div style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 20px; color:#000;">{{{AgentTitle}}}</div> 
+                                    {{/AgentTitle}}
+                                    <div style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color: #000;">{{{AgentPhonePrimary}}}</div> 
+                                    <div style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 22px; color: #000;"></div> 
+                                    <div style="font-family:&#39;Palatino Linotype&#39;,&#39;Book Antiqua&#39;,Palatino, serif; font-size: 18px; color: #000; word-break: normal;">{{{AgentEmail}}}</div> 
+                                </td> 
+                            </tr> 
+                        </table> 
+                    </td> 
+                    {{/Agent2}}
+                 </tr> 
+             </table> 
+        </td> 
+    </tr> 
+</script>
+<%={{ }}=%>

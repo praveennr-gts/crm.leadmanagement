@@ -13,7 +13,10 @@
                         
                     </ul>
                 </li>
-                <li class="toolbar-link">
+                <li class="toolbar-link" title="Sellers Report">
+                    <a href="javascript:void(0)" id="btn_sellersReport"><i class="icon-file-alt"></i></a>
+                </li>
+                <li class="toolbar-link" title="Print Listing Impression">
                     <a href="javascript:void(0)" id="btn_printImpressions"><i class="icon-print"></i></a>
                 </li>
             </ul>

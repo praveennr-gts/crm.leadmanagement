@@ -59,9 +59,7 @@
           </td>
       </tr>
     </script>
-<%={{ }}=%>
 
-{{=<% %>=}}
     <script type="text/mustache-template" id="imagelayout2" class="js-template-remove">
       <tr class="js-images">
           <td>
@@ -142,9 +140,7 @@
           </td>
       </tr>
     </script>
-<%={{ }}=%>
 
-{{=<% %>=}}
     <script type="text/mustache-template" id="textlayout1" class="js-template-remove">
         <tr class="js-text">
           <td width="100%">
@@ -164,9 +160,7 @@
           </td>
         </tr>
     </script>
-<%={{ }}=%>
 
-{{=<% %>=}}
     <script type="text/mustache-template" id="textlayout2" class="js-template-remove">
         <tr class="js-text">
           <td width="100%">
@@ -201,9 +195,7 @@
           </td>
         </tr>
     </script>
-<%={{ }}=%>
 
-{{=<% %>=}}
     <script type="text/mustache-template" id="textlayout3" class="js-template-remove">
         <tr class="js-text">
           <td width="100%">
@@ -229,9 +221,7 @@
           </td>
         </tr>
     </script>
-<%={{ }}=%>
 
-{{=<% %>=}}
     <script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
        <tr class="js-agents">
         <td width="100%" height="243" valign="bottom">
@@ -240,46 +230,29 @@
               <td valign="top" style="padding:10px 0;">
                 <table border="0" cellspacing="0" cellspacing="0" width="100%"> 
                   <tr>
-                    {{#sections}}
-                        {{#left}}
-                            <td width="{{width}}" valign="bottom" style="padding-right:10px;">
-                              <table border="0" cellspacing="0" cellspacing="0" width="100%">
-                                <tr>
-                                  {{#image}}
-                                      <td align="left" valign="top" class="photo" valign="top" style="padding-right:15px">
-                                        <div style="background-image: url({{image}}); background-size: 100%; width:120px; height: 145px; overflow:hidden;"></div>
-                                      </td>
-                                  {{/image}}
-                                  <td align="left" valign="bottom" width="auto">
-                                    <div style="word-break: break-word; color:#002B5E; font-size: 15pt; line-height: 18pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{name}}</div>
-                                    <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 14pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{phone}}</div>
-                                    <div style="word-break: break-word; color:#002B5E; font-size: 10pt; line-height: 14pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{title}}</div>
-                                    <div style="word-break: break-word; color: #333; font-size: 10pt; line-height: 11pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
-                                  </td>
-                               </tr>
-                              </table>
+                    {{#agent}}
+                      <td width="{{width}}" align="left" valign="bottom" style="padding-right:10px;">&nbsp;</td>
+                      <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="{{width}}" align="right" valign="bottom" style="padding-left:10px;">
+                        <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                          <tr>
+                            <td align="right" valign="bottom" width="auto">
+                              {{#showingAgent}}
+                              <div style="word-break: break-word; color:#000000; font-size: 16pt; line-height: 20pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Showing Agent:</div>
+                              {{/showingAgent}}
+                              <div style="word-break: break-word; color:#002B5E; font-size: 15pt; line-height: 18pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{name}}</div>
+                              <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 14pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{phone}}</div>
+                              <div style="word-break: break-word; color:#002B5E; font-size: 10pt; line-height: 14pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{title}}</div>
+                              <div style="word-break: break-word; color: #333; font-size: 10pt; line-height: 11pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
                             </td>
-                        {{/left}}
-                        {{#right}}
-                            <td width="{{width}}" valign="bottom" style="padding-left:10px;">
-                              <table border="0" cellspacing="0" cellspacing="0" width="100%">
-                                <tr>
-                                  <td align="right" valign="bottom" width="auto">
-                                    <div style="word-break: break-word; color:#002B5E; font-size: 15pt; line-height: 18pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{name}}</div>
-                                    <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 14pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{phone}}</div>
-                                    <div style="word-break: break-word; color:#002B5E; font-size: 10pt; line-height: 14pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{title}}</div>
-                                    <div style="word-break: break-word; color: #333; font-size: 10pt; line-height: 11pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
-                                  </td>
-                                  {{#image}}
-                                      <td align="right" valign="top" class="photo" valign="top" style="padding-left:15px">
-                                        <div style="background-image: url({{image}}); background-size: 100%; width:120px; height: 145px; overflow:hidden;"></div>
-                                      </td>
-                                  {{/image}}
-                                </tr>
-                              </table>
-                            </td>
-                        {{/right}}
-                    {{/sections}}
+                            {{#image}}
+                                <td align="right" valign="top" class="photo" valign="top" style="padding-left:15px">
+                                  <div style="background-image: url({{image}}); background-size: 100%; width:120px; height: 145px; overflow:hidden;"></div>
+                                </td>
+                            {{/image}}
+                          </tr>
+                        </table>
+                      </td>
+                    {{/agent}}
                   </tr>
                 </table>
               </td>
@@ -288,9 +261,7 @@
         </td>
       </tr>
     </script>
-<%={{ }}=%>
 
-{{=<% %>=}}
     <script type="text/mustache-template" id="agentlayout2" class="js-template-remove">
        <tr class="js-agents">
         <td width="100%" height="243" valign="bottom">
@@ -299,8 +270,74 @@
               <td valign="top" style="padding:10px 0;">
                 <table border="0" cellspacing="0" cellspacing="0" width="100%"> 
                   <tr>
+                    {{#left}}
+                      {{#agent}}
+                        <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="{{width}}" align="left" valign="bottom" style="padding-right:10px;">
+                          <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                            <tr>
+                              {{#image}}
+                                  <td align="left" valign="top" class="photo" valign="top" style="padding-right:15px">
+                                    <div style="background-image: url({{image}}); background-size: 100%; width:120px; height: 145px; overflow:hidden;"></div>
+                                  </td>
+                              {{/image}}
+                              <td align="left" valign="bottom" width="auto">
+                                {{#showingAgent}}
+                                <div style="word-break: break-word; color:#000000; font-size: 16pt; line-height: 20pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Showing Agent:</div>
+                                {{/showingAgent}}
+                                <div style="word-break: break-word; color:#002B5E; font-size: 15pt; line-height: 18pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{name}}</div>
+                                <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 14pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{phone}}</div>
+                                <div style="word-break: break-word; color:#002B5E; font-size: 10pt; line-height: 14pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{title}}</div>
+                                <div style="word-break: break-word; color: #333; font-size: 10pt; line-height: 11pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
+                              </td>
+                           </tr>
+                          </table>
+                        </td>
+                      {{/agent}}
+                    {{/left}}
+                    {{#right}}
+                      {{#agent}}
+                        <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="{{width}}" align="right" valign="bottom" style="padding-left:10px;">
+                          <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                            <tr>
+                              <td align="right" valign="bottom" width="auto">
+                                {{#showingAgent}}
+                                <div style="word-break: break-word; color:#000000; font-size: 16pt; line-height: 20pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Showing Agent:</div>
+                                {{/showingAgent}}
+                                <div style="word-break: break-word; color:#002B5E; font-size: 15pt; line-height: 18pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{name}}</div>
+                                <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 14pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{phone}}</div>
+                                <div style="word-break: break-word; color:#002B5E; font-size: 10pt; line-height: 14pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{title}}</div>
+                                <div style="word-break: break-word; color: #333; font-size: 10pt; line-height: 11pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
+                              </td>
+                              {{#image}}
+                                  <td align="right" valign="top" class="photo" valign="top" style="padding-left:15px">
+                                    <div style="background-image: url({{image}}); background-size: 100%; width:120px; height: 145px; overflow:hidden;"></div>
+                                  </td>
+                              {{/image}}
+                            </tr>
+                          </table>
+                        </td>
+                      {{/agent}}
+                    {{/right}}
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </script>
+
+    <script type="text/mustache-template" id="agentlayout3" class="js-template-remove">
+       <tr class="js-agents">
+        <td width="100%" height="243" valign="bottom">
+          <table border="0" cellpadding="0" cellspacing="0" width="100%">
+            <tr>
+              <td valign="top" style="padding:10px 0;">
+                <table border="0" cellspacing="0" cellspacing="0" width="100%"> 
+                  <tr>
                     {{#sections}}
-                        <td style="padding-right:10px;" width="{{width}}" valign="top">
+                      {{#agent}}
+                        <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" style="padding-right:10px;" width="{{width}}" valign="top">
                           <table border="0" cellspacing="0" cellspacing="0" width="100%">
                               {{#image}}
                               <tr>
@@ -311,6 +348,9 @@
                               {{/image}}
                               <tr>
                                 <td align="left" valign="bottom" width="auto">
+                                  {{#showingAgent}}
+                                  <div style="word-break: break-word; color:#000000; font-size: 16pt; line-height: 20pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Showing Agent:</div>
+                                  {{/showingAgent}}
                                   <div style="word-break: break-word; color:#002B5E; font-size: 15pt; line-height: 18pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{name}}</div>
                                   <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 14pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{phone}}</div>
                                   <div style="word-break: break-word; color:#002B5E; font-size: 10pt; line-height: 14pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{title}}</div>
@@ -320,6 +360,7 @@
                            </tr>
                           </table>
                         </td>
+                      {{/agent}}
                     {{/sections}}
                   </tr>
                 </table>
@@ -328,5 +369,29 @@
           </table>
         </td>
       </tr>
+    </script>
+
+    <script type="text/mustache-template" id="agent-window" class="js-template-remove">
+      <div class="js-editing-overlay editing-overlay">
+        <div class="edit-box" style="left:calc(50% - {{leftDistance}}px); top:calc(50% - {{topDistance}}px); width: {{windowWidth}}px; height: {{windowHeight}}px;">
+          <div>
+            <div class="editbox__header">"Showing Agent" text:</div>
+            <div class="editbox__radio">
+              <input type="radio" name="icheck" class="icheck js-hide-showingagent"/>
+              <label>Hide</label>
+              <input type="radio" name="icheck" class="icheck js-show-showingagent"/>
+              <label>Show</label>
+            </div>
+            <div class="editbox__header">Change Agent</div>
+            <div class="editbox__select js-agents-list">
+              <input type="hidden"/>
+            </div>
+          </div>
+          <div class="wrap-btn">
+            <button type="button" class="js-cancel-editing btn btn-default">Cancel</button>
+            <button type="button" class="js-done-editing btn btn-blue">Save</button>
+          </div>
+        </div>
+      </div>
     </script>
 <%={{ }}=%>

@@ -65,6 +65,17 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             me.bindEvents();
             me.selectDocumentType();
         }
+        var callback = function (result) {
+            var agents = $.extend(true, [], result);
+            var data = [];
+
+            for (var i = 0; i < agents.length; i++) {
+                data.push({ id: agents[i].IdAgent, text: agents[i].AgentNameFirst + ' ' + agents[i].AgentNameLast });
+            };
+            api.setViewCache("agents", agents);
+            api.setViewCache("agents-data", data);
+        }
+        api.getAgentsAllFields(callback);
         //}
     };
 
@@ -72,6 +83,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     generateBrochure.loadDefaultValues = function () {
         var me = this;
         var defaults = {
+            agentsArray: '',
             agentData: '',
             agentDataCustom: '',
             agentOptions : '',
@@ -83,6 +95,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             currentTemplateParams : '',
             edit: false,
             editTextButton: '<div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>',
+            agentEditButton: '<div class="js-agent-editingarea brochure__editagentcover"><a class="brochure__editagentbutton"><i class="icon-user"></i></a></div>',
             flyerContent: { agentDetail: '', propertyDetail: '', multipleEdits: '' }, // multipleEdits will have inside an array which will be used to store the value of the edited text; structure [{id: 0, data: "data"},{id: 1, data: "data"}] 
             imgTemp: '',  //store current dragged image
             itemDescription: '',
@@ -103,6 +116,8 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                      lineBreakToBr: /\r\n|\r|\n/g },   // used to replace line brakes with br tags when the text is added back the html template
             rotation: 0,
             steps: [{ value: "Select document type" }, { value: "Customize document" }, { value: "Print/Email document"}],
+            selectedAgentLayout: 0,
+            selectedAgentContent: 0,
             Step: { currentStep: 0 }, //set first step to 0 as default  
             StepOne: { currentDocument: 0, enableNext: false, selectedDocumentType: '' }, //enableNext is true if user can proceed to the next step
             StepTwo: { enableNext: false, visited: false }, //use this to load listing and agent data only once
@@ -346,20 +361,10 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             templateWidth = parseInt(me.modal.find(".js-main-container:visible").attr("width"));
 
         if (isNaN(templateWidth) && me.StepOne.selectedDocumentType == 2) { templateWidth = 600 }; //if the document doesn't have a width defined we use a default of 600px
-        if(me.currentTemplateId != 220){
-                 console.log("..."+me.currentTemplateId);
         var scale = me.modal.find(".js-size-wrapper:visible").width() / templateWidth;
             scale = me.template.custompreview && me.Step.currentStep == 1 ? scale * me.template.pageperview : scale; //custom preview means we have for example 2 pages per view - we show 2 pages as a 4 page layout
-            scale = 'scale(' + scale + ')';  
+            scale = 'scale(' + scale + ')';
         mainTable.css({ "webkitTransform": scale, "MozTransform": scale, "msTransform": scale, "OTransform": scale, "transform": scale });
-    }else{
-              console.log("..."+me.currentTemplateId);
-        var scale = me.modal.find(".js-size-wrapper:visible").width() / templateWidth;
-            scale = me.template.custompreview && me.Step.currentStep == 1 ? scale * me.template.pageperview : scale; //custom preview means we have for example 2 pages per view - we show 2 pages as a 4 page layout
-            scale = 'scale(0.5783)';  
-        mainTable.css({ "webkitTransform": scale, "MozTransform": scale, "msTransform": scale, "OTransform": scale, "transform": scale });
-   
-    }
     };
 
     generateBrochure.wrap = function (element, pagination) {
@@ -401,11 +406,6 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                         "height": me.lastKnownHeight
                     });
                 };
-                if(me.currentTemplateId == 220){
-                     me.modal.find(".js-size-wrapper:visible").css({
-                        "width": "650px"
-                    });
-                }
                 
             }
         }).filter(function () { return this.complete; }).load();
@@ -498,7 +498,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                     element = $(this).attr('element'),
                     action  = $(this).attr('action'),
                     suboptionActive = $(".js-document-suboption[active='true']");
-                if (me.template.version == 2) {
+                if (action != undefined) {
                     me.modifySource($(this), suboptionActive.find($('.js-activate-suboption[action="'+action+'"]')), "active");
                 } else {
                     me.modifySource($(this), suboptionActive.find($(".js-activate-suboption")), "active");
@@ -516,7 +516,8 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                                 break;
                             case "text":   me.template.changeTextLayout(layout, me);
                                 break;
-                            case "agent":  me.template.changeAgentLayout(layout, me, false, action) ;
+                            case "agent":  
+                                me.template.changeAgentLayout(layout, me, false, action);
                                 break;
                             case "footer": me.template.changeFooterLayout(layout, me);
                                 break;
@@ -669,7 +670,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             //add data for old type of templates
             if(!me.edit && me.template.version != 2){ me.template.addData != undefined ? me.template.addData(me, data) : me.addData()};
             //we need to store each editable text and limit it before we start editing 
-            if (me.template.version == 2 || me.template.version == 1.2) me.newTextEditor(me.modal.find(".js-main-table:visible .js-new-edit"));
+            if (me.template.version == 2 || me.template.version == 1.2 || me.template.version == 1.3) me.newTextEditor(me.modal.find(".js-main-table:visible .js-new-edit"));
             me.StepTwo.visited = true;
 
             if (me.edit) {
@@ -680,7 +681,8 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         };
 
         me.bindEditButtonEvent();
-        me.addEditTags();
+        me.addRemoveEditButtons();
+        me.addRemoveAgentEditButtons();
         me.documentPagination();
         me.calculateScale();
         me.wrap($(".js-main-table:visible")[0], false); //wrap template
@@ -889,15 +891,37 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         });
     };
 
-    generateBrochure.addEditTags = function (keep) {
-        var me = this;
-        var button = $(".js-button-edit");
+    generateBrochure.addRemoveEditButtons = function () {
+        var me = this,
+            textEditingArea = me.modal.find(".js-button-edit");
 
-        if (button.length == 0 && me.Step.currentStep == 1) {
-            $(".js-edit-text:visible").append(this.editTextButton);
+        if (me.Step.currentStep == 1 && textEditingArea.length == 0){
+            me.modal.find(".js-edit-text:visible").append(me.editTextButton);
         } else {
-            button.remove();
+            textEditingArea.remove();
         };
+    };
+
+    generateBrochure.addRemoveAgentEditButtons = function () {
+        var me = this;
+        me.addAgentEditButtons();
+        me.removeAgentEditButtons();
+    };
+
+    generateBrochure.addAgentEditButtons = function () {
+        var me = this,
+            agentEditingArea = me.modal.find(".js-agent-editingarea");
+        if (me.Step.currentStep == 1 && agentEditingArea.length == 0) {
+            me.modal.find(".js-edit-agent:visible").append(me.agentEditButton);
+        }
+    };
+
+    generateBrochure.removeAgentEditButtons = function () {
+        var me = this,
+            agentEditingArea = me.modal.find(".js-agent-editingarea");
+        if (me.Step.currentStep != 1) {
+            agentEditingArea.remove();
+        }
     };
 
     generateBrochure.addData = function () {
@@ -1560,7 +1584,8 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         };
         this.removeHidden();
         this.templateEmailSettings();
-        this.addEditTags();
+        this.addRemoveEditButtons();
+        this.addRemoveAgentEditButtons();
         this.generateTemplateContent();
         this.rotatePage();
     };
@@ -1619,20 +1644,24 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
     generateBrochure.generateImage = function (width, height, src, flyer, persist, target) {
         var url;
-        //flyer needs to have bigger images (2 x original size)
+
+        //flyers need to have bigger images (2 x original size)
         if (flyer) {
             width += width;
             height += height;
         };
 
-        if (persist)
-            url = 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=' + width + '&H=' + height + '&ImageUrl=' + src + '&Option=P';
-
         //floor plan case
         if (target != undefined && $(target).hasClass('js-floor-plan')) {
             url = decodeURIComponent(src);
         } else {
-            url = 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=' + width + '&H=' + height + '&ImageUrl=' + src + '&BestFit=true';
+            url = 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=' + width + '&H=' + height + '&ImageUrl=' + src;
+            if (persist) {
+                //redirect the request to the source image url if the cache image is not available
+                url += '&Option=P';
+            } else {
+                url += '&BestFit=true';
+            }
         }
 
         return url;
@@ -1804,6 +1833,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                 if (el != true) me.updateEditorCollection(options);
                 break;
             case "agent":
+                me.editAgentEditor(el);
                 break;
         }
     };
@@ -1844,6 +1874,68 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         //we return the shortened text or empty and we later add the text to the collection
         var o = this.getCollectionObject(options.id)
         return (o != undefined) ? this.limitWords(o.text, options.words) : ''; //limiting text based on number of words 
+    };
+
+    generateBrochure.editAgentEditor = function(el){
+        var me = this;
+        var el = me.modal.find(".js-edit-agent");
+
+        if (me.template.supportForAgentCustomization){
+            el.on('click', function(){
+                var closeWindow = function(){
+                    me.modal.find(".js-editing-overlay").remove();
+                };
+
+                var id = $(this).attr("agent-id"),
+                    showShowingAgentText = $(this).attr("showing-agent"),
+                    width = 340,
+                    height = 240,
+                    selectedAgentData = '',
+                    options = {
+                        "windowWidth": width,
+                        "windowHeight": height,
+                        "leftDistance": width/2,
+                        "topDistance": height/2
+                    },
+                    html = Mustache.render(me.modal.find('#agent-window').html(), options);
+
+                me.modal.find(".js-modal-content").append(html);
+
+                var showRadioButton = me.modal.find(".js-show-showingagent"),
+                    hideRadioButton = me.modal.find(".js-hide-showingagent");
+
+                me.modal.find('.icheck').iCheck({
+                    radioClass: 'iradio_flat-aero'
+                });
+
+                if (showShowingAgentText == "true"){
+                    showRadioButton.prop('checked', true);
+                } else {
+                    hideRadioButton.prop('checked', true);
+                };
+
+                me.modal.find('.icheck').iCheck('update');
+                me.modal.find(".js-agents-list > input").select2({ data: api.getViewCache("agents-data"), placeholder: "Current Agent" }).on('change', function () {
+                    var id = this.value, i,
+                        agents = api.getViewCache("agents");
+                        obj = agents.filter(function (obj) {
+                            return obj.IdAgent == id;
+                        }),
+                        selectedAgentData = obj[0];
+                });
+
+                me.modal.find('.js-cancel-editing').on('click', function () {
+                    closeWindow();
+                });
+
+                me.modal.find('.js-done-editing').on('click', function () {
+                    var showShowingAgentText = (showRadioButton.is(":checked")) ? true : false;
+                        selectedAgentData = (selectedAgentData == '') ? undefined : selectedAgentData;
+                    me.template.changeAgentLayout(me.selectedAgentLayout, null, me, false, "layout", selectedAgentData, id, showShowingAgentText);
+                    closeWindow();
+                })
+            });
+        }
     };
 
     generateBrochure.updateEditorCollection = function (options) {

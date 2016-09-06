@@ -19,11 +19,8 @@ var template = {
       "active":true,
       "subsections":[
          {
-            "title":"layouts",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-activate-suboption", "type":"header", "name":"logo right"},
-               { "id":1, "active":false, "class":"js-activate-suboption", "type":"header", "name":"logo left"}
-            ]
+             "title":"layouts",
+              "layouts":false
          }
       ]
    },
@@ -31,11 +28,8 @@ var template = {
       "active":false,
       "subsections":[
          {
-            "title":"layouts",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-activate-suboption", "type":"image", "name":"4 images"},
-               { "id":1, "active":false, "class":"js-activate-suboption", "type":"image", "name":"3 images"}
-            ]
+             "title":"layouts",
+              "layouts":false
          }
       ]
    },
@@ -43,11 +37,8 @@ var template = {
       "active":false,
       "subsections":[
          {
-            "title":"layouts",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-activate-suboption", "type":"text", "name":"wide", "wordsnumber":120},
-               { "id":1, "active":false, "class":"js-activate-suboption", "type":"text", "name":"narrow", "wordsnumber":75}
-            ]
+             "title":"layouts",
+              "layouts":false
          }
       ]
    },
@@ -81,11 +72,8 @@ var template = {
       "active":false,
       "subsections":[
          {
-            "title":"layouts",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-activate-suboption", "type":"footer", "name":"centered"},
-               { "id":1, "active":false, "class":"js-activate-suboption", "type":"footer", "name":"left aligned"}
-            ]
+             "title":"layouts",
+              "layouts":false
          }
       ]
    },
@@ -93,12 +81,8 @@ var template = {
       "active":false,
       "subsections":[
          {
-            "title":"layouts",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
-               { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
-               { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
-            ]
+             "title":"layouts",
+              "layouts":false
          }
       ]
    },
@@ -412,7 +396,7 @@ var template = {
                 /**---**/
              
                 ' <tr>'+
-                  '<td style="padding-left: 17px;position:absolute;">'+
+                  '<td width="100%" style="padding-left: 17px;position:absolute;">'+
                     '<table valign="top" width="100%" border="0" cellpadding="0" cellspacing="0">' +
                               '<tr>' +
                                             '<td valign="top" width="100%" >' +
@@ -426,7 +410,7 @@ var template = {
                                                           '</table>' +
                                                       '</td>' +
                                                       '<td class="js-font" align="left" style="padding-left:25px;" valign="top">' +
-                                                          '<div class="js-agent-name" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 19px; color:#000000;"></div>' +
+                                                          '<div class="js-agent-name" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 19px; color:#000000; width:100%"></div>' +
 
                                                            '<div class="js-agent-title js-hidden-empty" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 19px; color: #000000;display: none;"></div>' +
 
@@ -445,7 +429,7 @@ var template = {
                                                               '</tr>' +
                                                           '</table>' +
                                                       '</td>' +
-                                                      '<td class="js-font" align="left" style="padding-left:25px" valign="top">' +
+                                                      '<td width="100%" class="js-font" align="left" style="padding-left:25px" valign="top">' +
                                                           '<div class="js-agent-name" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 19px; color:#000000;"></div>' +
 
                                                            '<div class="js-agent-title js-hidden-empty" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 19px; color: #000000;display: none;"></div>' +

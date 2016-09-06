@@ -7,7 +7,7 @@ var template = {
   },
   "imageasbackground": true,
   "multipleagents": false, 
-  "wordsnumber": 120,              //for layouts with multiple agents (value: true or false)
+  "wordsnumber": 100,              //for layouts with multiple agents (value: true or false)
   "pdfsettings": {
     "page-height" : "5.63in",
     "page-width" : "8.63in",
@@ -20,10 +20,7 @@ var template = {
       "subsections":[
          {
             "title":"layouts",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-activate-suboption", "type":"header", "name":"logo right"},
-               { "id":1, "active":false, "class":"js-activate-suboption", "type":"header", "name":"logo left"}
-            ]
+            "layouts":false
          }
       ]
    },
@@ -32,10 +29,7 @@ var template = {
       "subsections":[
          {
             "title":"layouts",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-activate-suboption", "type":"image", "name":"4 images"},
-               { "id":1, "active":false, "class":"js-activate-suboption", "type":"image", "name":"3 images"}
-            ]
+            "layouts":false
          }
       ]
    },
@@ -44,10 +38,7 @@ var template = {
       "subsections":[
          {
             "title":"layouts",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-activate-suboption", "type":"text", "name":"wide", "wordsnumber":120 },
-               { "id":1, "active":false, "class":"js-activate-suboption", "type":"text", "name":"narrow", "wordsnumber":75 }
-            ]
+            "layouts":false
          }
       ]
    },
@@ -82,10 +73,7 @@ var template = {
       "subsections":[
          {
             "title":"layouts",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-activate-suboption", "type":"footer", "name":"centered"},
-               { "id":1, "active":false, "class":"js-activate-suboption", "type":"footer", "name":"left aligned"}
-            ]
+            "layouts":false
          }
       ]
    },
@@ -337,7 +325,7 @@ var template = {
                       
 
                   //right column
-                  '<td width="35%" height="369" style="padding-left:1.5%; vertical-align:top;">' +
+                  '<td width="35%" height="369" style="padding-left:0.6%; vertical-align:top;">' +
                     '<table width="100%" border="0" height="100%" cellpadding="0" cellspacing="0">' +
                       '<tr>' +
                         '<td class="js-small-image" height="50%" style="padding-bottom:1%">'+
@@ -444,9 +432,9 @@ var template = {
                 
                 /**---**/
              
-                ' <tr>'+
-                  '<td style="padding-left: 17px;position:absolute;">'+
-                     '<table valign="top" width="100%" border="0" cellpadding="0" cellspacing="0">' +
+                 ' <tr>'+
+                  '<td width="100%" style="padding-left: 17px;position:absolute;">'+
+                    '<table valign="top" width="100%" border="0" cellpadding="0" cellspacing="0">' +
                               '<tr>' +
                                             '<td valign="top" width="100%" >' +
                                               '<table class="js-left-agent" align="left" width="50%" border="0" cellpadding="0" cellspacing="0" >' +
@@ -458,7 +446,7 @@ var template = {
                                                               '</tr>' +
                                                           '</table>' +
                                                       '</td>' +
-                                                      '<td class="js-font" align="left" style="padding-left:25px;" valign="top">' +
+                                                      '<td class="js-font" align="left" valign="top">' +
                                                           '<div class="js-agent-name" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 19px; color:#000000;"></div>' +
 
                                                            '<div class="js-agent-title js-hidden-empty" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 19px; color: #000000;display: none;"></div>' +
@@ -471,14 +459,14 @@ var template = {
 
                                                '<table class="js-right-agent" align="left" width="50%" border="0" cellpadding="0" cellspacing="0">' +
                                                   '<tr>' +
-                                                      '<td width="36%" align="right">' +
+                                                      '<td width="20%" align="right">' +
                                                           '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
                                                               '<tr>' +
                                                                   '<td valign="top" class="js-agent-photo" align="right"></td>' +
                                                               '</tr>' +
                                                           '</table>' +
                                                       '</td>' +
-                                                      '<td class="js-font" align="left" style="padding-left:25px" valign="top">' +
+                                                      '<td class="js-font" align="left" valign="top">' +
                                                           '<div class="js-agent-name" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 19px; color:#000000;"></div>' +
 
                                                            '<div class="js-agent-title js-hidden-empty" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 19px; color: #000000;display: none;"></div>' +

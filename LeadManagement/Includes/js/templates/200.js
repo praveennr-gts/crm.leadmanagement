@@ -138,14 +138,17 @@ var template = {
         main.find($(".js-address-price")).html(text);
 
         //add property description
-        if (listingData.CommentsLong != '' && listingData.CommentsLong != null) {
-            var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, ""); // used to remove all html tags
-           // me.flyerContent.propertyDetail = data;
-            //main.find($(".js-property-description")).html('<div class="js-edit-text edit-text" data-type="text">' + me.limitWords(data, me.template.wordsnumber) + '</div>');
-           main.find($(".js-property-description")).text(me.limitWords(data, me.template.wordsnumber));
-        };
+         main.find($(".js-property-description")).html(listingData.CommentsLong);
+        
+        el = main.find(".js-property-description");
+          if (agentData.IdWebsite == 242) {
+            var data = listingData.CommentsAlternative.replace(/<\/?[^>]+(>|$)/g, ""); 
+                me.flyerContent.propertyDetail = data;
+                el.html(data); } 
 
         //adding footer logo
+         $(".js-footer:visible").html(listingData.AdvertiserName);
+        
         me.companyLogo(me.agentData, ".js-footer-logo", "white");
 
         $(".js-agent-content").on('click', function () {
@@ -185,19 +188,23 @@ var template = {
            main.find($(".js-header-title")).css("color","#666");
          }
 
-         if (agentData.IdWebsite == 525) {
-           main.find($(".js-footer")).css("color","#666");
-         }
 
-    if (agentData.IdWebsite == 479) {
-        html =  '<td class="js-font-bottom" valign="top" style="padding: 0; font-size:15px; text-align:center;">' +
-                '<div style="padding: 10px 5px; background-color:#002349; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 11px;  width:100%; color:#FFF;">KAHALA OFFICE: 4211 Waialae Avenue, Suite 100 | Honolulu, HI 96816 | t 808.735.2411 | f 808.739.4411 | www.listsothebysrealty.com</div>' +
-                '<div class="js-font-small" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 10px; background-color:#FFF; color: #000; text-align:center; padding: 10px 10px;"> Each Office is Independently Owned and Operated.The above information was gathered from sources deemed reliable but is not guaranteed by LIST Sotheby&#39;s International Realty or its agents. All square footage is approximate and may not match tax office records</div>' + 
-              '</td>';
-        el = main.find(".js-footer2");
+
+   if (agentData.IdWebsite == 479) {
+          html = '<td>'+
+                '<table width="600" align="center" border="0" cellpadding="0" cellspacing="0" style="background:#012B5D"><tr>'+
+                '<td valign="center" style="padding:10px 0px;text-align:center"><img src="https://xcelerate-us.s3.amazonaws.com/logos/bright/listsir.png" width="200">'+
+                '</td>'+
+                '</tr><tr>'+
+                  '<td style="font-size: 9px;color: #ffffff;text-align:center">'+
+                  '<div>KAHALA OFFICE:42&nbsp;|&nbsp;|&nbsp;Waialae Avenue Suite 100&nbsp;|&nbsp;Honolulu. HI 96816&nbsp;| t 808.735.2411&nbsp;| f808.739.4411&nbsp;|&nbsp;<a href="www.listsothebysrealty.com" style="style="color:#ffffff;text-decoration:none"">www.listsothebysrealty.com</a></div>'+
+                  '</td></tr><tr><td align="center" style="font-size: 9px;color: #ffffff; padding: 5px 4px;word-break: break-word;">'+
+                 '<div>Each Office is independently Owned and Operated.the above information was gathered from sources deemed releable but is not guaranted by LIST Sotheby&#39;s International Realty ot its agents. All square footage is approximate and may not match tax office records.</div></td></tr><tr><td>&nbsp;</td></tr></table></td>';
+
+        el = main.find(".js-footer-list");
         el.replaceWith(html);
     };
-    },
+   },
    "html": '<table class="js-main-table main-table" bgcolor="#FFFFFF" style="background-color:#FFF" border="0" cellpadding="0" cellspacing="0" width="100%">' + 
     '<tr>' + 
         '<td>' +
@@ -304,15 +311,23 @@ var template = {
                             '</tr>' +
                         '</table>' +
                     '</td>' +
-                '</tr>' +
-                '<tr class="js-theme-modifier" modifier-type="background" bgcolor="#002349" style="color:#FFFFFF;">' +
-                    '<td class="js-footer"  valign="top" style="padding: 10px; font-size:13px; text-align:center; font-family: times new roman,times,serif;"></td>' +
-                '</tr>' +
-                    
+                    '</tr>' + 
+               '<tr> <td style="padding: 10px 0 0" class="js-footer-list"> <div align="center"> <table class="js-theme-modifier" modifier-type="background" border="0" cellspacing="0" cellspacing="0" width="600" style="background:#002349;">'+
+              '<tr>' + 
+                '<td style="border:none; padding:10px 20px">' + 
+                  '<div style="font-size:15px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:13px; color:#FFF;">'+
+                    '<table border="0" cellspacing="0" cellspacing="0" width="100%">' + 
+                      '<tr>' +
+                        '<td width="100%" valign="top" align="center" class="js-footer-information js-footer" style="padding: 5px 0; text-align:center">'+
+                          '<div style="font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:11px; color:#FFF;"></div>' +
+                        '</td>' +
+                      '</tr>' +
+                    '</table>'+
+                  '</div>' +
+                '</td>' + 
+              '</tr>'+
             '</table>' +
         '</td>' +
     '</tr>' +
-
-
 '</table>'
 }

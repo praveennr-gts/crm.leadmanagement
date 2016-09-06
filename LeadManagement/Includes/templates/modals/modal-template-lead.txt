@@ -34,14 +34,6 @@
                         <div class="row">
                             <div class="col-lg-12">
                                 <div class="form-group">
-                                    <label>From:</label>
-                                    <input disabled type="text" value="{{agentName}}" name="agentName"/>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-lg-12">
-                                <div class="form-group">
                                     <label>CC:</label>
                                     <input type="text" placeholder="DefaultCC" name="defaultCC" />
                                 </div>

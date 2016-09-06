@@ -109,7 +109,7 @@ var template = {
         var main = $(".js-main-table:visible");
 
         //adding header logo
-        me.companyLogo(me.agentData, ".js-header-logo", "white");
+        me.companyLogo(me.agentData, ".js-header-logo", "white",250,null);
 
         //adding listing data
          el = main.find(".js-property-addrdisplay");
@@ -125,11 +125,17 @@ var template = {
         if (listingData.AdvertiserName != '' && el != undefined && listingData.AdvertiserName != null) {
             el.append(listingData.AdvertiserName.replace(/(&nbsp;|<([^>]+)>)/ig, ""));
         };
+        main.find($(".js-property-description")).html(listingData.CommentsLong);
+        
         el = main.find(".js-property-description");
-          if (listingData.CommentsLong != '' && listingData.CommentsLong != null) {
-            var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, ""); 
+          if (agentData.IdWebsite == 242) {
+            var data = listingData.CommentsAlternative.replace(/<\/?[^>]+(>|$)/g, ""); 
                 me.flyerContent.propertyDetail = data;
                 el.html(data); } 
+
+         if (agentData.IdWebsite == 525) {
+          main.find($(".js-address-price")).html(listingData.AddressDisplay +", Belize"+ '<br>' + text);
+         }
 
         //adding agent data
         me.addAgentData(agentData);
@@ -148,11 +154,17 @@ var template = {
         
 
     if (agentData.IdWebsite == 479) {
-        html =  '<td class="js-font-bottom" valign="top" style="padding: 0; font-size:15px; text-align:center;">' +
-                '<div style="padding: 10px 5px; background-color:#002349; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 11px;  width:100%; color:#FFF;">KAHALA OFFICE: 4211 Waialae Avenue, Suite 100 | Honolulu, HI 96816 | t 808.735.2411 | f 808.739.4411 | www.listsothebysrealty.com</div>' +
-                '<div class="js-font-small" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 10px; background-color:#FFF; color: #000; text-align:center; padding: 10px 10px;"> Each Office is Independently Owned and Operated.The above information was gathered from sources deemed reliable but is not guaranteed by LIST Sotheby&#39;s International Realty or its agents. All square footage is approximate and may not match tax office records</div>' + 
-              '</td>';
-        el = main.find(".js-footer2");
+        html = '<td>'+
+                '<table width="600" align="center" border="0" cellpadding="0" cellspacing="0" style="background:#012B5D"><tr>'+
+                '<td valign="center" style="padding:10px 0px;text-align:center"><img src="https://xcelerate-us.s3.amazonaws.com/logos/bright/listsir.png" width="200">'+
+                '</td>'+
+                '</tr><tr>'+
+                  '<td style="font-size: 9px;color: #ffffff;text-align:center">'+
+                  '<div>KAHALA OFFICE:42&nbsp;|&nbsp;|&nbsp;Waialae Avenue Suite 100&nbsp;|&nbsp;Honolulu. HI 96816&nbsp;| t 808.735.2411&nbsp;| f808.739.4411&nbsp;|&nbsp;<a href="www.listsothebysrealty.com" style="color:#ffffff;text-decoration:none">www.listsothebysrealty.com</a></div>'+
+                  '</td></tr><tr><td align="center" style="font-size: 9px;color: #ffffff; padding: 5px 4px;word-break: break-word;">'+
+                 '<div>Each Office is independently Owned and Operated.the above information was gathered from sources deemed releable but is not guaranted by LIST Sotheby&#39;s International Realty ot its agents. All square footage is approximate and may not match tax office records.</div></td></tr><tr><td>&nbsp;</td></tr></table></td>';
+
+        el = main.find(".js-footer-list");
         el.replaceWith(html);
     };
    },
@@ -193,7 +205,7 @@ var template = {
                     '<td>' +
                         '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
                             '<tr width="100%">' +
-                                '<td class="js-header-logo" style="border:none;margin: 0; padding: 10px; width:250px">' +
+                                '<td class="js-header-logo" style="border:none;margin: 5px; padding: 15px; width:290px;" align="left">' +
                                 '</td>' +
                                 '<td class="js-header-title" align="center" style="margin:0; padding:10px; width:310px; font-family: times new roman,times,serif; font-size: 20px; color:#FFF;">' +
                                     'NEW REAL ESTATE LISTING' +
@@ -233,7 +245,7 @@ var template = {
                                         '</tr>' +
                                     '</table>' +
                                 '</td>' +
-                                '<td class="js-agent-photo" width="80" align="right" height="102" valign="top" style="padding-right:10px"></td>' +
+                                '<td class="js-agent-photo" width="80" align="right" height="102" valign="top" style="padding-LEFT:10px"></td>' +
                               '</table>' +
                             '</div>' +
                           '</td>' +
@@ -270,32 +282,29 @@ var template = {
        '</td>' +
      '</tr>'+
 
-     '<tr> <td style="padding: 10px 0 0"> <div align="center"> <table class="js-theme-modifier" modifier-type="background" border="0" cellspacing="0" cellspacing="0" width="600" style="background:#002349;">'+
+     '<tr> <td style="padding: 10px 0 0" class="js-footer-list"> <div align="center"> <table class="js-theme-modifier" modifier-type="background" border="0" cellspacing="0" cellspacing="0" width="600" style="background:#002349;">'+
         '<tr>' + 
           '<td style="border:none; padding:10px 20px">' + 
             '<div style="font-size:15px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:13px; color:#FFF;">'+
               '<table border="0" cellspacing="0" cellspacing="0" width="100%">' + 
                 '<tr>' +
-                  '<td width="60%" valign="top" class="js-footer-information" style="padding: 5px 0">'+
+                  '<td width="60%" valign="middle" class="js-footer-information" style="padding: 5px 0">'+
                     '<div style="font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:11px; color:#FFF;" class="js-advertiser-name"></div>' +
                   '</td>' +
-                  '<td width="40%" valign="top" class="js-footer-logo js-theme-modifier" modifier-type="text" style="color: #002B5E; text-align:right"></td>' +
+                  '<td width="40%" valign="top" class="js-footer-logo" style="color: #002B5E; text-align:right"></td>' +
                 '</tr>' +
               '</table>'+
             '</div>' +
           '</td>' + 
         '</tr>'+
-
         '<tr>'+
-        '<td valign="top" bgcolor="#002349">' +
-            '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#FFF" width="100%">' +  
-                '<tr class="js-footer2" valign="middle" >' +
-
-                '</tr>' +
-            '</table>' +
-        '</td>' +
-    '</tr>'+
-    
+          '<td valign="top">' +
+              '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#FFF" width="100%">' +  
+                  '<tr class="js-footer2" valign="middle" >' +
+                  '</tr>' +
+              '</table>' +
+          '</td>' +
+        '</tr>'+
      '</table> </div></td>'+
      '</tr>'+
 

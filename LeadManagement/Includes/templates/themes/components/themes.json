@@ -1,33 +1,34 @@
 [{
-    "id": "001",
-    "privateGroup": "sir", 
-    "img": "../includes/images/themes/001.jpg",
-    "title": "Art & Home",
-    "description": "<b>Issue:</b> November 2015<br><b>Section:</b> header, main section with photo and description, two sub-sections and footer"
+    "id": "016",
+    "img": "../includes/images/themes/016.jpg",
+    "title": "Letterhead",
+    "description": "<b>Section:</b> header with logo, text and agent details",
+    "lead": true
 }, {
-    "id": "002",
-    "privateGroup": "sir",
-    "img": "../includes/images/themes/002.jpg",
-    "title": "Art & Home",
-    "description": "<b>Issue:</b> December 2015 - January 2016<br> <b>Section:</b> header, main section with photo and description, two sub-sections and footer"
+    "id": "017",
+    "img": "../includes/images/themes/017.jpg",
+    "title": "Holiday Greetings",
+    "description": "<b>Section:</b> header with logo, text and agent details",
+    "lead": true   
 }, {
-    "id": "003",
-    "privateGroup": "sir",
-    "img": "../includes/images/themes/003.jpg",
-    "title": "Art & Home",
-    "description": "<b>Issue:</b> February 2016 - March 2016<br><b>Section:</b> header, main section with photo and description, two sub-sections and footer"
+    "id": "018",
+    "img": "../includes/images/themes/018.jpg",
+    "title": "Newsletter",
+    "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+    "lead": true    
 }, {
-    "id": "004",
-    "privateGroup": "sir",
-    "img": "../includes/images/themes/004.jpg",
-    "title": "Art & Home",
-    "description": "<b>Issue:</b> April 2016<br><b>Section:</b> header, main section with photo and description, two sub-sections and footer"
+    "id": "019",
+    "privateID": "288",
+    "img": "../includes/images/themes/019.jpg",
+    "title": "PERPECTIVES Market Report",
+    "description": "<b>Section:</b> header with logo, text and agent details",
+    "lead": true
 }, {
-    "id": "005",
+    "id": "022",
     "privateGroup": "sir",
-    "img": "../includes/images/themes/005.jpg",
+    "img": "../includes/images/themes/022.jpg",
     "title": "Art & Home",
-    "description": "<b>Issue:</b> May, 2016 <br><b>Section:</b> header, main section with photo and description, two sub-sections and footer"
+    "description": "<b>Issue:</b> Summer, 2016 <br><b>Section:</b> header, main section with photo and description, two sub-sections and footer"
 }, {
     "id": "006",
     "privateID": "510",
@@ -89,31 +90,29 @@
     "title": "Market Report",
     "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer"
 }, {
-    "id": "016",
-    "img": "../includes/images/themes/016.jpg",
-    "title": "Letterhead",
-    "description": "<b>Section:</b> header with logo, text and agent details",
-    "lead": true
+    "id": "005",
+    "privateGroup": "sir",
+    "img": "../includes/images/themes/005.jpg",
+    "title": "Art & Home",
+    "description": "<b>Issue:</b> May, 2016 <br><b>Section:</b> header, main section with photo and description, two sub-sections and footer"
 }, {
-    "id": "017",
-    "img": "../includes/images/themes/017.jpg",
-    "title": "Holiday Greetings",
-    "description": "<b>Section:</b> header with logo, text and agent details",
-    "lead": true
+    "id": "004",
+    "privateGroup": "sir",
+    "img": "../includes/images/themes/004.jpg",
+    "title": "Art & Home",
+    "description": "<b>Issue:</b> April 2016<br><b>Section:</b> header, main section with photo and description, two sub-sections and footer"
 }, {
-    "id": "018",
-    "img": "../includes/images/themes/018.jpg",
-    "title": "Newsletter",
-    "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-    "lead": true
+   "id": "003",
+    "privateGroup": "sir",
+    "img": "../includes/images/themes/003.jpg",
+    "title": "Art & Home",
+    "description": "<b>Issue:</b> February 2016 - March 2016<br><b>Section:</b> header, main section with photo and description, two sub-sections and footer"
 },
-{
-    "id": "019",
-    "privateID": "288",
-    "img": "../includes/images/themes/019.jpg",
-    "title": "PERPECTIVES Market Report",
-    "description": "<b>Section:</b> header with logo, text and agent details",
-    "lead": true
+{   "id": "002",
+    "privateGroup": "sir",
+    "img": "../includes/images/themes/002.jpg",
+    "title": "Art & Home",
+    "description": "<b>Issue:</b> December 2015 - January 2016<br> <b>Section:</b> header, main section with photo and description, two sub-sections and footer"
 },
 {
     "id": "021",
@@ -123,10 +122,9 @@
     "description": "<b>Decription:</b> header with logo, text and agent details",
     "lead": true
 },{
-    "id": "022",
-    "privateGroup": "sir",
-    "img": "../includes/images/themes/022.jpg",
+    "id": "001",
+    "privateGroup": "sir", 
+    "img": "../includes/images/themes/001.jpg",
     "title": "Art & Home",
-    "description": "<b>Issue:</b> Summer, 2016 <br><b>Section:</b> header, main section with photo and description, two sub-sections and footer"
-
+    "description": "<b>Issue:</b> November 2015<br><b>Section:</b> header, main section with photo and description, two sub-sections and footer"
 }]

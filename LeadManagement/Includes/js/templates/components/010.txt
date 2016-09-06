@@ -1,0 +1,64 @@
+{{=<% %>=}}
+    <script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
+      <tr class="js-agents">
+        <td width="100%" height="102" valign="top" style="padding:10px 5px 20px 5px;">
+          <table border="0" cellpadding="0" cellspacing="0" width="100%">
+            <tr>
+              <td valign="top" style="padding:10px 0;">
+                <table border="0" cellspacing="0" cellspacing="0" width="100%"> 
+                  <tr>
+                    {{#agent}}
+                      <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="{{width}}" align="right" valign="bottom">
+                        <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                          <tr>
+                            <td align="left" valign="top" class="photo" valign="top" style="width:90px;">
+                              <div style="background-image: url({{image}}); background-size: 100%; width:80px; height: 102px; overflow:hidden;"></div>
+                            </td>
+                            <td align="left" valign="bottom" width="auto">
+                              {{#showingAgent}}
+                              <div style="word-break: break-word; color:#000000; font-size: 16pt; line-height: 20pt; font-family:sans-serif;">Showing Agent:</div>
+                              {{/showingAgent}}
+                              <div style="word-break: break-word; color:#002B5E; font-size: 15pt; line-height: 18pt; font-family:sans-serif;">{{name}}</div>
+                              <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 13pt; font-family:sans-serif;">{{phone}}</div>
+                              <div style="word-break: break-word; color:#002B5E; font-size: 10pt; line-height: 13pt; font-family:sans-serif;">{{email}}</div>
+                              {{#title}}
+                              <div style="word-break: break-word; color:#002B5E; font-size: 10pt; line-height: 13pt; font-family:sans-serif;">{{title}}</div>
+                              {{/title}}
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    {{/agent}}
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </script>
+
+    <script type="text/mustache-template" id="agent-window" class="js-template-remove">
+      <div class="js-editing-overlay editing-overlay">
+        <div class="edit-box" style="left:calc(50% - {{leftDistance}}px); top:calc(50% - {{topDistance}}px); width: {{windowWidth}}px; height: {{windowHeight}}px;">
+          <div>
+            <div class="editbox__header">"Showing Agent" text:</div>
+            <div class="editbox__radio">
+              <input type="radio" name="icheck" class="icheck js-hide-showingagent"/>
+              <label>Hide</label>
+              <input type="radio" name="icheck" class="icheck js-show-showingagent"/>
+              <label>Show</label>
+            </div>
+            <div class="editbox__header">Change Agent</div>
+            <div class="editbox__select js-agents-list">
+              <input type="hidden"/>
+            </div>
+          </div>
+          <div class="wrap-btn">
+            <button type="button" class="js-cancel-editing btn btn-default">Cancel</button>
+            <button type="button" class="js-done-editing btn btn-blue">Save</button>
+          </div>
+        </div>
+      </div>
+    </script>
+<%={{ }}=%>

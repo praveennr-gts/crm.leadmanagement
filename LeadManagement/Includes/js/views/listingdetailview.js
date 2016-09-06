@@ -1251,62 +1251,71 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             var type = $("#chartType").val();
             var chartData = api.getViewCache(type);
 
+            console.log("chartData.."+JSON.stringify(chartData));
+            /* Chart Containers */
             var chartContainerDonut = printWindow.document.getElementById('SellersReportChartArea');
             var chartContainerArea = printWindow.document.getElementById('SellersReportChartArea1');
             
-            console.log("chartData.."+JSON.stringify(chartData));
-
+            /* chart js initialization */
             var google = api.getViewCache("googlePieChart");
 
+            /* AreaChart */
+            var chartDataArea = google.visualization.arrayToDataTable(chartData.data);
+            var chartArea = new google.visualization.AreaChart(chartContainerArea);
+            var chartOptionsArea = {
+              isStacked: true,
+              width: 750,
+              chartArea: {  width: "83%" },
+              colors: ['#DC3912','#3366CC','#FF9900','#109618','#F2E2E2','#DD4477','#0099C6'],
+              hAxis: {title: '',  titleTextStyle: {color: '#333'}},
+              vAxis: {minValue: 0},
+              legend: { position: 'bottom', textStyle: {color: 'black'}, maxLines: 5 },
+              titleTextStyle: { fontSize: 15, bold: true }
+            };
+            chartArea.draw(chartDataArea, chartOptionsArea);
+
+            /* donutChart */
             var total = 0;
             for (var kj = 0; kj < chartData.data.length; kj++) {
                 for (var k = 0; k < chartData.data[0].length; k++) {
-                    if(!isNaN(chartData.data[kj][k])){  
+                    if(!isNaN(parseInt(chartData.data[kj][k]))){  
                       total += parseInt(chartData.data[kj][k]);
                     }
                 } 
             }
 
-            var donutChartData = chartData.data;
+            var count = 1, donutChartData = [], perc = "";
+            donutChartData.push([chartData.data[0][0], "value"]);
 
-            for (var ik = 1; ik < chartData.data.length; ik++) {
-                var arrTotal = 0, perc = "";
-                for (var k = 0; k < chartData.data[1].length; k++) {
-                    if(!isNaN(parseInt(chartData.data[ik][k]))){  
-                      arrTotal += parseInt(chartData.data[ik][k]);
-
-                      perc =  (((parseInt(arrTotal) / total) * 100).toFixed(1)) + "%";
-                    }
-                } 
-                //donutChartData[ik][0] = (donutChartData[0][ik] != undefined) ? donutChartData[0][ik] + " - " + donutChartData[ik][0] + " (" + perc + ")" : donutChartData[ik][0] + " (" + perc + ")";
-                donutChartData[ik][0] = donutChartData[ik][0] + " (" + perc + ")";
-                donutChartData[ik][1] = arrTotal;
-            }   
+            for (var ij = 1; ij < chartData.data[1].length; ij++) {
+              var subTotal = 0 ; 
+              for (var j = 1; j < chartData.data.length; j++) {
+                 if(!isNaN(parseInt(chartData.data[j][count]))){ 
+                    subTotal += chartData.data[j][count];
+                 }             
+              }
+              //perc = " (" + (((parseInt(subTotal) / total) * 100).toFixed(1)) + "%)";
+              donutChartData.push([chartData.data[0][ij] + perc , subTotal]);
+              count++;  
+            }
+            console.log(JSON.stringify(donutChartData));
 
             var chartDataDonut = google.visualization.arrayToDataTable(donutChartData);
             var chartDonut = new google.visualization.PieChart(chartContainerDonut);
             var chartOptionsDonut = {
               pieHole: 0.4,
-              width: 730,
-              legend: { position: 'bottom', textStyle: {color: 'black'}, maxLines: 2 },
+              width: 750,
+              chartArea: {  width: "95%" },
+              colors: ['#DC3912','#3366CC','#FF9900','#109618','#F2E2E2','#DD4477','#0099C6'],
+              legend: { position: 'bottom', textStyle: {color: 'black'}, maxLines: 5},
               titleTextStyle: { fontSize: 15, bold: true }
             };
             chartDonut.draw(chartDataDonut, chartOptionsDonut);
 
-            var chartDataArea = google.visualization.arrayToDataTable(chartData.data);
-            var chartArea = new google.visualization.AreaChart(chartContainerArea);
-            var chartOptionsArea = {
-              width: 730,
-              hAxis: {title: '',  titleTextStyle: {color: '#333'}},
-              vAxis: {minValue: 0},
-              legend: { position: 'bottom', textStyle: {color: 'black'}, maxLines: 2 },
-              titleTextStyle: { fontSize: 15, bold: true }
-            };
-            chartArea.draw(chartDataArea, chartOptionsArea);
-
+            /* Header text */
             printWindow.document.getElementById('chartTitle').innerHTML = chartData.options.chart.title;
             printWindow.document.getElementById('chartSubTitle').innerHTML = chartData.options.chart.subtitle;
-            printWindow.document.getElementById('chartTitleCount').innerHTML = "Total Views: "+total;
+            printWindow.document.getElementById('chartTitleCount').innerHTML = "Total Views: "+total.toLocaleString();
 
             $(".overlay").remove();
 

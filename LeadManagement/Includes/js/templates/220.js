@@ -198,24 +198,24 @@ var template = {
 
 
         el = main.find(".js-property-price");
-        if (listingData.Price != '' && listingData.Price != null) el.text(listingData.Price + 'FS').css('font-size','49px');
+        if (listingData.Price != '' && listingData.Price != null) el.text(listingData.Price + 'FS').css('font-size','24px');
 
         el = main.find(".mls");
-        (listingData.IdMLS != '' && listingData.IdMLS != null) ? el.text("MLS#: " + listingData.IdMLS).css('font-size','27px') : el.remove();
+        (listingData.IdMLS != '' && listingData.IdMLS != null) ? el.text("MLS#: " + listingData.IdMLS).css('font-size','18px') : el.remove();
 
         el = main.find(".js-property-bath");
-        if (listingData.BathsCombined != '' && listingData.BathsCombined != null) el.html(listingData.BathsCombined + '<br><span style="font-size:28px"> BATHS</span>');
+        if (listingData.BathsCombined != '' && listingData.BathsCombined != null) el.html(listingData.BathsCombined + '<br><span style="font-size:18px"> BATHS</span>');
 
         el = main.find(".js-property-bed");
-        if (listingData.Bedroom != '' && listingData.Bedroom != null) el.html(listingData.Bedroom + '<br><span style="font-size:28px"> BEDS</span>');
+        if (listingData.Bedroom != '' && listingData.Bedroom != null) el.html(listingData.Bedroom + '<br><span style="font-size:18px"> BEDS</span>');
 
         el = main.find(".sqft");
-        (listingData.SqFeetInteriorDisplay != '' && listingData.SqFeetInteriorDisplay != null)? el.html(listingData.SqFeetInteriorDisplay+' <br><span style="font-size:28px"> LIVING SQ FT</span>'): el.remove(); 
+        (listingData.SqFeetInteriorDisplay != '' && listingData.SqFeetInteriorDisplay != null)? el.html(listingData.SqFeetInteriorDisplay+' <br><span style="font-size:18px"> LIVING SQ FT</span>'): el.remove(); 
 
           el = main.find(".js-land-sqft");
           if (listingData.LotSizeDisplay < 1){
 
-          el.html(listingData.LotSizeDisplay * 43560+ '<br><span style="font-size:28px">  LAND SQ FT</span>' );
+          el.html(listingData.LotSizeDisplay * 43560+ '<br><span style="font-size:18px">  LAND SQ FT</span>' );
 
           }else{
 
@@ -345,46 +345,40 @@ var template = {
             $(".js-edit-box").remove();
         });
     },
-"html":'<table class="main-table js-main-table" style="font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif; background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">'+
+"html":'<table class="js-main-table main-table" style="font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif; background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">'+
    '<tr>'+
       '<td>'+
-         '<table bgcolor="#FFF" class="js-main-container" width="1124" style="font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;" align="center" border="0" cellpadding="0" cellspacing="0">'+
-            '<tr class="js-content-section js-theme-modifier" height="135" modifier-type="background" style="background:#012B5D">'+
-               '<td valign="middle">'+
+         '<table bgcolor="#FFF" class="js-main-container" width="650" style="font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;" align="center" border="0" cellpadding="0" cellspacing="0">'+
+            '<tr>'+
+              '<td>'+
+                '<table bgcolor="#FFF" width="650" style="font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;" align="center" border="0" cellpadding="0" cellspacing="0">'+
+                    '<tr class="js-content-section js-theme-modifier" modifier-type="background" style="background:#012B5D">'+
+               '<td style="padding:14px">'+
                   '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="background:#012B5D">'+
                      '<tr>'+
-                        '<td align="left" style="padding:25px;">'+
-                           '<p style="font-size:19px;color:#ffffff"><span style="font-size:50px;">Featured Property</span><br>Portlock Classic</p>'+
+                        '<td width="50%" align="left" style="font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;padding-left: 21px;">'+
+                           '<div style="font-size:13px;color:#ffffff"><span style="font-size:25px;">Featured Property</span><br>Portlock Classic</div>'+
                         '</td>'+
-                        '<td class="js-header-logo" align="right" align="center" width="500" height="90" style="border:none;color:#FFFFFF;padding-right:91px;"></td>'+
+                        '<td class="js-header-logo" align="left" align="center" width="270" height="50" style="border:none;color:#FFFFFF;display:block"></td>'+
                      '</tr>'+
                   '</table>'+
                '</td>'+
-            '</tr>'+
-            '<tr>'+
-               '<td>'+
-                  '<table width="100%" border="0" cellpadding="0" cellspacing="0" >'+
-                     '<tr>'+
-                        '<td>&nbsp;</td>'+
-                     '</tr>'+
-                  '</table>'+
-               '</td>'+
-            '</tr>'+
-            '<tr class="js-content-section js-content-body">'+
+                    '</tr>'+
+                    '<tr>'+
                '<td>'+
                   '<table  width="100%" border="0" cellpadding="0" cellspacing="0" style="ffont-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;">'+
                      '<tr>'+
                         '<td>'+
-                           '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="color:#A2ABB2;font-size:16pxfont-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;">'+
+                           '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="color:#A2ABB2;font-size:16px;font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;">'+
                               '<tr>'+
                                  '<td width="10%">&nbsp;</td>'+
                                  '<td>'+
-                                    '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="color:#A2ABB2;font-size:35px;">'+
+                                    '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="color:#A2ABB2;font-size:15px;font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;">'+
                                        '<tr>'+
-                                          '<td align="center" class="address" style="border-right:2px solid #A2ABB2;padding-right:12px;color:#A2ABB2;"></td>'+
-                                          '<td align="center" class="Neighborhood" style="border-right:2px solid #A2ABB2;padding-right:12px;color:#A2ABB2;"></td>'+
-                                          '<td align="center" class="city" style="border-right:2px solid #A2ABB2;padding-right:12px;color:#A2ABB2;"></td>'+
-                                          '<td align="center" class="state" style="border-right:2px solid #A2ABB2;padding-right:12px;color:#A2ABB2;"></td>'+
+                                          '<td width="25%" align="center" class="address" style="border-right:2px solid #A2ABB2;color:#A2ABB2;padding:5px 0px"></td>'+
+                                          '<td width="25%" align="center" class="Neighborhood" style="border-right:2px solid #A2ABB2;color:#A2ABB2;padding:5px 0px"></td>'+
+                                          '<td width="25%" align="center" class="city" style="border-right:2px solid #A2ABB2;color:#A2ABB2;padding:5px 0px"></td>'+
+                                          '<td width="25%" align="center" class="state" style="border-right:2px solid #A2ABB2;color:#A2ABB2;padding:5px 0px"></td>'+
                                        '</tr>'+
                                     '</table>'+
                                  '</td>'+
@@ -397,7 +391,7 @@ var template = {
                         '<td>'+
                            '<table width="100%" border="0" cellpadding="0" cellspacing="0" >'+
                               '<tr>'+
-                                 '<td>&nbsp;</td>'+
+                                 '<td align="center" class="js-drop-zone js-big-image" height="400" width="100%" style="background:#DDD;font-size:13px;color:#ffffff;display:block">Drop image here</td>'+
                               '</tr>'+
                            '</table>'+
                         '</td>'+
@@ -406,16 +400,7 @@ var template = {
                         '<td>'+
                            '<table width="100%" border="0" cellpadding="0" cellspacing="0" >'+
                               '<tr>'+
-                                 '<td align="center" class="js-drop-zone js-big-image" height="700" width="100%" style="background:#DDD;font-size:20px;color:#ffffff">Drop image here</td>'+
-                              '</tr>'+
-                           '</table>'+
-                        '</td>'+
-                     '</tr>'+
-                     '<tr>'+
-                        '<td>'+
-                           '<table width="100%" border="0" cellpadding="0" cellspacing="0" >'+
-                              '<tr>'+
-                                 '<td>&nbsp;</td>'+
+                                 '<td><div><span>&nbsp;</span></div></td>'+
                               '</tr>'+
                            '</table>'+
                         '</td>'+
@@ -426,12 +411,12 @@ var template = {
                               '<tr>'+
                                  '<td width="15%">&nbsp;</td>'+
                                  '<td>'+
-                                    '<table  width="100%" border="0" cellpadding="0" cellspacing="0" style="text-align:center;font-size:27px">'+
+                                    '<table  width="100%" border="0" cellpadding="0" cellspacing="0" style="text-align:center;font-size:18px">'+
                                        '<tr>'+
-                                          '<td align="center" class="js-property-bed" style="border-right:2px solid #A2ABB2;padding-right:12px;color:#A2ABB2;"></td>'+
-                                          '<td align="center" class="js-property-bath" style="border-right:2px solid #A2ABB2;padding-right:12px;color:#A2ABB2;"></td>'+
-                                          '<td align="center" class="sqft" style="border-right:2px solid #A2ABB2;padding-right:12px;color:#A2ABB2;"></td>'+
-                                          '<td align="center" class="js-land-sqft" style="border-right:2px solid #A2ABB2;padding-right:12px;color:#A2ABB2;"></td>'+
+                                          '<td align="center" class="js-property-bed" style="border-right:2px solid #A2ABB2;padding:0px 20px;color:#A2ABB2;"></td>'+
+                                          '<td align="center" class="js-property-bath" style="border-right:2px solid #A2ABB2;padding:0px 20px;color:#A2ABB2;"></td>'+
+                                          '<td align="center" class="sqft" style="border-right:2px solid #A2ABB2;padding:0px 20px;color:#A2ABB2;"></td>'+
+                                          '<td align="center" class="js-land-sqft" style="border-right:2px solid #A2ABB2;padding:0px 20px;color:#A2ABB2;"></td>'+
                                        '</tr>'+
                                     '</table>'+
                                  '</td>'+
@@ -444,14 +429,17 @@ var template = {
                         '<td>'+
                            '<table width="100%" border="0" cellpadding="0" cellspacing="0" >'+
                               '<tr>'+
-                                 '<td>&nbsp;</td>'+
+                                 '<td><div><span>&nbsp;</span></div></td>'+
+                              '</tr>'+
+                              '<tr>'+
+                                 '<td><div><span>&nbsp;</span></div></td>'+
                               '</tr>'+
                            '</table>'+
                         '</td>'+
                      '</tr>'+
                      '<tr>'+
                         '<td>'+
-                           '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="font-size:26px;font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;color:#A2ABB2;">'+
+                           '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="font-size:19px;font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;color:#A2ABB2;">'+
                               '<tr>'+
                                  '<td align="center" class="js-property-price"></td>'+
                               '</tr>'+
@@ -465,7 +453,7 @@ var template = {
                         '<td>'+
                            '<table width="100%" border="0" cellpadding="0" cellspacing="0" >'+
                               '<tr>'+
-                                 '<td>&nbsp;</td>'+
+                                 '<td><div><span>&nbsp;</span></div></td>'+
                               '</tr>'+
                            '</table>'+
                         '</td>'+
@@ -474,7 +462,7 @@ var template = {
                         '<td>'+
                            '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="text-align:center">'+
                               '<tr>'+
-                                 '<td align="center" class="js-property-description" style="font-size:22px;font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;"></td>'+
+                                 '<td align="center" class="js-property-description" style="font-size:13px;font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;"></td>'+
                               '</tr>'+
                            '</table>'+
                         '</td>'+
@@ -483,38 +471,29 @@ var template = {
                         '<td>'+
                            '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
                               '<tr>'+
-                                 '<td>&nbsp;</td>'+
+                                 '<td><div><span>&nbsp;</span></div></td>'+
                               '</tr>'+
                            '</table>'+
                         '</td>'+
                      '</tr>'+
                      '<tr>'+
                         '<td>'+
-                           '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
+                           '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="background:#ffffff;">'+
                               '<tr>'+
-                                 '<td class="js-small-image" width="49%">'+
-                                    '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="290" width="100%">'+
-                                       '<tr>'+
-                                          '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:20px;">Drop image here</td>'+
-                                       '</tr>'+
-                                    '</table>'+
-                                 '</td>'+
-                                 '<td class="js-small-image" width="49%">'+
-                                    '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="290" width="100%">'+
-                                       '<tr>'+
-                                          '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:20px;">Drop image here</td>'+
-                                       '</tr>'+
-                                    '</table>'+
-                                 '</td>'+
-                              '</tr>'+
-                           '</table>'+
-                        '</td>'+
-                     '</tr>'+
-                     '<tr>'+
-                        '<td>'+
-                           '<table width="100%" border="0" cellpadding="0" cellspacing="0" >'+
-                              '<tr>'+
-                                 '<td>&nbsp;</td>'+
+                                '<td height="200" width="50%" style="padding-right:2px">'+
+                                  '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
+                                    '<tr>'+
+                                      '<td align="center" class="js-drop-zone js-small-image" height="200" width="100%" style="background:#DDD;font-size:13px;color:#ffffff;display:block">Drop image here</td>'+
+                                    '</tr>'+
+                                  '</table>'+
+                                  '</td>'+                                
+                                '<td height="200" width="50%" style="padding-left:2px">'+
+                                  '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
+                                    '<tr>'+
+                                      '<td align="center" class="js-drop-zone js-small-image" height="200" width="100%" style="background:#DDD;font-size:13px;color:#ffffff;display:block">Drop image here</td>'+
+                                    '</tr>'+
+                                  '</table>'+
+                                  '</td>'+
                               '</tr>'+
                            '</table>'+
                         '</td>'+
@@ -523,13 +502,22 @@ var template = {
                         '<td>'+
                            '<table width="100%" border="0" cellpadding="0" cellspacing="0" >'+
                               '<tr>'+
-                                 '<td align="center" style="font-size:22px">'+
-                                    '<p style="font-size:20px"><b>Explore Communities:Hawaii Kai</b></p>'+
-                                    '<p style="text-align:center">Hawaii Kai is Consistently one of Honolulu&#39;s most preferref address. It is home to designer estates, marina and excutive residences, and luxury high-rise condominiums and townhouse.</p>'+
-                                    '<p style="text-align:center">Located on that island of Oahu, Hawaii Kai is the largest of several communities at the eastern end of the island the are was largely developed in the 1950s by Henry J.Kaiser who dreamt of crating a community where quality of life was reflected in every home and open space. Upscale and vibrant, Hawaii Kai includes the notable neighbothoods of mariners Ridge, Kalama valley,Queens Gate , Hahaione Valley, and the renowned Portlock.</p>'+
-                                    '<p style="text-align:center">Hawaii Kai&#39;s residents enjoy a peaceful quiet, yet energetic place, with wide waterways and gently curving roads the lead to awe-inspiring vistas. Homes are built around a series of lagoons and canals lined with rock walls, and the community also ectends back into the several valleys and up their majestic riders.</p>'+
-                                    '<p style="text-align:center">With its location on serene Maunalua Bay, activities such ad jet and water-skiling,boating, parasailing kayaking and fishing are plentiful. Some of Hawaii&#39;s most famous water spots are nearby: Hanauma Bay Nature Preserve, Halona Blowhole Lookout, Makapu&#39;s and Sandy Beach. There are also two golf courses. The valleys above Hawaii Kai invite hiking or a leisurely trek to the Koko Head Botanical Garden. Koko Head Crater offers magnificient views of surf breaks and the coastline  from its 646-foot summit as well as glimpses of the neighboring islands of Molokai and Lanai.</p>'+
-                                    '<p style="text-align:center">The Koko Marina Center, Hawaii Kai Shopping Center and Hawaii Kai Towne Center provide the Hawaii Kai community with unique eateries, entertainment, waterfront dining, quaint boutique, gifr shops, national chain stores, financial institution, and convenience stores.</p>'+
+                                 '<td><div><span>&nbsp;</span></div></td>'+
+                              '</tr>'+
+                           '</table>'+
+                        '</td>'+
+                     '</tr>'+
+                     '<tr>'+
+                        '<td>'+
+                           '<table width="100%" border="0" cellpadding="0" cellspacing="0" >'+
+                              '<tr>'+
+                                 '<td align="center" style="font-size:13px;font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;">'+
+                                    '<div style="font-size:20px"><b>Explore Communities:Hawaii Kai</b></div>'+
+                                    '<div style="text-align:center;font-size:13px">Hawaii Kai is Consistently one of Honolulu&#39;s most preferref address. It is home to designer estates, marina and excutive residences, and luxury high-rise condominiums and townhouse.</div>'+
+                                    '<div style="text-align:center">Located on that island of Oahu, Hawaii Kai is the largest of several communities at the eastern end of the island the are was largely developed in the 1950s by Henry J.Kaiser who dreamt of crating a community where quality of life was reflected in every home and open space. Upscale and vibrant, Hawaii Kai includes the notable neighbothoods of mariners Ridge, Kalama valley,Queens Gate , Hahaione Valley, and the renowned Portlock.</div>'+
+                                    '<div style="text-align:center">Hawaii Kai&#39;s residents enjoy a peaceful quiet, yet energetic place, with wide waterways and gently curving roads the lead to awe-inspiring vistas. Homes are built around a series of lagoons and canals lined with rock walls, and the community also ectends back into the several valleys and up their majestic riders.</div>'+
+                                    '<div style="text-align:center">With its location on serene Maunalua Bay, activities such ad jet and water-skiling,boating, parasailing kayaking and fishing are plentiful. Some of Hawaii&#39;s most famous water spots are nearby: Hanauma Bay Nature Preserve, Halona Blowhole Lookout, Makapu&#39;s and Sandy Beach. There are also two golf courses. The valleys above Hawaii Kai invite hiking or a leisurely trek to the Koko Head Botanical Garden. Koko Head Crater offers magnificient views of surf breaks and the coastline  from its 646-foot summit as well as glimpses of the neighboring islands of Molokai and Lanai.</div>'+
+                                    '<div style="text-align:center">The Koko Marina Center, Hawaii Kai Shopping Center and Hawaii Kai Towne Center provide the Hawaii Kai community with unique eateries, entertainment, waterfront dining, quaint boutique, gifr shops, national chain stores, financial institution, and convenience stores.</div>'+
                                  '</td>'+
                               '</tr>'+
                            '</table>'+
@@ -539,13 +527,13 @@ var template = {
                         '<td>'+
                            '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
                               '<tr>'+
-                                 '<td>&nbsp;</td>'+
+                                 '<td><div><span>&nbsp;</span></div></td>'+
                               '</tr>'+
                            '</table>'+
                         '</td>'+
                      '</tr>'+
                      '<tr>'+
-                        '<td valign="top" width="100%" style="word-break: break-all;background:#5A6770;">'+
+                        '<td valign="top" width="100%" style="word-break: break-all;background:#ffffff;">'+
                         '<table width="100%" cellpadding="0" cellspacing="0">'+
                           '<tr>'+
                           '<td width="50%" valign="top">'+
@@ -554,15 +542,15 @@ var template = {
                                  '<td align="left" valign="top" width="20%">'+
                                     '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
                                        '<tr>'+
-                                          '<td class="photo" align="left" valign="top" style="padding:0;"></td>'+
+                                          '<td class="photo" align="left" valign="top" style="padding:0px 10px;"></td>'+
                                        '</tr>'+
                                     '</table>'+
                                  '</td>'+
-                                 '<td class="js-font" align="left" style="text-align:left; padding:0 10px;color:#ffffff;font-size:22px" valign="bottom">'+
+                                 '<td class="js-font" align="left" style="text-align:left;color:#000000;font-size:12px;font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;" valign="bottom">'+
                                     '<div class="js-agent-name" ></div>'+
-                                    '<div class="js-agent-title js-hidden-empty" style="display: none;"></div>'+
+                                    '<div class="js-agent-title js-hidden-empty" style="display:none"></div>'+
                                     '<div class="js-agent-phoneM"></div>'+
-                                    '<div class="js-agent-email" style="color:#ffffff;text-decoration:none"></div>'+
+                                    '<div class="js-agent-email" style="text-decoration:none;font-size:11px"></div>'+
                                  '</td>'+
                               '</tr>'+
                            '</table>'+
@@ -570,16 +558,16 @@ var template = {
                            '<td width="50%" valign="top">'+
                            '<table valign="top" class="js-right-agent" style="padding-left:5px;" align="right" width="100%" border="0" cellpadding="0" cellspacing="0">'+
                               '<tr>'+
-                                 '<td class="js-font" align="right" style="padding:0 10px;color:#ffffff;font-size:22px" valign="bottom">'+
+                                 '<td class="js-font" align="right" style="padding:0 10px;color:#000000;font-size:12px;font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;" valign="bottom">'+
                                     '<div class="js-agent-name"></div>'+
-                                    '<div class="js-agent-title js-hidden-empty" style="display: none;"></div>'+
+                                    '<div class="js-agent-title js-hidden-empty" style="display:none"></div>'+
                                     '<div class="js-agent-phoneM"></div>'+
-                                    '<div class="js-agent-email" style="color:#ffffff;text-decoration:none"></div>'+
+                                    '<div class="js-agent-email" style="color:#000000;text-decoration:none;font-size:11px"></div>'+
                                  '</td>'+
                                  '<td align="left" valign="top">'+
                                     '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
                                        '<tr>'+
-                                          '<td class="photo" align="right" valign="top" style="padding:0;"></td>'+
+                                          '<td class="photo" align="right" valign="top" style="padding:0px 10px;"></td>'+
                                        '</tr>'+
                                     '</table>'+
                                  '</td>'+
@@ -590,23 +578,23 @@ var template = {
                      '</table>'+
                   '</td>'+
                '</tr>'+
-                     '<tr style="background:#5A6770;">'+
+                     '<tr style="background:#ffffff;">'+
                         '<td>'+
                            '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
                               '<tr>'+
-                                 '<td>&nbsp;</td>'+
+                                 '<td><div><span>&nbsp;</span></div></td>'+
                               '</tr>'+
                            '</table>'+
                         '</td>'+
                      '</tr>'+
                      '<tr>'+
-                        '<td>'+
+                        '<td class="js-footer-disclaimer">'+
                            '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="background:#012B5D">'+
                               '<tr>'+
-                                 '<td valign="center" class="js-header-logo" width="500" height="90" style="text-align:center;padding-top:10px"></td>'+
+                                 '<td valign="center" class="js-header-logo" width="200" height="43" style="text-align:center;padding-top:10px"></td>'+
                               '</tr>'+
                         '<tr>'+
-                           '<td class="js-footer-disclaimer">'+
+                           '<td>'+
                               '<table width="100%"  border="0" cellpadding="0" cellspacing="0">'+
                               '<tr>'+
                                  '<td>'+
@@ -628,17 +616,17 @@ var template = {
                                  '</td>'+
                               '</tr>'+
                               '<tr>'+
-                                 '<td style="font-size: 16px;color: #ffffff;text-align:center">'+
-                                    '<p>KAHALA OFFICE:42&nbsp;|&nbsp;|&nbsp;Waialae Avenue Suite 100&nbsp;|&nbsp;Honolulu. HI 96816&nbsp;| t 808.735.2411&nbsp;| f808.739.4411&nbsp;|&nbsp;<a href="www.listsothebysrealty.com" style="style="color:#ffffff;text-decoration:none"">www.listsothebysrealty.com</a></p>'+
+                                 '<td style="font-size: 9px;color: #ffffff;text-align:center">'+
+                                    '<div>KAHALA OFFICE:42&nbsp;|&nbsp;|&nbsp;Waialae Avenue Suite 100&nbsp;|&nbsp;Honolulu. HI 96816&nbsp;| t 808.735.2411&nbsp;| f808.739.4411&nbsp;|&nbsp;<a href="www.listsothebysrealty.com" style="color:#ffffff;text-decoration:none">www.listsothebysrealty.com</a></div>'+
                                  '</td>'+
                               '</tr>'+
                               '<tr>'+
-                                 '<td align="center" style="font-size: 16px;color: #ffffff;">'+
-                                    '<p>Each Office is independently Owned and Operated.the above information was gathered from sources deemed releable but is not guaranted by LIST Sotheby&#39;s International Realty ot its agents. All square footage is approximate and may not match tax office records.</p>'+
+                                 '<td align="center" style="font-size: 9px;color: #ffffff;">'+
+                                    '<div>Each Office is independently Owned and Operated.the above information was gathered from sources deemed releable but is not guaranted by LIST Sotheby&#39;s International Realty ot its agents. All square footage is approximate and may not match tax office records.</div>'+
                                  '</td>'+
                               '</tr>'+
                               '<tr>'+
-                                 '<td>&nbsp;</td>'+
+                                 '<td><div><span>&nbsp;</span></div></td>'+
                               '</tr>'+
                            '</table>'+
                         '</td>'+
@@ -648,8 +636,11 @@ var template = {
                      '</tr>'+
                   '</table>'+
                '</td>'+
+                    '</tr>'+
+                '</table>'+
+              '</td>'+
             '</tr>'+
-         '</table>'+
+          '</table>'+
       '</td>'+
    '</tr>'+
 '</table>'
