@@ -150,58 +150,57 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
 
         },
         testZillowConnect: function () {
-            var contact =
-                        { "Message":
-                            {
-                                "Source": "zillow",
-                                "ContactMessage": {
-                                    "ContactInfo": {
-                                        "Test": true,
-                                        "PartnerAgentIdentifier": "pmvyusdakd33.1.zillow.1kxddu9@leads.easyfeeds.com",
+
+
+            var contact = { "Message":
+                { "Source": "zillow",
+                    "ContactMessage":
+                        { "ContactInfo": { "PartnerAgentIdentifier": "adrian.schmidt@sothebysrealty.com",
                                         "ZillowAgentID": "X1-ZUz1ci9bfrn5zd_at3ii",
                                         "ZillowAgentProfileURL": "",
                                         "ClientGUID": "0",
-                                        "ContactName": "monica roquitte",
-                                        "ContactPhone": "(917) 620-4856",
-                                        "ContactEmail": "mr2468@gmail.com",
+                                        "ContactName": "irina test",
+                                        "ContactPhone": "(451) 456-7799",
+                                        "ContactEmail": "irina.testonemore@yahoo.com",
                                         "ContactMessage": "My housing needs have recently changed and I am actively looking for a new place to live.",
-                                        "ContactDateTime": "2016-05-13T12:00:21.326-07:00",
-                                        "Brokerage": "SIR",
+                                        "ContactDateTime": "2016-08-22T09:32:00.642-07:00",
+                                        "Brokerage": "",
                                         "CommunicationGUID": "0",
                                         "Update": false
                                     },
-                                    "SearchCriteria": {
-                                        "City": "New Hope",
-                                        "State": "PA",
-                                        "ZIP": null,
-                                        "MinBeds": "3",
-                                        "MinBaths": "0",
-                                        "MinPrice": "0",
-                                        "MaxPrice": "0",
-                                        "MinSqFt": "0",
-                                        "MaxSqFt": "0",
-                                        "MinLotSize": "0",
-                                        "MaxLotSize": "0",
-                                        "MinYearBuilt": "0",
-                                        "MaxYearBuilt": "0",
-                                        "PropertyTypes": "CondoApartment, Manufactured, MultiFamily, SingleFamily"
-                                    },
-                                    "PropertyInfo": {
-                                        "ZillowPropertyURL": "http://www.zillow.com/homedetails/67540212_zpid",
-                                        "MLSNumber": "6789978",
-                                        "StreetAddress": "314 N Union St , Lambertville, NJ 08530-1508",
-                                        "City": "Lambertville",
-                                        "State": "NJ",
-                                        "Zip": "08530",
-                                        "Beds": "3",
-                                        "Baths": "2.5",
-                                        "ListingPrice": "2750",
-                                        "ListingStatus": "For Rent",
-                                        "PhotoURL": "http://photos3.zillowstatic.com/p_a/ISl20se47dstbg0000000000.jpg"
-                                    }
-                                }
-                            }
-                        };
+                            
+                        "SearchCriteria": { "City": "Atlanta",
+                                            "State": "GA",
+                                            "ZIP": "30305",
+                                            "MinBeds": "0",
+                                            "MinBaths": "0",
+                                            "MinPrice": "0",
+                                            "MaxPrice": "0",
+                                            "MinSqFt": "0",
+                                            "MaxSqFt": "0",
+                                            "MinLotSize": "0",
+                                            "MaxLotSize": "0",
+                                            "MinYearBuilt": "0",
+                                            "MaxYearBuilt": "0",
+                                            "PropertyTypes": "CondoApartment, Manufactured, MultiFamily, SingleFamily"
+                                        },
+                            
+                        "PropertyInfo": { "ZillowPropertyURL": "http://www.zillow.com/homedetails/2097775316_zpid",
+                            "MLSNumber": "5723402",
+                            "StreetAddress": "3060N Pharr Ct NW Apt 119, Atlanta, GA 30305-2022",
+                            "City": "Atlanta", 
+                            "State": "GA",
+                            "Zip": "30305",
+                            "Beds": "1",
+                            "Baths": "1.0",
+                            "ListingPrice": "1300",
+                            "ListingStatus": "For Rent",
+                            "PhotoURL": "http://photos3.zillowstatic.com/p_a/ISu00t4pl6pec30000000000.jpg"
+                        }
+                    }
+                } 
+            };
+            
             api.apiUpload({}, contact, function (data) {
                 console.log(data);
             });
