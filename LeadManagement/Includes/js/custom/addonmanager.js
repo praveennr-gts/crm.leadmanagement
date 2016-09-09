@@ -167,8 +167,6 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
         contactmanagerview: {
             init: function () {
             },
-            setDefaultGroup: function () {
-            },
             BHHSContact: function () {
                 return false;
             }

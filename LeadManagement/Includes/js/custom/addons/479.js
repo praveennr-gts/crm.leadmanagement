@@ -1,29 +1,25 @@
 ﻿define(["config", "api", "uimanager"], function (config, api, UIManager) {
     var dashboardview = {};
     var templatemanagerview = {};
-    var contactmanagerview = {};
+    
     var listingdetailview = {};
     var leadmanagerview = {};
-    leadmanagerview.getLeadDetailLinkTarget = function() {
+    leadmanagerview.getLeadDetailLinkTarget = function () {
         return "_blank";
     };
     //LISTINGDETAIL
-    listingdetailview.parseRawData = function () {
+    listingdetailview.parseRawData = function() {
         var rawData = api.getViewCache("rawData");
         try {
             var taxRollNo = rawData["ArrayOfResidentialSaleListingDetail"]["ResidentialSaleListingDetail"]["Property"]["ResidentialProperty"]["TaxRollNo"];
             console.log(taxRollNo);
             return { "TaxRollNumber": taxRollNo };
-        } catch (ex) {
+        } catch(ex) {
             //console.log(ex);
             return null;
         }
-    },
-    //CONCTACTMANAGER
-    contactmanagerview.setDefaultGroup = function () {
-        $("#contactGroups a[data-statusdisplay='Default']").parent().click();
     };
-    //END CONTACTMANAGER
+   
 
     //TEMPLATE DETAILS 
     templatemanagerview.setDefaultTemplateGroup = function () {
@@ -63,7 +59,7 @@
     return {
         dashboardview: dashboardview,
         templatemanagerview: templatemanagerview,
-        contactmanagerview: contactmanagerview,
+        
         listingdetailview: listingdetailview,
         leadmanagerview: leadmanagerview
     };

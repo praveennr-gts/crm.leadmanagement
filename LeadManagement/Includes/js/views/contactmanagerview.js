@@ -81,7 +81,6 @@
                     fullyLoaded = true;
                     var tag = window.location.hash.substr(1);
                     if (tag) onTagChange(tag);
-                    api.getViewCache("addon").setDefaultGroup();
                 },
                 "preDrawCallback": function (settings) {
                     if (typingFlag) return false;
