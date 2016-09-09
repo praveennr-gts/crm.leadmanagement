@@ -165,7 +165,7 @@
                     '<td class="blue"><div class="bold">Country</div></td>' +
                         '<td>' + country + '</td>' +
                             '</tr>';
-        $(".dataTable").append(html);
+        $("#detailLead .dataTable").append(html);
         var otherinfo = "";
         try {
             otherinfo = result.ExtraInfoOther.filter(function (ele) {
