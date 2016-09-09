@@ -209,7 +209,8 @@
             "Flag": ""
         }, modalOptions);
         api.getContactGroups({}, function (data) {
-
+            var countries = $.extend([], COUNTRIES);
+            countries.unshift({ "name": "Abidjan", "value": "ABIDJAN" });
             var modal = UIManager.loadModal('modal-contact',
                 { "contactgroup": data,
                     "ChildContact": modalOptions.ChildContact,
@@ -222,7 +223,7 @@
                     "showReferralAgents": modalOptions.showReferralAgents,
                     "showLeadFlag": modalOptions.showLeadFlag,
                     "showUnsubscribe": (modalOptions.IdEmailPreference != -1),
-                    "countries": COUNTRIES
+                    "countries": countries
                 }, modalOptions, modalCallback, true);
 
             modal.find(".unsubscribed").show();

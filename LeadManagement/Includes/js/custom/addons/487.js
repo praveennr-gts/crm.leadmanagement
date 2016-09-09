@@ -26,11 +26,12 @@
     };
     leadmanagerview.loadCustomAdvancedSearch = function (leadsTableHeader, oTable) {
         api.getReferralAgents({}, function (response) {
-
+            var countries = $.extend([], COUNTRIES);
+            countries.unshift({ "name": "Abidjan", "value": "ABIDJAN" });
             var advancedoptions = {
                 "leadtype": api.getLeadType(),
                 "leadflag": api.getLeadFlag(),
-                "countries": COUNTRIES,
+                "countries": countries,
                 "referralAgents": response
             };
 
@@ -48,7 +49,7 @@
             });
             $("#countries").on('change.advanced', 'select', function () {
                 var typeVal = $(this).find("option:selected").val();
-                if (typeVal !== "") oTable.column(11).search(typeVal).draw();
+                if (typeVal !== "") oTable.column(12).search(typeVal).draw();
                 else oTable.column(12).search("").draw();
             });
             $("#leadType").on('change.advanced', 'select', function () {
@@ -147,8 +148,10 @@
             });
 
             if (temp.length > 0) {
-
-                country = COUNTRIES.filter(function (ele) {
+                var countries = $.extend([], COUNTRIES);
+                countries.unshift({ "name": "Abidjan", "value": "ABIDJAN" });
+                
+                country = countries.filter(function (ele) {
                     return ele.value == temp[0].othervalue;
                 });
                 if (country.length > 0) {
@@ -169,12 +172,12 @@
         var otherinfo = "";
         try {
             otherinfo = result.ExtraInfoOther.filter(function (ele) {
-            return ele.othername != "otherreferralagents" && ele.othername != "othercountry";
+                return ele.othername != "otherreferralagents" && ele.othername != "othercountry";
             });
         } catch (ex) {
             console.log(ex);
         }
-       
+
 
         if (otherinfo.length > 0) {
             html = "";
