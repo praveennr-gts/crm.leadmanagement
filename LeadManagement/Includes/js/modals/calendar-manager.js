@@ -425,8 +425,14 @@
                 };
 
                 //$('.autocomplete-lead').val();
+                $("input[name=leadName]").on("change", function (e) {
+                    if ($(this).val() == "") {
+                        api.setViewCache("IdLead", "");
+                        $("input[name=idLead]").val("");
+                    }
+                        
+                });
                 $(".autocomplete-lead").one("keydown", function () {
-
                     $(".autocomplete-lead").autocomplete({
                         source: ajaxSource,
                         minLength: 3,

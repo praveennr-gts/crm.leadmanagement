@@ -63,7 +63,7 @@ namespace Gabriels.CRM.LeadManagement
                                     string EndDate, 
                                     char IsAllDay ,
                                     int IdEventType = 10,
-                                    int IdLead = -1, 
+                                    int IdLead = 0, 
                                     string IdAgent = null,
                                     string IdListing = null)
         {
@@ -227,7 +227,7 @@ namespace Gabriels.CRM.LeadManagement
                                     string StartTime,
                                     string EndTime,
                                     int IdEventType = 10,
-                                    int IdLead = -1,
+                                    int IdLead = 0,
                                     string IdAgent = null)
         {
             
@@ -283,7 +283,7 @@ namespace Gabriels.CRM.LeadManagement
                                         string StartTime,
                                         string EndTime,
                                         int IdEventType = 10,
-                                        int IdLead = -1)
+                                        string IdLead = null)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {

@@ -2515,7 +2515,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                                     ? 10
                                                                                     : Parameters.GetInt("ideventtype"),
                                                                                 !Parameters.Exists("idlead")
-                                                                                    ? -1
+                                                                                    ? 0
                                                                                     : Parameters.GetInt("idlead"),
                                                                                  UserType == UserType.Agent ? IdUser : null,
                                                                                  Parameters.GetString("idlisting"));
@@ -2602,9 +2602,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                 !Parameters.Exists("ideventtype")
                                                                     ? 10
                                                                     : Parameters.GetInt("ideventtype"),
-                                                                !Parameters.Exists("idlead")
-                                                                    ? -1
-                                                                    : Parameters.GetInt("idlead"));
+                                                                Parameters.GetString("idlead"));
 
                         return new ProcessActionResult
                         {
