@@ -315,9 +315,15 @@
             "startTime": "9:00 AM",
             "endTime": "9:30 AM"
         }, modalOptions);
+
         console.log(modalOptions);
+
         var loadModal = function () {
-            var modal = UIManager.loadModal('modal-add-event', { "isMobile": config.isMobile, "ListingTitle": modalOptions.ListingTitle, IdListing: modalOptions.IdListing }, modalOptions, modalCallback, true);
+            var modal = UIManager.loadModal('modal-add-event',
+                { "isMobile": config.isMobile, "ListingTitle": modalOptions.ListingTitle, IdListing: modalOptions.IdListing },
+                modalOptions,
+                modalCallback, true);
+
             if (!modal.loaded) {
                 var showAll = true,
                     showRepeat = true;
@@ -425,13 +431,7 @@
                 };
 
                 //$('.autocomplete-lead').val();
-                $("input[name=leadName]").on("change", function (e) {
-                    if ($(this).val() == "") {
-                        api.setViewCache("IdLead", "");
-                        $("input[name=idLead]").val("");
-                    }
-                        
-                });
+
                 $(".autocomplete-lead").one("keydown", function () {
                     $(".autocomplete-lead").autocomplete({
                         source: ajaxSource,
@@ -459,6 +459,9 @@
 
 
                 });
+                
+                $("input[name=leadName]").attr("disabled", !api.getViewCache("add"));
+                
             }
             $("#empty-message").empty();
             calendarManager.validateTime(modalOptions.startTime, false);
