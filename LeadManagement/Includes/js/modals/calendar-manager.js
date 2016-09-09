@@ -15,12 +15,12 @@
             "description": "",
             "date": "",
             "idLead": "",
-            "leadName":"",
+            "leadName": "",
             "isPrivate": "N",
             "startTime": "9:00 AM",
-            "endTime": "9:30 AM", 
-            "ListingTitle":"",
-            "IdListing":""
+            "endTime": "9:30 AM",
+            "ListingTitle": "",
+            "IdListing": ""
         }, options);
 
         api.setViewCache("add", true);
@@ -35,7 +35,7 @@
                     "endDate": formData.endDate + " " + formData.endTime,
                     "repeatDays": (days != '') ? days : days
                 });
-                
+
                 api.addRecurringCalendarEvent(formData, function (result) {
                     modalComplete(result);
                     if (result.Status) {
@@ -55,6 +55,7 @@
                     if (result.Status) {
                         var source = [];
                         var event = {};
+                        event.eventType = "calendar";
                         event.title = formData.title;
                         event.start = formData.startDate;
                         event.end = formData.endDate;
@@ -99,7 +100,7 @@
             "startTime": "9:00 AM",
             "endTime": "9:30 AM",
             "ListingTitle": "",
-            "IdListing":""
+            "IdListing": ""
         }, modalOptions);
 
         api.setViewCache("add", false);
@@ -316,7 +317,7 @@
         }, modalOptions);
         console.log(modalOptions);
         var loadModal = function () {
-            var modal = UIManager.loadModal('modal-add-event', {  "isMobile": config.isMobile, "ListingTitle": modalOptions.ListingTitle, IdListing:modalOptions.IdListing }, modalOptions, modalCallback, true);
+            var modal = UIManager.loadModal('modal-add-event', { "isMobile": config.isMobile, "ListingTitle": modalOptions.ListingTitle, IdListing: modalOptions.IdListing }, modalOptions, modalCallback, true);
             if (!modal.loaded) {
                 var showAll = true,
                     showRepeat = true;
@@ -460,7 +461,7 @@
         };
 
         loadModal();
-       
+
     };
 
     return calendarManager;
