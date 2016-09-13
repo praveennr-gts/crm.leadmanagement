@@ -40,7 +40,6 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                 title: title,
                 documentTypes: me.documentTypes,
                 steps: me.steps,
-                options: me.menu,
                 photos: me.encodeImageURL(me.listingData.Photos),
                 enablePremiumBrochureProcessing: config.enablePremiumBrochureProcessing,
                 edit: me.edit
@@ -74,9 +73,12 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             };
             api.setViewCache("agents", agents);
             api.setViewCache("agents-data", data);
-        }
+        };
+        //preload images
+        for (i = 0; i < me.listingData.Photos.length; i++) {
+            $('<img src="' + 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl=' + encodeURIComponent(me.listingData.Photos[i].Value) + '"/>');
+        };
         api.getAgentsAllFields(callback);
-        //}
     };
 
     //TODO: rdumitrescu see if we can define these as modalDefaults
@@ -102,9 +104,6 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             keptSections: '',
             lastKnownHeight: '',
             listingData: '',
-            menu: [{ option: "Header", class: "option-header" }, { option: "Image", class: "option-images" }, { option: "Text", class: "option-text" },
-                   { option: "Agent", class: "option-agent" }, { option: "Footer", class: "option-footer" }, { option: "Theme", class: "option-theme"},
-                   { option: "Page", class: "option-page"}],
             menuOptions: '',
             modal: '',
             navigationCreated: false,
@@ -420,44 +419,56 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     };
 
     generateBrochure.generateLayoutOptions = function () {
-        var me = this, suboptions = me.modal.find(".js-document-suboptions"),
+        var me = this, 
+            menuPlaceholder = me.modal.find(".js-menu");
 
-        filter = function(name){
-            return (o.sections[3].subsections.filter(function (obj) {
-                if (obj.title == name) return obj;
-            }))[0]
+        var noOption = function(){
+            menuPlaceholder.html("<div style='padding: 25px;'>No options available</div>");
         };
 
-        suboptions.empty(); //make sure container is empty before adding new options
-        me.overrideTheme = ($.inArray(me.agentData.IdWebsite, me.themeIdOverride) != -1); //see if the current website is supposed to have a custom theme
+        //make sure container is empty before adding new options
+        menuPlaceholder.empty();
+        //see if the current website is supposed to have a custom theme
+        me.overrideTheme = ($.inArray(me.agentData.IdWebsite, me.themeIdOverride) != -1); 
 
-        var o = { sections: me.template.sections };
+        var menu = me.template.menu;
+        if (menu != false){
+            //THEME OPTIONS
+            if (me.overrideTheme) menu.theme = false; 
 
-        //THEME OPTIONS
-        if (me.overrideTheme) o.sections[5].subsections[0].layouts = false; 
+            //AGENT OPTIONS
+            switch(me.newAgentData.length){
+                case 0: //no agent
+                case 1: //default agent
+                    menu.agent.source = false;
+                    menu.agent.layout = false; //for these cases we will display: "not available", because we can't have "Two Agents" layout made by default agent and listing agent
+                case 2: //default + one listing agent
+                    menu.agent.layout = false; 
+                break;
+                //three agents (default + two listing agents)
+                case 3:
+                    if (menu.agent.layout && menu.agent.layout.options.length == 3) menu.agent.layout.options.splice(2, 1); //in this case, last option must be removed because we have 3 layouts but only 2 listing agents to show
+                break;
+                //four agents (default + three listing agents)
+                case 4:
+                break;
+            };
 
-        //AGENT OPTIONS
-        var layouts = filter("layouts"),
-            source = filter("source");
+            //make agent option false if no option is available
+            if ((menu.agent.layout == false || menu.agent.layout == undefined) && 
+                (menu.agent.content == false || menu.agent.content == undefined) && 
+                (menu.agent.source == false || menu.agent.source == undefined)) {
+                menu.agent = false;
+            };
 
-        switch(me.newAgentData.length){
-            case 0: //no agent
-            case 1: //default agent
-                if (source) source.layouts = false;
-                if (layouts) layouts.layouts = false; //for these cases we will display: "not available", because we can't have "Two Agents" layout made by default agent and listing agent
-            case 2: //default + one listing agent
-                if (layouts) layouts.layouts = false; 
-            break;
-            //three agents (default + two listing agents)
-            case 3:
-                if (layouts && layouts.layouts.length == 3) layouts.layouts.splice(2, 1); //in this case, last option must be removed because we have 3 layouts but only 2 listing agents to show
-            break;
-            //four agents (default + three listing agents)
-            case 4:
-            break;
-        }
-
-        suboptions.append(Mustache.render($('#brochure-menu').html(), o));
+            if (!menu.header && !menu.image && !menu.text && !menu.agent && !menu.footer && !menu.theme && !menu.page){
+                noOption();
+            } else {
+                menuPlaceholder.append(Mustache.render($('#brochure-menu').html(), menu));
+            };
+        } else {
+            noOption();
+        };
     };
 
     generateBrochure.initializeStepTwo = function () {
@@ -492,7 +503,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         });
 
         //change layout of each configurable option
-        $(".js-activate-suboption").on('click', function () {
+        me.modal.find(".js-activate-suboption").on('click', function () {
             if ($(this).attr('available') != 'false'){
                 var layout  = $(this).attr('layout'),
                     element = $(this).attr('element'),
@@ -504,64 +515,60 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                     me.modifySource($(this), suboptionActive.find($(".js-activate-suboption")), "active");
                 };
                 
-                //manage flyer and newsletter options
                 //each section can use custom layouts defined in each template
-                if (me.StepOne.selectedDocumentType == 0 || me.StepOne.selectedDocumentType == 2) {
-                    var documentType = me.StepOne.selectedDocumentType;
-                    if (me.template.version == 2) { 
-                        switch (element) {
-                            case "header": me.template.changeHeaderLayout(layout, me);
-                                break;
-                            case "image":  me.template.changeImageLayout(layout, me);
-                                break;
-                            case "text":   me.template.changeTextLayout(layout, me);
-                                break;
-                            case "agent":  
-                                me.template.changeAgentLayout(layout, me, false, action);
-                                break;
-                            case "footer": me.template.changeFooterLayout(layout, me);
-                                break;
-                            case "theme":  me.changeThemeLayout(layout);
-                                break;
-                            case "page":   me.removeFloorplan(layout);
-                                break;
-                        } 
-                    } else { //TODO:rdumitrescu remove after all templates are updated to v2.0
-                        switch (element) {
-                            case "header": me.template.changeHeaderLayout != undefined ?
-                                me.template.changeHeaderLayout(layout, documentType, me) : me.changeHeaderLayout(layout, documentType);
-                                break;
-                            case "image": me.template.changeImageLayout != undefined ?
-                                me.template.changeImageLayout(layout, documentType, me) : me.changeImageLayout(layout, documentType);
-                                break;
-                            case "text": me.template.changeTextLayout != undefined ?
-                                me.template.changeTextLayout(layout, documentType, me) : me.changeTextLayout(layout, documentType);
-                                break;
-                            case "agent": me.template.changeAgentLayout != undefined ?
-                                me.template.changeAgentLayout(layout, documentType, me, false, action) : me.changeAgentLayout(layout, documentType);
-                                break;
-                            case "footer": me.template.changeFooterLayout != undefined ?
-                                me.template.changeFooterLayout(layout, documentType, me) : me.changeFooterLayout(layout, documentType);
-                                break;
-                            case "theme": me.template.changeThemeLayout != undefined ?
-                                me.template.changeThemeLayout(layout, me) : me.changeThemeLayout(layout);
-                                break;
-                            case "page": me.removeFloorplan(layout);
-                                break;
-                        } 
-                    }
-                };
-
-                //manage brochure options
-                if (me.StepOne.selectedDocumentType == 1) {
-                    var el = $(".js-preview-area[active='true']");
-                    if (element == "image") el.attr('image', layout);
-                    if (element == "text") el.attr('text', layout);
-                    if (element == "agent") el.attr('agent', layout);
-                };
+                var documentType = me.StepOne.selectedDocumentType;
+                if (me.template.version == 2) { 
+                    switch (element) {
+                        case "header": 
+                            me.template.changeHeaderLayout(layout, me);
+                        break;
+                        case "image":  
+                            me.template.changeImageLayout(layout, me);
+                        break;
+                        case "text":   
+                            me.template.changeTextLayout(layout, me);
+                        break;
+                        case "agent":  
+                            me.template.changeAgentLayout(layout, me, false, action);
+                        break;
+                        case "footer": 
+                            me.template.changeFooterLayout(layout, me);
+                        break;
+                        case "theme":  
+                            me.changeThemeLayout(layout);
+                        break;
+                        case "page":   
+                            me.removeFloorplan(layout);
+                        break;
+                    } 
+                } else { //TODO:rdumitrescu remove after all templates are updated to v2.0
+                    switch (element) {
+                        case "header": 
+                            me.template.changeHeaderLayout != undefined ? me.template.changeHeaderLayout(layout, documentType, me) : me.changeHeaderLayout(layout, documentType);
+                        break;
+                        case "image": 
+                            me.template.changeImageLayout != undefined ? me.template.changeImageLayout(layout, documentType, me) : me.changeImageLayout(layout, documentType);
+                        break;
+                        case "text": 
+                            me.template.changeTextLayout != undefined ? me.template.changeTextLayout(layout, documentType, me) : me.changeTextLayout(layout, documentType);
+                        break;
+                        case "agent": 
+                            me.template.changeAgentLayout != undefined ? me.template.changeAgentLayout(layout, documentType, me, false, action) : me.changeAgentLayout(layout, documentType);
+                        break;
+                        case "footer": 
+                            me.template.changeFooterLayout != undefined ? me.template.changeFooterLayout(layout, documentType, me) : me.changeFooterLayout(layout, documentType);
+                        break;
+                        case "theme": 
+                            me.template.changeThemeLayout != undefined ? me.template.changeThemeLayout(layout, me) : me.changeThemeLayout(layout);
+                        break;
+                        case "page": 
+                            me.removeFloorplan(layout);
+                        break;
+                    } 
+                }
 
                 me.calculateScale();
-
+                me.updateMenuSettings(element, layout, action);
                 //wrap template
                 me.wrap($(".js-main-table:visible")[0], false);
             }
@@ -693,6 +700,30 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         if (me.overrideTheme) me.useSpecificTheme(me.agentData.IdWebsite);
         //we use this to generate item description for order print
         me.itemDescription = me.modal.find(".js-select-type[active=true]").text().replace(/\s+/g, ' ').trim();
+
+        //console.log('Created with Generate Brochure v' + JSON.parse(me.editData.DocumentMetaData).documentVersion);
+    };
+
+    generateBrochure.updateMenuSettings = function(element, layout, action){//e.g agent 1 content
+        var me = this, el;
+
+        if (element == "agent"){
+            el = me.template.menu[element][action].options;
+            if (el != undefined){
+                for (i=0; i<el.length; i++){
+                    el[i].active = false; //make all elements inactive
+                };
+                el[layout].active = true; //make current element active
+            }
+        } else {
+            el = me.template.menu[element];
+            if (el != undefined){
+                for (i=0; i<el.layouts.length; i++){
+                    el.layouts[i].active = false; //make all elements inactive
+                };
+                el.layouts[layout].active = true; //make current element active
+            }
+        }
     };
 
     generateBrochure.initializeStepTwoEdit = function () {
@@ -1122,6 +1153,8 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             //in the case when we don't have any content stored (because the content comes from the html template) we store the element html 
             if (o.text == '') o.text = el.find(".js-text-placeholder").html();
             content = o.text.replace(me.regex.brToLineBreak, "\n");
+            //replace bullet with asterisk
+            content = content.replace(/\•/g, '*');
         } else {
             if (id == undefined) id = 0;
             me.flyerContent.propertyDetail = me.flyerContent.multipleEdits != '' ? me.flyerContent.multipleEdits[id].data : me.flyerContent.propertyDetail;
@@ -1135,6 +1168,8 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                     this.listingData.CommentsLong.replace(me.regex.htmlTagRemove, ""),
 
                 content = (el.attr("data-type") == "agent") ? agentDetail : propertyDetail;
+                //replace bullet with asterisk
+                content = content.replace(/\•/g, '*');
         };
 
         var html = Mustache.render($('#text-editing-box').html(), {'content': content, 'type': $(e.currentTarget).parent().attr("type") == "single-row"});
@@ -1152,10 +1187,10 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         });
 
         me.modal.find('.js-done-editing').on('click', function () {
-            var type = el.attr("data-type");
+            var type = el.attr("data-type"), wordNumber;
 
             if (newEdit) {
-                var content = me.modal.find('.js-editing-textarea').val().replace(me.regex.lineBreakToBr, "<br/>");
+                var content = me.modal.find('.js-editing-textarea').val().replace(me.regex.lineBreakToBr, "<br/>").replace(/\*/g, '•');
                 var html = (o.words != '') ?
                     me.limitWords(content, o.words - (me.occurrences(content, '<br/>', false) * o.wordsPerLine)) + me.editTextButton :
                     content + me.editTextButton;
@@ -1163,29 +1198,25 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                 o.text = content; //we store this to continue editing from where we left
                 el.empty().html(html);
             } else {
-                var obj = me.template.sections.filter(function (obj) {
-                    if (obj.subsections[0].layouts[0] != undefined) {
-                        return obj.subsections[0].layouts[0].type == type;
-                    }
-                });
-                if (me.template.wordsnumber !== false) //wordsnumber is set to false when we don't want to limit the words number
-                    var wordNumber = (me.template.wordsnumber !== undefined) ? me.template.wordsnumber : obj[0].subsections[0].layouts[me.template.templayouts[type]].wordsnumber;
+                //TODO:rdumitrescu remove this part when all templates are updated to v2 and above
+                if (me.template.wordsnumber !== undefined) { //wordsnumber is set to false when we don't want to limit the words number
+                    wordNumber = (me.template.wordsnumber !== false) ? me.template.wordsnumber : false;
+                };
 
                 //add br tags to the html 
-                var content = $('.js-editing-textarea').val().replace(me.regex.lineBreakToBr, "<br/>");
+                var content = $('.js-editing-textarea').val().replace(me.regex.lineBreakToBr, "<br/>").replace(/\*/g, '•');
                 (type == "agent") ?
                     me.flyerContent.agentDetail = content :
                     me.flyerContent.propertyDetail = content;
                 me.flyerContent.multipleEdits != '' ? me.flyerContent.multipleEdits[id].data = content : '';
 
-                //TODO:rdumitrescu redo this section
-                if (me.template.wordsnumber !== false) {
+                if (wordNumber !== false) {
                     el.empty().html(me.limitWords(content, wordNumber - (me.occurrences(content, '<br/>', false) * 6)) + me.editTextButton);
                 } else {
                     el.empty().html(content);
                 }
             };
-            $(".js-edit-box").remove();
+            me.modal.find(".js-edit-box").remove();
         });
     };
 
@@ -1203,21 +1234,6 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         };
 
         return (n);
-    };
-
-    //avoid text overlapping on layout change
-    generateBrochure.informer = function (type, layout) {
-        var me = this;
-
-        //add data e.g. current selected layouts to a temporary object
-        me.template.templayouts[type] = layout;
-
-        //based on the layout change make sure the text doesn't go out of bounds
-        var content = (type == "agent") ? me.flyerContent.agentDetail : me.flyerContent.propertyDetail;
-        var obj = me.template.sections.filter(function (obj) {
-            return obj.subsections[0].layouts[0].type == type;
-        });
-        $('.js-edit-text[data-type=' + type + ']').html(me.limitWords(content, obj[0].subsections[0].layouts[me.template.templayouts[type]].wordsnumber - (me.occurrences(content, '<br/>', false) * 6)) + me.editTextButton);
     };
 
     generateBrochure.limitWords = function (textToLimit, wordLimit) {
@@ -1322,7 +1338,13 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             iddocumenttemplate: me.currentTemplateId,
             documentName: me.modal.find('input[name="Name"]').val(),
             documentContent: me.getBrochureContent(),
-            documentMetaData: (me.edit) ? me.editData.DocumentMetaData : JSON.stringify({ 'itemDescription': me.itemDescription, 'pages': me.template.pdfsettings['page-count'], 'pdfsettings': me.template.pdfsettings })
+            documentMetaData: (me.edit) ? me.editData.DocumentMetaData : JSON.stringify({ 
+                'itemDescription': me.itemDescription, 
+                'pages': me.template.pdfsettings['page-count'], 
+                'pdfsettings': me.template.pdfsettings,
+                'documentVersion': me.template.version,
+                'documentActiveOptions': {}
+            }),
         };
 
         var callback = function (data) {
@@ -1422,11 +1444,9 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             switch (layout) {
                 case "0":
                     text.attr("width", "100%");
-                    this.informer(type, layout);
                     break;
                 case "1":
                     text.attr("width", "70%");
-                    this.informer(type, layout);
                     break;
             };
         } else {
@@ -1454,11 +1474,9 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             switch (layout) {
                 case "0":
                     agent.attr("width", "100%");
-                    this.informer(type, layout);
                     break;
                 case "1":
                     agent.attr("width", "70%");
-                    this.informer(type, layout);
                     break;
             };
         } else {
@@ -1566,12 +1584,11 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     };
 
     generateBrochure.initializeStepThree = function (documentType) {
-        var htmlSource = $($(".js-preview-area")[documentType]);
-        var target = $(".js-preview-three");
-        var source = '<div class="js-size-wrapper js-remove-main size-wrapper">' + $(".js-main-table:visible").parent().clone().html() + '</div>';
+        var me = this,
+            htmlSource = me.modal.find($(".js-preview-area")[documentType]),
+            target = me.modal.find(".js-preview-three"),
+            source = '<div class="js-size-wrapper js-remove-main size-wrapper">' + me.modal.find(".js-main-table:visible").parent().clone().html() + '</div>';
 
-        /* if document type is 1 we need to extract the html data from both interior
-        and exterior because we have a brochure document type*/
         switch (documentType) {
             case "0":
                 target.append(source);

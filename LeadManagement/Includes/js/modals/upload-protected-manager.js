@@ -12,7 +12,7 @@
             enableDelete: false,
             enableUpdate: false
         }, defaults);
-        console.log(fileManagerDefaults);
+        //console.log(fileManagerDefaults);
         this.showFileUpload = function () {
             //TODO:@BRIAN do we enforce the password?
 
@@ -188,7 +188,7 @@
                     datafiles.forEach(function (ele) {
                         ele = processData(ele);
                     });
-                    console.log(datafiles.length);
+                    //console.log(datafiles.length);
                     var dochtml = UIManager.getTemplate({ path: "misc/", template: "docs", data: { "AdditionalDocs": datafiles, "n": fileManagerDefaults.colNum, "enableDelete": fileManagerDefaults.enableDelete, "enableUpdate": fileManagerDefaults.enableUpdate} });
                     fileManagerDefaults.displayFilesEle.html(dochtml);
 

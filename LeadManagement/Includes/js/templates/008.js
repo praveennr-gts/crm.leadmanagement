@@ -14,89 +14,35 @@ var template = {
     "page-count" : 2
   },
   "hasLayoutsInComponentsFolder": false,
-  "sections":[
-   {//header
-      "active":true,
-      "subsections":[
-         {
-             "title":"layouts",
-              "layouts":false
-         }
-      ]
-   },
-   {//image
-      "active":false,
-      "subsections":[
-         {
-             "title":"layouts",
-              "layouts":false
-         }
-      ]
-   },
-   {//text
-      "active":false,
-      "subsections":[
-         {
-             "title":"layouts",
-              "layouts":false
-         }
-      ]
-   },
-   {//agent
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"Two Agents"},
-               { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"One Agent"}
-            ]
-         },
-         {
-            "title":"content",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
-               { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
-            ]
-         },
-         {
-            "title":"source",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
-               { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
-            ]
-         }
-      ]
-   },
-   {//footer
-      "active":false,
-      "subsections":[
-         {
-             "title":"layouts",
-              "layouts":false
-         }
-      ]
-   },
-   {//themes
-      "active":false,
-      "subsections":[
-         {
-             "title":"layouts",
-              "layouts":false
-         }
-      ]
-   },
-   {//page
-      "active":false,
-      "subsections":[
-         {
-            "title":"floorplan",
-            "layouts":false
-         }
-      ],
-      "name": "page"
-    }
-  ],
+  "menu": {
+      "header":false,
+      "image":false,
+      "text":false,
+      "agent": {
+        "active":true,
+        "layout":{
+          "options":[
+            {"id":0, "active":true , "name":"two agents"},
+            {"id":1, "active":false, "name":"one agent"}
+          ]
+        },
+        "content":{
+          "options":[
+            {"id":0, "active":true , "name":"standard a"},
+            {"id":1, "active":false, "name":"standard b"}
+          ]
+        },
+        "source":{
+          "options":[
+            {"id":0, "active":true , "name":"listing agent"},
+            {"id":1, "active":false, "name":"current agent"}
+          ]
+        }
+      },
+      "footer":false,
+      "theme": false,
+      "page": false
+  },
    addData : function (generateBrochure, data) {
         var listingData = generateBrochure.listingData;
         var agentData = (data != undefined) ? data : generateBrochure.agentData;
@@ -204,17 +150,10 @@ var template = {
       if (me.agentDataCustom.length > 1 && layout == 0){
         generateAgentData(main.find(".js-left-agent"), me.agentDataCustom[0]);
         generateAgentData(main.find(".js-right-agent"), me.agentDataCustom[1]);
-        if ($(".js-activate-suboption[layout='0'][element='agent']").attr("active") != undefined){
-          main.find(".js-right-agent").css("visibility", "visible").removeClass("js-hidden-empty");
-        };
-        $(".js-activate-suboption[element='agent']").parent().show();
-        $(".js-not-available").remove();
       } else {
         var agentData = (me.agentDataCustom != '' && layout == 0) ? me.agentDataCustom[0] : me.agentData;
         generateAgentData(main.find($(".js-left-agent")), agentData);
         main.find(".js-right-agent").css("visibility", "hidden").addClass("js-hidden-empty");
-        $(".js-activate-suboption[element='agent']").parent().hide();
-        $($(".js-activate-suboption[element='agent']")[0]).parent().before('<li class="js-not-available" style="text-transform:lowercase">not available</li>');
       };
 
       function generateAgentData(mainEl, data){

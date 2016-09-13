@@ -17,90 +17,42 @@ var template = {
   "fonts": [{name: 'FreigTexProBook', file: 'FreigTexProBook.otf'},
             {name: 'FreigSanMedSC',   file: 'FreigSanMedSC.otf'},
             {name: 'FreigDisProMed',  file: 'FreigDisProMed.otf'}],
-  "sections":[
-     {//header
+  "menu": {
+      "header":{
         "active":true,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
+        "layouts":[
+          {"id":0, "active":true , "name":"logo left"},
+          {"id":1, "active":false, "name":"logo right"}
         ]
-     },
-     {//image
+      },
+      "image":false,
+      "text":false,
+      "agent": {
         "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//text
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts": false
-           }
-        ]
-     },
-     {//agent
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"one agent", "action":"layout"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"two agents","action":"layout"},
-                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"three agents","action":"layout"}
-              ]
-           },
-           {
-              "title":"content",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"complex","action":"content"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"simple", "action":"content"}
-              ]
-           },
-           {
-              "title":"source",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"listing agent","action":"source"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"current agent","action":"source"}
-              ]
-           }
-        ]
-     },
-     {//footer
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//themes
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//page
-        "active":false,
-        "subsections":[
-           {
-              "title":"floorplan",
-              "layouts":false
-           }
-        ],
-        "name": "page"
-      }
-  ],
+        "layout":{
+          "options":[
+            {"id":0, "active":true , "name":"one agent"},
+            {"id":1, "active":false, "name":"two agents"},
+            {"id":2, "active":false, "name":"three agents"}
+          ]
+        },
+        "content":{
+          "options":[
+            {"id":0, "active":true , "name":"complex"},
+            {"id":1, "active":false, "name":"simple"}
+          ]
+        },
+        "source":{
+          "options":[
+            {"id":0, "active":true , "name":"listing agent"},
+            {"id":1, "active":false, "name":"current agent"}
+          ]
+        }
+      },
+      "footer":false,
+      "theme":false,
+      "page": false
+  },
   "config": { //each section is inserted inside the base html at a specific position, in this case 'content'
     "header": 'content1',
     "agent":  'content2',
@@ -196,34 +148,37 @@ var template = {
       case '[0,1,1]':
       case '[1,1,1]':
       case '[2,1,1]':
-        modifier('layout',  1, 'active', false ),
+        modifier('layout',  1, 'active',    false ),
         modifier('layout',  1, 'available', false ),
-        modifier('layout',  2, 'active', false ),
+        modifier('layout',  2, 'active',    false ),
         modifier('layout',  2, 'available', false ),
-        modifier('layout',  0, 'active', true);
+        modifier('layout',  0, 'active',    true);
+        me.updateMenuSettings('agent', 0, 'layout');
       break;
       case '[1,0,0]':
         modifier('layout',  1, 'available', true ),
-        modifier('layout',  1, 'active', true ),
+        modifier('layout',  1, 'active',    true ),
         modifier('layout',  2, 'available', true ),
-        modifier('layout',  0, 'active', false );
+        modifier('layout',  0, 'active',    false );
+        me.updateMenuSettings('agent', 1, 'layout');
       break;
       case '[2,0,0]':
       case '[2,1,0]':
         modifier('layout',  1, 'available', true ),
-        modifier('layout',  2, 'active', true ),
+        modifier('layout',  2, 'active',    true ),
         modifier('layout',  2, 'available', true ),
-        modifier('layout',  0, 'active', false );
+        modifier('layout',  0, 'active',    false );
+        me.updateMenuSettings('agent', 2, 'layout');
       break;
       case '[1,1,0]':
         modifier('layout',  1, 'available', true ),
-        modifier('layout',  1, 'active', true ),
+        modifier('layout',  1, 'active',    true ),
         modifier('layout',  2, 'available', true ),
         modifier('layout',  0, 'available', true );
-        modifier('layout',  0, 'active', false );
+        modifier('layout',  0, 'active',    false );
+        me.updateMenuSettings('agent', 1, 'layout');
       break;
     }
-    console.log(me.agentScheme);
   },
   agentOptions: function(me, A1, A2, A3, image){
     var imageWidth = 100,

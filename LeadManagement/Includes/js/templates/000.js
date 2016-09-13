@@ -14,109 +14,60 @@ var template = {
   },
   "hasLayoutsInComponentsFolder": true,
   "logocolor": 'white',
-  "sections":[
-     {//header
-        "active":true,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ],
-        "name": "header"
-     },
-     {//image
+  "menu": {
+      "header":false,
+      "image":{
         "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"image", "name":"4 images"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"image", "name":"3 images"}
-              ]
-           }
-        ],
-        "name": "image"
-     },
-     {//text
+        "layouts":[
+          {"id":0, "active":true , "name":"4 images"},
+          {"id":1, "active":false, "name":"3 images"}
+        ]
+      },
+      "text":{
         "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"text", "name":"one column"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"text", "name":"two column"}
-              ]
-           }
-        ],
-        "name": "text"
-     },
-     {//agent
+        "layouts":[
+          {"id":0, "active":true , "name":"one column"},
+          {"id":1, "active":false, "name":"two column"}
+        ]
+      },
+      "agent": {
         "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 //these options should be showing only if we have more than 3 agents available
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"two agents", "action":"layout"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"one agent", "action":"layout"}
-              ]
-           },
-           {
-              "title":"content",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"standard a", "action":"content"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"standard b", "action":"content"}
-              ]
-           },
-           {
-              "title":"source",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"listing agent", "action":"source"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"current agent", "action":"source"}
-              ]
-           }
-        ],
-        "name": "agent"
-     },
-     {//footer
+        "layout":{
+          "options":[
+            { "id":0, "active":true , "name":"two agents"},
+            { "id":1, "active":false, "name":"one agent"}
+          ]
+        },
+        "content":{
+          "options":[
+            { "id":0, "active":true , "name":"standard a"},
+            { "id":1, "active":false, "name":"standard b"}
+          ]
+        },
+        "source":{
+          "options":[
+            { "id":0, "active":true , "name":"listing agent"},
+            { "id":1, "active":false, "name":"current agent"}
+          ]
+        }
+      },
+      "footer":false,
+      "theme": {
         "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ],
-        "name": "footer"
-     },
-     {//theme
+        "layouts":[
+          {"id":0, "active":true , "name":"marine blue"},
+          {"id":1, "active":false, "name":"burgundy"},
+          {"id":2, "active":false, "name":"wine berry"}
+        ]
+      },
+      "page": {
         "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
-                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
-              ]
-           }
-        ],
-        "name": "theme"
-     },
-     {//page
-        "active":false,
-        "subsections":[
-           {
-              "title":"floorplan",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"page", "name":"active"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"page", "name":"inactive"}
-              ]
-           }
-        ],
-        "name": "page"
-     }
-  ],
+        "layouts":[
+          {"id":0, "active":true , "name":"active"},
+          {"id":1, "active":false, "name":"inactive"}
+        ]
+      }
+  },
   "config": { //each section is inserted inside the base html at a specific position, in this case 'content'
     "header": 'content',
     "image":  'content',
@@ -190,9 +141,7 @@ var template = {
            agent: { 'WebsiteURL': p.DefaultAgent.WebsiteURL, 'LogoURL': p.LogoURL ,'width':435}
         };
         me.renderSection(section, "#headerlayout1", options, "header");
-        break;
-      }else{
-
+      } else {
         var options = {
            text1: { 'id': 1, 'text': p.Listing.Address, 'width': 650},
            text2: { 'id': 2, 'text': p.Listing.AddrCity+', '+p.Listing.AddrStateAbbr+','+p.Listing.AddrZip, 'width': 650},
@@ -357,6 +306,7 @@ var template = {
       case '[0,0,0]':
       case '[0,1,0]':
         modifier('source',  1, 'active',    false);
+        me.updateMenuSettings('agent', 0, 'source');
       break;
       case '[1,0,0]':
         modifier('layout',  0, 'available', true ),
@@ -364,9 +314,11 @@ var template = {
         modifier('source',  1, 'available', true ),
         modifier('content', 0, 'active',    true ),
         modifier('content', 1, 'active',    false);
+        me.updateMenuSettings('agent', 0, 'content');
       break;
       case '[1,0,1]':
         modifier('layout',  0, 'active',    false);
+        me.updateMenuSettings('agent', 1, 'layout');
       break;
       case '[1,1,0]':
         modifier('layout',  0, 'available', true ),
@@ -380,9 +332,11 @@ var template = {
         modifier('content', 0, 'available', false),
         modifier('content', 0, 'active',    false),
         modifier('content', 1, 'active',    true );
+        me.updateMenuSettings('agent', 1, 'layout');
+        me.updateMenuSettings('agent', 1, 'content');
       break;
+      console.log(me.agentScheme);
     }
-    console.log(me.agentScheme);
   },
   agentOptions: function(me, A1, A2, title){
     modifier = function(A){

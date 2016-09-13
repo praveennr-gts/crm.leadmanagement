@@ -8,83 +8,30 @@ var template = {
   "imageasbackground": false,
   "multipleagents": true,
   "hasLayoutsInComponentsFolder": false,
-  "sections":[
-   {//header
+  "menu": {
+    "header":false,
+    "image":false,
+    "text":false,
+    "agent": {
       "active":true,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
-   },
-   {//image
+      "source":{
+        "options":[
+          {"id":0, "active":true , "name":"listing agent"},
+          {"id":1, "active":false, "name":"current agent"}
+        ]
+      }
+    },
+    "footer":false,
+    "theme": {
       "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
+      "layouts":[
+        {"id":0, "active":true , "name":"marine blue"},
+        {"id":1, "active":false, "name":"burgundy"},
+        {"id":2, "active":false, "name":"wine berry"}
       ]
-   },
-   {//text
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
-   },
-   {//agent
-      "active":false,
-      "subsections":[
-         {
-            "title":"content",
-            "layouts":false
-         },
-         {
-            "title":"source",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
-               { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
-            ]
-         }
-      ]
-   },
-   {//footer
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
-   },
-   {//themes
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
-               { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
-               { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
-            ]
-         }
-      ]
-   },
-   {//page
-      "active":false,
-      "subsections":[
-         {
-            "title":"floorplan",
-            "layouts":false
-         }
-      ],
-      "name": "page"
-    }
-  ],
+    },
+    "page": false
+  },
    addData : function (generateBrochure, data) {
         var listingData = generateBrochure.listingData;
         var main = $(".js-main-table:visible");

@@ -16,95 +16,47 @@ var template = {
   "fonts": [{name: 'BentonSans-Book', file: 'BentonSans-Book.otf'}],
    //"wordsnumber":120, this was removed; some text sections have an attribute called "words" or the attribute is missing if the text has only one row and ellipsis
   "supportForAgentCustomization": true,
-  "sections":[
-     {
+  "menu": {
+      "header":false,
+      "image":{
         "active":true,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
+        "layouts":[
+          {"id":0, "active":true ,  "name":"4 pic horiz."},
+          {"id":1, "active":false , "name":"3 pic horiz."},
+          {"id":2, "active":false , "name":"1 pic"},
+          {"id":3, "active":false , "name":"3 pic vert."},
+          {"id":4, "active":false , "name":"4 pic vert."},
+          {"id":5, "active":false , "name":"4 pic square"}
         ]
-     },
-     {
+      },
+      "text":{
         "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"image", "name":"4 pic horiz."},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"image", "name":"3 pic horiz."},
-                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"image", "name":"1 pic"},
-                 { "id":3, "active":false, "class":"js-activate-suboption", "type":"image", "name":"3 pic vert."},
-                 { "id":4, "active":false, "class":"js-activate-suboption", "type":"image", "name":"4 pic vert."},
-                 { "id":5, "active":false, "class":"js-activate-suboption", "type":"image", "name":"4 pic square"}
-              ]
-           }
+        "layouts":[
+          {"id":0, "active":true ,  "name":"full width column"},
+          {"id":1, "active":false , "name":"column & bulleted list"},
+          {"id":2, "active":false , "name":"bulleted list"}
         ]
-     },
-     {
+      },
+      "agent": {
         "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"text", "name":"full width column"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"text", "name":"column & bulleted list"},
-                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"text", "name":"bulleted list"}
-              ]
-           }
-        ]
-     },
-     {//agent
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"one agent", "action":"layout"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"2 agents", "action":"layout"},
-                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"3 agents", "action":"layout"}
-              ]
-           },
-           {
-              "title":"content",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"complex", "action":"content"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"simple", "action":"content"}
-              ]
-           }
-        ],
-        "name": "agent"
-     },
-     {
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-   },
-   {//page
-      "active":false,
-      "subsections":[
-         {
-            "title":"floorplan",
-            "layouts":false
-         }
-      ],
-      "name": "page"
-    }
-  ],
+        "layout":{
+          "options":[
+            {"id":0, "active":true , "name":"one agent"},
+            {"id":1, "active":false, "name":"2 agents"},
+            {"id":2, "active":false, "name":"3 agents"}
+          ]
+        },
+        "content":{
+          "options":[
+            {"id":0, "active":true , "name":"complex"},
+            {"id":1, "active":false, "name":"simple"}
+          ]
+        }
+      },
+      "footer":false,
+      "theme":false,
+      "page": false
+  },
   changeTextLayout : function(layout, documentType, me) {
     var section = me.modal.find(".js-text:visible");
 

@@ -14,75 +14,23 @@ var template = {
   },
   "hasLayoutsInComponentsFolder": true,
   "fonts": [{name: 'BentonSans-Book', file: 'BentonSans-Book.otf'}],
-  "sections":[
-     {
-        "active":true,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
+  "menu": {
+    "header":false,
+    "image":false,
+    "text":false,
+    "agent": {
+      "active":true,
+      "layout":{
+        "options":[
+          {"id":0, "active":true , "name":"one agent"},
+          {"id":1, "active":false, "name":"two agents"}
         ]
-     },
-     {
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"One Agent"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"Two Agents"}
-                 ]
-           }
-        ]
-     },
-     {//footer
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//themes
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts": false
-           }
-        ]
-   },
-   {//page
-      "active":false,
-      "subsections":[
-         {
-            "title":"floorplan",
-            "layouts":false
-         }
-      ],
-      "name": "page"
-    }
-  ],
+      }
+    },
+    "footer":false,
+    "theme":false,
+    "page": false
+  },
   addData: function(me, data) {
     var listingData = me.listingData;
     var agentData = (data != undefined) ? data : me.agentData;
@@ -113,22 +61,14 @@ var template = {
     //we should add options to let the user choose which agent info to select
     var d = (me.agentDataCustom != undefined && me.agentDataCustom!= '') ? me.agentDataCustom : [me.agentData];
     var n = (me.agentDataCustom != undefined && me.agentDataCustom!= '') ? d.length *2 : d.length, i;
-    var el = me.modal.find(".js-activate-suboption[element='agent']");
-    //based on the number of agents we hide the unavailable options
-    for (i = 0; i < el.length; i++){
-      if (i >= n){
-        $(el[i]).hide();
-      }
-    };
-
     
-        var options = {
-            sections: { right: { name:'', phone:'', title:'', email: '', url: '', image: '', width: "50%" },
-                   left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail, url:   d[0].AgentUrl,
-                            image: (d[0].AgentPhoto == undefined || d[0].AgentPhoto == '') ? false : me.generateImage(120, 145, d[0].AgentPhoto, true), width: "50%" } 
-                   }
-        }; 
-        me.renderSection(section, "#agentlayout1", options, "agent");
+    var options = {
+        sections: { right: { name:'', phone:'', title:'', email: '', url: '', image: '', width: "50%" },
+               left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail, url:   d[0].AgentUrl,
+                        image: (d[0].AgentPhoto == undefined || d[0].AgentPhoto == '') ? false : me.generateImage(120, 145, d[0].AgentPhoto, true), width: "50%" } 
+               }
+    }; 
+    me.renderSection(section, "#agentlayout1", options, "agent");
            
   },
   textEditor : function (e, generateBrochure) {

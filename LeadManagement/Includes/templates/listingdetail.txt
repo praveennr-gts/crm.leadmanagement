@@ -196,19 +196,174 @@
 
 {{=<% %>=}}
 <script type="text/mustache-template" id="brochure-menu">
-    {{#sections}}
-        <ul class="document-suboption js-document-suboption" active="{{active}}">
-            {{#subsections}}
-                <li class="title">{{title}}</li>
-                {{#layouts}}
-                    <li><a class="{{class}}" layout="{{id}}" element="{{type}}" active="{{active}}" action={{action}}>{{name}}</a></li>
-                {{/layouts}}
-                {{^layouts}}
-                    <li style="text-transform:lowercase">not available</li>
-                {{/layouts}}
-            {{/subsections}}
+    <ul class="document-options">
+    {{#header}}
+        <li>
+            <a class="js-document-option">
+                <span class="document-option option-header"></span>
+                <div>Header</div>
+            </a>
+        </li>
+    {{/header}}
+    {{#image}}
+        <li>
+            <a class="js-document-option">
+                <span class="document-option option-images"></span>
+                <div>Image</div>
+            </a>
+        </li>
+    {{/image}}
+    {{#text}}
+        <li>
+            <a class="js-document-option">
+                <span class="document-option option-text"></span>
+                <div>Text</div>
+            </a>
+        </li>
+    {{/text}}    
+    {{#agent}}
+        <li>
+            <a class="js-document-option">
+                <span class="document-option option-agent"></span>
+                <div>Agent</div>
+            </a>
+        </li>
+    {{/agent}}
+    {{#footer}}
+        <li>
+            <a class="js-document-option">
+                <span class="document-option option-footer"></span>
+                <div>Footer</div>
+            </a>
+        </li>
+    {{/footer}} 
+    {{#theme}}
+        <li>
+            <a class="js-document-option">
+                <span class="document-option option-theme"></span>
+                <div>Theme</div>
+            </a>
+        </li>
+    {{/theme}}
+    {{#page}}
+        <li>
+            <a class="js-document-option">
+                <span class="document-option option-page"></span>
+                <div>Page</div>
+            </a>
+        </li>
+    {{/page}} 
+    </ul>
+
+    <div class="document-suboptions">
+    {{#header}}
+      <div class="document-suboption js-document-suboption" active="{{active}}">
+        <div class="title">Layout</div>
+        <ul>
+        {{#layouts}}
+        <li>
+            <a class="js-activate-suboption" layout="{{id}}" element="header" active="{{active}}">{{name}}</a>
+        </li>
+        {{/layouts}}
         </ul>
-    {{/sections}}
+      </div>
+    {{/header}}
+    {{#image}}
+      <div class="document-suboption js-document-suboption" active="{{active}}">
+        <div class="title">Layout</div>
+        <ul>
+        {{#layouts}}
+        <li>
+            <a class="js-activate-suboption" layout="{{id}}" element="image" active="{{active}}">{{name}}</a>
+        </li>
+        {{/layouts}}
+        </ul>
+      </div>
+    {{/image}}
+    {{#text}}
+      <div class="document-suboption js-document-suboption" active="{{active}}">
+        <div class="title">Layout</div>
+        <ul>
+        {{#layouts}}
+        <li>
+            <a class="js-activate-suboption" layout="{{id}}" element="text" active="{{active}}">{{name}}</a>
+        </li>
+        {{/layouts}}
+        </ul>
+      </div>
+    {{/text}}    
+    {{#agent}}
+      <div class="document-suboption js-document-suboption" active="{{active}}">
+        {{#layout}}
+            <div class="title">Layout</div>
+            <ul>
+                {{#options}}
+                <li>
+                    <a class="js-activate-suboption" layout="{{id}}" element="agent" active="{{active}}" action="layout">{{name}}</a>
+                </li>
+                {{/options}}
+            </ul>
+        {{/layout}}
+        {{#content}}
+            <div class="title">Content</div>
+            <ul>
+                {{#options}}
+                <li>
+                    <a class="js-activate-suboption" layout="{{id}}" element="agent" active="{{active}}" action="content">{{name}}</a>
+                </li>
+                {{/options}}
+            </ul>
+        {{/content}}
+        {{#source}}
+            <div class="title">Source</div>
+            <ul>
+                {{#options}}
+                <li>
+                    <a class="js-activate-suboption" layout="{{id}}" element="agent" active="{{active}}" action="source">{{name}}</a>
+                </li>
+                {{/options}}
+            </ul>
+        {{/source}}
+        </div>
+    {{/agent}}
+    {{#footer}}
+      <div class="document-suboption js-document-suboption" active="{{active}}">
+        <div class="title">Layout</div>
+        <ul>
+        {{#layouts}}
+        <li>
+            <a class="js-activate-suboption" layout="{{id}}" element="footer" active="{{active}}">{{name}}</a>
+        </li>
+        {{/layouts}}
+        </ul>
+      </div>
+    {{/footer}} 
+    {{#theme}}
+      <div class="document-suboption js-document-suboption" active="{{active}}">
+        <div class="title">Layout</div>
+        <ul>
+        {{#layouts}}
+        <li>
+            <a class="js-activate-suboption" layout="{{id}}" element="theme" active="{{active}}">{{name}}</a>
+        </li>
+        {{/layouts}}
+        </ul>
+      </div>
+    {{/theme}}
+    {{#page}}
+      <div class="document-suboption js-document-suboption" active="{{active}}">
+        <div class="title">Floorplan</div>
+        <ul>
+        {{#layouts}}
+        <li>
+            <a class="js-activate-suboption" layout="{{id}}" element="page" active="{{active}}">{{name}}</a>
+        </li>
+        {{/layouts}}
+        </ul>
+      </div>
+    {{/page}} 
+    </div>
+    
 </script>
 <%={{ }}=%>
 

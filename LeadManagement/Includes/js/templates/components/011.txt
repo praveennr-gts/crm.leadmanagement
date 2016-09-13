@@ -1,0 +1,266 @@
+{{=<% %>=}}
+<script type="text/mustache-template" id="html-base" class="js-template-remove">
+  <table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">
+      <tr>
+          <td>
+              <table bgcolor="#FFF" class="js-main-container" width="1124" height="1449" align="center" border="0" cellpadding="0" cellspacing="0">
+                  <tr>
+                      <td>
+                          <table class="js-multiple-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFF" page-number="0" active="true" align="center" bgcolor="#FFF" width="1124" border="0" cellpadding="0" cellspacing="0">
+                            {{{content}}}
+                          </table>
+                          <table class="js-multiple-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFF" page-number="1" align="center" bgcolor="#FFF" width="100%" height="1449" border="0" cellpadding="0" cellspacing="0">
+                              <tr>
+                                  <td align="center" width="100%" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
+                                      <table border="0" cellpadding="0" cellspacing="0" height="1449" width="1124">
+                                          <tr>
+                                              <td valign="middle" class="js-big-image js-drop-zone js-floor-plan" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#999; font-size:19px;">Drop floorplan here</td>
+                                          </tr>
+                                      </table>
+                                  </td>
+                              </tr>
+                          </table>
+                      </td>
+                  </tr>
+              </table>
+          </td>
+      </tr>
+  </table>
+</script>
+
+<script type="text/mustache-template" id="headerlayout1" class="js-template-remove">
+  <tr class="js-header">
+      <td valign="middle" style="padding:30px;">
+          <table width="100%" border="0" cellpadding="0" cellspacing="0">
+              <tr style="font-size:14px;">
+                <td valign="bottom" width="60%" height="100" align="left">
+                	{{#logo}}
+                    <img style="max-height:100px;" src="{{{url}}}"/>
+                    {{/logo}}
+                </td>
+                <td align="right" valign="bottom" width="40%">
+                  <table width="100%" border="0" cellpadding="0" cellspacing="0" style="border:none;">
+                    {{#text1}}
+                      <tr>
+                        <td width="100%" align="right" style="padding: 0 0 0 10px;">
+                          <div data-id="{{id}}" style="font-size: 30px; font-family: Georgia, Times, serif; font-weight: bolder; color:#000000;">{{text}}</div>
+                        </td>
+                      </tr>
+                    {{/text1}}
+                  </table>
+                </td>
+              </tr>
+          </table>
+      </td>
+  </tr>
+</script>
+
+<script type="text/mustache-template" id="headerlayout2" class="js-template-remove">
+  <tr class="js-header">
+      <td valign="middle" style="padding:30px;">
+          <table width="100%" border="0" cellpadding="0" cellspacing="0">
+              <tr style="font-size:14px;">
+                <td align="right" valign="bottom" width="40%">
+                  <table width="100%" border="0" cellpadding="0" cellspacing="0" style="border:none;">
+                    {{#text1}}
+                      <tr>
+                        <td valign="bottom" width="100%" align="left" style="padding: 0 10px 0 0;">
+                          <div data-id="{{id}}" style="font-size: 30px; font-family: Georgia, Times, serif; font-weight: bolder; color:#000000;">{{text}}</div>
+                        </td>
+                      </tr>
+                    {{/text1}}
+                  </table>
+                </td>
+                <td valign="bottom" width="60%" height="100" align="right">
+                	{{#logo}}
+                    <img style="max-height:100px;" src="{{{url}}}"/>
+                    {{/logo}}
+                </td>
+              </tr>
+          </table>
+      </td>
+  </tr>
+</script>
+
+<script type="text/mustache-template" id="imagelayout1" class="js-template-remove">
+    <tr class="js-images">
+        <td valign="top" style="padding: 20px 30px 0 30px;">
+            <table width="100%" border="0" cellpadding="0" cellspacing="0">
+            	<tr>
+                	{{#IMAGE}}
+                        {{#url}}
+                            <td class="js-drop-zone js-big-image" height="{{height}}" width="{{container}}" bgcolor="transparent" align="center" style="color:#FFFFFF; font-size:12px;">
+                                <img class="js-dropped-image" height="{{height}}" width="{{width}}" originalImage="{{urlO}}" src="{{url}}"/>
+                            </td>
+                        {{/url}}
+                        {{^url}}
+                            <td class="js-drop-zone js-big-image" height="{{height}}" width="{{width}}" bgcolor="#DDD" align="center" style="color:#999; font-size:19px;">
+                                Drop image here
+                            </td>
+                        {{/url}}
+                	{{/IMAGE}}
+                	{{#small}}
+                    <td valign="top">
+                        <table width="100%" border="0" cellspacing="0" cellpadding="0">
+	                        {{#images}}
+	                            {{#url}}
+	                            <tr>
+	                              <td class="js-small-image" width="{{containerwidth}}" style="padding: {{padding}};">
+	                                  <table border="0" cellpadding="0" cellspacing="0" bgcolor="transparent" height="{{height}}" width="100%">
+	                                      <tr>
+	                                          <td class="js-drop-zone" align="center" bgcolor="transparent" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">
+	                                              <img class="js-dropped-image" height="{{height}}" width="{{width}}" originalImage="{{urlO}}" src="{{url}}"/>
+	                                          </td>
+	                                      </tr>
+	                                  </table>
+	                              </td>
+	                            </tr>
+	                            {{/url}}
+	                            {{^url}}
+	                            <tr>
+	                              <td class="js-small-image" width="{{containerwidth}}" style="padding: {{padding}};">
+	                                  <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="{{height}}" width="100%">
+	                                      <tr>
+	                                          <td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#999; font-size:19px;">Drop image here</td>
+	                                      </tr>
+	                                  </table>
+	                              </td>
+	                            </tr>
+	                            {{/url}}
+	                        {{/images}}
+                        </table>
+                    </td>
+                	{{/small}}
+                </tr>
+            </table>
+        </td>
+    </tr>
+</script>
+
+<script type="text/mustache-template" id="textlayout1" class="js-template-remove">
+  <tr class="js-text">
+    <td height="441" valign="top" style="padding:30px 30px 0;">
+      <table width="100%" border="0" cellspacing="0" cellpadding="0">
+        {{#text0}}
+        <tr>
+            <td>
+                <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                    <tr>
+                        <td width="100%" height="180" style="padding:7px 0; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: #858585; font-size: 20px; text-align:justify;">
+                            <div class="js-new-edit" style="height:180px;" data-id="{{id}}" type="property-description" words="{{words}}" wpl="{{wordsPerLine}}">
+                                <div class="js-edit-text edit-text" data-type="text">{{{text}}}
+                                    <div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        {{/text0}}
+        {{#text2}}
+	        <tr>
+	            <td height="60">
+	                <div class="js-property-details js-edit-text edit-text" data-id="1" type="custom" width="100%" style="text-align:center;">
+		            	{{#listingProperties}}
+			            	{{#value}}
+			            	<div class="element" style="display:inline-block; padding:5px 10px;">
+			            		<span class="label" style="text-align:right; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#000000;font-size: 21px;">{{label}}: </span>
+			            		<span class="value" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 21px; font-weight:bold; color:#000000; padding-left:2px; word-break: break-word;">{{value}}</span>
+			            	</div>
+			            	{{/value}}
+		            	{{/listingProperties}}
+	                </div>
+	            </td>
+	        </tr>
+        {{/text2}}
+        {{#text3}}
+	        <tr>
+	            <td height="60">
+	                <div class="js-property-details js-edit-text edit-text" data-id="2" type="custom" width="100%" style="text-align:center;">
+		            	{{#listingProperties}}
+		            	<div class="element" style="display:inline-block; padding:5px 10px;">
+		            		<span class="label" style="text-align:right; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#000000;font-size: 21px;">{{label}}: </span>
+		            		<span class="value" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 21px; font-weight:bold; color:#000000; padding-left:2px; word-break: break-word;">{{value}}</span>
+		            	</div>
+		            	{{/listingProperties}}
+	                </div>
+	            </td>
+	        </tr>
+        {{/text3}}
+      </table>
+    </td>
+  </tr>
+</script>
+
+<script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
+	<tr class="js-agent">
+		<td height="164" width="100%" style="padding: 0 30px 30px;">
+			<table border="0" cellspacing="0" cellspacing="0" width="100%">
+				<tr style="border-top: 2px solid #4F81BD;">
+				    {{#Agent1}}
+				    <td valign="top" width="50%" style="padding-top: 30px;">
+				        <table border="0" cellspacing="0" cellspacing="0" width="100%">
+				            <tr>
+				                {{#AgentPhoto}}
+				                <td align="left" valign="top" width="80" height="102" style="padding-right:10px;">
+				                  <div width="80px" height="102px" style="background-image: url({{{AgentPhoto}}}); height: 102px; width: 80px; background-size: 80px 102px;"></div>
+				                </td>
+				                {{/AgentPhoto}}
+				                <td align="left" valign="top" width="auto" style="padding-left:6px">
+				                    <div style="color:#002B5E; font-weight:bold; font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentName}}}</div>
+				                    {{#AgentTitle}}
+				                      <div style="color: #333; font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentTitle}}}</div>
+				                    {{/AgentTitle}}
+				                    <div style="color: #333; font-size: 15px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentEmail}}}</div>
+				                    <div style="color: #333; font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentPhonePrimary}}}</div>
+				                </td>
+				            </tr>
+				        </table>
+				    </td>
+				    {{/Agent1}} 
+				    {{#Agent2}}
+				    <td valign="top" width="50%" style="padding-top: 30px;">
+				        <table border="0" cellspacing="0" cellspacing="0" width="100%">
+				            <tr>
+				                <td align="right" valign="top" width="auto" style="padding-right:6px">
+				                    <div style="color:#002B5E; font-weight:bold; font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentName}}}</div>
+				                    {{#AgentTitle}}
+				                      <div style="color: #333; font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentTitle}}}</div>
+				                    {{/AgentTitle}}
+				                    <div style="color: #333; font-size: 15px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentEmail}}}</div>
+				                    <div style="color: #333; font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentPhonePrimary}}}</div>
+				                </td>
+				                {{#AgentPhoto}}
+				                <td align="right" valign="top" width="80" height="102" style="padding-left:10px;">
+				                  <div width="80px" height="102px" style="background-image: url({{{AgentPhoto}}}); height: 102px; width: 80px; background-size: 80px 102px;"></div>
+				                </td>
+				                {{/AgentPhoto}}
+				            </tr>
+				        </table>
+				    </td>
+				    {{/Agent2}}
+				</tr>
+			</table>
+		</td>
+	</tr>
+</script>
+
+<script type="text/mustache-template" id="footerlayout1" class="js-template-remove">
+	<tr class="js-footer">
+    {{#footer}}
+        <td height="140" valign="bottom" bgcolor="#002B5E" class="js-theme-modifie" modifier-type="background" style="color:#FFFFFF; padding: 20px 30px;">
+		    <div style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 16px; font-weight:bold; padding-bottom:10px;">KAHALA OFFICE: 4211 Waialae Avenue, Suite 100 | Honolulu, HI 96816 | t 808.735.2411 | f 808.739.4411</div>
+		    <div style="padding-bottom:10px">
+		    	<span style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold; font-size: 16px; color: #FFFFFF;">WEBSITE/EMAIL: <a style="color: #FFFFFF; text-decoration:none;" href="mailto:info@listsothebysrealty.com">info@listsothebysrealty.com</a> | <a href="www.listsothebysrealty.com" style="color: #FFFFFF; text-decoration:none;">www.listsothebysrealty.com</a> | Each Office is Independently Owned and Operated.</span>
+		    </div>
+		    <div style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 13px; font-style: italic; color: #FFFFFF;">The above information was gathered from sources deemed reliable but is not guaranteed by LIST Sotheby&#39;s International Realty or its agents. All square footage is approximate and may not match tax office records</div>
+		</td>
+    {{/footer}}
+    {{^footer}}
+        <td height="140" valign="bottom">&nbsp;</td>
+    {{/footer}}
+    </tr>
+</script>
+<%={{ }}=%>

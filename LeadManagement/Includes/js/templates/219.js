@@ -10,123 +10,42 @@ var template = {
    "hasLayoutsInComponentsFolder": true,
     //"wordsnumber":120, this was removed; some text sections have an attribute called "words" or the attribute is missing if the text has only one row and ellipsis
    "wordsnumber": 65,
-   "sections":[
-     {
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-             "layouts":[
-            {
-               "id":0,
-                "class":"js-activate-suboption", 
-                "type":"header",
-               "name":"New on the Market 1"
-            },
-            {
-               "id":1,
-                "class":"js-activate-suboption", 
-                "type":"header",
-               "name":"New on the Market 2"
-            },
-            {
-               "id":2,
-                "class":"js-activate-suboption", 
-                "type":"header",
-               "name":"Open House 1"
-            },
-            {
-               "id":3,
-                "class":"js-activate-suboption", 
-                "type":"header",
-               "name":"Open House 2"
-            },
-            {
-               "id":4,
-                "class":"js-activate-suboption", 
-                "type":"header",
-               "name":"Just Sold 1"
-            },
-            {
-               "id":5,
-                "class":"js-activate-suboption", 
-                "type":"header",
-               "name":"Just Sold 2"
-            },
-            {
-               "id":6,
-                "class":"js-activate-suboption", 
-                "type":"header",
-               "name":"DE General Template"
-            }                                                                                      
-         ],
-           }
-        ]
-     },
-     {
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true,  "class":"js-activate-suboption", "type":"image", "name":"1 pic"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"image", "name":"1 Full 2 Small img"},
-                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"image", "name":"1 Full 3 Small img"},
-                 { "id":3, "active":false, "class":"js-activate-suboption", "type":"image", "name":"4 img square"}
-              ]
-           }
-        ]
-     },
-     {//text
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//agent
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"one agent"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"2 agents"},
-              ]
-           }
-        ]
-     },
-     {//footer
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//theme
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-   },
-   {//page
+  "menu": {
+    "header":{
+      "active":true,
+      "layouts":[
+        {"id":0, "active":true , "name":"New on the Market 1"},
+        {"id":1, "active":false, "name":"New on the Market 2"},
+        {"id":2, "active":false, "name":"Open House 1"},
+        {"id":3, "active":false, "name":"Open House 2"},
+        {"id":4, "active":false, "name":"Just Sold 1"},
+        {"id":5, "active":false, "name":"Just Sold 2"},
+        {"id":6, "active":false, "name":"DE General Template"}
+      ]
+    },
+    "image":{
       "active":false,
-      "subsections":[
-         {
-            "title":"floorplan",
-            "layouts":false
-         }
-      ],
-      "name": "page"
-    }
-  ],
+      "layouts":[
+        {"id":0, "active":true , "name":"1 pic"},
+        {"id":1, "active":false, "name":"1 Full 2 Small img"},
+        {"id":2, "active":false, "name":"1 Full 3 Small img"},
+        {"id":3, "active":false, "name":"4 img square"}
+      ]
+    },
+    "text":false,
+    "agent": {
+      "active":false,
+      "layout":{
+        "options":[
+          {"id":0, "active":true , "name":"one agent"},
+          {"id":1, "active":false, "name":"two agents"}
+        ]
+      }
+    },
+    "footer":false,
+    "theme":false,
+    "page":false
+  },
   changeImageLayout : function (layout, documentType, me) {
     var section = me.modal.find(".js-images:visible");
 
@@ -327,14 +246,6 @@ var template = {
 	    //we should add options to let the user choose which agent info to select
 	    var d = (me.agentDataCustom != undefined && me.agentDataCustom!= '') ? me.agentDataCustom : [me.agentData];
 	    var n = (me.agentDataCustom != undefined && me.agentDataCustom!= '') ? d.length *2 : d.length, i;
-
-	    var el = me.modal.find(".js-activate-suboption[element='agent']");
-	    //based on the number of agents we hide the unavailable options
-	    for (i = 0; i < el.length; i++){
-	      if (i >= n){
-	        $(el[i]).hide();
-	      }
-	    };
 
 		var w = 65, h = 73;
 	    var options = {

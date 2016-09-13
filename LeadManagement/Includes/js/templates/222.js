@@ -9,75 +9,20 @@ var template = {                   //Warburg Listing Announcement
   "multipleagents": false, 
   "hasLayoutsInComponentsFolder": false,
   "fonts": [{name: 'FreigTexProBook', file: 'FreigTexProBook.otf'},{name: 'FreigSanMedSC', file: 'FreigSanMedSC.otf'}],        // for layouts with multiple agents (value: true or false)
-  "sections":[
-   {//header
+  "menu": {
+    "header":{
       "active":true,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-activate-suboption", "type":"header", "name":"New Listing Eblast"},
-               { "id":1, "active":false, "class":"js-activate-suboption", "type":"header", "name":"Open House"}
-            ]
-         }
+      "layouts":[
+        {"id":0, "active":true , "name":"New Listing Eblast"},
+        {"id":1, "active":false, "name":"Open House"}
       ]
-   },
-   {//image
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
-   },
-   {//text
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
-   },
-   {//agent
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
-   },
-   {//footer
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
-   },
-   {//themes
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
-   },
-   {//page
-      "active":false,
-      "subsections":[
-         {
-            "title":"floorplan",
-            "layouts":false
-         }
-      ],
-      "name": "page"
-    }
-  ],
+    },
+    "image":false,
+    "text":false,
+    "agent":false,
+    "theme":false,
+    "page":false
+  },
     changeHeaderLayout : function(layout, documentType) {
       var main = $(".js-main-table:visible");
       var openHouse = main.find(".js-property-openhouse"),

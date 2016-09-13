@@ -8,75 +8,23 @@ var template = {
   "imageasbackground": false,
   "multipleagents": true,
   "hasLayoutsInComponentsFolder": false,
-  "sections":[
-   {//header
+  "menu": {
+    "header":false,
+    "image":false,
+    "text":false,
+    "agent": {
       "active":true,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
-   },
-   {//image
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
-   },
-   {//text
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
-   },
-   {//agent
-      "active":false,
-      "subsections":[
-         {
-            "title":"source",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"Listing Agent"},
-               { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"Current Agent"}
-            ]
-         }
-      ]
-   },
-   {//footer
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
-   },
-   {//themes
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
-   },
-   {//page
-      "active":false,
-      "subsections":[
-         {
-            "title":"floorplan",
-            "layouts":false
-         }
-      ],
-      "name": "page"
-    }
-  ],
+      "source":{
+        "options":[
+          {"id":0, "active":true , "name":"listing agent"},
+          {"id":1, "active":false, "name":"current agent"}
+        ]
+      }
+    },
+    "footer":false,
+    "theme": false,
+    "page": false
+  },
    addData : function (generateBrochure, data) {
         var listingData = generateBrochure.listingData;
         var main = $(".js-main-table:visible");

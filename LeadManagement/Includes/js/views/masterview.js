@@ -11,7 +11,7 @@
             $(".modal.fade, .d3-tip, .ex-tooltip").remove();
             // remove all event handlers
             $("body").off();
-            console.log(config);
+            //console.log(config);
             var template = "master";
             if (options.isMobile)
                 template += "_" + options.platform;

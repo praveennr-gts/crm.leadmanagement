@@ -8,96 +8,48 @@ var template = {
   "imageasbackground": false,
   "multipleagents": false,         //for layouts with multiple agents (value: true or false)
   "hasLayoutsInComponentsFolder": false,
-  "sections":[
-   {//header
-      "active":true,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
-   },
-   {//image
+  "menu": {
+    "header":false,
+    "image":false,
+    "text":{
       "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
+      "layouts":[
+        {"id":0, "active":true , "name":"one column"},
+        {"id":1, "active":false, "name":"two column"}
       ]
-   },
-   {//text
+    },
+    "agent": {
       "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-activate-suboption", "type":"text", "name":"one column"},
-               { "id":1, "active":false, "class":"js-activate-suboption", "type":"text", "name":"two column"}
-            ]
-         }
+      "layout":{
+        "options":[
+          {"id":0, "active":true , "name":"default"},
+          {"id":1, "active":false, "name":"custom"}
+        ]
+      },
+      "content":{
+        "options":[
+          {"id":0, "active":true , "name":"standard a"},
+          {"id":1, "active":false, "name":"standard b"}
+        ]
+      },
+      "source":{
+        "options":[
+          {"id":0, "active":true , "name":"listing agent"},
+          {"id":1, "active":false, "name":"current agent"}
+        ]
+      }
+    },
+    "footer":false,
+    "theme": {
+      "active":false,
+      "layouts":[
+        {"id":0, "active":true , "name":"marine blue"},
+        {"id":1, "active":false, "name":"burgundy"},
+        {"id":2, "active":false, "name":"wine berry"}
       ]
-   },
-   {//agent
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"default"},
-               { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"custom"}
-            ]
-         },
-         {
-            "title":"content",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-agent-content", "type":"agent", "name":"standard a"},
-               { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
-            ]
-         },
-         {
-            "title":"source",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent"},
-               { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
-            ]
-         }
-      ]
-   },
-   {//footer
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
-   },
-   {//themes
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
-               { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
-               { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
-            ]
-         }
-      ]
-   },
-   {//page
-      "active":false,
-      "subsections":[
-         {
-            "title":"floorplan",
-            "layouts":false
-         }
-      ],
-      "name": "page"
-    }
-  ],
+    },
+    "page": false
+  },
   addData: function(generateBrochure, data) {
       var me = generateBrochure;
       var listingData = me.listingData;
@@ -224,7 +176,6 @@ var template = {
         $(".js-main-table").html($(".js-main-table").html().replace("<!--<![endif]-->",""));
         $(".mycolumn2").before("<!--[if !mso]><!-->");
         $(".mycolumn2").after("<!--<![endif]-->");
-       // me.informer(type, layout);
         break;
       case "1":
         $(".mycolumn2").css("display", "block");
@@ -233,8 +184,6 @@ var template = {
         $(".js-main-table").html($(".js-main-table").html().replace("<!--<![endif]-->",""));
         $(".mycolumn1").before("<!--[if !mso]><!-->");
         $(".mycolumn1").after("<!--<![endif]-->");
-
-       //me.informer(type, layout);
         $(".edit-text").append('<div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>');          
         break;
     }

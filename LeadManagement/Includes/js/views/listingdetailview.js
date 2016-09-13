@@ -120,7 +120,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                         $("#dataListing").html(listinghtml);
 
                         if (config.enableListingImpression && (adminOrListingAgent || options.allowAgentAccessBrokerListings)) {
-                            console.log("getting listing impressions");
+                            //console.log("getting listing impressions");
                             getListingImpressions(2); //initial mode...monthly impression data
                         }
 
@@ -191,11 +191,6 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                         api.setViewCache("agentContactInfoCustom", listingResult.ContactListingAgentInfo);
 
                         getListingCalendarEvents();
-                        //preload images for "generate brochure"
-                        for (i = 0; i < listingResult.Photos.length; i++) {
-                            $('<img src="' + 'http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl=' + encodeURIComponent(listingResult.Photos[i].Value) + '"/>');
-                        };
-
                         showListingDocuments();
                     });
 
@@ -226,7 +221,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
 
             api.getAgentContactInfo({}, function (response) {
                 if (response.Status) {
-                    console.log(response.Data.agentContactInfo);
+                    //console.log(response.Data.agentContactInfo);
                     api.setViewCache("agentContactInfo", response.Data.agentContactInfo);
                 }
             });
@@ -1259,6 +1254,8 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             /* chart js initialization */
             var google = api.getViewCache("googlePieChart");
 
+            //colors: ['#DC3912','#3366CC','#FF9900','#109618','#F2E2E2','#DD4477','#0099C6'],
+
             /* AreaChart */
             var chartDataArea = google.visualization.arrayToDataTable(chartData.data);
             var chartArea = new google.visualization.AreaChart(chartContainerArea);
@@ -1266,7 +1263,6 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
               isStacked: true,
               width: 750,
               chartArea: {  width: "83%" },
-              colors: ['#DC3912','#3366CC','#FF9900','#109618','#F2E2E2','#DD4477','#0099C6'],
               hAxis: {title: '',  titleTextStyle: {color: '#333'}},
               vAxis: {minValue: 0},
               legend: { position: 'bottom', textStyle: {color: 'black'}, maxLines: 5 },
@@ -1306,7 +1302,6 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
               pieHole: 0.4,
               width: 750,
               chartArea: {  width: "95%" },
-              colors: ['#DC3912','#3366CC','#FF9900','#109618','#F2E2E2','#DD4477','#0099C6'],
               legend: { position: 'bottom', textStyle: {color: 'black'}, maxLines: 5},
               titleTextStyle: { fontSize: 15, bold: true }
             };

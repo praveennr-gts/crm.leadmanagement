@@ -546,7 +546,7 @@
 				  				<div class="dimensions">Newsletter</div>
 				  			</a> 
 
-				  			<a class="flyer-type common-type js-select-type" id="220" type="2" private="479">
+				  			<a class="newsletter-type common-type js-select-type" id="220" type="2" private="479">
 				  				<figure style="height:180px">
 				  					<span class="inside-object text" style="height: 7%; margin-top: 10%;"></span>
 				  					<span class="inside-object image" style="height: 47%; margin-top: 2%; margin-bottom: 0;"></span>
@@ -783,42 +783,10 @@
 	            <!-- STEP 2 -->
 	            <div class="brochure-step-two brochure-step js-brochure-step row" active="false">
 
-	            	<div class="step-two__left brochure__step-two js-hide-options">
-		            	<ul class="document-options">
-		            		{{#options}}
-		            			<li>
-		            				<a class="js-document-option">
-			            				<span class="document-option {{class}}"></span>
-			            				<div>{{option}}</div>
-		            				</a>
-		            			</li>
-		            		{{/options}}
-		            	</ul>
-
-		            	<!-- suboptions --> 
-		            	<div class="document-suboptions js-document-suboptions"></div>
-
-						<!-- brochure suboptions -->
-		            	<!--<div class="document-suboptions js-document-suboptions done">
-		            		<ul class="document-suboption js-document-suboption" active="true">
-		            			<li class="title">Layouts:</li>
-		            			<li><a class="js-activate-suboption" layout="0" element="image" active="true">Top</a></li>
-		            			<li><a class="js-activate-suboption" layout="1" element="image">Middle</a></li>
-		            		</ul>
-		            		<ul class="document-suboption js-document-suboption">
-		            			<li class="title">Layouts:</li>
-		            			<li><a class="js-activate-suboption" layout="0" element="text" active="true">Left Aligned</a></li>
-		            		</ul>
-		            		<ul class="document-suboption js-document-suboption">
-		            			<li class="title">Layouts:</li>
-		            		 	<li><a class="js-activate-suboption" layout="0" element="agent" active="true">Agent Default</a></li>
-		            			<li><a class="js-activate-suboption" layout="1" element="agent">Agent Custom</a></li>
-		            		</ul>
-		            	</div>-->
+	            	<div class="step-two__left brochure__step-two js-menu">
+	            		<!--menu goes here-->
 	            	</div>
-
 	            	<div class="step-two__center brochure__step-two">
-
 	            		<!-- property flyer preview area -->
 	            		<div class="preview-area flyer-preview js-preview-area" type="flyer">
 	            			<a class="rotate-wrap js-rotate-image"><i class="icon-undo"></i>Rotate</a>

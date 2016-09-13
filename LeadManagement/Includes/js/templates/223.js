@@ -8,76 +8,20 @@ var template = {
   "imageasbackground": false,
   "multipleagents": true,
   "hasLayoutsInComponentsFolder": true,
-  "sections":[
-     {//header
-        "active":true,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-                 
-                            }
-        ]
-     },
-     {//image
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//text
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts": false
-           }
-        ]
-     },
-     {//agent
-        "active":false,
-        "subsections":[
-           {
-              "title":"source",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"listing agent","action":"source"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"current agent","action":"source"}
-              ]
-           }
-        ]
-     },
-     {//footer
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//themes
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-       },
-       {//page
-          "active":false,
-          "subsections":[
-             {
-                "title":"floorplan",
-                "layouts":false
-             }
-          ],
-          "name": "page"
-        }
-  ],
+  "menu": {
+    "header":{
+      "active":true,
+      "layouts":[
+        {"id":0, "active":true , "name":"New Listing Eblast"},
+        {"id":1, "active":false, "name":"Open House"}
+      ]
+    },
+    "image":false,
+    "text":false,
+    "agent":false,
+    "theme":false,
+    "page":false
+  },
   "config": { //each section is inserted inside the base html at a specific position, in this case 'content'
     "header": 'content1',
     "agent":  'content2',

@@ -15,59 +15,23 @@ var template = {
   "hasLayoutsInComponentsFolder": true,
   "fonts": [{name: 'BentonSans-Book', file: 'BentonSans-Book.otf'}],
    //"wordsnumber":120, this was removed; some text sections have an attribute called "words" or the attribute is missing if the text has only one row and ellipsis
-  "sections":[
-     {
+  "menu": {
+      "header":false,
+      "image":{
         "active":true,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
+        "layouts":[
+          {"id":2, "active":false , "name":"1 pic"},
+          {"id":1, "active":false , "name":"1 Full 2 Small pic"},
+          {"id":0, "active":false , "name":"1 Full 3 Small pic"},
+          {"id":3, "active":true  , "name":"4 pic square"}
         ]
-     },
-     {
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"image", "name":"1 pic"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"image", "name":"1 Full 2 Small pic"},
-                 { "id":0, "active":false , "class":"js-activate-suboption", "type":"image", "name":"1 Full 3 Small pic"},
-                 { "id":3, "active":true, "class":"js-activate-suboption", "type":"image", "name":"4 pic square"}
-              ]
-           }
-        ]
-     },
-     {
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-   },
-   {//page
-      "active":false,
-      "subsections":[
-         {
-            "title":"floorplan",
-            "layouts":false
-         }
-      ],
-      "name": "page"
-    }
-  ],
+      },
+      "text":false,
+      "agent":false,
+      "footer":false,
+      "theme":false,
+      "page": false
+  },
   changeImageLayout : function (layout, documentType, me) {
     var section = me.modal.find(".js-images:visible");
 

@@ -15,93 +15,42 @@ var template = {
   "hasLayoutsInComponentsFolder": true,
   "fonts": [{name: 'BentonSans-Book', file: 'BentonSans-Book.otf'}],
    //"wordsnumber":120, this was removed; some text sections have an attribute called "words" or the attribute is missing if the text has only one row and ellipsis
-  "sections":[
-     {//header
+  "menu": {
+      "header":false,
+      "image":{
         "active":true,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
+        "layouts":[
+          {"id":2, "active":false , "name":"1 image"},
+          {"id":1, "active":false , "name":"3 images"},
+          {"id":0, "active":false , "name":"4 images"}
         ]
-     },
-     {//image
+      },
+      "text":false,
+      "agent": {
         "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"image", "name":"1 image"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"image", "name":"3 images"},
-                 { "id":0, "active":true, "class":"js-activate-suboption", "type":"image", "name":"4 images"}
-              ]
-           }
-        ]
-     },
-     {//text
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":''
-           }
-        ]
-     },
-     {//agent
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true, "class":"js-activate-suboption", "type":"agent", "name":"two agents"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"one agent"}
-              ]
-           },
-           {
-              "title":"content",
-              "layouts":[
-                 { "id":0, "active":true, "class":"js-agent-content", "type":"agent", "name":"standard a"},
-                 { "id":1, "active":false, "class":"js-agent-content", "type":"agent", "name":"standard b"}
-              ]
-           },
-           {
-              "title":"source",
-              "layouts":[
-                 { "id":0, "active":true, "class":"js-agent-change", "type":"agent", "name":"listing agent"},
-                 { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
-              ]
-           }
-        ]
-     },,
-     {//footer
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//themes
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-   },
-   {//page
-      "active":false,
-      "subsections":[
-         {
-            "title":"floorplan",
-            "layouts":false
-         }
-      ],
-      "name": "page"
-    }
-  ],
+        "layout":{
+          "options":[
+            {"id":0, "active":true , "name":"two agents"},
+            {"id":1, "active":false, "name":"one agent"}
+          ]
+        },
+        "content":{
+          "options":[
+            {"id":0, "active":true , "name":"standard a"},
+            {"id":1, "active":false, "name":"standard b"}
+          ]
+        },
+        "source":{
+          "options":[
+            {"id":0, "active":true , "name":"listing agent"},
+            {"id":1, "active":false, "name":"current agent"}
+          ]
+        }
+      },
+      "footer":false,
+      "theme": false,
+      "page": false
+  },
   changeImageLayout : function (layout, documentType, me) {
     var section = me.modal.find(".js-images:visible");
 

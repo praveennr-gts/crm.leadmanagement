@@ -8,80 +8,31 @@ var template = {
   "imageasbackground": false,
   "multipleagents": true,
   "hasLayoutsInComponentsFolder": true,
-  "sections":[
-     {//header
-        "active":true,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"header", "name":"new price", "action":"layout"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"header", "name":"sold","action":"layout"},
-                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"header", "name":"Editable","action":"layout"},
-                 { "id":3, "active":false, "class":"js-activate-suboption", "type":"header", "name":"color logo","action":"layout"}
-              ]
-           }
+  "menu": {
+    "header":{
+      "active":true,
+      "layouts":[
+        {"id":0, "active":true , "name":"new price"},
+        {"id":1, "active":false, "name":"sold"},
+        {"id":2, "active":false ,"name":"editable"},
+        {"id":3, "active":false ,"name":"color logo"}
+      ]
+    },
+    "image":false,
+    "text":false,
+    "agent": {
+      "active":false,
+      "source":{
+        "options":[
+          {"id":0, "active":true , "name":"listing agent"},
+          {"id":1, "active":false, "name":"current agent"}
         ]
-     },
-     {//image
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//text
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts": false
-           }
-        ]
-     },
-     {//agent
-        "active":false,
-        "subsections":[
-           {
-              "title":"source",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"listing agent","action":"source"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"current agent","action":"source"}
-              ]
-           }
-        ]
-     },
-     {//footer
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//themes
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-       },
-       {//page
-          "active":false,
-          "subsections":[
-             {
-                "title":"floorplan",
-                "layouts":false
-             }
-          ],
-          "name": "page"
-        }
-  ],
+      }
+    },
+    "footer":false,
+    "theme":false,
+    "page":false
+  },
   "config": { //each section is inserted inside the base html at a specific position, in this case 'content'
     "header": 'content1',
     "agent":  'content2',

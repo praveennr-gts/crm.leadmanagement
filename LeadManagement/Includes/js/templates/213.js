@@ -8,90 +8,44 @@ var template = {                   //Listing announcement
   "imageasbackground": false,
   "multipleagents": true,
   "hasLayoutsInComponentsFolder": true,
-  "sections":[
-   {
+  "menu": {
+    "header":false,
+    "image":{
       "active":true,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
+      "layouts":[
+        {"id":0, "active":true , "name":"4 pic horiz."},
+        {"id":1, "active":false, "name":"3 pic horiz."},
+        {"id":2, "active":false, "name":"1 pic"},
+        {"id":3, "active":false, "name":"3 pic vert."},
+        {"id":4, "active":false, "name":"4 pic vert."},
+        {"id":5, "active":false, "name":"4 pic square"}
       ]
-   },
-   {
+    },
+    "text":{
       "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-activate-suboption", "type":"image", "name":"4 pic horiz."},
-               { "id":1, "active":false, "class":"js-activate-suboption", "type":"image", "name":"3 pic horiz."},
-               { "id":2, "active":false, "class":"js-activate-suboption", "type":"image", "name":"1 pic"},
-               { "id":3, "active":false, "class":"js-activate-suboption", "type":"image", "name":"3 pic vert."},
-               { "id":4, "active":false, "class":"js-activate-suboption", "type":"image", "name":"4 pic vert."},
-               { "id":5, "active":false, "class":"js-activate-suboption", "type":"image", "name":"4 pic square"}
-            ]
-         }
+      "layouts":[
+        {"id":0, "active":true , "name":"full width column"},
+        {"id":1, "active":false, "name":"column & bulleted list"},
+        {"id":2, "active":false, "name":"bulleted list"}
       ]
-   },
-   {
+    },
+    "agent": {
       "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-activate-suboption", "type":"text", "name":"full width column"},
-               { "id":1, "active":false, "class":"js-activate-suboption", "type":"text", "name":"column & bulleted list"},
-               { "id":2, "active":false, "class":"js-activate-suboption", "type":"text", "name":"bulleted list"}
-            ]
-         }
-      ]
-   },
-   {
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"one agent"},
-               { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"one agent simple"},
-               { "id":2, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"2 agents"},
-               { "id":3, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"2 agents simple"},
-               { "id":4, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"3 agents"},
-               { "id":5, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"3 agents simple"}
-            ]
-         }
-      ]
-   },
-   {
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
-   },
-   {
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
-   },
-   {//page
-      "active":false,
-      "subsections":[
-         {
-            "title":"floorplan",
-            "layouts":false
-         }
-      ],
-      "name": "page"
-    }
-  ],
+      "layout":{
+        "options":[
+          {"id":0, "active":true , "name":"one agent"},
+          {"id":1, "active":false, "name":"one agent simple"},
+          {"id":2, "active":false, "name":"2 agents"},
+          {"id":3, "active":false, "name":"2 agents simple"},
+          {"id":4, "active":false, "name":"3 agents"},
+          {"id":5, "active":false, "name":"3 agents simple"}
+        ]
+      }
+    },
+    "footer":false,
+    "theme":false,
+    "page": false
+  },
   changeTextLayout : function(layout, documentType, me) {
     var section = me.modal.find(".js-text:visible");
 
@@ -215,14 +169,6 @@ var template = {                   //Listing announcement
     //we should add options to let the user choose which agent info to select
     var d = (me.agentDataCustom != undefined && me.agentDataCustom!= '') ? me.agentDataCustom : [me.agentData];
     var n = (me.agentDataCustom != undefined && me.agentDataCustom!= '') ? d.length *2 : d.length, i;
-
-    var el = me.modal.find(".js-activate-suboption[element='agent']");
-    //based on the number of agents we hide the unavailable options
-    for (i = 0; i < el.length; i++){
-      if (i >= n){
-        $(el[i]).hide();
-      }
-    };
 
     var options = {
        sections: {left: { name:  d[0].AgentName, phone: d[0].AgentPhonePrimary.replace(/\+1/g,""), title: d[0].AgentTitle, email: d[0].AgentEmail,

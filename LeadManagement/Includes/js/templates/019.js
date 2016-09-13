@@ -15,83 +15,37 @@ var template = {                   //SIR Terrace Print Brouchure 2 Page
   "hasLayoutsInComponentsFolder": true,
   "wordsnumber": 225, 
   "fonts": [{name: 'Minion', file: 'MinionProRegular.otf'},{name: 'PalatinoItalic', file: 'PalatinoItalic.ttf'}],
-  "sections":[
-   {//header
-      "active":true,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
-   },
-   {//image
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":[
-               { "id":0, "active":true, "class":"js-activate-suboption", "type":"image", "name":"2 pictures"},
-               { "id":1, "active":false, "class":"js-activate-suboption", "type":"image", "name":"1 picture"},
-            ]
-         }
-      ]
-   },
-   {//text
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
-   },
-   {//agent
-      "active":false,
-      "subsections":[
-         {
-            "title":"source",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-agent-change", "type":"agent", "name":"listing agent 1"},
-               { "id":1, "active":false, "class":"js-agent-change", "type":"agent", "name":"listing agent 2"},
-               { "id":2, "active":false, "class":"js-agent-change", "type":"agent", "name":"current agent"}
-            ]
-         }
-      ]
-   },
-   {//footer
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
-   },
-   {//themes
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
-               { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
-               { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
-            ]
-         }
-      ]
-   },
-   {//page
-      "active":false,
-      "subsections":[
-         {
-            "title":"floorplan",
-            "layouts":false
-         }
-      ],
-      "name": "page"
-    }
-  ],
+  "menu": {
+      "header":false,
+      "image":{
+        "active":true,
+        "layouts":[
+          {"id":0, "active":false , "name":"2 pictures"},
+          {"id":1, "active":false , "name":"1 picture"}
+        ]
+      },
+      "text":false,
+      "agent": {
+        "active":false,
+        "source":{
+          "options":[
+            {"id":0, "active":true , "name":"listing agent 1"},
+            {"id":1, "active":false, "name":"listing agent 2"},
+            {"id":2, "active":false, "name":"current agent"}
+          ]
+        }
+      },
+      "footer":false,
+      "theme": {
+        "active":false,
+        "layouts":[
+          {"id":0, "active":true , "name":"marine blue"},
+          {"id":1, "active":false, "name":"burgundy"},
+          {"id":2, "active":false, "name":"wine berry"}
+        ]
+      },
+      "page": false
+  },
   changeImageLayout : function (layout, documentType, me) {
     var section = me.modal.find(".js-images:visible");
 

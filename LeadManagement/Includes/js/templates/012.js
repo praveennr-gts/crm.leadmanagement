@@ -15,95 +15,47 @@ var template = {
   "hasLayoutsInComponentsFolder": true,
   "fonts": [{name: 'BentonSans-Book', file: 'BentonSans-Book.otf'}],
   "supportForAgentCustomization": true,
-  "sections":[
-     {
+  "menu": {
+      "header":false,
+      "image":{
         "active":true,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
+        "layouts":[
+          {"id":0, "active":true ,  "name":"4 images"},
+          {"id":1, "active":false , "name":"5 images"},
+          {"id":2, "active":false , "name":"3 images"},
+          {"id":3, "active":false , "name":"2 images"}
         ]
-     },
-     {
+      },
+      "text":{
         "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"image", "name":"4 pictures"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"image", "name":"5 pictures"},
-                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"image", "name":"3 pictures"},
-                 { "id":3, "active":false, "class":"js-activate-suboption", "type":"image", "name":"2 pictures"},
-              ]
-           }
+        "layouts":[
+          {"id":0, "active":true ,  "name":"10pt with 13pt leading"},
+          {"id":1, "active":false , "name":"8pt with 11pt leading (big)"},
+          {"id":2, "active":false , "name":"2 Columns"},
+          {"id":3, "active":false , "name":"Bulleted list"},
+          {"id":4, "active":false , "name":"8pt with 11pt leading (small)"}
         ]
-     },
-     {
+      },
+      "agent": {
         "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"text", "name":"10pt with 13pt leading"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"text", "name":"8pt with 11pt leading (big)"},
-                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"text", "name":"2 Columns"},
-                 { "id":3, "active":false, "class":"js-activate-suboption", "type":"text", "name":"Bulleted list"},
-                 { "id":4, "active":false, "class":"js-activate-suboption", "type":"text", "name":"8pt with 11pt leading (small)"}
-              ]
-           }
-        ]
-     },
-     {//agent
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"one agent", "action":"layout"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"2 agents", "action":"layout"},
-                 { "id":2, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"3 agents", "action":"layout"}
-              ]
-           },
-           {
-              "title":"content",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"complex", "action":"content"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"simple", "action":"content"}
-              ]
-           }
-        ],
-        "name": "agent"
-     },
-     {//footer
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ]
-     },
-     {//themes
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts": false
-           }
-        ]
-   },
-   {//page
-      "active":false,
-      "subsections":[
-         {
-            "title":"floorplan",
-            "layouts":false
-         }
-      ],
-      "name": "page"
-    }
-  ],
+        "layout":{
+          "options":[
+            {"id":0, "active":true , "name":"one agent"},
+            {"id":1, "active":false, "name":"2 agents"},
+            {"id":2, "active":false, "name":"3 agents"}
+          ]
+        },
+        "content":{
+          "options":[
+            {"id":0, "active":true , "name":"complex"},
+            {"id":1, "active":false, "name":"simple"}
+          ]
+        }
+      },
+      "footer":false,
+      "theme":false,
+      "page": false
+  },
   changeTextLayout : function(layout, documentType, me) {
     var section = me.modal.find(".js-text:visible");
 
@@ -284,7 +236,7 @@ var template = {
             el = $(e.currentTarget),
             content = el.html();
 
-        content = el.html().replace(/<br\s*[\/]?>/gi, "\n").replace(/<\/?[^>]+(>|$)/g, "");
+        content = el.html().replace(/<br\s*[\/]?>/gi, "\n").replace(/<\/?[^>]+(>|$)/g, "").replace(/\•/g, '*');
         var html ='<div class="js-edit-box edit-box">' + '<textarea class="js-editing-textarea textarea">' + content + '</textarea>' +
                 '<div class="wrap-btn">' +
                     '<button type="button" class="js-cancel-editing btn btn-default">Close</button>' +
@@ -306,12 +258,8 @@ var template = {
         });
 
         $('.js-done-editing').on('click', function () {
-          var content = $(".js-editing-textarea").val().replace(/\r\n|\r|\n/g , "<br/>");
-
-       // if(main.find(".js-message"))
-       //   content = me.limitWords(content, me.template.wordsnumber);
-
-        el.empty().html(content + me.editTextButton);
+          var content = $(".js-editing-textarea").val().replace(/\r\n|\r|\n/g , "<br/>").replace(/\*/g, '•');
+          el.empty().html(content + me.editTextButton);
           $(".js-edit-box").remove();
         });
   },

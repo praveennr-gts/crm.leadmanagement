@@ -2370,7 +2370,19 @@ $brochure-width: 1200px;
                     display:inline-block;
                 }                                      
             }
-        }        
+        } 
+        &[website-id="479"]{
+            .flyer-type {
+                display:none;
+                // remove all print brochure templates                
+            }
+            .newsletter-type {
+                display:inline-block;
+                &[id="204"] {
+                    display: none;
+                }
+            }
+        }       
     }
 
 
@@ -2480,6 +2492,7 @@ $brochure-width: 1200px;
     background-color: #fafafa;
     margin-left: -5px;
     border-top: 1px solid #eeeeee;
+    min-height: 250px;
 }
 
     .document-options {
@@ -2534,8 +2547,8 @@ $brochure-width: 1200px;
                 color: #CCC;
             }
         }
-        > li { 
-        margin-bottom: 5px;
+        li { 
+            margin-bottom: 5px;
         }
     }
 

@@ -63,7 +63,7 @@
         } else {
             api.getAgentsAllFields(function (agents) {
                 api.getListingNotes({ idlisting: notesManager.IdListing }, function (response) {
-                    console.log(response);
+                    //console.log(response);
                     if (response.Status) {
                         var result = response.Data.listingNotes;
                         $.each(result, function (ind, note) {

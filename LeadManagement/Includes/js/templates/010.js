@@ -15,79 +15,30 @@ var template = {
   "hasLayoutsInComponentsFolder": true,
   "wordsnumber": 180, 
   "supportForAgentCustomization": true,
-  "sections":[
-   {//header
-      "active":true,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
-   },
-   {//image
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
-   },
-   {//text
-      "active":false,
-      "subsections":false
-   },
-     {//agent
+  "menu": {
+      "header":false,
+      "image":false,
+      "text":false,
+      "agent": {
         "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           },
-           {
-              "title":"content",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"standard a", "action":"content"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"standard b", "action":"content"}
-              ]
-           }
-        ],
-        "name": "agent"
-     },
-   {//footer
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":false
-         }
-      ]
-   },
-   {//themes
-      "active":false,
-      "subsections":[
-         {
-            "title":"layouts",
-            "layouts":[
-               { "id":0, "active":true , "class":"js-activate-suboption", "type":"theme", "name":"marine blue"},
-               { "id":1, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"burgundy"},
-               { "id":2, "active":false, "class":"js-activate-suboption", "type":"theme", "name":"wine berry"}
-            ]
-         }
-      ]
-   },
-   {//page
-      "active":false,
-      "subsections":[
-         {
-            "title":"floorplan",
-            "layouts":false
-         }
-      ],
-      "name": "page"
-    }
-  ],
+        "content":{
+          "options":[
+            {"id":0, "active":true , "name":"standard a"},
+            {"id":1, "active":false, "name":"standard b"}
+          ]
+        },
+      },
+      "footer":false,
+      "theme": {
+        "active":false,
+        "layouts":[
+          {"id":0, "active":true , "name":"marine blue"},
+          {"id":1, "active":false, "name":"burgundy"},
+          {"id":2, "active":false, "name":"wine berry"}
+        ]
+      },
+      "page": false
+  },
   addData : function (generateBrochure, data) {
     var listingData = generateBrochure.listingData;
     var agentData = (data != undefined) ? data : generateBrochure.agentData;
@@ -183,7 +134,7 @@ var template = {
           el = $(e.currentTarget),
           content = el.html();
 
-      content = el.html().replace(/<br\s*[\/]?>/gi, "\n").replace(/<\/?[^>]+(>|$)/g, "");
+      content = el.html().replace(/<br\s*[\/]?>/gi, "\n").replace(/<\/?[^>]+(>|$)/g, "").replace(/\•/g, '*');
       var html ='<div class="js-edit-box edit-box">' + '<textarea class="js-editing-textarea textarea">' + content + '</textarea>' +
               '<div class="wrap-btn">' +
                   '<button type="button" class="js-cancel-editing btn btn-default">Close</button>' +
@@ -205,12 +156,8 @@ var template = {
       });
 
       $('.js-done-editing').on('click', function () {
-        var content = $(".js-editing-textarea").val().replace(/\r\n|\r|\n/g , "<br/>");
-
-     // if(main.find(".js-message"))
-     //   content = me.limitWords(content, me.template.wordsnumber);
-
-      el.empty().html(content + me.editTextButton);
+        var content = $(".js-editing-textarea").val().replace(/\r\n|\r|\n/g , "<br/>").replace(/\*/g, '•');
+        el.empty().html(content + me.editTextButton);
         $(".js-edit-box").remove();
       });
   },

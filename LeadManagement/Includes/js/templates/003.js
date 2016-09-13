@@ -14,100 +14,42 @@ var template = {
   },
   "hasLayoutsInComponentsFolder": true,
   "logocolor": 'black',
-  "sections":[
-     {//header
-        "active":true,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-               { "id":0, "active":false , "class":"js-activate-suboption", "type":"header", "name":"logo left"},
-               { "id":1, "active":false, "class":"js-activate-suboption", "type":"header", "name":"logo right"},
-               { "id":2, "active":true , "class":"js-activate-suboption", "type":"header", "name":"logo center"},
-            ]
-           }
-        ],
-        "name": "header"
-     },
-     {//image
+  "menu": {
+      "header":{
         "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ],
-        "name": "image"
-     },
-     {//text
+        "layouts":[
+          {"id":0, "active":true , "name":"logo left"},
+          {"id":1, "active":false, "name":"logo right"},
+          {"id":1, "active":false, "name":"logo centered"}
+        ]
+      },
+      "image":false,
+      "text":false,
+      "agent": {
         "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ],
-        "name": "text"
-     },
-     {//agent
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":[
-                 //these options should be showing only if we have more than 3 agents available
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"two agents", "action":"layout"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"one agent", "action":"layout"}
-              ]
-           },
-           {
-              "title":"content",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"standard a", "action":"content"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"standard b", "action":"content"}
-              ]
-           },
-           {
-              "title":"source",
-              "layouts":[
-                 { "id":0, "active":true , "class":"js-activate-suboption", "type":"agent", "name":"listing agent", "action":"source"},
-                 { "id":1, "active":false, "class":"js-activate-suboption", "type":"agent", "name":"current agent", "action":"source"}
-              ]
-           }
-        ],
-        "name": "agent"
-     },
-     {//footer
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ],
-        "name": "footer"
-     },
-     {//theme
-        "active":false,
-        "subsections":[
-           {
-              "title":"layouts",
-              "layouts":false
-           }
-        ],
-        "name": "theme"
-     },
-     {//page
-        "active":false,
-        "subsections":[
-           {
-              "title":"floorplan",
-              "layouts":false
-           }
-        ],
-        "name": "page"
-     }
-  ],
+        "layout":{
+          "options":[
+            {"id":0, "active":true , "name":"two agents"},
+            {"id":1, "active":false, "name":"one agent"}
+          ]
+        },
+        "content":{
+          "options":[
+            {"id":0, "active":true , "name":"standard a"},
+            {"id":1, "active":false, "name":"standard b"}
+          ]
+        },
+        "source":{
+          "options":[
+            {"id":0, "active":true , "name":"listing agent"},
+            {"id":1, "active":false, "name":"current agent"}
+          ]
+        }
+      },
+      "footer":false,
+      "theme": false,
+      "page": false
+  },
   "config": { //each section is inserted inside the base html at a specific position
     "header": 'content1',
     "text":   'content2'
@@ -297,6 +239,7 @@ var template = {
       case '[0,0,0]':
       case '[0,1,0]':
         modifier('source',  1, 'active',    false);
+        me.updateMenuSettings('agent', 0, 'source');
       break;
       case '[1,0,0]':
         modifier('layout',  0, 'available', true ),
@@ -304,9 +247,11 @@ var template = {
         modifier('source',  1, 'available', true ),
         modifier('content', 0, 'active',    true ),
         modifier('content', 1, 'active',    false);
+        me.updateMenuSettings('agent', 0, 'content');
       break;
       case '[1,0,1]':
         modifier('layout',  0, 'active',    false);
+        me.updateMenuSettings('agent', 1, 'layout');
       break;
       case '[1,1,0]':
         modifier('layout',  0, 'available', true ),
@@ -320,9 +265,10 @@ var template = {
         modifier('content', 0, 'available', false),
         modifier('content', 0, 'active',    false),
         modifier('content', 1, 'active',    true );
+        me.updateMenuSettings('agent', 1, 'layout');
+        me.updateMenuSettings('agent', 1, 'content');
       break;
     }
-    console.log(me.agentScheme);
   },
   agentOptions: function(me, A1, A2, title){
     var agentPhotoWidth = 80,

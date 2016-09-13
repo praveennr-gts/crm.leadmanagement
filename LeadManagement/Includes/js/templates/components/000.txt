@@ -53,14 +53,12 @@
                 </td>
                 <td valign="middle" width="40%" height="100" align="right" style="border:none;color:#FFFFFF;">
                   {{#agent}}
-                  <a href="{{#WebsiteURL}}http://{{{WebsiteURL}}}{{/WebsiteURL}}" target="_blank">
                     {{#width}}
                       <img style="max-height:100px;width:{{width}}px" src="{{{LogoURL}}}"/>
                     {{/width}}
                     {{^width}}
                       <img style="max-height:100px;" src="{{{LogoURL}}}"/>
                     {{/width}}  
-                  </a>
                   {{/agent}}
                 </td>
               </tr>
@@ -126,7 +124,7 @@
 
 <script type="text/mustache-template" id="textlayout1" class="js-template-remove">
   <tr class="js-text">
-    <td height="220" valign="top" style="padding:0 30px;">
+    <td height="362" valign="top" style="padding:0 30px;">
       <table width="100%" border="0" cellspacing="0" cellpadding="0">
         <tr>
             <td width="100%" style="vertical-align:top;">
@@ -179,9 +177,11 @@
                         <td valign="top" width="50%">
                             <table border="0" cellspacing="0" cellspacing="0" width="100%">
                                 <tr>
+                                    {{#AgentPhoto}}
                                     <td align="left" valign="top" width="80" height="102" style="padding-right:10px;">
                                         <div width="80px" height="102px" style="background-image: url({{{AgentPhoto}}}); height: 102px; width: 80px; background-size: 80px 102px;"></div>
                                     </td>
+                                    {{/AgentPhoto}}
                                     <td align="left" valign="top" width="auto" style="padding-left:6px">
                                         <div style="color:#002B5E; font-weight:bold; font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentName}}}</div>
                                         {{#AgentTitle}}
@@ -206,9 +206,11 @@
                                         <div style="color: #333; font-size: 15px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentEmail}}}</div>
                                         <div style="color: #333; font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentPhonePrimary}}}</div>
                                     </td>
+                                    {{#AgentPhoto}}
                                     <td align="right" valign="top" width="80" height="102" style="padding-left:10px;">
                                         <div width="80px" height="102px" style="background-image: url({{{AgentPhoto}}}); height: 102px; width: 80px; background-size: 80px 102px;"></div>
                                     </td>
+                                    {{/AgentPhoto}}
                                 </tr>
                             </table>
                         </td>
@@ -225,7 +227,7 @@
 
 <script type="text/mustache-template" id="textlayout2" class="js-template-remove">
   <tr class="js-text">
-    <td height="360" valign="top" style="padding:0 30px;">
+    <td height="362" valign="top" style="padding:0 30px;">
       <table width="100%" border="0" cellspacing="0" cellpadding="0">
         <tr>
             <td width="100%" style="vertical-align:top;">
@@ -263,9 +265,11 @@
                             <td valign="top" width="50%">
                                 <table border="0" cellspacing="0" cellspacing="0" width="100%">
                                     <tr>
+                                        {{#AgentPhoto}}
                                         <td align="left" valign="top" width="80" height="102" style="padding-right:10px;">
                                           <div width="80px" height="102px" style="background-image: url({{{AgentPhoto}}}); height: 102px; width: 80px; background-size: 80px 102px;"></div>
                                         </td>
+                                        {{/AgentPhoto}}
                                         <td align="left" valign="top" width="auto" style="padding-left:6px">
                                             <div style="color:#002B5E; font-weight:bold; font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentName}}}</div>
                                             {{#AgentTitle}}
@@ -290,9 +294,11 @@
                                             <div style="color: #333; font-size: 15px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentEmail}}}</div>
                                             <div style="color: #333; font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentPhonePrimary}}}</div>
                                         </td>
+                                        {{#AgentPhoto}}
                                         <td align="right" valign="top" width="80" height="102" style="padding-left:10px;">
                                           <div width="80px" height="102px" style="background-image: url({{{AgentPhoto}}}); height: 102px; width: 80px; background-size: 80px 102px;"></div>
                                         </td>
+                                        {{/AgentPhoto}}
                                     </tr>
                                 </table>
                             </td>
@@ -332,9 +338,11 @@
     <td valign="top" width="50%">
         <table border="0" cellspacing="0" cellspacing="0" width="100%">
             <tr>
+                {{#AgentPhoto}}
                 <td align="left" valign="top" width="80" height="102" style="padding-right:10px;">
                   <div width="80px" height="102px" style="background-image: url({{{AgentPhoto}}}); height: 102px; width: 80px; background-size: 80px 102px;"></div>
                 </td>
+                {{/AgentPhoto}}
                 <td align="left" valign="top" width="auto" style="padding-left:6px">
                     <div style="color:#002B5E; font-weight:bold; font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentName}}}</div>
                     {{#AgentTitle}}
@@ -359,9 +367,11 @@
                     <div style="color: #333; font-size: 15px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentEmail}}}</div>
                     <div style="color: #333; font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentPhonePrimary}}}</div>
                 </td>
+                {{#AgentPhoto}}
                 <td align="right" valign="top" width="80" height="102" style="padding-left:10px;">
                   <div width="80px" height="102px" style="background-image: url({{{AgentPhoto}}}); height: 102px; width: 80px; background-size: 80px 102px;"></div>
                 </td>
+                {{/AgentPhoto}}
             </tr>
         </table>
     </td>
