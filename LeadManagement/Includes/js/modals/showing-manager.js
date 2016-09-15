@@ -34,7 +34,7 @@
     showingManager.render = function (parentNode, listingData) {
         
         showingManager.Permissions = listingData.Permissions;
-        showingManager.IdListing = listingData.IdListing.indexOf('-expired') > 0 ? listingData.IdListing.split('-expired')[0] : listingData.IdListing;
+        showingManager.IdListing = listingData.IdListing;
         showingManager.Thumbnail = listingData.Thumbnail;
         showingManager.ListingTitle = listingData.Title;
         showingManager.IdAgents = listingData.IdAgents;
@@ -196,12 +196,15 @@
             var showinghtml = UIManager.getTemplate({ path: "misc/", template: "showings" });
             currentNode.html(showinghtml);
 
-            currentNode.find("#showingList table").DataTable({
+            var oTable = currentNode.find("#showingList table").DataTable({
                 "autoWidth": false,
                 "lengthChange": false,
                 "language": {
                     "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
                     "emptyTable": "<span> No showings found ...</span>"
+                },
+                "initComplete": function () {
+                    $("#showingList table .showingtype").removeClass("sorting_asc");
                 },
                 "pagingType": "full_numbers",
                 "dom": "t<\"table-footer\"ip>",
@@ -217,30 +220,39 @@
                     });
                 },
                 "columns": [
-                    { "data": "StartDate", "width": "180px" },
+                    { "data": "IdShowingType" },
+                   { "data": "StartDate", "width": "280px" },
                     { "data": "ShowingAgentName" },
-                    { "data": "Buyer" },
+                    //{ "data": "Buyer" },
                     { "data": "IdShowingStatusOption" },
                     { "data": "IdShowing", "width": "60px" }
                 ],
                 "columnDefs": [
-                    { "orderable": false, "targets": [2,3] },
+                    { "orderable": false, "targets": [0,3] },
                     { "className": "center", "targets": [3] }
                 ],
                 "rowCallback": function (nRow, aData) {
-                    $('td:eq(0)', nRow).html(getShortDateString(new Date(aData.StartDate)) + ", " + getShortTimeString(new Date(aData.StartDate)) + "-" + getShortTimeString(new Date(aData.EndDate)));
+                   
+                    $('td:eq(0)', nRow).html(aData.IdShowingType == ListingShowingTypeEnum.OPENHOUSE ? "<span class='label label-green'>OPEN HOUSE</span>" : "<span class='label label-blue'>SHOWING</span>");
+                    var actionbutton = '<button class="btn btn-xs btn-blue btn-editShowing" data-id="' + aData.IdShowing + '">Edit</button>';
+                    if (aData.IdShowingType == ListingShowingTypeEnum.OPENHOUSE) {
+                       
+                        actionbutton = "";
+                    }
+                    var html = getShortDateString(new Date(aData.StartDate)) + ", " + getShortTimeString(new Date(aData.StartDate)) + "-" + getShortTimeString(new Date(aData.EndDate)); 
+                    $('td:eq(1)', nRow).html(html);
                     var displayStatus = $.grep(showingManager.DisplayShowingStatus, function (ele, ind) {
                         return ele.Value == parseInt(aData.IdShowingStatusOption);
                     });
                     $('td:eq(3)', nRow).html((displayStatus.length) ? displayStatus[0].Key : "");
 
-                    $('td:eq(4)', nRow).html('<button class="btn btn-xs btn-blue btn-editShowing" data-id="' + aData.IdShowing + '">Edit</button>');
+                    $('td:eq(4)', nRow).html(actionbutton);
                 },
                 "footerCallback": function (thead, data, start, end, display) {
                     $("#lbl_count").html(display.length);
                 }
             });
-
+            
         }
 
     };

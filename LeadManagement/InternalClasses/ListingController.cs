@@ -1157,6 +1157,13 @@ namespace Gabriels.CRM.LeadManagement
                     listingShowings.AddRange(from DataRow record in showings.Tables[0].Rows select new Showing(record));
                 }
 
+                //Showing test = new Showing();
+                //test.IdShowing = 1999999;
+                //test.IdShowingType = 20;
+                //test.StartDate = DateTime.Now.ToString();
+                //test.EndDate = DateTime.Now.ToString();
+                //listingShowings.Add(test);
+
             }
             catch (Exception ex)
             {

@@ -54,6 +54,7 @@ $.urlParam = function(name) {
         return results[1] || 0;
     }
 };
+var ListingShowingTypeEnum = { LISTINGSHOWING: 10, OPENHOUSE: 20 };
 var CacheTypeEnum = { LEADSTATUSTYPE:1100,
                       CUSTOMERSTATUSTYPE: 2100,
                       LEADTYPE: 1200,
