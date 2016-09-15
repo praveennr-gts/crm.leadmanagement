@@ -18,7 +18,13 @@
                         api.setViewCache("idLead", options.id);
                     }
 
-                    api.setViewCache("colorArr", [{ Key: "Contract Received", Value: "#E8EEF1" }, { Key: "Beta Site Delivered", Value: "#6BAED6" }, { Key: "Site Implementation Deliverables Received", Value: "#5198CB" }, { Key: "Soft Launch Delivered", Value: "#A1D99B" }, { Key: "Site Launched", Value: "#4da944"}]);
+                    api.setViewCache("colorArr", [
+                        { Key: "Contract Received", Value: "#E8EEF1" },
+                        { Key: "Beta Site Delivered", Value: "#6BAED6" },
+                        { Key: "Site Implementation Deliverables Received", Value: "#5198CB" },
+                        { Key: "Soft Launch Delivered", Value: "#A1D99B" },
+                        { Key: "Site Launched", Value: "#4da944" },
+                        { Key: "Site Launched (Responsive)", Value: "#2e7d18" }]);
 
                     me.render(options);
                 });

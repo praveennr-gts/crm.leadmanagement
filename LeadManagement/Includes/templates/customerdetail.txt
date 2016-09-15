@@ -166,7 +166,7 @@
                                         <a class="js-remove-date remove-date"><i class="icon-remove"></i></a>
                                     </li>
 									<li>
-                                        <span class="palette pal-2"></span>
+                                        <span class="palette pal-10"></span>
                                         <span class="color-legend__status js-status">Site Launched (Responsive)</span>
                                         <span class="color-legend__date">Date</span>
                                         <input type="text" class="form_datetime js-datetime" name="date"/>
