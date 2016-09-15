@@ -1530,8 +1530,96 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
     }
 }
 
+.templateSnipHover{
+  position: absolute; 
+  z-index: 999;
+  width: 100%;
+  height: 100%; 
+  overflow: hidden;
+  background: #333;
+  filter: progid:DXImageTransform.Microsoft.Alpha(Opacity=0);
+  opacity: 0;
+  -moz-transition: opacity 0.2s ease-in-out;
+  -o-transition: opacity 0.2s ease-in-out;
+  -webkit-transition: opacity 0.2s ease-in-out;
+  transition: opacity 0.2s ease-in-out;
+    .templateSnip {
+      background-color: #141414;
+      width: 100%;
+      height: 100%;
+     * {
+      -webkit-box-sizing: border-box;
+      box-sizing: border-box;
+      -webkit-transition: all 0.25s ease;
+      transition: all 0.25s ease;
+     }
+     figcaption {
+        width: 100%;
+        padding: 15px 10px;
+        position: absolute;
+        left: 0;
+        top: 6.5%;
+     }
+     .templateSnipTitle {
+      margin: 5px 0 5px;
+      color: #ffffff;
+      text-align: center;
+      font-weight: normal;
+      font-size: 1.1em;
+      overflow: hidden;
+      height:110px;
+      vertical-align: middle;
+    }
+
+    .templateSnipBtnGrp{
+      padding: 2px 5px;
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 100%;
+      height: 100%;
+      left: 0;
+      top: 130px;
+    }
+    .templateSnipBtn{
+      padding: 5px;
+      border: 1px solid #ffffff;
+      color: #ffffff;
+      font-size: 0.8em;
+      text-transform: uppercase;
+      display: inline-block;
+      opacity: 1;
+      width: 49%;
+      text-align: center;
+      text-decoration: none;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+    .templateSnipBtnFull{
+      width: 100%;
+      margin-bottom: 10px;
+    }
+ 
+    .templateSnipBtn:hover {
+      opacity: 0.8;
+      -webkit-transition: all 0.35s ease;
+      transition: all 0.35s ease;
+    }
+    .blue {
+        background-color: #3498DB;
+    }
+    .yellow {
+        background-color: #F2CF66;
+        opacity: 0.9;
+    }
+  }
+ } 
 #myTemplates {
     .table-header { @include table-header-div; }
+    .template:hover .templateSnipHover {
+      filter: progid:DXImageTransform.Microsoft.Alpha(enabled=false);
+      opacity: 0.8;
+    }
     .template {
         border: 1px solid #dedede;
         @include box-shadow(0 1px 1px -1px rgba(0,0,0,.1));
@@ -1542,59 +1630,19 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
                 width: 100%; height: auto; position: absolute; top: 0; left: 0; @include transition(opacity .2s ease-in-out);
             }
         }
+
         .template-name {
-            font-size: 12px; font-weight: 600; margin: 0; padding: 15px; @include box-shadow(inset 0 1px 0 rgba(0,0,0,.1)); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; background: rgba(255,255,255,.65);
-        }
-        .template-name__left {
-            width: 30px;
-            float: left;
+            font-size: 12px; font-weight: 600; margin: 0; padding: 10px; @include box-shadow(inset 0 1px 0 rgba(0,0,0,.1)); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; background: rgba(255,255,255,.65);
         }
         .template-date { 
             text-align: right;
             font-size: 9px; display: block; color: #949494; 
             .label { font-size: 8px; margin-right: 2px; }
         }
-        .buttons-placeholder {
-            @include opacity(0);
-            @include transition(opacity .4s ease-in-out);
-            background: rgba(255, 255, 255, 0.55);
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            display: table;
-            text-align: center;
-        }
-        .btn-template-detail { 
-            @include border-radius(3px);
-            @include text-shadow(0 1px 0 rgba(0,0,0,.6));
-            display: inline-block;
-            background: rgba(0,0,0,.7); 
-            margin-top: 10px;
-            color: #fff;
-            font-size: 15px;
-            padding: 5px 12px;
-            text-align: center; 
-        }
-        .template-actions { 
-            height: 38px;
-            padding: 9px 10px 0;
-            .btn {
-                width: 67px;
-            }
-        }
-        .buttons-wrapper {
-            display: table-cell;
-            vertical-align: middle;
-        }
-        &:hover {
-            .buttons-placeholder { @include opacity(1); }
-        }
         .template-title {
             display: inline-block;
             vertical-align: top;
-            width: 86%;
+            width: 99%;
             overflow: hidden;
             text-overflow: ellipsis;
             span {

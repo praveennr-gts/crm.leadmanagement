@@ -25,16 +25,7 @@ var template = {                   //SIR Terrace Print Brouchure 2 Page
         ]
       },
       "text":false,
-      "agent": {
-        "active":false,
-        "source":{
-          "options":[
-            {"id":0, "active":true , "name":"listing agent 1"},
-            {"id":1, "active":false, "name":"listing agent 2"},
-            {"id":2, "active":false, "name":"current agent"}
-          ]
-        }
-      },
+      "agent":false,
       "footer":false,
       "theme": {
         "active":false,

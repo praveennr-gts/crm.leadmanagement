@@ -57,9 +57,14 @@ var template = {
         var el = undefined;
         var agentData = (data != undefined) ? data : me.agentData;
 
-        var reg1 = /<\/?[^>]+(>|$)/g ; //remove html tags
-        main.find($(".js-property-description")).html(listingData.CommentsLong.replace(reg1, ""));
+         main.find($(".js-property-description")).html(listingData.CommentsLong);
         
+        el = main.find(".js-property-description");
+          if (agentData.IdWebsite == 242) {
+            var data = listingData.CommentsAlternative.replace(/<\/?[^>]+(>|$)/g, ""); 
+                me.flyerContent.propertyDetail = data;
+                el.html(data); } 
+
         // me.addAgentData(agentData);
         me.template.addAgentData(me, 0);
 

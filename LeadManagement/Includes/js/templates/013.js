@@ -70,13 +70,13 @@ var template = {
       case 1:
             var options = {
                text1: {id: 2, text: me.getEditorText({id: 2, words: 70}), words: 70 , wordsPerLine: 12},
-               text2: {id: 4, text: me.getEditorText({id: 4, words: 55}), words: 55 , wordsPerLine: 3 }
+               text2: {id: 4, text: me.getEditorText({id: 4})}
             };
             me.renderSection(section, "#textlayout2", options, "text");
       break;
       case 2:
             var options = {
-               text0: {id: 5, text: me.getEditorText({id: 5, words: 120}), words: 140 , wordsPerLine: 5 }
+               text0: {id: 5, text: me.getEditorText({id: 5})}
             };
             me.renderSection(section, "#textlayout3", options, "text");
       break;

@@ -286,7 +286,6 @@ var template = {
         me.updateMenuSettings('agent', 1, 'layout');
         me.updateMenuSettings('agent', 1, 'content');
       break;
-      console.log(me.agentScheme);
     }
   },
   agentOptions: function(me, A1, A2, title){

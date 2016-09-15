@@ -283,8 +283,22 @@
 				  					<span class="inside-object text" style="margin-top: 0; height:3%;"></span>
 				  					<span class="inside-object text" style="margin-top: 0; height:3%;"></span>
 				  				</figure>
-				  				<div class="js-name">Warburg Listing Showsheet</div>
+				  				<div class="js-name">Warburg 4-PG Brochure</div>
 				  				<div class="dimensions">Letter (4 pages)</div>
+				  			</a>
+				  			<a class="flyer-type common-type js-select-type" id="024" type="0" private="533">
+				  				<figure>
+				  					<span class="inside-object text" style="height: 5%; margin-top: 10%;"></span>
+				  					<span class="inside-object image" style="margin-top: 0;"></span>
+				  					<div style="height: 20%;margin-left: 11.5%; margin-right: 11.5%; margin-top: -9%;">
+					  					<span class="inside-object text" style="width: 58%; float:left; height: 100%;"></span>
+					  					<span class="inside-object text" style="width: 40%; float:left; height: 100%;margin-left: 1%;"></span>
+				  					</div>
+				  					<span class="inside-object text" style="margin-top: 0; height:3%;"></span>
+				  					<span class="inside-object text" style="margin-top: 0; height:3%;"></span>
+				  				</figure>
+				  				<div class="js-name">Warburg 6-PG Brochure</div>
+				  				<div class="dimensions">Letter (6 pages)</div>
 				  			</a>
 				  		</div>
 
@@ -553,7 +567,8 @@
 				  					<span class="inside-object text" style="width: 42%;display: inline-block;margin-top: 0;height: 17%;"></span>
 				  					<span class="inside-object text" style="margin-top: 0;width: 33%;height: 17%;"></span>
 				  					<span class="inside-object text" style="margin-top: 0;"></span>
-				  				</figure> Listing Info - List SIR
+				  				</figure> 
+				  				<div class="js-name">Listing Info - List SIR</div>
 				  				<div class="dimensions">1 cover, 2 thumb images</div>
 				  			</a>
 

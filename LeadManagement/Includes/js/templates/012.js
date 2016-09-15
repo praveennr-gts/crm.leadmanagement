@@ -75,13 +75,13 @@ var template = {
       case "2":
             var options = {
                text1: {id: 7, text: me.getEditorText({id: 7, words: 50}), words: 50 , wordsPerLine: 5, lineHeight: 18, fontSize: 14},
-               text2: {id: 8, text: me.getEditorText({id: 8, words: 50}), words: 50 , wordsPerLine: 3, lineHeight: 18, fontSize: 14}
+               text2: {id: 8, text: me.getEditorText({id: 8}), lineHeight: 18, fontSize: 14}
             };
             me.renderSection(section, "#textlayout2", options, "text");
       break;
       case "3":
             var options = {
-               text0:  {id: 9, text: me.getEditorText({id: 9, words: 120}), words: 120, wordsPerLine: 20, lineHeight: 18, fontSize: 14}
+               text0:  {id: 9, text: me.getEditorText({id: 9}), lineHeight: 18, fontSize: 14}
             }; 
             me.renderSection(section, "#textlayout3", options, "text");
       break;

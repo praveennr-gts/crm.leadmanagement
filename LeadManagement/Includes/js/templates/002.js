@@ -144,82 +144,6 @@ var template = {
     break;
     }
   },
-  changeAgentLayout : function(layout, me, add, action) {
-    var section = (add == true) ? true : me.modal.find(".js-agent:visible");
-    var p = me.currentTemplateParams;
-
-    switch (action){
-      //LAYOUT
-      case "layout":
-        me.agentScheme[2] == 0 ? (A1 = p.Agent1, A2 = p.Agent2) : (A1 = p.DefaultAgent, A2 = false);
-        switch (layout) {
-          case "0":
-                var options = me.template.agentOptions(me, A1, A2, me.agentScheme[1]==1);
-                me.renderSection(section, "#agentlayout1", options, "agent");
-          break;
-          case "1": 
-                var options = me.template.agentOptions(me, A1, false, me.agentScheme[1]==1);
-                me.renderSection(section, "#agentlayout1", options, "agent");
-          break;
-        };
-        me.agentScheme[0] = parseInt(layout);
-        me.template.updateAgentMenu(me);
-      break;
-      //CONTENT
-      case "content":
-        me.agentScheme[2] == 0 ? (A1 = p.Agent1, A2 = p.Agent2) : (A1 = p.DefaultAgent, A2 = false);
-        A2 = (me.agentScheme[0] == 1) ? false : A2;
-        switch (layout) {
-          case "0":
-                var options = me.template.agentOptions(me, A1, A2, false);
-                me.renderSection(section, "#agentlayout1", options, "agent");
-          break;
-          case "1":
-                var options = me.template.agentOptions(me, A1, A2, true);
-                me.renderSection(section, "#agentlayout1", options, "agent");
-          break;
-        };
-        me.agentScheme[1] = parseInt(layout);
-        me.template.updateAgentMenu(me);
-      break;
-      //SOURCE
-      case "source":
-        me.agentScheme[0] == 1 ? (A1 = p.Agent1, A2 = false) : (A1 = p.Agent1, A2 = p.Agent2);
-        switch (layout) {
-          case "0":
-                var options = {
-                   'Agent1': (A1 == false) ? false :{
-                    'AgentName': A1.AgentName,
-                    'AgentTitle': (me.agentScheme[1]==1 || (A1.AgentTitle == void 0 && A1.AgentTitle == void 0)) ? false : A1.AgentTitle,
-                    'AgentEmail': A1.AgentEmail,
-                    'AgentPhonePrimary': A1.AgentPhonePrimary,
-                    'AgentPhoto': me.generateImage(80, 102, A1.AgentPhoto, true)
-                   },
-                   'Agent2': (A2 == false) ? false : {
-                    'AgentName': A2.AgentName,
-                    'AgentTitle': (me.agentScheme[1]==1 || (A2.AgentTitle == void 0 && A2.AgentTitle == void 0)) ? false : A2.AgentTitle,
-                    'AgentEmail': A2.AgentEmail,
-                    'AgentPhonePrimary': A2.AgentPhonePrimary,
-                    'AgentPhoto': me.generateImage(80, 102, A2.AgentPhoto, true)
-                   },
-                };
-                me.renderSection(section, "#agentlayout1", options, "agent");
-          break;
-          case "1":
-                if (p.DefaultAgent.AgentTitle == void 0) { me.agentScheme[1]=1 }
-                me.agentScheme[0] = 1;
-                var options = {
-                   'Agent1': p.DefaultAgent,
-                   'Agent2': false
-                };
-                me.renderSection(section, "#agentlayout1", options, "agent");
-          break;
-        };
-        me.agentScheme[2] = parseInt(layout);
-        me.template.updateAgentMenu(me);
-      break;
-    }
-  },
   changeTextLayout : function(layout, me, add) {
     var section = (add == true) ? true : me.modal.find(".js-text:visible");
     var p = me.currentTemplateParams;
@@ -308,6 +232,87 @@ var template = {
       break;
     }
   },
+  changeAgentLayout : function(layout, me, add, action) {
+    var section = (add == true) ? true : me.modal.find(".js-agent:visible");
+    var p = me.currentTemplateParams;
+
+    switch (action){
+      //LAYOUT
+      case "layout":
+        me.agentScheme[2] == 0 ? (A1 = p.Agent1, A2 = p.Agent2) : (A1 = p.DefaultAgent, A2 = false);
+        switch (layout) {
+          case "0":
+          console.log( me.agentScheme[1]);
+                var options = me.template.agentOptions(me, A1, A2, me.agentScheme[1]==1, true);
+                me.renderSection(section, "#agentlayout1", options, "agent");
+          break;
+          case "1": 
+                var options = me.template.agentOptions(me, A1, false, me.agentScheme[1]==1, true);
+                me.renderSection(section, "#agentlayout1", options, "agent");
+          break;
+        };
+        me.agentScheme[0] = parseInt(layout);
+        me.template.updateAgentMenu(me);
+      break;
+
+      //CONTENT
+      case "content":
+        me.agentScheme[2] == 0 ? (A1 = p.Agent1, A2 = p.Agent2) : (A1 = p.DefaultAgent, A2 = false);
+        A2 = (me.agentScheme[0] == 1) ? false : A2;
+        switch (layout) {
+          case "0":
+                var options = me.template.agentOptions(me, A1, A2, true, true);
+                me.renderSection(section, "#agentlayout1", options, "agent");
+          break;
+          case "1":
+                var options = me.template.agentOptions(me, A1, A2, false, false);
+                me.renderSection(section, "#agentlayout1", options, "agent");
+          break;
+        };
+        me.agentScheme[1] = parseInt(layout);
+        me.template.updateAgentMenu(me);
+      break;
+
+      //SOURCE
+      case "source":
+        var agentPhotoWidth = 80,
+            agentPhotoHeight = 102;
+        me.agentScheme[0] == 1 ? (A1 = p.Agent1, A2 = false) : (A1 = p.Agent1, A2 = p.Agent2);
+        switch (layout) {
+          case "0":
+                var options = {
+                   'Agent1': (A1 == false) ? false :{
+                    'AgentName': A1.AgentName,
+                    'AgentTitle': (me.agentScheme[1]==1 || (A1.AgentTitle == void 0 && A1.AgentTitle == void 0)) ? false : A1.AgentTitle,
+                    'AgentEmail': A1.AgentEmail,
+                    'AgentPhonePrimary': A1.AgentPhonePrimary,
+                    'AgentPhoto': me.generateImage(agentPhotoWidth, agentPhotoHeight, A1.AgentPhoto, true)
+                   },
+                   'Agent2': (A2 == false) ? false : {
+                    'AgentName': A2.AgentName,
+                    'AgentTitle': (me.agentScheme[1]==1 || (A2.AgentTitle == void 0 && A2.AgentTitle == void 0)) ? false : A2.AgentTitle,
+                    'AgentEmail': A2.AgentEmail,
+                    'AgentPhonePrimary': A2.AgentPhonePrimary,
+                    'AgentPhoto': me.generateImage(agentPhotoWidth, agentPhotoHeight, A2.AgentPhoto, true)
+                   },
+                };
+                me.renderSection(section, "#agentlayout1", options, "agent");
+          break;
+          case "1":
+                if (p.DefaultAgent.AgentTitle == void 0) { me.agentScheme[1]=1 }
+                me.agentScheme[0] = 1;
+                var options = {
+                   'Agent1': p.DefaultAgent,
+                   'Agent2': false
+                };
+                me.renderSection(section, "#agentlayout1", options, "agent");
+          break;
+        };
+        me.agentScheme[2] = parseInt(layout);
+        me.template.updateAgentMenu(me);
+      break;
+    }
+  },
   //-------------helpers--------------
   updateAgentMenu: function(me){
     modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
@@ -346,14 +351,18 @@ var template = {
       break;
     }
   },
-  agentOptions: function(me, A1, A2, title){
+  agentOptions: function(me, A1, A2, title, photo){
+    var agentPhotoWidth = 80,
+        agentPhotoHeight = 102;
     modifier = function(A){
       return (A == false) ? false : {
             'AgentName': A.AgentName,
-            'AgentTitle': title ? false : A.AgentTitle,
+            'AgentTitle': title ? A.AgentTitle : false,
             'AgentEmail': A.AgentEmail,
             'AgentPhonePrimary': A.AgentPhonePrimary,
-            'AgentPhoto': me.generateImage(80, 102, A.AgentPhoto, true)
+            'AgentPhoto': photo ? me.generateImage(agentPhotoWidth, agentPhotoHeight, A.AgentPhoto, true) : false,
+            'AgentPhotoHeight': agentPhotoHeight,
+            'AgentPhotoWidth': agentPhotoWidth
       }
     }
     return {

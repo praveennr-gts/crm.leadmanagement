@@ -177,13 +177,13 @@
                 {{/text1}}
                 {{#text2}}
                   <td width="50%" valign="top" height="290" style="{{lineHeight}}pt; font-size: {{fontSize}}pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: rgb(0, 43, 94); text-align:left; padding-left:12px;"> 
-                    <div data-id="{{id}}" type="other" words="{{words}}" wpl="{{wordsPerLine}}" class="js-new-edit">
+                    <div data-id="{{id}}" type="bulleted-list" class="js-new-edit">
                       <div class="js-edit-text edit-text" data-type="text">
                       {{#text}}
                           {{text}}
                       {{/text}}
                       {{^text}}
-                          <span class="js-text-placeholder">• World Class Views of the Bay<br>• Classic European style doors and leaded glass windows<br>• Hardwood Floors & Fireplace<br>• Deck, Balcony & European Gardens<br>• One Bedroom & Reading Room<br>• Hardwood Floors & Fireplace<br></span>
+                          <span class="js-text-placeholder">• World Class Views of the Bay<br>• Classic European style doors and leaded glass windows<br>• Hardwood Floors &amp; Fireplace<br>• Deck, Balcony &amp; European Gardens<br>• One Bedroom &amp; Reading Room<br>• Hardwood Floors &amp; Fireplace<br></span>
                       {{/text}}
                           <div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>
                       </div>
@@ -203,7 +203,7 @@
               <tr>
                 {{#text0}}
                 <td height="290" width="100%" valign="top" style="line-height: {{lineHeight}}pt; font-size: {{fontSize}}pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: rgb(0, 43, 94); text-align:left;"> 
-                  <div data-id="{{id}}" type="other" words="{{words}}" wpl="{{wordsPerLine}}" class="js-new-edit">
+                  <div data-id="{{id}}" type="bulleted-list" class="js-new-edit">
                     <div class="js-edit-text edit-text" data-type="text">
                     {{#text}}
                         {{text}}

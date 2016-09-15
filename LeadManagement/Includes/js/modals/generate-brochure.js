@@ -461,9 +461,22 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                 menu.agent = false;
             };
 
+            //custom menu handling
+            //there are certain templates that have uncommon layouts,e.g template 001 (listing agent 1, listing agent 2, current agent)
+            if (me.template.customMenuHandling != undefined){
+                me.template.customMenuHandling(me);
+            };
+
             if (!menu.header && !menu.image && !menu.text && !menu.agent && !menu.footer && !menu.theme && !menu.page){
                 noOption();
             } else {
+                //edit case, when we replace the menu with the one stored in the listign document
+                if (me.edit && JSON.parse(me.editData.DocumentMetaData).menu != undefined) {
+                    var documentMetaData = JSON.parse(me.editData.DocumentMetaData);
+                    menu = me.template.menu = JSON.parse(documentMetaData.menu);
+                    me.agentScheme = JSON.parse(documentMetaData.agentScheme);
+                    me.currentTemplateParams = JSON.parse(documentMetaData.currentTemplateParams);
+                };
                 menuPlaceholder.append(Mustache.render($('#brochure-menu').html(), menu));
             };
         } else {
@@ -621,7 +634,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
             switch (layout) {
                 case "0":
-               if (me.currentTemplateId == "200" || me.currentTemplateId == "201" || me.currentTemplateId == "202" || me.currentTemplateId == "203" || me.currentTemplateId == "204" || me.currentTemplateId == "205" || me.currentTemplateId == "001" || me.currentTemplateId == "006" || me.currentTemplateId == "008"){ 
+               if (me.currentTemplateId == "200" || me.currentTemplateId == "201" || me.currentTemplateId == "202" || me.currentTemplateId == "203" || me.currentTemplateId == "204" || me.currentTemplateId == "205" || me.currentTemplateId == "001" || me.currentTemplateId == "006" || me.currentTemplateId == "008" ||  me.currentTemplateId == "220" ){ 
                     name.show().css('font-weight','bold');
                     name.show().css('color','#666');
                     photo.show().removeClass("js-hidden-empty");
@@ -629,7 +642,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                 }
                     break;
                 case "1":
-                 if (me.currentTemplateId== "200" || me.currentTemplateId == "201" || me.currentTemplateId == "202" || me.currentTemplateId== "203" || me.currentTemplateId == "204" || me.currentTemplateId == "205" || me.currentTemplateId == "001" || me.currentTemplateId == "006" || me.currentTemplateId == "008"){ 
+                 if (me.currentTemplateId== "200" || me.currentTemplateId == "201" || me.currentTemplateId == "202" || me.currentTemplateId== "203" || me.currentTemplateId == "204" || me.currentTemplateId == "205" || me.currentTemplateId == "001" || me.currentTemplateId == "006" || me.currentTemplateId == "008" ||  me.currentTemplateId == "220"){ 
                     name.show().css('font-weight','bold');
                     name.show().css('color','#001F50');
                     photo.hide().addClass("js-hidden-empty");
@@ -700,8 +713,6 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         if (me.overrideTheme) me.useSpecificTheme(me.agentData.IdWebsite);
         //we use this to generate item description for order print
         me.itemDescription = me.modal.find(".js-select-type[active=true]").text().replace(/\s+/g, ' ').trim();
-
-        //console.log('Created with Generate Brochure v' + JSON.parse(me.editData.DocumentMetaData).documentVersion);
     };
 
     generateBrochure.updateMenuSettings = function(element, layout, action){//e.g agent 1 content
@@ -1191,7 +1202,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
             if (newEdit) {
                 var content = me.modal.find('.js-editing-textarea').val().replace(me.regex.lineBreakToBr, "<br/>").replace(/\*/g, '•');
-                var html = (o.words != '') ?
+                var html = (o.words != '' && o.words != undefined) ?
                     me.limitWords(content, o.words - (me.occurrences(content, '<br/>', false) * o.wordsPerLine)) + me.editTextButton :
                     content + me.editTextButton;
                 //ex: object = {id: 0, text: string, words: integer}
@@ -1313,6 +1324,9 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             if (response.Status) {
 
                 api.getUtilityServiceContext({}, function (data) {
+
+                    console.log(data.ServiceUrl + "/pdf/" + response.Data);
+                    
                     if (viewInBrowser) {
                         var url = data.ServiceUrl + "/viewPdf?file=" + response.Data;
                         window.open(url);
@@ -1334,17 +1348,19 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         var me = this;
 
         var params = {
-            iddocumenttype: (me.StepOne.currentDocument == 0) ? 10 : 20, //0/10 flyer ,1/20 newsletter
-            iddocumenttemplate: me.currentTemplateId,
-            documentName: me.modal.find('input[name="Name"]').val(),
-            documentContent: me.getBrochureContent(),
-            documentMetaData: (me.edit) ? me.editData.DocumentMetaData : JSON.stringify({ 
+            'iddocumenttype': (me.StepOne.currentDocument == 0) ? 10 : 20, //0/10 flyer ,1/20 newsletter
+            'iddocumenttemplate': me.currentTemplateId,
+            'documentName': me.modal.find('input[name="Name"]').val(),
+            'documentContent': me.getBrochureContent(),
+            'documentMetaData': (me.edit) ? me.editData.DocumentMetaData : JSON.stringify({ 
                 'itemDescription': me.itemDescription, 
                 'pages': me.template.pdfsettings['page-count'], 
                 'pdfsettings': me.template.pdfsettings,
                 'documentVersion': me.template.version,
-                'documentActiveOptions': {}
-            }),
+                'menu': JSON.stringify(me.template.menu),
+                'currentTemplateParams': me.currentTemplateParams ? JSON.stringify(me.currentTemplateParams) : false,
+                'agentScheme': me.agentScheme ? JSON.stringify(me.agentScheme) : false
+            })
         };
 
         var callback = function (data) {
@@ -1866,25 +1882,56 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
         me.textEditorCollection.length = 0; //reset array
 
-        el.each(function() {
-            var el = $(this),
-                type = el.attr('type'),
-                o = {
-                    id: el.data('id'),
-                    text: type == 'property-description' ? me.propertyDescription : el.text(),
-                    words: type != undefined && el.attr('words') != undefined ? parseInt(el.attr('words')) : '',
-                    wordsPerLine: type != undefined && el.attr('wpl') != undefined ? parseInt(el.attr('wpl')) : ''
-                }; //words per line - we need to know ~ how many words to remove in case of a br tag
+        if (me.edit){
+            el.each(function() {
+                var el = $(this),
+                    type = el.attr('type'),
+                    o = {
+                        id: el.data('id'),
+                        text: el.text(),
+                        words: type != undefined && el.attr('words') != undefined ? parseInt(el.attr('words')) : '',
+                        wordsPerLine: type != undefined && el.attr('wpl') != undefined ? parseInt(el.attr('wpl')) : ''
+                    }; //words per line - we need to know ~ how many words to remove in case of a br tag
+                me.textEditorCollection.push(o); //populate collection with objects
+            });
+        } else {
+            el.each(function() {
+                var el = $(this),
+                    type = el.attr('type'),
+                    o = {
+                        id: el.data('id'),
+                        text: type == 'property-description' ? me.propertyDescription : el.text(),
+                        words: type != undefined && el.attr('words') != undefined ? parseInt(el.attr('words')) : '',
+                        wordsPerLine: type != undefined && el.attr('wpl') != undefined ? parseInt(el.attr('wpl')) : ''
+                    }; //words per line - we need to know ~ how many words to remove in case of a br tag
 
-            el.html('property-description' == type ? 
-                wrap(me.limitWords(me.propertyDescription, o.words)) :    //property description(multiple lines) words per line and number of words are mandatory
-                'other' == type ? wrap(me.limitWords(o.text, o.words)) :  //other descriptions(multiple lines) words per line and number of words are mandatory
-                wrap(o.text));                                            //small text (single line)  overflow: hidden, text-overflow: ellipsis, white-space: nowrap and width are mandatory; in v2 this is defined as type="single-row" (request CLM-2139)
+                /*el.html('property-description' == type ? 
+                    wrap(me.limitWords(me.propertyDescription, o.words)) :    //property description(multiple lines) words per line and number of words are mandatory
+                    'other' == type ? wrap(me.limitWords(o.text, o.words)) :  //other descriptions(multiple lines) words per line and number of words are mandatory
+                    wrap(o.text));                                         //small text (single line)  overflow: hidden, text-overflow: ellipsis, white-space: nowrap and width are mandatory; in v2 this is defined as type="single-row" (request CLM-2139)
+                */
 
-            //if the text does not have words number we suppose it has one row and ellipsis
-            o.text.replace(me.regex.htmlTagRemove, ""); // used to remove all html tags the first time text is processed
-            me.textEditorCollection.push(o); //populate collection with objects
-        });
+                switch(type){
+                    case 'property-description':
+                        //property description(multiple lines) words per line and number of words are mandatory
+                        html = wrap(me.limitWords(me.propertyDescription, o.words));
+                    break;
+                    case 'other':
+                        //other descriptions(multiple lines) words per line and number of words are mandatory
+                        html = wrap(me.limitWords(o.text, o.words))
+                    break;
+                    case 'bulleted-list': //bulleted list; does not have limit of words request CLM-2390
+                    case 'single-row': //small text area (single line)  overflow: hidden, text-overflow: ellipsis, white-space: nowrap and width are mandatory; in v2 this is defined as type="single-row" (request CLM-2139)
+                    default:
+                        html = wrap(o.text);
+                }
+                el.html(html);
+
+                //if the text does not have words number we suppose it has one row and ellipsis
+                o.text.replace(me.regex.htmlTagRemove, ""); // used to remove all html tags the first time text is processed
+                me.textEditorCollection.push(o); //populate collection with objects
+            });
+        };
     };
 
     generateBrochure.getEditorText = function (options) {
