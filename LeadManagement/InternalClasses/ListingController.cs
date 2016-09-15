@@ -1607,7 +1607,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             return result;
         }
-        public static ListingNote AddListingNote(string IdListing, string Note, string IdAgent)
+        public static bool AddListingNote(string IdListing, string Note, string IdAgent)
         {
             try
             {
@@ -1617,20 +1617,17 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@Note", Note ),
                                                 new SqlParameter("@IdAgent", IdAgent)
                                             };
-
-                DataSet listingnote = DbHelperSQL.RunProcedure("usp_CRM_CreateListingNote", parameters, "listingNote");
-
-                if (listingnote != null && listingnote.Tables.Count > 0 && listingnote.Tables[0].Rows.Count > 0)
-                {
-                    return new ListingNote(listingnote.Tables[0].Rows[0]);
-                }
+                int RowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_CreateListingNote", parameters, out RowsAffected);
+                return (RowsAffected > 0);
+               
             }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(
                     new CRMException(String.Format("ListingController AddListingNote {0}", IdListing), ex));
             }
-            return null;
+            return false;
         }
     }
 

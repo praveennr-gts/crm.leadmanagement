@@ -92,6 +92,7 @@ namespace Gabriels.CRM.LeadManagement
         Lead GetLead(int IdLead);
 
         Listing GetListing(string IdListing);
+        Listing GetExpiredListing(string IdListing);
         Listing GetOfflineListing(string IdListing);
         Listing GetListingByIdMLS(string IdMls, Pipeline PipelineInfo = Pipeline.ActiveListings);
         Listing GetPocketListing(int IdListing);

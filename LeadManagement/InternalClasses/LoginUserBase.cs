@@ -1243,17 +1243,16 @@ namespace Gabriels.CRM.LeadManagement
             return LeadController.GetLatestLeadMessage(IdAccountGroup, Website, IdAccount, RecordCount, (UserType == UserType.Agent) ? IdUser : null);
 
         }
+        public Listing GetExpiredListing(string IdListing)
+        {
+            return ListingController.GetExpiredListing(IdListing, this._Website, UsePriceLocal: this.Configuration.GetBool("enableLocalCurrency"));
+
+        }
         public Listing GetListing(string IdListing)
         {
-            if (IdListing.IndexOf("expired") > -1)
-            {
-                return ListingController.GetExpiredListing(IdListing, this._Website, UsePriceLocal: this.Configuration.GetBool("enableLocalCurrency"));
-                //return null;
-            }
-            else
-            {
+            
                 return ListingController.GetListing(IdListing, this._Website, UsePriceLocal:this.Configuration.GetBool("enableLocalCurrency"));
-            }
+            
             
         }
         public Listing GetOfflineListing(string IdListing)

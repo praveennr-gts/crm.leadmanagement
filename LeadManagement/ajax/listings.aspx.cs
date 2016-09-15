@@ -248,10 +248,10 @@ namespace LeadManagement.Includes.ajax
 
                 case PageAction.AddListingNote:
                     {
-                        ListingNote listingNote =
+                        bool noteCreated =
                             ListingController.AddListingNote(ActionParameters.GetString("idlisting"), ActionParameters.GetString("Note"), curLoginUser.IdUser);
                         
-                        result = new ProcessActionResult { Status = (listingNote != null), Data = new { listingNote = listingNote } };
+                        result = new ProcessActionResult { Status = noteCreated};
                         returnValue = LeadManagementHelper.Serialize(result);
                         break;
                     }
@@ -304,19 +304,25 @@ namespace LeadManagement.Includes.ajax
                         if (!String.IsNullOrEmpty(ActionParameters.GetString("idlisting"))){
                             int type = ActionParameters.GetInt("type");
                             Listing listing;
-                            if(type==3)
+                            if (type == 3)
                             {
                                 listing = curLoginUser.GetPocketListing(ActionParameters.GetInt("idlisting"));
-                            }else if(type==4)
+                            }
+                            else if (type == 4)
                             {
                                 listing = curLoginUser.GetOfflineListing(ActionParameters.GetString("idlisting"));
                                 if (String.IsNullOrEmpty(listing.CommentsLong))
                                 {
                                     listing.CommentsLong = "";
                                 }
-                            }else
+                            }
+                            else if (type == 2)
                             {
-                                listing = curLoginUser.GetListing(ActionParameters.GetString("idlisting"));                                
+                                listing = curLoginUser.GetExpiredListing(ActionParameters.GetString("idlisting"));
+                            }
+                            else
+                            {
+                                listing = curLoginUser.GetListing(ActionParameters.GetString("idlisting"));
                             }
                             //DEPRECATED Listing Drip Marketing Campaign
                             //listing.DripMarketingCampaigns = CampaignController.GetDripMarketingCampaignsByIdListing(ActionParameters.GetString("idlisting"), curLoginUser.Token);

@@ -210,6 +210,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
 
             if (options["id"].indexOf("expired") > -1) {
                 listingType = ListingTypeEnum.EXPIRED;
+                api.setViewCache("idListing", options["id"].split("-expired")[0]);
             } else if (options["id"].indexOf("pocket") > -1) {
                 listingType = ListingTypeEnum.POCKET;
                 api.setViewCache("idListing", options["id"].split("-pocket")[0]);
@@ -1531,7 +1532,6 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
         },
 
         processShowing: function () {
-            console.log(listingData);
             showingManager.showAddShowing();
         },
         processNote: function () {
