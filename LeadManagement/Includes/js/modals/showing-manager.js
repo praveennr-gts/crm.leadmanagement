@@ -32,9 +32,9 @@
                                                 ];
 
     showingManager.render = function (parentNode, listingData) {
-
+        
         showingManager.Permissions = listingData.Permissions;
-        showingManager.IdListing = listingData.IdListing;
+        showingManager.IdListing = listingData.IdListing.indexOf('-expired') > 0 ? listingData.IdListing.split('-expired')[0] : listingData.IdListing;
         showingManager.Thumbnail = listingData.Thumbnail;
         showingManager.ListingTitle = listingData.Title;
         showingManager.IdAgents = listingData.IdAgents;
@@ -189,6 +189,7 @@
     };
 
     showingManager.renderShowings = function (currentNode) {
+        console.log(showingManager.Permissions);
         if (showingManager.Permissions != PermissionsEnum.FULL) {
             currentNode.html("");
         } else {

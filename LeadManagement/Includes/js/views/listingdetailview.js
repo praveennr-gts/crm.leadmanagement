@@ -53,15 +53,18 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                         api.setViewCache("rawData", rawDataResponse.Data);
                         var showingPermissions;
                         var enableListingWorkflow = false;
-                        var adminOrListingAgent = false;
+                        var adminOrListingAgent = (api.getUserType() == "Broker");
                         var enableListingNotes = false;
                         var listingAgent = false;
 
+                        console.log(api.getUserType() == "Broker");
+
                         if (listingResult.IdAgents && listingResult.IdAgents != '') {
                             listingAgent = listingResult.IdAgents.indexOf(api.getIdUser()) > -1;
-                            adminOrListingAgent = api.getUserType() == "Broker" || listingAgent;
+                            adminOrListingAgent = (api.getUserType() == "Broker" || listingAgent);
                         }
-
+                        
+                        
 
                         if (listingResult.IsBrokerListing && api.getViewCache("addon").getPropertyWebsiteSettings((api.getUserType() == "Broker"), listingAgent))
                             $("#btn_propertyWebsite").parent().show();
@@ -76,6 +79,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                         if (listingResult.IsBrokerListing)
                             $("#btn_editListing").parent().show();
 
+                        console.log(options.enableShowings && (adminOrListingAgent || options.allowAgentAccessBrokerListings));
                         if (options.enableShowings && (adminOrListingAgent || options.allowAgentAccessBrokerListings)) {
                             showingPermissions = PermissionsEnum.FULL;
                         } else {
@@ -1527,6 +1531,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
         },
 
         processShowing: function () {
+            console.log(listingData);
             showingManager.showAddShowing();
         },
         processNote: function () {
