@@ -221,6 +221,7 @@
     <Content Include="Includes\images\xcellerate.png" />
     <Content Include="Includes\index.html" />
     <Content Include="Includes\js\custom\addonmanager.js" />
+    <Content Include="Includes\js\custom\addons\242.js" />
     <Content Include="Includes\js\custom\addons\274.js" />
     <Content Include="Includes\js\custom\addons\288.js" />
     <Content Include="Includes\js\custom\addons\352.js" />
