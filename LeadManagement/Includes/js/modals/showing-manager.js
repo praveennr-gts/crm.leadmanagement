@@ -220,11 +220,11 @@
                     });
                 },
                 "columns": [
-                    { "data": "IdShowingType" },
-                   { "data": "StartDate", "width": "280px" },
-                    { "data": "ShowingAgentName" },
+                    { "data": "IdShowingType", "width":"100px"},
+                   { "data": "StartDate", "width": "201px" },
+                    { "data": "ShowingAgentName"},
                     //{ "data": "Buyer" },
-                    { "data": "IdShowingStatusOption" },
+                    { "data": "IdShowingStatusOption", "width": "240px"},
                     { "data": "IdShowing", "width": "60px" }
                 ],
                 "columnDefs": [
