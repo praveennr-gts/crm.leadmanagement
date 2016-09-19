@@ -169,6 +169,9 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             },
             BHHSContact: function () {
                 return false;
+            },
+            showDownload: function (allowAgentAccessBrokerContacts, userType) {
+                return !allowAgentAccessBrokerContact && userType == "Agent"; //!config.allowAgentAccessBrokerContacts && api.getUserType() == "Agent"
             }
         },
         listingmanagerview: {

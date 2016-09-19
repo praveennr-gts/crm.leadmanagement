@@ -36,7 +36,8 @@
 
         renderBrowser: function (options) {
             var data = $.extend({}, options, { showEditGroupButton: api.getUserType() == "Agent" ? false : true,
-                showDownload: !config.allowAgentAccessBrokerContacts && api.getUserType() == "Agent"
+                showDownload: api.getViewCache("addon").showDownload(config.allowAgentAccessBrokerContacts, api.getUserType())
+                
             });
             this.$el.html(UIManager.getTemplate({ template: "contactmanager", data: data }));
             UIManager.formatView(this);
