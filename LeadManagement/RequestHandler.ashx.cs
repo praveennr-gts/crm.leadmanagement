@@ -16,6 +16,7 @@ namespace LeadManagement
     {
         protected string DEFAULT_LOGIN_PAGE = "/Home";
         protected string DEFAULT_LANDING_PAGE = "/Dashboard";
+        protected string SSO_PAGE = "/SSO";
         public bool IsReusable
         {
             get {return false;}
@@ -32,7 +33,7 @@ namespace LeadManagement
             {
                 var config = new Dictionary<string, object>();
                 config = new Dictionary<string, object>();
-               
+                bool ssoLogin = (context.Request["id"] == "SSOLogin");
                 config["view"] = (context.Request["view"] + "View").ToLower();
                 
                 if (curLoginUser == null)
@@ -40,7 +41,8 @@ namespace LeadManagement
                     if (config["view"].ToString() != "homeview" && config["view"].ToString() != "signupview")
                     {
                         string redirectUrl = context.Request["view"] + (!String.IsNullOrEmpty(context.Request["id"]) ? "/" + context.Request["id"]:"");
-                        if(redirectUrl=="ListingManager/AgentListings")
+                       
+                        if (redirectUrl=="ListingManager/AgentListings")
                         {
                             redirectUrl = "MyListingManager";
                         }
@@ -72,7 +74,8 @@ namespace LeadManagement
                         {
                             redirectUrl = redirectUrl.Split('-')[0].Replace("CustomerDetail", "VendorDetail");
                         }
-                        context.Response.Redirect(DEFAULT_LOGIN_PAGE + "?redirectUrl=" + redirectUrl, true);
+
+                        context.Response.Redirect(DEFAULT_LOGIN_PAGE + "?redirectUrl=" + redirectUrl, true);                                              
                         return;
                     }
                 }

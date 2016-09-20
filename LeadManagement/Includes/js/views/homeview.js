@@ -83,7 +83,6 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             var loginCallback = function (result) {
                 if (result.success) {
                     api.getUserDetail(function () {
-                        
                         if ($.urlParam('redirectUrl')) {
                             window.location = $.urlParam('redirectUrl');
                         } else {

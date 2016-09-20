@@ -1,9 +1,17 @@
 ﻿
-Microsoft Visual Studio Solution File, Format Version 11.00
-# Visual Studio 2010
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 14
+VisualStudioVersion = 14.0.25420.1
+MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LeadManagement", "LeadManagement\LeadManagement.csproj", "{557B98AD-A500-42C3-9832-3CCB0700DC97}"
+	ProjectSection(ProjectDependencies) = postProject
+		{9A1B8D88-8745-4068-BD1D-BC2C486A6ED2} = {9A1B8D88-8745-4068-BD1D-BC2C486A6ED2}
+	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LeadService", "LeadService\LeadService.csproj", "{435A96B1-5EA0-415E-9CEE-6BB6A4AE2EE0}"
+	ProjectSection(ProjectDependencies) = postProject
+		{9A1B8D88-8745-4068-BD1D-BC2C486A6ED2} = {9A1B8D88-8745-4068-BD1D-BC2C486A6ED2}
+	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LeadCore", "LeadCore\LeadCore.csproj", "{9A1B8D88-8745-4068-BD1D-BC2C486A6ED2}"
 EndProject
