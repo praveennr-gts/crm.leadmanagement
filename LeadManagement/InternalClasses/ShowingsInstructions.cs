@@ -66,7 +66,7 @@ namespace Gabriels.CRM.LeadManagement
        public Showing(DataRow Record)
        {
            IdShowing = Convert.ToInt32(Record["IdShowingEvent"]);
-           IdShowingType =  Convert.ToInt32(Record["IdShowingEvent"]);
+           IdShowingType =  Convert.ToInt32(Record["IdShowingEventType"]);
            IdListingAgent = (Record.Table.Columns.Contains("IdListingAgent")) ? Convert.ToString(Record["IdListingAgent"]) : "";
            IdListing = Convert.ToString(Record["IdListing"]);
            StartDate = Convert.ToString(Record["StartDate"]);
