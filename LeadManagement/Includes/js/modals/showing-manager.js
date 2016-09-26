@@ -221,7 +221,7 @@
                 },
                 "columns": [
                     { "data": "IdShowingType", "width":"100px"},
-                   { "data": "StartDate", "width": "201px" },
+                    { "data": "StartDate", "width": "201px" },
                     { "data": "ShowingAgentName"},
                     //{ "data": "Buyer" },
                     { "data": "IdShowingStatusOption", "width": "240px"},
