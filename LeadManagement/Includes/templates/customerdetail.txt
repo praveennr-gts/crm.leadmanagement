@@ -172,6 +172,13 @@
                                         <input type="text" class="form_datetime js-datetime" name="date"/>
                                         <a class="js-remove-date remove-date"><i class="icon-remove"></i></a>
                                     </li>
+									<li>
+                                        <span class="palette pal-11"></span>
+                                        <span class="color-legend__status js-status">Xcelerate Launched</span>
+                                        <span class="color-legend__date">Date</span>
+                                        <input type="text" class="form_datetime js-datetime" name="date"/>
+                                        <a class="js-remove-date remove-date"><i class="icon-remove"></i></a>
+                                    </li>
                                 </ul>
                                 <div class="color-legend__footer">
                                     <button type="button" class="btn btn-blue js-update-status">Save</button>

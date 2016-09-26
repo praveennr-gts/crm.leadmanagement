@@ -2094,6 +2094,10 @@ select#IdTemplate {
 .color-legend .palette.pal-10 {
   background-color: #2e7d18;
 }
+/* line 1181, ../sass/crm.scss */
+.color-legend .palette.pal-11 {
+  background-color: #1CD044;
+}
 /* line 1186, ../sass/crm.scss */
 .color-legend .color-legend__header {
   padding-bottom: 6px;

@@ -24,7 +24,8 @@
                         { Key: "Site Implementation Deliverables Received", Value: "#5198CB" },
                         { Key: "Soft Launch Delivered", Value: "#A1D99B" },
                         { Key: "Site Launched", Value: "#4da944" },
-                        { Key: "Site Launched (Responsive)", Value: "#2e7d18" }]);
+                        { Key: "Site Launched (Responsive)", Value: "#2e7d18" },
+                        { Key: "Xcelerate Launched", Value: "#1CD044" }]);
 
                     me.render(options);
                 });
