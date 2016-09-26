@@ -221,7 +221,7 @@
                 },
                 "columns": [
                     { "data": "IdShowingType", "width":"100px"},
-                    { "data": "StartDate", "width": "201px" },
+                    { "data": "StartDate", "width": "125px" },
                     { "data": "ShowingAgentName"},
                     //{ "data": "Buyer" },
                     { "data": "IdShowingStatusOption", "width": "240px"},
@@ -239,7 +239,7 @@
                        
                         actionbutton = "";
                     }
-                    var html = getShortDateString(new Date(aData.StartDate)) + ", " + getShortTimeString(new Date(aData.StartDate)) + "-" + getShortTimeString(new Date(aData.EndDate)); 
+                    var html = getShortDateString(new Date(aData.StartDate)) + "<br/> " + getShortTimeString(new Date(aData.StartDate)) + "-" + getShortTimeString(new Date(aData.EndDate)); 
                     $('td:eq(1)', nRow).html(html);
                     var displayStatus = $.grep(showingManager.DisplayShowingStatus, function (ele, ind) {
                         return ele.Value == parseInt(aData.IdShowingStatusOption);
