@@ -183,7 +183,7 @@
                           {{text}}
                       {{/text}}
                       {{^text}}
-                          <span class="js-text-placeholder">• World Class Views of the Bay<br>• Classic European style doors and leaded glass windows<br>• Hardwood Floors &amp; Fireplace<br>• Deck, Balcony &amp; European Gardens<br>• One Bedroom &amp; Reading Room<br>• Hardwood Floors &amp; Fireplace<br></span>
+                          <span class="js-text-placeholder">• <br>• <br>• <br>• <br>• <br>• <br></span>
                       {{/text}}
                           <div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>
                       </div>
@@ -202,14 +202,14 @@
             <table border="0" cellpadding="0" cellspacing="0" width="100%">
               <tr>
                 {{#text0}}
-                <td height="290" width="100%" valign="top" style="line-height: {{lineHeight}}pt; font-size: {{fontSize}}pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: rgb(0, 43, 94); text-align:left;"> 
+                <td height="290" width="100%" valign="top" style="min-width: 100px; line-height: {{lineHeight}}pt; font-size: {{fontSize}}pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: rgb(0, 43, 94); text-align:left;"> 
                   <div data-id="{{id}}" type="bulleted-list" class="js-new-edit">
                     <div class="js-edit-text edit-text" data-type="text">
                     {{#text}}
                         {{text}}
                     {{/text}}
                     {{^text}}
-                        <span class="js-text-placeholder">• Gia es di dolupta ssumet dolecab ipsam et quia etus eum, nonesenimilia vollaborro quaepro ratiassit qui<br>• Entisquam as quature rerrotem quodi voluptae venisquatis ium aria volorporiamres.<br>• Olento quatia cullore non corehendes Ceperum rectis eumet faccum ut labore nonsenimusci berio dolori. <br>• Nias ipsapis alibust, ipsum apienda doloreium quassitibus. <br>• Equibus ratis sit hit laboria eptatius ut labore nonsenimusci berio dolori nias ipsapis alibust.</span>
+                         <span class="js-text-placeholder" >•<br>•<br>•  <br>•  <br>•  <br>• <br>• </span>
                     {{/text}}
                     <div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>
                     </div>

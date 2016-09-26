@@ -4,7 +4,7 @@
     <tr class="js-agent" style="color:#FFF;">
          {{#AgentPhoto}}
           <td height="102" valign="top" style="padding-right:10px;color:#FFF;">
-             <div width="80px" height="102px" style="background-image: url({{{AgentPhoto}}}); height: 102px; width: 80px; background-size: 80px 102px;"></div>
+             <img width="80" height="102" src="{{{AgentPhoto}}}"></img>
            </td>
          {{/AgentPhoto}}
           <td style="padding:1px; vertical-align: top;color:#FFF;">

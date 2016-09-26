@@ -1,0 +1,85 @@
+{{=<% %>=}}
+<script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
+   {{#Agent1}}
+  <tr class="js-agent">
+   <td width="220" style="text-align:center; padding-bottom:20px;">
+      <table width="200" cellpadding="0" cellspacing="0" border="0">
+         <tr>
+            <td height="120" align="center" style="text-align:center;">
+               <img width="80" height="120" src="{{{AgentPhoto}}}">
+            </td>
+         </tr>
+         <tr>
+            <td height="8"></td>
+         </tr>
+         <tr>
+            <td>
+               <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                     <td width="5" height="5"><img style="display:block;" src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" border="0" width="5" height="5"></td>
+                     <td width="100%">
+                        <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                           <tr>
+                              <td style="text-align:center;"><a target="_blank" href="{{{AgentWebsite}}}" style="font-size:20px;text-decoration:none; line-height:120%; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color:#501e2f;  font-weight:normal;">{{{AgentName}}}</a></span></td>
+                           </tr>
+                           <tr>
+                              <td style="color:#000000; font-size: 10px; line-height: 125%; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;; text-align:center;">
+                                 <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                                    <tr>
+                                       {{#AgentTitle}}
+                                       <td style="color:#000000; font-size: 10px; line-height: 125%; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;; text-align:center;">{{{AgentTitle}}}</td>
+                                       {{/AgentTitle}}
+                                    </tr>
+                                    <tr>
+                                       {{#AgentPhonePrimary}}
+                                       <td style="color:#000000; font-size: 10px; line-height: 125%; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;; text-align:center;">Cell: {{{AgentPhonePrimary}}}</td>
+                                       {{/AgentPhonePrimary}}
+                                    </tr>
+                                    <tr>
+                                       {{#AgentPhoneOffice}}
+                                       <td style="color:#000000; font-size: 10px; line-height: 125%; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;; text-align:center;">Office: {{{AgentPhoneOffice}}}</td>
+                                       {{/AgentPhoneOffice}}
+                                    </tr>
+                                    <tr>
+                                       {{#AdvertiserName}}
+                                       <td style="color:#000000; font-size: 10px; line-height: 125%; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;; text-align:center;">{{{AdvertiserName}}} </td>
+                                       {{/AdvertiserName}}
+                                    </tr>
+                                    <tr>
+                                       {{#AgentAddressHTML}}
+                                       <td style="color:#000000; font-size: 10px; line-height: 125%; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;; text-align:center;">{{{AgentAddressHTML}}} </td>
+                                       {{/AgentAddressHTML}}
+                                    </tr>
+                                    <tr>
+                                       {{#AgentEmail}}
+                                       <td style="color:#000000; font-size: 10px; line-height: 125%; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;; text-align:center;"><a href="{{{AgentWebsite}}}" style="text-decoration:none;color:#000000;">{{{AgentEmail}}}</a></td>
+                                       {{/AgentEmail}}
+                                    </tr>
+                                    <tr>
+                                       {{#AgentWebsite}}
+                                       <td style="color:#000000; font-size: 10px; line-height: 125%; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;; text-align:center;"><a href="{{{AgentWebsite}}}" style="text-decoration:none;color:#000000;">{{{AgentWebsite}}}</a></td>
+                                       {{/AgentWebsite}}
+                                    </tr>
+                                 </table>
+                              </td>
+                           </tr>
+                           <tr>
+                              <td height="16"></td>
+                           </tr>
+                           <tr>
+                              <td width="100%" height="24" align="center" style="text-align:center;"><a href="#" class="fburl" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[81d0ffb6-e809-46d4-a4dc-ee674156e996]facebook.jpg" width="20" height="20" border="0" style="border:none;color:#000000;" alt="Visit me on Facebook"  /></a><img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" /><a href="#" class="twitterurl"  target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[2b561e75-37a4-4c0f-a3b8-68ef9c268c80]twitter.jpg" width="20" height="20" border="0" style="border:none;color:#000000;" alt="Visit me on Twitter" /></a><img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" /><a href="#" class="instaurl"  target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[728c731d-f6eb-4c6f-93aa-9b34d3856bfd]instagram.jpg" width="20" height="20" border="0" style="border:none;color:#000000;" alt="Visit me on Instagram" /></a></td>
+                           </tr>
+                        </table>
+                     </td>
+                     <td width="5" height="5"><img style="display:block;" src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" border="0" width="5" height="5"></td>
+                  </tr>
+               </table>
+            </td>
+         </tr>
+      </table>
+   </td>
+</tr>
+
+   {{/Agent1}}
+</script>
+<%={{ }}=%>

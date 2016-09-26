@@ -98,6 +98,16 @@ var template = {
                 me.flyerContent.propertyDetail = data;
                 el.html(data); } 
 
+
+        //add agent photo
+        el = main.find($(".js-agent-photo"));
+        el.empty();
+        if (agentData.AgentPhoto != '') {
+            el.html("<img src='" + me.generateImage(100, 140, agentData.AgentPhoto) + "'/>");
+        } else {
+            el.remove();
+        };
+
         //adding footer logo
          $(".js-footer:visible").html(listingData.AdvertiserName);
         

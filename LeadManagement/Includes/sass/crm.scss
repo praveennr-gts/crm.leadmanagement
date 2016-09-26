@@ -1530,90 +1530,12 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
     }
 }
 
-.templateSnipHover{
-  position: absolute; 
-  z-index: 999;
-  width: 100%;
-  height: 100%; 
-  overflow: hidden;
-  background: #333;
-  filter: progid:DXImageTransform.Microsoft.Alpha(Opacity=0);
-  opacity: 0;
-  -moz-transition: opacity 0.2s ease-in-out;
-  -o-transition: opacity 0.2s ease-in-out;
-  -webkit-transition: opacity 0.2s ease-in-out;
-  transition: opacity 0.2s ease-in-out;
-    .templateSnip {
-      background-color: #141414;
-      width: 100%;
-      height: 100%;
-     * {
-      -webkit-box-sizing: border-box;
-      box-sizing: border-box;
-      -webkit-transition: all 0.25s ease;
-      transition: all 0.25s ease;
-     }
-     figcaption {
-        width: 100%;
-        padding: 15px 10px;
-        position: absolute;
-        left: 0;
-        top: 6.5%;
-     }
-     .templateSnipTitle {
-      margin: 5px 0 5px;
-      color: #ffffff;
-      text-align: center;
-      font-weight: normal;
-      font-size: 1.1em;
-      overflow: hidden;
-      height:110px;
-      vertical-align: middle;
-    }
 
-    .templateSnipBtnGrp{
-      padding: 2px 5px;
-      position: absolute;
-      bottom: 0;
-      right: 0;
-      width: 100%;
-      height: 100%;
-      left: 0;
-      top: 130px;
-    }
-    .templateSnipBtn{
-      padding: 5px;
-      border: 1px solid #ffffff;
-      color: #ffffff;
-      font-size: 0.8em;
-      text-transform: uppercase;
-      display: inline-block;
-      opacity: 1;
-      width: 49%;
-      text-align: center;
-      text-decoration: none;
-      font-weight: 600;
-      letter-spacing: 1px;
-    }
-    .templateSnipBtnFull{
-      width: 100%;
-      margin-bottom: 10px;
-    }
- 
-    .templateSnipBtn:hover {
-      opacity: 0.8;
-      -webkit-transition: all 0.35s ease;
-      transition: all 0.35s ease;
-    }
-    .blue {
-        background-color: #3498DB;
-    }
-    .yellow {
-        background-color: #F2CF66;
-        opacity: 0.9;
-    }
-  }
- } 
+@mixin square($dim) {
+  width: $dim;
+  height: $dim;
+}
+
 #myTemplates {
     .table-header { @include table-header-div; }
     .template:hover .templateSnipHover {
@@ -1629,10 +1551,114 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
             img {
                 width: 100%; height: auto; position: absolute; top: 0; left: 0; @include transition(opacity .2s ease-in-out);
             }
+
+            $whiteColor: #FFF;
+            $colorDefault: #FA7F5E;
+            $highlightColorActive: #f35429;
+
+            .templateSnip-checkbox {
+              position: absolute;
+              opacity: 0;
+              z-index: 1;
+
+              & + label {
+                position: relative;
+                cursor: pointer;
+                padding: 0;
+              }
+
+              & + label:before {
+                content: '';
+                margin-right: 10px;
+                display: inline-block;
+                vertical-align: text-top;
+                @include square(20px);
+                background: $colorDefault;
+                box-shadow: 3px 5px 5px #888888;
+                border: 1px solid #c0c0c0;
+              }
+
+              &:hover + label:before,
+              &:focus + label:before {
+                background: $highlightColorActive;
+                box-shadow: 5px 10px 5px #888888;
+              }
+
+              &:checked + label:before {
+                background: $highlightColorActive;
+              }
+              
+              &:checked + label:after {
+                content: '';
+                position: absolute;
+                left: 6px;
+                top: 9px;
+                background: $whiteColor;
+                @include square(2px);
+                box-shadow: 
+                  2px 0 0 $whiteColor,
+                  4px 0 0 $whiteColor,
+                  4px -2px 0 $whiteColor,
+                  4px -4px 0 $whiteColor,
+                  4px -6px 0 $whiteColor;
+                @include rotate(45deg);
+              }
+            }
         }
+
+        .templateSnipHover{
+          position: absolute; 
+          z-index: 2;
+          width: 100%;
+          height: 100%; 
+          overflow: hidden;
+          background: #FFF;
+          filter: progid:DXImageTransform.Microsoft.Alpha(Opacity=0);
+          opacity: 0;
+          -moz-transition: opacity 0.2s ease-in-out;
+          -o-transition: opacity 0.2s ease-in-out;
+          -webkit-transition: opacity 0.2s ease-in-out;
+          transition: opacity 0.2s ease-in-out;
+            .templateSnip {
+              width: 100%;
+              height: 100%;
+              padding: 15px 10px;
+             * {
+              -webkit-box-sizing: border-box;
+              box-sizing: border-box;
+              -webkit-transition: all 0.25s ease;
+              transition: all 0.25s ease;
+             }
+             .templateSnipTitleBox{
+                margin: 20px 0 5px 0;
+                height: 70%;
+                width: 100%;
+                text-align: center;
+
+                 .templateSnipTitle {
+                    color: #333;
+                    font-weight: bold;
+                    font-size: 1.2em;
+                    overflow: auto;
+                    height: 100%;
+                    width: 100%;
+                    display: flex;
+                    justify-content: center;
+                    align-content: center;
+                    flex-direction: column;
+                    text-align: center;
+                }
+            }
+
+          }
+         } 
 
         .template-name {
             font-size: 12px; font-weight: 600; margin: 0; padding: 10px; @include box-shadow(inset 0 1px 0 rgba(0,0,0,.1)); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; background: rgba(255,255,255,.65);
+        }
+        .template-name__left {
+            width: 30px;
+            float: left;
         }
         .template-date { 
             text-align: right;

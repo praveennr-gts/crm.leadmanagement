@@ -1,5 +1,5 @@
 var template = {                   
-  "version": 1.1,                  //version 1.1
+  "version": 1.2,                  //version 1.1
   "documenttype":"newsletter",
   "templayouts": { 
     "agent": 0,
@@ -7,7 +7,7 @@ var template = {
   },
   "imageasbackground": false,
   "multipleagents": true,
-  "hasLayoutsInComponentsFolder": false,
+  "hasLayoutsInComponentsFolder": true,
   "menu": {
     "header":false,
     "image":false,
@@ -173,103 +173,186 @@ var template = {
 
         me.companyLogo(me.agentData, ".js-header-logo", "black");
 
-        me.addAgentData(agentData);
+         me.template.addAgentData(me);
    },
-  textEditor : function (e, generateBrochure) {
-        var me = generateBrochure,
-            el = $(e.currentTarget),
-            content = '',
-            listingData = me.listingData;
-        var x = [], y = [], i;
-
-        $.each($(".js-property-details tr"), function(index, value ) {
-          x[index] = $(value).find("td:first-child").text();
-          y[index] = $(value).find("td:last-child").text();
-        });
-
-        for ( i=0; i < x.length; i++) {
-          content += '<div><i class="icon-move"></i><label>'+ x[i] +'</label><input type="text" value="'+ y[i] + '"/><i class="js-remove-item icon-minus-sign"></i></div>';
-        };
-
-        var html = '' +
-            '<div class="js-edit-box edit-box small" style="min-height: 120px;"">' + '<div class="js-editing-textarea textarea">' + content + '</div>' +
-                '<div class="js-add-info add-info">Add new</div>' +
-                '<div class="wrap-btn">' +
-                    '<button type="button" class="js-cancel-editing btn btn-default">Cancel</button>' +
-                    '<button type="button" class="js-done-editing btn btn-blue">Save</button>' +
-                '</div>' +
-                '<div class="js-info-overlay info-overlay">'+
-                  '<div><input name="name" type="text" placeholder="Name"></div>' +
-                  '<div><input name="value" type="text" placeholder="Value"></div>' +
-                  '<div>' +
-                    '<button style="margin-right: 4px;" type="button" class="js-cancel-adding btn btn-default">Cancel</button>' +
-                    '<button type="button" class="js-add-input btn btn-blue">Add</button>' +
-                  '</div>' +
-                '</div>'
-            '</div>';
-
-        //avoid having multiple boxes opened
-        if (typeof $(".js-edit-box") != undefined) {
-            $(".js-edit-box").remove();
-        };
-
-        //generate box content
-        $(".js-preview-area:visible").append(html);
-
-        //make it sortable
-        $(".js-editing-textarea").sortable();
-
-        //button events
-        $('.js-cancel-editing').on('click', function () {
-            $(".js-edit-box").remove();
-        });
-
-        //remove item
-        $('.js-editing-textarea').on('click', '.js-remove-item', function () {
-            $(this).parent().remove();
-        });
-
-        $('.js-done-editing').on('click', function () {
-              var content = '';
-              var i = 0;
-              var j = 0;
-              var x = [];
-              var y = [];
-            $.each($(".js-editing-textarea > div"), function(index, value ) {
-              if ($(value).find('input').val() != ''){
-                x[index] = $(value).find('input').val();
-                y[index] = $(value).find('label').text().toUpperCase();
-              };
-            });
-            $(".js-edit-box").remove();
-            for ( i=0; i < x.length; i++) {
-              content += (x[i] != '' && x[i] != null) ? '<tr><td style="text-align:right; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;" width="50%">'+ y[i] +'</td><td style="text-align:left; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 20px; color: #000; padding-left:2%;" width="48%">'+ x[i] + '</td></tr>' : '';
-            };
-            $(".js-property-details tbody").empty().html(content);
-        });
-
-        $('.js-add-info').on('click', function () {
-          if ($(".js-editing-textarea input").length < 10){
-            $(".js-info-overlay").show();
-          }
-        });
-
-        $('.js-add-input').on('click', function () {
-          var overlay = $(".js-info-overlay");
-          var name = overlay.find("input[name='name']").val();
-          var value = overlay.find("input[name='value']").val();
-          if (name != '') {
-            $(".js-editing-textarea").append('<div><i class="icon-move"></i><label style="text-transform: uppercase;">'+ name +' :</label><input type="text" value="'+ value + '"/><i class="js-remove-item icon-minus-sign"></i></div>')
-          };
-          overlay.find("input").val('');
-          overlay.hide();
-        });
-
-        $('.js-cancel-adding').on('click', function () {
-          $(".js-info-overlay").hide();
-        });
         
-   },
+  addAgentData : function (me) {
+       me.agentScheme = [-1,-1,-1]; //as default we suppose we do not have any information available for any option
+
+       var AD =  me.newAgentData[0],
+           A1 = (me.newAgentData[1]!=undefined) ? me.newAgentData[1] : false,
+           A2 = (me.newAgentData[2]!=undefined) ? me.newAgentData[2] : false;
+
+       //general parameters
+       me.currentTemplateParams = {
+         'DefaultAgent': AD,
+         'Agent1': A1,
+         'Agent2': A2
+       }; 
+
+       //load agentScheme array with the initial settings - this should be custom for every theme 
+       if (A2 != false) { 
+         me.agentScheme[0] = 0; //we set the Layout setting on 'Two Agents'
+         A1.AgentTitle!=void 0 || A2.AgentTitle!=void 0 ? me.agentScheme[1]=0 : me.agentScheme[1]=1; // set Content to 'Standard A' or 'Standard B' ('Standard B' doesn't show agent title)
+         me.agentScheme[2] = 0; //the 'Two Agents' option accepts as Source only 'Listing Agent' (option 0)
+       } else {
+         if (A1!=false){
+           A1.AgentTitle!=void 0 ? me.agentScheme[1]=0 : me.agentScheme[1]=1;
+           me.agentScheme[2] = 0;
+         } else {
+           AD.AgentTitle!=void 0? me.agentScheme[1]=0 : me.agentScheme[1]=1;
+           me.agentScheme[2] = 1;
+         }
+       };
+
+       console.log("A1:>> "+JSON.stringify(A1));
+       var section = me.modal.find(".js-agent:visible");
+       var options = me.template.agentOptions(me, A1, A2, false);
+       me.renderSection(section, "#agentlayout1", options, "agent");
+
+     },
+      changeAgentLayout : function (layout, documentType, me, add, action) { //selectedAgentData comes from the 'modal' used to edit agent data
+       var section =  me.modal.find(".js-agent:visible");
+       var p = me.currentTemplateParams;
+       switch (action){
+         //LAYOUT
+         case "layout":
+           me.agentScheme[2] == 0 ? (A1 = p.Agent1, A2 = p.Agent2) : (A1 = p.DefaultAgent, A2 = false);
+           switch (layout) {
+             case "0":
+                   var options = me.template.agentOptions(me, A1, A2, me.agentScheme[1]==1);
+                   me.renderSection(section, "#agentlayout1", options, "agent");
+             break;
+             case "1": 
+                   var options = me.template.agentOptions(me, A1, false, me.agentScheme[1]==1);
+                   me.renderSection(section, "#agentlayout1", options, "agent");
+             break;
+           };
+           me.agentScheme[0] = parseInt(layout);
+           me.template.updateAgentMenu(me);
+         break;
+         //CONTENT
+         case "content":
+           me.agentScheme[2] == 0 ? (A1 = p.Agent1, A2 = p.Agent2) : (A1 = p.DefaultAgent, A2 = false);
+           A2 = (me.agentScheme[0] == 1) ? false : A2;
+           switch (layout) {
+             case "0":
+                   var options = me.template.agentOptions(me, A1, A2, false);
+                   me.renderSection(section, "#agentlayout1", options, "agent");
+             break;
+             case "1":
+                   var options = me.template.agentOptions(me, A1, A2, true);
+                   me.renderSection(section, "#agentlayout1", options, "agent");
+             break;
+           };
+           me.agentScheme[1] = parseInt(layout);
+           me.template.updateAgentMenu(me);
+         break;
+         //SOURCE
+         case "source":
+           me.agentScheme[0] == 1 ? (A1 = p.Agent1, A2 = false) : (A1 = p.Agent1, A2 = p.Agent2);
+           switch (layout) {
+             case "0":
+                   var options = {
+                      'Agent1': (A1 == false) ? false :{
+                       'AgentName': A1.AgentName,
+                       'AgentTitle': (me.agentScheme[1]==1 || (A1.AgentTitle == void 0 && A1.AgentTitle == void 0)) ? false : A1.AgentTitle,
+                       'AgentEmail': A1.AgentEmail,
+                       'AgentWebsite': A1.AgentUrl,
+                       'AgentAddressHTML': A1.AgentAddressHTML,
+                       'AgentPhonePrimary': A1.AgentPhonePrimary,
+                       'AgentPhoneOffice': A1.AgentPhoneOffice,
+                       'AdvertiserName':A1.AdvertiserName,
+                       'AgentPhoto': me.generateImage(100, 140, A1.AgentPhoto, true)
+                      },
+                      'Agent2': (A2 == false) ? false : {
+                       'AgentName': A2.AgentName,
+                       'AgentTitle': (me.agentScheme[1]==1 || (A2.AgentTitle == void 0 && A2.AgentTitle == void 0)) ? false : A2.AgentTitle,
+                       'AgentWebsite': A2.AgentUrl,
+                       'AgentAddressHTML': A2.AgentAddressHTML,
+                       'AgentEmail': A2.AgentEmail,
+                       'AgentPhonePrimary': A2.AgentPhonePrimary,
+                       'AgentPhoneOffice': A2.AgentPhoneOffice,
+                       'AdvertiserName':A2.AdvertiserName,
+                       'AgentPhoto': me.generateImage(100, 140, A2.AgentPhoto, true)
+                      },
+                   };
+                   me.renderSection(section, "#agentlayout1", options, "agent");
+             break;
+             case "1":
+                   if (p.DefaultAgent.AgentTitle == void 0) { me.agentScheme[1]=1 }
+                   me.agentScheme[0] = 1;
+                   var options = {
+                      'Agent1': p.DefaultAgent,
+                      'Agent2': false
+                   };
+                   me.renderSection(section, "#agentlayout1", options, "agent");
+             break;
+           };
+           me.agentScheme[2] = parseInt(layout);
+           me.template.updateAgentMenu(me);
+         break;
+       }
+     },
+     //-------------helpers--------------
+     updateAgentMenu: function(me){
+       modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
+       switch(JSON.stringify(me.agentScheme)){
+         case '[0,0,0]':
+         case '[0,1,0]':
+           modifier('source',  1, 'active',    false);
+           me.updateMenuSettings('agent', 0, 'source');
+         break;
+         case '[1,0,0]':
+           modifier('layout',  0, 'available', true ),
+           modifier('content', 0, 'available', true ),
+           modifier('source',  1, 'available', true ),
+           modifier('content', 0, 'active',    true ),
+           modifier('content', 1, 'active',    false);
+           me.updateMenuSettings('agent', 0, 'content');
+         break;
+         case '[1,0,1]':
+           modifier('layout',  0, 'active',    false);
+           me.updateMenuSettings('agent', 1, 'layout');
+         break;
+         case '[1,1,0]':
+           modifier('layout',  0, 'available', true ),
+           modifier('content', 0, 'available', true ),
+           modifier('source',  1, 'available', true );
+         break;
+         case '[1,1,1]':
+           modifier('layout',  0, 'available', false),
+           modifier('layout',  0, 'active',    false),
+           modifier('layout',  1, 'active',    true ),
+           modifier('content', 0, 'available', false),
+           modifier('content', 0, 'active',    false),
+           modifier('content', 1, 'active',    true );
+           me.updateMenuSettings('agent', 1, 'layout');
+           me.updateMenuSettings('agent', 1, 'content');
+         break;
+         console.log(me.agentScheme);
+       }
+     },
+     agentOptions: function(me, A1, A2, title){
+       modifier = function(A){
+         return (A == false) ? false : {
+               'AgentName': A.AgentName,
+               'AgentName': A.AgentName,
+               'AgentTitle': title ? false : A.AgentTitle,
+               'AgentEmail': A.AgentEmail,
+               'AgentPhonePrimary': A.AgentPhonePrimary,
+               'AgentPhoneOffice': A.AgentPhoneOffice,
+               'AgentWebsite': A.AgentUrl,
+               'AgentAddressHTML': A.AgentAddressHTML,
+               'AdvertiserName':A.AdvertiserName,
+               'AgentPhoto': me.generateImage(100, 140, A.AgentPhoto, true)
+         }
+       }
+       return {
+           'Agent1': modifier(A1),
+           'Agent2': modifier(A2)
+       }
+     },
    "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
       '<tr>'+
         '<td>'+
@@ -334,71 +417,8 @@ var template = {
                                          '<tr>'+
                                             '<td class="js-header-logo" width="230" style="text-align:center; padding-top:24px; padding-right:10px; padding-bottom:30px;"></td>'+
                                          '</tr>'+
-                                         '<tr>'+
-                                            '<td width="220" style="text-align:center; padding-bottom:20px;">'+
-                                               '<table width="200" cellpadding="0" cellspacing="0" border="0">'+
-                                                  '<tr>'+
-                                                     '<td class="js-agent-photo" height="89" align="center" style="text-align:center;"></td>'+
-                                                  '</tr>'+
-                                                  '<tr>'+
-                                                     '<td height="8"></td>'+
-                                                  '</tr>'+
-                                                  '<tr>'+
-                                                     '<td>'+
-                                                        '<table width="100%" cellpadding="0" cellspacing="0" border="0">'+
-                                                           '<tr>'+
-                                                              '<td width="5" height="5"><img style="display:block;" src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" border="0" width="5" height="5"></td>'+
-                                                              '<td width="100%">'+
-                                                                 '<table width="100%" cellpadding="0" cellspacing="0" border="0">'+
-                                                                    '<tr>'+
-                                                                       '<td style="color:#501e2f; font-size: 12px; line-height: 125%; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;; font-weight:bold; text-align:center;" class="js-agent-name"></td>'+
-                                                                    '</tr>'+
-                                                                    // '<tr>'+
-                                                                    //    '<td height="2"></td>'+
-                                                                    // '</tr>'+
-                                                                    '<tr>'+
-                                                                      '<td style="color:#000000; font-size: 10px; line-height: 125%; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;; text-align:center;">'+
-                                                                        '<table width="100%" cellpadding="0" cellspacing="0" border="0">'+
-                                                                           '<tr>'+
-                                                                            '<td class="js-agent-title" style="color:#000000; font-size: 10px; line-height: 125%; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;; text-align:center;"> </td>'+
-                                                                           '</tr>'+
-                                                                           '<tr>'+
-                                                                            '<td class="js-agent-phoneM" style="color:#000000; font-size: 10px; line-height: 125%; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;; text-align:center;"> </td>'+
-                                                                           '</tr>'+
-                                                                           '<tr>'+
-                                                                            '<td class="js-agent-phoneO" style="color:#000000; font-size: 10px; line-height: 125%; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;; text-align:center;"> </td>'+
-                                                                           '</tr>'+
-                                                                           '<tr>'+
-                                                                            '<td class="js-agent-offcname" style="color:#000000; font-size: 10px; line-height: 125%; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;; text-align:center;"> </td>'+
-                                                                           '</tr>'+
-                                                                           '<tr>'+
-                                                                            '<td class="js-agent-offcaddr" style="color:#000000; font-size: 10px; line-height: 125%; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;; text-align:center;"> </td>'+
-                                                                           '</tr>'+
-                                                                           '<tr>'+
-                                                                            '<td class="js-agent-email" style="color:#000000; font-size: 10px; line-height: 125%; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;; text-align:center;"> </td>'+
-                                                                           '</tr>'+
-                                                                           '<tr>'+
-                                                                            '<td class="website" style="color:#000000; font-size: 10px; line-height: 125%; font-family: &#39;Arial&#39;,&#39;Helvetica&#39;,&#39;sans-serif&#39;; text-align:center;"> </td>'+
-                                                                           '</tr>'+ 
-                                                                          '</table>'+
-                                                                       '</td>'+
-                                                                    '</tr>'+
-                                                                    '<tr>'+
-                                                                       '<td height="16"></td>'+
-                                                                    '</tr>'+
-                                                                    '<tr>'+
-                                                                      '<td width="100%" height="24" align="center" style="text-align:center;"><a href="#" class="fburl" target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[81d0ffb6-e809-46d4-a4dc-ee674156e996]facebook.jpg" width="20" height="20" border="0" style="border:none;color:#000000;" alt="Visit me on Facebook"  /></a><img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" /><a href="#" class="twitterurl"  target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[2b561e75-37a4-4c0f-a3b8-68ef9c268c80]twitter.jpg" width="20" height="20" border="0" style="border:none;color:#000000;" alt="Visit me on Twitter" /></a><img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" width="6" height="1" /><a href="#" class="instaurl"  target="_blank"><img src="https://s3.amazonaws.com/gtsmedia/[728c731d-f6eb-4c6f-93aa-9b34d3856bfd]instagram.jpg" width="20" height="20" border="0" style="border:none;color:#000000;" alt="Visit me on Instagram" /></a></td>'+
-                                                                    '</tr>'+
-                                                                 '</table>'+
-                                                              '</td>'+
-                                                              '<td width="5" height="5"><img style="display:block;" src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" border="0" width="5" height="5"></td>'+
-                                                           '</tr>'+
-                                                        '</table>'+
-                                                     '</td>'+
-                                                  '</tr>'+
-                                               '</table>'+
-                                            '</td>'+
-                                         '</tr>'+
+                                         '<tr class="js-agent">'+
+                                          '</tr>'+
                                       '</table>'+
                                    '</td>'+
                                 '</tr>'+

@@ -272,161 +272,47 @@
 
 {{=<% %>=}}
     <script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
-       <tr class="js-agents">
+       <tr class="js-agent">
         <td width="100%" valign="top">
           <table border="0" cellpadding="0" cellspacing="0">
             <tr>
               <td valign="top" style="padding:10px 0px;">
                 <table border="0" cellspacing="0" cellspacing="0" width="700px"> 
                   <tr>
-                    {{#sections}}
-                        {{#left}}
-                            <td width="{{containerwidth}}" valign="top">
-                              <table border="0" cellspacing="0" cellspacing="0" width="100%">
-                                <tr>
-                                    {{#image}}
-                                        <td width="{{imagecontainerwidth}}" height="{{imagecontainerheight}}" align="left" valign="bottom" class="photo" style="padding-right:20px">
-                                            <img width="{{width}}px" src="{{image}}"/>
-                                        </td>
-                                    {{/image}}
-                                    {{^image}}
-                                        <td width="{{imagecontainerwidth}}" height="120" align="left" valign="bottom" class="photo" >
-                                        
-                                        </td>
-                                    {{/image}}
-                                  <td align="left" valign="bottom" width="auto">
-                                    <div style="word-break: break-all; color:#002B5E; font-size: 18px; font-family: Verdana, Geneva, sans-serif;">{{name}}</div>
-                                    <div style="word-break: break-all; color:#002B5E; font-size: 16px; font-family: Verdana, Geneva, sans-serif;">{{phone}}</div>
-                                    <div style="word-break: break-all; color:#002B5E; font-size: 13px; font-family: Verdana, Geneva, sans-serif;">{{title}}</div>
-                                    <div style="word-break: break-all; color: #333; font-size: 13px; font-family: Verdana, Geneva, sans-serif;">{{email}}</div>
-                                  </td>
-                               </tr>
-                              </table>
-                            </td>
-                        {{/left}}
-                        {{#right}}
-                            <td width="{{containerwidth}}" valign="top">
-                              <table border="0" cellspacing="0" cellspacing="0" width="100%">
-                                <tr>
-                                  <td align="right" valign="bottom" width="auto">
-                                    <div style="word-break: break-all; color:#002B5E; font-size: 18px; font-family: Verdana, Geneva, sans-serif;">{{name}}</div>
-                                    <div style="word-break: break-all; color:#002B5E; font-size: 16px; font-family: Verdana, Geneva, sans-serif;">{{phone}}</div>
-                                    <div style="word-break: break-all; color:#002B5E; font-size: 13px; font-family: Verdana, Geneva, sans-serif;">{{title}}</div>
-                                    <div style="word-break: break-all; color: #333; font-size: 13px; font-family: Verdana, Geneva, sans-serif;">{{email}}</div>
-                                  </td>
-                                  {{#image}}
-                                      <td width="{{imagecontainerwidth}}" height="{{imagecontainerheight}}" align="right" valign="bottom" class="photo" style="padding-left:20px">
-                                        <img width="{{width}}px" src="{{image}}"/>
-                                      </td>
-                                  {{/image}}
-                                  {{^image}}
-                                    <td height="112" align="left" valign="bottom" class="photo" >
-                                    </td>
-                                  {{/image}}
-                                </tr>
-                              </table>
-                            </td>
-                        {{/right}}
-                    {{/sections}}
-                  </tr>
-                </table>
-              </td>
-            </tr>
-          </table>
-        </td>
-      </tr>
-    </script>
-<%={{ }}=%>
-
-{{=<% %>=}}
-    <script type="text/mustache-template" id="agentlayout2" class="js-template-remove">
-       <tr class="js-agents">
-        <td width="100%" valign="top">
-          <table border="0" cellpadding="0" cellspacing="0">
-            <tr>
-              <td valign="top" style="padding:10px 0px;">
-                <table border="0" cellspacing="0" cellspacing="0" width="700"> 
-                  <tr>
-                    {{#sections}}
-                        <td width="{{containerwidth}}" valign="top">
+                        <td valign="top" width="50%">
+                    {{#Agent1}}
                           <table border="0" cellspacing="0" cellspacing="0" width="100%">
                             <tr>
-                              {{#image}}
-                                  <td width="{{imagecontainerwidth}}" height="{{imagecontainerheight}}" align="left" valign="bottom" class="photo" style="padding-right:5px">
-                                    <img width="{{width}}px" src="{{image}}"/>
-                                  </td>
-                              {{/image}}
-                              <td align="left" valign="bottom" width="auto">
-                                <div style="word-break: break-all; color:#002B5E; font-size: 16px; font-family: Verdana, Geneva, sans-serif;">{{name}}</div>
-                                <div style="word-break: break-all; color:#002B5E; font-size: 14px; font-family: Verdana, Geneva, sans-serif;">{{phone}}</div>
-                                <div style="word-break: break-all; color:#002B5E; font-size: 11px; font-family: Verdana, Geneva, sans-serif;">{{title}}</div>
-                                <div style="word-break: break-all; color: #333; font-size: 11px; font-family: Verdana, Geneva, sans-serif;">{{email}}</div>
+                              <td height="120" width="100" align="left" valign="bottom">
+                                <img width="100" height="120" src="{{{AgentPhoto}}}"></img>
+                              </td>
+                              <td align="left" valign="bottom" style="padding-left:15px">
+                                <div style="word-break: break-all; color:#002B5E; font-size: 18px; font-family: Verdana, Geneva, sans-serif;">1{{{AgentName}}}</div>
+                                <div style="word-break: break-all; color:#002B5E; font-size: 16px; font-family: Verdana, Geneva, sans-serif;">{{{AgentPhonePrimary}}}</div>
+                                {{#AgentTitle}}<div style="word-break: break-all; color:#002B5E; font-size: 13px; font-family: Verdana, Geneva, sans-serif;">{{{AgentTitle}}}</div>{{/AgentTitle}}
+                                <div style="word-break: break-all; color: #333; font-size: 13px; font-family: Verdana, Geneva, sans-serif;">email:{{{AgentEmail}}}</div>
                               </td>
                            </tr>
                           </table>
+                    {{/Agent1}}
                         </td>
-                    {{/sections}}
-                  </tr>
-                </table>
-              </td>
-            </tr>
-          </table>
-        </td>
-      </tr>
-    </script>
-<%={{ }}=%>
-
-{{=<% %>=}}
-    <script type="text/mustache-template" id="agentlayout3" class="js-template-remove">
-       <tr class="js-agents">
-        <td width="100%" valign="top">
-          <table border="0" cellpadding="0" cellspacing="0">
-            <tr>
-              <td valign="top" style="padding:10px 0px;">
-                <table border="0" cellspacing="0" cellspacing="0" width="700"> 
-                  <tr>
-                    {{#sections}}
-                        {{#left}}
-                            <td width="{{containerwidth}}" valign="top">
-                              <table border="0" cellspacing="0" cellspacing="0" width="100%">
-                                <tr>
-                                  {{#image}}
-                                    <td width="{{imagecontainerwidth}}" height="{{imagecontainerheight}}" align="left" valign="bottom" class="photo" style="padding-right:20px">
-                                        <img width="{{width}}px" src="{{image}}"/>
-                                    </td>
-                                  {{/image}}
-                                  
-                                  <td align="left" valign="bottom" width="auto">
-                                    <div style="word-break: break-all; color:#002B5E; font-size: 18px; font-family: Verdana, Geneva, sans-serif;">{{name}}</div>
-                                    <div style="word-break: break-all; color:#002B5E; font-size: 16px; font-family: Verdana, Geneva, sans-serif;">{{phone}}</div>
-                                    <div style="word-break: break-all; color:#002B5E; font-size: 13px; font-family: Verdana, Geneva, sans-serif;">{{title}}</div>
-                                    <div style="word-break: break-all; color: #333; font-size: 13px; font-family: Verdana, Geneva, sans-serif;">{{email}}</div>
-                                  </td>
-                               </tr>
-                              </table>
-                            </td>
-                        {{/left}}
-                        {{#right}}
-                            <td width="{{containerwidth}}" valign="top">
-                              <table border="0" cellspacing="0" cellspacing="0" width="100%">
-                                <tr>
-                                  <td align="right" valign="bottom" width="auto">
-                                    <div style="word-break: break-all; color:#002B5E; font-size: 18px; font-family: Verdana, Geneva, sans-serif;">{{name}}</div>
-                                    <div style="word-break: break-all; color:#002B5E; font-size: 16px; font-family: Verdana, Geneva, sans-serif;">{{phone}}</div>
-                                    <div style="word-break: break-all; color:#002B5E; font-size: 13px; font-family: Verdana, Geneva, sans-serif;">{{title}}</div>
-                                    <div style="word-break: break-all; color: #333; font-size: 13px; font-family: Verdana, Geneva, sans-serif;">{{email}}</div>
-                                  </td>
-                                  {{#image}}
-                                      <td width="{{imagecontainerwidth}}" height="{{imagecontainerheight}}" align="right" valign="bottom" class="photo" style="padding-left:20px">
-                                        <img width="{{width}}px" src="{{image}}"/>
-                                      </td>
-                                  {{/image}}
-                                  
-                                </tr>
-                              </table>
-                            </td>
-                        {{/right}}
-                    {{/sections}}
+                        <td valign="top" width="50%">
+                    {{#Agent2}}
+                          <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                            <tr>
+                              <td align="right" valign="bottom">
+                                <div style="word-break: break-all; color:#002B5E; font-size: 18px; font-family: Verdana, Geneva, sans-serif;">{{{AgentName}}}</div>
+                                <div style="word-break: break-all; color:#002B5E; font-size: 16px; font-family: Verdana, Geneva, sans-serif;">{{{AgentPhonePrimary}}}</div>
+                                {{#AgentTitle}}<div style="word-break: break-all; color:#002B5E; font-size: 13px; font-family: Verdana, Geneva, sans-serif;">{{{AgentTitle}}}</div>{{/AgentTitle}}
+                                <div style="word-break: break-all; color: #333; font-size: 13px; font-family: Verdana, Geneva, sans-serif;">email:{{{AgentEmail}}}</div>
+                              </td>
+                              <td height="120" width="100" align="right" valign="bottom" style="padding-left:20px">
+                                <img width="100" height="120" src="{{{AgentPhoto}}}"></img>
+                              </td>
+                            </tr>
+                          </table>
+                    {{/Agent2}}
+                        </td>
                   </tr>
                 </table>
               </td>

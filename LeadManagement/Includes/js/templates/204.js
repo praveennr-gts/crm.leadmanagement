@@ -463,9 +463,9 @@ var template = {
 
     '<tr>'+
         '<td valign="top">' +
-            '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#FFF" width="100%">' +  
-                '<tr class="js-footer2 js-footer-list" valign="middle" style="font-size:10px;text-align:center;color:#FFFFFF">' +
-
+            '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +  
+                '<tr>' +
+                  '<td class="js-footer2 js-footer-list" valign="middle" style="font-size:10px;text-align:center;color:#FFFFFF" width="100%"></td>'+
                 '</tr>' +
             '</table>' +
         '</td>' +
