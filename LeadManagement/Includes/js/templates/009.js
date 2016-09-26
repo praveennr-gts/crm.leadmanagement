@@ -1,5 +1,5 @@
 var template = {
-  "version": 1.1,                  //version 1.1
+  "version": 1.2,                  //version 1.1
   "documenttype":"flyer",
   "templayouts": { 
     "agent": 0,
@@ -12,7 +12,7 @@ var template = {
     "page-width" : "8.63in",
     "page-count" : 2
   },
-  "hasLayoutsInComponentsFolder": false,
+  "hasLayoutsInComponentsFolder": true,
   "wordsnumber": 130, 
   "menu": {
       "header":false,
@@ -44,7 +44,7 @@ var template = {
       var el = undefined;
       var me = generateBrochure;
 
-      me.addAgentData(agentData);
+      me.template.addAgentData(me);
       me.addCustomDetails(listingData);
 
      el = main.find(".js-property-address");
@@ -56,6 +56,177 @@ var template = {
       me.companyLogo(me.agentData, ".js-header-logo", "white",'400px');
       //me.companyLogo(me.agentData, ".js-second-logo", "black");
    },
+   addAgentData : function (me) {
+    me.agentScheme = [-1,-1,-1]; //as default we suppose we do not have any information available for any option
+
+    var AD =  me.newAgentData[0],
+        A1 = (me.newAgentData[1]!=undefined) ? me.newAgentData[1] : false,
+        A2 = false;
+        //A2 = (me.newAgentData[2]!=undefined) ? me.newAgentData[2] : false;
+
+    //general parameters
+    me.currentTemplateParams = {
+      'DefaultAgent': AD,
+      'Agent1': A1,
+      'Agent2': A2
+    }; 
+
+    //load agentScheme array with the initial settings - this should be custom for every theme 
+    if (A2 != false) { 
+      me.agentScheme[0] = 0; //we set the Layout setting on 'Two Agents'
+      A1.AgentTitle!=void 0 || A2.AgentTitle!=void 0 ? me.agentScheme[1]=0 : me.agentScheme[1]=1; // set Content to 'Standard A' or 'Standard B' ('Standard B' doesn't show agent title)
+      me.agentScheme[2] = 0; //the 'Two Agents' option accepts as Source only 'Listing Agent' (option 0)
+    } else {
+      if (A1!=false){
+        A1.AgentTitle!=void 0 ? me.agentScheme[1]=0 : me.agentScheme[1]=1;
+        me.agentScheme[2] = 0;
+      } else {
+        AD.AgentTitle!=void 0? me.agentScheme[1]=0 : me.agentScheme[1]=1;
+        me.agentScheme[2] = 1;
+      }
+    };
+
+    var section = me.modal.find(".js-agent:visible");
+    // var options = me.template.agentOptions(me, me.currentTemplateParams.Agent1, false, false); 
+    var options = me.template.agentOptions(me, A1, A2, me.agentScheme[1]==1);
+    me.renderSection(section, "#agentlayout1", options, "agent");
+
+  },
+   changeAgentLayout : function (layout, documentType, me, add, action) { //selectedAgentData comes from the 'modal' used to edit agent data
+    var section =  me.modal.find(".js-agent:visible");
+    var p = me.currentTemplateParams;
+    switch (action){
+      //LAYOUT
+      case "layout":
+        me.agentScheme[2] == 0 ? (A1 = p.Agent1, A2 = p.Agent2) : (A1 = p.DefaultAgent, A2 = false);
+        switch (layout) {
+          case "0":
+                var options = me.template.agentOptions(me, A1, A2, me.agentScheme[1]==1);
+                me.renderSection(section, "#agentlayout1", options, "agent");
+          break;
+          case "1": 
+                var options = me.template.agentOptions(me, A1, false, me.agentScheme[1]==1);
+                me.renderSection(section, "#agentlayout1", options, "agent");
+          break;
+        };
+        me.agentScheme[0] = parseInt(layout);
+        me.template.updateAgentMenu(me);
+      break;
+      //CONTENT
+      case "content":
+        me.agentScheme[2] == 0 ? (A1 = p.Agent1, A2 = p.Agent2) : (A1 = p.DefaultAgent, A2 = false);
+        A2 = (me.agentScheme[0] == 1) ? false : A2;
+        switch (layout) {
+          case "0":
+                var options = me.template.agentOptions(me, A1, A2, false);
+                me.renderSection(section, "#agentlayout1", options, "agent");
+          break;
+          case "1":
+                var options = me.template.agentOptions(me, A1, A2, true);
+                me.renderSection(section, "#agentlayout1", options, "agent");
+          break;
+        };
+        me.agentScheme[1] = parseInt(layout);
+        me.template.updateAgentMenu(me);
+      break;
+      //SOURCE
+      case "source":
+        me.agentScheme[0] == 1 ? (A1 = p.Agent1, A2 = false) : (A1 = p.Agent1, A2 = p.Agent2);
+        switch (layout) {
+          case "0":
+                var options = {
+                   'Agent1': (A1 == false) ? false :{
+                    'AgentName': A1.AgentName,
+                    'AgentTitle': (me.agentScheme[1]==1 || (A1.AgentTitle == void 0 && A1.AgentTitle == void 0)) ? false : A1.AgentTitle,
+                    'AgentEmail': A1.AgentEmail,
+                    'AgentWebsite': A1.AgentUrl,
+                    'AgentAddressHTML': A1.AgentAddressHTML,
+                    'AgentPhonePrimary': A1.AgentPhonePrimary,
+                    'AgentPhoto': me.generateImage(100, 130, A1.AgentPhoto, true)
+                   },
+                   'Agent2': (A2 == false) ? false : {
+                    'AgentName': A2.AgentName,
+                    'AgentTitle': (me.agentScheme[1]==1 || (A2.AgentTitle == void 0 && A2.AgentTitle == void 0)) ? false : A2.AgentTitle,
+                    'AgentWebsite': A2.AgentUrl,
+                    'AgentAddressHTML': A2.AgentAddressHTML,
+                    'AgentEmail': A2.AgentEmail,
+                    'AgentPhonePrimary': A2.AgentPhonePrimary,
+                    'AgentPhoto': me.generateImage(100, 130, A2.AgentPhoto, true)
+                   },
+                };
+                me.renderSection(section, "#agentlayout1", options, "agent");
+          break;
+          case "1":
+                if (p.DefaultAgent.AgentTitle == void 0) { me.agentScheme[1]=1 }
+                me.agentScheme[0] = 1;
+                var options = {
+                   'Agent1': p.DefaultAgent,
+                   'Agent2': false
+                };
+                me.renderSection(section, "#agentlayout1", options, "agent");
+          break;
+        };
+        me.agentScheme[2] = parseInt(layout);
+        me.template.updateAgentMenu(me);
+      break;
+    }
+  },
+  //-------------helpers--------------
+  updateAgentMenu: function(me){
+    modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
+    switch(JSON.stringify(me.agentScheme)){
+      case '[0,0,0]':
+      case '[0,1,0]':
+        modifier('source',  1, 'active',    false);
+        me.updateMenuSettings('agent', 0, 'source');
+      break;
+      case '[1,0,0]':
+        modifier('layout',  0, 'available', true ),
+        modifier('content', 0, 'available', true ),
+        modifier('source',  1, 'available', true ),
+        modifier('content', 0, 'active',    true ),
+        modifier('content', 1, 'active',    false);
+        me.updateMenuSettings('agent', 0, 'content');
+      break;
+      case '[1,0,1]':
+        modifier('layout',  0, 'active',    false);
+        me.updateMenuSettings('agent', 1, 'layout');
+      break;
+      case '[1,1,0]':
+        modifier('layout',  0, 'available', true ),
+        modifier('content', 0, 'available', true ),
+        modifier('source',  1, 'available', true );
+      break;
+      case '[1,1,1]':
+        modifier('layout',  0, 'available', false),
+        modifier('layout',  0, 'active',    false),
+        modifier('layout',  1, 'active',    true ),
+        modifier('content', 0, 'available', false),
+        modifier('content', 0, 'active',    false),
+        modifier('content', 1, 'active',    true );
+        me.updateMenuSettings('agent', 1, 'layout');
+        me.updateMenuSettings('agent', 1, 'content');
+      break;
+      console.log(me.agentScheme);
+    }
+  },
+  agentOptions: function(me, A1, A2, title){
+    modifier = function(A){
+      return (A == false) ? false : {
+            'AgentName': A.AgentName,
+            'AgentTitle': title ? false : A.AgentTitle,
+            'AgentEmail': A.AgentEmail,
+            'AgentPhonePrimary': A.AgentPhonePrimary,
+            'AgentWebsite': A.AgentUrl,
+            'AgentAddressHTML': A.AgentAddressHTML,
+            'AgentPhoto': me.generateImage(100, 130, A.AgentPhoto, true)
+      }
+    }
+    return {
+        'Agent1': modifier(A1),
+        'Agent2': modifier(A2)
+    }
+  },
    textEditor : function (e, generateBrochure) {
         var me = generateBrochure,
             el = $(e.currentTarget),
@@ -142,23 +313,7 @@ var template = {
               '</tr>' +
 
 
-           '<tr>'+
-              '<td valign="top" height="102">' +
-                 '<table align="left" border="0" cellpadding="0" cellspacing="0" width="100%" height="100%">' +
-                      '<tr>' +
-                            '<td class="js-agent-photo" align="left" valign="top">' +
-                            '</td>' +
-                            '<td valign="middle" class="js-font" style="float:left;font-family: &#39;Open Sans Condensed&#39; font-weight:lighter 300; color: #000; font-size: 16px; text-align:left; padding-left:1%;">' +
-                                '<div class="js-agent-name" style="font-size:18px; font-family:&#39;signika&#39;; font-weight:700;"></div>' +
-                                '<div class="js-agent-title js-hidden-empty" style="display: none;"></div>' +
-                                '<div class="js-agent-phoneM"></div>' +
-                                '<div class="js-agent-phoneO"></div>' +
-                                '<div class="js-agent-email"></div>' +
-                            '</td>' +
-                        '</tr>' +
-                    '</table>' +                              
-                '</td>' +
-            '</tr>' +
+           '<tr class="js-agent"></tr>'+
 
          '<tr>'+
             '<td valign="bottom" height="10%">'+

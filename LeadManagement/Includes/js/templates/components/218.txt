@@ -1,0 +1,56 @@
+{{=<% %>=}}
+<script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
+{{#Agent1}}
+<tr class="js-agent">
+  {{#AgentPhoto}}
+   <td style="vertical-align: top;" valign="top" height="120">
+   <div width="80px" height="120x" style="background-image: url({{{AgentPhoto}}}); height: 120px; width: 80px; background-size: 80px 120px;"></div>
+   </td>
+  {{/AgentPhoto}}
+   <td style="vertical-align: top; padding-left: 10px;" valign="top" width="100%">
+      <table width="100%" cellpadding="0" cellspacing="0" border="0" style="font-family: &#39;Arial&#39;, &#39;Helvetica&#39;, &#39;sans-serif&#39;; font-size: 11px;color: #000000;margin-top: 0px !important;margin-bottom: 0.35em !important;line-height: 1.15 !important;">
+          <tr>
+            <td style="color:#501e2f; font-size: 13px; line-height: 1.25; font-family: Arial, Helvetica, sans-serif;"> 
+            <strong><span><a target="_blank" href="{{{AgentWebsite}}}" style="font-size:20px;text-decoration:none; line-height:120%; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color:#501e2f;  font-weight:normal;">{{{AgentName}}}</a></span></strong>
+            </td> 
+         </tr>
+          <tr>
+            <td style="font-size: 10px;">
+             {{#AgentTitle}}
+            <span>{{{AgentTitle}}}</span><br> 
+            {{/AgentTitle}}
+            <span>Cell:{{{AgentPhonePrimary}}}</span><br> 
+            
+            <span>Office:{{{AgentPhoneOffice}}}</span><br> 
+
+            {{#AdvertiserName}}<span>{{{AdvertiserName}}}</span><br> {{/AdvertiserName}}
+
+            <span>{{{AgentAddressHTML}}}</span><br> 
+          
+             <span><a href="{{{AgentWebsite}}}" style="text-decoration:none; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;">{{{AgentEmail}}}</a></span><br> 
+
+             <span><a href="{{{AgentWebsite}}}" style="text-decoration:none;">{{{AgentWebsite}}}</a></span><br> 
+           
+            </td>
+          </tr>
+          <tr>
+            <td align="right" style="padding-top: 6px;padding-bottom:5px" height="20">
+               <a href="#" class="fburl" target="_blank">
+               <img style="border: none; color: #000000;" src="https://s3.amazonaws.com/gtsmedia/[81d0ffb6-e809-46d4-a4dc-ee674156e996]facebook.jpg" alt="Visit me on Facebook" width="20" height="20" border="0" />
+               </a>
+               <img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" alt="" width="6" height="1" />
+               <a href="#" class="twitterurl" target="_blank">
+               <img style="border: none; color: #000000;" src="https://s3.amazonaws.com/gtsmedia/[2b561e75-37a4-4c0f-a3b8-68ef9c268c80]twitter.jpg" alt="Visit me on Twitter" width="20" height="20" border="0" />
+               </a>
+               <img src="https://s3.amazonaws.com/gtsmedia/[83ff1d13-fb3b-4bba-aabf-39c111d1ae1f]shim.gif" alt="" width="6" height="1" />
+               <a href="#" class="instaurl" target="_blank">
+               <img style="border: none; color: #000000;" src="https://s3.amazonaws.com/gtsmedia/[728c731d-f6eb-4c6f-93aa-9b34d3856bfd]instagram.jpg" alt="Visit me on Instagram" width="20" height="20" border="0" />
+               </a>
+            </td>
+         </tr>
+         </tbody>
+      </table>
+   </td>
+{{/Agent1}}
+</script>
+<%={{ }}=%>

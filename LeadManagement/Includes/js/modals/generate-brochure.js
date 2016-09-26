@@ -701,6 +701,9 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         };
 
         me.bindEditButtonEvent();
+        if(me.template.version == 2){
+            me.editAgentEditor();
+        };
         me.addRemoveEditButtons();
         me.addRemoveAgentEditButtons();
         me.documentPagination();
@@ -719,7 +722,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         var me = this, el;
 
         if (element == "agent"){
-            el = me.template.menu[element][action].options;
+            el = (me.template.menu[element][action]!=undefined) ? me.template.menu[element][action].options : undefined;
             if (el != undefined){
                 for (i=0; i<el.length; i++){
                     el[i].active = false; //make all elements inactive
@@ -1860,14 +1863,17 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         switch (type) {
             case "image":
                 me.bindDropEvents();
-                break;
+            break;
             case "text":
                 me.bindEditButtonEvent();
                 if (el != true) me.updateEditorCollection(options);
-                break;
+            break;
             case "agent":
                 me.editAgentEditor(el);
-                break;
+            break;
+            case "custom":
+                me.bindEditButtonEvent();
+            break;
         }
     };
 
@@ -1995,7 +2001,11 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                 me.modal.find('.js-done-editing').on('click', function () {
                     var showShowingAgentText = (showRadioButton.is(":checked")) ? true : false;
                         selectedAgentData = (selectedAgentData == '') ? undefined : selectedAgentData;
-                    me.template.changeAgentLayout(me.selectedAgentLayout, null, me, false, "layout", selectedAgentData, id, showShowingAgentText);
+                    if (me.template.version == 2){
+                        me.template.changeAgentLayout(me.selectedAgentLayout, me, false, "layout", selectedAgentData, id, showShowingAgentText);
+                    } else {
+                        me.template.changeAgentLayout(me.selectedAgentLayout, null, me, false, "layout", selectedAgentData, id, showShowingAgentText);
+                    };
                     closeWindow();
                 })
             });

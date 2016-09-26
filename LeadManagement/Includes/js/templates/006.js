@@ -169,9 +169,9 @@ var template = {
       }
     };
 
-    var section = me.modal.find(".js-agent:visible");
-    var options = me.template.agentOptions(me, me.currentTemplateParams.Agent1, false, false); 
-
+   var section = me.modal.find(".js-agent:visible");
+    // var options = me.template.agentOptions(me, me.currentTemplateParams.Agent1, false, false); 
+    var options = me.template.agentOptions(me, A1, A2, me.agentScheme[1]==1);
     me.renderSection(section, "#agentlayout1", options, "agent");
   },
   changeAgentLayout : function (layout, documentType, me, add, action) { //selectedAgentData comes from the 'modal' used to edit agent data

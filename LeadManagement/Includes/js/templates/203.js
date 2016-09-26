@@ -1,5 +1,5 @@
 var template = {                   
-  "version": 1.1,                  //version 1.1
+  "version": 1.2,                  //version 1.1
   "documenttype":"newsletter",
   "templayouts": { 
     "agent": 0,
@@ -7,7 +7,7 @@ var template = {
   },
   "imageasbackground": false,
   "multipleagents": true,
-  "hasLayoutsInComponentsFolder": false,
+  "hasLayoutsInComponentsFolder": true,
   "menu": {
     "header":{
       "active":true,
@@ -66,7 +66,7 @@ var template = {
                 el.html(data); } 
 
         // me.addAgentData(agentData);
-        me.template.addAgentData(me, 0);
+        me.template.addAgentData(me);
 
         //add logo
         me.companyLogo(me.agentData, ".js-header-logo", "white", "200",null);
@@ -118,69 +118,6 @@ var template = {
     };
 
    },
-   addAgentData : function (generateBrochure, layout) {
-      var me = generateBrochure;
-      var main = $(".js-main-table:visible");
-
-      //TODO: rdumitrescu review and refactor
-      console.log(me.agentDataCustom.length+"kljvg"+layout);
-      if (me.agentDataCustom.length > 1 && layout == 0){
-     
-        generateAgentData(main.find(".js-left-agent"), me.agentDataCustom[0]);
-        generateAgentData(main.find(".js-right-agent"), me.agentDataCustom[1]);
-      } else {
-        var agentData = (me.agentDataCustom != '' && layout == 0) ? me.agentDataCustom[0] : me.agentData;
-        generateAgentData(main.find($(".js-left-agent")), agentData);
-        main.find(".js-right-agent").css("visibility", "hidden").addClass("js-hidden-empty");
-      };
-
-      function generateAgentData(mainEl, data){
-        // el = mainEl.find(".photo");
-        // (data.AgentPhoto != '' && data.AgentPhoto != null) ? el.empty().attr("width", 100).html("<img src='" + me.generateImage(100, 130, data.AgentPhoto) + "'/>") : el.empty().attr("width", 0);
-        el = mainEl.find($(".js-agent-photo"));
-        el.empty();
-        if (data.AgentPhoto != '') {
-            el.html("<img src='" + me.generateImage(60, 90, data.AgentPhoto) + "'/>");
-        } 
-        el = mainEl.find(".js-agent-name");
-       el.empty();
-        if (data.AgentName != '' && el != undefined && data.AgentName != null) {
-            var url = (data.AgentUrl != '') ? data.AgentUrl : '#';
-            el.append(data.AgentName);
-            el.attr("href", url);
-        };
-
-        el = mainEl.find(".js-agent-title");
-        (data.AgentTitle != '' && data.AgentTitle != null) ? el.text(data.AgentTitle) : el.empty();
-        el = mainEl.find(".js-agent-email");
-        (data.AgentEmail != '' && data.AgentEmail != null) ? el.text(data.AgentEmail) : el.empty();
-
-        el = mainEl.find($(".js-agent-phoneM"));
-        el.empty();
-        if (data.AgentPhonePrimary != '' && el != undefined && data.AgentPhonePrimary != null) {
-            el.append('M: ' + data.AgentPhonePrimary);
-        };
-
-        el = mainEl.find($(".js-agent-phoneO"));
-        el.empty();
-        if (data.AgentPhoneOffice != '' && el != undefined && data.AgentPhoneOffice != null) {
-            el.append('O: ' + data.AgentPhoneOffice);
-        };
-
-      
-
-      //add website
-     el = mainEl.find(".js-website");
-        el.empty();
-        (data.AgentUrl != '' && el != undefined && data.AgentUrl != null)? el.append(data.AgentUrl).attr("href",data.AgentUrl): el.remove(); 
-
-
-      };
-
-      
-
-      // me.companyLogo(me.agentData, ".js-header-logo", "white");
-   },
    changeHeaderLayout : function (layout, documentType) {
         var title = $(".js-header-title:visible"),
             logo = $(".js-header-logo:visible");
@@ -199,23 +136,180 @@ var template = {
                 break;
         }
    },
-   changeAgentLayout : function (layout, documentType) {
-        var photo = $(".js-agent-photo:visible");
-        var details = $(".js-agent-details:visible");
-        var right = $(".js-right-agent");
-        var left = $(".js-left-agent");
+   addAgentData : function (me) {
+      me.agentScheme = [-1,-1,-1]; //as default we suppose we do not have any information available for any option
 
-        switch (layout) {
-            case "0":
-                photo.before(details);
-                right.css("visibility", "visible").removeClass("js-hidden-empty");
-                break;
-            case "1":
-                details.before(photo);
-                right.css("visibility", "hidden").addClass("js-hidden-empty");
-                break;
+      var AD =  me.newAgentData[0],
+          A1 = (me.newAgentData[1]!=undefined) ? me.newAgentData[1] : false,
+          A2 = (me.newAgentData[2]!=undefined) ? me.newAgentData[2] : false;
+
+      //general parameters
+      me.currentTemplateParams = {
+        'DefaultAgent': AD,
+        'Agent1': A1,
+        'Agent2': A2
+      }; 
+
+      //load agentScheme array with the initial settings - this should be custom for every theme 
+      if (A2 != false) { 
+        me.agentScheme[0] = 0; //we set the Layout setting on 'Two Agents'
+        A1.AgentTitle!=void 0 || A2.AgentTitle!=void 0 ? me.agentScheme[1]=0 : me.agentScheme[1]=1; // set Content to 'Standard A' or 'Standard B' ('Standard B' doesn't show agent title)
+        me.agentScheme[2] = 0; //the 'Two Agents' option accepts as Source only 'Listing Agent' (option 0)
+      } else {
+        if (A1!=false){
+          A1.AgentTitle!=void 0 ? me.agentScheme[1]=0 : me.agentScheme[1]=1;
+          me.agentScheme[2] = 0;
+        } else {
+          AD.AgentTitle!=void 0? me.agentScheme[1]=0 : me.agentScheme[1]=1;
+          me.agentScheme[2] = 1;
         }
-   },
+      };
+
+      console.log("A1:>> "+JSON.stringify(A1));
+      var section = me.modal.find(".js-agent:visible");
+      var options = me.template.agentOptions(me, A1, A2, false);
+      me.renderSection(section, "#agentlayout1", options, "agent");
+
+    },
+     changeAgentLayout : function (layout, documentType, me, add, action) { //selectedAgentData comes from the 'modal' used to edit agent data
+      var section =  me.modal.find(".js-agent:visible");
+      var p = me.currentTemplateParams;
+      switch (action){
+        //LAYOUT
+        case "layout":
+          me.agentScheme[2] == 0 ? (A1 = p.Agent1, A2 = p.Agent2) : (A1 = p.DefaultAgent, A2 = false);
+          switch (layout) {
+            case "0":
+                  var options = me.template.agentOptions(me, A1, A2, me.agentScheme[1]==1);
+                  me.renderSection(section, "#agentlayout1", options, "agent");
+            break;
+            case "1": 
+                  var options = me.template.agentOptions(me, A1, false, me.agentScheme[1]==1);
+                  me.renderSection(section, "#agentlayout1", options, "agent");
+            break;
+          };
+          me.agentScheme[0] = parseInt(layout);
+          me.template.updateAgentMenu(me);
+        break;
+        //CONTENT
+        case "content":
+          me.agentScheme[2] == 0 ? (A1 = p.Agent1, A2 = p.Agent2) : (A1 = p.DefaultAgent, A2 = false);
+          A2 = (me.agentScheme[0] == 1) ? false : A2;
+          switch (layout) {
+            case "0":
+                  var options = me.template.agentOptions(me, A1, A2, false);
+                  me.renderSection(section, "#agentlayout1", options, "agent");
+            break;
+            case "1":
+                  var options = me.template.agentOptions(me, A1, A2, true);
+                  me.renderSection(section, "#agentlayout1", options, "agent");
+            break;
+          };
+          me.agentScheme[1] = parseInt(layout);
+          me.template.updateAgentMenu(me);
+        break;
+        //SOURCE
+        case "source":
+          me.agentScheme[0] == 1 ? (A1 = p.Agent1, A2 = false) : (A1 = p.Agent1, A2 = p.Agent2);
+          switch (layout) {
+            case "0":
+                  var options = {
+                     'Agent1': (A1 == false) ? false :{
+                      'AgentName': A1.AgentName,
+                      'AgentTitle': (me.agentScheme[1]==1 || (A1.AgentTitle == void 0 && A1.AgentTitle == void 0)) ? false : A1.AgentTitle,
+                      'AgentEmail': A1.AgentEmail,
+                      'AgentWebsite': A1.AgentUrl,
+                      'AgentAddressHTML': A1.AgentAddressHTML,
+                      'AgentPhonePrimary': A1.AgentPhonePrimary,
+                      'AgentPhoneOffice': A1.AgentPhoneOffice,
+                      'AgentPhoto': me.generateImage(100, 140, A1.AgentPhoto, true)
+                     },
+                     'Agent2': (A2 == false) ? false : {
+                      'AgentName': A2.AgentName,
+                      'AgentTitle': (me.agentScheme[1]==1 || (A2.AgentTitle == void 0 && A2.AgentTitle == void 0)) ? false : A2.AgentTitle,
+                      'AgentWebsite': A2.AgentUrl,
+                      'AgentAddressHTML': A2.AgentAddressHTML,
+                      'AgentEmail': A2.AgentEmail,
+                      'AgentPhonePrimary': A2.AgentPhonePrimary,
+                      'AgentPhoneOffice': A2.AgentPhoneOffice,
+                      'AgentPhoto': me.generateImage(100, 140, A2.AgentPhoto, true)
+                     },
+                  };
+                  me.renderSection(section, "#agentlayout1", options, "agent");
+            break;
+            case "1":
+                  if (p.DefaultAgent.AgentTitle == void 0) { me.agentScheme[1]=1 }
+                  me.agentScheme[0] = 1;
+                  var options = {
+                     'Agent1': p.DefaultAgent,
+                     'Agent2': false
+                  };
+                  me.renderSection(section, "#agentlayout1", options, "agent");
+            break;
+          };
+          me.agentScheme[2] = parseInt(layout);
+          me.template.updateAgentMenu(me);
+        break;
+      }
+    },
+    //-------------helpers--------------
+    updateAgentMenu: function(me){
+      modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
+      switch(JSON.stringify(me.agentScheme)){
+        case '[0,0,0]':
+        case '[0,1,0]':
+          modifier('source',  1, 'active',    false);
+          me.updateMenuSettings('agent', 0, 'source');
+        break;
+        case '[1,0,0]':
+          modifier('layout',  0, 'available', true ),
+          modifier('content', 0, 'available', true ),
+          modifier('source',  1, 'available', true ),
+          modifier('content', 0, 'active',    true ),
+          modifier('content', 1, 'active',    false);
+          me.updateMenuSettings('agent', 0, 'content');
+        break;
+        case '[1,0,1]':
+          modifier('layout',  0, 'active',    false);
+          me.updateMenuSettings('agent', 1, 'layout');
+        break;
+        case '[1,1,0]':
+          modifier('layout',  0, 'available', true ),
+          modifier('content', 0, 'available', true ),
+          modifier('source',  1, 'available', true );
+        break;
+        case '[1,1,1]':
+          modifier('layout',  0, 'available', false),
+          modifier('layout',  0, 'active',    false),
+          modifier('layout',  1, 'active',    true ),
+          modifier('content', 0, 'available', false),
+          modifier('content', 0, 'active',    false),
+          modifier('content', 1, 'active',    true );
+          me.updateMenuSettings('agent', 1, 'layout');
+          me.updateMenuSettings('agent', 1, 'content');
+        break;
+        console.log(me.agentScheme);
+      }
+    },
+    agentOptions: function(me, A1, A2, title){
+      modifier = function(A){
+        return (A == false) ? false : {
+              'AgentName': A.AgentName,
+              'AgentName': A.AgentName,
+              'AgentTitle': title ? false : A.AgentTitle,
+              'AgentEmail': A.AgentEmail,
+              'AgentPhonePrimary': A.AgentPhonePrimary,
+              'AgentPhoneOffice': A.AgentPhoneOffice,
+              'AgentWebsite': A.AgentUrl,
+              'AgentAddressHTML': A.AgentAddressHTML,
+              'AgentPhoto': me.generateImage(100, 140, A.AgentPhoto, true)
+        }
+      }
+      return {
+          'Agent1': modifier(A1),
+          'Agent2': modifier(A2)
+      }
+    },
    "html": '<table class="js-main-table main-table" align="center" bgcolor="#FFFFFF" style="background-color:#FFF" border="0" cellpadding="0" cellspacing="0" width="100%">' + 
       '<tr>'+
         '<td>'+ 
@@ -301,50 +395,25 @@ var template = {
                   '</table>'+
                 '</td>'+
               '</tr>'+
-              '<tr>' + //agents
-                '<td align="center" valign="top" style="padding: 10px;">' +
-                  '<table align="center" border="0" cellspacing="0" cellspacing="0" width="100%">' + 
-                    '<tr>' +
-                      '<td class="js-left-agent"  width="45%" valign="top">' +
-                        '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
-                          '<tr>' +
-                            '<td align="left" class="js-agent-photo" valign="top" width="80"></td>' +
-                            '<td  align="left" valign="top" style="font-size: 11px;padding-left: 5px;">' +
-                                '<div><a class="js-agent-name" target="_blank" style="font-size: 17px; font-weight: 600; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;text-decoration:none;"></a></div>' +
-                                '<div class="js-agent-title" style=" font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;"></div>' +
-                                '<div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;"></div>' +
-                                '<div class="js-agent-phoneO" style="font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;color: #000;"></div>'+
-                                '<div class="js-agent-email" style="text-decoration:none;word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;"></div>' +
-                                '<div>'+
-                                '<a class="js-website" href="" style="text-decoration:none;color:#000;word-break: break-all;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">'+
-                                '</a>'+
-                                '</div>' +                                
-                            '</td>' +
-                          '</tr>' +
-                        '</table>' + 
-                      '</td>' + 
-                      '<td class="js-right-agent" width="45%" valign="top">'+
-                        '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
-                          '<tr>' +
-                            '<td align="right" valign="top" style="font-size: 11px;padding-right: 5px;">' +
-                                '<div><a class="js-agent-name" target="_blank" style="font-size: 17px; font-weight: 600; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;text-decoration:none;"></a></div>' +
-                                '<div class="js-agent-title" style=" font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;"></div>' +
-                                '<div class="js-agent-phoneM" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;"></div>' +
-                                '<div class="js-agent-phoneO" style="font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;color: #000;"></div>'+
-                                '<div class="js-agent-email" style="text-decoration:none;word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color: #000;"></div>' +
-                                '<div>'+
-                                '<a class="js-website" href="" style="text-decoration:none;color:#000;word-break: break-all;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">'+
-                                '</a>'+
-                                '</div>' +
-                            '</td>' +
-                            '<td align="right" class="js-agent-photo" valign="top" width="80"></td>' +
-                          '</tr>' +
-                        '</table>' + 
-                      '</td>' +
-                    '</tr>' +
-                  '</table>' +
-                '</td>' +
-              '</tr>' +
+              '<tr bgcolor="#E9E9E9">'+
+                '<td style="margin: 0 0 10px">'+
+                '<div align="center">'+
+                '<table border="0" cellspacing="0" cellspacing="0" width="600" bgcolor="#FFF" style="background-color:#FFF"> <tr> <td valign="top" style="border:none; border-top:dotted #DDDDDD 1px; padding:0"> <table border="0" cellspacing="0" cellspacing="0" width="100%">'+
+                '<tr>'+
+                '<td style="padding:20px">'+
+                '<table border="0" cellspacing="0" cellspacing="0">'+
+                  //agent section
+                  '<tr class="js-agent"><td>&#nbsp;</td></tr>'+
+                '</table>'+
+                '</td>'+
+                '</tr>'+
+                '</table>'+
+                '</td>'+
+                '</tr>'+
+                '</table>'+
+                '</div>'+
+                '</td>'+
+            '</tr>'+
               '<tr>'+
                 '<td align="center" class="js-footer-list" style="padding: 10px 0 0" valign="top">'+
                   '<table align="center" class="js-theme-modifier" modifier-type="background" border="0" cellspacing="0" cellspacing="0" width="600">'+

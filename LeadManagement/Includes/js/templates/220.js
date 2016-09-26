@@ -161,7 +161,8 @@ var template = {
     };
 
     var section = me.modal.find(".js-agent:visible");
-    var options = me.template.agentOptions(me, me.currentTemplateParams.Agent1, false, false); 
+    // var options = me.template.agentOptions(me, me.currentTemplateParams.Agent1, false, false); 
+    var options = me.template.agentOptions(me, A1, A2, me.agentScheme[1]==1);
 
     me.renderSection(section, "#agentlayout1", options, "agent");
   },
@@ -423,7 +424,13 @@ var template = {
                                '</table>'+
                             '</td>'+
                          '</tr>'+
-                        '<tr class="js-agent"></tr>'+
+                         '<tr>'+
+                         '<td>'+
+                          '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+                          
+                            '<tr class="js-agent"></tr>'+
+                          '</table>'+
+                          '</td>'+
+                        '</tr>'+
                       '</table>'+
                     '</td>'+
                   '</tr>'+

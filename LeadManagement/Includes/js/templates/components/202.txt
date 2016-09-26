@@ -1,0 +1,67 @@
+{{=<% %>=}}
+<script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
+{{#Agent1}}
+    <tr class="js-agent"> 
+        <td width="280" align="left" valign="top" style="padding-top:2px; text-decoration:none; font-size:13px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;;"> 
+          <table border="0" cellpadding="0" cellspacing="0"> 
+            <tr> 
+              <td> 
+                  <div style="color:#001F50; font-size:18px; padding-top:5px; font-weight:bold;"> 
+                      <a style="text-decoration:none;" target="_blank"  href="{{{AgentWebsite}}}">{{{AgentName}}}</a> 
+                  </div> 
+                  {{#AgentTitle}}
+                    <div>{{{AgentTitle}}}</div>  
+                  {{/AgentTitle}}
+                  <div>M:{{{AgentPhonePrimary}}}</div> 
+                   <div>O:{{{AgentPhoneOffice}}}</div>    
+                   <div>{{{AgentEmail}}}</div> 
+                   <div>
+                   <a href="{{{AgentWebsite}}}" style="text-decoration:none;">{{{AgentWebsite}}}</a>
+                   </div> 
+              </td> 
+            </tr> 
+          </table> 
+       </td> 
+       <td width="80" align="right" height="102" valign="top" style="padding-left:10px">
+        <div width="80px" height="102px" style="background-image: url({{{AgentPhoto}}}); height: 102px; width: 80px; background-size: 80px 102px;"></div>
+       </td> 
+    </tr> 
+{{/Agent1}}
+
+</script>
+<%={{ }}=%>
+
+{{=<% %>=}}
+<script type="text/mustache-template" id="agentlayout2" class="js-template-remove">
+{{#Agent1}}
+    <tr class="js-agent"> 
+     <td width="80" align="left" height="102" valign="top" style="padding-right:10px">
+        <div width="80px" height="102px" style="background-image: url({{{AgentPhoto}}}); height: 102px; width: 80px; background-size: 80px 102px;"></div>
+       </td>  
+
+        <td width="280" align="left" valign="top" style="padding-top:2px; text-decoration:none; font-size:13px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;;"> 
+          <table border="0" cellpadding="0" cellspacing="0"> 
+            <tr> 
+              <td> 
+                  <div style="color:#001F50; font-size:18px; padding-top:5px; font-weight:bold;"> 
+                      <a style="text-decoration:none;" target="_blank"  href="{{{AgentWebsite}}}">{{{AgentName}}}</a> 
+                  </div> 
+                  {{#AgentTitle}}
+                    <div>{{{AgentTitle}}}</div>  
+                  {{/AgentTitle}}
+                  <div>M:{{{AgentPhonePrimary}}}</div> 
+                   <div>O:{{{AgentPhoneOffice}}}</div>    
+                   <div>{{{AgentEmail}}}</div> 
+                   <div>
+                   <a href="{{{AgentWebsite}}}" style="text-decoration:none;">{{{AgentWebsite}}}</a>
+                   </div> 
+              </td> 
+            </tr> 
+          </table> 
+       </td> 
+      
+    </tr> 
+{{/Agent1}}
+
+</script>
+<%={{ }}=%>

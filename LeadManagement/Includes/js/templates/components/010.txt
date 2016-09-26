@@ -1,64 +1,216 @@
 {{=<% %>=}}
-    <script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
-      <tr class="js-agents">
-        <td width="100%" height="102" valign="top" style="padding:10px 5px 20px 5px;">
-          <table border="0" cellpadding="0" cellspacing="0" width="100%">
-            <tr>
-              <td valign="top" style="padding:10px 0;">
-                <table border="0" cellspacing="0" cellspacing="0" width="100%"> 
+<script type="text/mustache-template" id="html-base" class="js-template-remove">
+  <table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">
+    <tr>
+      <td>
+        <table bgcolor="#FFF" class="js-main-container" align="center" width="1124" border="0" cellpadding="0" cellspacing="0">
+          <tr>
+            <td>
+              <table class="js-multiple-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFF" page-number="0" active="true" align="center" bgcolor="#FFF" width="1124" height="733" border="0" cellpadding="0" cellspacing="0">
+                {{{content1}}}
+                {{{content2}}}
+              </table>
+              <table class="js-multiple-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;background-color:#FFF" page-number="1" active="false" align="center" bgcolor="#FFF" width="1124" height="733" border="0" cellpadding="0" cellspacing="0">
                   <tr>
-                    {{#agent}}
-                      <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="{{width}}" align="right" valign="bottom">
-                        <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                     <td valign="top" style="padding:40px;">
+                        <table border="0" cellpadding="0" cellspacing="0" width="100%">
                           <tr>
-                            <td align="left" valign="top" class="photo" valign="top" style="width:90px;">
-                              <div style="background-image: url({{image}}); background-size: 100%; width:80px; height: 102px; overflow:hidden;"></div>
+                            <td valign="top" width="50%" height="100%" style="border-right:2px dotted #000000; padding-right:15px;">
+                              <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                {{{content3}}}
+                                <tr>
+                                  <td style="font-family:sans-serif;color: #002B5E; font-size: 10px; letter-spacing: 0.9px;text-align:justify;">This material is based upon information which we consider reliable, but because it has been supplied by third parties, we cannot represent that it is accurate or complete, and it should not be relied upon as such. This offering is subject to errors, omissions and changes including price or withdrawal without notice. ©MMXVI Sotheby\'s International Realty Affiliates LLC. All Rights Reserved. Sotheby\'s International Realty is a licensed trademark to Sotheby\'s International Realty Affiliates LLC. An Equal Opportunity Company.  Equal Housing Opportunity. Each Office is Independently Owned and Operated. If your property is listed with a real estate broker, please disregard. It is not our intention to solicit the offerings of other real estate brokers. We are happy to work with them and cooperate fully. If your home is currently listed with another agent this is not intended as a solicitation.
+                                  </td>
+                                </tr>
+                              </table>
                             </td>
-                            <td align="left" valign="bottom" width="auto">
-                              {{#showingAgent}}
-                              <div style="word-break: break-word; color:#000000; font-size: 16pt; line-height: 20pt; font-family:sans-serif;">Showing Agent:</div>
-                              {{/showingAgent}}
-                              <div style="word-break: break-word; color:#002B5E; font-size: 15pt; line-height: 18pt; font-family:sans-serif;">{{name}}</div>
-                              <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 13pt; font-family:sans-serif;">{{phone}}</div>
-                              <div style="word-break: break-word; color:#002B5E; font-size: 10pt; line-height: 13pt; font-family:sans-serif;">{{email}}</div>
-                              {{#title}}
-                              <div style="word-break: break-word; color:#002B5E; font-size: 10pt; line-height: 13pt; font-family:sans-serif;">{{title}}</div>
-                              {{/title}}
+                            <td valign="top" width="50%" height="100%" style="padding-left:15px;">
+                              <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                  {{{content4}}}    
+                              </table>                              
                             </td>
                           </tr>
                         </table>
-                      </td>
-                    {{/agent}}
+                     </td>
                   </tr>
-                </table>
-              </td>
-            </tr>
-          </table>
-        </td>
-      </tr>
-    </script>
+              </table>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</script>
 
-    <script type="text/mustache-template" id="agent-window" class="js-template-remove">
-      <div class="js-editing-overlay editing-overlay">
-        <div class="edit-box" style="left:calc(50% - {{leftDistance}}px); top:calc(50% - {{topDistance}}px); width: {{windowWidth}}px; height: {{windowHeight}}px;">
-          <div>
-            <div class="editbox__header">"Showing Agent" text:</div>
-            <div class="editbox__radio">
-              <input type="radio" name="icheck" class="icheck js-hide-showingagent"/>
-              <label>Hide</label>
-              <input type="radio" name="icheck" class="icheck js-show-showingagent"/>
-              <label>Show</label>
-            </div>
-            <div class="editbox__header">Change Agent</div>
-            <div class="editbox__select js-agents-list">
-              <input type="hidden"/>
-            </div>
-          </div>
-          <div class="wrap-btn">
-            <button type="button" class="js-cancel-editing btn btn-default">Cancel</button>
-            <button type="button" class="js-done-editing btn btn-blue">Save</button>
-          </div>
+<script type="text/mustache-template" id="headerlayout1" class="js-template-remove">
+  <tr class="js-header js-theme-modifier" modifier-type="background">
+    <td valign="top">
+      <table width="100%" border="0" cellpadding="0" cellspacing="0" height="110">
+        <tr>
+          <td align="left" valign="middle" style="padding-left: 20px;">                                                
+            <table width="100%" border="0" cellpadding="0" cellspacing="0">
+              {{#text1}}
+              <tr>
+                <td valign="middle" width="100%" align="left" style="font-size: 22px; font-family:sans-serif;">
+                  <div data-id="{{id}}" edit-align="left" class="js-new-edit" style="color: #FFFFFF; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; float:left; width:700px;">{{{text}}}</div>
+                </td>
+              </tr>
+              {{/text1}}
+              {{#text2}}
+              <tr>
+                <td valign="middle" width="100%" align="left" style="font-size: 16px; padding-top:10px; font-family:sans-serif;">
+                  <div data-id="{{id}}" edit-align="left" class="js-new-edit" style="color: #FFFFFF; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; float:left; width:700px;">{{{text}}}</div>
+                </td>
+              </tr>
+              {{/text2}}
+            </table>
+          </td>
+          <td align="right" valign="middle" style="padding-right: 20px;">
+            {{#logo}}
+            <img height="76" src="{{url}}"/>
+            {{/logo}}
+          </td> 
+        </tr>
+      </table>
+    </td>
+  </tr>
+</script>
+
+<script type="text/mustache-template" id="imagelayout1" class="js-template-remove">
+  <tr class="js-images">
+    <td valign="top">
+      <table width="100%" border="0" cellpadding="0" cellspacing="0">
+        {{#image}}
+          <tr>
+          {{#url}}
+            <td class="js-drop-zone js-big-image" height="{{height}}" width="{{container}}" bgcolor="transparent" align="center" style="color:#FFFFFF; font-size:12px;">
+              <img class="js-dropped-image" height="{{height}}" width="{{width}}" originalImage="{{urlO}}" src="{{url}}"/>
+            </td>
+            {{/url}}
+            {{^url}}
+            <td class="js-drop-zone js-big-image" height="{{height}}" width="{{width}}" bgcolor="#DDD" align="center" style="color:#999; font-size:19px;">
+              Drop image here
+            </td>
+          {{/url}}
+          </tr>
+        {{/image}}
+      </table>
+    </td>
+  </tr>
+</script>
+
+<script type="text/mustache-template" id="textlayout1" class="js-template-remove">
+  <tr class="js-text">
+    <td height="380" valign="top">
+      <table width="100%" border="0" cellspacing="0" cellpadding="0">
+        {{#text0}}
+        <tr>
+            <td>
+                <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                    <tr>
+                        <td valign="top" width="100%" style="padding:5px 0 10px; font-family:sans-serif; font-weight:lighter 300; color: #002B5E; font-size: 17px; text-align:left; word-spacing: 0; text-align:justify;">
+                            <div class="js-new-edit" style="height:130px;" data-id="{{id}}" type="property-description" words="{{words}}" wpl="{{wordsPerLine}}">
+                                <div class="js-edit-text edit-text" data-type="text">{{{text}}}
+                                    <div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        {{/text0}}
+      </table>
+    </td>
+  </tr>
+</script>
+
+<script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
+  <tr class="js-agents">
+    <td width="100%" height="102" valign="top" style="padding:10px 5px 20px 5px;">
+      <table border="0" cellpadding="0" cellspacing="0" width="100%">
+        <tr>
+          <td valign="top" style="padding:10px 0;">
+            <table border="0" cellspacing="0" cellspacing="0" width="100%"> 
+              <tr>
+                {{#agent}}
+                  <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="{{width}}" align="right" valign="bottom">
+                    <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                      <tr>
+                        <td align="left" valign="top" class="photo" valign="top" style="width:90px;">
+                          <div style="background-image: url({{image}}); background-size: 100%; width:80px; height: 102px; overflow:hidden;"></div>
+                        </td>
+                        <td align="left" valign="bottom" width="auto">
+                          {{#showingAgent}}
+                          <div style="word-break: break-word; color:#000000; font-size: 16pt; line-height: 20pt; font-family:sans-serif;">Showing Agent:</div>
+                          {{/showingAgent}}
+                          <div style="word-break: break-word; color:#002B5E; font-size: 15pt; line-height: 18pt; font-family:sans-serif;">{{name}}</div>
+                          <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 13pt; font-family:sans-serif;">{{phone}}</div>
+                          <div style="word-break: break-word; color:#002B5E; font-size: 10pt; line-height: 13pt; font-family:sans-serif;">{{email}}</div>
+                          {{#title}}
+                          <div style="word-break: break-word; color:#002B5E; font-size: 10pt; line-height: 13pt; font-family:sans-serif;">{{title}}</div>
+                          {{/title}}
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                {{/agent}}
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</script>
+
+<script type="text/mustache-template" id="customlayout1" class="js-template-remove">
+  <tr>
+    <td width="100%" valign="top">
+      <table border="0" cellpadding="0" cellspacing="0" width="100%">
+        {{#logo}}
+        <tr valign="top">
+          <td valign="top">
+            <span style="display:inline-block; padding:15px 15px 15px; background-color: #002B5E;">
+              <img height="76" src="{{url}}"/>
+            </span>
+          </td>
+        </tr> 
+        {{/logo}}
+        {{#text3}}
+        <tr valign="top">
+          <td valign="top" style="padding:15px 0; font-family:sans-serif; color: #002B5E; font-size: 20px;">
+            <div data-id="{{id}}" edit-align="left" class="js-new-edit">{{text}}</div>
+          </td>
+        </tr>
+        {{/text3}}
+      </table>
+    </td>
+  </tr>
+</script>
+
+<script type="text/mustache-template" id="agent-window" class="js-template-remove">
+  <div class="js-editing-overlay editing-overlay">
+    <div class="edit-box" style="left:calc(50% - {{leftDistance}}px); top:calc(50% - {{topDistance}}px); width: {{windowWidth}}px; height: {{windowHeight}}px;">
+      <div>
+        <div class="editbox__header">"Showing Agent" text:</div>
+        <div class="editbox__radio">
+          <input type="radio" name="icheck" class="icheck js-hide-showingagent"/>
+          <label>Hide</label>
+          <input type="radio" name="icheck" class="icheck js-show-showingagent"/>
+          <label>Show</label>
+        </div>
+        <div class="editbox__header">Change Agent</div>
+        <div class="editbox__select js-agents-list">
+          <input type="hidden"/>
         </div>
       </div>
-    </script>
+      <div class="wrap-btn">
+        <button type="button" class="js-cancel-editing btn btn-default">Cancel</button>
+        <button type="button" class="js-done-editing btn btn-blue">Save</button>
+      </div>
+    </div>
+  </div>
+</script>
 <%={{ }}=%>

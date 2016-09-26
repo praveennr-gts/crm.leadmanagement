@@ -152,7 +152,7 @@ var template = {
   },
   agentOptions: function(me, A1, image){
     var imageWidth = 100,
-        imageHeight = 120,
+        imageHeight = 140,
         FacebookUrl = me.currentTemplateParams.DefaultAgent.FacebookUrl,
         InstagramUrl = me.currentTemplateParams.DefaultAgent.InstagramUrl,
         LinkedInUrl = me.currentTemplateParams.DefaultAgent.LinkedInUrl,

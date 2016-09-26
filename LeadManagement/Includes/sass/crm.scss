@@ -649,8 +649,8 @@ $linkcolor: #C8C8C8;
     display: none; 
     .space { padding-left: 5px; }
     .label { margin-left: 20px; margin-right: 20px; float: right; }
-	.btn-campaignemail-detail {  padding: 4px 7px;  margin-right: 5px;}
-	.comments {    max-height: 10em;    overflow-x: hidden;    overflow-y:auto}
+    .btn-campaignemail-detail {  padding: 4px 7px;  margin-right: 5px;}
+    .comments {    max-height: 10em;    overflow-x: hidden;    overflow-y:auto}
 }
                  
 #leadChart { 
@@ -817,12 +817,12 @@ $linkcolor: #C8C8C8;
 }
 
 .section-listings > div { 
-	margin-top: 10px;
-	.tagsinput {height:100px;overflow-y: auto;
-	.tag {
-		width:90%
-		}
-	}
+    margin-top: 10px;
+    .tagsinput {height:100px;overflow-y: auto;
+    .tag {
+        width:90%
+        }
+    }
 }
 
 /* Listing Detail */
@@ -843,44 +843,44 @@ $linkcolor: #C8C8C8;
 
 #Docs .thumbnails 
 {
-	.delete {
-				position: absolute; right: 0.4em; top: -0.4em; z-index: 10; display:none;
-				i {font-size: 1.5em;color: #aa433a;}
-			}
-	.thumbnail { 
-		margin-bottom: 10px; 
-		.thumb { width: 100%; height: 60px; background-color: #E0E0E0; color: #979797; position: relative; 
-			> div { padding: 5px; }
-		
-		
-			.icon { margin-right: 5px; float: left; }
-			.fileinfo { float: left; margin-top: -2px; list-style-type: none; list-style-position: inside; }
-			.filename { font-size: 12px; font-weight: 600; white-space: normal; word-wrap: normal; }
-			.documenttype {font-size: 0.85em;color: #4F83A5;font-weight: 600;}
-			.filesize { font-size: 10px; margin-top: 1px; color: #B4B4B4; }
+    .delete {
+                position: absolute; right: 0.4em; top: -0.4em; z-index: 10; display:none;
+                i {font-size: 1.5em;color: #aa433a;}
+            }
+    .thumbnail { 
+        margin-bottom: 10px; 
+        .thumb { width: 100%; height: 60px; background-color: #E0E0E0; color: #979797; position: relative; 
+            > div { padding: 5px; }
+        
+        
+            .icon { margin-right: 5px; float: left; }
+            .fileinfo { float: left; margin-top: -2px; list-style-type: none; list-style-position: inside; }
+            .filename { font-size: 12px; font-weight: 600; white-space: normal; word-wrap: normal; }
+            .documenttype {font-size: 0.85em;color: #4F83A5;font-weight: 600;}
+            .filesize { font-size: 10px; margin-top: 1px; color: #B4B4B4; }
             .update { position: absolute; bottom: -5px; right: 20px; display: none; }
-			.download { position: absolute; bottom: -5px; right: 0px; display: none; }
-			.icon-plus-sign { margin-top: 16px; margin-left: 50%; position: relative; left: -14px; }
-			.icon-lock { position: absolute; bottom: 3px; right: 0; color: #B4B4B4; }
-		}
-	}
+            .download { position: absolute; bottom: -5px; right: 0px; display: none; }
+            .icon-plus-sign { margin-top: 16px; margin-left: 50%; position: relative; left: -14px; }
+            .icon-lock { position: absolute; bottom: 3px; right: 0; color: #B4B4B4; }
+        }
+    }
 }
 
 #listingDetailsCrest{
-	display:none;
-	.box-content:{
-		max-height:484px;
-		overflow:auto;
-	}
-	ul, li {
-		margin: auto; padding:2px 20px;	
-	}
+    display:none;
+    .box-content:{
+        max-height:484px;
+        overflow:auto;
+    }
+    ul, li {
+        margin: auto; padding:2px 20px; 
+    }
 }
 
 #Impressions {
     position: relative;
 
-	.site-impression .site-list {font-size:0.9em;}
+    .site-impression .site-list {font-size:0.9em;}
 
     .overlay {    
         background-color:rgba(250,250,250,0.3);
@@ -895,20 +895,20 @@ $linkcolor: #C8C8C8;
             text-align:center;
         }
     }
-	
-	h4 
-	{
-		span.subtitle {
-		  font-size: 0.8em;
-		  margin-left: 0.5em;
+    
+    h4 
+    {
+        span.subtitle {
+          font-size: 0.8em;
+          margin-left: 0.5em;
 
-		  i {font-size: 1em;}	
-		}
+          i {font-size: 1em;}   
+        }
 
-		span.blue {color: #6e97aa; font-size: 1.6em;}
-		span.green {color: #82b346; }
-		span.red {color: #c75d5d; }
-	}
+        span.blue {color: #6e97aa; font-size: 1.6em;}
+        span.green {color: #82b346; }
+        span.red {color: #c75d5d; }
+    }
 
 }
 
@@ -955,13 +955,13 @@ select#IdTemplate {
             display: inline-block;
         }
 
-		#serviceCategory {
-			width:272px;
-			> div {
-				width:210px;
-				display: inline-block;
-			}
-		}
+        #serviceCategory {
+            width:272px;
+            > div {
+                width:210px;
+                display: inline-block;
+            }
+        }
 
         .dataTables_length { 
             float: right; margin-right: 0;
@@ -1799,7 +1799,7 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
 #myMassEmail {
     .table-header { @include table-header-div; }
     .btn-green, .btn-blue, .btn-red { @include btn-padding(4px, 7px); }
-	.progress { 
+    .progress { 
         position: relative; margin-bottom: 0; 
         > div { position: absolute; z-index: 1; top: 0; left: 0; }
     }
@@ -2008,10 +2008,10 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
 }
 
 .modal[data-title="Download Format"] .modal-dialog {
-	.format-option {
-		cursor: pointer;
-		i {font-size: 10px; margin-right:5px}
-	}
+    .format-option {
+        cursor: pointer;
+        i {font-size: 10px; margin-right:5px}
+    }
 }
 
 .modal[data-title="Listing Enhancement"] .modal-dialog {
@@ -2420,10 +2420,6 @@ $brochure-width: 1200px;
             }
         } 
         &[website-id="479"]{
-            .flyer-type {
-                display:none;
-                // remove all print brochure templates                
-            }
             .newsletter-type {
                 display:inline-block;
                 &[id="204"] {
@@ -5078,8 +5074,8 @@ form.fill-up .cke_toolbar * {
 // pop over style
 .popover-container
 { 
-	.popover {max-width: 100%;}
-	table tr {border-top: none;}
+    .popover {max-width: 100%;}
+    table tr {border-top: none;}
 }
 
 #content-listingsupport{    
