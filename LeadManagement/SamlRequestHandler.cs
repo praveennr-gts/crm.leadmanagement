@@ -34,8 +34,6 @@ namespace Gabriels.CRM.LeadManagement
         {
             try
             {
-                //context.Response.Redirect("/SSOLogin");
-
                 switch (context.Request.HttpMethod)
                 {
                     case "POST":
@@ -86,7 +84,7 @@ namespace Gabriels.CRM.LeadManagement
                         {
                             ExceptionLogger.LogException(new CRMException("Load assertion from docusign", ex));
                         }
-                       
+
 
                         // should we log assertions 
                         //AssertionType assertion = GetAssertionFromXMLDoc(SAMLXML);
@@ -110,7 +108,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             XmlNamespaceManager ns = new XmlNamespaceManager(SAMLXML.NameTable);
             ns.AddNamespace("samlp", "urn:oasis:names:tc:SAML:2.0:protocol");
-            XmlElement xeAuthnRequest = SAMLXML.DocumentElement.SelectSingleNode("samlp:AuthnRequest", ns) as XmlElement;
+            XmlElement xeAuthnRequest = SAMLXML.DocumentElement; //("samlp:AuthnRequest", ns) as XmlElement;
             return xeAuthnRequest.GetAttribute("AssertionConsumerServiceURL");
         }
         private string GetIssuer(XmlDocument SAMLXML)
@@ -118,7 +116,7 @@ namespace Gabriels.CRM.LeadManagement
             XmlNamespaceManager ns = new XmlNamespaceManager(SAMLXML.NameTable);
             ns.AddNamespace("saml", "urn:oasis:names:tc:SAML:2.0:assertion");
             XmlElement xeIssuer = SAMLXML.DocumentElement.SelectSingleNode("saml:Issuer", ns) as XmlElement;
-            return xeIssuer.Value;
+            return xeIssuer.InnerText;
         }
         private AssertionType GetAssertionFromXMLDoc(XmlDocument SAMLXML)
         {
