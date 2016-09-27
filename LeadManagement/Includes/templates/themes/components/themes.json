@@ -127,4 +127,10 @@
     "img": "../includes/images/themes/001.jpg",
     "title": "Art & Home",
     "description": "<b>Issue:</b> November 2015<br><b>Section:</b> header, main section with photo and description, two sub-sections and footer"
+},{
+    "id": "023",
+    "privateID": "533", 
+    "img": "../includes/images/themes/023.jpg",
+    "title": "Monthly Newsletter",
+    "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer"
 }]
