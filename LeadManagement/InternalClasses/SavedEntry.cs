@@ -52,7 +52,7 @@ namespace Gabriels.CRM.LeadManagement
             
             this.Channel = Convert.ToString(Record["Channel"]);
             this.Title = Convert.ToString(Record["Title"]);
-            this.IsSaved = !String.IsNullOrEmpty(Convert.ToString(Record["Title"]));
+            this.IsSaved = !String.IsNullOrEmpty(Convert.ToString(Record["IsAlert"])); // Y or N for saved listings, "" for viewed listings
 
             if(Type == EntryType.Listing)
             {
