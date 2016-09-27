@@ -20,7 +20,7 @@ namespace LeadManagement
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            
+
             if (Session["SAMLRequest"] == null ||
                 Session["RelayState"] == null ||
                 Session["ConsumerServiceUrl"] == null ||
@@ -54,6 +54,8 @@ namespace LeadManagement
                     // optional - "http://schemas.account.docusign.com/ws/2015/09/identity/claims/permissionprofileid" 
 
                     String CertPath = System.Web.Hosting.HostingEnvironment.MapPath(@"~/App_Data/gabriels.cert.pfx");
+                    ExceptionLogger.LogException(new CRMException("[CERTIFICATE PATH]" + CertPath));
+
                     X509Certificate2 SigningCert = new X509Certificate2(CertPath, "irina");
                     // Add base 64 encoded SAML Response to form for POST
                     String NameID = Convert.ToString(curLoginUser.IdAppUser);

@@ -32,24 +32,21 @@ namespace Gabriels.CRM.LeadManagement
 
         public void ProcessRequest(HttpContext context)
         {
+           
             try
             {
                 switch (context.Request.HttpMethod)
                 {
                     case "POST":
                         // Checking to verify that a SAML Assertion is included
-                        if (context.Request.Params["SAMLRequest"] == null)
+                        if (context.Request.Params["SAMLRequest"] == null )
                         {
-                            context.Response.End();
-                            //todo as Brian maybe we should redirect?
+                            context.Response.End();                            
                         }
-
-                        // Checking for the intended resource
                         if (context.Request.Params["RelayState"] == null)
                         {
                             context.Response.End();
                         }
-
 
                         // pull Base 64 encoded XML saml assertion from Request and decode it
                         XmlDocument SAMLXML = new XmlDocument();
@@ -61,6 +58,7 @@ namespace Gabriels.CRM.LeadManagement
                         {
                             SAMLXML.LoadXml(SAMLRequestString);
                             string consumerurl = GetConsumerServiceURL(SAMLXML);
+                            
                             if (!String.IsNullOrEmpty(consumerurl))
                             {
                                 context.Session["ConsumerServiceUrl"] = consumerurl;
@@ -71,7 +69,7 @@ namespace Gabriels.CRM.LeadManagement
                             {
                                 context.Session["Issuer"] = issuer;
                             }
-
+                            ExceptionLogger.LogException(new CRMException(String.Format("DOCUSIGN CONSUMER {0} ISSUER {1}", consumerurl, issuer)));
                             //seems that they dont sign their assertions
 
                             // Validate X509 Certificate Signature
@@ -93,6 +91,7 @@ namespace Gabriels.CRM.LeadManagement
                         // the SSOData should be executed before redirecting the user browser to the target
                         context.Session["RelayState"] = context.Request.Params["RelayState"].ToString();
                         context.Session["SAMLRequest"] = SAMLRequestString;
+
                         context.Response.Redirect("/SSO");
                         break;
                 }
