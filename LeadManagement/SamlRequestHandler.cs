@@ -62,13 +62,27 @@ namespace Gabriels.CRM.LeadManagement
                         try
                         {
                             SAMLXML.LoadXml(SAMLRequestString);
+                            string consumerurl = GetConsumerServiceURL(SAMLXML);
+                            if (!String.IsNullOrEmpty(consumerurl))
+                            {
+                                context.Session["ConsumerServiceUrl"] = consumerurl;
+                            }
+
+                            string issuer = GetIssuer(SAMLXML);
+                            if (!String.IsNullOrEmpty(issuer))
+                            {
+                                context.Session["Issuer"] = issuer;
+                            }
+
+                            //seems that they dont sign their assertions
 
                             // Validate X509 Certificate Signature
-                            if (!ValidateX509CertificateSignature(SAMLXML))
-                            {
-                                context.Response.End();
-                            }
-                        }catch(Exception ex)
+                            //if (!ValidateX509CertificateSignature(SAMLXML))
+                            //{
+                            //    context.Response.End();
+                            //}
+                        }
+                        catch (Exception ex)
                         {
                             ExceptionLogger.LogException(new CRMException("Load assertion from docusign", ex));
                         }
@@ -92,7 +106,20 @@ namespace Gabriels.CRM.LeadManagement
             }
             
         }
-       
+        private string GetConsumerServiceURL(XmlDocument SAMLXML)
+        {
+            XmlNamespaceManager ns = new XmlNamespaceManager(SAMLXML.NameTable);
+            ns.AddNamespace("samlp", "urn:oasis:names:tc:SAML:2.0:protocol");
+            XmlElement xeAuthnRequest = SAMLXML.DocumentElement.SelectSingleNode("samlp:AuthnRequest", ns) as XmlElement;
+            return xeAuthnRequest.GetAttribute("AssertionConsumerServiceURL");
+        }
+        private string GetIssuer(XmlDocument SAMLXML)
+        {
+            XmlNamespaceManager ns = new XmlNamespaceManager(SAMLXML.NameTable);
+            ns.AddNamespace("saml", "urn:oasis:names:tc:SAML:2.0:assertion");
+            XmlElement xeIssuer = SAMLXML.DocumentElement.SelectSingleNode("saml:Issuer", ns) as XmlElement;
+            return xeIssuer.Value;
+        }
         private AssertionType GetAssertionFromXMLDoc(XmlDocument SAMLXML)
         {
             XmlNamespaceManager ns = new XmlNamespaceManager(SAMLXML.NameTable);
@@ -100,7 +127,6 @@ namespace Gabriels.CRM.LeadManagement
             XmlElement xeAssertion = SAMLXML.DocumentElement.SelectSingleNode("saml:Assertion", ns) as XmlElement;
 
             XmlSerializer serializer = new XmlSerializer(typeof(AssertionType));
-
             AssertionType assertion = (AssertionType)serializer.Deserialize(new XmlNodeReader(xeAssertion));
 
             return assertion;
