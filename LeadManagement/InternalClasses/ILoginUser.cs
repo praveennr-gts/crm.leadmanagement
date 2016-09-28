@@ -49,7 +49,7 @@ namespace Gabriels.CRM.LeadManagement
         
         List<AgentInfo> Agents { get; }
         List<AgentInfo> BrokerAgents { get; }
-        List<ListingAgent> GetContactListingAgentInfo(string ListingIdAgents, int IdAccountListing);
+        List<ListingAgent> GetContactListingAgentInfo(string ListingIdAgents, int IdAccountListing=0);
 
         List<AgentInfo> GetRegisteredAgents();
         List<FloorDuty> GetFloorDutySchedule(string StartDate = null, string EndDate = null);

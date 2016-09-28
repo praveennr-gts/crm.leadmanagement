@@ -361,7 +361,7 @@ namespace Gabriels.CRM.LeadManagement
         }
 
        
-        List<ListingAgent> ILoginUser.GetContactListingAgentInfo(string ListingIdAgents, int IdAccountListing)
+        List<ListingAgent> ILoginUser.GetContactListingAgentInfo(string ListingIdAgents, int IdAccountListing = 0)
         {
             List<ListingAgent> agents = new List<ListingAgent>();
             List<ListingAgent> contactListingAgents = new List<ListingAgent>();
