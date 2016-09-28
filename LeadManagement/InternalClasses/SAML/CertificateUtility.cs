@@ -41,16 +41,15 @@ namespace Gabriels.CRM.LeadManagement.SAML
             signedXML.AddReference(reference);
             KeyInfo keyInfo = new KeyInfo();
             KeyInfoX509Data keyData = new KeyInfoX509Data(SigningCert);
-
             keyInfo.AddClause(keyData);
             signedXML.KeyInfo = keyInfo;
+
 
             signedXML.ComputeSignature();
 
             XmlElement signature = signedXML.GetXml();
-            XmlElement xeResponse = XMLSerializedSAMLResponse.DocumentElement;
-
-            xeResponse.AppendChild(signature);
+            XMLSerializedSAMLResponse.DocumentElement.SelectSingleNode("saml:Assertion", ns).PrependChild(signature);
+            
         }
     }
 }

@@ -14,6 +14,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.IO;
 using Gabriels.CRM.LeadManagement.SAML.Schema;
 using Gabriels.CRM.LeadCore.Exceptions;
+
 namespace Gabriels.CRM.LeadManagement.SAML
 {
     /// <summary>
@@ -86,6 +87,7 @@ namespace Gabriels.CRM.LeadManagement.SAML
             // Set the namespace for prettire and more consistent XML
             XmlNamespaceManager ns = new XmlNamespaceManager(xmlResponse.NameTable);
             ns.AddNamespace("saml", "urn:oasis:names:tc:SAML:2.0:assertion");
+            ns.AddNamespace("ds", "http://www.w3.org/2000/09/xmldsig#");
 
             CertificateUtility.AppendSignatureToXMLDocument(ref xmlResponse, "#" + ((AssertionType)Response.Items[0]).ID, SigningCert);
             return xmlResponse;
@@ -108,7 +110,8 @@ namespace Gabriels.CRM.LeadManagement.SAML
             string Audience,
             string Subject,
             string Recipient,
-            Dictionary<string, string> Attributes)
+            Dictionary<string, string> Attributes
+            )
         {
             AssertionType NewAssertion = new AssertionType()
             {
@@ -162,7 +165,7 @@ namespace Gabriels.CRM.LeadManagement.SAML
             }
 
             NewAssertion.Items = new StatementAbstractType[] { authStatement, attributeStatement };
-
+                       
             return NewAssertion;
         }
 
