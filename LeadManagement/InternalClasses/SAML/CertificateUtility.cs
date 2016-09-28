@@ -24,12 +24,14 @@ namespace Gabriels.CRM.LeadManagement.SAML
         {
             XmlNamespaceManager ns = new XmlNamespaceManager(XMLSerializedSAMLResponse.NameTable);
             ns.AddNamespace("saml", "urn:oasis:names:tc:SAML:2.0:assertion");
+            ns.AddNamespace("ds", "http://www.w3.org/2000/09/xmldsig#");
             XmlElement xeAssertion = XMLSerializedSAMLResponse.DocumentElement.SelectSingleNode("saml:Assertion", ns) as XmlElement;
 
             //SignedXml signedXML = new SignedXml(XMLSerializedSAMLResponse);
             SignedXml signedXML = new SignedXml(xeAssertion);
             
             signedXML.SigningKey = SigningCert.PrivateKey;
+
             signedXML.SignedInfo.CanonicalizationMethod = SignedXml.XmlDsigExcC14NTransformUrl;
 
             Reference reference = new Reference();
@@ -37,6 +39,12 @@ namespace Gabriels.CRM.LeadManagement.SAML
             reference.AddTransform(new XmlDsigEnvelopedSignatureTransform());
             reference.AddTransform(new XmlDsigExcC14NTransform());
             signedXML.AddReference(reference);
+            KeyInfo keyInfo = new KeyInfo();
+            KeyInfoX509Data keyData = new KeyInfoX509Data(SigningCert);
+
+            keyInfo.AddClause(keyData);
+            signedXML.KeyInfo = keyInfo;
+
             signedXML.ComputeSignature();
 
             XmlElement signature = signedXML.GetXml();

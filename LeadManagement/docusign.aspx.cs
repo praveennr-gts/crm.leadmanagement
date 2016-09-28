@@ -72,8 +72,8 @@ namespace LeadManagement
                         SAMLAttributes,
                         SigningCert);
 
-
-
+                    // Here is the problem!!!
+                    
                     //what is SP URL redirect value? or all our requests are first go through identity validation?
 
                     SAMLResponse.Value = samlResponse;
