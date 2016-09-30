@@ -27,7 +27,7 @@ namespace LeadManagement
                 Session["Issuer"] == null)
             {
                 //error - what do we do here?
-                Response.End();
+                Response.Redirect("/home");                
             }
             try
             {
@@ -91,14 +91,9 @@ namespace LeadManagement
             catch(Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException("Process SAML Request and Create SAML Response try/catch", ex));
-            }
+                //we need general page to redirect in case of error at this point...
 
-            Session["SamlRelay"] = null;
-            Session["SAMLRequest"] = null;
-            Session["ConsumerServiceUrl"] = null;
-            Session["Issuer"] = null;
-
-
+            } 
 
         }
       
