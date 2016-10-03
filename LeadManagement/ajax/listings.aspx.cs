@@ -324,9 +324,16 @@ namespace LeadManagement.Includes.ajax
                             {
                                 listing = curLoginUser.GetListing(ActionParameters.GetString("idlisting"));
                             }
+
                             //DEPRECATED Listing Drip Marketing Campaign
                             //listing.DripMarketingCampaigns = CampaignController.GetDripMarketingCampaignsByIdListing(ActionParameters.GetString("idlisting"), curLoginUser.Token);
-                            listing.ContactListingAgentInfo = curLoginUser.GetContactListingAgentInfo(listing.IdAgents);
+                            int IdAccountListing = listing.IdAccount == 0 ? curLoginUser.IdAccount : listing.IdAccount;
+                            if (!curLoginUser.Configuration.GetBool("enableSingleAccount"))
+                            {
+                                //we should only pass IdAccount = 0 if “enableSingleAccount” feature is disabled.
+                                IdAccountListing = 0;
+                            }
+                            listing.ContactListingAgentInfo = curLoginUser.GetContactListingAgentInfo(listing.IdAgents, IdAccountListing);
                             result = new ProcessActionResult { Status = (listing != null), Data = new { listing = listing, ServiceUrl= LeadManagementHelper.FileServiceUrl } };
                             returnValue = LeadManagementHelper.Serialize(result);
                         }
