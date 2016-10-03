@@ -66,7 +66,7 @@ namespace Gabriels.CRM.LeadManagement
             this.SeoURL = String.Format("http://{0}", this.SeoURL.Replace("//", "/"));
             this.DateCreated = Convert.ToString(Record["DateCreated"]);
            
-            this.IsAlert = Convert.ToBoolean(Record["IsAlert"]);
+            this.IsAlert = Convert.ToBoolean(Convert.ToString(Record["IsAlert"])=="Y");
             if (!String.IsNullOrEmpty(Convert.ToString(Record["SearchLocation"])))
             {
                 string[] locations = Convert.ToString(Record["SearchLocation"]).Split(';');
