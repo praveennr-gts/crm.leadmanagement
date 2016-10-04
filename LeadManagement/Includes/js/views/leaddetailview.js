@@ -70,12 +70,13 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
             renderBrowser: function (options) {
                 var adminMode = (options.UserDetail.UserType == "Broker"),
                     enableXcelerateConnect = options.enableXcelerateConnect && !adminMode,
+                    enableLeadListingAlert = api.getViewCache("addon").getLeadListingAlertSettings(adminMode); // options.enableLeadListingAlert && !adminMode,
                     allowAgentDeleteLead = options.allowAgentDeleteLead;
 
                 api.setViewCache("allowAgentDeleteLead", allowAgentDeleteLead);
                 api.setViewCache("IdWebsite", options.UserDetail.IdWebsite);
 
-                this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: $.extend({}, options, { enableXcelerateConnect: enableXcelerateConnect, AdminMode: adminMode, allowAgentDeleteLead: allowAgentDeleteLead || adminMode }) }));
+                this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: $.extend({}, options, {enableLeadListingAlert:enableLeadListingAlert, enableXcelerateConnect: enableXcelerateConnect, AdminMode: adminMode, allowAgentDeleteLead: allowAgentDeleteLead || adminMode }) }));
                 $("#btn_delete").hide();
 
                 $("#btn_routeLead").parent().hide();

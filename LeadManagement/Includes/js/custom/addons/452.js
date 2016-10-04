@@ -1,6 +1,6 @@
 ﻿define(["config", "api", "uimanager"], function (config, api, UIManager) {
     var listingdetailview = {};
-
+    var leaddetailview = {};
     listingdetailview.addWebsiteUrlUnbrandedLink = function (url) {
         var unbrandedUrl = "";
         unbrandedUrl = "http://" + url + "/?unbranded";
@@ -8,7 +8,12 @@
         $("#unbranded").html(html);
     };
 
+    leaddetailview.getLeadListingAlertSettings = function (adminMode) {
+        return config.enableLeadListingAlert; //CLM-2448
+    };
+
     return {
-        listingdetailview: listingdetailview
+        listingdetailview: listingdetailview,
+        leaddetailview: leaddetailview
     };
 });

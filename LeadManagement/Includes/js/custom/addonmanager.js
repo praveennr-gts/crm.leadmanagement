@@ -139,9 +139,12 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             init: function () {
                 api.setViewCache("curSymbol", "$");
             },
-
+            getLeadListingAlertSettings:function(adminMode){
+                return config.enableLeadListingAlert && !adminMode
+            },            
             addCustomLeadData: function (leadData) {
-            }
+            },
+
         },
         bhhscontactdetailview: {
             init: function () {
