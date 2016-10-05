@@ -381,7 +381,7 @@
                 var idTask = $(e.currentTarget).data("idtask");
                 var idWorkflow = $(e.currentTarget).data("idworkflow");
                 var modal = UIManager.loadModal('modal-confirmation', { title: "Confirm", what: 'task' }, {}, function (formData, modalComplete) {
-                    api.removeWorkflowTask({ idWorkflow: idWorkflow }, function (response) {
+                    api.removeWorkflowTask({ idWorkflow: idWorkflow, idTask:idTask }, function (response) {
                         if (response.Status) {
                             $("#workflowTasks table").DataTable().ajax.reload();
                         }
