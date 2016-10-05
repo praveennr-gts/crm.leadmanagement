@@ -43,11 +43,13 @@
         'goog': 'libs/goog',
         'propertyParser': 'libs/propertyParser',
         'star-rating': 'libs/star-rating.min',
+        'ellipsis': 'libs/dotdotdot.min',
         'zabuto-calendar': 'libs/zabuto_calendar.min',
         'sapling': 'libs/sapling.min',
         'moment': 'libs/moment',
         'minicolors': 'libs/minicolors',
-        'search-listings': 'libs/search-listings'
+        'search-listings': 'libs/search-listings',
+        'intro': 'libs/intro'
         },
 
         shim: {
