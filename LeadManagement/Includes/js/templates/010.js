@@ -1,5 +1,5 @@
 var template = {
-  "version": 2,               
+  "version": 2.1,               
   "documenttype":"flyer",
   "templayouts": { 
     "agent": 0,
@@ -62,6 +62,24 @@ var template = {
       'Agent2': A2
     }; 
 
+    me.textEditorCollection = [{
+      'id': 0,
+      'text': me.listingData.AddrDisplay,
+      'type': "single-row"
+    },{
+      'id': 1,
+      'text': me.listingData.Address+', '+me.listingData.AddrCity+', '+me.listingData.AddrStateAbbr+', '+me.listingData.AddrZip,
+      'type': "single-row"
+    },{
+      'id': 2,
+      'text': me.textRemoveHTMLTags(me.listingData.CommentsLong, "property-description"),
+      'type': "property-description"
+    },{
+      'id': 3,
+      'text': me.agentData.AgentAddressHTML,
+      'type': "multiple-rows"
+    }];
+
     //load each section
     me.template.changeHeaderLayout("0", me, true); 
     me.template.changeImageLayout("0", me, true); 
@@ -75,9 +93,9 @@ var template = {
         p = me.currentTemplateParams;
   
     var options = {
-      "text1": { 'id': 1, 'text': p.Listing.AddrDisplay},
-      "text2": { 'id': 2, 'text': p.Listing.Address+', '+p.Listing.AddrCity+', '+p.Listing.AddrStateAbbr+','+p.Listing.AddrZip},
-      "logo": { 'url': p.LogoURL}
+      'text0': me.textEditorCollection[0],
+      'text1': me.textEditorCollection[1],
+      'logo': { 'url': p.LogoURL}
     };
     me.renderSection(section, "#headerlayout1", options, "header");
   },
@@ -89,7 +107,7 @@ var template = {
     var size = [623, 1124]; 
     var images = me.renderImage(size);
     var options = {
-      "image": { 'height': size[0], width: size[1], url: images[0], urlO: me.cachedImages[0] }
+      'image': { 'height': size[0], width: size[1], url: images[0], urlO: me.cachedImages[0] }
     };
     me.renderSection(section, "#imagelayout1", options, "image");
   },
@@ -98,14 +116,8 @@ var template = {
     var p = me.currentTemplateParams;
     
     var options = {
-      text0: {
-        'id': 0, 
-        'text': (me.getEditorText({id: 0, words: 100}) != '') ? me.getEditorText({id: 0, words: 100}) : p.Listing.CommentsLong,
-        'words': 100 , 
-        'wordsPerLine': 9 
-      }
+      'text2': me.textEditorCollection[2]
     };
-
     me.renderSection(section, "#textlayout1", options, "text");
   },
   changeAgentLayout : function (layout, me, add, action, selectedAgentData, id, showShowingAgentText) { //selectedAgentData comes from the 'modal' used to edit agent data
@@ -150,7 +162,7 @@ var template = {
   
     var options = {
       "logo": { 'url': p.LogoURL },
-      "text3": { 'id': 3, 'text': p.agentData.AgentAddressHTML }
+      "text3": me.textEditorCollection[3]
     };
     me.renderSection(true, "#customlayout1", options, "custom");
   },

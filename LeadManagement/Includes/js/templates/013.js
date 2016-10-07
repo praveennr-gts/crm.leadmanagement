@@ -48,8 +48,8 @@ var template = {
         },
         "content":{
           "options":[
-            {"id":0, "active":true , "name":"complex"},
-            {"id":1, "active":false, "name":"simple"}
+            {"id":0, "active":true , "name":"Headshot"},
+            {"id":1, "active":false, "name":"Text-only"}
           ]
         }
       },

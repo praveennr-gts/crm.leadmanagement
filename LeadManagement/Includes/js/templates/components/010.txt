@@ -47,22 +47,30 @@
     <td valign="top">
       <table width="100%" border="0" cellpadding="0" cellspacing="0" height="110">
         <tr>
-          <td align="left" valign="middle" style="padding-left: 20px;">                                                
+          <td align="left" valign="middle" style="padding-left: 20px; color: #FFFFFF; font-family:sans-serif;">                                                
             <table width="100%" border="0" cellpadding="0" cellspacing="0">
+              {{#text0}}
+              <tr>
+                <td valign="middle" width="100%" align="left" style="font-size: 22px;">
+                  <div class="js-text-container text-container">
+                    <div class="js-text-filtered" data-id="{{id}}" style="height:28px; width:729px; color:#FFFFFF;">
+                      {{{text}}}
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              {{/text0}}
               {{#text1}}
               <tr>
-                <td valign="middle" width="100%" align="left" style="font-size: 22px; font-family:sans-serif;">
-                  <div data-id="{{id}}" edit-align="left" class="js-new-edit" style="color: #FFFFFF; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; float:left; width:700px;">{{{text}}}</div>
+                <td valign="middle" width="100%" align="left" style="font-size: 16px;">
+                  <div class="js-text-container text-container">
+                    <div class="js-text-filtered" data-id="{{id}}" style="height:30px; width:729px; color:#FFFFFF; padding-top:10px;">
+                      {{{text}}}
+                    </div>
+                  </div>
                 </td>
               </tr>
               {{/text1}}
-              {{#text2}}
-              <tr>
-                <td valign="middle" width="100%" align="left" style="font-size: 16px; padding-top:10px; font-family:sans-serif;">
-                  <div data-id="{{id}}" edit-align="left" class="js-new-edit" style="color: #FFFFFF; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; float:left; width:700px;">{{{text}}}</div>
-                </td>
-              </tr>
-              {{/text2}}
             </table>
           </td>
           <td align="right" valign="middle" style="padding-right: 20px;">
@@ -83,7 +91,7 @@
         {{#image}}
           <tr>
           {{#url}}
-            <td class="js-drop-zone js-big-image" height="{{height}}" width="{{container}}" bgcolor="transparent" align="center" style="color:#FFFFFF; font-size:12px;">
+            <td class="js-drop-zone js-big-image" height="{{height}}" width="{{container}}" bgcolor="transparent" align="center">
               <img class="js-dropped-image" height="{{height}}" width="{{width}}" originalImage="{{urlO}}" src="{{url}}"/>
             </td>
             {{/url}}
@@ -103,24 +111,23 @@
   <tr class="js-text">
     <td height="380" valign="top">
       <table width="100%" border="0" cellspacing="0" cellpadding="0">
-        {{#text0}}
+        {{#text2}}
         <tr>
             <td>
                 <table width="100%" border="0" cellspacing="0" cellpadding="0">
                     <tr>
                         <td valign="top" width="100%" style="padding:5px 0 10px; font-family:sans-serif; font-weight:lighter 300; color: #002B5E; font-size: 17px; text-align:left; word-spacing: 0; text-align:justify;">
-                            <div class="js-new-edit" style="height:130px;" data-id="{{id}}" type="property-description" words="{{words}}" wpl="{{wordsPerLine}}">
-                                <div class="js-edit-text edit-text" data-type="text">{{{text}}}
-                                    <div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span>
-                                    </div>
-                                </div>
+                            <div class="js-text-container text-container">
+                              <div class="js-text-filtered" data-id="{{id}}" style="height:370px;">
+                                {{{text}}}
+                              </div>
                             </div>
                         </td>
                     </tr>
                 </table>
             </td>
         </tr>
-        {{/text0}}
+        {{/text2}}
       </table>
     </td>
   </tr>
@@ -135,25 +142,29 @@
             <table border="0" cellspacing="0" cellspacing="0" width="100%"> 
               <tr>
                 {{#agent}}
-                  <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="{{width}}" align="right" valign="bottom">
-                    <table border="0" cellspacing="0" cellspacing="0" width="100%">
-                      <tr>
-                        <td align="left" valign="top" class="photo" valign="top" style="width:90px;">
-                          <div style="background-image: url({{image}}); background-size: 100%; width:80px; height: 102px; overflow:hidden;"></div>
-                        </td>
-                        <td align="left" valign="bottom" width="auto">
-                          {{#showingAgent}}
-                          <div style="word-break: break-word; color:#000000; font-size: 16pt; line-height: 20pt; font-family:sans-serif;">Showing Agent:</div>
-                          {{/showingAgent}}
-                          <div style="word-break: break-word; color:#002B5E; font-size: 15pt; line-height: 18pt; font-family:sans-serif;">{{name}}</div>
-                          <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 13pt; font-family:sans-serif;">{{phone}}</div>
-                          <div style="word-break: break-word; color:#002B5E; font-size: 10pt; line-height: 13pt; font-family:sans-serif;">{{email}}</div>
-                          {{#title}}
-                          <div style="word-break: break-word; color:#002B5E; font-size: 10pt; line-height: 13pt; font-family:sans-serif;">{{title}}</div>
-                          {{/title}}
-                        </td>
-                      </tr>
-                    </table>
+                  <td width="{{width}}" align="right" valign="bottom">
+                    <div class="agent-container">
+                      <div class="js-edit-agent" agent-id="{{id}}" showing-agent="{{showingAgent}}">
+                        <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                          <tr>
+                            <td align="left" valign="top" class="photo" valign="top" style="width:90px;">
+                              <div style="background-image: url({{image}}); background-size: 100%; width:80px; height: 102px; overflow:hidden;"></div>
+                            </td>
+                            <td align="left" valign="bottom" width="auto">
+                              {{#showingAgent}}
+                              <div style="word-break: break-word; color:#000000; font-size: 16pt; line-height: 20pt; font-family:sans-serif;">Showing Agent:</div>
+                              {{/showingAgent}}
+                              <div style="word-break: break-word; color:#002B5E; font-size: 15pt; line-height: 18pt; font-family:sans-serif;">{{name}}</div>
+                              <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 13pt; font-family:sans-serif;">{{phone}}</div>
+                              <div style="word-break: break-word; color:#002B5E; font-size: 10pt; line-height: 13pt; font-family:sans-serif;">{{email}}</div>
+                              {{#title}}
+                              <div style="word-break: break-word; color:#002B5E; font-size: 10pt; line-height: 13pt; font-family:sans-serif;">{{title}}</div>
+                              {{/title}}
+                            </td>
+                          </tr>
+                        </table>
+                      </div>
+                    </div>
                   </td>
                 {{/agent}}
               </tr>
@@ -180,8 +191,12 @@
         {{/logo}}
         {{#text3}}
         <tr valign="top">
-          <td valign="top" style="padding:15px 0; font-family:sans-serif; color: #002B5E; font-size: 20px;">
-            <div data-id="{{id}}" edit-align="left" class="js-new-edit">{{text}}</div>
+          <td valign="top" style="padding:15px 0 0; font-family:sans-serif; color: #002B5E; font-size: 20px;">
+            <div class="js-text-container text-container">
+              <div class="js-text-filtered" data-id="{{id}}" style="height:520px;">
+                {{{text}}}
+              </div>
+            </div>
           </td>
         </tr>
         {{/text3}}
@@ -192,7 +207,8 @@
 
 <script type="text/mustache-template" id="agent-window" class="js-template-remove">
   <div class="js-editing-overlay editing-overlay">
-    <div class="edit-box" style="left:calc(50% - {{leftDistance}}px); top:calc(50% - {{topDistance}}px); width: {{windowWidth}}px; height: {{windowHeight}}px;">
+    <div class="edit-box" style="left:calc(50% - {{leftDistance}}px); width: {{windowWidth}}px;">
+      <div class="header">Edit agent</div>
       <div>
         <div class="editbox__header">"Showing Agent" text:</div>
         <div class="editbox__radio">

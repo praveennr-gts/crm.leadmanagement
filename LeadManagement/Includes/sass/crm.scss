@@ -2637,6 +2637,47 @@ $brochure-width: 1200px;
     overflow-x: auto;
     $boxSize: 60px; //for flyers
     $smallBoxSize: 30px; //for newsletters
+    .text-container, 
+    .agent-container { //has been introduced for version 2.0 and above
+        position: relative;
+    }
+    .text-button, 
+    .agent-button {
+        position: absolute;
+        top: calc(50% - 24px);
+        background-color: rgba(255,255,255,0.8);
+        border-radius: 24px;
+        width: 48px;
+        height: 48px;
+        padding: 8px;
+        left: calc(50% - 24px);
+        @include transition (all 0.5s ease-out);
+        i {
+            color: rgba(66, 151, 194, 1);
+            font-size: 30px;
+        }
+    }
+    .text-overlay, .agent-overlay {
+        background-color: rgba(177, 224, 236, 0.5);
+        border: 3px dashed rgba(66, 151, 194, 0.6);
+        @include border-radius(4px);
+        cursor: pointer;
+        position: absolute;
+        top: 0;
+        left: 0;
+        text-align: center;
+        width: 100%;
+        height: 100%;
+        &:hover {
+            .text-button, 
+            .agent-button {
+                @include transition (all 0.5s ease-in);
+                background-color: rgba(255,255,255,1);
+                @include box-shadow (0px 0px 7px #4297c2);
+            }
+            z-index: 1;
+        }
+    }
     .edit-text {
         overflow: hidden;
         text-overflow: ellipsis;
@@ -2803,15 +2844,14 @@ $brochure-width: 1200px;
 
 .edit-box {
     position: absolute;
-    top: 45%; //DECKERB-218
+    top: calc(45% - 150px); //DECKERB-218
     height: initial;
     left: 10%;
     background-color: #FFF;
     padding: 10px;
     z-index: 2;
-    @include border-radius(10px);
-    @include box-shadow(0px 0px 7px #333);
-
+    @include border-radius(3px);
+    @include box-shadow(0px 0px 7px rgba(102,102,102,0.5));
     &.small{ 
         left: 20%; 
         .textarea {
@@ -2832,6 +2872,20 @@ $brochure-width: 1200px;
             input { width: 54%; }
         }
     }
+    .header {
+        background-color: rgba(51, 124, 161, 1);
+        color: #fff;
+        margin: -10px -10px 10px;
+        text-transform: capitalize;
+        font-size: 15px;
+        padding: 10px 15px;
+        @include border-top-left-radius(3px);
+        @include border-top-right-radius(3px);
+    }
+    .note {
+        padding-left: 5px;
+        padding-top: 5px;
+    }
     .add-info {
         padding: 5px;
         border: 1px dashed #EEE;
@@ -2843,11 +2897,19 @@ $brochure-width: 1200px;
         width: 93%;
         color: #FFF;
     }
+    input,
+    select,
+    textarea {
+        color: #666;
+        border: 1px solid #E6E6E6;
+    }
     textarea {
         height: 200px;
         width: 500px;
     }
     input.input{
+        border: 1px solid #E6E6E6;
+        padding: 6px;
         width: 500px;
     }
     .info-overlay {
@@ -2866,7 +2928,7 @@ $brochure-width: 1200px;
     }
     .wrap-btn {
         text-align: center;
-        padding: 10px 0 0;
+        padding: 15px 0 10px;
         .btn {
             margin-left:5px;
         }

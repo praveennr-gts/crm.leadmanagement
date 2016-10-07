@@ -388,8 +388,29 @@
         {{/type}}
         <div class="wrap-btn">
             <button type="button" class="js-cancel-editing btn btn-default">Cancel</button>
-            <button type="button" class="js-done-editing btn btn-blue">Save</button>
+            <button type="button" class="js-done-editing btn btn-blue" data-id="{{id}}">Save</button>
         </div>
     </div>
+</script>
+<%={{ }}=%>
+
+{{=<% %>=}}
+<script type="text/mustache-template" id="new-text-editing-box" class="js-template-remove">
+  <div class="js-editing-overlay editing-overlay">
+    <div class="edit-box" style="left:calc(50% - {{left}}px); width: {{width}}px;">
+        <div class="header">Edit text</div>
+        {{#type}}
+        <input class="js-editing-textarea input" value="{{content}}"/>
+        <div class="note">Note: only one row is supported.</div>
+        {{/type}}
+        {{^type}}
+        <textarea class="js-editing-textarea textarea">{{content}}</textarea>
+        {{/type}}
+        <div class="wrap-btn">
+            <button type="button" class="js-cancel-editing btn btn-default">Cancel</button>
+            <button type="button" class="js-done-editing btn btn-blue" data-id="{{id}}">Save</button>
+        </div>
+    </div>
+  </div>
 </script>
 <%={{ }}=%>

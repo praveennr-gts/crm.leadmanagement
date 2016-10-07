@@ -1,5 +1,5 @@
 //flyer documents should have the resolution of 130.2 Pixels/In
-define(["uimanager", "api", "config", "mustache"], function (UIManager, api, config, Mustache) {
+define(["uimanager", "api", "config", "mustache", "ellipsis"], function (UIManager, api, config, Mustache) {
     var generateBrochure = {};
 
     generateBrochure.documentTypes = [{ Title: "Print Marketing", Subtitle: "Property Flyer, Brochure, Postcards" },
@@ -98,6 +98,8 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             edit: false,
             editTextButton: '<div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>',
             agentEditButton: '<div class="js-agent-editingarea brochure__editagentcover"><a class="brochure__editagentbutton"><i class="icon-user"></i></a></div>',
+            editTextOverlay: '<div class="js-text-overlay text-overlay"><span class="text-button"><i class="icon-pencil"></i></span></div>',
+            editAgentOverlay: '<div class="js-agent-overlay agent-overlay"><span class="agent-button"><i class="icon-user"></i></span></div>',
             flyerContent: { agentDetail: '', propertyDetail: '', multipleEdits: '' }, // multipleEdits will have inside an array which will be used to store the value of the edited text; structure [{id: 0, data: "data"},{id: 1, data: "data"}] 
             imgTemp: '',  //store current dragged image
             itemDescription: '',
@@ -112,7 +114,8 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             propertyDescription: '',
             regex: { htmlTagRemove: /<\/?[^>]+(>|$)/g, // used to remove all html tags the first time text is processed
                      brToLineBreak: /<br\s*[\/]?>/gi,  // used to replace br tags with line brakes each time the text is edited for the 2nd time ++
-                     lineBreakToBr: /\r\n|\r|\n/g },   // used to replace line brakes with br tags when the text is added back the html template
+                     lineBreakToBr: /\r\n|\r|\n/g,
+                     htmlTagExceptBr: /<(?!br\s*\/?)[^>]+>/g },   // used to replace line brakes with br tags when the text is added back the html template
             rotation: 0,
             steps: [{ value: "Select document type" }, { value: "Customize document" }, { value: "Print/Email document"}],
             selectedAgentLayout: 0,
@@ -292,6 +295,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         //load Mustache layouts
         //me.getLayouts(me.currentTemplateId);
         me.flyerContent.multipleEdits = '';
+        me.textEditorCollection.length = 0; //reset array
 
         //load template with AJAX
         $.getScript("/includes/js/templates/" + me.currentTemplateId + '.js')
@@ -367,12 +371,12 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
     };
 
     generateBrochure.wrap = function (element, pagination) {
-        //TODO:rdumitrescu improve this method
-        //we may need to handle the case when no image is available
         var me = this;
         var images = $(element).find('img');
         var count = images.length;
 
+        //TODO:rdumitrescu improve this method
+        //we may need to handle the case when no image is available
         images.load(function () {
             count--;
             if (!count) {
@@ -530,7 +534,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                 
                 //each section can use custom layouts defined in each template
                 var documentType = me.StepOne.selectedDocumentType;
-                if (me.template.version == 2) { 
+                if (Math.floor(me.template.version) == 2) { 
                     switch (element) {
                         case "header": 
                             me.template.changeHeaderLayout(layout, me);
@@ -681,16 +685,18 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                 html = '<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF"><tr><td>' + obj[0].outerHTML + '</td></tr></table>';
             } else {
                 //new type represents V2 of the generate brochure - loading content with the help of mustache templates
-                html = (me.template.version == 2) ? me.new_addData() : me.template.html;
+                html = (Math.floor(me.template.version) == 2) ? me.new_addData() : me.template.html;
             }
             // load custom fonts, if any available; add html structure
             $(el[x]).empty().append('<style>' + me.font(me.template.fonts) + '</style>' + html);
             //if the data needs to be handled in a different way call the addData method from the current template file
             var data = (me.agentDataCustom != '') ? me.agentDataCustom[0] : me.agentData;
             //add data for old type of templates
-            if(!me.edit && me.template.version != 2){ me.template.addData != undefined ? me.template.addData(me, data) : me.addData()};
+            if(!me.edit && Math.floor(me.template.version) != 2){ me.template.addData != undefined ? me.template.addData(me, data) : me.addData()};
             //we need to store each editable text and limit it before we start editing 
-            if (me.template.version == 2 || me.template.version == 1.2 || me.template.version == 1.3) me.newTextEditor(me.modal.find(".js-main-table:visible .js-new-edit"));
+            if (Math.floor(me.template.version) == 2 || me.template.version == 1.2 || me.template.version == 1.3) {
+                me.newTextEditor(me.modal.find(".js-main-table:visible .js-new-edit"));
+            };
             me.StepTwo.visited = true;
 
             if (me.edit) {
@@ -701,7 +707,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         };
 
         me.bindEditButtonEvent();
-        if(me.template.version == 2){
+        if(Math.floor(me.template.version) == 2){
             me.editAgentEditor();
         };
         me.addRemoveEditButtons();
@@ -716,6 +722,14 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         if (me.overrideTheme) me.useSpecificTheme(me.agentData.IdWebsite);
         //we use this to generate item description for order print
         me.itemDescription = me.modal.find(".js-select-type[active=true]").text().replace(/\s+/g, ' ').trim();
+        //add ellipsis to text fields
+        me.modal.find(".js-text-filtered").dotdotdot();
+        //add edit button to the ellipsed text
+        me.modal.find(".js-text-filtered").parent().append(me.editTextOverlay);
+        //bind click event 
+        me.modal.find(".js-text-container").on('click', function(){
+            me.textEllipsisEditor($(this));
+        });
     };
 
     generateBrochure.updateMenuSettings = function(element, layout, action){//e.g agent 1 content
@@ -938,12 +952,19 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
     generateBrochure.addRemoveEditButtons = function () {
         var me = this,
-            textEditingArea = me.modal.find(".js-button-edit");
+            textEditingArea = me.modal.find(".js-button-edit"),
+            textOverlay = me.modal.find(".js-text-overlay");
 
         if (me.Step.currentStep == 1 && textEditingArea.length == 0){
             me.modal.find(".js-edit-text:visible").append(me.editTextButton);
         } else {
             textEditingArea.remove();
+        };
+        //new
+        if (me.Step.currentStep == 1 && textOverlay.length == 0){
+            me.modal.find(".js-text-container:visible").append(me.edittextOverlay);
+        } else {
+            textOverlay.remove();
         };
     };
 
@@ -955,15 +976,15 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
     generateBrochure.addAgentEditButtons = function () {
         var me = this,
-            agentEditingArea = me.modal.find(".js-agent-editingarea");
+            agentEditingArea = me.modal.find(".js-agent-overlay");
         if (me.Step.currentStep == 1 && agentEditingArea.length == 0) {
-            me.modal.find(".js-edit-agent:visible").append(me.agentEditButton);
+            me.modal.find(".js-edit-agent:visible").append(me.editAgentOverlay);
         }
     };
 
     generateBrochure.removeAgentEditButtons = function () {
         var me = this,
-            agentEditingArea = me.modal.find(".js-agent-editingarea");
+            agentEditingArea = me.modal.find(".js-agent-overlay");
         if (me.Step.currentStep != 1) {
             agentEditingArea.remove();
         }
@@ -1156,6 +1177,112 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         }
     };
 
+    generateBrochure.textRemoveHTMLTags = function(text, type){ //this method was introduced once we added ellipsis for all text areas
+        var me = this;
+        
+        switch(type){
+            case 'property-description':
+                text = text.replace(me.regex.htmlTagExceptBr, "");
+            break;
+            case 'single-row':
+                text = text.replace(me.regex.htmlTagRemove, "");
+            break;
+            case 'bulleted-list':
+                /*text = source.replace(me.regex.brToLineBreak, "\n")
+                text = text.replace(/\•/g, '*');*/
+            break;
+        };
+
+        return text;
+    };
+
+    generateBrochure.textReplaceHTMLTags = function(text, type){
+        var me = this;
+        
+        switch(type){
+            case 'property-description':
+                text = text.replace(me.regex.brToLineBreak, "\n");
+            break;
+            case 'bulleted-list':
+                text = text.replace(me.regex.brToLineBreak, "\n")
+                text = text.replace(/\•/g, '*');
+            break;
+            case 'multiple-rows':
+                text = text.replace(me.regex.brToLineBreak, "\n");
+            break; 
+        };
+
+        return text;
+    };
+
+    generateBrochure.textAddHTMLTags = function(text, type){
+        var me = this;
+        
+        switch(type){
+            case 'property-description':
+                text = text.replace(me.regex.lineBreakToBr, "<br/>");
+            break;
+            case 'bulleted-list':
+                text = text.replace(me.regex.lineBreakToBr, "<br/>");
+                text = text.replace(/\*/g, '•');
+            break;
+            case 'multiple-rows':
+                text = text.replace(me.regex.lineBreakToBr, "<br/>");
+            break; 
+        };
+
+        return text;
+    };
+
+    generateBrochure.textEllipsisEditor = function (element) {
+        var me = this,
+            id = element.find(".js-text-filtered").data('id');
+
+        var closeWindow = function(){
+            me.modal.find(".js-editing-overlay").remove();
+        };
+
+        //find the clicked element in the collection
+        var object = me.getCollectionObject(id);
+
+        var html = Mustache.render($("#new-text-editing-box").html(), {
+            'id': id,
+            'content': me.textReplaceHTMLTags(object.text, object.type), 
+            'type': object.type == "single-row",
+            'left': 260,
+            'width': 520
+        });
+
+        //avoid having multiple boxes opened
+        if (typeof me.modal.find(".js-edit-box") != undefined) {
+            closeWindow();
+        };
+
+        //generate box content
+        me.modal.find(".js-modal-content").append(html);
+
+        //button events
+        me.modal.find(".js-cancel-editing").on('click', function () {
+            closeWindow();
+        });
+
+        me.modal.find(".js-done-editing").on('click', function () {
+            var textEdited = me.modal.find('.js-editing-textarea').val(),
+                id = $(this).data('id'),
+                html;
+
+            //me.textEditorCollection.push(object);
+            $.grep(me.textEditorCollection, function(object,i){
+                if (object.id == id){
+                    html = me.textEditorCollection[i].text = me.textAddHTMLTags(textEdited, me.textEditorCollection[i].type);
+                }
+            });
+
+            me.modal.find(".js-text-filtered[data-id='"+id+"']").html(html);
+            closeWindow();
+        });
+    };
+
     generateBrochure.textEditor = function (e, undefined, id) {
         var me = this,
             el = $(e.currentTarget),
@@ -1189,7 +1316,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
         var html = Mustache.render($('#text-editing-box').html(), {'content': content, 'type': $(e.currentTarget).parent().attr("type") == "single-row"});
         //avoid having multiple boxes opened
         if (typeof me.modal.find(".js-edit-box") != undefined) {
-            me.modal.find(".js-edit-box").remove();
+            me.removeEditBox();
         };
 
         //generate box content
@@ -1197,7 +1324,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
 
         //button events
         me.modal.find('.js-cancel-editing').on('click', function () {
-            $(".js-edit-box").remove();
+            me.removeEditBox();
         });
 
         me.modal.find('.js-done-editing').on('click', function () {
@@ -1230,8 +1357,13 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                     el.empty().html(content);
                 }
             };
-            me.modal.find(".js-edit-box").remove();
+            me.removeEditBox();
         });
+    };
+
+    generateBrochure.removeEditBox = function (){
+        var me = this;
+        me.modal.find(".js-edit-box").remove();
     };
 
     generateBrochure.occurrences = function (string, subString, allowOverlapping) {
@@ -1886,8 +2018,6 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             return '<div class="js-edit-text edit-text" data-type="text">' + text + '</div>'
         };
 
-        me.textEditorCollection.length = 0; //reset array
-
         if (me.edit){
             el.each(function() {
                 var el = $(this),
@@ -2001,7 +2131,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                 me.modal.find('.js-done-editing').on('click', function () {
                     var showShowingAgentText = (showRadioButton.is(":checked")) ? true : false;
                         selectedAgentData = (selectedAgentData == '') ? undefined : selectedAgentData;
-                    if (me.template.version == 2){
+                    if (Math.floor(me.template.version) == 2){
                         me.template.changeAgentLayout(me.selectedAgentLayout, me, false, "layout", selectedAgentData, id, showShowingAgentText);
                     } else {
                         me.template.changeAgentLayout(me.selectedAgentLayout, null, me, false, "layout", selectedAgentData, id, showShowingAgentText);
