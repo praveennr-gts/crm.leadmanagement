@@ -193,16 +193,33 @@
 <div class="box">
     <div class="box-header">
         <span class="title">Activity History</span>
+		 <ul class="box-toolbar clearfix" style="float:left">
+		 <li>
+			<select class="uniform" id="js-filter-activity" data-count="{{ActivityCount}}"><option value="all">All Activities</option>
+				{{#ActivityTypes}}
+				<option value="{{value}}">{{key}}</option>
+				{{/ActivityTypes}}
+				</select>
+			</li>
+        </ul>	
         <ul class="box-toolbar clearfix">
-            <li><span class="label label-green">{{ActivityCount}}</span></li>
+		<li><span class="label label-green">{{ActivityCount}}</span></li>
+			       
             <li class="toolbar-link"><input class='iButton-icons' name="showChart" type='checkbox' checked="true" /></li>
-        </ul>
+        </ul>		
     </div>
     <div class="box-content">
         <div id="leadChart"></div>
 
         <div id="activityHistory">
-            <table class="dataTable table-normal">
+			<!--div class="table-header clearfix">
+				<div  class="clearfix" style="width:150px;"><select class="uniform" ><option value="all">All Activities</option>
+				{{#ActivityTypes}}
+				<option value="{{value}}">{{key}}</option>
+				{{/ActivityTypes}}
+				</select></div>
+			</div-->
+            <table class="dataTable table-normal">			
                 {{#isMobile}}
                 <thead>
                     <tr>
@@ -219,7 +236,7 @@
                 </tfoot>
                 <tbody>
                     {{#ActivitiesFiltered}}
-                    <tr class="datarow">
+                    <tr class="datarow" data-type="{{Type}}">
                         <td><div>{{DisplayType}}</div></td>                                           
                         <td>
                             <div class="status">{{DateCreated}}{{#ValidationStatus}}<span class="label label-blue">{{ValidationStatus}}</span>{{/ValidationStatus}}</div>
@@ -233,7 +250,7 @@
                 {{^isMobile}}
                 <thead>
                     <tr>
-                        <th><div>Activity Type</div></th>                                           
+                        <th><div>Activity Type </div></th>                                           
                         <th width="146"><div>Date Created</div></th>
                         <th><div>Comments</div></th>
                         <th><div>Action</div></th>
@@ -248,7 +265,7 @@
                 </tfoot>
                 <tbody>
                     {{#ActivitiesFiltered}}
-                    <tr class="datarow">
+                    <tr class="datarow"  data-type="{{Type}}">
                         <td><div>{{DisplayType}}</div></td>                                           
                         <td><div class="status">{{DateCreated}}{{#ValidationStatus}}<span class="label label-blue">{{ValidationStatus}}</span>{{/ValidationStatus}}</div></td>
                         <td><div class="comments">{{#wrapped}}{{{Comments}}}{{/wrapped}}</div></td>

@@ -128,7 +128,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                 "click #btn_xcelerate": "xcelerateConnectShow",
                 "click #btn_associateListings": "associateListings",
                 "click #btn_routeLead": "routeLead",
-                "click #btn_requestLeadUpdate": "requestLeadUpdate"
+                "click #btn_requestLeadUpdate": "requestLeadUpdate",
+                "change #js-filter-activity": "filterActivityType"
             },
             requestLeadUpdate: function () {
                 var modal = UIManager.loadModal("modal-request-update", {}, { "Comments": "" }, function (formData, modalComplete) {
@@ -452,6 +453,20 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                 UIManager.navigateTo("ContactDetail", { id: idContact });
             },
 
+            filterActivityType: function (e) {
+                var ele = $(e.currentTarget);
+                if (ele.val() == "all") {
+                    $("#activityHistory table").find('tr.datarow').show();
+                    $("#activityHistory table").find('tr.datarow:gt(9)').hide();
+                    if (ele.data("count") > 10) {
+                        $("#showall").closest("tr").show();
+                    }
+                } else {
+                    $("#activityHistory table").find('tr.datarow').hide();
+                    $("#activityHistory table").find('tr.datarow[data-type=' + ele.val() + ']').show();
+                    $("#showall").closest("tr").hide();
+                }                
+            },
             toggleShowAll: function (e) {
                 var ele = $(e.currentTarget);
 
@@ -612,6 +627,17 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                                 result.ActivitiesFiltered = result.Activities.filter(function (item) {
                                     return item.Type != ActivityTypeEnum.STATUSCHANGED;
                                 });
+                                result.ActivityTypes = [];
+                                var flag = [];
+                                
+                                result.ActivitiesFiltered.forEach(function (act, ind) {
+                                    if (!flag[act.Type]) {
+                                        flag[act.Type] = true;
+                                        result.ActivityTypes.push({value:act.Type,key:act.Description})
+                                    }                                    
+                                });
+
+                                //console.log(result.ActivityTypes);
                                 result.ActivityCount = result.ActivitiesFiltered.length;
                                 result.ContactsCount = result.ChildContacts.length;
 
@@ -809,7 +835,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                                     console.log(result);
                                     var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: $.extend(result, { isRegisteredUser: isRegisteredUser, enableGTS: config.enableGTS, enableDripCampaign: config.enableDripCampaign }) });
                                     $("#dataLead").html(leadhtml).find(".tip").tooltip();
-
+                                    
                                     api.getViewCache("addon").addCustomLeadData(result);
 
                                     displayCampaingsFilters();
@@ -836,6 +862,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                                             } else {
                                                 $("#activityHistory").hide();
                                                 $("#leadChart").show();
+                                                $("#js-filter-activity").val("all");
+                                                $.uniform.update();
                                                 leadChart.drawChart();
                                             }
                                         }
@@ -848,8 +876,12 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                                     if (result.ActivitiesFiltered.length <= 10) {
                                         $("#showall").closest("tr").hide();
                                     }
+                                    
+                                    $("#activityHistory table").find('tr.datarow:gt(9)').hide(); //gt is jquery selector that counts from 0                                   
+                                    $(".uniform").uniform();
 
-                                    $("#activityHistory table").find('tr.datarow:gt(9)').hide(); //gt is jquery selector that counts from 0
+
+
                                     $("#leadCampaigns table").find(".tip").tooltip("destroy").tooltip();
 
 

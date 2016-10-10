@@ -7,6 +7,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public int Type { get; set; }
         public String DisplayType { get; set; }
+        public String Description { get; set; }
         public String ContactName { get; set; }
         public string IdAgent { get; set; }
         public string AgentName { get; set; }
@@ -15,6 +16,7 @@ namespace Gabriels.CRM.LeadManagement
         public string ValidationStatus { get; set; }
         public int IdCampaignEmail { get; set; }
         public int IdDripEmail { get; set; }
+
         private Contact Contact { get; set; }
        
 
@@ -29,6 +31,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             ContactName = (Contact != null && !String.IsNullOrEmpty(Contact.Name)) ? Contact.Name : "";
             DisplayType = "";
+            Description = "";
             this.IdAgent = Convert.ToString(Record["IdAgent"]);
             this.AgentName = ""; //we will lookup the agent name from the currLoginUserAgents session lookup
             this.DateCreated = Convert.ToString(Record["DateCreated"]);

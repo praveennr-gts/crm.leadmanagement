@@ -311,6 +311,7 @@ namespace LeadManagement.Includes.ajax
                                         act.DisplayType = String.Format("[{0}] {1} {2}", act.AgentName, activity.Description,(act.ContactName != "") ? " - " + act.ContactName : "" );
                                         
                                     }
+                                    act.Description = activity.Description;
                                 }
                                 lead.Activities = activities.ToArray();
 
