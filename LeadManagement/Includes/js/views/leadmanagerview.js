@@ -68,7 +68,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 }
 
                 var showUploadContact = !config.enableContactManager;
-                var data = $.extend({}, options, { showAllPortfolioUsers: showAllPortfolioUsers, showUploadContact: showUploadContact, showLeadRouting: showLeadRouting, showDownload: !config.allowAgentAccessBrokerContacts || api.getUserType() == "Broker" });
+                var data = $.extend({}, options, { showAllPortfolioUsers: showAllPortfolioUsers, showUploadContact: showUploadContact, showLeadRouting: showLeadRouting, showDownload: api.getViewCache("addon").showDownloadButton() });
                 this.$el.html(UIManager.getTemplate({ template: "leadmanager", data: data }));
                 UIManager.formatView(this);
 

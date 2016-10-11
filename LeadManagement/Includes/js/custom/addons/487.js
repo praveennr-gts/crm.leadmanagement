@@ -24,6 +24,9 @@
             $.uniform.update();
         }
     };
+    leadmanagerview.showDownloadButton = function () {
+        return false;
+    };
     leadmanagerview.loadCustomAdvancedSearch = function (leadsTableHeader, oTable) {
         api.getReferralAgents({}, function (response) {
             var countries = $.extend([], COUNTRIES);

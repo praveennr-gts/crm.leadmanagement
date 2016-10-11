@@ -18,7 +18,6 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                 return aData.DealSide;
             }
         },
-
         dashboardview: {
             init: function () {
             },
@@ -65,8 +64,11 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             }
         },
         leadmanagerview: {
-
+            
             init: function (options) {
+            },
+            showDownloadButton: function () {
+                return !config.allowAgentAccessBrokerContacts || api.getUserType() == "Broker";
             },
             filterLeadByFlag: function (leads) {
                 return leads;
@@ -194,7 +196,6 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                 return;
             }
         },
-
         listingdetailview: {
             init: function () {
                 api.setViewCache("curSymbol", "$");
