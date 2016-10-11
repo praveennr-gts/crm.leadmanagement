@@ -2,7 +2,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
     function (Mustache, UIManager, AddonManager, api, contactManager, mobile, config) {
         return Backbone.View.extend({
             el: "#mainContentView",
-
             initialize: function (options) {
 
                 var me = this;
@@ -32,6 +31,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 return this;
             },
 
+            //VIEW EVENTS
             events: {
                 "click #toolBar #btnAdd": "processLead",
                 "click #myLeads .activity": "processActivity",
@@ -47,7 +47,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 "change #btn_checkAll": "toggleCheckAll",
                 "click #reassign": "reassignMultipleLeads"
             },
-
+            //RENDER 
             renderBrowser: function (options) {
                 var showLeadRouting, showAllPortfolioUsers;
 
@@ -408,7 +408,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 var onResize = function () { UIManager.resizeTables(oTable, [4, 5, 6, 7]); };
                 $(window).bind("resize", onResize);
             },
-
             renderMobile: function (options) {
                 var data = $.extend({}, options, { showAllPortfolioUsers: false, showLeadRouting: false });
 
@@ -487,6 +486,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     }
                 });
             },
+
+            //FUNCTIONS
             convertContacts: function () {
                 var myTable = $("#myLeads table").DataTable();
 
@@ -652,7 +653,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 modal.modal("show");
 
             },
-
             setLeadRouting: function () {
                 api.getLeadRouting({ forcerefresh: true }, function (data) {
 
@@ -887,7 +887,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
 
                 });
             },
-
             loadPortfolioUsers: function (modal, offset) {
                 //TODO: need to pass pagination calculation and use it in template
                 api.getPortfolioUsers({ recordoffset: offset }, function (result) {
@@ -915,7 +914,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     }
                 });
             },
-
             showMyPortfolioUsers: function () {
                 var oTable = this.$("#myLeads table").DataTable();
                 var modal = UIManager.loadModal(
@@ -997,7 +995,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 modal.modal("show");
                 this.loadPortfolioUsers(modal, modal.pagination.reset());
             },
-
             leadsToCSV: function () {
                 var modal = UIManager.loadModal('modal-csv-format',
                     { "title": "Download Format",
@@ -1061,7 +1058,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 modal.modal("show");
 
             },
-
             loadSelect: function () {
                 var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span><i class="icon-magic"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
                 var leadStatus = api.getLeadStatus();
@@ -1073,7 +1069,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                
                 return dropDownHtml;
             },
-
             loadAgentSelect: function (usertype) {
 
                 var callback = function (result) {
@@ -1099,13 +1094,11 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     api.getAgents(callback);
                 }
             },
-
             loadContactTags: function () {
                 api.getTags(function (data) {
                     $("#myLeads .table-header").find("#contactTags > input").select2({ data: data, placeholder: "Select Tag" });
                 });
             },
-
             navigateToDetail: function (e) {
                 console.log($(e.currentTarget).attr("href"));
                 if (!$(e.currentTarget).attr("href")) {
@@ -1329,7 +1322,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 }
 
             },
-
             processLead: function () {
                 var callback = function (formData, response) {
                     if (response.Status) {
@@ -1393,7 +1385,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 $(".icheck").prop("checked", eleCheck.checked).trigger("change");
                 this.updateCount();
             },
-
             updateCount: function () {
                 if (api.getViewCache("selectedLeads").length > 0) {
                     $("#reassign").find(".disabled").removeClass("disabled");
