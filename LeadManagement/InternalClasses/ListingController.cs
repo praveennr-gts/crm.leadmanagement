@@ -1258,7 +1258,7 @@ namespace Gabriels.CRM.LeadManagement
             return -1;
             
         }
-        public static bool UpdatePropertyWebsite(int IdPropertyWebsite, int ProcessStatus, string ResponseLog = null, string WebsiteUrl = null, string DomainName=null, string UserName = null, string Password = null)
+        public static bool UpdatePropertyWebsite(int IdPropertyWebsite, int ProcessStatus, string ResponseLog = null, string WebsiteUrl = null, string DomainName=null, string UserName = null, string Password = null, string SiteSettings = null)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -1268,7 +1268,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@WebsiteUrl", WebsiteUrl),
                                                 new SqlParameter("@DedicatedDomain", DomainName),
                                                 new SqlParameter("@UserName", UserName),
-                                                new SqlParameter("@Password", Password)
+                                                new SqlParameter("@Password", Password),
+                                                new SqlParameter("@SiteSettings", SiteSettings)
                                             };
 
 

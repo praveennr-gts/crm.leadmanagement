@@ -228,6 +228,80 @@
             </div>
         </div>
     </script>
+	{{=<% %>=}}
+    <script type="text/mustache-template" id="chart-edit" class="js-template-section">
+        <div class="js-chart-section edit__section-container" style="display:none;">
+            <div class="edit__section--title">Chart Section</div>
+            <div class="clearfix">
+                <!--Gallery-->
+                <div class="edit__section--subsection edit__section--gallery">
+                    <div class="edit__section-subtitle"><span class="edit__section-icon gallery"></span>Charts</div>
+                    <ul class="js-tab-content js-image-container tab-content clearfix" active="true">
+                        <li class="dotted js-dotted">
+                            <i class="icon-plus-sign"></i>
+                            <div class="dotted-text">Upload chart</div>
+                        </li>
+                    </ul>
+                    <input class="js-select-image" name="file" type="file" accept="image/jpeg, image/gif, image/png, image/bmp" style="display:none"/>
+                </div>
+                <div class="image-container__advanced">
+                    <button class="btn btn-default js-advanced">Advanced...</button>
+                </div>
+                <div class="js-advanced-panel" style="display:none;">
+                    <!--Link-->
+                    <div class="edit__section--subsection">
+                        <div class="edit__section-subtitle"><span class="edit__section-icon link"></span>Link</div>
+                        <input class="js-href-image big-input" type="text" name="link" value="{{href}}"/>
+                    </div>
+                    <!--Size-->
+                    <div class="edit__section--subsection clearfix">
+                        <div class="edit__section--column">
+                            <div class="edit__section-subtitle"><span class="edit__section-icon width"></span>Width</div>
+                            <input class="js-image-size small-input" type="text" name="width" value="{{width}}"/>
+                        </div>
+                        <div class="edit__section--column">
+                            <div class="edit__section-subtitle"><span class="edit__section-icon height"></span>Height</div>
+                            <input class="js-image-size small-input" type="text" name="height" value="{{height}}"/>
+                        </div>
+                        <div class="edit__section--column">
+                            <div class="edit__section-subtitle"><span class="edit__section-icon padding"></span>Padding<i class="icon-info-sign js-edit-info" data-original-title="e.g. 14px 16px 20px 22px (top:14px, right:16px, bottom:20px, left:22px)"/></div>
+                            <input class="js-image-size small-input" type="text" name="padding" value="{{padding}}"/>
+                        </div>
+                    </div>
+                    <div class="edit__section--error js-edit-error"></div>
+                    <!--Background color-->
+                    <div class="edit__section--subsection">
+                        <div class="edit__section-subtitle"><span class="edit__section-icon background"></span>Background color</div>
+                        <input type="text" class="js-color-picker color-picker" name="background" value="{{color}}"/>
+                    </div>
+                </div>				
+            </div>
+        </div>
+		<div class="charts edit__section-container">
+			<div class="edit__section--title">Generate New Chart</div>
+				<div class="clearfix">
+					<div class="edit__section--subsection edit__section--gallery">
+					<div class="edit__section-subtitle"><span class="edit__section-icon gallery"></span>Select Chart Type</div>
+						<ul class="tab-content clearfix" active="true">
+						{{#charts}}
+							<li class="js-select-chart image-container" data-id="{{id}}" data-title="{{title}}">
+								<div class="thumb">
+									<div class="centered">
+										<img src="{{imgsource}}" >
+									</div>
+								</div>
+								<div class="image-container__wrap">
+									<div class="photo-name">
+										<div class="name js-name">{{title}}</div>
+									</div>
+								</div>
+							</li>
+						{{/charts}}
+						</ul>
+					</div>
+				</div>
+			</div>	
+    </script>
 
     <script type="text/mustache-template" id="image-new" class="js-template-section">
         <tr class="js-drop-item js-new-dropped" draggable="true">
@@ -244,6 +318,23 @@
             </td>
         </tr>
     </script>
+													
+    <script type="text/mustache-template" id="chart-new" class="js-template-section">
+        <tr class="js-drop-item js-new-dropped" draggable="true">
+            <td>
+                <div class="js-editable-section editable-section" type="chart">
+                    <table width="100%" border="0" cellpadding="0" cellspacing="0" align="center">
+                        <tr>
+                            <td>                               
+							    <a href="#"><img alt="" border="0" class="icon-bar-chart" width="600"></a>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </td>
+        </tr>
+    </script>
+
 <%={{ }}=%>
 
 {{=<% %>=}}

@@ -209,6 +209,19 @@
     <Content Include="Includes\icon\72x72.png" />
     <Content Include="Includes\images\32px.png" />
     <Content Include="Includes\images\40px.png" />
+    <Content Include="Includes\images\charts\c1.png" />
+    <Content Include="Includes\images\charts\c2.png" />
+    <Content Include="Includes\images\charts\c3.png" />
+    <Content Include="Includes\images\charts\c4.png" />
+    <Content Include="Includes\images\charts\c5.png" />
+    <Content Include="Includes\images\charts\c6.png" />
+    <Content Include="Includes\images\charts\c7.png" />
+    <Content Include="Includes\images\charts\c8.png" />
+    <Content Include="Includes\images\charts\down-circular-16.png" />
+    <Content Include="Includes\images\charts\down.png" />
+    <Content Include="Includes\images\charts\download-icon.png" />
+    <Content Include="Includes\images\charts\up-circular-16.png" />
+    <Content Include="Includes\images\charts\up.png" />
     <Content Include="Includes\images\controls.png" />
     <Content Include="Includes\images\crm-logo.png" />
     <Content Include="Includes\images\default-placeholder.png" />
@@ -656,6 +669,7 @@
     <Content Include="Includes\js\templates\components\234.txt" />
     <Content Include="Includes\js\templates\components\235.txt" />
     <Content Include="Includes\js\templates\components\236.txt" />
+    <Content Include="Includes\js\views\chartmanagerview.js" />
     <Content Include="Includes\js\views\rsvpdetailview.js" />
     <Content Include="Includes\js\views\rsvpmanagerview.js" />
     <Content Include="Includes\js\templates\000.js" />
@@ -819,6 +833,7 @@
     <Content Include="Includes\templates\bhhscontactdetail.txt" />
     <Content Include="Includes\templates\calendarmanager.txt" />
     <Content Include="Includes\templates\campaigndetail.txt" />
+    <Content Include="Includes\templates\chartmanager.txt" />
     <Content Include="Includes\templates\contactdetail.txt" />
     <Content Include="Includes\templates\campaignmanager.txt" />
     <Content Include="Includes\templates\credits.txt" />
@@ -890,9 +905,11 @@
     <Content Include="Includes\templates\modals\modal-add-event.txt" />
     <Content Include="Includes\templates\modals\modal-add-rsvpevent.txt" />
     <Content Include="Includes\templates\modals\modal-agent-blog.txt" />
+    <Content Include="Includes\templates\modals\modal-chart-details.txt" />
     <Content Include="Includes\templates\modals\modal-confirmation.txt" />
     <Content Include="Includes\templates\modals\modal-listing-support.txt" />
     <Content Include="Includes\templates\modals\modal-property-domain.txt" />
+    <Content Include="Includes\templates\modals\modal-propertywebsite-settings.txt" />
     <Content Include="Includes\templates\modals\modal-request-update.txt" />
     <Content Include="Includes\templates\modals\modal-route-lead.txt" />
     <Content Include="Includes\templates\modals\modal-template-lead.txt" />

@@ -284,6 +284,13 @@
              <span>Reports</span>
          </a>
      </li>
+	 <li>
+         <span class="glow"></span>
+         <a data-ref="chartmanager">
+             <i class="icon-bar-chart icon-2x"></i>
+             <span>Charts</span>
+         </a>
+     </li>
      <li>
          <span class="glow"></span>
          <a data-ref="workflowmanager">

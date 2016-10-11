@@ -21,6 +21,11 @@ define(['config'], function (config) {
     api.getViewCache = function (key) {
         return cache[key];
     };
+
+    api.getChartServiceUrl = function (id, appuser, action) {
+        return "http://deckerbullock-charting.crm.gabriels.net/" + id + "?IdAppUser=" + appuser + "&action=" + action;
+        //return "http://localhost:8080/" + id + "?IdAppUser=" + appuser + "&action=" + action;
+    }
     //---------------------------RSVP Events-------------------------------------------
     api.getRSVPEvents = function (formData, callback) {
         var params = $.extend({}, formData);
@@ -745,6 +750,10 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "GetPropertyWebsite", params, callback);
     };
+    api.updatePropertyWebsiteSettings = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listings.aspx", "UpdatePropertyWebsiteSettings", params, callback);
+    };
     api.createPropertyWebsite = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/utility.aspx", "CreatePropertyWebsite", params, callback);
@@ -1367,6 +1376,9 @@ define(['config'], function (config) {
     api.getIdUser = function () {
         return (userDetail) ? userDetail.IdUser : null;
     };
+    api.getIdAppUser = function () {
+        return (userDetail) ? userDetail.IdAppUser : null;
+    };
     api.getUserType = function () {
         return (userDetail) ? userDetail.UserType : null;
     };
@@ -1724,7 +1736,7 @@ define(['config'], function (config) {
     api.apiUpload = function (params, filedata, callback) {
         $.ajax({
             //url: 'UploadHandler.ashx?' + $.param(params),
-            url: 'http://localhost:9411/processZillowTechConnectNotification',
+            url: 'http://localhost:9411/processZillowTechConnectNotification', //'http://localhost:5050/save'
             type: 'POST',
             data: filedata,
             dataType: 'json',

@@ -1482,6 +1482,21 @@ define(["uimanager", "api", "config", "mustache", "ellipsis"], function (UIManag
         //this method handles both saving a new document and updating an old one
         var me = this;
 
+        /*var test = {
+            'itemDescription': me.itemDescription,
+            'pages': me.template.pdfsettings['page-count'],
+            'pdfsettings': me.template.pdfsettings,
+            'documentVersion': me.template.version,
+            'menu': JSON.stringify(me.template.menu),
+            'currentTemplateParams': me.currentTemplateParams ? JSON.stringify(me.currentTemplateParams) : false,
+            'agentScheme': me.agentScheme ? JSON.stringify(me.agentScheme) : false
+        };
+
+        api.apiUpload({}, { printorderdata: JSON.stringify(test)}, function (data) {
+            //TEST node service to quickly save/get and parse the saved json
+            console.log(data);
+        });*/
+
         var params = {
             'iddocumenttype': (me.StepOne.currentDocument == 0) ? 10 : 20, //0/10 flyer ,1/20 newsletter
             'iddocumenttemplate': me.currentTemplateId,
@@ -1497,6 +1512,7 @@ define(["uimanager", "api", "config", "mustache", "ellipsis"], function (UIManag
                 'agentScheme': me.agentScheme ? JSON.stringify(me.agentScheme) : false
             })
         };
+        
 
         var callback = function (data) {
             if (data.Status) {

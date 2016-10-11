@@ -148,6 +148,7 @@ namespace LeadManagement.Includes.ajax
                             {
                                 IdAccount = curLoginUser.IdAccount,
                                 IdUser = curLoginUser.IdUser,
+                                IdAppUser = curLoginUser.IdAppUser,
                                 UserType = Enum.GetName(typeof(UserType), curLoginUser.UserType),
                                 RecordType = Enum.GetName(typeof(RecordType), curLoginUser.RecordType),
                                 IdPermissionGroup = curLoginUser.IdPermissionGroup,

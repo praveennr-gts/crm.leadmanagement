@@ -156,7 +156,7 @@
                 "Subject": d.find("input[name='Subject']").val(),
                 IsShared: d.find("input[name='IsShared']").val()
             };
-            var html = d.find('iframe').contents().find('html body').html();
+            var html = d.find('iframe.js-iframe').contents().find('html body').html();
             generateTemplate.render(api.getViewCache("IdWebsite"), true, params, html);
         },
 

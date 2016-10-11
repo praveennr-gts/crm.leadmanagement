@@ -202,6 +202,10 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                 api.setViewCache("enableListingSupport", false);
 
             },
+            enablePropertySettings: function () {
+                return false;
+            },
+            showSiteSettingsModal: function (siteData) { return;},
             getColorArr: function () {
                 return [{ Key: "Direct Mail", Value: "#E8EEF1" }, { Key: "Website", Value: "#6BAED6" }, { Key: "Advertisement", Value: "#5198CB" }, { Key: "Property Flyer / Brochure", Value: "#A1D99B" }, { Key: "Open House", Value: "#4da944" }, { Key: "Miscellaneous", Value: "#d8efd6"}];
             },

@@ -12,6 +12,7 @@ namespace Gabriels.CRM.LeadManagement
         public String DedicatedDomain { get; set; }
         public string Username { get; set; }
         public string Password { get; set; }
+        public string SiteSettings { get; set; }
         public string ResponseLog { get; set; }
 
         
@@ -25,6 +26,8 @@ namespace Gabriels.CRM.LeadManagement
             Username = (Record.Table.Columns.Contains("Username")) ? Convert.ToString(Record["Username"]) : "";
             Password = (Record.Table.Columns.Contains("Password")) ? Convert.ToString(Record["Password"]) : "";
             ResponseLog = (Record.Table.Columns.Contains("ResponseLog")) ? Convert.ToString(Record["ResponseLog"]) : "";
+            SiteSettings = (Record.Table.Columns.Contains("SiteSettings")) ? Convert.ToString(Record["SiteSettings"]) : "";
+            SiteSettings = String.IsNullOrEmpty(SiteSettings) ? "[]" : SiteSettings;        
         }
         public PropertyWebsite(int Status, int IdWebsite = -1, string Url = null, string DomainName=null, string User = null, string Pwd = null, string Log = null)
         {
@@ -35,6 +38,7 @@ namespace Gabriels.CRM.LeadManagement
             Password = Pwd;
             ResponseLog = Log;
             DedicatedDomain = DomainName;
+            SiteSettings = "[]";
         }
     }
 

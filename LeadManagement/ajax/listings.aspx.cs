@@ -450,9 +450,22 @@ namespace LeadManagement.Includes.ajax
                         
                         break;
                     }
-                
-                
-                
+
+                case PageAction.UpdatePropertyWebsiteSettings:
+                    {
+                        //ListingTypeEnum = { ACTIVE: 1, EXPIRED: 2, POCKET: 3, OFFLINE:4 };
+                        
+                        string siteSettings = ActionParameters.GetString("siteSettings");
+                        int IdPropertyWebsite = ActionParameters.GetInt("IdPropertyWEbsite");
+                        int ProcessStatus = ActionParameters.GetInt("ProcessStatus");
+
+                        bool propertywebsitesettingsstatus = ListingController.UpdatePropertyWebsite(IdPropertyWebsite, ProcessStatus, SiteSettings: siteSettings);
+                            returnValue =
+                        LeadManagementHelper.Serialize(new ProcessActionResult {Status = propertywebsitesettingsstatus });                       
+
+                        break;
+                    }
+
                 #endregion
 
                 #region GetListingImperssions

@@ -55,9 +55,12 @@
 					<label>UserName:</label><span name="Username"></span> <br/>
                     <label>Password:</label><span name="Password"></span> <br/>   
                     </span>
+
+
                 </div>
             </div>
             <div class="modal-footer">
+				<button type="button" data-status="SITE" class="btn btn-blue btn-submit btn-settings" data-submittype="settings" style="float:left;">Settings</button>
                 <button type="button" class="btn btn-blue btn-submit btn-create" data-submittype="create">Create</button>
 				<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
             </div>

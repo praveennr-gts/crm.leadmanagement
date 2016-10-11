@@ -23,12 +23,21 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
     generateTemplate.themes = '';
     generateTemplate.themeType = '';
     generateTemplate.agentData = '';
+    generateTemplate.charts =   [{ id: 1, imgsource: "../Includes/images/charts/c1.png", title: "Market Snapshot" },
+            { id: 2, imgsource: "../Includes/images/charts/c2.png", title: "Sale Price – Single Bar" },
+            { id: 3, imgsource: "../Includes/images/charts/c3.png", title: "List Price vs. Sale Price" },
+            { id: 4, imgsource: "../Includes/images/charts/c4.png", title: "Number of Homes Sold" },
+            { id: 5, imgsource: "../Includes/images/charts/c5.png", title: "Number Listed Vs. Sold"},
+            { id: 6, imgsource: "../Includes/images/charts/c6.png", title: "Percent in Contract" },
+            { id: 7, imgsource: "../Includes/images/charts/c7.png", title: "Homes Sold by Area" },
+            { id: 8, imgsource: "../Includes/images/charts/c8.png", title: "Homes Sold by Price"}]
     generateTemplate.render = function (IdWebsite, edit, param, html) {
         var me = this, modal,
 
         setVariables = function () {
             api.setViewCache("generateTemplate", modal);
             api.setViewCache("tag", "template_studio");
+            api.setViewCache("edit", edit);
         };
 
         me.IdWebsite = IdWebsite;
@@ -44,7 +53,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             modal = UIManager.loadModal('modal-template', param);
             if (!modal.loaded) {
                 modal.find('.js-update-template').bind('click', function () {
-                    var iframe = modal.find('iframe').contents();
+                    var iframe = modal.find('.js-edit-zone').contents();
                     iframe.find('.js-no-content').remove();
                     api.setViewCache("iframe", iframe.find('.js-main').html());
                     //replace previous html
@@ -321,7 +330,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 html = Mustache.render($(template).html(), { link: '' });
                 break;
             default:
-                html = Mustache.render($(template).html(), {});
+                html = Mustache.render($(template).html(), {});                
         }
 
         //add new section and hide placeholder
@@ -399,7 +408,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         me.bindEditableEvents(api.getViewCache("iframe").find(".js-editable-section"));
 
         //back button event
-        modal.find(".js-back").on('click', function () {
+        modal.find(".js-back").off("click").on('click', function () {
             modal.find(".js-modal-content").attr("step", 2);
             //close any editing section
             modal.find(".js-cancel-edit").trigger('click');
@@ -471,6 +480,8 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         mainEl.on("click", ".js-edit-section", function () {
             if (!modal.find('.js-section-container').hasClass('visible')) {
                 var el = $(this).closest(mainEl);
+                console.log(el);
+
                 var type = el.attr("type");
                 //new is true when we just added the section and false when we are editing an existing one
                 var add = ($(this).attr('add') == 'true') ? true : false;
@@ -482,8 +493,9 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 el.addClass("active");
                 switch (type) {
                     case "image":
+                    case "chart":
                         me.editImage(el, add);
-                        break;
+                        break;                   
                     case "text":
                         me.editText(el, add);
                         break;
@@ -534,7 +546,62 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         var modal = api.getViewCache("generateTemplate");
         (open == true) ? modal.find(".js-section-container").addClass("visible") : modal.find(".js-section-container").removeClass("visible");
     };
+    generateTemplate.backToTemplate = function (cancel) {
+        var modal = api.getViewCache("generateTemplate");
+        modal.find(".js-cancel-edit").data("type", "");
+        modal.find(".js-save-edit").show();
+        //we need to append image or refresh?
+        modal.find(".js-template-wrapper").show();
+        modal.find(".js-edit-preview-wrapper").show();
+        modal.find(".js-chart-wrapper").empty();       
+        modal.find(".js-chart-title").empty();
 
+        if (!cancel)
+            $(".js-image-container").find("li").last().find(".js-select-photo").trigger("click");
+    };
+
+    generateTemplate.showChartUpload = function (id, title) {
+        var me = this;
+        var modal = api.getViewCache("generateTemplate");
+        var createEle = $.proxy(this.createEle, this);
+        var backToTemplate = $.proxy(this.backToTemplate, this);
+        var iframe = $("<iframe src='' width='100%' height='900px;' class='js-generate-chart'>");
+
+        modal.find(".js-chart-title").html(title);
+        modal.find(".js-chart-wrapper").empty().append(iframe.attr("src", api.getChartServiceUrl(id, api.getIdAppUser(), "Save And Insert Chart")));
+        modal.find(".js-cancel-edit").attr("data-type", "chartupload");
+        modal.find(".js-save-edit").hide();
+        
+
+        if (!api.getViewCache("bind")) {
+            UIManager.bindMessageEvents(10, function (message) {
+                if (message.status) {
+                    Growl.success({ title: message.title, text: message.text });
+                                      
+                    var eleImg = me.createEle(message, true);
+                    var imageContainer = $(".js-image-container");
+                    imageContainer.find("li").last().after(eleImg);
+
+                    imageContainer.find("li img").last().on("load", function () {
+                        imageContainer.find(".js-loader").remove();
+                    });
+                    //bind events after element has been created
+                    me.editImageEvents();
+                    window.setTimeout(backToTemplate, 1000);
+                   
+                } else {
+                    Growl.error({ title: message.title, text: message.text });
+                }
+            });
+            api.setViewCache("bind", true);
+        }
+        
+        modal.find(".js-template-wrapper").hide();
+        modal.find(".js-edit-preview-wrapper").hide();      
+        
+    }
+
+       
     generateTemplate.editImage = function (el, add, avoid) {
         var me = this,
             modal = api.getViewCache("generateTemplate"),
@@ -554,8 +621,16 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             'src': el.find('img').attr("src"),
             'color': el.find("td")[0].style.backgroundColor
         }
-
-        modal.find(".js-edit-placeholder").append(Mustache.render($("#image-edit").html(), me.imageSection));
+        var type = el.attr("type");
+        var templ = $("#image-edit");
+        var tag = api.getViewCache("tag");
+        var data = $.extend({}, me.imageSection, { charts : me.charts});
+        
+        if (type == "chart") {
+            templ = $("#chart-edit");
+            tag = "Charts";           
+        }
+        modal.find(".js-edit-placeholder").append(Mustache.render(templ.html(), data));
         modal.find(".js-edit-info").tooltip();
         modal.find(".js-color-picker").minicolors({
             control: 'hue',
@@ -565,7 +640,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         });
 
         var createEle = $.proxy(this.createEle, this);
-        api.getPublicFiles({ IdFileType: FileTypeEnum.MEDIA, tag: api.getViewCache("tag") }, function (response) {
+        api.getPublicFiles({ IdFileType: FileTypeEnum.MEDIA, tag: tag }, function (response) {
             if (response.Status) {
                 var result = response.Data.files;
                 var imgArr = '';
@@ -617,7 +692,8 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             me.generateImage(this, file);
         });
 
-        if (!avoid) me.cancelSaveEvents('image', iframe.find(".js-editable-section.active"), null, add);
+        //type is image or chart
+        if (!avoid) me.cancelSaveEvents(type, iframe.find(".js-editable-section.active"), null, add);
     };
 
     generateTemplate.editImageEvents = function () {
@@ -655,6 +731,17 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             modal.find(".js-advanced-panel").slideToggle("fast");
             $(this).hide();
         });
+
+        modal.find('.js-select-chart').off('click').on('click', function () {
+            //we should go to the next step here passing the title and the id
+
+            console.log($(this).data("id"));
+            console.log($(this).data("title"));
+            me.showChartUpload($(this).data("id"), $(this).data("title"));
+            //me.showUploadChartStepFour($(this).data("id"), $(this).data("title"));
+
+        });
+
     };
 
     generateTemplate.editText = function (mainEl, add, avoid) {
@@ -1017,21 +1104,32 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
 
     generateTemplate.cancelSaveEvents = function (type, el, html, add) {
         //add==true  when we add section; add==false when we edit section
+        console.log(type);
         var me = this,
             modal = api.getViewCache("generateTemplate"),
             cancel = modal.find(".js-cancel-edit"),
             table = el.find('img').closest("table"),
             save = modal.find(".js-save-edit"),
             htmlCopy = el.html();
-
+        var backToTemplate = $.proxy(this.backToTemplate, this);
         //cancel editing
-        cancel.on('click', function () {
-            if (add) {
+       
+        cancel.on('click', function (e) {
+            var chartUploadActive = ($(cancel).data("type") == "chartupload");
+            console.log("chartUploadActive = " + chartUploadActive);
+            if (chartUploadActive) {
+                $(this).data("type", "");
+                backToTemplate(true);
+                cancel.trigger("click");
+                return;
+            }          
+            if (add) {                
                 //remove new added section
                 el.closest('.js-drop-item').remove();
             } else {
                 switch (type) {
                     case "image":
+                    case "chart":
                         table.find('img').attr({
                             "width": me.imageSection.width,
                             "height": me.imageSection.height,
@@ -1039,7 +1137,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                         });
                         table.find('a').attr("href", me.imageSection.href);
                         table.find('td').css("padding", me.imageSection.padding);
-                        table.find('td').css("background-color", me.imageSection.color);
+                        table.find('td').css("background-color", me.imageSection.color);                                                  
                         break;
                     case "text":
                         el.html(html);
@@ -1061,31 +1159,40 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                         break;
                 };
             }
-            defuse();
-            me.fillEmpty();
+           
+                defuse();
+                me.fillEmpty();
+                 
+                     
+            
         });
 
         //save edit
-        save.on('click', function () {
-            switch (type) {
-                case "image":
-                case "image-text":
-                    table.find('a').attr("href", $(".js-href-image").val());
-                break;
-                case "listing":
-                    el.find(".js-listing:hidden").remove();
+        save.on('click', function (e) {         
+            
+                switch (type) {
+                    case "image":
+                    case "chart":
+                    case "image-text":
+                        table.find('a').attr("href", $(".js-href-image").val());
                     break;
-                case "media":
-                    me.saveMedia(el);
-                    break;
-                case "video":
-                    me.generateVideoPreview(el);
-                    break;
-            };
-            defuse();
+                    case "listing":
+                        el.find(".js-listing:hidden").remove();
+                        break;
+                    case "media":
+                        me.saveMedia(el);
+                        break;
+                    case "video":
+                        me.generateVideoPreview(el);
+                        break;                    
+
+                };
+                defuse();           
+           
         });
 
         //bind drag and drop events for the newly created element
+        
         me.bindSectionEvents(el.closest('.js-drop-item'));
 
         var defuse = function () {
@@ -1390,6 +1497,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 if (xmlHttpRequest.readyState == 4 && xmlHttpRequest.status == 200) {
                     try {
                         var message = JSON.parse(xmlHttpRequest.responseText);
+                        console.log(message);
                         if (message.status) {
                             var eleImg = me.createEle(message, true);
                             imageContainer.find("li").last().after(eleImg);

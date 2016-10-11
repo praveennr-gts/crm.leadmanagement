@@ -36,7 +36,164 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 api.setViewCache("colorArr", addon.getColorArr());
             });
         },
+        //RENDER
+        render: function (options) {
+            api.getViewCache("addon").init();
 
+            var listingType = ListingTypeEnum.ACTIVE;
+            api.setViewCache("idListing", options["id"]);
+
+            if (options["id"].indexOf("expired") > -1) {
+                listingType = ListingTypeEnum.EXPIRED;
+                api.setViewCache("idListing", options["id"].split("-expired")[0]);
+            } else if (options["id"].indexOf("pocket") > -1) {
+                listingType = ListingTypeEnum.POCKET;
+                api.setViewCache("idListing", options["id"].split("-pocket")[0]);
+            } else if (options["id"].indexOf("offline") > -1) {
+                listingType = ListingTypeEnum.OFFLINE;
+                api.setViewCache("offlinetype", "offline");
+                api.setViewCache("idListing", options["id"].split("-offline")[0]);
+            }
+            api.setViewCache("listingType", listingType);
+
+            var getListingImpressions = $.proxy(this.getListingImpressions, this);
+            var getListingImpressionsChart = $.proxy(this.getListingImpressionsChart, this);
+
+            api.getAgentContactInfo({}, function (response) {
+                if (response.Status) {
+                    //console.log(response.Data.agentContactInfo);
+                    api.setViewCache("agentContactInfo", response.Data.agentContactInfo);
+                }
+            });
+            var timeArr = ["12:00 AM", "12:30 AM", "1:00 AM", "1:30 AM", "2:00 AM", "2:30 AM", "3:00 AM", "3:30 AM", "4:00 AM", "4:30 AM", "5:00 AM", "5:30 AM", "6:00 AM", "6:30 AM", "7:00 AM", "7:30 AM", "8:00 AM", "8:30 AM", "9:00 AM", "9:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM", "12:00 PM", "12:30 PM", "1:00 PM", "1:30 PM", "2:00 PM", "2:30 PM", "3:00 PM", "3:30 PM", "4:00 PM", "4:30 PM", "5:00 PM", "5:30 PM", "6:00 PM", "6:30 PM", "7:00 PM", "7:30 PM", "8:00 PM", "8:30 PM", "9:00 PM", "9:30 PM", "10:00 PM", "10:30 PM", "11:00 PM", "11:30 PM"];
+
+            //console.log(options.enableListingEnhancement && api.getViewCache("listingType") == ListingTypeEnum.ACTIVE);
+            //(options.enableListingEnhancement && api.getViewCache("listingType") == ListingTypeEnum.ACTIVE)
+            this.$el.html(UIManager.getTemplate({
+                template: "listingdetail",
+                data: $.extend({}, {
+                    enableListingEnhancement: options.enableListingEnhancement,
+                    enableListingNotes: options.enableListingNotes,
+                    enableListingSupport: api.getViewCache("enableListingSupport"),
+                    enableShowings: options.enableShowings,
+                    generateBrochureButtonAndTitleName: api.getViewCache("addon").generateBrochureButtonAndTitleName != undefined ? api.getViewCache("addon").generateBrochureButtonAndTitleName : "Generate Brochure",
+                    listingType: api.getViewCache("listingType"), wrappedTypeDisplay: function () {
+                        return function (text, render) {
+                            var type = render(text);
+                            if (type == 1) {
+                                return "Listings";
+                            } else if (type == 2) {
+                                return "Expired Listings";
+                            } else if (type == 3) {
+                                return "Pocket Listings";
+                            } else if (type == 4) {
+                                return "Offline Listings";
+                            }
+                        };
+                    },
+                    wrappedDataRef: function () {
+                        return function (text, render) {
+                            var type = render(text);
+                            if (type == 1) {
+                                return "listingmanager";
+                            } else if (type == 2) {
+                                return "expiredlistingmanager";
+                            } else if (type == 3) {
+                                return "pocketlistingmanager";
+                            } else if (type == 4) {
+                                return "offlinelistingmanager";
+                            }
+                        };
+                    }
+
+                },
+                options)
+            }));
+            $("#btn_propertyWebsite").parent().hide();
+            $("#btn_propertyDomain").parent().hide();
+            $("#btn_editListing").parent().hide();
+            $("#btn_workflow").parent().hide();
+            $("#btn_listingSupport").parent().hide();
+
+            api.getViewCache("addon").overrideGenerateBrochureButtonTitle();
+
+            UIManager.formatView(this);
+
+            $("body").on("change", "#Start", function () {
+                var value = $(this).val();
+                var index = timeArr.indexOf(value);
+
+                $("#End option").removeAttr("disabled").removeAttr("selected");
+                for (var i = 0; i < index + 1; i++) {
+                    $("#End option").eq(i).attr("disabled", "disabled");
+                }
+                if (index == ($("#End option").length - 1)) $("#End option").eq(0).removeAttr('disabled').attr('selected', 'selected');
+                else $("#End option").eq(index + 1).attr('selected', 'selected');
+
+                $.uniform.update(".uniform");
+            });
+
+
+            $("body").on("mouseover", ".doc", function () {
+                $(this).find(".download").show();
+            }).on("mouseout", ".doc", function () {
+                $(this).find(".download").hide();
+            }).on("click", ".doc", function () {
+                var idlistingfile = $(this).data("id");
+                var isPasswordProtected = $(this).data("protected");
+                api.getViewCache("file").getFile(idlistingfile, isPasswordProtected);
+            });
+
+            $("body").on("click", ".btn-addDoc", function () {
+                api.getViewCache("file").showFileUpload();
+            });
+            $("body").on("click", ".deletemode", function () {
+
+                if ($(this).find("i").hasClass("icon-trash")) {
+                    $(this).find("i").removeClass("icon-trash").addClass("icon-remove");
+                    $.each($(".delete"), function (ind, ele) {
+                        $(ele).show();
+                    });
+
+                } else {
+                    $(this).find("i").removeClass("icon-remove").addClass("icon-trash");
+                    $.each($("body").find(".delete"), function (ind, ele) {
+                        $(ele).hide();
+                    });
+                }
+            });
+            $("body").on("click", ".delete", function () {
+                var idlistingfile = $(this).data("id");
+                api.getViewCache("file").deleteFile(idlistingfile, $(this).parent());
+
+            });
+
+            $("body").on("refresh.protectedUpload", function () {
+                api.getViewCache("file").getFiles();
+            });
+            $("body").on("click", ".chart-mode-option", function (e) {
+                var mode = $(this).data("value");
+                getListingImpressions(mode);
+            });
+
+            $("body").on("change", "#chartType", function () {
+                getListingImpressionsChart(document.getElementById('ImpressionsChart'));
+            });
+
+            $("body").on("listingsupport.requestListingSupportResult", function (e, data) {
+                if (data.Status) {
+                    Growl.success({ title: "Success Requesting Listing Support", text: "Listing Support Request has been sent!" });
+                    api.getViewCache("modal-listing-support").find('button.close').trigger('click');
+                } else {
+                    Growl.error({ title: "Listing Support Request Error", text: "Listing Support Request Error - Please contact ..." });
+                };
+            });
+            $("body").on("listingsupport.navigate", function (e, data) {
+                api.getViewCache("modal-listing-support").find('.js-modal-title').html(data.StepTitle);
+            });
+
+            return this;
+        },
         renderListingDetail: function () {
             var options = api.getViewCache("options");
             var getListingCalendarEvents = $.proxy(this.getListingCalendarEvents, this);
@@ -201,163 +358,8 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 }
             });
         },
-
-        render: function (options) {
-            api.getViewCache("addon").init();
-
-            var listingType = ListingTypeEnum.ACTIVE;
-            api.setViewCache("idListing", options["id"]);
-
-            if (options["id"].indexOf("expired") > -1) {
-                listingType = ListingTypeEnum.EXPIRED;
-                api.setViewCache("idListing", options["id"].split("-expired")[0]);
-            } else if (options["id"].indexOf("pocket") > -1) {
-                listingType = ListingTypeEnum.POCKET;
-                api.setViewCache("idListing", options["id"].split("-pocket")[0]);
-            } else if (options["id"].indexOf("offline") > -1) {
-                listingType = ListingTypeEnum.OFFLINE;
-                api.setViewCache("offlinetype", "offline");
-                api.setViewCache("idListing", options["id"].split("-offline")[0]);
-            }
-            api.setViewCache("listingType", listingType);
-
-            var getListingImpressions = $.proxy(this.getListingImpressions, this);
-            var getListingImpressionsChart = $.proxy(this.getListingImpressionsChart, this);
-
-            api.getAgentContactInfo({}, function (response) {
-                if (response.Status) {
-                    //console.log(response.Data.agentContactInfo);
-                    api.setViewCache("agentContactInfo", response.Data.agentContactInfo);
-                }
-            });
-            var timeArr = ["12:00 AM", "12:30 AM", "1:00 AM", "1:30 AM", "2:00 AM", "2:30 AM", "3:00 AM", "3:30 AM", "4:00 AM", "4:30 AM", "5:00 AM", "5:30 AM", "6:00 AM", "6:30 AM", "7:00 AM", "7:30 AM", "8:00 AM", "8:30 AM", "9:00 AM", "9:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM", "12:00 PM", "12:30 PM", "1:00 PM", "1:30 PM", "2:00 PM", "2:30 PM", "3:00 PM", "3:30 PM", "4:00 PM", "4:30 PM", "5:00 PM", "5:30 PM", "6:00 PM", "6:30 PM", "7:00 PM", "7:30 PM", "8:00 PM", "8:30 PM", "9:00 PM", "9:30 PM", "10:00 PM", "10:30 PM", "11:00 PM", "11:30 PM"];
-
-            //console.log(options.enableListingEnhancement && api.getViewCache("listingType") == ListingTypeEnum.ACTIVE);
-            //(options.enableListingEnhancement && api.getViewCache("listingType") == ListingTypeEnum.ACTIVE)
-            this.$el.html(UIManager.getTemplate({ template: "listingdetail",
-                data: $.extend({}, { enableListingEnhancement: options.enableListingEnhancement,
-                    enableListingNotes: options.enableListingNotes,
-                    enableListingSupport: api.getViewCache("enableListingSupport"),
-                    enableShowings: options.enableShowings,
-                    generateBrochureButtonAndTitleName: api.getViewCache("addon").generateBrochureButtonAndTitleName != undefined ? api.getViewCache("addon").generateBrochureButtonAndTitleName : "Generate Brochure",
-                    listingType: api.getViewCache("listingType"), wrappedTypeDisplay: function () {
-                        return function (text, render) {
-                            var type = render(text);
-                            if (type == 1) {
-                                return "Listings";
-                            } else if (type == 2) {
-                                return "Expired Listings";
-                            } else if (type == 3) {
-                                return "Pocket Listings";
-                            } else if (type == 4) {
-                                return "Offline Listings";
-                            }
-                        };
-                    },
-                    wrappedDataRef: function () {
-                        return function (text, render) {
-                            var type = render(text);
-                            if (type == 1) {
-                                return "listingmanager";
-                            } else if (type == 2) {
-                                return "expiredlistingmanager";
-                            } else if (type == 3) {
-                                return "pocketlistingmanager";
-                            } else if (type == 4) {
-                                return "offlinelistingmanager";
-                            }
-                        };
-                    }
-
-                },
-                options)
-            }));
-            $("#btn_propertyWebsite").parent().hide();
-            $("#btn_propertyDomain").parent().hide();
-            $("#btn_editListing").parent().hide();
-            $("#btn_workflow").parent().hide();
-            $("#btn_listingSupport").parent().hide();
-
-            api.getViewCache("addon").overrideGenerateBrochureButtonTitle();
-
-            UIManager.formatView(this);
-
-            $("body").on("change", "#Start", function () {
-                var value = $(this).val();
-                var index = timeArr.indexOf(value);
-
-                $("#End option").removeAttr("disabled").removeAttr("selected");
-                for (var i = 0; i < index + 1; i++) {
-                    $("#End option").eq(i).attr("disabled", "disabled");
-                }
-                if (index == ($("#End option").length - 1)) $("#End option").eq(0).removeAttr('disabled').attr('selected', 'selected');
-                else $("#End option").eq(index + 1).attr('selected', 'selected');
-
-                $.uniform.update(".uniform");
-            });
-
-
-            $("body").on("mouseover", ".doc", function () {
-                $(this).find(".download").show();
-            }).on("mouseout", ".doc", function () {
-                $(this).find(".download").hide();
-            }).on("click", ".doc", function () {
-                var idlistingfile = $(this).data("id");
-                var isPasswordProtected = $(this).data("protected");
-                api.getViewCache("file").getFile(idlistingfile, isPasswordProtected);
-            });
-
-            $("body").on("click", ".btn-addDoc", function () {
-                api.getViewCache("file").showFileUpload();
-            });
-            $("body").on("click", ".deletemode", function () {
-
-                if ($(this).find("i").hasClass("icon-trash")) {
-                    $(this).find("i").removeClass("icon-trash").addClass("icon-remove");
-                    $.each($(".delete"), function (ind, ele) {
-                        $(ele).show();
-                    });
-
-                } else {
-                    $(this).find("i").removeClass("icon-remove").addClass("icon-trash");
-                    $.each($("body").find(".delete"), function (ind, ele) {
-                        $(ele).hide();
-                    });
-                }
-            });
-            $("body").on("click", ".delete", function () {
-                var idlistingfile = $(this).data("id");
-                api.getViewCache("file").deleteFile(idlistingfile, $(this).parent());
-
-            });
-
-            $("body").on("refresh.protectedUpload", function () {
-                api.getViewCache("file").getFiles();
-            });
-            $("body").on("click", ".chart-mode-option", function (e) {
-                var mode = $(this).data("value");
-                getListingImpressions(mode);
-            });
-
-            $("body").on("change", "#chartType", function () {
-                getListingImpressionsChart(document.getElementById('ImpressionsChart'));
-            });
-
-            $("body").on("listingsupport.requestListingSupportResult", function (e, data) {
-                if (data.Status) {
-                    Growl.success({ title: "Success Requesting Listing Support", text: "Listing Support Request has been sent!" });
-                    api.getViewCache("modal-listing-support").find('button.close').trigger('click');
-                } else {
-                    Growl.error({ title: "Listing Support Request Error", text: "Listing Support Request Error - Please contact ..." });
-                };
-            });
-            $("body").on("listingsupport.navigate", function (e, data) {
-                api.getViewCache("modal-listing-support").find('.js-modal-title').html(data.StepTitle);
-            });
-
-            return this;
-        },
-
+       
+        //VEIW EVENTS
         events: {
             "click #btn_addShowing": "processShowing",
             "click #btn_addNote,.toolbar-link.notes": "processNote",
@@ -382,6 +384,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             "click #btn_listingSupport": "showListingSupportManager"
 
         },
+
         showListingSupportManager: function () {
             //maybe we have full screen modal like UIManager.loadFullScreenModal or something ? 
             var modal = api.getViewCache("modal-listing-support");
@@ -1247,7 +1250,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 getSellersReportChart(printSellersWindow);
             });
         },
-         getSellersReportChart: function (printWindow) {
+        getSellersReportChart: function (printWindow) {
             var type = $("#chartType").val();
             var chartData = api.getViewCache(type);
 
@@ -1351,6 +1354,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 buttonLabel = ["Order", null];
 
             var showSiteStatusSection = function (siteData, message) {
+                modal.find("[data-status='SITE']").hide();
                 modal.find(".website-status").each(function () {
                     $(this).hide();
                 });
@@ -1380,9 +1384,6 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                         {
 
                             var websiteUrl = modal.find("a[name='WebsiteUrl']").first();
-
-
-
                             if (siteData.DedicatedDomain) {
                                 websiteUrl.attr("href", "http://" + siteData.DedicatedDomain);
                                 websiteUrl.text(siteData.DedicatedDomain);
@@ -1408,7 +1409,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                                 modal.find("#jsLogin").hide();
                             }
 
-                            modal.find("div[data-status='SITE']").show();
+                            modal.find("[data-status='SITE']").show();
 
                             if (buttonLabel[1]) {
                                 modal.find(".btn-create").show();
@@ -1441,7 +1442,15 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 }
                 modal = UIManager.loadModal(
                          modalName,
-                         $.extend({}, { themes: themes, enableThemes: enableThemes, title: modalTitle, IdListing: idListing, DisplayAddress: dispAddress, DomainName: domainSuggested }, siteData),
+                         $.extend({}, {
+                             themes: themes,
+                             enableThemes: enableThemes,
+                             title: modalTitle,
+                             IdListing: idListing,
+                             DisplayAddress: dispAddress,
+                             DomainName: domainSuggested,
+                             enableSettings:api.getViewCache("addon").enablePropertySettings()
+                         }, siteData),
                          {},
                          function (formData, modalComplete) {
                              showSiteStatusSection({ ProcessStatus: 0 });
@@ -1455,9 +1464,15 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                                      showSiteStatusSection(data.Data.propertyWebsite, data.Data.Message);
                                  });
                              } else {
-                                 api.createPropertyWebsite(params, function (data) {
-                                     showSiteStatusSection(data.Data.propertyWebsite, data.Data.Message);
-                                 });
+                                 if (api.getViewCache("addon").enablePropertySettings() && formData.submittype == "settings") {
+                                     modal.modal("hide");
+                                     api.getViewCache("addon").showSiteSettingsModal(idListing);
+                                 } else {
+                                     api.createPropertyWebsite(params, function (data) {
+                                         showSiteStatusSection(data.Data.propertyWebsite, data.Data.Message);
+                                     });
+                                 }
+                                 
                              }
 
                          });
@@ -1526,11 +1541,12 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                         modal.find(".btn-check-availability").show();
                     }
 
+                    // property settings - mini CRM
+                   
                 }
                 modal.modal("show");
             });
         },
-
         processShowing: function () {
             showingManager.showAddShowing();
         },
@@ -1545,11 +1561,9 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             var id = $(e.currentTarget).data("id");
             showingManager.editShowing(id);
         },
-
         editInstruct: function () {
             showingManager.editInstruct();
         },
-
         addDeal: function () {
             dealManager.addDeal({ Channel: api.getViewCache("channel"), DisplayAddress: api.getViewCache("addressDisplay"),
                 IdListing: api.getViewCache("idListing"),
@@ -1558,13 +1572,11 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 source: "listingdetailview"
             });
         },
-
         printShowings: function () {
             var content = showingManager.printShowings(api.getViewCache("addressDisplay"), window.document.domain);
             var printShowingWindow = window.open("", 'printShowing', "width=850, height=750, scrollbars=yes");
             printShowingWindow.document.write(content);
         },
-
         getDocumentData: function (e) {
             var id = $(e.currentTarget).data("id"), obj;
             obj = void 0 != id ? api.getViewCache("listingDocuments").filter(function (i) {
@@ -1572,7 +1584,6 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             })[0] : void 0;
             return obj;
         },
-
         generateBrochure: function (e) {
             this.appendRecordLookup();
             var documentData = $.proxy(this.getDocumentData, this);
@@ -1585,7 +1596,6 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 documentData(e));
             return false;
         },
-
         orderPrints: function (e) {
             this.appendRecordLookup();
             var documentData = $.proxy(this.getDocumentData, this);

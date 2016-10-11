@@ -178,7 +178,7 @@
         MoveEmailTemplateGroup,
         GetAgentContactInfo,
         GetPropertyWebsite,
-
+        UpdatePropertyWebsiteSettings,
         CreatePropertyWebsite,
 
         PreviewGeneratedTemplate,

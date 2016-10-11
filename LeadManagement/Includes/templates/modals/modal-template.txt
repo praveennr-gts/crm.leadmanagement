@@ -112,17 +112,20 @@
                     </div>
                 </div>
 
-                <div class="step-three js-step-three">
+                <div class="step-three js-step-three">					
                     <div class="themes-wrapper">
-                        <div class="edit-preview-wrapper">
+                        <div class="edit-preview-wrapper js-edit-preview-wrapper">
                             <a class="js-template-state" active="true" state="edit">Edit</a>
                             <span>|</span>
                             <a class="js-template-state" state="preview">Preview</a>
                         </div>
-                        <div class="template-wrapper">
-                            <iframe frameborder="0" class="js-edit-zone" style="height: 100%; width: 100%;"></iframe>
+						<div class="chart-title-wrapper js-chart-title"></div>		
+                        <div class="template-wrapper js-template-wrapper">
+                            <iframe frameborder="0" class="js-edit-zone" style="height: 100%; width: 100%;"></iframe>							
                         </div>
+						<div class="js-chart-wrapper"></div>																	
                     </div>
+					
                     <div class="preview-panel aside">
                         <div class="edit-section js-section-container">
                             <div class="edit-section__main js-edit-placeholder"></div>
@@ -180,6 +183,19 @@
                                             </div>
                                         </div>
                                         <div class="drag-add__text">Image</div>
+                                    </li>
+									<li class="js-drag-add drag-add__container" draggable="true" type="chart-new">
+                                        <div class="drag-add">
+                                            <div>
+                                                <div class="fig-col fig-col-1">
+												 <i class="icon-bar-chart" style="
+                                                        color: #BBBBBB;
+                                                        font-size: 57px;
+                                                    "></i>                                                  
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="drag-add__text">Chart</div>
                                     </li>
                                     <li class="js-drag-add drag-add__container" draggable="true" type="text-new">
                                         <div class="drag-add">
@@ -268,7 +284,10 @@
                             <a class="next btn-submit js-update-template" data-dismiss="modal" title="Save"></a>
                         </div>
                     </div>
-                </div>
+                
+				</div>
+				
+				
             </div>
         </div>
     </div>
