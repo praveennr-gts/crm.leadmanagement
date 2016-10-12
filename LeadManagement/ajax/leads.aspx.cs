@@ -252,10 +252,10 @@ namespace LeadManagement.Includes.ajax
                                     if (lead.SavedListings.Length > 0)
                                     {
                                         List<SavedEntry> viewedListings =
-                                            lead.SavedListings.Where(l => l.IsSaved).ToList();
+                                            lead.SavedListings.Where(l => !l.IsSaved).ToList();
 
                                        List<string> savedIds =
-                                            lead.SavedListings.Where(l => !l.IsSaved).Select(l => l.IdListing).ToList();
+                                            lead.SavedListings.Where(l => l.IsSaved).Select(l => l.IdListing).ToList();
 
 
                                         string ids = String.Join(",", (from s in viewedListings where !savedIds.Contains(s.IdListing) select s.IdListing).ToArray());
