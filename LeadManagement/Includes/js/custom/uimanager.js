@@ -82,6 +82,7 @@
             "pocketlistingdetailview": "Listing Detail",
             "pocketlistingmanagerview": "Listing Manager",
             "reportmanagerview": "Report Manager",
+            "chartmanagerview": "Chart Manager",
             "serviceproviderdetailview": "Service Provider Detail",
             "serviceprovidermanagerview": "Service Provider Manager",
             "signupview": "Sign Up",
