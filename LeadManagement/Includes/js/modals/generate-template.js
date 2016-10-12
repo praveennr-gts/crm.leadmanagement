@@ -126,6 +126,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                         me.themes.filter(function (o) { //filter themes based on privateGroup, privateID; we have themes that are available only for privateIDs
                             (o.privateGroup == p || o.privateID == IdWebsite || void 0 == o.privateID && void 0 == o.privateGroup) && t.push(o);
                         });
+                        console.log(me.themes);
                         modal.find(".js-themes-placeholder").replaceWith(Mustache.render($('.js-theme-thumbnail').html(), { "themes": t })),
                         me.settings.name = n.val(),
                         me.chooseTheme();
