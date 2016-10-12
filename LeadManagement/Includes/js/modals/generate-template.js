@@ -143,9 +143,31 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
 
         //limit access to template studio
         if (me.access) modal.find(".js-not-show").removeClass("hide");
+        
         modal.modal("show");
+        //lets hide the sections from Content right panel that are custom to the different website
+        me.privateContentSections();
     };
+    generateTemplate.privateContentSections = function () {
+        var me = this,
+        modal = api.getViewCache("generateTemplate");
+        el = modal.find(".js-content-widget > li");
 
+        $.each(el, function (ind, o) {
+            var privateId = $(this).attr("private"),
+                privateIdsArray = [];
+
+            (privateId != undefined && privateId.indexOf(",") > -1) ? privateIdsArray = privateId.split(",") : privateIdsArray.push(privateId);
+            
+            for (var i = 0; i < privateIdsArray.length; i++) {
+                console.log(privateIdsArray[i] != undefined && !(privateIdsArray.indexOf(me.IdWebsite.toString())>-1));
+                if (privateIdsArray[i] != undefined && !(privateIdsArray.indexOf(me.IdWebsite.toString())>-1)) 
+                {
+                   $(o).hide();
+                }
+            }
+        });
+    };
     generateTemplate.jumpToStep = function (html) {
         //jump to 3rd step
         var me = this;

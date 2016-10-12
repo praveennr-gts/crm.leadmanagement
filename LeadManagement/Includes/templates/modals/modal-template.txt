@@ -141,7 +141,7 @@
                             <header>Content</header>
                             <section>
                                 <div class="disclaimer">Drag and drop content into the template</div>
-                                <ul class="clearfix">
+                                <ul class="clearfix js-content-widget">
                                     <li class="js-drag-add drag-add__container" draggable="true" type="multiple-listings-new">
                                         <div class="drag-add">
                                             <div>
@@ -184,7 +184,7 @@
                                         </div>
                                         <div class="drag-add__text">Image</div>
                                     </li>
-									<li class="js-drag-add drag-add__container" draggable="true" type="chart-new">
+									<li class="js-drag-add drag-add__container" draggable="true" type="chart-new" private="288">
                                         <div class="drag-add">
                                             <div>
                                                 <div class="fig-col fig-col-1">
