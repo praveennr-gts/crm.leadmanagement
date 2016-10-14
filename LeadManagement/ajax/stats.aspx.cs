@@ -82,6 +82,30 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+                #region AEConfiguration
+                case PageAction.AEConfiguration:
+                    {
+                        List<AEProject> aeconfig = curLoginUser.GetAEProjectConfig();
+                        var result = aeconfig.GroupBy(p => p.GroupName,
+                                p => new { Key = p.Name, Value = p.IDAEProject },
+                                (key, g) => new {
+                                    group = key,
+                                    type = g.ToList()
+                                }
+                               );
+                        actionResult = new ProcessActionResult { Status = true, Data = new { config = result } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                #endregion
+                #region AppendAEProjectLog
+                case PageAction.AppendAEProjectLog:
+                    {
+                        actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                #endregion
                 #region GetLeadStatusCount
                 case PageAction.GetLeadStatusCount:
                     {

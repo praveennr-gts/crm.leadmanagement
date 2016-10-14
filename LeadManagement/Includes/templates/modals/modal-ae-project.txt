@@ -1,0 +1,195 @@
+﻿<div class="modal fade" data-title="Log AE Project">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h6 class="modal-title">AE Project</h6>
+            </div>
+
+            <div class="modal-body">
+                <form id="projectDetails" class="fill-up">
+				    <div class="row">
+                         <div class="col-lg-6">
+                            <div class="form-group">
+                                <label id="js-project-id-label" data-prompt-position="topRight">AE Project Type:</label>
+                                <select class="uniform js-project-id" name="IdAEProject" data-prompt-position="topLeft">
+                                    <option value="">--Select AE Project Type--</option>
+                                    {{#config}}
+                                    <optgroup label="{{group}}">
+                                        {{#type}}
+                                        <option value="{{Value}}">
+                                            {{Key}}
+                                        </option>
+                                        {{/type}}
+                                    </optgroup>
+                                    {{/config}}                                    
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-lg-6 js-ad-category">
+                            <div class="form-group">
+                                <label>Advertising Categories:</label>
+                                <select class="uniform" name="Category">
+                                    <option value="">--Select Advertising Category--</option>
+                                    {{#category}}
+                                    <option value="{{Key}}">
+                                        {{Value}}
+                                    </option>
+                                    {{/category}}
+                                </select>
+                            </div>
+                        </div>              
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="form-group">
+                                <label id="js-project-description-label" data-prompt-position="topRight">Project Description:</label>
+                                <input type="text" name="Description" />
+                            </div>
+                        </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label>Agent:</label>
+                                    <select class="chzn-select" name="IdAgents">
+                                        {{#agents}}
+                                        <option value="{{Key}}">
+                                            {{Value}}
+                                        </option>
+                                        {{/agents}}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label>Interaction Via:</label>
+                                    <select class="uniform" name="InteractionVia">
+                                        <option value="">None</option>
+                                        <option value="Phone">Phone</option>
+                                        <option value="Email">Email</option>
+                                        <option value="In Person">In Person</option>
+                                    </select>
+                                </div>
+                            </div>     
+                        </div>
+                        <!--description and time section-->
+                        <div class="row">
+                           <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label id="js-project-timespent-label" data-prompt-position="topRight">Time Spent: (min)</label>
+                                    <input type="text" name="TimeSpent" />
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label>Value/Cost: ($)</label>
+                                    <input type="text" name="ProjectValue" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!--listing and new listing section-->
+                        <div class="row current-listing">
+                            <div class="col-lg-12">
+                                <label>Listing:</label>
+                                <div class="row">
+                                    <div class="col-sm-8">
+                                        <div class="form-group">
+                                            <input type="text" name="address" class="address addrgroup" />
+                                            <input type="hidden" name="IdListing" />
+                                            <input type="hidden" name="PropertyThumbnail" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <div class="form-group">
+                                            <button class="btn btn-blue btn-search">Search</button>
+                                            <label style="padding:0 5px">or</label>
+                                            <button class="btn btn-blue btn-new"><i class="icon-plus"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row search-listing">
+                            <div class="col-lg-12">
+                                <div class="form-group">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row add-listing">
+                            <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label>Address:</label>
+                                    <input type="text" name="DisplayAddress" class="addrgroup validate[groupRequired[addrgroup]]" data-prompt-position="topLeft" />
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label>Channel:</label>
+                                    <select name="Channel" class="uniform">
+                                        <option value="sales">Sales</option>
+                                        <option value="rentals">Rentals</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label>Listing Price: ($)</label>
+                                    <input type="text" name="ListingPrice" class="validate[required] formatMoney" data-prompt-position="topLeft" />
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label>MLS ID:</label>
+                                    <input type="text" name="MLSId" class="validate[required]" data-prompt-position="topLeft" />
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <!--end listing and new listing section-->
+
+                        <!--lead section - commented for now-->
+                        <!--div class="row">
+            <div class="col-lg-6">
+                <div class="form-group">
+                    <label>Lead:</label>
+                    <input type="hidden" name="idlead"/>
+                    <input type="text" class="autocomplete-lead" value="" name="leadName" allowdefault="false" placeholder = "Type at least 3 letters to lookup lead" style="width: 87%;"></input><span id="loader" />
+                    <div id="suggestBox"></div>
+                    <div id="empty-message"></div>
+                </div>
+            </div>
+        </div-->
+                        <!--end lead section-->
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="form-group">
+                                <label id="rating-label" data-prompt-position="topRight">Rate:</label>
+                                <input data-sid="rating" id="rating-input" type="number" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="divider"><span></span></div>
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="form-group">
+                                <label>Comments:</label>
+                                <textarea data-sid="comments" id="comments" ></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+</form>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-default" data-dismiss="modal">Cancel</button>
+                <button class="btn btn-blue btn-submit">Log Project</button>
+            </div>
+        </div>
+    </div>
+</div>

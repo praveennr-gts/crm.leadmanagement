@@ -113,7 +113,7 @@
         if (!modal.loaded) {
             modal.on("click.addMode", ".btn-add", function () {
             });
-            var el = $('#rating-input');
+            var el = modal.find('#rating-input');
             el.rating({
                 min: 0,
                 max: 5,

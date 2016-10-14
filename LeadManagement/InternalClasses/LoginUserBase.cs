@@ -489,8 +489,28 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Methods
+        public List<AEProject> GetAEProjectConfig() {
 
-        
+            List<AEProject> config = new List<AEProject>();
+            SqlParameter[] parameters = new SqlParameter[]{};
+            try
+            {
+                DataSet configurationData = DbHelperSQL.RunProcedure("usp_Configuration_KuperSIR_AEProject", parameters, "agents");
+                if (configurationData != null && configurationData.Tables.Count >0 && configurationData.Tables[0].Rows.Count>0)
+                {
+                    config.AddRange(from DataRow record in configurationData.Tables[0].Rows select new AEProject(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException("usp_Configuration_KuperSIR_AEProject  {0} Error ", ex));
+
+            }
+            return config;          
+        }
+
         public bool ForwardLead(int IdLead, string Email)
         {
            return LeadController.ForwardLead(IdLead, Email, this.Token);
@@ -1343,6 +1363,27 @@ namespace Gabriels.CRM.LeadManagement
 
                 switch (Action)
                 {
+
+
+                    #region AppendAEProjectLog
+                    case PageAction.AppendAEProjectLog:
+
+                        bool appended = AEProjectController.AppendAEProjectLog(Parameters.GetInt("IdAEProject"),
+                                                                                Parameters.GetString("Description"),
+                                                                                Parameters.GetInt("TimeSpent"),
+                                                                                Parameters.GetString("InteractionVia"),
+                                                                                Parameters.GetInt("IdAEProject"),
+                                                                                Parameters.GetString("Category"),
+                                                                                Parameters.GetString("IdAgents"),
+                                                                                Parameters.GetString("IdListing"),
+                                                                                Parameters.GetInt("Rating"),
+                                                                                Parameters.GetString("Comments"));
+                        return new ProcessActionResult
+                        {
+                            Status = appended,
+                            Message = (appended) ? "AE Project Log Success" : "Error logging AE Project"
+                        };
+                    #endregion
                     #region Create RsvpEvent
                     case PageAction.CreateRsvpEvent :
                         int idRsvpEvent = CalendarController.AddRsvpEvent(IdAccountGroup,

@@ -629,6 +629,7 @@
     <Content Include="Includes\js\libs\search-listings.js" />
     <Content Include="Includes\js\libs\star-rating.min.js" />
     <Content Include="Includes\js\libs\zabuto_calendar.min.js" />
+    <Content Include="Includes\js\modals\aeproject-manager.js" />
     <Content Include="Includes\js\modals\calendar-manager.js" />
     <Content Include="Includes\js\modals\chartwidget-manager.js" />
     <Content Include="Includes\js\modals\contact-manager.js" />
@@ -852,6 +853,7 @@
     <Content Include="Includes\templates\custom\master\333.txt" />
     <Content Include="Includes\templates\custom\master\352.txt" />
     <Content Include="Includes\templates\custom\master\434.txt" />
+    <Content Include="Includes\templates\custom\master\452.txt" />
     <Content Include="Includes\templates\custom\master\479.txt" />
     <Content Include="Includes\templates\custom\master\483.txt" />
     <Content Include="Includes\templates\custom\master\503.txt" />
@@ -904,6 +906,7 @@
     <Content Include="Includes\templates\modals\modal-add-drip.txt" />
     <Content Include="Includes\templates\modals\modal-add-event.txt" />
     <Content Include="Includes\templates\modals\modal-add-rsvpevent.txt" />
+    <Content Include="Includes\templates\modals\modal-ae-project.txt" />
     <Content Include="Includes\templates\modals\modal-agent-blog.txt" />
     <Content Include="Includes\templates\modals\modal-chart-details.txt" />
     <Content Include="Includes\templates\modals\modal-confirmation.txt" />
@@ -1205,6 +1208,7 @@
       <DependentUpon>docusign.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="InternalClasses\AEProject.cs" />
     <Compile Include="SamlRequestHandler.cs" />
     <Compile Include="Impersonate.aspx.cs">
       <DependentUpon>Impersonate.aspx</DependentUpon>

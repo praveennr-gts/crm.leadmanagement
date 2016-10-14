@@ -7,7 +7,7 @@ define(['config'], function (config) {
     var api = {};
     var userDetail = null;
     var cache = {};
-
+    
 
     //these methods are used to cache view level variables that will be cleared when user navigates to a different view/page
     api.setViewCache = function (key, value) {
@@ -338,7 +338,27 @@ define(['config'], function (config) {
         apiRequest("/ajax/leads.aspx", "LeadLookup", params, callback, false, spinnerTarget, spinnerEle);
     };
     //---------------------------END LEADS---------------------------------------------------
+    //---------------------------AE Project Config-------------------------------------------
 
+    api.getAEProjectConfig = function (callback) {
+        if (api.getViewCache("aeproject_config")) {
+            callback(api.getViewCache("ae_project_configs"));
+        }
+        else {
+            apiRequest("/ajax/stats.aspx", "AEConfiguration", {}, function (response) {
+                if (response.Status) {
+                    var data = response.Data.config;                    
+                    api.setViewCache("aeproject_config", data);
+                    callback(data);
+                }
+            });
+        }
+    };
+    api.appendAEProjectLog = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/stats.aspx", "AppendAEProjectLog", params, callback);
+    };
+    //---------------------------End AE Project Config---------------------------------------
     //---------------------------CONTACTS----------------------------------------------------
     api.getTags = function (callback) {
         if (api.getViewCache("tags")) {

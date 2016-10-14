@@ -113,6 +113,7 @@ namespace Gabriels.CRM.LeadManagement
         List<KeyValuePair<string, int>> GetCustomerAllStatus();
         List<GTSCustomerLaunchStatus> GetCustomerStatusById(int IdLead);
         List<Listing> GetListingsByIds(string Ids);
+        List<AEProject> GetAEProjectConfig();
         List<CalendarEvent> GetCalendarEvents(string IdListing = null);
         List<RecurringEvent> GetRecurringEvents();
         RecurringEvent GetRecurringEventById(int Id);

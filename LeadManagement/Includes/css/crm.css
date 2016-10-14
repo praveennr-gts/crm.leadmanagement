@@ -2356,7 +2356,7 @@ select#IdTemplate {
 }
 
 /* line 1383, ../sass/crm.scss */
-#dealDetails .search-listing, #dealDetails .add-listing {
+#dealDetails .search-listing, #dealDetails .add-listing, #projectDetails .search-listing, #projectDetails .add-listing {
   display: none;
   background-color: white;
   padding-top: 10px;
@@ -2364,7 +2364,7 @@ select#IdTemplate {
   position: relative;
 }
 /* line 1385, ../sass/crm.scss */
-#dealDetails .search-listing:before, #dealDetails .add-listing:before {
+#dealDetails .search-listing:before, #dealDetails .add-listing:before, #projectDetails .search-listing:before, #projectDetails .add-listing:before {
   position: absolute;
   display: block;
   width: 0;
@@ -2379,26 +2379,26 @@ select#IdTemplate {
   border-bottom-color: #FFF;
 }
 /* line 1390, ../sass/crm.scss */
-#dealDetails .search-listing ul {
+#dealDetails .search-listing ul, #projectDetails .search-listing ul {
   list-style-type: none;
 }
 /* line 1392, ../sass/crm.scss */
-#dealDetails .search-listing ul li a {
+#dealDetails .search-listing ul li a, #projectDetails .search-listing ul li a {
   color: #599cc7;
   font-weight: 600;
   text-transform: capitalize;
 }
 /* line 1394, ../sass/crm.scss */
-#dealDetails .search-listing ul li a:hover {
+#dealDetails .search-listing ul li a:hover, #projectDetails .search-listing ul li a:hover {
   color: #78808a;
 }
 /* line 1397, ../sass/crm.scss */
-#dealDetails .add-listing.for-listing {
+#dealDetails .add-listing.for-listing, #projectDetails .add-listing.for-listing {
   background: transparent;
   padding-top: 0;
 }
 /* line 1400, ../sass/crm.scss */
-#dealDetails .add-listing.for-listing:before {
+#dealDetails .add-listing.for-listing:before, #projectDetails .add-listing.for-listing:before {
   display: none;
 }
 

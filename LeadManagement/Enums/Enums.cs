@@ -301,7 +301,9 @@
         CreateRsvpEvent,
         ViewRsvpEventDetail,
         GetFileTag,
-        RequestListingSupport
+        RequestListingSupport,
+        AEConfiguration,
+        AppendAEProjectLog
     }
 
     public enum ListingFilterType

@@ -1,4 +1,4 @@
-﻿define(["mustache", "api", "config"], function (Mustache, api, config) {
+﻿define(["mustache", "api", "config", "star-rating"], function (Mustache, api, config) {
     var tplBaseUrl = config.tplBaseUrl;
     var isMobile = config.isMobile;
     var UIManager = {};
@@ -372,6 +372,229 @@
             modal.modal("show");
         });
 
+        $("#Accountability").on('click', function () {
+            var  getReviewInfo = function getReviewInfo(project) {
+                var review = project.serializeObjectById();
+                review.Rating = review.rating || "0";
+                review.Comments = review.comments || "N/A";
+                return review;
+            };
+            var settings = {};
+            var modalDefaults = { leadmode: 1 };
+           
+                       
+            var category = [{ Key: "PR", Value: "PR" }, { Key: "Listing eBlast", Value: "Listing eBlast" }, { Key: "Listing Brochure", Value: "Listing Brochure" }, {Key:"Facebook", Value:"Facebook"}];//api.getAEProjectType();
+            //we should pass what here?
+            api.getAEProjectConfig(function (config) {
+                api.getAgents(function (agents) {
+                    var modal = UIManager.loadModal('modal-ae-project', { agents: agents, config: config, category: category }, modalDefaults,
+                        function (formData, modalComplete) {
+                        
+                        var info = getReviewInfo(modal.find("#projectDetails"));
+                        formData = $.extend(formData, info);
+                        var isValid = true;
+                        if (!formData["IdAEProject"] && formData["IdAEProject"] == "") {
+                            modal.find("#js-project-id-label").validationEngine('showPrompt', 'Please select the AE Project.', 'load');
+                            isValid = false;
+                        }
+                        if (!formData["Description"] && formData["Description"] == "") {
+                            modal.find("#js-project-description-label").validationEngine('showPrompt', 'Please add description to selected project.', 'load');
+                            isValid = false;
+                        }
+                        if (!formData["TimeSpent"] && formData["TimeSpent"] == "") {
+                            modal.find("#js-project-timespent-label").validationEngine('showPrompt', 'Please provide time spent on the project', 'load');
+                            isValid = false;
+                        }
+                        if (formData["rating"] == "0") {
+                            modal.find("#rating-label").validationEngine('showPrompt', 'Not Rated - Please select at least one star.', 'load');
+                            isValid = false;
+                        }
+                        if (!isValid) return;
+                        api.appendAEProjectLog(formData, function (result) {
+                            modalComplete(result);
+                            api.appendRecordLookup($.extend({}, formData, { "Title": formData.DisplayAddress }));
+                        });
+                        
+                    });
+                    modal.find(".uniform").uniform();
+                    if (!modal.loaded) {
+
+                        var el = modal.find('#rating-input');
+                        el.rating({
+                            min: 0,
+                            max: 5,
+                            step: 1,
+                            size: 'xs',
+                            showClear: true
+                        });
+                        el.on('rating.change', function () {
+                            modal.find("#rating-label").validationEngine('hide');
+                        });
+                        modal.on("click", "[name=TimeSpent]", function (e) {
+                            modal.find("#js-project-timespent-label").validationEngine("hide");
+                        });
+                        modal.on("click", "[name=Description]", function (e) {
+                            modal.find("#js-project-description-label").validationEngine("hide");
+                        });
+                        modal.on("change", ".js-project-id", function (e) {
+                            modal.find("#js-project-id-label").validationEngine('hide');
+                            var showCategories = ($(this).find(":selected").text().trim()=="Advertising")
+                            if (showCategories) {
+                                modal.find(".js-ad-category").show();
+                            }
+                            else {
+                                modal.find(".js-ad-category").hide();
+                            }
+                        });
+                        modal.on("click", ".btn-search", function () {
+                            var value = modal.find(".address").val();
+                            if (value) {
+                                api.getListings({ keyword: value }, function (response) {
+                                    if (response.Status) {
+                                        var listings = response.Data.listings;
+                                        if (listings.length == 0) modal.find(".search-listing").find(".form-group").html("<p>No matching listings found.</p>").end().show();
+                                        else {
+                                            var listingdata = "";
+                                            $.each(listings, function (ind, listing) {
+                                                var display = listing.AddressDisplay;                                                
+                                                listingdata += ("<li class='listing' data-idlisting='" + listing.IdListing + "' data-channel='" + listing.Channel + "'  data-mlsid='" + listing.IdMLS + "' data-listingprice='" + listing.PriceUnformatted + "'  data-thumb='" + listing.PropertyThumbnail + "'><a>" + display + "</a></li>");
+                                            });
+                                            if (listingdata.length > 0) {
+                                                modal.find(".add-listing").find("input").val("").end().hide();
+                                                modal.find(".search-listing").find(".form-group").html("<ul>" + listingdata + "</ul>").end().show();
+                                            }
+                                        }
+                                    }
+
+                                });
+                            }
+                        });
+
+                        modal.on("click", ".listing", function () {
+                            modal.find(".address").val($(this).text());
+                            modal.find(".search-listing").find(".form-group").empty().end().hide();
+
+                            modal.find("select[name=Channel]").removeAttr('disabled');
+                            modal.find("input[name=IdListing]").removeAttr('disabled');
+                            modal.find("input[name=DisplayAddress]").removeAttr('disabled');
+                            modal.find("input[name=ListingPrice]").removeAttr('disabled');
+                            modal.find("input[name=MLSId]").removeAttr('disabled');
+
+                            modal.find("select[name=Channel]").val($(this).data("channel"));
+                            $.uniform.update();
+                            modal.find("input[name=IdListing]").val($(this).data("idlisting"));
+                            modal.find("input[name=DisplayAddress]").val($(this).text());
+                            modal.find("input[name=ListingPrice]").val($(this).data("listingprice"));
+                            modal.find("input[name=MLSId]").val($(this).data("mlsid"));
+                            modal.find("input[name=PropertyThumbnail]").val($(this).data("thumb"));
+                        });
+
+                        modal.on("click", ".btn-new", function (e) {
+                            if ($(this).find("i").hasClass("icon-plus")) {
+                                modal.find(".address").val("");
+
+                                modal.find("select[name=Channel]").removeAttr('disabled');
+                                modal.find("input[name=IdListing]").removeAttr('disabled');
+                                modal.find("input[name=DisplayAddress]").removeAttr('disabled');
+                                modal.find("input[name=ListingPrice]").removeAttr('disabled');
+                                modal.find("input[name=MLSId]").removeAttr('disabled');
+
+                                modal.find("select[name=Channel]").val("Sales");
+                                $.uniform.update();
+                                modal.find("input[name=IdListing]").val("");
+                                modal.find("input[name=DisplayAddress]").val("");
+                                modal.find("input[name=ListingPrice]").val("");
+                                modal.find("input[name=MLSId]").val("");
+                                modal.find("input[name=PropertyThumbnail]").val("");
+                                modal.find(".search-listing").find(".form-group").empty().end().hide();
+                                modal.find(".add-listing").show();
+                                $(this).find("i").removeClass("icon-plus").addClass("icon-minus");
+                            } else {
+                                modal.find(".add-listing").find("input").val("").end().hide();
+                                modal.find(".add-listing").find("select[name=Channel]").attr('disabled', 'disabled');
+                                modal.find("input[name=IdListing]").attr('disabled', 'disabled');
+                                modal.find("input[name=DisplayAddress]").attr('disabled', 'disabled');
+                                modal.find("input[name=ListingPrice]").attr('disabled', 'disabled');
+                                modal.find("input[name=MLSId]").attr('disabled', 'disabled');
+                                $(this).find("i").removeClass("icon-minus").addClass("icon-plus");
+                            }
+                            
+                        });
+
+                        var ajaxSource = function (request, response) {
+
+                            api.lookupLeadService({ match: request.term, mode: modalDefaults.leadmode }, function (returndata) {
+                                if (returndata.Status) {
+                                    response($.map(returndata.Data.leads, function (item) {
+                                        return {
+                                            label: item.Name,
+                                            value: item.Name,
+                                            id: item.IdLead
+                                        };
+                                    }));
+                                }
+
+                            }, modal.find("#loader"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
+                        };
+
+
+                        modal.find(".autocomplete-lead").one("keydown", function () {
+
+                            modal.find(".autocomplete-lead").autocomplete({
+                                source: ajaxSource,
+                                minLength: 3,
+                                select: function (e, ui) {
+                                    $(this).val(ui.item.value);
+                                    api.setViewCache("IdLead", ui.item.id);
+                                    modal.find("input[name=idlead]").val(ui.item.id);
+                                    return false;
+                                },
+                                appendTo: "#suggestBox",
+                                response: function (event, ui) {
+                                    // ui.content is the array that's about to be sent to the response callback.
+                                    if (ui.content.length === 0) {
+                                        modal.find("#empty-message").text("No leads found");
+                                    } else {
+                                        modal.find("#empty-message").empty();
+                                    }
+                                }
+                            });
+
+                            modal.find(".autocomplete-lead").one("autocompletesearch", function () {
+                                modal.find(".autocomplete-lead").autocomplete("option", "source", ajaxSource);
+                            });
+
+
+                        });
+
+                    }
+
+                    modal.find("#empty-message").empty();
+                    modal.find(".js-ad-category").hide();
+                    /*if (settings.source == "listingdetailview") {
+                        modal.find(".current-listing").hide();
+                        modal.find(".add-listing").addClass("for-listing").show().find(".col-lg-6").hide();
+        
+                    } else if (settings.source == "dealdetailview") {
+        
+                        modal.find(".add-listing").show();
+        
+                        $("select[name=Channel]").attr('disabled', 'disabled');
+                        $("input[name=IdListing]").attr('disabled', 'disabled');
+                        $("input[name=DisplayAddress]").attr('disabled', 'disabled');
+                        $("input[name=ListingPrice]").attr('disabled', 'disabled');
+                        $("input[name=MLSId]").attr('disabled', 'disabled');
+        
+                    } else {
+                        modal.find(".search-listing").find(".form-group").empty().end().hide();
+                        modal.find(".add-listing").find("input").val("").end().hide();
+                    }*/
+                    modal.modal("show");
+                });
+            });
+            
+
+        });
 
         $("#Messages").on('click', function () {
 
