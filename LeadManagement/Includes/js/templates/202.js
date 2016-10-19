@@ -340,16 +340,22 @@ var template = {
        '<td style="margin: 0 0 5px">' +
           '<div align="center">' + 
                   '<table border="0" cellspacing="0" cellspacing="0" width="600" bgcolor="#FFF" style="background-color:#FFF">' +
-
-                          '<td valign="top" width="66%">' +
+                          '<tr>'+
+                          '<td valign="top" width="56%" style="padding-right:5px">' +
                             '<div class="js-property-addrdisplay" style="text-transform:uppercase; color:#BE413E; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; text-align: center; font-size: 20px;"></div>' +
                             '<div style="text-align: center; font-size: 16px;"><span style="color:#BE413E; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;;" class="js-short-address"></span><span style="color:#001F50; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-weight:bold" class="js-property-price"></span></div>' +
                             '<div class="js-property-description" style="color:#001F50; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:14px; border-top: 1px solid #B7BCD0; border-bottom: 1px solid #B7BCD0; margin:5px 10px 5px 5px; padding-top: 5px; padding-bottom: 5px; line-height: 20px;"></div>' +
-                            '<div style="font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; margin:5px 10px 5px 5px;">'+
+                            '<div>'+
                               '<table border="0" cellpadding="0" cellspacing="0">' +
+                              '<tr>'+
+                              '<td style="font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; margin:5px 10px 5px 5px;">'+
+                              '<table border="0" cellpadding="0" cellspacing="0" width="395">' +
                                //agent section
-                               '<tr class="js-agent"><td>&#nbsp;</td></tr>'+
+                               '<tr class="js-agent"><td>&nbsp;</td></tr>'+
                               '</table>' +
+                              '</td>'+
+                              '</tr>'+
+                              '</table>'+
                             '</div>' +
                           '</td>' +
 
@@ -379,7 +385,7 @@ var template = {
                             '</table>' +
 
                           '</td>' +
-
+                          '</tr>'+
                   '</table>' +
            '</div>' +
        '</td>' +

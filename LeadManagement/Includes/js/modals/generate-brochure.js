@@ -722,12 +722,24 @@ define(["uimanager", "api", "config", "mustache", "ellipsis"], function (UIManag
         if (me.overrideTheme) me.useSpecificTheme(me.agentData.IdWebsite);
         //we use this to generate item description for order print
         me.itemDescription = me.modal.find(".js-select-type[active=true]").text().replace(/\s+/g, ' ').trim();
+        me.addEllipsis();
+    };
+
+    generateBrochure.addEllipsis = function(){
+        var me = this,
+            textContainer = me.modal.find(".js-text-container"),
+            textFiltered = me.modal.find(".js-text-filtered");
+
         //add ellipsis to text fields
-        me.modal.find(".js-text-filtered").dotdotdot();
+        textFiltered.dotdotdot();
         //add edit button to the ellipsed text
-        me.modal.find(".js-text-filtered").parent().append(me.editTextOverlay);
+        textContainer.each(function(){
+            if ($(this).find(".js-text-overlay").length == 0){
+                $(this).append(me.editTextOverlay);
+            };
+        })
         //bind click event 
-        me.modal.find(".js-text-container").on('click', function(){
+        textContainer.on('click', function(){
             me.textEllipsisEditor($(this));
         });
     };
@@ -775,10 +787,18 @@ define(["uimanager", "api", "config", "mustache", "ellipsis"], function (UIManag
         var me = this;
 
         //add editing event
-        $(".js-edit-text").on('click', function (event) {
+        me.modal.find(".js-edit-text").on('click', function (event) {
             var id = $(this).parent().data('id');
             $(this).attr("type") == "custom" ? me.template.textEditor(event, me) : me.textEditor(event, null, id);
         });
+
+        //new editing event
+        me.modal.find(".js-text-container").on('click', function(){
+            me.textEllipsisEditor($(this));
+        });
+
+        //edit agent editor
+        me.editAgentEditor();
     };
 
     generateBrochure.removeFloorplan = function(layout){
@@ -1036,7 +1056,7 @@ define(["uimanager", "api", "config", "mustache", "ellipsis"], function (UIManag
         //we use png files for flyers if svg files are not available
         var u = "black" == c && "" != d.TemplateHeaderLogoDark ? d.TemplateHeaderLogoDark : d.TemplateHeaderLogo,
             u = v === true ? u.replace(/logos/g, "logos/vert") : u,
-            s = u.substr(0, u.lastIndexOf(".")) + ".svg";
+            s = (u == null || u == "")? "" : u.substr(0, u.lastIndexOf(".")) + ".svg";
         return $('<img src="' + s + '"/>').on("load", function() {
             u = s
         }), u
@@ -1238,7 +1258,7 @@ define(["uimanager", "api", "config", "mustache", "ellipsis"], function (UIManag
         var me = this,
             id = element.find(".js-text-filtered").data('id');
 
-        var closeWindow = function(){
+        var removeOverlay = function(){
             me.modal.find(".js-editing-overlay").remove();
         };
 
@@ -1255,7 +1275,7 @@ define(["uimanager", "api", "config", "mustache", "ellipsis"], function (UIManag
 
         //avoid having multiple boxes opened
         if (typeof me.modal.find(".js-edit-box") != undefined) {
-            closeWindow();
+            removeOverlay();
         };
 
         //generate box content
@@ -1263,7 +1283,7 @@ define(["uimanager", "api", "config", "mustache", "ellipsis"], function (UIManag
 
         //button events
         me.modal.find(".js-cancel-editing").on('click', function () {
-            closeWindow();
+            removeOverlay();
         });
 
         me.modal.find(".js-done-editing").on('click', function () {
@@ -1279,7 +1299,7 @@ define(["uimanager", "api", "config", "mustache", "ellipsis"], function (UIManag
             });
 
             me.modal.find(".js-text-filtered[data-id='"+id+"']").html(html);
-            closeWindow();
+            removeOverlay();
         });
     };
 
@@ -1999,9 +2019,9 @@ define(["uimanager", "api", "config", "mustache", "ellipsis"], function (UIManag
         var me = this;
         if (el == true) {
             if (me.contentBuildLast!='' && me.template.config[type]==me.contentBuildLast){
-                me.contentBuiltSections[me.template.config[type]] +=  Mustache.render($('#'+type+'layout1').html(), options);
+                me.contentBuiltSections[me.template.config[type]] += Mustache.render($('#'+type+'layout1').html(), options);
             } else {
-                me.contentBuiltSections[me.template.config[type]] =  Mustache.render($('#'+type+'layout1').html(), options);
+                me.contentBuiltSections[me.template.config[type]] = Mustache.render($('#'+type+'layout1').html(), options);
             };
             me.contentBuildLast = me.template.config[type];
         } else {
@@ -2014,14 +2034,18 @@ define(["uimanager", "api", "config", "mustache", "ellipsis"], function (UIManag
             break;
             case "text":
                 me.bindEditButtonEvent();
+                me.addEllipsis();
                 if (el != true) me.updateEditorCollection(options);
             break;
             case "agent":
-                me.editAgentEditor(el);
+                me.editAgentEditor();
             break;
             case "custom":
                 me.bindEditButtonEvent();
             break;
+            default:
+                me.bindDropEvents();
+                me.bindEditButtonEvent();
         }
     };
 
@@ -2092,16 +2116,17 @@ define(["uimanager", "api", "config", "mustache", "ellipsis"], function (UIManag
         return (o != undefined) ? this.limitWords(o.text, options.words) : ''; //limiting text based on number of words 
     };
 
-    generateBrochure.editAgentEditor = function(el){
+    generateBrochure.editAgentEditor = function(){
         var me = this;
         var el = me.modal.find(".js-edit-agent");
 
         if (me.template.supportForAgentCustomization){
             el.on('click', function(){
-                var closeWindow = function(){
+                var removeOverlay = function(){
                     me.modal.find(".js-editing-overlay").remove();
                 };
 
+                removeOverlay();
                 var id = $(this).attr("agent-id"),
                     showShowingAgentText = $(this).attr("showing-agent"),
                     width = 340,
@@ -2141,7 +2166,7 @@ define(["uimanager", "api", "config", "mustache", "ellipsis"], function (UIManag
                 });
 
                 me.modal.find('.js-cancel-editing').on('click', function () {
-                    closeWindow();
+                    removeOverlay();
                 });
 
                 me.modal.find('.js-done-editing').on('click', function () {
@@ -2152,7 +2177,7 @@ define(["uimanager", "api", "config", "mustache", "ellipsis"], function (UIManag
                     } else {
                         me.template.changeAgentLayout(me.selectedAgentLayout, null, me, false, "layout", selectedAgentData, id, showShowingAgentText);
                     };
-                    closeWindow();
+                    removeOverlay();
                 })
             });
         }

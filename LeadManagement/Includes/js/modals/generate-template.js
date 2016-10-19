@@ -789,7 +789,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         //set the CKE editor
         CKEDITOR.replace("textarea-edit", { customConfig: '../ckeditor/config_generate-template.js' });
 
-        if (!avoid) me.cancelSaveEvents('text', el, originalHtml, add);
+        if (!avoid) me.cancelSaveEvents('text', mainEl, originalHtml, add);
     };
 
     generateTemplate.editImageText = function (mainEl, add) {

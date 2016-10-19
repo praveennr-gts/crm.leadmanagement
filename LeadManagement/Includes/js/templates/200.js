@@ -81,6 +81,12 @@ var template = {
         el = main.find(".js-advertiser-name");
         (listingData.AdvertiserName != '' && listingData.AdvertiserName != null) ? el.text(listingData.AdvertiserName): el.remove();
 
+         el = main.find($(".js-advertiser-name"));
+        el.empty();
+        if (listingData.AdvertiserName != '' && el != undefined && listingData.AdvertiserName != null) {
+            el.append(listingData.AdvertiserName.replace(/(&nbsp;|<([^>]+)>)/ig, ""));
+        };
+
         //adding agent data
         el = main.find(".js-website");
         el.empty();
@@ -98,7 +104,7 @@ var template = {
                 me.flyerContent.propertyDetail = data;
                 el.html(data); } 
 
-
+        
         //add agent photo
         el = main.find($(".js-agent-photo"));
         el.empty();
@@ -264,7 +270,7 @@ var template = {
                                                 '<div style="padding-top:2px;font-size:13px; color:#666;">'+
                                                 '<a class="js-website" href="" style="text-decoration:none;color:#666;"></a>'+
                                                 '</div>' +
-                                                
+        
                                             '</td>' +
                                         '</tr>' +
                                     '</table>' +
@@ -274,13 +280,13 @@ var template = {
                         '</table>' +
                     '</td>' +
                     '</tr>' + 
-               '<tr> <td style="padding: 10px 0 0" class="js-footer-list"> <div align="center"> <table class="js-theme-modifier" modifier-type="background" border="0" cellspacing="0" cellspacing="0" width="600" style="background:#002349;">'+
+               '<tr> <td style="padding: 10px 0 0; background:#002349;" class="js-footer-list"> <div align="center"> <table class="js-theme-modifier" modifier-type="background" border="0" cellspacing="0" cellspacing="0" width="600" style="background:#002349;">'+
               '<tr>' + 
                 '<td style="border:none; padding:10px 20px">' + 
                   '<div style="font-size:15px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:13px; color:#FFF;">'+
                     '<table border="0" cellspacing="0" cellspacing="0" width="100%">' + 
                       '<tr>' +
-                        '<td width="100%" valign="top" align="center" class="js-footer-information js-footer" style="padding: 5px 0; text-align:center">'+
+                        '<td width="100%" valign="top" align="center" class="js-footer-information js-footer" style="padding: 5px 0; text-align:center; color:#FFF;">'+
                           '<div style="font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:11px; color:#FFF;"></div>' +
                         '</td>' +
                       '</tr>' +
@@ -289,6 +295,7 @@ var template = {
                 '</td>' + 
               '</tr>'+
             '</table>' +
+             '</div>' +
         '</td>' +
     '</tr>' +
 '</table>'

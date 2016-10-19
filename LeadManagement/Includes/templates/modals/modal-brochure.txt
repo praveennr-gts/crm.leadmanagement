@@ -300,6 +300,19 @@
 				  				<div class="js-name">Warburg 6-PG Brochure</div>
 				  				<div class="dimensions">Letter (6 pages)</div>
 				  			</a>
+				  			<a class="flyer-type common-type js-select-type" id="025" type="0" private="537">
+				  				<figure>
+				  					<span class="inside-object text" style="height: 5%; margin-top: 10%;"></span>
+				  					<span class="inside-object image" style="margin-top: 0;"></span>
+				  					<div style="height: 20%;margin-left: 11.5%; margin-right: 11.5%; margin-top: -9%;">
+					  					<span class="inside-object text" style="width: 58%; float:left; height: 100%;"></span>
+					  					<span class="inside-object text" style="width: 40%; float:left; height: 100%;margin-left: 1%;"></span>
+				  					</div>
+				  					<span class="inside-object text" style="margin-top: 0; height:6%;"></span>
+				  				</figure>
+				  				<div class="js-name">Atlantic SIR - 2Page Brochure</div>
+				  				<div class="dimensions">&nbsp;</div>
+				  			</a>
 				  		</div>
 
 				  		<!-- HTML Newsletter Section-->

@@ -353,32 +353,23 @@ var template = {
             '</div>'+
             '</td>'+
             '</tr>'+
-            '<tr bgcolor="#E9E9E9">'+
-            '<td style="padding: 10px 0 0" class="js-footer-list">'+
-            '<div align="center">'+
-            '<table border="0" cellspacing="0" cellspacing="0" width="600" style="background:#F4F4F4;">'+
-            '<tr>'+
-            '<td colspan="2" style="border:none; padding:15px 20px">'+
-            '<div class="js-footer " style="font-size:15px; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;; color:#195D93; text-align:center">'+
-            '</div>'+
-            '</td>'+
-            '</tr>'+
-
-            '<tr>'+
-            '<td valign="top" bgcolor="#002349">' +
-            '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#FFF"  width="600">' +  
-              '<tr class="js-footer2" valign="middle" >' +
-
-              '</tr>' +
-            '</table>' +
-            '</td>' +
-            '</tr>'+
-                 '</table>'+
-               '</div>'+
-             '</td>'+
-           '</tr>'+
-         '</table>'+
-       '</td>'+
+             '<tr> <td style="padding: 10px; 0 0; background-color:#002349;" class="js-footer-list"> <div align="center"> <table class="js-theme-modifier" modifier-type="background" border="0" cellspacing="0" cellspacing="0" width="600" style="background:#002349;">'+
+        '<tr>' + 
+          '<td style="border:none; padding:10px 20px">' + 
+            '<div align="center" style="font-size:15px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:13px; color:#FFF;">'+
+              '<table border="0" cellspacing="0" cellspacing="0" width="100%">' + 
+                '<tr>' +
+                  '<td width="60%" align="center" class="js-footer-information js-footer" style="padding: 5px 0; color:#FFF;">'+
+                    '<div style="font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:13px; color:#FFF;" class="js-advertiser-name"></div>' +
+                  '</td>' +
+                 
+                '</tr>' +
+              '</table>'+
+            '</div>' +
+          '</td>' + 
+        '</tr>'+
+       
+     '</table> </div></td>'+
      '</tr>'+
 '</table>'
 }

@@ -283,9 +283,11 @@
                     {{#Agent1}}
                           <table border="0" cellspacing="0" cellspacing="0" width="100%">
                             <tr>
+                                {{#AgentPhoto}}
                               <td height="120" width="100" align="left" valign="bottom">
                                 <img width="100" height="120" src="{{{AgentPhoto}}}"></img>
                               </td>
+                              {{/AgentPhoto}}
                               <td align="left" valign="bottom" style="padding-left:15px">
                                 <div style="word-break: break-all; color:#002B5E; font-size: 18px; font-family: Verdana, Geneva, sans-serif;">1{{{AgentName}}}</div>
                                 <div style="word-break: break-all; color:#002B5E; font-size: 16px; font-family: Verdana, Geneva, sans-serif;">{{{AgentPhonePrimary}}}</div>
@@ -306,9 +308,11 @@
                                 {{#AgentTitle}}<div style="word-break: break-all; color:#002B5E; font-size: 13px; font-family: Verdana, Geneva, sans-serif;">{{{AgentTitle}}}</div>{{/AgentTitle}}
                                 <div style="word-break: break-all; color: #333; font-size: 13px; font-family: Verdana, Geneva, sans-serif;">email:{{{AgentEmail}}}</div>
                               </td>
+                              {{#AgentPhoto}}
                               <td height="120" width="100" align="right" valign="bottom" style="padding-left:20px">
                                 <img width="100" height="120" src="{{{AgentPhoto}}}"></img>
                               </td>
+                              {{/AgentPhoto}}
                             </tr>
                           </table>
                     {{/Agent2}}

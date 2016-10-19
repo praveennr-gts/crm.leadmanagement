@@ -33,12 +33,15 @@ var template = {                   //Listing announcement
       "active":false,
       "layout":{
         "options":[
-          {"id":0, "active":true , "name":"one agent"},
-          {"id":1, "active":false, "name":"one agent simple"},
-          {"id":2, "active":false, "name":"2 agents"},
-          {"id":3, "active":false, "name":"2 agents simple"},
-          {"id":4, "active":false, "name":"3 agents"},
-          {"id":5, "active":false, "name":"3 agents simple"}
+          {"id":0, "active":true , "name":"two agents"},
+          {"id":1, "active":false, "name":"one agent"},
+          // {"id":2, "active":false, "name":"3 agents"}
+        ]
+      },
+      "content":{
+        "options":[
+          {"id":0, "active":true , "name":"Headshot"},
+          {"id":1, "active":false, "name":"Text-only"}
         ]
       }
     },
@@ -196,7 +199,7 @@ var template = {                   //Listing announcement
 
        console.log("A1:>> "+JSON.stringify(A1));
        var section = me.modal.find(".js-agent:visible");
-       var options = me.template.agentOptions(me, A1, A2, false);
+       var options = me.template.agentOptions(me, A1, A2, true);
        me.renderSection(section, "#agentlayout1", options, "agent");
 
      },
@@ -209,11 +212,11 @@ var template = {                   //Listing announcement
            me.agentScheme[2] == 0 ? (A1 = p.Agent1, A2 = p.Agent2) : (A1 = p.DefaultAgent, A2 = false);
            switch (layout) {
              case "0":
-                   var options = me.template.agentOptions(me, A1, A2, me.agentScheme[1]==1);
+                   var options = me.template.agentOptions(me, A1, A2, me.agentScheme[1]==0);
                    me.renderSection(section, "#agentlayout1", options, "agent");
              break;
              case "1": 
-                   var options = me.template.agentOptions(me, A1, false, me.agentScheme[1]==1);
+                   var options = me.template.agentOptions(me, A1, false, me.agentScheme[1]==0);
                    me.renderSection(section, "#agentlayout1", options, "agent");
              break;
            };
@@ -226,11 +229,11 @@ var template = {                   //Listing announcement
            A2 = (me.agentScheme[0] == 1) ? false : A2;
            switch (layout) {
              case "0":
-                   var options = me.template.agentOptions(me, A1, A2, false);
+                   var options = me.template.agentOptions(me, A1, A2, true);
                    me.renderSection(section, "#agentlayout1", options, "agent");
              break;
              case "1":
-                   var options = me.template.agentOptions(me, A1, A2, true);
+                   var options = me.template.agentOptions(me, A1, A2, false);
                    me.renderSection(section, "#agentlayout1", options, "agent");
              break;
            };
@@ -319,22 +322,21 @@ var template = {                   //Listing announcement
            me.updateMenuSettings('agent', 1, 'layout');
            me.updateMenuSettings('agent', 1, 'content');
          break;
-         console.log(me.agentScheme);
        }
+       console.log(me.agentScheme);
      },
-     agentOptions: function(me, A1, A2, title){
+     agentOptions: function(me, A1, A2, image){
        modifier = function(A){
          return (A == false) ? false : {
                'AgentName': A.AgentName,
-               'AgentName': A.AgentName,
-               'AgentTitle': title ? false : A.AgentTitle,
+               'AgentTitle': A.AgentTitle,
                'AgentEmail': A.AgentEmail,
                'AgentPhonePrimary': A.AgentPhonePrimary,
                'AgentPhoneOffice': A.AgentPhoneOffice,
                'AgentWebsite': A.AgentUrl,
                'AgentAddressHTML': A.AgentAddressHTML,
                'AdvertiserName':A.AdvertiserName,
-               'AgentPhoto': me.generateImage(100, 140, A.AgentPhoto, true)
+               'AgentPhoto': image ? me.generateImage(100, 140, A.AgentPhoto, true) : false
          }
        }
        return {

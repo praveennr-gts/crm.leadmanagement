@@ -373,7 +373,8 @@
 
     <script type="text/mustache-template" id="agent-window" class="js-template-remove">
       <div class="js-editing-overlay editing-overlay">
-        <div class="edit-box" style="left:calc(50% - {{leftDistance}}px); top:calc(50% - {{topDistance}}px); width: {{windowWidth}}px; height: {{windowHeight}}px;">
+        <div class="edit-box" style="left:calc(50% - {{leftDistance}}px); width: {{windowWidth}}px;">
+          <div class="header">Edit agent</div>
           <div>
             <div class="editbox__header">"Showing Agent" text:</div>
             <div class="editbox__radio">

@@ -2,28 +2,55 @@
 <script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
 {{#Agent1}}
     <tr class="js-agent"> 
-        <td width="280" align="left" valign="top" style="padding-top:2px; text-decoration:none; font-size:13px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;;"> 
+        <td width="290" align="left" valign="top" style="padding-top:2px; text-decoration:none; font-size:13px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;;"> 
           <table border="0" cellpadding="0" cellspacing="0"> 
             <tr> 
-              <td> 
+              <td style="color:#000;width:290">
+              <table cellpadding="0" cellspacing="0">
+              <tr>
+              <td valign="top" style="font-size:13px;"> 
                   <div style="color:#001F50; font-size:18px; padding-top:5px; font-weight:bold;"> 
-                      <a style="text-decoration:none;" target="_blank"  href="{{{AgentWebsite}}}">{{{AgentName}}}</a> 
+                      <a style="text-decoration:none;color:#001F50;" target="_blank"  href="{{{AgentWebsite}}}">{{{AgentName}}}</a> 
                   </div> 
+
                   {{#AgentTitle}}
+                   </td>
+                  </tr>
+                  <tr>
+                  <td style="font-size:13px;">
                     <div>{{{AgentTitle}}}</div>  
                   {{/AgentTitle}}
+                   </td>
+                  </tr>
+                  <tr>
+                  <td style="font-size:13px;">
                   <div>M:{{{AgentPhonePrimary}}}</div> 
-                   <div>O:{{{AgentPhoneOffice}}}</div>    
-                   <div>{{{AgentEmail}}}</div> 
+                   </td>
+                  </tr>
+                  <tr>
+                  <td style="font-size:13px;">
+                   <div>O:{{{AgentPhoneOffice}}}</div>   
+                    </td>
+                  </tr>
+                  <tr>
+                  <td> 
+                   <div style="font-size:13px;">{{{AgentEmail}}}</div> 
+                    </td>
+                  </tr>
+                  <tr>
+                  <td style="font-size:13px;">
                    <div>
-                   <a href="{{{AgentWebsite}}}" style="text-decoration:none;">{{{AgentWebsite}}}</a>
+                   <a href="{{{AgentWebsite}}}" style="text-decoration:none;color:#000;">{{{AgentWebsite}}}</a>
                    </div> 
-              </td> 
+                    </td>
+                  </tr>
+                  </table>
+                 </td> 
             </tr> 
           </table> 
        </td> 
        <td width="80" align="right" height="102" valign="top" style="padding-left:10px">
-        <div width="80px" height="102px" style="background-image: url({{{AgentPhoto}}}); height: 102px; width: 80px; background-size: 80px 102px;"></div>
+        <img width="80" height="120" src="{{{AgentPhoto}}}">
        </td> 
     </tr> 
 {{/Agent1}}
@@ -36,7 +63,7 @@
 {{#Agent1}}
     <tr class="js-agent"> 
      <td width="80" align="left" height="102" valign="top" style="padding-right:10px">
-        <div width="80px" height="102px" style="background-image: url({{{AgentPhoto}}}); height: 102px; width: 80px; background-size: 80px 102px;"></div>
+        <img width="80" height="120" src="{{{AgentPhoto}}}">
        </td>  
 
         <td width="280" align="left" valign="top" style="padding-top:2px; text-decoration:none; font-size:13px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;;"> 
@@ -44,7 +71,7 @@
             <tr> 
               <td> 
                   <div style="color:#001F50; font-size:18px; padding-top:5px; font-weight:bold;"> 
-                      <a style="text-decoration:none;" target="_blank"  href="{{{AgentWebsite}}}">{{{AgentName}}}</a> 
+                      <a style="text-decoration:none;color:#001F50;" target="_blank"  href="{{{AgentWebsite}}}">{{{AgentName}}}</a> 
                   </div> 
                   {{#AgentTitle}}
                     <div>{{{AgentTitle}}}</div>  
@@ -53,7 +80,7 @@
                    <div>O:{{{AgentPhoneOffice}}}</div>    
                    <div>{{{AgentEmail}}}</div> 
                    <div>
-                   <a href="{{{AgentWebsite}}}" style="text-decoration:none;">{{{AgentWebsite}}}</a>
+                   <a href="{{{AgentWebsite}}}" style="text-decoration:none;color:#000;">{{{AgentWebsite}}}</a>
                    </div> 
               </td> 
             </tr> 
