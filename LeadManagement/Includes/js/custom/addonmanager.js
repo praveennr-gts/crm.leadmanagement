@@ -64,7 +64,25 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             }
         },
         leadmanagerview: {
-            
+            handleChangeTags: function (oTable) {
+                var tagVal = $("#contactTags").find("input").select2("data").text;                
+                var temp = "";
+                if (tagVal != "[ALL]" && typeof tagVal !== "undefined") {
+                    temp="," + tagVal + ",";
+                }               
+                oTable.column(8).search(temp).draw();
+            },
+            loadContactTags: function ($ele) {
+                api.getTags(function (data) {
+                    var temp = $.extend([], data);
+
+                    temp.unshift({ id: -1, text: "[ALL]" });
+                    $ele.find("#contactTags > input").select2({ data: temp, placeholder: "Select Tag" });
+                });
+            },
+            loadLocationTags: function ($ele) {
+                return;
+            },
             init: function (options) {
             },
             showDownloadButton: function () {

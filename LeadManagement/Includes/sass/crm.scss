@@ -12,6 +12,9 @@ $linkcolor: #C8C8C8;
     width: 180px !important;
 }
 
+@mixin tag-selector-width {
+    width: 120px !important;
+}
 @mixin table-header-div {
     > div { 
         float: left; 
@@ -460,6 +463,10 @@ $linkcolor: #C8C8C8;
 
 #agents { 
     > div { @include selector-width; }
+}
+
+.tagselect { 
+    > div { @include tag-selector-width; }
 }
 
 #leadStatus .btn-group { display: inline-block; }

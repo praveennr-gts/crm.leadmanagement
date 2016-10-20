@@ -6,6 +6,48 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
     var dealmanagerview = {};
     var dealdetailview = {};
     var leadmanagerview = {};
+    leadmanagerview.loadContactTags = function ($ele) {
+        api.getTags(function (response) {
+            //we need to call getTags to store the existing tags
+            var data = [];
+            data.push({ id: 0, text: "[ALL]" });
+            $.each(api.getPredefinedTagValues(), function (ind, value) {
+                data.push({ id: ind + 1, text: value });
+            });
+
+            $ele.find("#contactTags > input").select2({ data: data, placeholder: "Select Affiliation" });
+        });
+        
+    };
+    leadmanagerview.handleChangeTags = function (oTable) {
+        var tagVal = $("#contactTags").find("input").select2("data").text;
+        var locationTagVal = $("#locationTags").find("input").select2("data").text;
+
+        var temp = [];
+
+        if (tagVal != "[ALL]" && typeof tagVal !== "undefined") {
+            temp.push("," + tagVal + ",");
+        }
+        if (locationTagVal != "[ALL]" && typeof locationTagVal !== "undefined") {
+            temp.push("," + locationTagVal + ",");
+        }
+
+        oTable.column(8).search((temp.length > 0) ? temp.join(" ") : "").draw();
+    };
+    leadmanagerview.loadLocationTags = function ($ele) {
+        
+        var temp = $.map(US_STATES, function (ele, ind) {
+            return {id:ind+1, text:ele.value}
+        });
+        temp.unshift({ id: 0, text: "[ALL]" });
+
+        var lastIndex = temp.length;
+        temp.push({ id: lastIndex, text: "INT" });
+       
+        $("#myLeads .table-header").append('<div id="locationTags" class="clearfix tagselect"><input type="hidden" /></div>');
+        $ele.find("#locationTags > input").select2({ data: temp, placeholder: "Select Location" });
+
+    };
     leadmanagerview.getLeadTableCustomColumns = function () {
         return [
             { "data": null, "width": "40px", "orderable": false },
@@ -20,6 +62,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             { "data": "LeadType", "orderable": true },
             { "data": "Flag", "orderable": true },
             { "data": "LeadStatus", "orderable": true }
+            
         ];
 
     };

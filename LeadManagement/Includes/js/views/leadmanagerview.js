@@ -184,6 +184,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                                 flag += " <label class='tip label " + ele.Key + "' title='" + ele.Value + "'>" + ele.ShortValue + "</label> ";
                             });
                         }
+                        
                         var displayPredefinedTags = [];
                         var tag = "";
                         if (aData.Tag) {
@@ -316,8 +317,14 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 }
                 $(".tip").tooltip("destroy").tooltip();
                 $("#reassign").hide();
-                $("#myLeads .table-header").append('<div id="contactTags" class="clearfix"><input type="hidden" /></div>');
-                this.loadContactTags();
+
+
+                $("#myLeads .table-header").append('<div id="contactTags" class="clearfix tagselect"><input type="hidden" /></div>');
+                api.getViewCache("addon").loadContactTags($("#myLeads .table-header"));
+
+                //this.loadContactTags();
+
+                api.getViewCache("addon").loadLocationTags($("#myLeads .table-header"));
 
                 $("#myLeads .table-header").append('<div id="Advanced"><button class="btn btn-sm btn-blue">Advanced</button></div><div id="Reset"><button class="btn btn-sm btn-blue">Reset</button></div>');
                 api.getViewCache("addon").loadCustomAdvancedSearch($("#myLeads .table-header"), oTable);
@@ -376,14 +383,14 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     oTable.column(5).search(searchvalue).draw();
                 });
 
-                $("#contactTags").on('change', 'input[type="hidden"]', function () {
-                    var tagVal = $("#contactTags").find("input").select2("data").text;
-
-                    if (typeof tagVal !== "undefined") {
-                        oTable.column(8).search((tagVal) ? "," + tagVal + "," : "").draw();
-                    }
+                $("#contactTags, #locationTags").on('change', 'input[type="hidden"]', function () {
+                  
+                   
+                    api.getViewCache("addon").handleChangeTags(oTable);
+                    
                 });
 
+           
 
                 $("#Reset").on('click', function () {
 
@@ -399,7 +406,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     }
                     if ($("#agents").find("input").select2("val") !== 0) $("#agents").find("input").select2("val", api.getViewCache("agentIdUser"));
 
-                    if ($("#contactTags").find("input").select2("val") !== 0) $("#contactTags").find("input").select2("val", "");
+                    $("#contactTags").find("input").select2("val", "");
+                    $("#locationTags").find("input").select2("val", "");
+                    
 
                     api.getViewCache("addon").resetCustomFilters();
                     oTable.columns().search("").draw();
@@ -1094,11 +1103,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     api.getAgents(callback);
                 }
             },
-            loadContactTags: function () {
-                api.getTags(function (data) {
-                    $("#myLeads .table-header").find("#contactTags > input").select2({ data: data, placeholder: "Select Tag" });
-                });
-            },
             navigateToDetail: function (e) {
                 console.log($(e.currentTarget).attr("href"));
                 if (!$(e.currentTarget).attr("href")) {
@@ -1345,10 +1349,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                         }
                     });
 
-                    api.getTags(function (data) {
-
-                        $("#contactTags").find("input[type='hidden']").select2({ data: data });
-                    });
+                    api.getViewCache("addon").loadContactTags($("#myLeads .table-header"))
 
                     aData["LeadType"] = paddingWithZeros(aData["LeadType"]);
                     api.getViewCache("addon").preProcessLeadEle(aData);
