@@ -53,7 +53,7 @@ namespace Gabriels.CRM.LeadManagement
                         String SAMLRequestString = System.Text.Encoding.UTF8.GetString(
                             Convert.FromBase64String(context.Request.Params["SAMLRequest"].ToString()));
 
-                        ExceptionLogger.LogException(new CRMException(String.Format("DOCUSIGN ASSERTION {0} - DOCUSIGN RELAYSTATE {1}", SAMLRequestString, context.Request.Params["RelayState"].ToString())));
+                        ExceptionLogger.LogException(new CRMException(String.Format(" ASSERTION {0} -  RELAYSTATE {1}", SAMLRequestString, context.Request.Params["RelayState"].ToString())));
                         try
                         {
                             SAMLXML.LoadXml(SAMLRequestString);
@@ -69,7 +69,7 @@ namespace Gabriels.CRM.LeadManagement
                             {
                                 context.Session["Issuer"] = issuer;
                             }
-                            ExceptionLogger.LogException(new CRMException(String.Format("DOCUSIGN CONSUMER {0} ISSUER {1}", consumerurl, issuer)));
+                            ExceptionLogger.LogException(new CRMException(String.Format(" CONSUMER {0} ISSUER {1}", consumerurl, issuer)));
                             //seems that they dont sign their assertions
 
                             // Validate X509 Certificate Signature
