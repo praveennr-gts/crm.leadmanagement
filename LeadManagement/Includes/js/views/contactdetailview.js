@@ -238,7 +238,7 @@
         },
         editContact: function (e) {
             var callback = $.proxy(this.loadContactData, this);
-            contactManager.showEditContactEditor(api.getViewCache("idContact"), callback);
+            contactManager.showEditContactEditor({ enableGTS: config.enableGTS, idContact: api.getViewCache("idContact") }, callback);
 
         }
 

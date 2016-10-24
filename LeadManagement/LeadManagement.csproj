@@ -629,7 +629,6 @@
     <Content Include="Includes\js\libs\search-listings.js" />
     <Content Include="Includes\js\libs\star-rating.min.js" />
     <Content Include="Includes\js\libs\zabuto_calendar.min.js" />
-    <Content Include="Includes\js\modals\aeproject-manager.js" />
     <Content Include="Includes\js\modals\calendar-manager.js" />
     <Content Include="Includes\js\modals\chartwidget-manager.js" />
     <Content Include="Includes\js\modals\contact-manager.js" />

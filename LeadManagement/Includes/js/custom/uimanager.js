@@ -181,7 +181,6 @@
     };
 
     UIManager.setupNavbar = function (view, name, id, restrictedViews) {
-
         if (restrictedViews && restrictedViews.length > 0) {
             $.each(restrictedViews, function (ind, ele) {
                 $(".primary-sidebar  a[data-ref^='" + ele + "']").parent().remove();
@@ -381,7 +380,7 @@
             };
             var settings = {};
             var modalDefaults = { leadmode: 1 };
-           
+            //TODO: - [check name and id] on the listing detail page  - prefill the listing details...
                        
             var category = [{ Key: "PR", Value: "PR" }, { Key: "Listing eBlast", Value: "Listing eBlast" }, { Key: "Listing Brochure", Value: "Listing Brochure" }, {Key:"Facebook", Value:"Facebook"}];//api.getAEProjectType();
             //we should pass what here?
@@ -425,7 +424,14 @@
                             max: 5,
                             step: 1,
                             size: 'xs',
-                            showClear: true
+                            showClear: true,
+                            starCaptions: {                            
+                                    1: 'Awful!',                            
+                                    2: 'Not Good',                            
+                                    3: 'It\'s Ok',                            
+                                    4: 'Pretty Good',                            
+                                    5: 'Perfect!'
+                                }
                         });
                         el.on('rating.change', function () {
                             modal.find("#rating-label").validationEngine('hide');
@@ -568,27 +574,31 @@
                         });
 
                     }
-
                     modal.find("#empty-message").empty();
                     modal.find(".js-ad-category").hide();
-                    /*if (settings.source == "listingdetailview") {
-                        modal.find(".current-listing").hide();
-                        modal.find(".add-listing").addClass("for-listing").show().find(".col-lg-6").hide();
-        
-                    } else if (settings.source == "dealdetailview") {
-        
-                        modal.find(".add-listing").show();
-        
-                        $("select[name=Channel]").attr('disabled', 'disabled');
-                        $("input[name=IdListing]").attr('disabled', 'disabled');
-                        $("input[name=DisplayAddress]").attr('disabled', 'disabled');
-                        $("input[name=ListingPrice]").attr('disabled', 'disabled');
-                        $("input[name=MLSId]").attr('disabled', 'disabled');
-        
-                    } else {
+
+
+
+                    if (name == "listingdetailview") {
+                        modal.find(".address").val(api.getViewCache("addressDisplay") || "");
                         modal.find(".search-listing").find(".form-group").empty().end().hide();
-                        modal.find(".add-listing").find("input").val("").end().hide();
-                    }*/
+
+                        modal.find("select[name=Channel]").removeAttr('disabled');
+                        modal.find("input[name=IdListing]").removeAttr('disabled');
+                        modal.find("input[name=DisplayAddress]").removeAttr('disabled');
+                        modal.find("input[name=ListingPrice]").removeAttr('disabled');
+                        modal.find("input[name=MLSId]").removeAttr('disabled');
+
+                        modal.find("select[name=Channel]").val(api.getViewCache("channel")||"");
+                        $.uniform.update();
+                        modal.find("input[name=IdListing]").val(api.getViewCache("idListing")||"");
+                        modal.find("input[name=DisplayAddress]").val(api.getViewCache("addressDisplay") || "");
+                        modal.find("input[name=ListingPrice]").val(api.getViewCache("listingPrice")||"");
+                        modal.find("input[name=MLSId]").val(api.getViewCache("IdMLS") || "");
+                        modal.find("input[name=PropertyThumbnail]").val(api.getViewCache("propertyThumbnail") || "");
+
+                    
+                    } 
                     modal.modal("show");
                 });
             });

@@ -6,19 +6,24 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
     var dealmanagerview = {};
     var dealdetailview = {};
     var leadmanagerview = {};
-    leadmanagerview.loadContactTags = function ($ele) {
-        api.getTags(function (response) {
+    
+    function loadContactTags($ele) {
+        api.getTags(function (tags) {
             //we need to call getTags to store the existing tags
             var data = [];
             data.push({ id: 0, text: "[ALL]" });
+
             $.each(api.getPredefinedTagValues(), function (ind, value) {
                 data.push({ id: ind + 1, text: value });
             });
 
-            $ele.find("#contactTags > input").select2({ data: data, placeholder: "Select Affiliation" });
-        });
-        
+            $ele.select2({ data: data, placeholder: "Select Affiliation" });
+        });      
+    }
+    leadmanagerview.loadContactTags = function ($ele) {
+        loadContactTags($ele);
     };
+    
     leadmanagerview.handleChangeTags = function (oTable) {
         var tagVal = $("#contactTags").find("input").select2("data").text;
         var locationTagVal = $("#locationTags").find("input").select2("data").text;
@@ -29,7 +34,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             temp.push("," + tagVal + ",");
         }
         if (locationTagVal != "[ALL]" && typeof locationTagVal !== "undefined") {
-            temp.push("," + locationTagVal + ",");
+            temp.push(",STATE:" + locationTagVal + ",");
         }
 
         oTable.column(8).search((temp.length > 0) ? temp.join(" ") : "").draw();

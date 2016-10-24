@@ -254,7 +254,7 @@
                     loadLeadData();
                 };
                 console.log(api.getViewCache("contactContext").IdContact);
-                contactManager.showEditContactEditor(api.getViewCache("contactContext").IdContact, callback);
+                contactManager.showEditContactEditor({ enableGTS: config.enableGTS, idContact: api.getViewCache("contactContext").IdContact }, callback);
             },
 
             dripEmailWizzard: function () {

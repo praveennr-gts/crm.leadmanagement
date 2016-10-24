@@ -104,7 +104,7 @@
                         });
                         $.each(tags, function (ind, t) {
                             var m = t.match(/\b(\w)/g);
-                            var tagacronym = m.join('');
+                            var tagacronym = m.length>1?m.join(''):t.toUpperCase();
                             displayPredefinedTags.push({ Value: t, ShortValue: tagacronym.toUpperCase() });
                         });
                         $.each(displayPredefinedTags, function (i, pt) {

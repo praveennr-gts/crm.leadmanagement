@@ -192,8 +192,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                                 return t != "" && api.getPredefinedTagValues().indexOf(t) > -1;
                             });
                             $.each(tags, function (ind, t) {
+                                //first check if not one word - for oneword tag do not abbriviate
                                 var m = t.match(/\b(\w)/g);
-                                var tagacronym = m.join('');
+                                var tagacronym = m.length > 1 ? m.join(''):t.toUpperCase();
                                 displayPredefinedTags.push({ Value: t, ShortValue: tagacronym.toUpperCase() });
                             });
                             $.each(displayPredefinedTags, function (i, pt) {
@@ -320,7 +321,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
 
 
                 $("#myLeads .table-header").append('<div id="contactTags" class="clearfix tagselect"><input type="hidden" /></div>');
-                api.getViewCache("addon").loadContactTags($("#myLeads .table-header"));
+                api.getViewCache("addon").loadContactTags($("#myLeads .table-header").find("#contactTags > input"));
 
                 //this.loadContactTags();
 
@@ -385,8 +386,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
 
                 $("#contactTags, #locationTags").on('change', 'input[type="hidden"]', function () {
                   
-                   
-                    api.getViewCache("addon").handleChangeTags(oTable);
+                   api.getViewCache("addon").handleChangeTags(oTable);
                     
                 });
 

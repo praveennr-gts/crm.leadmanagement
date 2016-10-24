@@ -129,7 +129,7 @@ define(["mustache", "uimanager", "api", "mobile", "config",  "modals/workflow-ma
                 $("#extraInfo").hide();
                 loadLeadData();
             };
-            contactManager.showEditContactEditor($(e.currentTarget).data("id"), callback);
+            contactManager.showEditContactEditor({ enableGTS: config.enableGTS, idContact: $(e.currentTarget).data("id") }, callback);
 
         },
 

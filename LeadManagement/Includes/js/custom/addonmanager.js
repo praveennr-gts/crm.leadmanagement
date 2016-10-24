@@ -77,7 +77,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                     var temp = $.extend([], data);
 
                     temp.unshift({ id: -1, text: "[ALL]" });
-                    $ele.find("#contactTags > input").select2({ data: temp, placeholder: "Select Tag" });
+                    $ele.select2({ data: temp, placeholder: "Select Tag" });
                 });
             },
             loadLocationTags: function ($ele) {

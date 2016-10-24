@@ -91,9 +91,11 @@
                 "ajax": function (data, callback) {
                     api.getContacts({}, function (result) {
                         if (result.Status) {
-                            var tags = $.grep(result.Data.tags, function (s) { return $.trim(s).length != 0; });
+                            var tags = $.grep(result.Data.tags, function (s) { return $.trim(s).length != 0 && s.indexOf("STATE:")==-1; });
                             tags.unshift(""); //one empty tag to make sure we have initial value
+                            
                             api.setViewCache("tags", tags);
+
                             populateTags();
                             var contacts = $.each(result.Data.contacts, function (ind, ele) {
                                 ele.IdContactGroup = paddingWithZeros(ele.IdContactGroup);
@@ -591,7 +593,7 @@
                 });
                 $.each(tags, function (ind, t) {
                     var m = t.match(/\b(\w)/g);
-                    var tagacronym = m.join('');
+                    var tagacronym = m.length > 1 ? m.join('') : t.toUpperCase();
                     displayPredefinedTags.push({ Value: t, ShortValue: tagacronym.toUpperCase() });
                 });
                 $.each(displayPredefinedTags, function (i, pt) {
@@ -738,7 +740,7 @@
 
                 $("#myContacts table").DataTable().row(nRow).data(aData).draw();
             };
-            contactManager.showEditContactEditor($(e.currentTarget).data("id"), callback);
+            contactManager.showEditContactEditor({ enableGTS: config.enableGTS, idContact: $(e.currentTarget).data("id") }, callback);
 
         },
 

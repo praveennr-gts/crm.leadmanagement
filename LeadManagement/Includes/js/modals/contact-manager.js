@@ -90,6 +90,15 @@
                         var contactDetails = $("#contactDetails");
                         var info = getContactInfo(contactDetails);
                         //icheck multiple values are arrays, single value is string
+                        var tags = [];
+                        if (formData["Tag"].length > 0) {
+                            tags = formData["Tag"].split(",");
+                        }
+                        if (formData["LocationTag"]) {
+                            tags.push(formData["LocationTag"]);
+                        }
+                        formData["Tag"] = tags.join(",");
+                       
                         if (typeof (formData["LeadFlag"]) == "object") {
                             formData["LeadFlag"] = formData["LeadFlag"].join(",");
                         }
@@ -101,10 +110,14 @@
                             modalComplete(result);
                         });
                     };
+                    
+                    //GTS US_States locations tag
+                   
+                    
                     var modalOptions = $.extend({}, {
                         "title": vendor ? "Edit Vendor" : "Edit Lead",
                         "Name": lead.Name,
-                        "Tag": lead.Tag,
+                        "Tag": lead.Tag,                        
                         "Email": lead.Email,
                         "Phone": lead.Phone,
                         "IdContactGroup": lead.IdContactGroup,
@@ -120,14 +133,16 @@
                         "showLeadFlag": { "leadflag": api.getLeadFlag(), "adminMode": adminMode },
                         "enableGTS": enableGTS
                     });
+                    console.log(modalOptions);
+
                     modalLoad(modalOptions, modalCallback, extraInfo);
                 }
             });
         });
     };
-    contactManager.showEditContactEditor = function ( idContact, callback) {
+    contactManager.showEditContactEditor = function ( options, callback) {
         loadExtraInfoTemplates();
-        
+        var idContact = options["idContact"];
         api.getAgents(function (result) {
             var agents = $.extend(true, [], result);
             agents.unshift({ "Key": "", "Value": "[unassigned]" });
@@ -161,6 +176,8 @@
                                 });
                             }
                         };
+
+
                         var modalOptions = $.extend({}, {
                             "title": "Edit Contact",
                             "Name": contact.Name,
@@ -173,7 +190,8 @@
                             "LeadMode": false,
                             "IdLead": -1,
                             "showAgents":  { agents: agents },
-                            "idagent":contact.IdAgent
+                            "idagent": contact.IdAgent,
+                            "enableGTS":options["enableGTS"]
                         });
                         modalLoad(modalOptions, modalCallback, extraInfo);
                     }
@@ -194,6 +212,23 @@
 
     function modalLoad(modalOptions, modalCallback, extraInfo) {
 
+        var showTags = "";
+        var locationTag = "";
+        var tag = modalOptions["Tag"];
+        if (tag && tag != "") {
+            showTags = $.grep(tag.split(","), function (ele, ind) {
+                return ele.indexOf("STATE:") == -1;
+            }).join(",");
+
+            var locationTag = $.grep(tag.split(","), function (ele, ind) {
+                return ele.indexOf("STATE:") > -1;
+            });
+
+            locationTag = locationTag.length > 0 ? locationTag[0] : "";
+        }
+        modalOptions["LocationTag"] = locationTag;
+
+
         modalOptions = $.extend({
             "Name": "",
             "Email": "",
@@ -201,6 +236,7 @@
             "IdContactGroup": 0,
             "title": "Add Contact",
             "Tag": "",
+            "LocationTag":"",
             "LeadMode": false,
             "showAgents": null,
             "PredefinedTagValues": api.getPredefinedTagValues(),
@@ -208,9 +244,13 @@
             "enableGTS": false,
             "Flag": ""
         }, modalOptions);
+        console.log(modalOptions);
+
         api.getContactGroups({}, function (data) {
             var countries = $.extend([], COUNTRIES);
             countries.unshift({ "name": "Abidjan", "value": "ABIDJAN" });
+            var gts_location_states = $.extend([], US_STATES);
+            gts_location_states.push({ "name": "International", "value": "INT" });
             var modal = UIManager.loadModal('modal-contact',
                 { "contactgroup": data,
                     "ChildContact": modalOptions.ChildContact,
@@ -223,7 +263,8 @@
                     "showReferralAgents": modalOptions.showReferralAgents,
                     "showLeadFlag": modalOptions.showLeadFlag,
                     "showUnsubscribe": (modalOptions.IdEmailPreference != -1),
-                    "countries": countries
+                    "countries": countries,
+                    "US_STATES": gts_location_states
                 }, modalOptions, modalCallback, true);
 
             modal.find(".unsubscribed").show();

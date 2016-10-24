@@ -345,6 +345,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                         api.setViewCache("channel", listingResult.Channel);
                         api.setViewCache("addressDisplay", listingResult.AddressDisplay);
                         api.setViewCache("propertyThumbnail", listingResult.PropertyThumbnail);
+                        api.setViewCache("IdMLS", listingResult.IdMLS);
                         api.setViewCache("listingPrice", listingResult.PriceUnformatted);
                         api.setViewCache("lookupTitle", appendRecordLookupTitleParts.join(", "));
 
