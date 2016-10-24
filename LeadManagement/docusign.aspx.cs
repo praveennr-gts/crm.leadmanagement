@@ -64,7 +64,8 @@ namespace LeadManagement
                     string samlRelay = Session["RelayState"].ToString();
                     string consumerUrl = Session["ConsumerServiceUrl"].ToString();
                     string assertionIssuer = Session["Issuer"].ToString();
-                    string samlResponse = SAML20Assertion.CreateSAML20Response("http://dashboard2.warburgrealty.com/SSO",
+                    //change to assertionIssuer ...
+                    string samlResponse = SAML20Assertion.CreateSAML20Response(assertionIssuer,
                         5,
                         assertionIssuer,
                         NameID,
