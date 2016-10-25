@@ -758,7 +758,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                  IdAgent: IdAgent, 
                                                                  ShowBrokerListingsOnly: BrokerListingsOnly,
                                                                  Ids: ids.Count > 0 ? String.Join(" ", ids.ToArray()) : null, 
-                                                                 UsePriceLocal:UsePriceLocal);
+                                                                 UsePriceLocal:UsePriceLocal, NavNumERecs : Parameters.Exists("maxRecords") ? Parameters.GetInt64("maxRecords"):500 );
                 listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website, UsePriceLocal:UsePriceLocal, Pipeline:Pipeline)));
 
             }

@@ -48,6 +48,17 @@ namespace Gabriels.CRM.LeadManagement
                 return 0;
             }
         }
+        public long GetInt64(string Key)
+        {
+            try
+            {
+                return Convert.ToInt64(parameters[Key.ToLower()]);
+            }
+            catch (Exception ex)
+            {
+                return 0;
+            }
+        }
         public object GetJSONParsed(string Key, Type DeserializationType)
         {
             try

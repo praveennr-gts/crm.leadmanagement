@@ -321,7 +321,12 @@ namespace Gabriels.CRM.LeadCore.Utilities
         /// <param name="RecordType"></param>
         /// <param name="RecordAttributes"></param>
         /// <returns></returns>
-        public static List<Dictionary<string, string>> GetRecordsBySearchTerm(int IdWebsite, string SearchId, string Term, RecordType RecordType = RecordType.Undefined, List<string> RecordAttributes = null, Pipeline PipelineType = Pipeline.ActiveListings)
+        public static List<Dictionary<string, string>> GetRecordsBySearchTerm(int IdWebsite, 
+            string SearchId, 
+            string Term, 
+            RecordType RecordType = RecordType.Undefined, 
+            List<string> RecordAttributes = null, 
+            Pipeline PipelineType = Pipeline.ActiveListings)
         {
             List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
             if (String.IsNullOrEmpty(SearchId))
@@ -679,7 +684,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
             string IdAgent = null,
             bool ShowBrokerListingsOnly = false,
             string Ids = null,
-            bool UsePriceLocal = false)
+            bool UsePriceLocal = false,
+            long NavNumERecs = 500)
            {
             List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
             TotalRecords = 0;
@@ -700,7 +706,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
                 NavDescriptors = new DimValIdList(),
                 NavRangeFilters = new RangeFilterList(),
                 NavERecSearches = new ERecSearchList(),
-                NavNumERecs = 500
+                NavNumERecs = NavNumERecs
             };
             
              

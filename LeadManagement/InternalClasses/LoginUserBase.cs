@@ -1373,6 +1373,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                                 Parameters.GetInt("TimeSpent"),
                                                                                 Parameters.GetString("InteractionVia"),
                                                                                 Parameters.GetInt("ProjectValue"),
+                                                                                Parameters.GetString("ProjectFiles"),
+                                                                                Parameters.GetString("ProjectUrls"),
                                                                                 Parameters.GetString("Category"),
                                                                                 Parameters.GetString("IdAgents"),
                                                                                 Parameters.GetString("IdListing"),

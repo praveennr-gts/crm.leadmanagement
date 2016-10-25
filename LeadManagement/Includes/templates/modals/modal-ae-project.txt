@@ -94,17 +94,19 @@
                             <div class="col-lg-12">
                                 <label>Listing:</label>
                                 <div class="row">
-                                    <div class="col-sm-8">
+                                   <div class="col-lg-9">
                                         <div class="form-group">
-                                            <input type="text" name="address" class="address addrgroup" />
                                             <input type="hidden" name="IdListing" />
                                             <input type="hidden" name="PropertyThumbnail" />
+                                            <input type="text" class="autocomplete-listing address" value="" name="address" allowdefault="false" placeholder="Type at least 3 letters to lookup address"/><span id="loader" />
+                                            <div id="suggestBox"></div>
+                                            <div id="empty-message"></div>
+                                           
                                         </div>
                                     </div>
-                                    <div class="col-sm-4">
+                                    <div class="col-sm-3">
                                         <div class="form-group">
-                                            <button class="btn btn-blue btn-search">Search</button>
-                                            <label style="padding:0 5px">or</label>
+                                            <label style="padding:0 5px">New</label>
                                             <button class="btn btn-blue btn-new"><i class="icon-plus"></i></button>
                                         </div>
                                     </div>
@@ -150,21 +152,6 @@
                         </div>
 
 
-                        <!--end listing and new listing section-->
-
-                        <!--lead section - commented for now-->
-                        <!--div class="row">
-            <div class="col-lg-6">
-                <div class="form-group">
-                    <label>Lead:</label>
-                    <input type="hidden" name="idlead"/>
-                    <input type="text" class="autocomplete-lead" value="" name="leadName" allowdefault="false" placeholder = "Type at least 3 letters to lookup lead" style="width: 87%;"></input><span id="loader" />
-                    <div id="suggestBox"></div>
-                    <div id="empty-message"></div>
-                </div>
-            </div>
-        </div-->
-                        <!--end lead section-->
                     <div class="row">
                         <div class="col-lg-12">
                             <div class="form-group">
@@ -182,7 +169,31 @@
                             </div>
                         </div>
                     </div>
-
+                    <div class="divider"><span></span></div>
+                    <div class="row js-project-files-urls" style="display:none;">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Project Files:</label>
+                                <ul class="drag-drop group js-file-container" style="list-style-type:none; position:relative">
+                                    <li class="dotted js-dotted">
+                                        <span class="dotted-text">Click or drag and drop to upload file</span>
+                                        <div class="plus">+</div>
+                                    </li>                         
+                                </ul>
+                                <input class="js-select-file" name="file" type="file" accept="*" style="display:none" />      
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <div class="addfield clearfix">
+                                    <label>Project URLs:</label>
+                                    <button class="btn btn-xs btn-blue js-add-url" data-field="url"><i class="icon-plus"></i></button>
+                                    <button class="btn btn-xs btn-red js-delete-url" style="display:none;"><i class="icon-pencil"></i></button>
+                                    <input type="text" class="js-project-url" placeholder="Project URL" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 </form>
             </div>
 
