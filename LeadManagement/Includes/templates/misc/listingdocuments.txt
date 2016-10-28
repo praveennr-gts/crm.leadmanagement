@@ -13,6 +13,7 @@
                 <thead>
                     <tr>
                         <th><div>Name</div></th>
+                        <th><div>Type</div></th>
                         <th><div>Actions</div></th>
                     </tr>
                 </thead>

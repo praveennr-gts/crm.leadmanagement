@@ -60,7 +60,7 @@
                     el.html(UIManager.getTemplate({
                         template: "templatemanager",
                         data: {
-                            "showAddButton": api.getViewCache("addon").showAddTemplateButton(isAdminMode),
+                            "showAddButton": (api.getViewCache("idEmailTemplateType")==20) && api.getViewCache("addon").showAddTemplateButton(isAdminMode),
                             "templates": result,
                             "wrapped": function () {
                                 return function (text, render) {

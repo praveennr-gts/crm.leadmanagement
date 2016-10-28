@@ -382,6 +382,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             "click .js-delete-document": "deleteDocument",
             "click .js-order-print": "orderPrints",
             "click .js-edit-document": "generateBrochure",
+            "click .js-edit-emailtemplate": "navigateToTemplateDetail",
             "click #btn_listingSupport": "showListingSupportManager"
 
         },
@@ -865,19 +866,30 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 },
                 "columns": [
                     { "data": "DocumentName" },
+                    { "data": "IdDocumentType" },
                     { "data": null }
                 ],
                 "columnDefs": [
-                    { "className": "actions-wrap", "orderable": false, "targets": [1] }
+                    { "className": "actions-wrap", "orderable": false, "targets": [1,2] }
                 ],
                 "rowCallback": function (nRow, aData) {
                     $('td:eq(0)', nRow).html(aData.DocumentName);
-                    //hide the js-order-print button
-                    var html = '<button class="tip btn btn-green js-edit-document" title="Edit" data-id="' + aData.IdDocument + '"><i class="icon-edit"/></button>' +
+                    var html = "";
+                    var type = '';
+                    if (aData.IdDocumentType == 10) {
+                        //document
+                        html = '<button class="tip btn btn-green js-edit-document" title="Edit" data-id="' + aData.IdDocument + '"><i class="icon-edit"/></button>' +
                                (config.enableListingDocumentPrintOrder ? '<button class="tip btn btn-blue js-order-print" title="Order prints" data-id="' + aData.IdDocument + '"><i class="icon-print"></i></button>' : '') +
                                '<button class="tip btn btn-red js-delete-document" title="Delete" data-id="' + aData.IdDocument + '"><i class="icon-trash"></i></button>';
-
-                    $('td:eq(1)', nRow).html(html);
+                        type = 'Print';
+                    } else if (aData.IdDocumentType == 20) {
+                        //email template
+                        html = '<button class="tip btn btn-green js-edit-emailtemplate" title="Edit" data-id="' + aData.IdDocument + '"><i class="icon-edit"/></button>';
+                        type = 'Email';
+                    }
+                   
+                    $('td:eq(1)', nRow).html(type);
+                    $('td:eq(2)', nRow).html(html);
                 },
                 "footerCallback": function (thead, data, start, end, display) {
                     $(".js-document-count").html(display.length);
@@ -1585,6 +1597,10 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             })[0] : void 0;
             return obj;
         },
+        navigateToTemplateDetail: function(e){
+            var id = $(e.currentTarget).data("id");
+            UIManager.navigateTo("TemplateDetail", { id: id, referer: "templatemanager/listing_marketing" });
+        },
         generateBrochure: function (e) {
             this.appendRecordLookup();
             var documentData = $.proxy(this.getDocumentData, this);
@@ -1596,7 +1612,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 api.getViewCache("agentContactInfoCustom"), 
                 documentData(e));
             return false;
-        },
+        },        
         orderPrints: function (e) {
             this.appendRecordLookup();
             var documentData = $.proxy(this.getDocumentData, this);
