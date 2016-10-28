@@ -10,7 +10,7 @@ define(["uimanager", "api", "config", "mustache", "ellipsis"], function (UIManag
     var modalDefaults = '';
     var modalCallback = function (formData, modalComplete) {
         //TODO add IsShared: $('.isShared').prop('checked') ? "Y" : "N" },
-        var params = $.extend({ "Body": generateBrochure.templateContent, IsShared: "N" }, formData);
+        var params = $.extend({ "Body": generateBrochure.templateContent, IsShared: "N", IdEmailTemplateType: 25, "IdListing": generateBrochure.listingData["IdListing"] }, formData);
 
         api.addTemplate(params, function (result) {
             modalComplete(result);

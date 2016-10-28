@@ -2740,7 +2740,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                             (Parameters.Exists("IdEmailTemplateType")&&
                                                                             Parameters.GetInt("IdEmailTemplateType") > 0
                                                                             ? Parameters.GetInt("IdEmailTemplateType")
-                                                                            : 20));
+                                                                            : 20),
+                                                                            Parameters.GetString("IdListing"));
                         return new ProcessActionResult
                                    {
                                        Status = (idEmailTemlate > 0),
