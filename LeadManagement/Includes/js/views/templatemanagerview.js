@@ -187,7 +187,7 @@
         },
 
         addTemplate: function () {
-            generateTemplate.render(api.getViewCache("IdWebsite"), false, { "IdEmailTemplateType": api.getViewCache("idEmailTemplateType"), referer: api.getViewCache("referer") });
+            generateTemplate.render(api.getViewCache("IdWebsite"), false);
         },
 
         editTemplate: function (e) {

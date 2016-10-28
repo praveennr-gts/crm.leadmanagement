@@ -78,13 +78,13 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             },
                 function (formData, modalComplete) {
                     
-                    var params = $.extend({ "Body": "", IsShared: $('.isShared').prop('checked') ? "Y" : "N", "IdEmailTemplateType": param.IdEmailTemplateType || 20 }, formData);
+                    var params = $.extend({ "Body": "", IsShared: $('.isShared').prop('checked') ? "Y" : "N", "IdEmailTemplateType":  20 }, formData);
                     params.Subject = n.val();
                     if (modal.find('.js-write').prop('checked')) {
                         api.addTemplate(params, function (result) {
                             modalComplete(result);
                             if (result.Status) {
-                                setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: result.Data.IdEmailTemplate, referer: (param.referer||"templatemanager/general")}); }, 500);
+                                setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: result.Data.IdEmailTemplate, referer: "templatemanager/general" }); }, 500);
                             }
                         });
                     } else {
