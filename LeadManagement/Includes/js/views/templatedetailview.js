@@ -237,7 +237,7 @@
                         var idtemplate = response.Data.IdEmailTemplate;
                         UIManager.promptResult({ Status: true }, "Cloning template");
                         window.setTimeout(function () {
-                            UIManager.navigateTo("TemplateDetail", { id: idtemplate });
+                            UIManager.navigateTo("TemplateDetail", { id: idtemplate, referer: UIManager.getReferer()!==null?UIManager.getReferer():"TemplateManager/general" });
                         }, 500);
                     } else {
                         UIManager.promptResult({ Status: false }, "Cloning Template");

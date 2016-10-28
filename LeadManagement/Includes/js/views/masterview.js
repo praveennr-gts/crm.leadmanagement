@@ -18,7 +18,10 @@
             else {
                 if (options["UserDetail"])
                     options = $.extend({}, options, { "enableMessageCenter": (config.enableMessageCenter && options.UserDetail.UserType == "Broker"),
-                        "enableAdminV4SSO": config.enableAdminV4SSO, "AdminMode": (options.UserDetail.UserType == "Broker"), "TemplateHeaderLogo": options.UserDetail.TemplateHeaderLogo
+                        "enableAdminV4SSO": config.enableAdminV4SSO,
+                        "AdminMode": (options.UserDetail.UserType == "Broker"),
+                        "TemplateHeaderLogo": options.UserDetail.TemplateHeaderLogo,
+                        "SIR":(options.UserDetail.IdAccountGroup==10)
                     });
 
                 if (options["PhotoUrl"] == '')

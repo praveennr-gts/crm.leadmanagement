@@ -17,9 +17,7 @@ namespace Gabriels.CRM.LeadManagement.SAML
         /// <param name="XMLSerializedSAMLResponse"></param>
         /// <param name="ReferenceURI">Assertion ID from SAML Response</param>
         /// <param name="SigningCert">X509 Certificate for signing</param>
-        /// <remarks>Referenced this article:
-        ///     http://www.west-wind.com/weblog/posts/2008/Feb/23/Digitally-Signing-an-XML-Document-and-Verifying-the-Signature
-        /// </remarks>
+       
         public static void AppendSignatureToXMLDocument(ref XmlDocument XMLSerializedSAMLResponse, String ReferenceURI, X509Certificate2 SigningCert)
         {
             XmlNamespaceManager ns = new XmlNamespaceManager(XMLSerializedSAMLResponse.NameTable);

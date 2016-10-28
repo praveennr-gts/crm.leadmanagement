@@ -105,6 +105,7 @@ namespace LeadManagement
                                 new
                                 {
                                     IdAccount = curLoginUser.IdAccount,
+                                    IdAccountGroup = curLoginUser.IdAccountGroup,
                                     IdUser = curLoginUser.IdUser,
                                     IdAppUser = curLoginUser.IdAppUser,
                                     UserType = Enum.GetName(typeof(UserType), curLoginUser.UserType),

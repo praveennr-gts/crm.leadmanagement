@@ -4,9 +4,12 @@
 
         initialize: function (options) {
             var me = this;
+            
             AddonManager.getAddon(options.view, options, function (addon) {
                 api.setViewCache("addon", addon);
                 api.setViewCache("selectedTemplates", []);
+                api.setViewCache("idEmailTemplateType", IdEmailTemplateTypeEnum[options["id"]]);
+                api.setViewCache("referer", "templatemanager/" + options["id"]);
                 api.setViewCache("upload", new publicUpload({ IdFileType: FileTypeEnum.MEDIA }));
                 me.render(options);
             });
@@ -41,16 +44,17 @@
             var el = this.$el;
             var me = this;
             var initGroups = $.proxy(this.initGroups, this);
-            api.getTemplates({}, function (response) {
+            api.getTemplates({ Type: api.getViewCache("idEmailTemplateType") }, function (response) {
                 var isAdminMode = (api.getUserType() == "Broker");
                 if (response.Status) {
-                    var result = response.Data.templates;
+                    var result = response.Data.templates;                    
                     var i = 0;
                     if (!config.enableGTS) {
                         $.each(result, function (ind, template) {
                             template.DefaultFromName = template.DefaultFromName.replace("<crm@gabriels.net>", "");
+
                         });
-                    }
+                    } 
                     api.setViewCache("tempatesLookup", result);
 
                     el.html(UIManager.getTemplate({
@@ -84,7 +88,8 @@
                                     i += 1;
                                     return false;
                                 }
-                            }
+                            },
+                            "referer": api.getViewCache("referer")
                         }
                     }));
 
@@ -178,11 +183,11 @@
             var id = $(e.currentTarget).closest(".template").data("id");
             console.log(e.ctrlKey && !config.isMobile);
             if (e.ctrlKey && !config.isMobile) return;
-            UIManager.navigateTo("TemplateDetail", { id: id }, e.ctrlKey);
+            UIManager.navigateTo("TemplateDetail", { id: id, referer: api.getViewCache("referer") }, e.ctrlKey);
         },
 
         addTemplate: function () {
-            generateTemplate.render(api.getViewCache("IdWebsite"), false);
+            generateTemplate.render(api.getViewCache("IdWebsite"), false, { "IdEmailTemplateType": api.getViewCache("idEmailTemplateType"), referer: api.getViewCache("referer") });
         },
 
         editTemplate: function (e) {
@@ -251,11 +256,12 @@
 
 
                             data.IdEmailTemplate = result.Data.IdEmailTemplate;
+                            
                             //adding to cached result so that we will be able to quick edit the template - the template data is returned from templatesLookup for editing...
                             var templates = api.getViewCache("tempatesLookup");
                             templates.push(data);
                             api.setViewCache("tempatesLookup", templates);
-
+                            
                             data = $.extend({}, data, {
                                 "wrapped": function () {
                                     return function (text, render) {
@@ -267,9 +273,11 @@
                                         if (render(text) == "Y") return '<span class="label label-green">SHARED</span>';
                                         else return "";
                                     };
-                                }
+                                },
+                                "referer": api.getViewCache("referer")
+                                
                             });
-
+                            
                             $("#myTemplates .col-md-12").prepend(Mustache.render($("#tpl_template").html(), data));
                             UIManager.formatView(view);                         
                         } else {
@@ -279,6 +287,7 @@
                 }
 
             });
+            e.preventDefault();
         },
 
         searchTemplate: function () {

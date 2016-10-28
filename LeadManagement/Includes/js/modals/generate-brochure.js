@@ -15,7 +15,7 @@ define(["uimanager", "api", "config", "mustache", "ellipsis"], function (UIManag
         api.addTemplate(params, function (result) {
             modalComplete(result);
             if (result.Status) {
-                setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: result.Data.IdEmailTemplate }); }, 500);
+                setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: result.Data.IdEmailTemplate, referer:"templatemanager/listing_marketing"}); }, 500);
             }
         });
     };

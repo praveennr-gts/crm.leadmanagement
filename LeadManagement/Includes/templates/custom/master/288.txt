@@ -204,11 +204,7 @@
                 <span>Marketing<i class="icon-caret-down"></i></span>
             </a>
             <ul id="Marketing" class="collapse">
-                <li>
-                    <a data-ref="templatemanager">
-                        Email Templates
-                    </a>
-                </li>
+               
                 <!--li>
                     <a data-ref="">
                         Print Templates- (coming soon!)
@@ -231,7 +227,38 @@
                  </li>               
             </ul>
         </li>
-    
+     <li class="dark-nav">
+         <span class="glow"></span>
+         <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Templates">
+             <i class="icon-file-alt icon-2x"></i>
+             <span>Templates<i class="icon-caret-down"></i></span>
+         </a>
+         <ul id="Templates" class="collapse">
+             <li>
+                 <a data-ref="templatemanager/general" data-id="general">
+                     General
+                 </a>
+             </li>
+             <li>
+                 <a data-ref="templatemanager/listing_marketing" data-id="listing_marketing">
+                     Listing Marketing
+                 </a>
+             </li>
+             <li>
+                 <a data-ref="templatemanager/xcelerate_library" data-id="xcelerate_library">
+                     Xcelerate Library
+                 </a>
+             </li>
+
+             <li>
+                 <a data-ref="templatemanager/sir_branding" data-id="sir_branding">
+                     SIR Branding
+                 </a>
+             </li>
+
+
+         </ul>
+     </li>
       <li class="dark-nav">
             <span class="glow"></span>
             <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Media">

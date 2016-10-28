@@ -535,7 +535,7 @@
                             api.generateTemplate(params, function (message) {
                                 modalComplete(message);
                                 if (message.Status) {
-                                    setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: message.Data }); }, 700);
+                                    setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: message.Data, referer: "templatemanager/listing_marketing"}); }, 700);
                                 }
                             });
                         });

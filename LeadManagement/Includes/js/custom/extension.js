@@ -54,6 +54,12 @@ $.urlParam = function(name) {
         return results[1] || 0;
     }
 };
+var IdEmailTemplateTypeEnum = {
+    "general": 20,
+    "listing_marketing": 25,
+    "xcelerate_library": 1000,
+    "sir_branding": 1010
+};
 var ListingShowingTypeEnum = { LISTINGSHOWING: 10, OPENHOUSE: 20 };
 var CacheTypeEnum = { LEADSTATUSTYPE:1100,
                       CUSTOMERSTATUSTYPE: 2100,

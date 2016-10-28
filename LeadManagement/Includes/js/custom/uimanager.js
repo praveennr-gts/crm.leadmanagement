@@ -15,19 +15,26 @@
             }
         });
     };
-
+    UIManager.getReferer = function () {
+        var referer = "";
+        var regex = new RegExp("[\\?&]referer=([^&#]*)");
+        var results = regex.exec(location.search);
+        if (results !== null) {
+            referer = decodeURIComponent(results[1].replace(/\+/g, " "));
+            return referer;
+        }
+        else {
+            return null;
+        }
+    };
     UIManager.formatNavbar = function () {
         var navbaractivelink = $(".primary-sidebar li.active").last();
         if (navbaractivelink.length > 0) {
             $("#mainContentView .header h3.title").text(navbaractivelink.text());
             $("#breadcrumbs .breadcrumb-button").last().find(".breadcrumb-label").text(navbaractivelink.text());
         }
-
-        var referer = "";
-        var regex = new RegExp("[\\?&]referer=([^&#]*)");
-        var results = regex.exec(location.search);
-        if (results !== null) {
-            referer = decodeURIComponent(results[1].replace(/\+/g, " "));
+        var referer = UIManager.getReferer();       
+        if (referer !== null) {
             $("#breadcrumbs .breadcrumb-button a").last().data("ref", referer);
             var label = $(".primary-sidebar a[data-ref='" + referer + "']").text();
             $("#breadcrumbs .breadcrumb-button a").last().find(".breadcrumb-label").text(label);

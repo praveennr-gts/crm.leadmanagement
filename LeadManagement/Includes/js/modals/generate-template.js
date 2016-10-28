@@ -66,25 +66,35 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             //jump to step 3
             me.jumpToStep(html);
         } else {
-            modal = UIManager.getModal('modal-template', { "title": "Add Template", "Name": "", "IdEmailTemplateGroup": 0, "DefaultCC": "", "DefaultBCC": "", "Subject": "", "IsShared": api.getUserType() == "Broker" ? "Y" : "N" },
+            modal = UIManager.getModal('modal-template', {
+                "title": "Add Template",
+                "Name": "",
+                "IdEmailTemplateGroup": 0,
+                "DefaultCC": "",
+                "DefaultBCC": "",
+                "Subject": "",
+                "IsShared": api.getUserType() == "Broker" ? "Y" : "N"
+                
+            },
                 function (formData, modalComplete) {
-                    var params = $.extend({ "Body": "", IsShared: $('.isShared').prop('checked') ? "Y" : "N" }, formData);
+                    
+                    var params = $.extend({ "Body": "", IsShared: $('.isShared').prop('checked') ? "Y" : "N", "IdEmailTemplateType": param.IdEmailTemplateType || 20 }, formData);
                     params.Subject = n.val();
                     if (modal.find('.js-write').prop('checked')) {
                         api.addTemplate(params, function (result) {
                             modalComplete(result);
                             if (result.Status) {
-                                setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: result.Data.IdEmailTemplate }); }, 500);
+                                setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: result.Data.IdEmailTemplate, referer: (param.referer||"templatemanager/general")}); }, 500);
                             }
                         });
                     } else {
                         var iframe = modal.find(".js-edit-zone").contents();
                         iframe.find('.js-no-content').remove();
-                        $.extend(params, { "Body": iframe.find('.js-main').html(), IdEmailTemplateType: 500 });
+                        $.extend(params, { "Body": iframe.find('.js-main').html(), IdEmailTemplateType: 500 }); //this is for template studio templates
                         api.addTemplate(params, function (result) {
                             modalComplete(result);
                             if (result.Status) {
-                                setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: result.Data.IdEmailTemplate }); }, 500);
+                                setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: result.Data.IdEmailTemplate, referer: "templatemanager/general" }); }, 500);
                             }
                         });
                     }

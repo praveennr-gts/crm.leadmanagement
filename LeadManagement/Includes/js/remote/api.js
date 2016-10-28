@@ -912,15 +912,12 @@ define(['config'], function (config) {
     };
     api.getTemplates = function (formData, callback) {
         var params = $.extend({}, formData);
+        console.log(params);
         apiRequest("/ajax/templates.aspx", "ViewAll", params, callback);
     };
     api.getTemplate = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/templates.aspx", "Detail", params, callback);
-    };
-    api.addTemplate = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/templates.aspx", "AddTemplate", params, callback);
     };
     api.addTemplate = function (formData, callback) {
         var params = $.extend({}, formData);
