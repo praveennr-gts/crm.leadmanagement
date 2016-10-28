@@ -76,7 +76,6 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                     enableListingNotes: options.enableListingNotes,
                     enableListingSupport: api.getViewCache("enableListingSupport"),
                     enableShowings: options.enableShowings,
-                    generateBrochureButtonAndTitleName: api.getViewCache("addon").generateBrochureButtonAndTitleName != undefined ? api.getViewCache("addon").generateBrochureButtonAndTitleName : "Generate Brochure",
                     listingType: api.getViewCache("listingType"), wrappedTypeDisplay: function () {
                         return function (text, render) {
                             var type = render(text);
@@ -1604,7 +1603,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
         generateBrochure: function (e) {
             this.appendRecordLookup();
             var documentData = $.proxy(this.getDocumentData, this);
-            var title = api.getViewCache("addon").generateBrochureButtonAndTitleName != undefined ? api.getViewCache("addon").generateBrochureButtonAndTitleName : "Generate Brochure";
+            var title = "Property Marketing";
             generateBrochure.render(
                 title,
                 api.getViewCache("listingData"),

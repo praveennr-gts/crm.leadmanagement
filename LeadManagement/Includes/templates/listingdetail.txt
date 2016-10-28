@@ -61,7 +61,7 @@
                 {{/enableShowings}}
                 <div class="col-sm-2 action-nav-button">
                     <a id="btn_generateBrochure">
-                        <span>{{generateBrochureButtonAndTitleName}}</span>
+                        <span>Property Marketing</span>
                     </a>
                     <span class="triangle-button grey"><i class="icon-file"></i></span>
                 </div>

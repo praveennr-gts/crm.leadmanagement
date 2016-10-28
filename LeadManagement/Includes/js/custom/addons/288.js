@@ -13,7 +13,7 @@
     dashboardview.init = function () {
         initWidgets($("#widgets"));
     };
-    listingdetailview.generateBrochureButtonAndTitleName = "Property Marketing";
+    
     listingdetailview.showUserNameAndPassword = function () {
         return (api.getPermissionGroup() == 800 || api.getPermissionGroup() == 1000);
     };
