@@ -1349,7 +1349,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                         }
                     });
 
-                    api.getViewCache("addon").loadContactTags($("#myLeads .table-header"))
+                    api.getViewCache("addon").loadContactTags($("#myLeads .table-header").find("#contactTags > input"));
 
                     aData["LeadType"] = paddingWithZeros(aData["LeadType"]);
                     api.getViewCache("addon").preProcessLeadEle(aData);

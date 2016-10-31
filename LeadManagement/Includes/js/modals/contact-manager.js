@@ -227,7 +227,7 @@
             locationTag = locationTag.length > 0 ? locationTag[0] : "";
         }
         modalOptions["LocationTag"] = locationTag;
-
+        modalOptions["Tag"] = showTags;
 
         modalOptions = $.extend({
             "Name": "",

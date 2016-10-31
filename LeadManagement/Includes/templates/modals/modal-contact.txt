@@ -104,7 +104,7 @@
                             <div class="form-group">
                                 <label>Location:</label>
                                 <select name="LocationTag" class="uniform">
-                                    <option>Select location</option>
+                                    <option value="">Select location</option>
                                     {{#US_STATES}}
                                         <option value="STATE:{{value}}">{{name}} - {{value}}</option> 
                                     {{/US_STATES}}
