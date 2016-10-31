@@ -47,7 +47,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
                 meta: source.DocumentMetaData,
                 agentInformation: agent
             };
-
+            var paymentprofile = {};
             if (response.Status) {
                 orderPrints.customerProfileId = response.Data.CustomerProfileId;
                 paymentprofile = { "profile": { "expirationDate": response.Data.CCardExpirationDate,
@@ -60,10 +60,10 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             }
 
             var modal = UIManager.loadModal('modal-order-prints',
-                $.extend({}, modalcontext, { profile: { expirationDate: response.Data.CCardExpirationDate,
-                    ccardName: response.Data.CCardName,
-                    ccardNumber: response.Data.CCardNumber,
-                    customerPaymentProfileId: response.Data.CustomerPaymentProfileId
+                $.extend({}, modalcontext, { profile: { expirationDate: "",
+                    ccardName: "",
+                    ccardNumber: "",
+                    customerPaymentProfileId: ""
                 }
                 }),
                 modalDefaults, modalCallback, true);
@@ -73,7 +73,7 @@ define(["uimanager", "api", "config", "mustache"], function (UIManager, api, con
             me.calendar(modal);
             me.bindEvents(modal, source);
             modal.modal("show");
-            if (response.Data.CustomerPaymentProfileId) {
+            if (response.Data && response.Data.CustomerPaymentProfileId) {
                 //if there are saved cards
 
                 modal.find(".js-profile-card").val(response.Data.CustomerPaymentProfileId);
