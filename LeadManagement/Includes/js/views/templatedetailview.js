@@ -225,6 +225,10 @@
             var templateDetails = $("#templateDetails");
             if (templateDetails.validationEngine("validate")) {
                 var params = templateDetails.serializeObject();
+                var idEmailTemplateType = params.IdEmailTemplateType;
+                params.IdEmailTemplateType = idEmailTemplateType < 1000 ? params.IdEmailTemplateType : 20;
+
+                var referer = (UIManager.getReferer() !== null && idEmailTemplateType < 1000) ? UIManager.getReferer() : "templatemanager/general";
                 var cloneName = params.Name + " - CLONE";
                 params = $.extend({}, params, { Body: api.getViewCache("ckeditor").getData(), Name: cloneName });
 
@@ -236,8 +240,9 @@
                     if (response.Status) {
                         var idtemplate = response.Data.IdEmailTemplate;
                         UIManager.promptResult({ Status: true }, "Cloning template");
-                        window.setTimeout(function () {
-                            UIManager.navigateTo("TemplateDetail", { id: idtemplate, referer: UIManager.getReferer()!==null?UIManager.getReferer():"TemplateManager/general" });
+                        window.setTimeout(function () {                         
+                            
+                            UIManager.navigateTo("TemplateDetail", { id: idtemplate, referer: referer });
                         }, 500);
                     } else {
                         UIManager.promptResult({ Status: false }, "Cloning Template");

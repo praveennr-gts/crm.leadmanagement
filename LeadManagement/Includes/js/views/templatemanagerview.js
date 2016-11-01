@@ -243,6 +243,9 @@
                     var data = response.Data.template;
 
                     data.Name = data.Name + " - CLONE";
+                    data.IdEmailTemplateType = api.getViewCache("idEmailTemplateType") < 1000 ? data.IdEmailTemplateType : 20;
+                    var referer = api.getViewCache("idEmailTemplateType") < 1000 ? api.getViewCache("referer") : "templatemanager/general";
+
                     delete data.IdEmailTemplate;
                     delete data.DateModified;
                     //when cloning the template by agent the template becomes private...
@@ -253,33 +256,35 @@
                     api.addTemplate(data, function (result) {
                         if (result.Status) {
                             UIManager.promptResult({ Status: true }, "Cloning template");
+                            setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: result.Data.IdEmailTemplate, referer: referer }); }, 500);
 
-
-                            data.IdEmailTemplate = result.Data.IdEmailTemplate;
+                            /*  11/1/2016 - the logic for cloning has been changed - the template type for IdTemplateType >=1000 will be added under general...
+                                data.IdEmailTemplate = result.Data.IdEmailTemplate;
                             
-                            //adding to cached result so that we will be able to quick edit the template - the template data is returned from templatesLookup for editing...
-                            var templates = api.getViewCache("tempatesLookup");
-                            templates.push(data);
-                            api.setViewCache("tempatesLookup", templates);
+                                //adding to cached result so that we will be able to quick edit the template - the template data is returned from templatesLookup for editing...
+                                var templates = api.getViewCache("tempatesLookup");
+                                templates.push(data);
+                                api.setViewCache("tempatesLookup", templates);
                             
-                            data = $.extend({}, data, {
-                                "wrapped": function () {
-                                    return function (text, render) {
-                                        return render(text).split(" ")[0];
-                                    };
-                                },
-                                "checked": function () {
-                                    return function (text, render) {
-                                        if (render(text) == "Y") return '<span class="label label-green">SHARED</span>';
-                                        else return "";
-                                    };
-                                },
-                                "referer": api.getViewCache("referer")
+                                data = $.extend({}, data, {
+                                    "wrapped": function () {
+                                        return function (text, render) {
+                                            return render(text).split(" ")[0];
+                                        };
+                                    },
+                                    "checked": function () {
+                                        return function (text, render) {
+                                            if (render(text) == "Y") return '<span class="label label-green">SHARED</span>';
+                                            else return "";
+                                        };
+                                    },
+                                    "referer": api.getViewCache("referer")
                                 
-                            });
+                                });
                             
-                            $("#myTemplates .col-md-12").prepend(Mustache.render($("#tpl_template").html(), data));
-                            UIManager.formatView(view);                         
+                                $("#myTemplates .col-md-12").prepend(Mustache.render($("#tpl_template").html(), data));
+                                UIManager.formatView(view);  
+                            */
                         } else {
                             UIManager.promptResult({ Status: false }, "Cloning Template");
                         }
