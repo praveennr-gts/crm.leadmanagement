@@ -207,13 +207,6 @@
                      </a>
                  </li>
 
-                 <li>
-                     <a data-ref="templatemanager/sir_branding" data-id="sir_branding">
-                         SIR Branding
-                     </a>
-                 </li>
-
-
              </ul>
          </li>
         {{#enableContactManager}}
