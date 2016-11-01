@@ -593,7 +593,7 @@
                             api.getUtilityServiceContext({}, function (result) {
                                 var uri = result.ServiceUrl + '/uploadpublic',
                                 token = result.Token,
-                                type = FileTypeEnum.AEPROJECTFILE;
+                                type = FileTypeEnum.UPLOADONLY;
                                 fileContainer = modal.find(".js-file-container");
 
                                 var xmlHttpRequest = new XMLHttpRequest();

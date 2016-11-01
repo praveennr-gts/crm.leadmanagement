@@ -278,7 +278,8 @@ namespace LeadManagement.Includes.ajax
                                                            ActionParameters.GetString("Date"),
                                                            ActionParameters.GetString("Category"),
                                                            ActionParameters.GetDouble("Amount"),
-                                                           ActionParameters.GetString("Comments"));
+                                                           ActionParameters.GetString("Comments"),
+                                                           ActionParameters.GetString("Attachments"));
                         result = new ProcessActionResult { Status = (listingExpense!=null), Data = new { listingExpense = listingExpense } };
                         returnValue = LeadManagementHelper.Serialize(result);
                         break;

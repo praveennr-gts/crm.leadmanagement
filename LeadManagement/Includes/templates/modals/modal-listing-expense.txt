@@ -13,10 +13,11 @@
                                 <thead>
                                   <tr>
                                         <th style="width: 16%;">Date</th>
-                                        <th style="width: 26%;">Category</th>
-                                        <th style="width: 18%;">Amount</th>
-                                      <th style="width: 31%;">Comments</th>
-                                      <th >Action</th>
+                                        <th style="width: 21%;">Category</th>
+                                        <th style="width: 11%;">Amount</th>
+                                      <th style="width: 25%;">Comments</th>
+                                      <th style="width: 20%;">Attachments</th>
+                                      <th style="width: 6%;">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -26,6 +27,12 @@
                                         <td>{{Category}}</td>
                                         <td>{{DisplayAmount}}</td>
                                         <td>{{Comments}}</td>
+                                        <td class="center">
+                                        {{^Attachments}}-{{/Attachments}}
+                                        {{#Attachments}}
+                                            <a href="{{{Url}}}" target="_blank" title="{{FileName}}" style="display:block;">{{DisplayFileName}}</a>
+                                        {{/Attachments}}
+                                        </td>
                                         <td><span class="btn label label-red btn-delete">DELETE</span></td>
                                     </tr>
                                     {{/listingExpense}}
@@ -49,7 +56,12 @@
                                       <td>
                                            <input type="text" name="comments" id="comments" >
                                       </td>
-                                        <td><span class="btn label label-green btn-add" >ADD</span></td>
+                                      <td class="center">                                          
+                                          <div class="js-attachment-container"></div>
+                                          <span class="btn label label-green btn-attachment"><i class="icon-plus icon"></i></span>
+                                          <input class="js-select-attachment" name="file" type="file" accept="*/*" style="display:none" />
+                                      </td>
+                                      <td><span class="btn label label-green btn-add" >ADD</span></td>
                                     </tr>  
                                 </tfoot>
                             </table>

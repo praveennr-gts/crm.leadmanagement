@@ -24,6 +24,7 @@ namespace Gabriels.CRM.LeadManagement
             public string Date { get; set; }
             public string Comments { get; set; }
             public string IdListing { get; set; }
+            public string Attachments { get; set; }
             public int IdListingExpense { get; set; }
 
 
@@ -40,7 +41,8 @@ namespace Gabriels.CRM.LeadManagement
                 Comments = (Record.Table.Columns.Contains("Comments")) ? Convert.ToString(Record["Comments"]) : null;
                 Date = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToDateTime(Record["DateCreated"]).ToShortDateString() : null;
                 Amount = (Record.Table.Columns.Contains("Amount")) ? Convert.ToDouble(Record["Amount"]) : 0;
-            }
+               Attachments = (Record.Table.Columns.Contains("Attachments")) ? Convert.ToString(Record["Attachments"]) : null;
+        }
 
         #endregion
     }
@@ -1343,7 +1345,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
-        public static ListingExpense AddListingExpense(string IdListing, string Date, string Category, double Amount, string Comments)
+        public static ListingExpense AddListingExpense(string IdListing, string Date, string Category, double Amount, string Comments, string Attachments)
         {
             
             try
@@ -1358,6 +1360,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdListing", IdListing ),
                                                 new SqlParameter("@DateCreated", Date ),
                                                 new SqlParameter("@Comments", Comments ),
+                                                new SqlParameter("@Attachments", Attachments ),
                                                 new SqlParameter("@Category", Category ),
                                                 amount
                                             };

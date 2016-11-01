@@ -671,9 +671,30 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             );
         },
         editListingExpenses: function () {
+            var Max_Uploaded = 5;
             var showListingExpenses = $.proxy(this.showListingExpenses, this);
             var data = api.getViewCache("listingExpenseData");
             var listingExpense = data.listingExpense;
+            
+            $.each(listingExpense, function (ind, ele) {
+                var temp = [];
+                var attachments = [];
+                if (ele.Attachments && ele.Attachments != "") {
+                    temp = ele.Attachments.split(";");
+                    $.each(temp, function (ind, o) {
+                        var name = o.split("|")[1];
+                        var displayname = name;
+                        if (name.split(".")[0].length > 14) {
+                            displayname = name.split(".")[0].substring(0, 13) + "..." + name.split(".")[1];
+                        }
+                        attachments.push({ Url: o.split("|")[0], FileName: name, DisplayFileName: displayname });
+                    });
+                }
+                ele.Attachments = attachments;
+               
+            });
+           
+            console.log(listingExpense);
 
             //             var placeHolderRowContent = "<tr data-id=0 style='font-style:italic'>" +
             //                                        "<td>" + getTodayDate() + "</td>" +
@@ -702,23 +723,105 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             //                 table.append($(placeHolderRowContent));
             //             }
             modal.modal("show");
+            var selectAttachment = modal.find(".js-select-attachment");
+            var attachmentContainer = modal.find(".js-attachment-container");
 
+            modal.on("click", ".btn-attachment", function (e) {
+                //check the number of already apploaded files
+                console.log(attachmentContainer.find("a").length);   
+               
+                selectAttachment.trigger('click');               
+               
+
+            });
+            modal.on("click", ".js-remove-attachment", function (e) {
+                $(this).parent().remove();
+            })
+            selectAttachment.on('change', function (e) {
+                if (this.files.length == 0) {
+                    //closed or cancel was clicked
+                    return false;
+                }
+                var file = this.files[0];                
+                api.getUtilityServiceContext({}, function (result) {
+                    var uri = result.ServiceUrl + '/uploadpublic',
+                    token = result.Token,
+                    type = FileTypeEnum.UPLOADONLY,
+                    preloader = '<i class="icon-spinner icon-spin js-loader"></i>';                    
+
+                    attachmentContainer.append(preloader);
+                    var xmlHttpRequest = new XMLHttpRequest();
+                    xmlHttpRequest.onreadystatechange = function (e) {
+                        //we cant access status or most of the xmlHttpRequest data...
+
+                        if (xmlHttpRequest.readyState == 4 && xmlHttpRequest.status == 200) {
+                            try {
+                                var message = JSON.parse(xmlHttpRequest.responseText);
+                                console.log(message);
+                                if (message.status) {
+                                    //build link from element message.FileName, message.Url and append it to the container...
+                                    var displayName = message.FileName;
+                                    if (displayName.split(".")[0].length > 12) {
+                                        displayName = displayName.substring(0, 11) + "..." + displayName.split(".")[1];
+                                    }
+                                    var eleLink = '<div><a href="' + message.Url + '" title="' + message.FileName + '" target="_blank">' + displayName + '</a> &nbsp; <a class="js-remove-attachment"><i class="icon-remove icon"></i></a></div>';
+                                    attachmentContainer.find(".js-loader").remove();
+                                    attachmentContainer.append(eleLink);
+                                    if (attachmentContainer.find("a").length == Max_Uploaded)
+                                        modal.find(".btn-attachment").attr("disabled", true).removeClass("label-green").addClass("label-default");
+                                    Growl.success({ title: message.title, text: message.text }); 
+                                }
+                                else {
+                                    Growl.error({ title: message.title, text: message.text });
+                                }
+                            } catch (ex) {
+                                console.log(ex);
+                            }
+                        }
+                    };
+
+                    xmlHttpRequest.open("POST", uri, true);
+                    var formData = new FormData();
+                    formData.append("uploadedFile", file);
+                    formData.append("Token", token);
+                    formData.append("IdFileType", type);
+                    formData.append("Tag", api.getViewCache("tag"));
+                    formData.append("postMessageToParent", false);
+                    xmlHttpRequest.send(formData);
+                });
+                
+            });
 
 
             modal.on("click", ".btn-add", function () {
                 var form = modal.find("form:first");
-                var formdata = $.extend({}, { idlisting: api.getViewCache("idListing") }, form.serializeObject());
+                var attachments = [];
+                $.each(attachmentContainer.find("a"), function (ind,ele) {
+                    attachments.push(ele.href + "|" + ele.title);
+                });                
+                var formdata = $.extend({}, { idlisting: api.getViewCache("idListing"), attachments: attachments.join(";") }, form.serializeObject());
                 api.addListingExpense(formdata, function (response) {
                     var callback = (response.Status) ? showListingExpenses : null;
                     UIManager.promptResult(response, "Add Listing Expense", callback);
                     if (response.Status) {
                         var recordData = response.Data.listingExpense;
                         recordData["DisplayAmount"] = nFormatter(recordData["Amount"], 0, '.', ',', '$');
+                        attachmentsHtml = "-";
+                        if (recordData["Attachments"] && recordData["Attachments"] != "") {
+                            var temp = recordData["Attachments"].split(";");
+                            attachmentsHtml = "";
+                            $.each(temp, function (ind, ele) {
+                                var url = ele.split("|")[0];
+                                var name = ele.split("|")[1];
+                                attachmentsHtml += "<a href='"+url+"' target='_blank' style='display:block'>" + name + "</a>"
+                            });
+                        }
                         var newRowContent = "<tr data-id=" + recordData.IdListingExpense + ">" +
                                         "<td>" + recordData.Date + "</td>" +
                                         "<td>" + recordData.Category + "</td>" +
                                         "<td>" + recordData.DisplayAmount + "</td>" +
                                         "<td>" + recordData.Comments + "</td>" +
+                                        "<td class='center'>" + attachmentsHtml + "</td>" +
                                         "<td><span class='btn btn-delete label label-red'>DELETE</span></i>" +
                                     "</tr>";
 
@@ -727,6 +830,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                         modal.find(".uniform").val("");
                         modal.find("input[name=amount]").val("");
                         modal.find("input[name=comments]").val("");
+                        attachmentContainer.html("");
                         $.uniform.update(".uniform");
 
 
@@ -763,12 +867,14 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
 
             api.getListingExpense({ "idlisting": api.getViewCache("idListing") }, function (response) {
                 if (response.Status) {
+
                     api.setViewCache("listingExpenseData", response.Data);
                     var result = response.Data.listingExpense;
                     var categories = response.Data.categories;
 
                     if (result != null) {
-                        var categoryGroups = [];
+                        var categoryGroups = [];                      
+
                         var values = result.map(function (ele) {
                             return ele.Amount;
                         });

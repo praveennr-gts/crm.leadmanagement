@@ -70,6 +70,7 @@ var CacheTypeEnum = { LEADSTATUSTYPE:1100,
                   };
 var ListingTypeEnum = { ACTIVE: 1, EXPIRED: 2, POCKET: 3, OFFLINE:4 };
 var FileTypeEnum = {
+    UPLOADONLY:0, 
     LISTING:1,
     LEAD: 2,
     DEAL: 3,
@@ -77,9 +78,7 @@ var FileTypeEnum = {
     MEDIA:10,
     DOCUMENT:11,
     POCKETLISTINGPHOTO: 1000,
-    CSV: 2000,
-    AEPROJECTFILE:3000
-    
+    CSV: 2000    
 };
 
 var ActivityTypeEnum = {
