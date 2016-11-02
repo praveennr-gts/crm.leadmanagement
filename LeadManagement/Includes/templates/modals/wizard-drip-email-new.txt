@@ -132,7 +132,6 @@
                     </div>
                 </div>
             </div>
-
         </div>
 		{{#enableGTS}}
         <div class="row">
