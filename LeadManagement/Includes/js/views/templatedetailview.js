@@ -163,9 +163,9 @@
         dripEmailWizard: function () {
             //if button doesnt exists the trigger event will not fire...
             $(".btn-update").trigger("click");
-
+           
             var defaults = {
-                type: EmailTemplateTypeEnum.CUSTOMIZED,
+                type: api.getViewCache("IdEmailTemplateType"),
                 template: this.id
             };
             //we will add more options maybe cards configuration title and so on 
@@ -270,11 +270,23 @@
         },
 
         deleteTemplate: function () {
+           
+            var type = api.getViewCache("IdEmailTemplateType");
+            var url = "templatemanager";
+            if (type < 1000) {
+                for (t in IdEmailTemplateTypeEnum) {
+                    if (IdEmailTemplateTypeEnum[t] == type) {
+                        url = "templatemanager/" + t;
+                        break;
+                    }
+                }
+            }
+          
             api.deleteTemplate({ IdEmailTemplate: this.id }, function (result) {
                 //redirect to template manager if success
                 if (result.Status) {
 
-                    setTimeout(function () { UIManager.navigateTo("templatemanager"); }, 500);
+                    setTimeout(function () { UIManager.navigateTo(url); }, 500);
                 }
             });
         }

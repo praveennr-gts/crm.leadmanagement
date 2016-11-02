@@ -164,13 +164,19 @@
                 $.each(api.getViewCache("tempatesLookup"), function (ind, template) {
                     tempTemplates.push({ "id": template.IdEmailTemplate, "name": template.Name });
                 });
-
+                console.log({
+                    templates: tempTemplates,
+                    type: api.getViewCache("idEmailTemplateType"),
+                    comments: "",
+                    childContactsOnly: false
+                });
                 this.wizardDripEmail = new dripEmail(
                                             { templates: tempTemplates,
-                                                type: EmailTemplateTypeEnum.CUSTOMIZED,
+                                                type: api.getViewCache("idEmailTemplateType"),
                                                 comments: "",
                                                 childContactsOnly: false
                                             });
+               
             }
             this.wizardDripEmail.showWizard(null, $("#btn_drip > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
         },

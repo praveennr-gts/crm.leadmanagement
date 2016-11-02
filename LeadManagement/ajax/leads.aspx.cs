@@ -136,50 +136,102 @@ namespace LeadManagement.Includes.ajax
                             List<KeyValuePair<string, int>> leadStatus = curLoginUser.GetLeadStatus();
                         var statusgroup = leadStatus.Select(S => new {Name = S.Key, IdStatusGroup = S.Value}).ToArray();
 
-                            List<KeyValuePair<string, int>> templategroups = curLoginUser.GetEmailTemplateGroups();
+                           
                             
                             List<Template> templates = curLoginUser.GetTemplates(ActionParameters.GetInt("type"));
                             var temps = templates.Select(T => new { id = T.IdEmailTemplate, name = T.Name }).ToList();
                             temps.Insert(0, new { id = 0, name = "[Blank]"});
-                            
-                            var grouppedTemplates = templategroups.Select(
-                                G =>
-                                new
-                                    {
-                                        groupname = G.Key,
-                                        templates =
-                                            templates.Where(T => T.IdEmailTemplateGroup == G.Value).Select(
-                                                T => new {id = T.IdEmailTemplate, name = T.Name})
-                                    });
 
-                             grouppedTemplates = grouppedTemplates.Where(G => G.templates.Any()).Select(G => G);
+
                            
-                            
                            
+                            List<KeyValuePair<string, int>> templategroups = curLoginUser.GetEmailTemplateGroups();
+                            var grouppedTemplates = templategroups.Select(
+                            G =>
+                            new
+                            {
+                                groupname = G.Key,
+                                templates =
+                                        templates.Where(T => T.IdEmailTemplateGroup == G.Value).Select(
+                                            T => new { id = T.IdEmailTemplate, name = T.Name })
+                            });
+
+                            grouppedTemplates = grouppedTemplates.Where(G => G.templates.Any()).Select(G => G);
+
                             //gets the enum values for lead type
                             List<KeyValuePair<string, int>> leadType = curLoginUser.GetLeadType();
-                            var lt = leadType.Select(L => new {IdLeadType = L.Value, Name = L.Key});
+                            var lt = leadType.Select(L => new { IdLeadType = L.Value, Name = L.Key });
 
-                            actionResult = new ProcessActionResult
+                            string groupName = "";
+                            if (ActionParameters.GetInt("type") > 20)
                             {
-                                Status = true,
-                                Message = "",
-                                Data =
+                                switch (ActionParameters.GetInt("type")) {
+                                    case 25:
+                                        groupName = "Listing Marketing";
+                                        break;
+                                    case 1000:
+                                        groupName = "Xcelerate Library";
+                                        break;
+                                    case 1010:
+                                        groupName = "SIR Branding";
+                                        break;
+                                }
+                                var oneGroupTemplate = new
+                                {
+                                    groupname = groupName,
+                                    templates = templates.Select(
+                                            T => new { id = T.IdEmailTemplate, name = T.Name })
+                                };
+                                actionResult = new ProcessActionResult
+                                {
+                                    Status = true,
+                                    Message = "",
+                                    Data =
                                     new
                                     {
                                         contacts = contacts,
                                         groups = gr,
                                         statusgroups = statusgroup,
                                         templates = temps.ToArray(),
-                                        tempgroups  = grouppedTemplates.ToArray(),
-                                        taggroups = allTags.Select(T=> new {IdTag=T, Name=T}).ToArray(),
+                                        tempgroups = oneGroupTemplate,                                        
+                                        taggroups = allTags.Select(T => new { IdTag = T, Name = T }).ToArray(),
                                         predefinedtaggroups = predefinedTags.Select(T => new { IdTag = T, Name = T }).ToArray().ToArray(),
                                         leadtypegroups = lt,
                                         agents = (curLoginUser.UserType == UserType.Broker)
                                                                    ? curLoginUser.GetRegisteredAgents().Where(A => !String.IsNullOrEmpty(A.Token)).Select(A => new { AgentId = A.AgentId, AgentName = A.AgentName }).ToArray()
                                                                    : null
                                     }
-                            };
+                                };
+
+                            }
+                            else
+                            {
+                                actionResult = new ProcessActionResult
+                                {
+                                    Status = true,
+                                    Message = "",
+                                    Data =
+                                    new
+                                    {
+                                        contacts = contacts,
+                                        groups = gr,
+                                        statusgroups = statusgroup,
+                                        templates = temps.ToArray(),
+                                        tempgroups = grouppedTemplates.ToArray(),
+                                        taggroups = allTags.Select(T => new { IdTag = T, Name = T }).ToArray(),
+                                        predefinedtaggroups = predefinedTags.Select(T => new { IdTag = T, Name = T }).ToArray().ToArray(),
+                                        leadtypegroups = lt,
+                                        agents = (curLoginUser.UserType == UserType.Broker)
+                                                                   ? curLoginUser.GetRegisteredAgents().Where(A => !String.IsNullOrEmpty(A.Token)).Select(A => new { AgentId = A.AgentId, AgentName = A.AgentName }).ToArray()
+                                                                   : null
+                                    }
+                                };
+                            }
+                            
+
+                            
+
+                            
                         }
                         catch(Exception ex)
                         {
