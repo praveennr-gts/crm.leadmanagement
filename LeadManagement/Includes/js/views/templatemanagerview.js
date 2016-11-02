@@ -92,7 +92,10 @@
                             "referer": api.getViewCache("referer")
                         }
                     }));
-
+                    if (api.getViewCache("idEmailTemplateType") > 20)
+                    {
+                        $(".js-filter-group").hide();
+                    }
                     initGroups();
 
 
@@ -115,9 +118,11 @@
             api.getEmailTemplateGroups({}, function (response) {
                 if (response.Status) {
                     api.setViewCache("templateGroups", response.Data.templateGroups);
-                    initGroups();
-                    api.getViewCache("addon").setDefaultTemplateGroup();
-
+                    
+                    if (api.getViewCache("idEmailTemplateType") == 20) {
+                        initGroups();
+                        api.getViewCache("addon").setDefaultTemplateGroup();
+                    } 
                     UIManager.formatView(me);
                     var modal = UIManager.loadModal('modal-template-edit', { templateGroups: api.getViewCache("templateGroups") });
                     if (!modal.loaded) {
@@ -136,6 +141,7 @@
             $("body").on("refresh.publicUpload", function (e) {
                 api.getViewCache("upload").getFiles();
             });
+            
 
         },
 
