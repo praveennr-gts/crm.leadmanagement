@@ -1,14 +1,14 @@
 var template = {                   //Warburg Listing Announcement
-  "version": 1.1,                  //version 1.1
-  "documenttype":"newsletter",     //specify document type (value: flyer or newsletter)
+  "version": 1.3,
+  "documenttype":"newsletter",
   "templayouts": { 
-    "agent": 0,                    //this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
-    "text": 0                      //this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
+    "agent": 0,                   
+    "text": 0                      
   },
   "imageasbackground": false,
-  "multipleagents": false, 
-  "hasLayoutsInComponentsFolder": false,
-  "fonts": [{name: 'FreigTexProBook', file: 'FreigTexProBook.otf'},{name: 'FreigSanMedSC', file: 'FreigSanMedSC.otf'}],        // for layouts with multiple agents (value: true or false)
+  "multipleagents": true, 
+  "hasLayoutsInComponentsFolder": true,
+  "fonts": [{name: 'FreigTexProBook', file: 'FreigTexProBook.otf'},{name: 'FreigSanMedSC', file: 'FreigSanMedSC.otf'}],
   "menu": {
     "header":{
       "active":true,
@@ -19,7 +19,18 @@ var template = {                   //Warburg Listing Announcement
     },
     "image":false,
     "text":false,
-    "agent":false,
+    "agent": {
+        "active":false,
+        "layout":{
+          "options":[
+            {"id":0, "active":true , "name":"one agent"},
+            {"id":1, "active":false, "name":"two agents"},
+            {"id":2, "active":false, "name":"three agents"}
+          ]
+        },
+        "content":false,
+        "source":false
+      },
     "theme":false,
     "page":false
   },
@@ -40,12 +51,11 @@ var template = {                   //Warburg Listing Announcement
         }
       },
 
-    addData: function(generateBrochure, data) {
-        var me = generateBrochure;
-        var listingData = me.listingData;
-        var agentData = (data != undefined) ? data : me.agentData;
-        var main = $(".js-main-table:visible");
-        var el = undefined;
+    addData : function(me, data){
+      var listingData = me.listingData;
+      var agentData = (data != undefined) ? data : me.agentData;
+      var main = $(".js-main-table:visible");
+      var el = undefined;
 
         el = main.find(".js-property-address1");
         if (listingData.Neighborhood != '' && listingData.Neighborhood != null) el.text(listingData.Neighborhood);
@@ -94,10 +104,6 @@ var template = {                   //Warburg Listing Announcement
         el.empty();
         (listingData.SqFeetInteriorDisplay != '' && listingData.SqFeetInteriorDisplay != null)? el.text(listingData.SqFeetInteriorDisplay): el.text("0"); 
 
-        el = main.find(".js-property-cc");
-        el.empty();
-        (listingData.MonthlyCCMaintainence != '' && listingData.MonthlyCCMaintainence != null) ? el.text( listingData.MonthlyCCMaintainence) : el.text('$ 0');
-
         el = main.find(".js-property-seourl");
         el.empty();
         el.append('<a href="' +  listingData.SeoURL + '" target="_blank">WEBSITE</a>');
@@ -113,6 +119,19 @@ var template = {                   //Warburg Listing Announcement
         el = main.find(".js-property-propertyType");
         el.empty();
         (listingData.DecodePropertyType != '' && listingData.DecodePropertyType != null) ? el.text( listingData.DecodePropertyType) : el.empty();
+
+        el = main.find(".js-property-cc");
+        el.empty();
+        (listingData.MonthlyCCMaintainence != '' && listingData.MonthlyCCMaintainence != null) ? el.text( listingData.MonthlyCCMaintainence) : el.text('$ 0');
+
+         el = main.find(".js-property-ccText").text( (listingData.DecodePropertyType == "Condominium" || listingData.DecodePropertyType == "Condo") ? 'Common Charge' : ((listingData.DecodePropertyType == "Coop" || listingData.DecodePropertyType == "Cooperative" || listingData.DecodePropertyType == "Co-op") ? 'Maintenance' : main.find(".js-property-ccRow").remove() ));
+         el = main.find(".js-roomText").text( (totalRooms > 1) ? 'Rooms' : 'Room');
+         el = main.find(".js-bedroomText").text((listingData.Bedroom > 1) ? 'Beds' : 'Bed');
+         el = main.find(".js-bathText").text((listingData.BathsFull > 1) ? 'Baths' : 'Bath');
+
+         el = main.find(".js-property-amenities");
+         el.empty();
+         (listingData.Inclusions != '' && listingData.Inclusions != null) ? el.text( listingData.Inclusions.split(",").join(";\n")) : el.empty();
 
         el = main.find(".js-property-openhouse");
         el.empty();
@@ -133,28 +152,83 @@ var template = {                   //Warburg Listing Announcement
         el.text(date1 +', '+ time1);
 
         me.companyLogo(me.agentData, ".js-header-logo", "black", "500");
-        // me.companyLogo(me.agentData, ".js-second-logo", "black", "500");
 
-        //this was moved from the generate-brochure file
-        el = main.find($(".js-agent-description"));
-        el.empty();
-        if (agentData.AgentProfile != '' && el != undefined && agentData.AgentProfile != null) {
-            var data = agentData.AgentProfile.replace(/<\/?[^>]+(>|$)/g, "");
-            me.flyerContent.agentDetail = data;
-            if (me.StepOne.currentDocument == 0 && me.template.layouts[3].layouts != '') {
-                el.append('<div class="js-edit-text edit-text" data-type="agent">' + me.limitWords(data, me.template.layouts[3].layouts[me.template.templayouts.agent].wordsnumber) + '</div>');
-            } else {
-                el.append(data);
-            };
+         me.template.addAgentData(me);
+       },
+       addAgentData : function (me) {
+      var section = me.modal.find(".js-agent:visible"),
+          agentData = (me.agentDataCustom != undefined && me.agentDataCustom!= '') ? me.agentDataCustom : [me.agentData], //use as default the listing agent data (if that is available)
+          options = { 
+            "Agent1": me.template.agentOptions(me, agentData[0], true, 130, 145, 0, 400) 
+          };
+
+      me.renderSection(section, "#agentlayout1", options, "agent");
+    },
+   changeAgentLayout : function (layout, documentType, me, add, action, selectedAgentData, id, showShowingAgentText) { //selectedAgentData comes from the 'modal' used to edit agent data
+      var section = me.modal.find(".js-agent:visible"), options,
+          agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : me.agentData,
+          layout = parseInt(layout);
+
+      var showingAgent = function(){
+        showShowingAgentText ? 
+            $.extend(agentData[id], {'ShowingAgent': true}) :
+            $.extend(agentData[id], {'ShowingAgent': false});
+      };
+
+      if (action=="layout") me.selectedAgentLayout = layout; //move this inside changeAgentLayout after each template is update to v2
+      if (action=="content") me.selectedAgentContent = layout;
+
+      if (id != undefined){
+        if (selectedAgentData != undefined) {
+          $.extend(selectedAgentData, { 'AgentName': selectedAgentData.AgentNameFirst +' '+ selectedAgentData.AgentNameLast });
+          agentData[id] = selectedAgentData;
         };
+        showingAgent();
+      };
 
-        //add agent details
-       me.addAgentData(agentData);
-       //me.template.addAgentData(me, 0);
-      
-    }, 
-    
-
+      var showImage = (parseInt(me.selectedAgentContent) == 0) ? true : false;
+      switch (parseInt(me.selectedAgentLayout)) {
+          case 0:
+            options = { 
+              "Agent1": me.template.agentOptions(me, agentData[0], showImage, 130, 145, 0, 400) 
+            };
+            console.log("options1.."+JSON.stringify(options));
+            me.renderSection(section, "#agentlayout1", options, "agent");
+          break;
+          case 1:
+            options = {
+                  "Agent1": me.template.agentOptions(me, agentData[0], showImage, 130, 145, 0, 537), 
+                  "Agent2": me.template.agentOptions(me, agentData[1], showImage, 130, 145, 1, 537) 
+            }; 
+            console.log("options2.."+JSON.stringify(options));
+            me.renderSection(section, "#agentlayout1", options, "agent");
+          break;
+          case 2:
+            options = {
+                "Agent1": me.template.agentOptions(me, agentData[0], showImage, 115, 135, 0, 355),
+                "Agent2": me.template.agentOptions(me, agentData[1], showImage, 115, 135, 1, 354),
+                "Agent3": me.template.agentOptions(me, agentData[2], showImage, 115, 135, 2, 355)
+            }; 
+            console.log("options3.."+JSON.stringify(options));
+            me.renderSection(section, "#agentlayout3", options, "agent");
+          break;
+      }
+      me.addAgentEditButtons();
+    },
+    agentOptions: function(me, agent, image, imageWidth, imageHeight, id, containerWidth){
+      modifier = function(agent){
+        return (agent == false) ? false : {
+          'AgentName' : agent.AgentName, 
+          'AgentPhonePrimary': agent.AgentPhonePrimary.replace(/\+1/g,""), 
+          'AgentTitle': agent.AgentTitle, 
+          'AgentEmail': agent.AgentEmail, 
+          'AgentPhoto': (agent.AgentPhoto == undefined || agent.AgentPhoto == '' || image == false) ? false : me.generateImage(imageWidth, imageHeight, agent.AgentPhoto, true, true),
+          'imageHeight': imageHeight,
+          'imageWidth': imageWidth
+        }
+      };
+      return modifier(agent);
+  },
    "html":'<table class="main-table js-main-table" style="background-color:#FFFFFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
       '<tr>'+
         '<td width="100%" >'+
@@ -204,11 +278,11 @@ var template = {                   //Warburg Listing Announcement
                         '<td width="400">'+
                           '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
                             '<tr bgcolor="#796F6E" height="40">'+
-                              '<td style="color: #fff; border-right: 1px solid #fff;text-align: center;" width="75">Rooms'+
+                              '<td class = "js-roomText" style="color: #fff; border-right: 1px solid #fff;text-align: center;" width="75">Rooms'+
                               '</td>'+
-                              '<td style="color: #fff; border-right: 1px solid #fff;text-align: center;">Beds'+
+                              '<td class = "js-bedroomText" style="color: #fff; border-right: 1px solid #fff;text-align: center;">Beds'+
                               '</td>'+
-                              '<td style="color: #fff; border-right: 1px solid #fff;text-align: center;">Baths'+
+                              '<td  class = "js-bathText" style="color: #fff; border-right: 1px solid #fff;text-align: center;">Baths'+
                               '</td>'+
                               '<td style="color: #fff; border-right: 1px solid #fff;text-align: center;" width="100">Sq. Ft.'+
                               '</td>'+
@@ -227,20 +301,24 @@ var template = {                   //Warburg Listing Announcement
                         '<td width="200" valign="top" style="font-family:Georgia, serif;">'+
                           '<table width="100%" border="0" cellpadding="10" cellspacing="0">'+
                             '<tr height="30" style="border-bottom: thin solid #fff;">'+
-                              '<td bgcolor="#796F6E" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left;    border-bottom: 1px solid #fff;">Price</td>'+
-                              '<td bgcolor="#958A88" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left;    border-bottom: 1px solid #fff;" class="js-property-price"></td>'+
+                              '<td bgcolor="#796F6E" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left; border-bottom: 1px solid #fff;">Price</td>'+
+                              '<td bgcolor="#958A88" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left; border-bottom: 1px solid #fff;" class="js-property-price"></td>'+
+                            '</tr>'+
+                            '<tr class="js-property-ccRow" height="30" style="border-bottom: thin solid #fff;">'+
+                              '<td bgcolor="#796F6E" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left;border-bottom: 1px solid #fff;" class="js-property-ccText">Maint/CC</td>'+
+                              '<td bgcolor="#958A88" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left; border-bottom: 1px solid #fff;" class="js-property-cc"></td>'+
                             '</tr>'+
                             '<tr height="30" style="border-bottom: thin solid #fff;">'+
-                              '<td bgcolor="#796F6E" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left;    border-bottom: 1px solid #fff;">Maint/CC</td>'+
-                              '<td bgcolor="#958A88" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left;    border-bottom: 1px solid #fff;" class="js-property-cc"></td>'+
+                              '<td bgcolor="#796F6E" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left; border-bottom: 1px solid #fff;">R.E. Tax</td>'+
+                              '<td bgcolor="#958A88" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left; border-bottom: 1px solid #fff;" class="js-property-retax"></td>'+
                             '</tr>'+
                             '<tr height="30" style="border-bottom: thin solid #fff;">'+
-                              '<td bgcolor="#796F6E" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left;    border-bottom: 1px solid #fff;">R.E. Tax</td>'+
-                              '<td bgcolor="#958A88" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left;    border-bottom: 1px solid #fff;" class="js-property-retax"></td>'+
+                              '<td bgcolor="#796F6E" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left; border-bottom: 1px solid #fff;">Type</td>'+
+                              '<td bgcolor="#958A88" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left;  border-bottom: 1px solid #fff;" class="js-property-propertyType"></td>'+
                             '</tr>'+
                             '<tr height="30" style="border-bottom: thin solid #fff;">'+
-                              '<td bgcolor="#796F6E" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left;    border-bottom: 1px solid #fff;">Type</td>'+
-                              '<td bgcolor="#958A88" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left;    border-bottom: 1px solid #fff;" class="js-property-propertyType"></td>'+
+                              '<td bgcolor="#796F6E" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left; border-bottom: 1px solid #fff;">Amenities</td>'+
+                              '<td bgcolor="#958A88" style="padding-top: 2px; padding-bottom: 2px; padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left;  border-bottom: 1px solid #fff;" class="js-property-amenities"></td>'+
                             '</tr>'+
                           '</table>'+
                         '</td>'+
@@ -275,36 +353,8 @@ var template = {                   //Warburg Listing Announcement
                           '<td valign="top" width="400" style="padding:20px 0">'+
                               '<table border="0" cellpadding="0" cellspacing="0">'+
                                   
-                                  '<tr>' +
-                                    '<td>' +
-                                      '<table class="js-agent-layout" border="0" cellpadding="0" cellspacing="0">' +
-                                        '<tr>'+
-                                          '<td class="js-agent-photo" width="100" style="padding:0 10px 0 0" valign="top"></td>' +
-                                        '</tr>'+
-                                          '<tr>' +
-                                              '<td class="js-agent-details" valign="top" align="left" style="font-size:14px;">' +
-                                                  '<table border="0" cellpadding="0" cellspacing="0">' +
-                                                      '<tr>' +
-                                                        '<td style="padding-top:5px; padding-left:3px; color:#DF5759;">' +
-                                                          '<a style="color:#DF5759; font-weight:bold; text-decoration:none;" class="js-agent-name" target="_blank"></a></td>' +
-                                                      '</tr>' +
-                                                      
-                                                      '<tr>'+
-                                                          '<td class="js-agent-title js-hidden-empty" style="padding-top:3px; padding-left:3px; color:#796F6E796F6E; display: none;"></td>' +
-                                                      '</tr>'+
+                                  '<tr class="js-agent"><td>&nbsp;&nbsp;&nbsp;sad</td></tr>'+
 
-                                                      '<tr>'+
-                                                          '<td style="padding-top:3px; padding-left:3px; color:#796F6E;" class="js-agent-phoneM"></td>' +
-                                                      '</tr>'+
-                                                      '<tr>'+
-                                                          '<td style="padding-top:2px; padding-left:3px; color:#796F6E;" class="js-agent-email"></td>' +
-                                                      '</tr>'+
-                                                  '</table>'+
-                                              '</td>'+
-                                          '</tr>'+
-                                      '</table>'+
-                                    '</td>'+
-                                  '</tr>'+
                               '</table>'+
                           '</td>' + 
                           '<td class="js-header-logo" valign="bottom" width="200" align="middle" style="border:none;color:#FFFFFF;padding:20px 0;"></td>'+ 

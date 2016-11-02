@@ -3,8 +3,8 @@
 {{#Agent1}}
     <tr class="js-agent">
          {{#AgentPhoto}}
-          <td width="80" height="140" valign="top" style="padding-right:10px;">
-             <div width="80px" height="102px" style="background-image: url({{{AgentPhoto}}}); height: 102px; width: 80px; background-size: 80px 102px;"></div>
+          <td width="80" height="100" valign="top" style="padding-right:10px;">
+             <img width="80" height="120" src="{{{AgentPhoto}}}">
            </td>
          {{/AgentPhoto}}
           <td style="padding:1px; vertical-align: top;">
@@ -19,11 +19,11 @@
                   {{/AgentTitle}}
                    <div>{{{AgentPhonePrimary}}}</div>
                    <div>{{{AgentPhoneOffice}}}</div>
-                  <div><a href="{{{AgentWebsite}}}" style="text-decoration:none;">{{{AgentEmail}}}</a></div>
+                  <div><a href="{{{AgentWebsite}}}" style="text-decoration:none;color: #000;">{{{AgentEmail}}}</a></div>
                 </span> 
              </span>  
              <div style="font-size:9.0pt; margin-top:5px; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;">
-               <a href="{{{AgentWebsite}}}" style="text-decoration:none;">{{{AgentWebsite}}}
+               <a href="{{{AgentWebsite}}}" style="text-decoration:none;color: #000;">{{{AgentWebsite}}}
                </a>
              </div>
              <br>

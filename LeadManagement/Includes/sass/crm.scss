@@ -2744,6 +2744,7 @@ $brochure-width: 1200px;
     }
     .text-button, 
     .agent-button {
+        font-size: initial;
         position: absolute;
         top: calc(50% - 24px);
         background-color: rgba(255,255,255,0.8);
@@ -2778,6 +2779,9 @@ $brochure-width: 1200px;
             }
             z-index: 1;
         }
+    }
+    .is-truncated { 
+        background-color: #ff7f50; 
     }
     .edit-text {
         overflow: hidden;

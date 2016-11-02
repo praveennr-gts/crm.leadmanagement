@@ -1,5 +1,5 @@
 //flyer documents should have the resolution of 130.2 Pixels/In
-define(["uimanager", "api", "config", "mustache", "ellipsis"], function (UIManager, api, config, Mustache) {
+define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], function (UIManager, api, config, Mustache) {
     var generateBrochure = {};
 
     generateBrochure.documentTypes = [{ Title: "Print Marketing", Subtitle: "Property Flyer, Brochure, Postcards" },
@@ -302,12 +302,14 @@ define(["uimanager", "api", "config", "mustache", "ellipsis"], function (UIManag
             .done(function (data, textStatus, jqxhr) {
                 me.template = template;
                 
+                //$('head').append('<style>'+me.font(me.template.fonts)+'</style>');
                 //load Mustache layouts
                 me.getLayouts(me.currentTemplateId);
                
                 p.removeClass('active'); //hide loader overlay
                 if (me.edit) {
                     me.selectStep(1); //jump to step 2
+                    me.rotatePage(false);
                 } else {
                     me.triggerMenuClick(1); //go to the next step
                 }
@@ -694,7 +696,7 @@ define(["uimanager", "api", "config", "mustache", "ellipsis"], function (UIManag
             //add data for old type of templates
             if(!me.edit && Math.floor(me.template.version) != 2){ me.template.addData != undefined ? me.template.addData(me, data) : me.addData()};
             //we need to store each editable text and limit it before we start editing 
-            if (Math.floor(me.template.version) == 2 || me.template.version == 1.2 || me.template.version == 1.3) {
+            if (Math.floor(me.template.version) == 2 || me.template.version == 1.2) {
                 me.newTextEditor(me.modal.find(".js-main-table:visible .js-new-edit"));
             };
             me.StepTwo.visited = true;
@@ -722,7 +724,29 @@ define(["uimanager", "api", "config", "mustache", "ellipsis"], function (UIManag
         if (me.overrideTheme) me.useSpecificTheme(me.agentData.IdWebsite);
         //we use this to generate item description for order print
         me.itemDescription = me.modal.find(".js-select-type[active=true]").text().replace(/\s+/g, ' ').trim();
-        me.addEllipsis();
+        me.waitFontToLoad();
+    };
+
+    generateBrochure.waitFontToLoad = function(){
+        //we are waiting for the font to load before we add the text limit
+        var me = this;
+
+        if (me.template.fonts != undefined){
+            var counter = me.template.fonts.length;
+            for(i=0; i<me.template.fonts.length; i++){
+                fontSpy(me.template.fonts[i].name, {
+                    success: function() {
+                        counter -= 1;
+                        if (counter == 0) me.addEllipsis();
+                    },
+                    failure: function() {
+                        Growl.error({ title: "Error", text: "Failed to load font files." });
+                    }
+                });
+            }
+        } else {
+            me.addEllipsis();
+        }
     };
 
     generateBrochure.addEllipsis = function(){
@@ -1529,7 +1553,8 @@ define(["uimanager", "api", "config", "mustache", "ellipsis"], function (UIManag
                 'documentVersion': me.template.version,
                 'menu': JSON.stringify(me.template.menu),
                 'currentTemplateParams': me.currentTemplateParams ? JSON.stringify(me.currentTemplateParams) : false,
-                'agentScheme': me.agentScheme ? JSON.stringify(me.agentScheme) : false
+                'agentScheme': me.agentScheme ? JSON.stringify(me.agentScheme) : false,
+                'textEditorCollection': JSON.stringify(me.textEditorCollection)
             })
         };
         
@@ -1791,15 +1816,17 @@ define(["uimanager", "api", "config", "mustache", "ellipsis"], function (UIManag
         this.addRemoveEditButtons();
         this.addRemoveAgentEditButtons();
         this.generateTemplateContent();
-        this.rotatePage();
+        this.rotatePage(true);
     };
 
-    generateBrochure.rotatePage = function () {
+    generateBrochure.rotatePage = function (rotate) {
         var me = this;
-        var el = me.modal.find('.js-preview-three .js-rotate-page');
+        var el = rotate ? me.modal.find('.js-preview-three .js-rotate-page') : me.modal.find('.js-rotate-page');
 
-        if (el.length > 0) {
+        if (el.length > 0 && rotate) {
             el.attr('style', '-webkit-transform: rotate(180deg); -moz-transform: rotate(180deg); -ms-transform: rotate(180deg); -o-transform: rotate(180deg); transform: rotate(180deg);');
+        } else {
+            el.attr('style', '-webkit-transform: rotate(0deg); -moz-transform: rotate(0deg); -ms-transform: rotate(0deg); -o-transform: rotate(0deg); transform: rotate(0deg);');
         }
     };
 
@@ -1947,7 +1974,7 @@ define(["uimanager", "api", "config", "mustache", "ellipsis"], function (UIManag
         el.attr("document-type", me.StepOne.selectedDocumentType);
     };
 
-    generateBrochure.font = function (font, remote) {
+    generateBrochure.font = function (font) {
         if (font != undefined) {
             var html = '';
             for (i = 0; i < font.length; i++) {
@@ -2059,17 +2086,22 @@ define(["uimanager", "api", "config", "mustache", "ellipsis"], function (UIManag
         };
 
         if (me.edit){
-            el.each(function() {
-                var el = $(this),
-                    type = el.attr('type'),
-                    o = {
-                        id: el.data('id'),
-                        text: el.text(),
-                        words: type != undefined && el.attr('words') != undefined ? parseInt(el.attr('words')) : '',
-                        wordsPerLine: type != undefined && el.attr('wpl') != undefined ? parseInt(el.attr('wpl')) : ''
-                    }; //words per line - we need to know ~ how many words to remove in case of a br tag
-                me.textEditorCollection.push(o); //populate collection with objects
-            });
+            if (me.template.version == 2.1){
+                var documentMetaData = JSON.parse(me.editData.DocumentMetaData);
+                    me.textEditorCollection = JSON.parse(documentMetaData.textEditorCollection);
+            } else {
+                el.each(function() {
+                    var el = $(this),
+                        type = el.attr('type'),
+                        o = {
+                            id: el.data('id'),
+                            text: el.text(),
+                            words: type != undefined && el.attr('words') != undefined ? parseInt(el.attr('words')) : '',
+                            wordsPerLine: type != undefined && el.attr('wpl') != undefined ? parseInt(el.attr('wpl')) : ''
+                        }; //words per line - we need to know ~ how many words to remove in case of a br tag
+                    me.textEditorCollection.push(o); //populate collection with objects
+                });
+            }
         } else {
             el.each(function() {
                 var el = $(this),

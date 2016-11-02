@@ -107,7 +107,7 @@
                                                     </span>
                                                 </div>
                                                 <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;">While it may be among the oldest architectural elements, the staircase has long ceased to be simply an answer to man’s age-old challenge – getting from on one level to another. Just think of the countless staircases that have made their mark in architecture, literature and film. The iconic one in Gone with the Wind immediately comes to mind, of course...</span></div>
-                                                <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;"><em><a target="_blank" href="http://www.sothebys.com/en/news-video/blogs/all-blogs/sotheby-s-magazine--february---march/2016/01/stairways-from-heaven.htmll">Read Full Article &gt;&gt;</a> </em> </span></div>
+                                                <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;"><em><a target="_blank" href="http://www.sothebys.com/en/news-video/blogs/all-blogs/sotheby-s-magazine--february---march/2016/01/stairways-from-heaven.html">Read Full Article &gt;&gt;</a> </em> </span></div>
                                             </td>
                                         </tr>
                                     </table>
@@ -161,7 +161,7 @@
                                                             <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                                                 <tr class="js-image-section">
                                                                     <td>
-                                                                        <a target="_blank" href=""><img alt="" border="0" src="http://www.lisasellsdenver.com/wp-content/uploads/2012/10/placeholder.jpg" width="260"> </a>
+                                                                        <a target="_blank" href=""><img alt="" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg" width="260"> </a>
                                                                     </td>
                                                                 </tr>
                                                             </table>
@@ -201,7 +201,7 @@
                                                             <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                                                 <tr class="js-image-section">
                                                                     <td>
-                                                                        <a target="_blank" href=""><img alt="" border="0" src="http://www.lisasellsdenver.com/wp-content/uploads/2012/10/placeholder.jpg" width="260"> </a>
+                                                                        <a target="_blank" href=""><img alt="" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg" width="260"> </a>
                                                                     </td>
                                                                 </tr>
                                                             </table>

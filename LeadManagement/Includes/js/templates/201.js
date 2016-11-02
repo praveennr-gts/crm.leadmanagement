@@ -319,13 +319,11 @@ var template = {
             '</tr>'+
 
             '<tr>'+
-            '<td style="padding: 0 25px 15px">' + 
-            '<p style="line-height:15.0pt">' + 
+            '<td style="padding: 0 25px 15px;line-height:15.0pt">' + 
             '<span class="js-property-description" style="font-size:9.0pt; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;; color:#777777"></span>' + 
             '<br><br>' + 
             '<div><a class="js-property-details" href="" style="font-size:9.0pt; text-decoration:underline; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;; color:#195D93;">To view the property website please click here!</a>'+
             '</div>'+
-            '</p>' + 
             '</td>'+
             '</tr>'+
 

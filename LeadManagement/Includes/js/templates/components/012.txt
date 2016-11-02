@@ -6,14 +6,8 @@
         <table bgcolor="#FFF" class="js-main-container" align="center" width="1335" border="0" cellpadding="0" cellspacing="0">
           <tr>
             <td>
-              <table class="js-multiple-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFFFFF;" active="true" align="center" width="1335" height="1028" bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0" page-number="0">
-                <tr class="js-rotate-page">
-                  <td valign="top">
-                    <table style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFF;display:block;" align="center" bgcolor="#FFF" width="1335" border="0" cellpadding="0" cellspacing="0">
-                    {{{content1}}}
-                    </table>
-                  <td>
-                </tr>
+              <table class="js-multiple-page js-rotate-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFFFFF;" active="true" align="center" width="1335" height="1028" bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0" page-number="0">
+                {{{content1}}}
               </table>
               <table class="js-multiple-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFFFFF;" active="false" align="center" width="1335" height="1027" bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0" page-number="1">
                 {{{content2}}}
@@ -260,7 +254,7 @@
           <td valign="middle" style="padding: 15px 30px 15px;">
             <table width="100%" border="0" cellpadding="0" cellspacing="0">
               <tr style="font-size:16px;">
-                <td valign="middle" width="50%" align="left" style="border:none; color: rgba(255, 255, 255, 0.8); font-size:8pt; line-height: 10pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;"><span>This material is based upon information which we consider reliable, but because it has been supplied by third parties, we cannot represent that it is accurate or complete, and it should not be relied upon as such. This offering is subject to errors, omissions andchanges including price or withdrawal without notice. ©MMXVI Sotheby's International Realty Affiliates LLC. All Rights Reserved.Sotheby's International Realty is a licensed trademark to Sotheby's International Realty Affiliates LLC. An Equal Opportunity Company.Equal Housing Opportunity. Each Office is Independently Owned and Operated. If your property is listed with a real estate broker, please disregard. It is not our intention to solicit the offerings of other real estate brokers. We are happy to work with them and cooperate fully.</span>
+                <td valign="middle" width="50%" align="left" style="border:none; color: #B6C0CB; font-size:8pt; line-height: 10pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;"><span>This material is based upon information which we consider reliable, but because it has been supplied by third parties, we cannot represent that it is accurate or complete, and it should not be relied upon as such. This offering is subject to errors, omissions andchanges including price or withdrawal without notice. ©MMXVI Sotheby's International Realty Affiliates LLC. All Rights Reserved.Sotheby's International Realty is a licensed trademark to Sotheby's International Realty Affiliates LLC. An Equal Opportunity Company.Equal Housing Opportunity. Each Office is Independently Owned and Operated. If your property is listed with a real estate broker, please disregard. It is not our intention to solicit the offerings of other real estate brokers. We are happy to work with them and cooperate fully.</span>
                 </td>
                 <td valign="middle" width="50%" align="right">
                   {{#logo}}
@@ -550,7 +544,7 @@
               <tr>
                 <td valign="middle" width="100%" align="left">
                   <div class="js-text-container text-container">
-                    <div class="js-text-filtered" data-id="{{id}}" style="height:42px; width:921px; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:22pt; color: rgba(255, 255, 255, 0.5);">
+                    <div class="js-text-filtered" data-id="{{id}}" style="height:42px; width:921px; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:22pt; color: #7F90A3;">
                       {{{text}}}
                     </div>
                   </div>

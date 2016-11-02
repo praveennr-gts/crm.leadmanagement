@@ -1,5 +1,5 @@
 var template = {                   
-  "version": 1.3,                  //version 1.2
+  "version": 2.1,                  //version 2.1
   "documenttype":"flyer",          //specify document type (value: flyer or newsletter)
   "templayouts": { 
     "agent": 0,                    //this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
@@ -57,33 +57,130 @@ var template = {
       "theme":false,
       "page": false
   },
-  changeTextLayout : function(layout, documentType, me) {
-    var section = me.modal.find(".js-text:visible");
+  "config": { 
+    "header": 'content1',
+    "agent":  'content2',
+    "text":   'content3',
+    "image":  'content4',
+    "textonepage": 'content5',
+    "texttwopage": 'content6'   
+  },
+  //-------------render--------------
+  render : function (me) {
+    me.agentScheme = [0, 0, 0]; //default agent scheme; this means: One Agent, Complex, Listing Agent
+    // me.headerScheme = [0];
+    // console.log(me);
+    var AD =  me.newAgentData[0],
+        A1 = (me.newAgentData[1]!=undefined) ? me.newAgentData[1] : false,
+        A2 = (me.newAgentData[2]!=undefined) ? me.newAgentData[2] : false;
+        A3 = (me.newAgentData[3]!=undefined) ? me.newAgentData[3] : false;
 
+    //general parameters
+    me.currentTemplateParams = {
+      'LogoURL': me.new_companyLogo(AD, me.template.logocolor), 
+      'Listing': me.listingData,
+      'DefaultAgent': AD,
+      'Agent1': A1,
+      'Agent2': A2,
+      'Agent3': A3
+    }; 
+
+     me.textEditorCollection = [{
+      'id': 0,
+      'width': 650,
+      'text': me.listingData.Address+', '+me.listingData.AddrCity+', '+me.listingData.AddrStateAbbr+', '+me.listingData.AddrZip,
+      'type': "single-row"
+    },{
+      'id': 1,
+      'text': me.textRemoveHTMLTags(me.listingData.CommentsLong, "property-description"),
+      'type': "property-description"
+     },{
+      'id': 2,
+      'text': me.textRemoveHTMLTags(me.listingData.CommentsLong, "property-description"),
+      'type': "property-description",
+      'fontSize': '',
+      'lineHeight': ''
+    },{
+      'id': 3,
+      'text': "• <br>• <br>• <br>• <br>• <br>• <br>",
+      'type': "bulleted-list",
+      'fontSize': 14,
+      'lineHeight': 18
+    },{
+      'id': 4,
+      'text': "www.deckerbullocksir.com",
+       'type': "single-row"
+    }, {
+      'id': 5,
+      'width': 319,
+      'text': me.listingData.Price,
+      'type': "single-row"
+    },{
+      'id': 6,
+      'width': 650,
+      'text': me.listingData.Address+', '+me.listingData.AddrCity+', '+me.listingData.AddrStateAbbr+', '+me.listingData.AddrZip,
+      'type': "single-row"
+    }];
+    //load each section
+    me.template.changeHeaderLayout("0", me, true); 
+    me.template.changeAgentLayout("0", me, true, "layout"); 
+    me.template.changeTextLayout("0", me, true);
+    me.template.changeImageLayout("0", me, true);
+    me.template.textTwoPage(me);
+  },
+  //-------------sections--------------
+  changeHeaderLayout : function(layout, me, add){
+    layout = parseInt(layout);
+    var section = add,//(add == true) ? true : me.modal.find(".js-header:visible"),
+        p = me.currentTemplateParams;
+    var options = {
+      text0: me.textEditorCollection[0],
+      'logo': { 'url': p.LogoURL}
+    };
+    me.renderSection(section, "#headerlayout1", options, "header");
+  },
+  changeTextLayout : function(layout,  me, add) {
+    var section = (add == true) ? true : me.modal.find(".js-text:visible"),
+        p = me.currentTemplateParams;
+    
     switch (parseInt(layout)) {
       case 0:
-            var options = {
-               text0:  {id: 2, text: me.getEditorText({id: 2, words: 120}), words: 120, wordsPerLine: 20 }
-            }; 
-            me.renderSection(section, "#textlayout1", options, "text");
+        me.textEditorCollection[6].width = 745;
+        me.textEditorCollection[5].width = 319;
+        var options = {
+          "text3": me.textEditorCollection[6],
+          "text4": me.textEditorCollection[5],
+          "text1": me.textEditorCollection[1]
+        }; 
+        me.renderSection(section, "#textlayout1", options, "text");
       break;
       case 1:
-            var options = {
-               text1: {id: 2, text: me.getEditorText({id: 2, words: 70}), words: 70 , wordsPerLine: 12},
-               text2: {id: 4, text: me.getEditorText({id: 4})}
-            };
-            me.renderSection(section, "#textlayout2", options, "text");
+        me.textEditorCollection[2].fontSize = 14;
+        me.textEditorCollection[2].lineHeight = 18;
+        me.textEditorCollection[6].width = 745;
+        me.textEditorCollection[5].width = 319;
+        var options = {
+          "text3": me.textEditorCollection[6],
+          "text4": me.textEditorCollection[5],
+          "text1": me.textEditorCollection[2],
+          "text2": me.textEditorCollection[3]
+        };
+        me.renderSection(section, "#textlayout2", options, "text");
       break;
       case 2:
-            var options = {
-               text0: {id: 5, text: me.getEditorText({id: 5})}
-            };
-            me.renderSection(section, "#textlayout3", options, "text");
+        me.textEditorCollection[6].width = 745;
+        me.textEditorCollection[5].width = 319;
+        var options = {
+          "text3": me.textEditorCollection[6],
+          "text4": me.textEditorCollection[5],
+          "text0": me.textEditorCollection[3]
+        };
+        me.renderSection(section, "#textlayout3", options, "text");
       break;
     }
   },
-  changeImageLayout : function (layout, documentType, me) {
-    var section = me.modal.find(".js-images:visible");
+  changeImageLayout : function (layout, me, add) {
+    var section = (add == true) ? true : me.modal.find(".js-images:visible");
 
     me.storeImages();
     switch (layout) {
@@ -160,29 +257,8 @@ var template = {
         break;
     }
   },
-  addData : function(me, data){
-      var listingData = me.listingData;
-      var agentData = (data != undefined) ? data : me.agentData;
-      var main = $(".js-main-table:visible");
-
-      me.companyLogo(me.agentData, ".js-header-logo", "white", "400","90px");
-
-      var el = main.find(".js-property-address1");
-      el.text(listingData.Address+ ', ' +listingData.AddrCity+ ', '+ listingData.AddrStateAbbr + ' '+listingData.AddrZip);
-
-      me.template.addAgentData(me);
-  },
-  addAgentData : function (me) {
-    var section = me.modal.find(".js-agents:visible"),
-        agentData = (me.agentDataCustom != undefined && me.agentDataCustom!= '') ? me.agentDataCustom : [me.agentData], //use as default the listing agent data (if that is available)
-        options = { 
-          "agent": me.template.agentOptions(me, agentData[0], true, 130, 145, 0, 400) 
-        };
-
-    me.renderSection(section, "#agentlayout1", options, "agent");
-  },
- changeAgentLayout : function (layout, documentType, me, add, action, selectedAgentData, id, showShowingAgentText) { //selectedAgentData comes from the 'modal' used to edit agent data
-    var section = me.modal.find(".js-agents:visible"), options,
+ changeAgentLayout : function (layout, me, add, action, selectedAgentData, id, showShowingAgentText) { //selectedAgentData comes from the 'modal' used to edit agent data
+    var section = (add == true) ? true : me.modal.find(".js-agents:visible"), options,
         agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : me.agentData,
         layout = parseInt(layout);
 
@@ -254,112 +330,18 @@ var template = {
     };
     return modifier(agent);
   },
- "html": '<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
-    '<tr>'+
-      '<td>'+
-        '<table bgcolor="#FFF" class="js-main-container" width="1124" height="1449" align="center" border="0" cellpadding="0" cellspacing="0">'+
-            '<tr class="js-theme-modifier" modifier-type="background" bgcolor="#002B5E">'+
-                '<td valign="middle" style="padding: 15px 30px;">'+
-                    '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
-                        '<tr style="font-size:14px;">'+
-                          '<td align="left" width="65%">'+
-                            '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="border:none;">'+
-                              '<tr>'+
-                                '<td valign="middle" width="100%" align="left" style="font-size: 23pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; border:none;color:#FFFFFF;">'+
-                                  '<div edit-align="left" data-id="6" words="14" wpl="7" type="other" class="js-property-address1 js-new-edit"></div>'+
-                                '</td>' +
-                              '</tr>'+
-                             '</table>'+
-                          '</td>'+
-                          '<td class="js-header-logo" valign="middle" width="35%" height="90" align="right" style="border:none;color:#FFFFFF;">'+
-                          '</td>'+
-                        '</tr>'+
-                    '</table>'+
-                '</td>'+
-            '</tr>'+
-
-            '<tr class="js-images">'+
-                '<td valign="top">'+
-                    '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
-                        '<tr>'+
-                            '<td class="js-drop-zone js-big-image" height="550" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">'+
-                                'Drop image here'+
-                            '</td>'+
-                        '</tr>'+
-                        '<tr>'+
-                            '<td valign="top">'+
-                                '<table width="100%" border="0" cellspacing="0" cellpadding="0">'+
-                                    '<tr>'+
-                                        '<td class="js-small-image" width="33.3%" style="padding: 4px 2px 0 0;">'+
-                                            '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="230" width="100%">'+
-                                                '<tr>'+
-                                                    '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
-                                                '</tr>'+
-                                            '</table>'+
-                                        '</td>'+
-                                        '<td class="js-small-image" width="33.3%" style="padding: 4px 2px 0 2px;">'+
-                                            '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="230" width="100%">'+
-                                                '<tr>'+
-                                                    '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
-                                                '</tr>'+
-                                            '</table>'+
-                                        '</td>'+
-                                        '<td class="js-small-image" width="33.3%" style="padding: 4px 0 0 2px;">'+
-                                            '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="230" width="100%">'+
-                                                '<tr>'+
-                                                    '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
-                                                '</tr>'+
-                                            '</table>'+
-                                        '</td>'+
-                                    '</tr>'+
-                                '</table>'+
-                            '</td>'+
-                        '</tr>'+
-                    '</table>'+
-                '</td>'+
-            '</tr>'+
-
-            '<tr>'+ 
-                '<td width="100%" style="vertical-align:top; padding:0 30px;">'+
-                  '<table width="100%" border="0" cellspacing="0" cellpadding="0" >' +  
-                    '<tr>'+ 
-                      '<td valign="top" width="745" style="color: #002B5E; font-weight:500; font-size: 23pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; padding: 10px 0 0 0;" valign="right">'+ 
-                        '<div data-id="0" edit-align="left" class="js-property-address1 js-new-edit" style="overflow: hidden; text-overflow: ellipsis; width: 745px; white-space: nowrap;"></div>' +
-
-                      '</td>'+ 
-                      '<td valign="top" width="319" style="color: #002B5E; font-weight:500; font-size: 23pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; padding: 10px 0 0 0;" valign="right" align="right">' + 
-                        '<div data-id="1" edit-align="right" class="js-property-price js-new-edit" style="overflow: hidden; text-overflow: ellipsis; width: 319px; white-space: nowrap;"></div>' +
-                      '</td>'+
-                    '</tr>'+
-                  '</table>' +
-                '</td>'+ 
-            '</tr>'+
-
-            '<tr class="js-text">'+
-              '<td width="100%" height="190">'+
-                '<table border="0" cellpadding="0" cellspacing="0">'+
-                  '<tr>'+ 
-                    '<td width="100%" valign="top" style="padding:15px 30px; line-height: 18pt; font-size: 13pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: rgb(0, 43, 94); text-align:left;">' + 
-                      '<div style="height:160px;" data-id="2" type="property-description" words="120" wpl="20" class="js-new-edit"></div>' + 
-                    '</td>'+
-                  '</tr>' + 
-                '</table>' +
-              '</td>' +
-            '</tr>' +
-
-            '<tr>' +
-              '<td style="vertical-align:top; padding:0 30px;" width="1064">' +
-                '<div data-id="3" edit-align="left" class="js-new-edit" style="color: #002B5E; font-size: 21pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; width: 1064px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">www.deckerbullocksir.com</div>' + 
-              '</td>' +
-            '</tr>' +
-
-            '<tr class="js-agents"></tr>'+
-
-            '<tr bgcolor="#002B5E" class="js-theme-modifier" modifier-type="background" style="color:#FFFFFF; height: 70px;">'+
-                '<td valign="top" style="padding: 20px 25px; font-size:7.8pt; text-align:left; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">This material is based upon information which we consider reliable, but ­because it is supplied by third parties, we cannot represent that it is accurate or complete, and it should not be relied upon as such. This offering is subject to errors, omissions and changes, including price or withdrawal without notice. ©MMXVI Sotheby’s ­International Realty Affiliates LLC. An Equal Housing Opportunity Company. Each Office is Independently Owned and Operated.</td>' +
-            '</tr>'+
-          '</table>'+
-      '</td>'+ 
-    '</tr>'+
-  '</table>'
+  textOnePage : function(me){
+    var p = me.currentTemplateParams;
+    var options = {
+      text3: {'id': 3, 'text': p.Listing.AddrDisplay, 'width': 745},
+      text4: {'id': 4, 'text': p.Listing.Price, 'width': 319}
+    };
+    me.renderSection(true, null, options, "textonepage");
+  },
+  textTwoPage : function(me){
+    var options = {
+      text3: me.textEditorCollection[4]
+    };
+    me.renderSection(true, null, options, "texttwopage");
+  }
 }

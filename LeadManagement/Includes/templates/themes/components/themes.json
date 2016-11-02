@@ -24,6 +24,13 @@
     "description": "<b>Section:</b> header with logo, text and agent details",
     "lead": true
 }, {
+    "id": "025",
+    "privateGroup": "sir",
+    "img": "../includes/images/themes/025.jpg",
+    "title": "Art & Home",
+    "description": "<b>Issue:</b> October, 2016 <br><b>Section:</b> header, main section with photo and description, two sub-sections and footer"
+},
+ {
     "id": "024",
     "privateGroup": "sir",
     "img": "../includes/images/themes/024.jpg",

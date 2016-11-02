@@ -109,10 +109,9 @@
                                           <tr>
                                               <td valign="top" width="100%">
                                                   <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                                                    <tr>
-                                                      <td valign="top" align="center" height="400" width="100%" style="font-family:FreigTexProBook; color: #796F6E; text-align:left; font-size:35px;background-color:#E1DAD2;    padding: 20px"><div class="js-new-edit" edit-align="center" data-id="3" type="property-description" words="63" wpl="5"></div>
-                                                      </td>
-                                                    </tr>
+                                                    <tr height="400">
+                                                     {{{content5}}} 
+                                                    </tr>      
                                                     <tr>
                                                         <td width="100%" valign="top" height="5"</td>
                                                     </tr>
@@ -209,9 +208,9 @@
                                                                           <tr>
                                                                             <td height="395">
                                                                               <table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">
-                                                                                <tr>
-                                                                                  <td valign="top" align="center" height="100%" width="100%" style="font-family:FreigTexProBook; color: #796F6E; text-align:left; font-size:35px;background-color:#E1DAD2;padding: 20px"><div class="js-new-edit" edit-align="center" data-id="7" type="property-description" words="26" wpl="5"></div></td>      
-                                                                                </tr>
+                                                                                <tr height="355">
+                                                                                  {{{content6}}}
+                                                                                </tr>  
                                                                               </table>                            
                                                                             </td>
                                                                           </tr>
@@ -240,6 +239,30 @@
         </td>
     </tr>
   </table>
+</script>
+
+<script type="text/mustache-template" id="textonepagetwolayout1" class="js-template-remove">
+  {{#text1}}
+      <td valign="top" width="100%" style="font-family:FreigTexProBook; color: #002B5E; text-align:left; font-size:35px;background-color:#E1DAD2; padding: 20px">
+        <div class="js-text-container text-container">
+          <div class="js-text-filtered" data-id="{{id}}" style="height:355px;">
+            {{{text}}}
+          </div>
+        </div>
+      </td>
+  {{/text1}}
+</script>
+
+<script type="text/mustache-template" id="texttwopagetwolayout1" class="js-template-remove">
+  {{#text2}}
+    <td valign="top" align="center" height="100%" width="100%" style="font-family:FreigTexProBook; color: #796F6E; text-align:left; font-size:35px;background-color:#E1DAD2;padding: 20px">
+      <div class="js-text-container text-container">
+        <div class="js-text-filtered" data-id="{{id}}" style="height:355px;">
+          {{{text}}}
+        </div>
+      </div>
+    </td>      
+  {{/text2}}
 </script>
 
 <script type="text/mustache-template" id="headerlayout1" class="js-template-remove">
@@ -303,9 +326,9 @@
                               <td width="100%">
                                   <table width="100%" border="0" cellpadding="0" cellspacing="0">
                                       <tr bgcolor="#796F6E" height="50" style="font-size:20px;font-family: FreigSanMedSC;">
-                                          <td style="color: #fff; border-right: 1px solid #fff;text-align: center;" width="24%">Rooms</td>
-                                          <td style="color: #fff; border-right: 1px solid #fff;text-align: center;" width="24%">Beds</td>
-                                          <td style="color: #fff; border-right: 1px solid #fff;text-align: center;" width="24%">Baths</td>
+                                          <td style="color: #fff; border-right: 1px solid #fff;text-align: center;" width="24%">{{roomText}}</td>
+                                          <td style="color: #fff; border-right: 1px solid #fff;text-align: center;" width="24%">{{bedroomText}}</td>
+                                          <td style="color: #fff; border-right: 1px solid #fff;text-align: center;" width="24%">{{bathText}}</td>
                                           <td style="color: #fff; border-right: 1px solid #fff;text-align: center;" width="28%">Type</td>
                                       </tr>
                                       <tr bgcolor="#958A88" height="120" style="font-size:45px">
@@ -349,10 +372,12 @@
                             <td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;">PRICE</td>
                             <td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 18px;">{{#price}}{{price}}{{/price}}{{^price}}-{{/price}}</td>
                         </tr>
-                        <tr align="left" bgcolor="#958A88">
-                            <td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;">Maintenance</td>
-                            <td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 18px;">{{#charges}}{{charges}}{{/charges}}{{^charges}}-{{/charges}}</td>
-                        </tr>
+                        {{#chargesText}}
+                          <tr align="left" bgcolor="#958A88">
+                              <td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;">{{chargesText}}</td>
+                              <td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 18px;">{{#charges}}{{charges}}{{/charges}}{{^charges}}-{{/charges}}</td>
+                          </tr>
+                        {{/chargesText}}
                         <tr align="left" bgcolor="#796F6E">
                             <td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;">TAX</td>
                             <td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 18px;">{{#tax}}{{tax}}{{/tax}}{{^tax}}-{{/tax}}</td>
@@ -367,7 +392,7 @@
                         </tr>
                         <tr align="left" bgcolor="#958A88">
                             <td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;">AMENITIES</td>
-                            <td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 18px;word-break: break-word;text-transform: capitalize;">{{#amenities}}{{amenities}}{{/amenities}}{{^amenities}}-{{/amenities}}</td>
+                            <td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 18px;word-break: break-word;text-transform: capitalize;">{{#amenities}}{{&amenities}}{{/amenities}}{{^amenities}}-{{/amenities}}</td>
                         </tr>
                     </table>
                 </td>
@@ -471,7 +496,7 @@
             </tr>
             <tr>
                 <td align="left" valign="top" width="auto" style="padding:5px 0 0 0;">
-                    <div style="word-break: break-word; color:#e35857; font-size: 19pt; line-height: 17pt; font-family: FreigTexProBook;">{{{AgentName}}}</div>
+                    <div style="word-break: break-word; color:#e35857; font-size: 17pt; line-height: 17pt; font-family: FreigTexProBook;">{{{AgentName}}}</div>
                     {{#AgentTitle}}
                     <div style="word-break: break-word; color:#796F6E; font-size: 10t; line-height: 17pt; font-family: FreigTexProBook, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; text-transform: uppercase;">{{{AgentTitle}}}</div>
                     {{/AgentTitle}}
@@ -494,7 +519,7 @@
             </tr>
             <tr>
                 <td align="left" valign="top" width="auto" style="padding:5px 0 0 0;">
-                    <div style="word-break: break-word; color:#e35857; font-size: 19pt; line-height: 17pt; font-family: FreigTexProBook;">{{{AgentName}}}</div>
+                    <div style="word-break: break-word; color:#e35857; font-size: 17pt; line-height: 17pt; font-family: FreigTexProBook;">{{{AgentName}}}</div>
                     {{#AgentTitle}}
                     <div style="word-break: break-word; color:#796F6E; font-size: 10t; line-height: 17pt; font-family: FreigTexProBook, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; text-transform: uppercase;">{{{AgentTitle}}}</div>
                     {{/AgentTitle}}
@@ -517,7 +542,7 @@
             </tr>
             <tr>
                 <td align="left" valign="top" width="auto" style="padding:5px 0 0 0;">
-                    <div style="word-break: break-word; color:#e35857; font-size: 19pt; line-height: 17pt; font-family: FreigTexProBook;">{{{AgentName}}}</div>
+                    <div style="word-break: break-word; color:#e35857; font-size: 17pt; line-height: 17pt; font-family: FreigTexProBook;">{{{AgentName}}}</div>
                     {{#AgentTitle}}
                     <div style="word-break: break-word; color:#796F6E; font-size: 10t; line-height: 17pt; font-family: FreigTexProBook, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; text-transform: uppercase;">{{{AgentTitle}}}</div>
                     {{/AgentTitle}}

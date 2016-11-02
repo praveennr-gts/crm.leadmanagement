@@ -40,7 +40,13 @@ var template = {
         ]
       }
     },
-    "footer":false,
+      "footer":{
+      "active":false,
+      "layouts":[
+        {"id":0, "active":true , "name":"center"},
+        {"id":1, "active":false, "name":"left aligned"}
+      ]
+    },
     "theme": {
       "active":false,
       "layouts":[
@@ -83,6 +89,12 @@ var template = {
       if (listingData.AddrDisplay != '' && listingData.AddrDisplay != null) {
         main.find(".js-property-addressdisp").html(listingData.AddrDisplay);
       }
+      
+       el = main.find($(".js-advertiser-name"));
+        el.empty();
+        if (listingData.AdvertiserName != '' && el != undefined && listingData.AdvertiserName != null) {
+            el.append(listingData.AdvertiserName.replace(/(&nbsp;|<([^>]+)>)/ig, ""));
+        };
 
       el = main.find(".js-property-price");
         if (listingData.Price != '' && listingData.Price != null) el.text(listingData.Price);
@@ -96,28 +108,28 @@ var template = {
       //adding footer logo
       me.companyLogo(me.agentData, ".js-footer-logo", "white");
 
-      if (agentData.IdWebsite == 479) {
-          html = '<td>'+
-                  '<table width="600" align="center" border="0" cellpadding="0" cellspacing="0" style="background:#012B5D"><tr>'+
-                  '<td valign="center" style="padding:10px 0px;text-align:center"><img src="https://xcelerate-us.s3.amazonaws.com/logos/bright/listsir.png" width="200">'+
-                  '</td>'+
-                  '</tr><tr>'+
-                    '<td style="font-size: 9px;color: #ffffff;text-align:center">'+
-                    '<div>KAHALA OFFICE:42&nbsp;|&nbsp;|&nbsp;Waialae Avenue Suite 100&nbsp;|&nbsp;Honolulu. HI 96816&nbsp;| t 808.735.2411&nbsp;| f808.739.4411&nbsp;|&nbsp;<a href="www.listsothebysrealty.com" style="color:#ffffff;text-decoration:none">www.listsothebysrealty.com</a></div>'+
-                    '</td></tr><tr><td align="center" style="font-size: 9px;color: #ffffff; padding: 5px 4px;word-break: break-word;">'+
-                   '<div>Each Office is independently Owned and Operated.the above information was gathered from sources deemed releable but is not guaranted by LIST Sotheby&#39;s International Realty ot its agents. All square footage is approximate and may not match tax office records.</div></td></tr><tr><td>&nbsp;</td></tr></table></td>';
+     if (agentData.IdWebsite == 525) {
+       main.find($(".js-header-title")).css("color","#666");
+       main.find($(".js-advertiser-name")).css("color","#666");
+     }
 
-          el = main.find(".js-footer-list");
-          el.replaceWith(html);
-      } else if (agentData.IdWebsite == 525) {
-            el = main.find(".js-property-address2");
-              if (listingData.AddrCity != '' && listingData.AddrCity != null) 
-                {
-                  el.text(listingData.AddrCity+", "+listingData.AddrStateAbbr+",Belize "+listingData.AddrZip);
-                  el.css('color','#000');
-                }
-      };
-  }, 
+       if (agentData.IdWebsite == 479) {
+          html = '<td>'+
+                '<table width="600" align="center" border="0" cellpadding="0" cellspacing="0" style="background:#012B5D"><tr>'+
+                '<td valign="center" style="padding:10px 0px;text-align:center"><img src="https://xcelerate-us.s3.amazonaws.com/logos/bright/listsir.png" width="200">'+
+                '</td>'+
+                '</tr><tr>'+
+                  '<td style="font-size: 9px;color: #ffffff;text-align:center">'+
+                  '<div>KAHALA OFFICE:42&nbsp;|&nbsp;|&nbsp;Waialae Avenue Suite 100&nbsp;|&nbsp;Honolulu. HI 96816&nbsp;| t 808.735.2411&nbsp;| f808.739.4411&nbsp;|&nbsp;<a href="www.listsothebysrealty.com" style="style="color:#ffffff;text-decoration:none"">www.listsothebysrealty.com</a></div>'+
+                  '</td></tr><tr><td align="center" style="font-size: 9px;color: #ffffff; padding: 5px 4px;word-break: break-word;">'+
+                 '<div>Each Office is independently Owned and Operated.the above information was gathered from sources deemed releable but is not guaranted by LIST Sotheby&#39;s International Realty ot its agents. All square footage is approximate and may not match tax office records.</div></td></tr><tr><td>&nbsp;</td></tr></table></td>';
+
+        el = main.find(".js-footer-list");
+        el.replaceWith(html);
+    };
+   },
+
+   
    addAgentData : function (me) {
       me.agentScheme = [-1,-1,-1]; //as default we suppose we do not have any information available for any option
 
@@ -419,11 +431,24 @@ var template = {
               '<tr class="js-agent">'+
               '</tr>'+            
 
-              '<tr bgcolor="#002B5E" class="js-theme-modifier" modifier-type="background" style="color:#FFFFFF;">'+
-                  '<td class="js-footer2 js-footer-list" valign="top" style="padding: 20px 20px 25px; font-size:13px; text-align:center"></td>' +
-              '</tr>'+
-          '</table>'+
-      '</td>'+ 
-    '</tr>'+
+              '<tr> <td style="padding: 10px 0 0" class="js-footer-list"> <div align="center"> <table class="js-theme-modifier" modifier-type="background" border="0" cellspacing="0" cellspacing="0" width="600" style="background:#002349;">'+
+        '<tr>' + 
+          '<td style="border:none; padding:10px 20px">' + 
+            '<div align="center" style="font-size:15px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:13px; color:#FFF;">'+
+              '<table border="0" cellspacing="0" cellspacing="0" width="100%">' + 
+                '<tr>' +
+                  '<td width="60%" align="center" class="js-footer-information js-footer" style="padding: 5px 0">'+
+                    '<div style="font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:13px; color:#FFF;" class="js-advertiser-name"></div>' +
+                  '</td>' +
+                 
+                '</tr>' +
+              '</table>'+
+            '</div>' +
+          '</td>' + 
+        '</tr>'+
+       
+     '</table> </div></td>'+
+     '</tr>'+
+
   '</table>'
 }

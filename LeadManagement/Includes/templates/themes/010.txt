@@ -1,7 +1,7 @@
 <html>
    <head>
       <meta charset="utf-8">
-      <title>006</title>
+      <title>010</title>
       <link rel="stylesheet" type="text/css" href="../includes/templates/themes/style.css">
    </head>
 
@@ -10,7 +10,7 @@
          <table style="padding:0; margin:0; min-height:100%;" align="center" bgcolor="#ffffff" border="0" cellpadding="0" cellspacing="0" width="100%">
             <tr>
                <td align="center">
-                  <table theme="006" class="js-drop-zone" align="center" bgcolor="#ffffff" border="0" cellpadding="0" cellspacing="0" width="600" style="font-family:Georgia, serif;">
+                  <table theme="010" class="js-drop-zone" align="center" bgcolor="#ffffff" border="0" cellpadding="0" cellspacing="0" width="600" style="font-family:Georgia, serif;margin-bottom:50px">
 
                      <!-- custom section agent and text combined-->
                      <tr class="js-drop-item" draggable="true">
@@ -25,45 +25,59 @@
                                                 <div>
                                                    <img border="0" width="180" height="90" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/60.jpg">
                                                 </div>
-                                                <div style="word-break: break-word; font-size:52px; padding-top:40px; color: #79706E;">
+                                                <div style="word-break: break-word; font-size:52px; padding-top:40px;padding-left:10px; color: #79706E;">
                                                    Welcome, First Name.
                                                 </div>
                                              </td>
-                                             <td valign="top" width="270">
-                                                <div style="background-color: #D8D8D8; width:270px; height:270px;"></div>
+                                             <td valign="top" width="240" style="padding-left:40px">
+                                                <div style="background-color: #D8D8D8; width:240px; height:240px;"></div>
                                              </td>
                                           </tr>
                                        </table>
                                     </td>
                                  </tr>
                                  <tr>
-                                    <td valign="top" align="left" style="padding-top:40px; font-size:14px; color: #79706E;">
+                                    <td valign="top" align="left" style="padding-top:40px; font-size:14px; color: #79706E;padding-left:10px;">
                                        <!--text section-->
-                                       <div class="js-text">
-                                          <div>
-                                             Good afternoon,
-                                          </div>
-                                          <div style="padding-top:15px">
-                                             I am excited to announce that I recently joined Warburg Realty, a legacy real estate brokerage known for its commitment to integrity and professionalism, as well as its premier properties. I am especially thrilled to be joining Warburg at a moment of expansion through new office launches, a revitalized brand, and a suite of innovative agent tech tools.
-                                          </div>
-                                          <div style="padding-top:15px">
-                                             This new role will allow me to offer my clients access to Warburg’s excellent marketing resources and reach, as well as their industry leading support with complex transactions and closings. I’m also excited to be working in the Flatiron District at 18 West 21st Street just off of Fifth Avenue.
-                                          </div>
-                                          <div style="padding-top:15px">
-                                             Please find my updated contact information below and attach to update on your iPads, iPhones, Droids, etc. I look forward to connecting with you soon.
-                                          </div>
-                                          <div style="padding-top:15px">
-                                             I am delighted to be part of the development of this legacy brokerage. As always, I am here to assist with any of your real estate needs and those of any friends and referrals you send my way.
-                                          </div>
-                                          <div style="padding-top:15px">
-                                             Best,
-                                          </div>
-                                       </div>
+                                        <div class="js-text">
+                                            <table cellspacing="0" cellpadding="0">
+                                             <tr>
+                                              <td valign="top" style="padding-bottom:15px;color: #79706E;">
+                                                 Good afternoon,
+                                              </td>
+                                             </tr>
+                                             <tr>
+                                              <td valign="top" style="padding-bottom:15px;color: #79706E;">
+                                                 I am excited to announce that I recently joined Warburg Realty, a legacy real estate brokerage known for its commitment to integrity and professionalism, as well as its premier properties. I am especially thrilled to be joining Warburg at a moment of expansion through new office launches, a revitalized brand, and a suite of innovative agent tech tools.
+                                              </td>
+                                             </tr>
+                                             <tr>
+                                              <td valign="top" style="padding-bottom:15px;color: #79706E;"> 
+                                                 This new role will allow me to offer my clients access to Warburg’s excellent marketing resources and reach, as well as their industry leading support with complex transactions and closings. I’m also excited to be working in the Flatiron District at 18 West 21st Street just off of Fifth Avenue.
+                                              </td>
+                                             </tr>
+                                             <tr>
+                                              <td valign="top" style="padding-bottom:15px;color: #79706E;">
+                                                 Please find my updated contact information below and attach to update on your iPads, iPhones, Droids, etc. I look forward to connecting with you soon.
+                                              </td>
+                                             </tr>
+                                             <tr>
+                                              <td valign="top" style="padding-bottom:15px;color: #79706E;"> 
+                                                 I am delighted to be part of the development of this legacy brokerage. As always, I am here to assist with any of your real estate needs and those of any friends and referrals you send my way.
+                                              </td>
+                                              </tr>
+                                              <tr>
+                                               <td valign="top" style="color: #79706E;"> 
+                                                 Best,
+                                               </td>
+                                              </tr>
+                                            </table>    
+                                            </div>
                                        <!--text section-->
                                     </td>
                                  </tr>
                                  <tr>
-                                    <td valign="top" align="left" style="line-height:17px; color:#79706E;">
+                                    <td valign="top" align="left" style="line-height:17px; color:#79706E;padding-left:10px;">
                                        <div style="font-size:14px;">First Name</div>
                                        <div style="color:#E0595F; font-size:14px; padding-top:10px;">Full Name</div>
                                        <div style="font-size:11px; text-transform: uppercase; font-family: Arial, Helvetica, sans-serif">AGENT TITLE</div>
@@ -79,11 +93,11 @@
 
                      <!-- text section -->
                      <tr class="js-drop-item" draggable="true">
-                        <td>
+                        <td valign="top">
                            <div class="js-editable-section editable-section" type="text">
                               <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                  <tr>
-                                    <td valign="top" align="left" style="padding-top:20px; color: #79706E; font-size:11px;">Real estate brokers and salespeople affiliated with Warburg Realty are independent contractors and are not employees of Warburg Realty Partnership LTD. Equal Housing Opportunity.</td>
+                                    <td valign="top" align="left" style="padding-top:20px;padding-left:10px; color: #79706E; font-size:11px;">Real estate brokers and salespeople affiliated with Warburg Realty are independent contractors and are not employees of Warburg Realty Partnership LTD. Equal Housing Opportunity.</td>
                                  </tr>
                               </table>
                            </div>

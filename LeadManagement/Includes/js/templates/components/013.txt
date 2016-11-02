@@ -1,437 +1,558 @@
 ﻿{{=<% %>=}}
-    <script type="text/mustache-template" id="imagelayout1" class="js-template-remove">
-        <tr class="js-images">
-            <td valign="top">
-                <table width="100%" border="0" cellpadding="0" cellspacing="0">
+<script type="text/mustache-template" id="html-base" class="js-template-remove">
+    <table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">
+       <tr>
+          <td>
+             <table bgcolor="#FFF" class="js-main-container" width="1124" height="1449" align="center" border="0" cellpadding="0" cellspacing="0">
+                {{{content1}}}
+                {{{content4}}}
+                {{{content5}}}
+                {{{content3}}}
+                {{{content6}}}
+                {{{content2}}}
+                <tr bgcolor="#002B5E" class="js-theme-modifier" modifier-type="background" style="color:#FFFFFF; height: 70px;">
+                   <td valign="top" style="padding: 20px 25px; font-size:7.8pt; text-align:left; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">This material is based upon information which we consider reliable, but ­because it is supplied by third parties, we cannot represent that it is accurate or complete, and it should not be relied upon as such. This offering is subject to errors, omissions and changes, including price or withdrawal without notice. ©MMXVI Sotheby’s ­International Realty Affiliates LLC. An Equal Housing Opportunity Company. Each Office is Independently Owned and Operated.</td>
+                </tr>
+             </table>
+          </td>
+       </tr>
+    </table>
+</script>
+
+<script type="text/mustache-template" id="headerlayout1" class="js-template-remove">
+  <tr class="js-header js-theme-modifier" modifier-type="background">
+    <td valign="top" style="padding: 15px 15px;">
+      <table width="100%" border="0" cellpadding="0" cellspacing="0">
+        <tr>
+          <td align="left" valign="middle"  color: #FFFFFF; font-family:sans-serif;">                                                
+            <table width="100%" border="0" cellpadding="0" cellspacing="0">
+              {{#text0}}
+              <tr>
+                <td valign="middle" width="100%" align="left" style="font-size: 22pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
+                <div class="js-text-container text-container">
+                  <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="single-row" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;height:60px;color:#ffffff">{{text}}</div>
+                  </div>
+                </td>
+              </tr>
+              {{/text0}}
+            </table>
+          </td>
+          <td align="right" valign="middle" style="padding-right: 0px;">
+            {{#logo}}
+            <img height="76" src="{{url}}"/>
+            {{/logo}}
+          </td> 
+        </tr>
+      </table>
+    </td>
+  </tr>
+</script>
+
+<script type="text/mustache-template" id="imagelayout1" class="js-template-remove">
+    <tr class="js-images">
+        <td valign="top">
+            <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                {{#IMAGE}}
+                    <tr>
+                        {{#url}}
+                            <td class="js-drop-zone js-big-image" height="{{height}}" width="{{width}}" bgcolor="transparent" align="center" style="color:#FFFFFF; font-size:12px;">
+                                <img class="js-dropped-image" height="{{height}}" width="{{width}}" originalImage="{{urlO}}" src="{{url}}"/>
+                            </td>
+                        {{/url}}
+                        {{^url}}
+                            <td class="js-drop-zone js-big-image" height="{{height}}" width="{{width}}" bgcolor="#DDD" align="center" style="color:#999; font-size:19px;">
+                                Drop image here
+                            </td>
+                        {{/url}}
+                    </tr>
+                {{/IMAGE}}
+                {{#small}}
+                <tr>
+                    <td valign="top">
+                        <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                            <tr>
+                                {{#images}}
+                                    {{#url}}
+                                        <td class="js-small-image" width="{{width}}" style="padding: {{padding}};">
+                                            <table border="0" cellpadding="0" cellspacing="0" bgcolor="transparent" height="{{height}}" width="100%">
+                                                <tr>
+                                                    <td class="js-drop-zone" align="center" bgcolor="transparent" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">
+                                                        <img class="js-dropped-image" height="{{height}}" width="{{width}}" originalImage="{{urlO}}" src="{{url}}"/>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    {{/url}}
+                                    {{^url}}
+                                    <td class="js-small-image" width="{{width}}" style="padding: {{padding}};">
+                                        <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="{{height}}" width="100%">
+                                            <tr>
+                                                <td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#999; font-size:19px;">Drop image here</td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    {{/url}}
+                                {{/images}}
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                {{/small}}
+            </table>
+        </td>
+    </tr>
+</script>
+
+<script type="text/mustache-template" id="imagelayout2" class="js-template-remove">
+    <tr class="js-images">
+        <td valign="top">
+            <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                <tr>
                     {{#IMAGE}}
-                        <tr>
-                            {{#url}}
-                                <td class="js-drop-zone js-big-image" height="{{height}}" width="{{width}}" bgcolor="transparent" align="center" style="color:#FFFFFF; font-size:12px;">
-                                    <img class="js-dropped-image" height="{{height}}" width="{{width}}" originalImage="{{urlO}}" src="{{url}}"/>
-                                </td>
-                            {{/url}}
-                            {{^url}}
-                                <td class="js-drop-zone js-big-image" height="{{height}}" width="{{width}}" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">
-                                    Drop image here
-                                </td>
-                            {{/url}}
-                        </tr>
+                        {{#url}}
+                            <td class="js-drop-zone js-big-image" height="{{height}}" width="{{width}}}" bgcolor="transparent" align="center" style="color:#FFFFFF; font-size:12px;">
+                                <img class="js-dropped-image" height="{{height}}" width="{{width}}" originalImage="{{urlO}}" src="{{url}}"/>
+                            </td>
+                        {{/url}}
+                        {{^url}}
+                            <td class="js-drop-zone js-big-image" height="{{height}}" width="{{width}}" bgcolor="#DDD" align="center" style="color:#999; font-size:19px;">
+                                Drop image here
+                            </td>
+                        {{/url}}
                     {{/IMAGE}}
                     {{#small}}
-                    <tr>
-                        <td valign="top">
-                            <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                    <td width="{{width}}">
+                        <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                            {{#images}}
                                 <tr>
-                                    {{#images}}
-                                        {{#url}}
-                                            <td class="js-small-image" width="{{width}}" style="padding: {{padding}};">
-                                                <table border="0" cellpadding="0" cellspacing="0" bgcolor="transparent" height="{{height}}" width="100%">
-                                                    <tr>
-                                                        <td class="js-drop-zone" align="center" bgcolor="transparent" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">
-                                                            <img class="js-dropped-image" height="{{height}}" width="{{width}}" originalImage="{{urlO}}" src="{{url}}"/>
-                                                        </td>
-                                                    </tr>
-                                                </table>
-                                            </td>
-                                        {{/url}}
-                                        {{^url}}
+                                    {{#url}}
                                         <td class="js-small-image" width="{{width}}" style="padding: {{padding}};">
-                                            <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="{{height}}" width="100%">
+                                            <table border="0" cellpadding="0" cellspacing="0" bgcolor="transparent" height="{{height}}" width="100%">
                                                 <tr>
-                                                    <td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
+                                                    <td class="js-drop-zone" align="center" bgcolor="transparent" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">
+                                                        <img class="js-dropped-image" height="{{height}}" width="{{width}}" originalImage="{{urlO}}" src="{{url}}"/>
+                                                    </td>
                                                 </tr>
                                             </table>
                                         </td>
-                                        {{/url}}
-                                    {{/images}}
+                                    {{/url}}
+                                    {{^url}}
+                                    <td class="js-small-image" width="{{width}}" style="padding: {{padding}};">
+                                        <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="{{height}}" width="100%">
+                                            <tr>
+                                                <td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#999; font-size:19px;">Drop image here</td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    {{/url}}
                                 </tr>
-                            </table>
-                        </td>
-                    </tr>
-                    {{/small}}
-                </table>
-            </td>
-        </tr>
-    </script>
-
-    <script type="text/mustache-template" id="imagelayout2" class="js-template-remove">
-        <tr class="js-images">
-            <td valign="top">
-                <table width="100%" border="0" cellpadding="0" cellspacing="0">
-                    <tr>
-                        {{#IMAGE}}
-                            {{#url}}
-                                <td class="js-drop-zone js-big-image" height="{{height}}" width="{{width}}}" bgcolor="transparent" align="center" style="color:#FFFFFF; font-size:12px;">
-                                    <img class="js-dropped-image" height="{{height}}" width="{{width}}" originalImage="{{urlO}}" src="{{url}}"/>
-                                </td>
-                            {{/url}}
-                            {{^url}}
-                                <td class="js-drop-zone js-big-image" height="{{height}}" width="{{width}}" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">
-                                    Drop image here
-                                </td>
-                            {{/url}}
-                        {{/IMAGE}}
-                        {{#small}}
-                        <td width="{{width}}">
-                            <table width="100%" border="0" cellpadding="0" cellspacing="0">
-                                {{#images}}
-                                    <tr>
-                                        {{#url}}
-                                            <td class="js-small-image" width="{{width}}" style="padding: {{padding}};">
-                                                <table border="0" cellpadding="0" cellspacing="0" bgcolor="transparent" height="{{height}}" width="100%">
-                                                    <tr>
-                                                        <td class="js-drop-zone" align="center" bgcolor="transparent" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">
-                                                            <img class="js-dropped-image" height="{{height}}" width="{{width}}" originalImage="{{urlO}}" src="{{url}}"/>
-                                                        </td>
-                                                    </tr>
-                                                </table>
-                                            </td>
-                                        {{/url}}
-                                        {{^url}}
-                                        <td class="js-small-image" width="{{width}}" style="padding: {{padding}};">
-                                            <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="{{height}}" width="100%">
-                                                <tr>
-                                                    <td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
-                                                </tr>
-                                            </table>
-                                        </td>
-                                        {{/url}}
-                                    </tr>
-                                {{/images}}
-                            </table>
-                        </td>
-                        {{/small}}
-                    </tr>
-                </table>
-            </td>
-        </tr>
-    </script>
-
-    <script type="text/mustache-template" id="imagelayout3" class="js-template-remove">
-        <tr class="js-images">
-            <td valign="top">
-                <table width="100%" border="0" cellpadding="0" cellspacing="0">
-                    <tr>
-                        {{#left}}
-                        <td width="{{width}}">
-                            <table width="100%" border="0" cellpadding="0" cellspacing="0">
-                                {{#images}}
-                                    <tr>
-                                        {{#url}}
-                                            <td class="js-small-image" width="{{width}}" style="padding: {{padding}};">
-                                                <table border="0" cellpadding="0" cellspacing="0" bgcolor="transparent" height="{{height}}" width="100%">
-                                                    <tr>
-                                                        <td class="js-drop-zone" align="center" bgcolor="transparent" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">
-                                                            <img class="js-dropped-image" height="{{height}}" width="{{width}}" originalImage="{{urlO}}" src="{{url}}"/>
-                                                        </td>
-                                                    </tr>
-                                                </table>
-                                            </td>
-                                        {{/url}}
-                                        {{^url}}
-                                        <td class="js-small-image" width="{{width}}" style="padding: {{padding}};">
-                                            <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="{{height}}" width="100%">
-                                                <tr>
-                                                    <td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
-                                                </tr>
-                                            </table>
-                                        </td>
-                                        {{/url}}
-                                    </tr>
-                                {{/images}}
-                            </table>
-                        </td>
-                        {{/left}}
-                        {{#right}}
-                        <td width="{{width}}">
-                            <table width="100%" border="0" cellpadding="0" cellspacing="0">
-                                {{#images}}
-                                    <tr>
-                                        {{#url}}
-                                            <td class="js-small-image" width="{{width}}" style="padding: {{padding}};">
-                                                <table border="0" cellpadding="0" cellspacing="0" bgcolor="transparent" height="{{height}}" width="100%">
-                                                    <tr>
-                                                        <td class="js-drop-zone" align="center" bgcolor="transparent" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">
-                                                            <img class="js-dropped-image" height="{{height}}" width="{{width}}" originalImage="{{urlO}}" src="{{url}}"/>
-                                                        </td>
-                                                    </tr>
-                                                </table>
-                                            </td>
-                                        {{/url}}
-                                        {{^url}}
-                                        <td class="js-small-image" width="{{width}}" style="padding: {{padding}};">
-                                            <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="{{height}}" width="100%">
-                                                <tr>
-                                                    <td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
-                                                </tr>
-                                            </table>
-                                        </td>
-                                        {{/url}}
-                                    </tr>
-                                {{/images}}
-                            </table>
-                        </td>
-                        {{/right}}
-                    </tr>
-                </table>
-            </td>
-        </tr>
-    </script>
-
-    <script type="text/mustache-template" id="textlayout1" class="js-template-remove">
-        <tr class="js-text">
-          <td width="100%" height="190">
-            <table border="0" cellpadding="0" cellspacing="0">
-              <tr>
-                {{#text0}}
-                <td width="100%" valign="top" style="padding:10px 30px; line-height: 18pt; font-size: 13pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: rgb(0, 43, 94); text-align:left;"> 
-                  <div style="height:160px;" data-id="{{id}}" type="property-description" words="{{words}}" wpl="{{wordsPerLine}}" class="js-new-edit">
-                    <div class="js-edit-text edit-text" data-type="text">{{text}}
-                        <div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>
-                    </div>
-                  </div>
-                </td>
-                {{/text0}}
-              </tr>
-            </table>
-          </td>
-        </tr>
-    </script>
-
-    <script type="text/mustache-template" id="textlayout2">
-        <tr class="js-text" height="190">
-          <td width="100%">
-            <table border="0" cellpadding="0" cellspacing="0">
-              <tr>
-                {{#text1}}
-                <td width="60%" valign="top" style="padding:10px 30px; line-height: 18pt; font-size: 13pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: rgb(0, 43, 94); text-align:left;"> 
-                  <div style="height:160px;" data-id="{{id}}" type="property-description" words="{{words}}" wpl="{{wordsPerLine}}" class="js-new-edit">
-                    <div class="js-edit-text edit-text" data-type="text">{{text}}
-                        <div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>
-                    </div>
-                  </div>
-                </td>
-                {{/text1}}
-                {{#text2}}
-                <td width="40%" valign="top" style="padding:10px 30px; line-height: 18pt; font-size: 13pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: rgb(0, 43, 94); text-align:left;"> 
-                  <div style="height:160px;" data-id="{{id}}" type="bulleted-list"class="js-new-edit">
-                    <div class="js-edit-text edit-text" data-type="text">
-                    {{#text}}
-                        {{text}}
-                    {{/text}}
-                    {{^text}}
-                        <span class="js-text-placeholder">• <br>• <br>• <br>• <br>• <br>• <br></span>
-                    {{/text}}
-                        <div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>
-                    </div>
-                  </div>
-                </td>
-                {{/text2}}
-              </tr>
-            </table>
-          </td>
-        </tr>
-    </script>
-<%={{ }}=%>
-
-{{=<% %>=}}
-    <script type="text/mustache-template" id="textlayout3" class="js-template-remove">
-        <tr class="js-text">
-          <td width="100%" height="190">
-            <table border="0" cellpadding="0" cellspacing="0">
-              <tr>
-                {{#text0}}
-                <td width="100%" valign="top" style="min-width: 100px; padding:10px 30px; line-height: 18pt; font-size: 13pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: rgb(0, 43, 94); text-align:left;"> 
-                  <div style="height:160px;" data-id="{{id}}" type="bulleted-list" class="js-new-edit">
-                    <div class="js-edit-text edit-text" data-type="text">
-                    {{#text}}
-                        {{text}}
-                    {{/text}}
-                    {{^text}}
-                        <span class="js-text-placeholder">•<br>•<br>•  <br>•  <br>•  <br>• <br>• </span>
-                    {{/text}}
-                        <div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>
-                    </div>
-                  </div>
-                </td>
-                {{/text0}}
-              </tr>
-            </table>
-          </td>
-        </tr>
-    </script>
-<%={{ }}=%>
-
-{{=<% %>=}}
-    <script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
-       <tr class="js-agents">
-        <td height="193" width="100%" valign="bottom">
-          <table border="0" cellpadding="0" cellspacing="0" width="100%">
-            <tr>
-              <td valign="top" style="padding:10px 0;">
-                <table border="0" cellspacing="0" cellspacing="0" width="100%"> 
-                  <tr>
-                    {{#agent}}
-                      <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="{{width}}" align="left" valign="bottom" style="padding-left:25px;">
-                        <table border="0" cellspacing="0" cellspacing="0" width="100%">
-                          <tr>
-                            {{#image}}
-                            <td align="left" valign="bottom" class="photo" width="{{imageWidth}}" style="padding-right:15px">
-                                <div style="background-image: url({{image}}); background-size: 100%; width:{{imageWidth}}px; height: {{imageHeight}}px; overflow:hidden;"></div>
-                            </td>
-                            {{/image}}
-                            <td align="left" valign="bottom" width="auto">
-                              {{#showingAgent}}
-                              <div style="word-break: break-word; color:#000000; font-size: 16pt;  font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Showing Agent:</div>
-                              {{/showingAgent}}
-                              <div style="word-break: break-word; color:#002B5E; font-size: 15pt;  font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{name}}</div>
-                              <div style="word-break: break-word; color:#002B5E; font-size: 13pt;  font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{phone}}</div>
-                              <div style="word-break: break-word; color:#002B5E; font-size: 10pt;  font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{title}}</div>
-                              <div style="word-break: break-word; color: #333; font-size: 10pt;  font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
-                            </td>
-                          </tr>
+                            {{/images}}
                         </table>
-                      </td>
-                      <td align="left" valign="bottom">&nbsp;</td>
-                      <td align="left" valign="bottom">&nbsp;</td>
-                    {{/agent}}
-                  </tr>
-                </table>
-              </td>
-            </tr>
-          </table>
+                    </td>
+                    {{/small}}
+                </tr>
+            </table>
         </td>
-      </tr>
-    </script>
+    </tr>
+</script>
 
-    <script type="text/mustache-template" id="agentlayout2" class="js-template-remove">
-       <tr class="js-agents">
-        <td height="193" width="100%" valign="bottom">
-          <table border="0" cellpadding="0" cellspacing="0" width="100%">
-            <tr>
-              <td valign="top" style="padding:10px 0;">
-                <table border="0" cellspacing="0" cellspacing="0" width="100%"> 
-                  <tr>
+<script type="text/mustache-template" id="imagelayout3" class="js-template-remove">
+    <tr class="js-images">
+        <td valign="top">
+            <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                <tr>
                     {{#left}}
-                      {{#agent}}
-                        <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="{{width}}" align="left" valign="bottom" style="padding-left:25px;">
-                          <table border="0" cellspacing="0" cellspacing="0" width="100%">
-                            <tr>
-                              {{#image}}
-                                  <td align="left" valign="top" class="photo" valign="top" width="{{imageWidth}}" style="padding-right:15px;">
-                                    <div style="background-image: url({{image}}); background-size: 100%; width: {{imageWidth}}px; height: {{imageHeight}}px; overflow:hidden;"></div>
-                                  </td>
-                              {{/image}}
-                              <td align="left" valign="bottom" width="auto">
-                                {{#showingAgent}}
-                                <div style="word-break: break-word; color:#000000; font-size: 16pt;  font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Showing Agent:</div>
-                                {{/showingAgent}}
-                                <div style="word-break: break-word; color:#002B5E; font-size: 15pt;  font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{name}}</div>
-                                <div style="word-break: break-word; color:#002B5E; font-size: 13pt;  font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{phone}}</div>
-                                <div style="word-break: break-word; color:#002B5E; font-size: 10pt;  font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{title}}</div>
-                                <div style="word-break: break-word; color: #333; font-size: 10pt;  font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
-                              </td>
-                           </tr>
-                          </table>
-                        </td>
-                      {{/agent}}
+                    <td width="{{width}}">
+                        <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                            {{#images}}
+                                <tr>
+                                    {{#url}}
+                                        <td class="js-small-image" width="{{width}}" style="padding: {{padding}};">
+                                            <table border="0" cellpadding="0" cellspacing="0" bgcolor="transparent" height="{{height}}" width="100%">
+                                                <tr>
+                                                    <td class="js-drop-zone" align="center" bgcolor="transparent" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">
+                                                        <img class="js-dropped-image" height="{{height}}" width="{{width}}" originalImage="{{urlO}}" src="{{url}}"/>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    {{/url}}
+                                    {{^url}}
+                                    <td class="js-small-image" width="{{width}}" style="padding: {{padding}};">
+                                        <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="{{height}}" width="100%">
+                                            <tr>
+                                                <td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#999; font-size:19px;">Drop image here</td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    {{/url}}
+                                </tr>
+                            {{/images}}
+                        </table>
+                    </td>
                     {{/left}}
                     {{#right}}
-                      {{#agent}}
-                        <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="{{width}}" align="right" valign="bottom" style="padding-right:25px">
-                          <table border="0" cellspacing="0" cellspacing="0" width="100%">
-                            <tr>
-                              <td align="right" valign="bottom" width="auto">
-                                {{#showingAgent}}
-                                <div style="word-break: break-word; color:#000000; font-size: 16pt;  font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Showing Agent:</div>
-                                {{/showingAgent}}
-                                <div style="word-break: break-word; color:#002B5E; font-size: 15pt;  font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{name}}</div>
-                                <div style="word-break: break-word; color:#002B5E; font-size: 13pt;  font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{phone}}</div>
-                                <div style="word-break: break-word; color:#002B5E; font-size: 10pt;  font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{title}}</div>
-                                <div style="word-break: break-word; color: #333; font-size: 10pt;  font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
-                              </td>
-                              {{#image}}
-                                  <td align="right" valign="top" class="photo" valign="top" width="{{imageWidth}}" style="padding-left:15px;">
-                                    <div style="background-image: url({{image}}); background-size: 100%; width:{{imageWidth}}px; height: {{imageHeight}}px; overflow:hidden;"></div>
-                                  </td>
-                              {{/image}}
-                            </tr>
-                          </table>
-                        </td>
-                      {{/agent}}
-                    {{/right}}
-                  </tr>
-                </table>
-              </td>
-            </tr>
-          </table>
-        </td>
-      </tr>
-    </script>
-
-    <script type="text/mustache-template" id="agentlayout3" class="js-template-remove">
-       <tr class="js-agents">
-        <td height="193" width="100%" valign="bottom">
-          <table border="0" cellpadding="0" cellspacing="0" width="100%">
-            <tr>
-              <td valign="top" style="padding:10px 0;">
-                <table border="0" cellspacing="0" cellspacing="0" width="100%"> 
-                  <tr>
-                    {{#sections}}
-                      {{#agent}}
-                        <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" style="padding:0 25px;" width="{{width}}" valign="top">
-                            <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                    <td width="{{width}}">
+                        <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                            {{#images}}
                                 <tr>
-                                {{#image}}
-                                    <td align="left" valign="top" class="photo" valign="top" width="{{imageWidth}}" style="padding-right:10px">
-                                        <div style="background-image: url({{image}}); background-size: 100%; width:{{imageWidth}}px; height: {{imageHeight}}px; overflow:hidden;"></div>
+                                    {{#url}}
+                                        <td class="js-small-image" width="{{width}}" style="padding: {{padding}};">
+                                            <table border="0" cellpadding="0" cellspacing="0" bgcolor="transparent" height="{{height}}" width="100%">
+                                                <tr>
+                                                    <td class="js-drop-zone" align="center" bgcolor="transparent" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">
+                                                        <img class="js-dropped-image" height="{{height}}" width="{{width}}" originalImage="{{urlO}}" src="{{url}}"/>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    {{/url}}
+                                    {{^url}}
+                                    <td class="js-small-image" width="{{width}}" style="padding: {{padding}};">
+                                        <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="{{height}}" width="100%">
+                                            <tr>
+                                                <td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#999; font-size:19px;">Drop image here</td>
+                                            </tr>
+                                        </table>
                                     </td>
-                                {{/image}}
-                                    <td align="left" valign="bottom" width="auto">
-                                        {{#showingAgent}}
-                                        <div style="word-break: break-word; color:#000000; font-size: 16pt;  font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Showing Agent:</div>
-                                        {{/showingAgent}}
-                                        <div style="word-break: break-word; color:#002B5E; font-size: 15pt;  font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{name}}</div>
-                                        <div style="word-break: break-word; color:#002B5E; font-size: 13pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{phone}}</div>
-                                        <div style="word-break: break-word; color:#002B5E; font-size: 10pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{title}}</div>
-                                        <div style="word-break: break-word; color: #333; font-size: 10pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
+                                    {{/url}}
+                                </tr>
+                            {{/images}}
+                        </table>
+                    </td>
+                    {{/right}}
+                </tr>
+            </table>
+        </td>
+    </tr>
+</script>
+
+<script type="text/mustache-template" id="textlayout1" class="js-template-remove">    
+    <tr class="js-text">
+          <td width="100%" height="190" valign="top">
+            <table border="0" cellpadding="0" cellspacing="0">
+                 <tr>
+                    <td width="100%" style="padding:10px 30px 5px 30px; vertical-align:top;">
+                        <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                            <tr>
+                            <td>
+                                <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                                    <tr>
+                                        {{#text3}}
+                                          <td valign="top" style="width:{{width}}; color: #002B5E; font-weight:500; font-size: 30px;padding: 10px 0 0 0;" valign="right">
+                                          <div class="js-text-container text-container">
+                                            <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="single-row" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;height:55px;">{{{text}}}</div>
+                                            </div>
+                                        </td>
+                                        {{/text3}}
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                        </table>
+                    </td>
+                </tr>
+                {{#text1}}
+                <tr>
+                    <td width="100%" valign="top" height="135" style="padding:10px 30px; line-height: 23px; font-size: 17px; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: rgb(0, 43, 94); text-align:left;">
+                        <div class="js-text-container text-container">
+                          <div class="js-text-filtered" data-id="{{id}}" style="height:115px;">
+                            {{{text}}}
+                          </div>
+                        </div>
+                    </td>            
+                </tr>
+                {{/text1}}
+            </table>
+          </td>
+    </tr>
+</script>
+
+<script type="text/mustache-template" id="textlayout2" class="js-template-remove">
+    <tr class="js-text" height="190">
+      <td width="100%">
+        <table border="0" cellpadding="0" cellspacing="0">
+             <tr>
+                <td width="100%" style="padding:10px 30px 5px 30px; vertical-align:top;">
+                    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                        <tr>
+                            <td>
+                                <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                                    <tr>
+                                        {{#text3}}
+                                          <td valign="top" style="width:{{width}}; color: #002B5E; font-weight:500; font-size: 30px;padding: 10px 0 0 0;" valign="right">
+                                          <div class="js-text-container text-container">
+                                            <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="single-row" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;height:55px;">{{{text}}}</div>
+                                            </div>
+                                        </td>
+                                        {{/text3}}
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+          <tr>
+          <td style="padding:10px 30px">
+          <table width="100%" border="0" cellspacing="0" cellpadding="0">
+          <tr>
+          {{#text1}}
+          <td width="60%" valign="top" style="line-height: {{lineHeight}}pt; font-size: {{fontSize}}pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: rgb(0, 43, 94);">
+            <div class="js-text-container text-container">
+              <div class="js-text-filtered" data-id="{{id}}" style="height:135px;">
+                {{{text}}}
+              </div>
+            </div>
+          </td>
+          {{/text1}}
+          {{#text2}}
+          <td width="50%" valign="top" style="{{lineHeight}}pt; font-size: {{fontSize}}pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: rgb(0, 43, 94);"> 
+            <div class="js-text-container text-container">
+              <div class="js-text-filtered" data-id="{{id}}" style="height:135px;">
+                {{{text}}}
+              </div>
+            </div>
+          </td>
+          {{/text2}}
+        </tr>
+        </table>
+        </td>
+        </tr>
+        </table>
+      </td>
+    </tr>
+</script>
+
+<script type="text/mustache-template" id="textlayout3" class="js-template-remove">
+    <tr class="js-text">
+      <td width="100%" height="190">
+        <table width="100%" border="0" cellpadding="0" cellspacing="0">
+         <tr>
+            <td width="100%" style="padding:10px 30px 5px 30px; vertical-align:top;">
+                <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                    <tr>
+                        <td>
+                            <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                                <tr>
+                                    {{#text3}}
+                                      <td valign="top" style="width:{{width}}; color: #002B5E; font-weight:500; font-size: 30px;padding: 10px 0 0 0;" valign="right">
+                                      <div class="js-text-container text-container">
+                                        <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="single-row" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;height:55px;">{{{text}}}</div>
+                                        </div>
                                     </td>
+                                    {{/text3}}
                                 </tr>
                             </table>
                         </td>
-                      {{/agent}}
-                    {{/sections}}
-                  </tr>
+                    </tr>
                 </table>
-              </td>
-            </tr>
-          </table>
-        </td>
-      </tr>
-    </script>
+            </td>
+        </tr>
+          <tr>
+             {{#text0}}
+          <td width="100%" valign="top" style="{{lineHeight}}pt; font-size: {{fontSize}}pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: rgb(0, 43, 94); padding:10px 30px"> 
+            <div class="js-text-container text-container">
+              <div class="js-text-filtered" data-id="{{id}}" style="height:135px;">
+                {{{text}}}
+              </div>
+            </div>
+          </td>
+          {{/text0}}
+          </tr>
+        </table>
+      </td>
+    </tr>
+</script>
 
-    <script type="text/mustache-template" id="agent-window" class="js-template-remove">
-      <div class="js-editing-overlay editing-overlay">
-        <div class="edit-box" style="left:calc(50% - {{leftDistance}}px); width: {{windowWidth}}px;">
-          <div class="header">Edit agent</div>
-          <div>
-            <div class="editbox__header">"Showing Agent" text:</div>
-            <div class="editbox__radio">
-              <input type="radio" name="icheck" class="icheck js-hide-showingagent"/>
-              <label>Hide</label>
-              <input type="radio" name="icheck" class="icheck js-show-showingagent"/>
-              <label>Show</label>
-            </div>
-            <div class="editbox__header">Change Agent</div>
-            <div class="editbox__select js-agents-list">
-              <input type="hidden"/>
-            </div>
-          </div>
-          <div class="wrap-btn">
-            <button type="button" class="js-cancel-editing btn btn-default">Cancel</button>
-            <button type="button" class="js-done-editing btn btn-blue">Save</button>
-          </div>
+<script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
+   <tr class="js-agents">
+    <td height="150" width="100%" valign="bottom">
+      <table border="0" cellpadding="0" cellspacing="0" width="100%">
+        <tr>
+          <td valign="bottom" height="150" style="padding:10px 0;">
+            <table border="0" cellspacing="0" cellspacing="0" width="100%" style="height:150px"> 
+              <tr>
+                {{#agent}}
+                  <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="{{width}}" align="left" valign="bottom" style="padding-left:25px;">
+                    <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                      <tr>
+                        {{#image}}
+                        <td align="left" valign="bottom" class="photo" width="{{imageWidth}}" style="padding-right:15px">
+                            <div style="background-image: url({{image}}); background-size: 100%; width:{{imageWidth}}px; height: {{imageHeight}}px; overflow:hidden;"></div>
+                        </td>
+                        {{/image}}
+                        <td align="left" valign="bottom" width="auto">
+                          {{#showingAgent}}
+                          <div style="word-break: break-word; color:#000000; font-size: 16pt;  font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Showing Agent:</div>
+                          {{/showingAgent}}
+                          <div style="word-break: break-word; color:#002B5E; font-size: 15pt;  font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;line-height: 26px;">{{name}}</div>
+                          <div style="word-break: break-word; color:#002B5E; font-size: 13pt;  font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;line-height: 20px;">{{phone}}</div>
+                          <div style="word-break: break-word; color:#002B5E; font-size: 10pt;  font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;line-height: 21px;">{{title}}</div>
+                          <div style="word-break: break-word; color: #333; font-size: 10pt;  font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;line-height: 9px;">{{email}}</div>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                  <td align="left" valign="bottom">&nbsp;</td>
+                  <td align="left" valign="bottom">&nbsp;</td>
+                {{/agent}}
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</script>
+
+<script type="text/mustache-template" id="agentlayout2" class="js-template-remove">
+   <tr class="js-agents">
+    <td height="150" width="100%" valign="bottom">
+      <table border="0" cellpadding="0" cellspacing="0" width="100%">
+        <tr>
+          <td valign="bottom" height="150" style="padding:10px 0;">
+            <table border="0" cellspacing="0" cellspacing="0" width="100%" style="height:150px"> 
+              <tr>
+                {{#left}}
+                  {{#agent}}
+                    <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="{{width}}" align="left" valign="bottom" style="padding-left:25px;">
+                      <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                        <tr>
+                          {{#image}}
+                              <td align="left" valign="top" class="photo" valign="top" width="{{imageWidth}}" style="padding-right:15px;">
+                                <div style="background-image: url({{image}}); background-size: 100%; width: {{imageWidth}}px; height: {{imageHeight}}px; overflow:hidden;"></div>
+                              </td>
+                          {{/image}}
+                          <td align="left" valign="bottom" width="auto">
+                            {{#showingAgent}}
+                            <div style="word-break: break-word; color:#000000; font-size: 16pt;  font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Showing Agent:</div>
+                            {{/showingAgent}}
+                            <div style="word-break: break-word; color:#002B5E; font-size: 15pt;  font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;line-height: 26px;">{{name}}</div>
+                            <div style="word-break: break-word; color:#002B5E; font-size: 13pt;  font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;line-height: 20px;">{{phone}}</div>
+                            <div style="word-break: break-word; color:#002B5E; font-size: 10pt;  font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;line-height: 21px;">{{title}}</div>
+                            <div style="word-break: break-word; color: #333; font-size: 10pt;  font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;line-height: 9px;">{{email}}</div>
+                          </td>
+                       </tr>
+                      </table>
+                    </td>
+                  {{/agent}}
+                {{/left}}
+                {{#right}}
+                  {{#agent}}
+                    <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="{{width}}" align="right" valign="bottom" style="padding-right:25px">
+                      <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                        <tr>
+                          <td align="right" valign="bottom" width="auto">
+                            {{#showingAgent}}
+                            <div style="word-break: break-word; color:#000000; font-size: 16pt;  font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Showing Agent:</div>
+                            {{/showingAgent}}
+                            <div style="word-break: break-word; color:#002B5E; font-size: 15pt;  font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;line-height: 26px;">{{name}}</div>
+                            <div style="word-break: break-word; color:#002B5E; font-size: 13pt;  font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;line-height: 20px;">{{phone}}</div>
+                            <div style="word-break: break-word; color:#002B5E; font-size: 10pt;  font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;line-height: 21px;">{{title}}</div>
+                            <div style="word-break: break-word; color: #333; font-size: 10pt;  font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;line-height: 9px;">{{email}}</div>
+                          </td>
+                          {{#image}}
+                              <td align="right" valign="top" class="photo" valign="top" width="{{imageWidth}}" style="padding-left:15px;">
+                                <div style="background-image: url({{image}}); background-size: 100%; width:{{imageWidth}}px; height: {{imageHeight}}px; overflow:hidden;"></div>
+                              </td>
+                          {{/image}}
+                        </tr>
+                      </table>
+                    </td>
+                  {{/agent}}
+                {{/right}}
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</script>
+
+<script type="text/mustache-template" id="agentlayout3" class="js-template-remove">
+   <tr class="js-agents">
+    <td height="150" width="100%" valign="bottom">
+      <table border="0" cellpadding="0" cellspacing="0" width="100%">
+        <tr>
+          <td valign="bottom" height="150" style="padding:10px 0;">
+            <table border="0" cellspacing="0" cellspacing="0" width="100%" style="height:150px"> 
+              <tr>
+                {{#sections}}
+                  {{#agent}}
+                    <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" style="padding:0 25px;" width="{{width}}" valign="bottom">
+                        <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                            <tr>
+                            {{#image}}
+                                <td align="left" valign="top" class="photo" valign="top" width="{{imageWidth}}" style="padding-right:10px">
+                                    <div style="background-image: url({{image}}); background-size: 100%; width:{{imageWidth}}px; height: {{imageHeight}}px; overflow:hidden;"></div>
+                                </td>
+                            {{/image}}
+                                <td align="left" valign="bottom" width="auto">
+                                    {{#showingAgent}}
+                                    <div style="word-break: break-word; color:#000000; font-size: 16pt;  font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Showing Agent:</div>
+                                    {{/showingAgent}}
+                                    <div style="word-break: break-word; color:#002B5E; font-size: 15pt;  font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;line-height: 26px;">{{name}}</div>
+                                <div style="word-break: break-word; color:#002B5E; font-size: 13pt;  font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;line-height: 20px;">{{phone}}</div>
+                                <div style="word-break: break-word; color:#002B5E; font-size: 10pt;  font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;line-height: 21px;">{{title}}</div>
+                                <div style="word-break: break-word; color: #333; font-size: 10pt;  font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;line-height: 9px;">{{email}}</div>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                  {{/agent}}
+                {{/sections}}
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</script>
+
+<script type="text/mustache-template" id="agent-window" class="js-template-remove">
+  <div class="js-editing-overlay editing-overlay">
+    <div class="edit-box" style="left:calc(50% - {{leftDistance}}px); width: {{windowWidth}}px;">
+      <div class="header">Edit agent</div>
+      <div>
+        <div class="editbox__header">"Showing Agent" text:</div>
+        <div class="editbox__radio">
+          <input type="radio" name="icheck" class="icheck js-hide-showingagent"/>
+          <label>Hide</label>
+          <input type="radio" name="icheck" class="icheck js-show-showingagent"/>
+          <label>Show</label>
+        </div>
+        <div class="editbox__header">Change Agent</div>
+        <div class="editbox__select js-agents-list">
+          <input type="hidden"/>
         </div>
       </div>
-    </script>
+      <div class="wrap-btn">
+        <button type="button" class="js-cancel-editing btn btn-default">Cancel</button>
+        <button type="button" class="js-done-editing btn btn-blue">Save</button>
+      </div>
+    </div>
+  </div>
+</script>
+
+<script type="text/mustache-template" id="texttwopagelayout1" class="js-template-remove">
+    {{#text3}}
+    <tr>
+        <td>
+
+            <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                <tr>
+                    <td style="vertical-align:top;height:80px; padding:10px 30px;" width="650">
+                        <div class="js-text-container text-container">
+                        <div data-id="{{id}}" edit-align="left" class="js-text-filtered"  type="single-row" style="color: #002B5E; font-size: 21pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; width: 650px;height:55px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{text}}</div>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+   {{/text3}} 
+</script>  
 <%={{ }}=%>

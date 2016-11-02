@@ -91,7 +91,7 @@
                                                 <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                                     <tr class="js-image-section">
                                                         <td>
-                                                            <a target="_blank" href="http://www.sothebys.com/en/news-video/blogs/all-blogs/sotheby-s-magazine--december---january-2016/2015/11/michael-smith-a-curated-life-interview.html">
+                                                            <a target="_blank" href="http://www.sothebys.com/en/news-video/blogs/all-blogs/sotheby-s-magazine--may-2016/2016/05/extraordinary-properties-natures-embrace.html">
                                                                 <img alt="" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/131.jpg" width="540" height="140">
                                                             </a>
                                                         </td>
@@ -102,11 +102,11 @@
                                         <!-- first article -->
                                         <tr class="js-text-section">
                                             <td align="left" style="color: #555555; font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px; padding-top:10px; padding-bottom: 40px;">
-                                                <div><span style="color: #002349;"><strong><span style="font-family: 'times new roman', times, serif; font-size: 18px;">Nayatt Point Waterfront</span> </strong>
+                                                <div><span style="color: #002349;"><strong><span style="font-family: 'times new roman', times, serif; font-size: 18px;">Extraordinary Properties: Nature’s Embrace</span> </strong>
                                                     </span>
                                                 </div>
-                                                <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;">Elegantly understated newly-built shingle-style on Narragansett Bay. State-of-the-art with turn-of-the-century craftsmanship and detail including mahogany doors...</span></div>
-                                                <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;"><em><a target="_blank" href="http://www.sothebys.com/en/news-video/blogs/all-blogs/sotheby-s-magazine--december---january-2016/2015/11/michael-smith-a-curated-life-interview.html">Read Full Article &gt;&gt;</a> </em> </span></div>
+                                                <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;">Outdoor living areas have never been more prized. According to a recent design-trend survey by the American Institute of Architects, homeowners are making al fresco spaces a priority – even in clim...</span></div>
+                                                <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;"><em><a target="_blank" href="http://www.sothebys.com/en/news-video/blogs/all-blogs/sotheby-s-magazine--may-2016/2016/05/extraordinary-properties-natures-embrace.html">Read Full Article &gt;&gt;</a> </em> </span></div>
                                             </td>
                                         </tr>
                                     </table>
@@ -124,7 +124,7 @@
                                                 <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                                     <tr>
                                                         <td>
-                                                            <a target="_blank" href="http://www.sothebys.com/en/news-video/blogs/all-blogs/sotheby-s-magazine--december---january-2016/2015/11/extraordinary-properties-wine-cellars.html">
+                                                            <a target="_blank" href="http://www.sothebys.com/en/news-video/blogs/all-blogs/sotheby-s-magazine--may-2016/2016/04/reigning-men-history-of-menswear.html">
                                                                 <img alt="" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/132.jpg" width="540" height="140">
                                                             </a>
                                                         </td>
@@ -135,11 +135,11 @@
                                         <!-- first article -->
                                         <tr class="js-text-section">
                                             <td align="left" style="color: #555555; font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px; padding-top:10px; padding-bottom: 40px;">
-                                                <div><span style="color: #002349;"><strong><span style="font-family: 'times new roman', times, serif; font-size: 18px;">La Lune di Miel</span> </strong>
+                                                <div><span style="color: #002349;"><strong><span style="font-family: 'times new roman', times, serif; font-size: 18px;">Into His Own: A History of Menswear</span> </strong>
                                                     </span>
                                                 </div>
-                                                <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;">Well-appointed Tudor is an inspired reflection of sister chateau in France. Offers significant character with stained glass windows, rough-hewn beams and oakwood...</span></div>
-                                                <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;"><em><a target="_blank" href="http://www.sothebys.com/en/news-video/blogs/all-blogs/sotheby-s-magazine--december---january-2016/2015/11/extraordinary-properties-wine-cellars.html">Read Full Article &gt;&gt;</a> </em> </span></div>
+                                                <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;">Fashion is all too often considered female territory, but as a major museum exhibition is now proving, men have long been slaves to this fickle mistress. Reigning Men: Fashion in Menswear, 1715–201...</span></div>
+                                                <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;"><em><a target="_blank" href="http://www.sothebys.com/en/news-video/blogs/all-blogs/sotheby-s-magazine--may-2016/2016/04/reigning-men-history-of-menswear.html">Read Full Article &gt;&gt;</a> </em> </span></div>
                                             </td>
                                         </tr>
                                     </table>
@@ -160,7 +160,7 @@
                                                             <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                                                 <tr class="js-image-section">
                                                                     <td>
-                                                                        <a target="_blank" href=""><img alt="" border="0" src="http://www.lisasellsdenver.com/wp-content/uploads/2012/10/placeholder.jpg" width="260"> </a>
+                                                                        <a target="_blank" href=""><img alt="" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg" width="260"> </a>
                                                                     </td>
                                                                 </tr>
                                                             </table>
@@ -200,7 +200,7 @@
                                                             <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                                                 <tr class="js-image-section">
                                                                     <td>
-                                                                        <a target="_blank" href=""><img alt="" border="0" src="http://www.lisasellsdenver.com/wp-content/uploads/2012/10/placeholder.jpg" width="260"> </a>
+                                                                        <a target="_blank" href=""><img alt="" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg" width="260"> </a>
                                                                     </td>
                                                                 </tr>
                                                             </table>

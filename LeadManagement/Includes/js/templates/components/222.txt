@@ -1,0 +1,202 @@
+{{=<% %>=}}
+    <script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
+       <tr class="js-agent"> 
+        
+         <td valign="top" width="100%">
+          <table border="0" cellspacing="0" cellspacing="0" width="100%">
+            {{#Agent1}}
+                <tr>
+                  <td>
+                      <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                        <tr>
+                           {{#AgentPhoto}}
+                            <td valign="top" width="100" style="padding:0 10px 0 0">
+                              <div width="{{imageWidth}}px" height="{{imageHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{imageHeight}}px; width: {{imageWidth}}px; background-size: {{imageWidth}}px {{imageHeight}}px;"></div>
+                            </td>
+                            {{/AgentPhoto}}
+                          </tr>
+                          <tr> 
+                              <td valign="top" align="left" style="font-size:14px;"> 
+                                  <table border="0" cellpadding="0" cellspacing="0"> 
+                                      <tr> 
+                                        <td style="padding-top:5px; padding-left:3px; font-size:19px; color:#DF5759;"> 
+                                          <a style="color:#DF5759; font-weight:bold; text-decoration:none;" target="_blank">{{{AgentName}}}</a></td> 
+                                      </tr> 
+                                      {{#AgentTitle}}
+                                        <tr>
+                                            <td style="padding-top:3px; padding-left:3px; color:#796F6E;">{{{AgentTitle}}}</td> 
+                                        </tr>
+                                      {{/AgentTitle}}
+                                      <tr>
+                                          <td style="padding-top:3px; padding-left:3px; color:#796F6E;" >{{{AgentPhonePrimary}}}</td> 
+                                      </tr>
+                                      <tr>
+                                          <td style="padding-top:2px; padding-left:3px; color:#796F6E;" >{{{AgentEmail}}}</td> 
+                                      </tr>
+                                  </table>
+                              </td>
+                          </tr>
+                      </table>
+                  </td>
+                </tr>
+            {{/Agent1}}
+            {{#Agent2}}
+             <tr>
+              <td style="padding-top:10px;">
+                <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                  <tr>
+                     {{#AgentPhoto}}
+                      <td valign="top" width="100" style="padding:0 10px 0 0">
+                        <div width="{{imageWidth}}px" height="{{imageHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{imageHeight}}px; width: {{imageWidth}}px; background-size: {{imageWidth}}px {{imageHeight}}px;"></div>
+                      </td>
+                      {{/AgentPhoto}}
+                    </tr>
+                    <tr> 
+                        <td valign="top" align="left" style="font-size:14px;"> 
+                            <table border="0" cellpadding="0" cellspacing="0"> 
+                                <tr> 
+                                  <td style="padding-top:5px; padding-left:3px; font-size:19px; color:#DF5759;"> 
+                                    <a style="color:#DF5759; font-weight:bold; text-decoration:none;" target="_blank">{{{AgentName}}}</a></td> 
+                                </tr> 
+                                {{#AgentTitle}}
+                                  <tr>
+                                      <td style="padding-top:3px; padding-left:3px; color:#796F6E;">{{{AgentTitle}}}</td> 
+                                  </tr>
+                                {{/AgentTitle}}
+                                <tr>
+                                    <td style="padding-top:3px; padding-left:3px; color:#796F6E;" >{{{AgentPhonePrimary}}}</td> 
+                                </tr>
+                                <tr>
+                                    <td style="padding-top:2px; padding-left:3px; color:#796F6E;" >{{{AgentEmail}}}</td> 
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+              </td>
+            </tr>  
+        {{/Agent2}}
+      </table>
+     </td>  
+    </tr>
+  </script>
+<%={{ }}=%> 
+{{=<% %>=}}
+    <script type="text/mustache-template" id="agentlayout3" class="js-template-remove">
+       <tr class="js-agent"> 
+        
+         <td valign="top" width="100%">
+          <table border="0" cellspacing="0" cellspacing="0" width="100%">
+            {{#Agent1}}
+                <tr>
+                  <td>
+                      <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                        <tr>
+                           {{#AgentPhoto}}
+                            <td valign="top" width="100" style="padding:0 10px 0 0">
+                              <div width="{{imageWidth}}px" height="{{imageHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{imageHeight}}px; width: {{imageWidth}}px; background-size: {{imageWidth}}px {{imageHeight}}px;"></div>
+                            </td>
+                            {{/AgentPhoto}}
+                          </tr>
+                          <tr> 
+                              <td valign="top" align="left" style="font-size:14px;"> 
+                                  <table border="0" cellpadding="0" cellspacing="0"> 
+                                      <tr> 
+                                        <td style="padding-top:5px; padding-left:3px; font-size:17px; color:#DF5759;"> 
+                                          <a style="color:#DF5759; font-weight:bold; text-decoration:none;" target="_blank">{{{AgentName}}}</a></td> 
+                                      </tr> 
+                                      {{#AgentTitle}}
+                                        <tr>
+                                            <td style="padding-top:3px; padding-left:3px; color:#796F6E;">{{{AgentTitle}}}</td> 
+                                        </tr>
+                                      {{/AgentTitle}}
+                                      <tr>
+                                          <td style="padding-top:3px; padding-left:3px; color:#796F6E;" >{{{AgentPhonePrimary}}}</td> 
+                                      </tr>
+                                      <tr>
+                                          <td style="padding-top:2px; padding-left:3px; color:#796F6E;" >{{{AgentEmail}}}</td> 
+                                      </tr>
+                                  </table>
+                              </td>
+                          </tr>
+                      </table>
+                  </td>
+                </tr>
+            {{/Agent1}}
+           {{#Agent2}}
+             <tr>
+              <td style="padding-top:10px;">
+                <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                  <tr>
+                     {{#AgentPhoto}}
+                      <td valign="top" width="100" style="padding:0 10px 0 0">
+                        <div width="{{imageWidth}}px" height="{{imageHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{imageHeight}}px; width: {{imageWidth}}px; background-size: {{imageWidth}}px {{imageHeight}}px;"></div>
+                      </td>
+                      {{/AgentPhoto}}
+                    </tr>
+                    <tr> 
+                        <td valign="top" align="left" style="font-size:14px;"> 
+                            <table border="0" cellpadding="0" cellspacing="0"> 
+                                <tr> 
+                                  <td style="padding-top:5px; padding-left:3px; font-size:17px; color:#DF5759;"> 
+                                    <a style="color:#DF5759; font-weight:bold; text-decoration:none;" target="_blank">{{{AgentName}}}</a></td> 
+                                </tr> 
+                                {{#AgentTitle}}
+                                  <tr>
+                                      <td style="padding-top:3px; padding-left:3px; color:#796F6E;">{{{AgentTitle}}}</td> 
+                                  </tr>
+                                {{/AgentTitle}}
+                                <tr>
+                                    <td style="padding-top:3px; padding-left:3px; color:#796F6E;" >{{{AgentPhonePrimary}}}</td> 
+                                </tr>
+                                <tr>
+                                    <td style="padding-top:2px; padding-left:3px; color:#796F6E;" >{{{AgentEmail}}}</td> 
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+              </td>
+            </tr>  
+        {{/Agent2}}
+        {{#Agent3}}
+             <tr>
+              <td style="padding-top:10px;">
+                <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                  <tr>
+                     {{#AgentPhoto}}
+                      <td valign="top" width="100" style="padding:0 10px 0 0">
+                        <div width="{{imageWidth}}px" height="{{imageHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{imageHeight}}px; width: {{imageWidth}}px; background-size: {{imageWidth}}px {{imageHeight}}px;"></div>
+                      </td>
+                      {{/AgentPhoto}}
+                    </tr>
+                    <tr> 
+                        <td valign="top" align="left" style="font-size:14px;"> 
+                            <table border="0" cellpadding="0" cellspacing="0"> 
+                                <tr> 
+                                  <td style="padding-top:5px; padding-left:3px; font-size:17px; color:#DF5759;"> 
+                                    <a style="color:#DF5759; font-weight:bold; text-decoration:none;" target="_blank">{{{AgentName}}}</a></td> 
+                                </tr> 
+                                {{#AgentTitle}}
+                                  <tr>
+                                      <td style="padding-top:3px; padding-left:3px; color:#796F6E;">{{{AgentTitle}}}</td> 
+                                  </tr>
+                                {{/AgentTitle}}
+                                <tr>
+                                    <td style="padding-top:3px; padding-left:3px; color:#796F6E;" >{{{AgentPhonePrimary}}}</td> 
+                                </tr>
+                                <tr>
+                                    <td style="padding-top:2px; padding-left:3px; color:#796F6E;" >{{{AgentEmail}}}</td> 
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+              </td>
+            </tr>  
+        {{/Agent3}}
+      </table>
+     </td>  
+    </tr>
+  </script>
+<%={{ }}=%> 

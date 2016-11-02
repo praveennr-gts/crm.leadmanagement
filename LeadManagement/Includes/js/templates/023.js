@@ -1,6 +1,6 @@
 //Warburg Listing Showsheet - 4 Pages
 var template = {
-  "version": 2,
+  "version": 2.1,    
   "documenttype":"flyer",
   "templayouts": { 
     "agent": 0,
@@ -14,6 +14,7 @@ var template = {
     "page-count" : 2              
   },
   "hasLayoutsInComponentsFolder": true,
+  "supportForAgentCustomization": true,
   "custompreview": true,          //this document needs to preview 2 pages per line and the pdf file should have 2 pages per line
   "pageperview": 2,
   "fonts": [{name: 'FreigTexProBook', file: 'FreigTexProBook.otf'},
@@ -40,8 +41,8 @@ var template = {
         },
         "content":{
           "options":[
-            {"id":0, "active":true , "name":"complex"},
-            {"id":1, "active":false, "name":"simple"}
+             {"id":0, "active":true , "name":"Headshot"},
+            {"id":1, "active":false, "name":"Text-Only"}
           ]
         },
         "source":{
@@ -60,6 +61,8 @@ var template = {
     "agent":  'content2',
     "text":   'content3',
     "image":  'content4',
+    "textonepagetwo": 'content5',
+    "texttwopagetwo": 'content6'
   },
   //-------------render--------------
   render : function (me) {
@@ -81,16 +84,28 @@ var template = {
       'Agent3': A3
     }; 
 
+     me.textEditorCollection = [{
+      'id': 0,
+      'text': me.textRemoveHTMLTags(me.listingData.CommentsLong, "property-description"),
+       'type': "property-description"
+     },
+     {
+      'id': 1,
+      'text': me.textRemoveHTMLTags(me.listingData.CommentsLong, "property-description"),
+      'type': "property-description"
+     }];
     //load each section
     me.template.changeHeaderLayout("0", me, true); 
     me.template.changeAgentLayout("0", me, true, "layout"); 
     me.template.changeTextLayout("0", me, true);
     me.template.changeImageLayout("0", me, true);
+    me.template.textOnePageTwo(me);
+    me.template.textTwoPageTwo(me);
   },
   //-------------sections--------------
   changeHeaderLayout : function(layout, me, add){
     layout = parseInt(layout);
-    var section = (add == true) ? true : me.modal.find(".js-header:visible");
+    var section = (add == true) ? true : me.modal.find(".js-header:visible"),
         p = me.currentTemplateParams;
     // console.log(layout,add);
     //for this type of layout we don't have any options available so we only need to load the default content
@@ -142,13 +157,30 @@ var template = {
                'type':    l.DecodePropertyType,
                'surface': l.SqFeetInteriorDisplay,
                'mls':     l.IdMLS,
-                'rooms': parseInt(l.Bedroom) + parseInt(l.BathsFull),
-                'amenities': l.Inclusions.split(",").join(", ") ,
-                'tax': l.RealEstateTaxMonthly,
-                'pet': (l.CatchAll = 'Pet PolicyPets Allowed.') ? 'Yes'  : 'No'
-              }
+               'rooms': parseInt(l.Bedroom) + parseInt(l.BathsFull),
+               'amenities': l.Inclusions.split(",").join(";<br>") ,
+               'tax': l.RealEstateTaxMonthly,
+               'pet': (l.CatchAll = 'Pet PolicyPets Allowed.') ? 'Yes'  : 'No',
+               'chargesText': ((l.DecodePropertyType == "Condominium" || l.DecodePropertyType == "Condo") ? 'Common Charge' : ((l.DecodePropertyType == "Coop" || l.DecodePropertyType == "Cooperative" || l.DecodePropertyType == "Co-op") ? 'Maintenance' : false)),
+               'bedroomText': ((l.Bedroom)>1) ? 'BEDS' : 'BED',
+               'roomText': ((parseInt(l.Bedroom) + parseInt(l.BathsFull))>1) ? 'ROOMS' : 'ROOM',
+               'bathText': ((l.BathsFull)>1) ? 'BATHS' : 'BATH'
+             }
         };
     me.renderSection(section, "#textlayout1", options, "text");
+  },
+  textOnePageTwo : function(me){
+    var options = {
+      "text1": me.textEditorCollection[0]
+    };
+    me.renderSection(true, null, options, "textonepagetwo");
+  },
+  textTwoPageTwo : function(me){ 
+    var options = {
+      "text2": me.textEditorCollection[1]
+    }; 
+    //console.log("options.."+JSON.stringify(options));
+    me.renderSection(true, null, options, "texttwopagetwo");
   },
   changeImageLayout : function(layout, me, add) {
     layout = parseInt(layout);
@@ -301,6 +333,9 @@ var template = {
         $(".js-edit-box").remove();
         for ( i=0; i < x.length; i++) {
           color =  (i % 2 === 0)  ? '#796F6E' : '#958A88';
+           //if(y[i].toLowerCase().trim() == "amenities") 
+            x[i] = x[i].split(";").join(";<br>");
+          
           content += (x[i] != '' && x[i] != null) ? '<tr align="left" bgcolor="'+color+'"><td height="20" width="49%" align="left" style="padding:12px 15px; letter-spacing: 1pt;">'+y[i]+'</td><td height="20" width="50%" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 18px;word-break: break-word;text-transform: capitalize;">'+ x[i]+'</td></tr>' : '';
         };
         $(".js-property-details tbody").empty().html(content);

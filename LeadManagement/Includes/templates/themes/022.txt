@@ -90,7 +90,7 @@
                                                 <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                                     <tr class="js-image-section">
                                                         <td>
-                                                            <a href="javascript:void(0);">
+                                                            <a target="_blank" href="http://www.sothebys.com/en/news-video/blogs/all-blogs/sotheby-s-magazine--summer-2016/2016/06/making-a-splash.html">
                                                                 <img alt="" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/221.jpg" width="540" height="140">
                                                             </a>
                                                         </td>
@@ -101,11 +101,11 @@
                                         <!-- first article -->
                                         <tr class="js-text-section">
                                             <td align="left" style="color: #555555; font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px; padding-top:10px; padding-bottom: 40px;">
-                                                <div><span style="color: #002349;"><strong><span style="font-family: 'times new roman', times, serif; font-size: 18px;">Lissadell Tamura</span> </strong>
+                                                <div><span style="color: #002349;"><strong>Making a Splash<span style="font-family: 'times new roman', times, serif; font-size: 18px;"></span> </strong>
                                                     </span>
                                                 </div>
-                                                <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;">Magnificent beachfront estate on three acres with 287 ft. of beautiful sandy beach. Six bedrooms in three separate buildings. The main residence has elevated views of ...</span></div>
-                                                <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;"><em><a target="_blank" href="http://www.sothebys.com/en/news-video/blogs/all-blogs/sotheby-s-magazine--december---january-2016/2015/11/michael-smith-a-curated-life-interview.html">Read Full Article &gt;&gt;</a> </em> </span></div>
+                                                <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;">Essential for escaping the summer heat, the best pools reflect their owners’ tastes while blending into heir surroundings. ...</span></div>
+                                                <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;"><em><a target="_blank" href="http://www.sothebys.com/en/news-video/blogs/all-blogs/sotheby-s-magazine--summer-2016/2016/06/making-a-splash.html">Read Full Article &gt;&gt;</a> </em> </span></div>
                                             </td>
                                         </tr>
                                     </table>
@@ -122,7 +122,7 @@
                                                 <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                                     <tr>
                                                         <td>
-                                                            <a href="javascript:void(0);">
+                                                            <a target="_blank" href="http://www.sothebys.com/en/news-video/blogs/all-blogs/sotheby-s-magazine--summer-2016/2016/06/still-making-waves-frank-gehry-sets-sail.html">
                                                                 <img alt="" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/222.jpg" width="540" height="140">
                                                             </a>
                                                         </td>
@@ -133,11 +133,11 @@
                                         <!-- first article -->
                                         <tr class="js-text-section">
                                             <td align="left" style="color: #555555; font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px; padding-top:10px; padding-bottom: 40px;">
-                                                <div><span style="color: #002349;"><strong><span style="font-family: 'times new roman', times, serif; font-size: 18px;">Unparalleled Island Sanctuary</span> </strong>
+                                                <div><span style="color: #002349;"><strong><span style="font-family: 'times new roman', times, serif; font-size: 18px;">Still Making Waves: Frank Gehry Sets Sail</span> </strong>
                                                     </span>
                                                 </div>
-                                                <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;">The ultimate in luxury and pleasures. 8,000 sq. ft. of unsurpassed quality, security and optimum lakeside living with 122 ft. of lakeside frontage. 24 hour guard-gated...</span></div>
-                                                <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;"><em><a target="_blank" href="http://www.sothebys.com/en/news-video/blogs/all-blogs/sotheby-s-magazine--december---january-2016/2015/11/extraordinary-properties-wine-cellars.html">Read Full Article &gt;&gt;</a> </em> </span></div>
+                                                <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;">Picture the billowing, sail-like lines of his Guggenheim Bilbao or Fondation Louis Vuitton in Paris, and it’s perhaps not surprising to learn that architect Frank Gehry is a lifelong ...</span></div>
+                                                <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;"><em><a target="_blank" href="http://www.sothebys.com/en/news-video/blogs/all-blogs/sotheby-s-magazine--summer-2016/2016/06/still-making-waves-frank-gehry-sets-sail.html">Read Full Article &gt;&gt;</a> </em> </span></div>
                                             </td>
                                         </tr>
                                     </table>
@@ -157,7 +157,7 @@
                                                             <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                                                 <tr class="js-image-section">
                                                                     <td>
-                                                                        <a target="_blank" href=""><img alt="" border="0" src="http://www.lisasellsdenver.com/wp-content/uploads/2012/10/placeholder.jpg" width="260"> </a>
+                                                                        <a target="_blank" href=""><img alt="" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg" width="260"> </a>
                                                                     </td>
                                                                 </tr>
                                                             </table>
@@ -196,7 +196,7 @@
                                                             <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                                                 <tr class="js-image-section">
                                                                     <td>
-                                                                        <a target="_blank" href=""><img alt="" border="0" src="http://www.lisasellsdenver.com/wp-content/uploads/2012/10/placeholder.jpg" width="260"> </a>
+                                                                        <a target="_blank" href=""><img alt="" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg" width="260"> </a>
                                                                     </td>
                                                                 </tr>
                                                             </table>

@@ -38,8 +38,8 @@ var template = {
         },
         "content":{
           "options":[
-            {"id":0, "active":true , "name":"complex"},
-            {"id":1, "active":false, "name":"simple"}
+            {"id":0, "active":true , "name":"Headshot"},
+            {"id":1, "active":false, "name":"Text-Only"}
           ]
         },
         "source":{
@@ -118,7 +118,7 @@ var template = {
   changeTextLayout : function(layout, me, add) {
     var section = (add == true) ? true : me.modal.find(".js-text:visible");
     var l = me.currentTemplateParams.Listing, words = 250;
-    
+
     var options = {
        text3: {'id': 0, 'text': (me.getEditorText({'id': 0, 'words': words}) != '') ? me.getEditorText({'id': 0, 'words': words}) : l.CommentsLong, 'words': words , 'wordsPerLine': 8 },
        text4: {'id': 4, 
@@ -128,8 +128,12 @@ var template = {
                'charges': l.RealEstateTaxMonthly,
                'type':    l.DecodePropertyType,
                'surface': l.SqFeetInteriorDisplay,
-               'mls':     l.IdMLS}
-    };
+               'amenities': l.Inclusions.split(",").join(";<br>") ,
+               'mls':     l.IdMLS,
+               'chargesText': ((l.DecodePropertyType == "Condominium" || l.DecodePropertyType == "Condo") ? 'Common Charge' : ((l.DecodePropertyType == "Coop" || l.DecodePropertyType == "Cooperative" || l.DecodePropertyType == "Co-op") ? 'Maintenance' : false)),
+               'bedroomText': ((l.Bedroom)>1) ? 'BEDROOMS' : 'BEDROOM',
+               'bathText': ((l.BathsFull)>1) ? 'BATHS' : 'BATH'}
+     };
 
     me.renderSection(section, "#textlayout1", options, "text");
   },
@@ -275,6 +279,9 @@ var template = {
         $(".js-edit-box").remove();
         for ( i=0; i < x.length; i++) {
           color =  (i % 2 === 0)  ? '#796F6E' : '#958A88';
+          //if(y[i].toLowerCase().trim() == "amenities") 
+            x[i] = x[i].split(";").join(";<br>");
+          
           content += (x[i] != '' && x[i] != null) ? '<tr align="left" bgcolor="'+color+'"><td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;">'+y[i]+'</td><td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 21px;">'+ x[i] +'</td></tr>' : '';
         };
         $(".js-property-details tbody").empty().html(content);
