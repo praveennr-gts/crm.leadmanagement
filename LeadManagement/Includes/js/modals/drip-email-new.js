@@ -132,7 +132,13 @@
                 initContacts = wizardContext.initcontacts = wizardContext.contacts.slice(0, 100);
             } else { initContacts = wizardContext.initcontacts = wizardContext.contacts; }
 
-            var wizardModal = UIManager.loadWizard("wizard-drip-email-new", wizardContext, { buttons: { submitText: "Send", submittingText: "Sending"} });
+            var wizardModal = UIManager.loadWizard("wizard-drip-email-new", wizardContext, { buttons: { submitText: "Send", submittingText: "Sending" } });
+            //initialize the editor as soon as possible - even though we are not using it on the type card...
+            myEditor = CKEDITOR.replace("body", {
+                customConfig: '../ckeditor/config_simple.js'
+            });
+            
+
             $(".wizard-modal-footer").on("click", ".wizard-back", function (e) {
                 wizardModal.changeNextButton("Next", "btn wizard-next btn-blue");
             });
@@ -153,6 +159,9 @@
             wizardModal.templates = wizardContext.templates;
             wizardModal.selectedListings = wizardContext.selectedListings;
 
+            var objTemplate = wizardModal.el.find("select[name='idtemplate']");
+            objTemplate.val(wizardContext.template || 0);
+            objTemplate.uniform.update();
 
             /* returns form data for submission or for preview template */
             wizardModal.getWizardFormData = function () {
@@ -265,10 +274,7 @@
             if (wizardContext.recipient) wizardModal.preselectContact();
 
             wizardModal.cards["type"].on("loaded", function (card) {
-                //initialize the editor as soon as possible - even though we are not using it on the type card...
-                myEditor = CKEDITOR.replace("body", {
-                    customConfig: '../ckeditor/config_simple.js'
-                });
+                
                 var cb = function (e) {
                     var rec = card.el.find('div[id="' + recipientType + '"]');
 
@@ -490,10 +496,10 @@
             });
 
             wizardModal.cards["templates"].on("loaded", function (card) {
-
+                
                 //$(".wizard-modal-footer").find(".wizard-next").addClass("disabled");
                 var objTemplate = card.el.find("select[name='idtemplate']");
-
+                console.log(objTemplate.val());
                 objTemplate.on("change", function () {
                     card.el.find(".popover").remove();
                     if ($(this).val() == 0) {
@@ -527,11 +533,11 @@
 
                 });
 
-                myEditor.setData(wizardContext.body || "");
+                myEditor.setData(wizardContext.body || "");                       
 
-                objTemplate.val(wizardContext.template || 0);
-                objTemplate.uniform.update();
                 objTemplate.trigger("change");
+                
+               
                 card.el.find("#advanced").click(function () {
                     card.el.find(".popover").remove();
                     if ($(this).hasClass("btn-hide")) {
