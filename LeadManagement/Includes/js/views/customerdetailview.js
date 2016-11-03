@@ -978,7 +978,8 @@
                                                 recipient: api.getViewCache("leadContext").IdContact,
                                                 type: EmailTemplateTypeEnum.CUSTOMIZED,
                                                 childContactsOnly: false,
-                                                comments: ""
+                                                comments: "",
+                                                idlead: api.getViewCache("idLead")
                                             });
 
 

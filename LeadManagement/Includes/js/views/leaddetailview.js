@@ -428,6 +428,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                                                     recipient: api.getViewCache("leadContext").IdContact,
                                                     type: EmailTemplateTypeEnum.CUSTOMIZED,
                                                     childContactsOnly: false,
+                                                    idlead:api.getViewCache("idLead"),
                                                     comments: ""
                                                 });
 
