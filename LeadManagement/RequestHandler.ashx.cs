@@ -95,7 +95,7 @@ namespace LeadManagement
                             return;
                         }
 
-                        config["curUser"] = curLoginUser.Name;
+                        config["curUser"] = curLoginUser.AppUserName;
                         config["PhotoUrl"] = curLoginUser.PhotoUrl;
 
                         config["curUserTeam"] = curLoginUser.UserType == UserType.Agent ? curLoginUser.DisplayTeams : "";
@@ -108,6 +108,7 @@ namespace LeadManagement
                                     IdAccountGroup = curLoginUser.IdAccountGroup,
                                     IdUser = curLoginUser.IdUser,
                                     IdAppUser = curLoginUser.IdAppUser,
+                                    AppUserName = curLoginUser.AppUserName,
                                     UserType = Enum.GetName(typeof(UserType), curLoginUser.UserType),
                                     RecordType = Enum.GetName(typeof(RecordType), curLoginUser.RecordType),
                                     Name = curLoginUser.Name,

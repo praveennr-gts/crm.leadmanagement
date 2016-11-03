@@ -116,7 +116,14 @@ namespace LeadManagement.Includes.ajax
                         {
                             //List<Lead> myleads = curLoginUser.GetLeads(0, ActionParameters.GetString("idleads"));
                             //var leads = myleads.Select(L => new {Name=L.Name,IdLead=L.IdLead}).ToArray();
-                            ProcessActionResult contactsResult = curLoginUser.GetContacts();
+                            ProcessActionResult contactsResult = new ProcessActionResult();
+                            if (!String.IsNullOrEmpty(ActionParameters.GetString("IdLead")))
+                            {
+                                contactsResult = curLoginUser.GetContacts(IdLead: ActionParameters.GetString("IdLead"));
+                            }else
+                            {
+                                contactsResult = curLoginUser.GetContacts();
+                            }                            
                             List<BaseContact> mycontacts = (List<BaseContact>)contactsResult.Data;
                             if(!String.IsNullOrEmpty(ActionParameters.GetString("contactType")) && 
                                 ActionParameters.GetString("contactType")=="leads")
@@ -133,17 +140,13 @@ namespace LeadManagement.Includes.ajax
                             var contacts = mycontacts.Select(C => new { Name = String.Format("{0} [{1}]", C.Name, C.Email), IdContact = C.IdContact, IdLead = C.IdLead }).ToArray();
                             List<ContactGroup> groups = curLoginUser.GetContactGroups();
                             var gr = groups.Select(G => new {IdGroup=G.IdContactGroup, Name=G.Name}).ToArray();
-                            List<KeyValuePair<string, int>> leadStatus = curLoginUser.GetLeadStatus();
-                        var statusgroup = leadStatus.Select(S => new {Name = S.Key, IdStatusGroup = S.Value}).ToArray();
 
-                           
+                            List<KeyValuePair<string, int>> leadStatus = curLoginUser.GetLeadStatus();
+                            var statusgroup = leadStatus.Select(S => new {Name = S.Key, IdStatusGroup = S.Value}).ToArray();                          
                             
                             List<Template> templates = curLoginUser.GetTemplates(ActionParameters.GetInt("type"));
                             var temps = templates.Select(T => new { id = T.IdEmailTemplate, name = T.Name }).ToList();
-                            temps.Insert(0, new { id = 0, name = "[Blank]"});
-
-
-                           
+                            temps.Insert(0, new { id = 0, name = "[Blank]"});                           
                            
                             List<KeyValuePair<string, int>> templategroups = curLoginUser.GetEmailTemplateGroups();
                             var grouppedTemplates = templategroups.Select(

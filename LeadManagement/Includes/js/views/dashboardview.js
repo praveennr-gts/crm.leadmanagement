@@ -43,6 +43,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                 options = $.extend({}, config, options, { AdminMode: adminMode });
                 //
                 //options["test"] = true;
+                console.log(options);
                 $el.html(UIManager.getTemplate({ template: "dashboard", data: options }));
 
                 getUpcomingEvents();

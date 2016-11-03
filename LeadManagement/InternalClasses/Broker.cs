@@ -22,7 +22,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Constructor
-        public Broker(int IdAppUser, int IdAccountGroup, 
+        public Broker(int IdAppUser, string AppUserName, int IdAccountGroup, 
             int IdAccount, 
             string UserEmail, 
             string Token, 
@@ -39,7 +39,7 @@ namespace Gabriels.CRM.LeadManagement
             string TemplateHeaderLogo, 
             string IdNotificationPreference,
             string ContactEmail,string ContactMobile, string ContactWebsite, string InstagramUrl)
-            : base(IdAppUser, IdAccountGroup, 
+            : base(IdAppUser, AppUserName, IdAccountGroup, 
             IdAccount.ToString(), 
             IdAccount, 
             UserEmail, 
@@ -82,9 +82,9 @@ namespace Gabriels.CRM.LeadManagement
             
         }
 
-        public override ProcessActionResult GetContacts(int Mode = 1, string IdContacts = null, string IdAgent = null)
+        public override ProcessActionResult GetContacts(int Mode = 1, string IdContacts = null, string IdAgent = null, string IdLead = null)
         {
-            return ContactController.GetContacts(IdAgent, this.IdAccount, this.IdAccountGroup, Mode, IdContacts);
+            return ContactController.GetContacts(IdAgent, this.IdAccount, this.IdAccountGroup, Mode, IdContacts, IdLead:IdLead);
         }
 
         public override List<MyPortfolioUser> GetPortfolioUsers()

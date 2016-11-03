@@ -53,7 +53,8 @@
                     { "data": "Name" },
                     { "data": "DateCreated" },
                     { "data": "EmailSent", "width": "100px" },
-                    { "data": "Id", "width": "120px" }
+                    { "data": "Id", "width": "120px" },
+                    { "data": "Active" }
 
                 ],
                 "columnDefs": [
@@ -108,7 +109,7 @@
                     $('td:eq(2)', nRow).html('<div class="progress tip" title="' + aData.EmailOpened + ' Opened, ' + aData.EmailClicked + ' Clicked"><div class="progress-bar progress-blue" data-percent="' + openedratio + '" style="width: ' + openedratio + '%"></div><div class="progress-bar progress-orange" data-percent="' + clickedratio + '" style="width: ' + clickedratio + '%"></div></div><div class="stats-label">' + (aData.EmailSent) + ' Sent</div>');
 
                     var actionhtml = "<button class='tip btn-massemail-detail btn btn-blue' title='Details' data-id='" + aData.Id + "'><i class='icon-book'></i></button>";
-                    actionhtml += " <button class='tip btn btn-red delete' title='Delete' data-id='" + aData.Id + "'><i class='icon-remove'></i></button>";
+                    actionhtml += " <button class='tip btn btn-red archive' title='Archive' data-id='" + aData.Id + "'><i class='icon-remove'></i></button>";
                     if (aData.PublicAccessToken != "") {
                         actionhtml += " <button class='tip btn btn-green share' title='Share' data-id='" + aData.PublicAccessToken + "'><i class='icon-share-alt'></i></button>";
                     }
@@ -121,10 +122,23 @@
             });
 
             var massEmailTable = $("#myMassEmail table").DataTable(listTableConfig);
-            $("#myMassEmail .table-header").addClass("clearfix").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
+            massEmailTable.column(4).visible(false); //hide Active column
+            $("#myMassEmail .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
+            $("#myMassEmail .table-header").append("<div id='activeStatus' class='clearfix'><label>Show Active Only:</label><input class='iButton-icons' type='checkbox' /></div>").addClass("clearfix");
 
             $("#tableFilter").on('keyup', 'input', function () {
                 massEmailTable.column(0).search(this.value).draw();
+            });
+            UIManager.formatView(this);
+
+            $(".iButton-icons").iButton({
+                labelOn: "<i class='icon-ok'></i>",
+                labelOff: "<i class='icon-remove'></i>",
+                handleWidth: 30,
+                change: function ($input) {
+                    var checked = $input.is(":checked") ? "Y" : "";
+                    massEmailTable.columns(4).search(checked).draw();
+                }
             });
         },
 
@@ -155,7 +169,8 @@
                 "columns": [
                     { "data": "Name" },
                     { "data": "DateCreated" },
-                    { "data": "Id", "width": "65px" }
+                    { "data": "Id", "width": "65px" },
+                    { "data": "Active" },
 
                 ],
                 "columnDefs": [
@@ -166,7 +181,7 @@
                 "order": [[1, 'desc']],
                 "rowCallback": function (nRow, aData) {
                     //$('td:eq(0)', nRow).html(aData.Name + '<span class="pull-right label label-blue">' + aData.ScheduleStatus + '</span>');
-                    var actionhtml = "<button class='tip btn-massemail-detail btn btn-blue' title='Details' data-id='" + aData.Id + "'><i class='icon-book'></i></button><button class='tip btn btn-red delete' title='Delete' data-id='" + aData.Id + "'><i class='icon-remove'></i></button>";
+                    var actionhtml = "<button class='tip btn-massemail-detail btn btn-blue' title='Details' data-id='" + aData.Id + "'><i class='icon-book'></i></button><button class='tip btn btn-red archive' title='Archive' data-id='" + aData.Id + "'><i class='icon-remove'></i></button>";
                     $('td:eq(2)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
                 },
@@ -176,16 +191,31 @@
             });
 
             var massEmailTable = $("#myMassEmail table").DataTable(listTableConfig);
+
+            massEmailTable.column(3).visible(false); //hide active column
+
             $("#myMassEmail .table-header").addClass("clearfix").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
+            $("#myMassEmail .table-header").append("<div id='activeStatus' class='clearfix'><label>Show Active Only:</label><input class='iButton-icons' type='checkbox' /></div>").addClass("clearfix");
 
             $("#tableFilter").on('keyup', 'input', function () {
                 massEmailTable.column(0).search(this.value).draw();
+            });
+            UIManager.formatView(this);
+
+            $(".iButton-icons").iButton({
+                labelOn: "<i class='icon-ok'></i>",
+                labelOff: "<i class='icon-remove'></i>",
+                handleWidth: 30,
+                change: function ($input) {
+                    var checked = $input.is(":checked") ? "Y" : "";
+                    massEmailTable.columns(3).search(checked).draw();
+                }
             });
         },
 
         events: {
             "click .btn-massemail-detail": "navigateToDetail",
-            "click .delete": "deleteMassEmailCampaign",
+            "click .archive": "archiveMassEmailCampaign",
             "click .share": "shareCampaign"
         },
         shareCampaign: function (e) {
@@ -200,9 +230,9 @@
             var id = $(e.currentTarget).closest("button").data("id");
             UIManager.navigateTo("MassEmailDetail", { id: id });
         },
-        deleteMassEmailCampaign: function (e) {
+        archiveMassEmailCampaign: function (e) {
             var id = $(e.currentTarget).closest("button").data("id");
-            var modal = UIManager.loadModal('modal-delete', { "title": "Delete Mass Email Campaign", "prompt": "Are you sure you want to delete mass email campaign?" }, {},
+            var modal = UIManager.loadModal('modal-delete', { "title": "Archive Mass Email Campaign", "btnCaption":"Archive", "prompt": "Are you sure you want to archive mass email campaign?" }, {},
                 function (formData, modalComplete) {
                     var params = $.extend({}, { idcampaign: id, status: false, campaigntype: CampaignTypeEnum.MASSEMAIL });
                     api.updateCampaignStatus(params, function (result) {

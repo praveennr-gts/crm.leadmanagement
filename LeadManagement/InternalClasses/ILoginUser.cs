@@ -12,6 +12,7 @@ namespace Gabriels.CRM.LeadManagement
     {
         string Token { get; }
         string Name { get; }
+        string AppUserName { get;  }
         string DisplayTeams { get; }
         List<Team> Teams { get; }
         string IdUser { get; }
@@ -56,7 +57,7 @@ namespace Gabriels.CRM.LeadManagement
         List<MyPortfolioUser> GetPortfolioUsers();
 
         List<Lead> GetLeads(int Mode = 1, string IdLeads = null, string IdAgent = null);
-        ProcessActionResult GetContacts(int Mode = 1, string IdContacts = null, string IdAgent = null);
+        ProcessActionResult GetContacts(int Mode = 1, string IdContacts = null, string IdAgent = null, string IdLead = null);
 
         List<ServiceProvider> GetServiceProviders(int? IdServiceProviderCategory = null);
 

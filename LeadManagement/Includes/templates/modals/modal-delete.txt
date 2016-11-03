@@ -14,7 +14,9 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-default" data-dismiss="modal">Cancel</button>
-                <button class="btn btn-danger btn-submit">Delete</button>
+                <button class="btn btn-danger btn-submit">{{#btnCaption}}{{btnCaption}}{{/btnCaption}}
+                {{^btnCaption}}Delete{{/btnCaption}}
+                </button>
             </div>
         </div>
     </div>

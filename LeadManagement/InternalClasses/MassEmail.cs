@@ -9,7 +9,6 @@ namespace Gabriels.CRM.LeadManagement
         public int ProcessStatus { get; set; }
         public string ScheduledDateTime { get; set; }
         public string PublicAccessToken { get; set; } //for social share link 
-
         #endregion
         #region Constructor
 
@@ -24,6 +23,7 @@ namespace Gabriels.CRM.LeadManagement
            ProcessStatus = Convert.ToInt32(Record["ProcessStatus"]);
            ScheduledDateTime = (Record.Table.Columns.Contains("ScheduledDateTime")) ? Convert.ToString(Record["ScheduledDateTime"]) : "";
            PublicAccessToken = (Record.Table.Columns.Contains("PublicAccessToken")) ? Convert.ToString(Record["PublicAccessToken"]) : "";
+           
         }
 
 

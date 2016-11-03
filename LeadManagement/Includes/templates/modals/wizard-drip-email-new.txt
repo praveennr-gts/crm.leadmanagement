@@ -4,6 +4,7 @@
     <div class="wizard-card" data-cardname="type" >
         <div class="row">
 	        <div class="col-sm-3"><h3>Recipients:</h3></div>
+            {{#showGroups}}
             <div class="col-sm-9">
                 <div class="form-group clearfix">
                     <div class="reci-type">
@@ -16,6 +17,7 @@
                     </div>
                 </div>
 	        </div>
+            {{/showGroups}}
         </div>
 
         <div class="row">	     

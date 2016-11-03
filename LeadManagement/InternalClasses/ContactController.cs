@@ -13,10 +13,8 @@ namespace Gabriels.CRM.LeadManagement
         #region Get Contacts/ Contact Groups/ Get Contacts Context
         
 
-        public static ProcessActionResult GetContacts(string IdAgent, int IdAccount, int IdAccountGroup, int Mode = 1, string IdContacts = null)
+        public static ProcessActionResult GetContacts(string IdAgent, int IdAccount, int IdAccountGroup, int Mode = 1, string IdContacts = null, string IdLead = null)
         {
-            
-           
            
             List<BaseContact> contacts = new List<BaseContact>();
             
@@ -26,7 +24,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                 new SqlParameter("@IdAccount", IdAccount),
                                                 new SqlParameter("@Mode", Mode),
-                                                new SqlParameter("@IdContacts", IdContacts)
+                                                new SqlParameter("@IdContacts", IdContacts),
+                                                new SqlParameter("@IdLead", String.IsNullOrEmpty(IdLead)?null:IdLead)
                                             };
             try
             {

@@ -16,7 +16,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Constructor
-        public Agent(int IdAppUser, int IdAccountGroup, string IdAgent, int IdAccount, string Token, 
+        public Agent(int IdAppUser, string AppUserName, int IdAccountGroup, string IdAgent, int IdAccount, string Token, 
             int IdPermissionGroup, 
             string RestrictedViews, 
             string UserEmail, 
@@ -30,7 +30,7 @@ namespace Gabriels.CRM.LeadManagement
             string TemplateHeaderLogo, 
             string IdNotificationPreference,
             string ContactEmail, string ContactMobile, string ContactWebsite, string InstagramUrl)
-            : base(IdAppUser, IdAccountGroup, 
+            : base(IdAppUser, AppUserName,IdAccountGroup, 
             IdAgent, IdAccount, 
             UserEmail, Token, IdPermissionGroup, 
             RestrictedViews, UserFacebookUrl, 
@@ -48,9 +48,9 @@ namespace Gabriels.CRM.LeadManagement
             return LeadController.GetLeads(Configuration.GetBool("allowAgentAccessBrokerContacts") ? null:this.IdUser, this.IdAccount, this.IdAccountGroup, Mode, IdLeads);
         }
 
-        public override ProcessActionResult GetContacts(int Mode = 1, string IdContacts = null, string IdAgent = null)
+        public override ProcessActionResult GetContacts(int Mode = 1, string IdContacts = null, string IdAgent = null, string IdLead = null)
         {
-            return ContactController.GetContacts(Configuration.GetBool("allowAgentAccessBrokerContacts") ? null : this.IdUser, this.IdAccount, this.IdAccountGroup, Mode, IdContacts);
+            return ContactController.GetContacts(Configuration.GetBool("allowAgentAccessBrokerContacts") ? null : this.IdUser, this.IdAccount, this.IdAccountGroup, Mode, IdContacts, IdLead:IdLead);
         }
 
         public override List<MyPortfolioUser> GetPortfolioUsers()

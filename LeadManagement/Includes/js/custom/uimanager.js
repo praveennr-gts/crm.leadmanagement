@@ -965,7 +965,7 @@
 
             if (UIManager.masterView) {
                 UIManager.subview.remove();
-                options = $.extend({ view: view, curUser: api.getUserName(), isMobile: true, platform: platform }, params);
+                options = $.extend({ view: view, curUser: api.getAppUserName(),  isMobile: true, platform: platform }, params);
                 UIManager.masterView.render(options);
                 navHistory.push(options);
             }

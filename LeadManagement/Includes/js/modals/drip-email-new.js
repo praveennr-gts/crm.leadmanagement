@@ -23,6 +23,7 @@
         var myEditor = null; //ckeditor instance
         var wizardDefaults = $.extend({},
             {
+                idlead: null,
                 contacts: [],
                 childcontacts: [],
                 groups: [],
@@ -41,7 +42,7 @@
                 listingtype: ListingTypeEnum.ACTIVE
             }, defaults);
         var templateType = wizardDefaults.type;
-
+        console.log(wizardDefaults);
         //data returned from preview - we will keep it for the last step and submit for .net processing
         //no render will be needed on .net 
         api.setViewCache("body", null);
@@ -65,9 +66,10 @@
             else { //first time initializing wizard
 
                 wizard = {}; //prevent user double-click 
-                api.getWizardContext({ "mode": 0, type: wizardDefaults.type }, function (result) {
+                api.getWizardContext({ "mode": 0, type: wizardDefaults.type, IdLead: wizardDefaults.idlead}, function (result) {
                     if (result.Status) {
                         wizardContext = {};
+                        wizardContext.showGroups = (wizardDefaults.idlead) ? false : true;
                         wizardContext.contacts = result.Data.contacts;
                         wizardContext.groups = result.Data.groups;
                         wizardContext.statusgroups = result.Data.statusgroups;
@@ -131,7 +133,7 @@
             if (wizardContext.contacts.length > 100) {
                 initContacts = wizardContext.initcontacts = wizardContext.contacts.slice(0, 100);
             } else { initContacts = wizardContext.initcontacts = wizardContext.contacts; }
-
+            console.log(wizardContext);
             var wizardModal = UIManager.loadWizard("wizard-drip-email-new", wizardContext, { buttons: { submitText: "Send", submittingText: "Sending" } });
             //initialize the editor as soon as possible - even though we are not using it on the type card...
             myEditor = CKEDITOR.replace("body", {

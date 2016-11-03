@@ -67,8 +67,12 @@ namespace Gabriels.CRM.LeadManagement
         {
             get { return _Website; }
         }
-
-
+        private string _AppUserName { get; set; }
+        public string AppUserName {
+            get {
+                return _AppUserName;
+            }
+        }
 
         private string _Token { get; set; }
 
@@ -186,7 +190,9 @@ namespace Gabriels.CRM.LeadManagement
 
         #region Constructor
 
-        protected LoginUserBase(int IdAppUser, int IdAccountGroup,
+        protected LoginUserBase(int IdAppUser, 
+                                string AppUsrName, 
+                                int IdAccountGroup,
                                 string IdUser,
                                 int IdAccount,
                                 string UserEmail,
@@ -216,7 +222,7 @@ namespace Gabriels.CRM.LeadManagement
             _IdPermissionGroup = IdPermissionGroup;
             _RestrictedViews = RestrictedViews;
             _RecordType = RecordType;
-            
+            _AppUserName = AppUsrName;
             switch (RecordType)
             {
                 case RecordType.Virtual:
@@ -409,7 +415,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             throw new NotImplementedException();
         }
-        public virtual ProcessActionResult GetContacts(int Mode = 1, string IdContacts = null, string IdAgent = null)
+        public virtual ProcessActionResult GetContacts(int Mode = 1, string IdContacts = null, string IdAgent = null, string IdLead= null)
         {
             throw new NotImplementedException();
         }

@@ -73,7 +73,7 @@ namespace Gabriels.CRM.LeadManagement
                         string restrictedViews = Convert.ToString(record["RestrictedViews"]);
                         string idNotificationPreference = Convert.ToString( record["IdNotificationPreference"]);
                         Website website = LeadManagementHelper.GetAccountWebsite(idAccountGroup, idAccount);
-
+                        string AppUserName = Convert.ToString(record["FirstName"]) + " " + Convert.ToString(record["LastName"]);
                         if (website != null)
                         {
                             RecordType recordType = (RecordType) (Convert.ToInt32(record["RecordType"]));
@@ -85,14 +85,14 @@ namespace Gabriels.CRM.LeadManagement
                                     {
                                         user =
                                             (ILoginUser)
-                                            new Broker(idAppUser, idAccountGroup, idAccount, email, token, idPermissionGroup, restrictedViews, facebookUrl, twitterUrl,
+                                            new Broker(idAppUser, AppUserName, idAccountGroup, idAccount, email, token, idPermissionGroup, restrictedViews, facebookUrl, twitterUrl,
                                                        linkedInUrl, leadRoutingEnabled, website, recordType, featureConfiguration, googleSyncEnabled, templateHeaderLogo, 
                                                        idNotificationPreference, contactEmail, contactMobile, contactWebsite, instagramUrl);
                                      break; 
                                     }
                                    
                                 case RecordType.Agent:
-                                    user = (ILoginUser)new Agent(idAppUser, idAccountGroup, idRecord, idAccount, token, idPermissionGroup, restrictedViews, email, 
+                                    user = (ILoginUser)new Agent(idAppUser, AppUserName, idAccountGroup, idRecord, idAccount, token, idPermissionGroup, restrictedViews, email, 
                                         facebookUrl, twitterUrl, linkedInUrl, 
                                         leadRoutingEnabled, website, featureConfiguration, googleSyncEnabled, templateHeaderLogo, idNotificationPreference,
                                         contactEmail, contactMobile, contactWebsite, instagramUrl);

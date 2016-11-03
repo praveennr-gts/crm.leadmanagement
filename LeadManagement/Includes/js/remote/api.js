@@ -1387,6 +1387,9 @@ define(['config'], function (config) {
     api.getUserName = function () {
         return (userDetail) ? userDetail.Name : null;
     };
+    api.getUserAppName = function () {
+        return (userDetail) ? userDetail.AppUserName : null;
+    };
     api.getUserEmail = function () {
         return (userDetail) ? userDetail.Email : null;
     };
