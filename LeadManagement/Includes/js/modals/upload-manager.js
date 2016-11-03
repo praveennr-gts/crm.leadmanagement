@@ -40,8 +40,8 @@
                         var typesPrompt = "* Only image/jpeg, image/jpg, image/gif, image/png";
 
                         if (fileManagerDefaults.IdFileType == FileTypeEnum.DOCUMENT) {
-                            types = ['image/jpeg', 'image/jpg', 'image/gif', 'image/png', 'image/bmp', 'application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/msword', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel', 'application/postscript', 'application/octet-stream', 'application/xml', 'text/xml', 'application/vnd.ms-outlook', 'application/vnd.openxmlformats-officedocument.presentationml.presentation'];
-                            typesPrompt = "* Only image/jpeg, image/jpg, image/gif, image/bmp, application/pdf, application/msword, application/excel,'application/postscript', 'application/octet-stream', 'application/xml', 'text/xml', 'application/vnd.ms-outlook' and  'application/vnd.openxmlformats-officedocument.presentationml.presentation' files are allowed";
+                            types = ['image/jpeg', 'image/jpg', 'image/gif', 'image/png', 'image/bmp', 'application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/msword', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel', 'application/postscript', 'application/octet-stream', 'application/xml', 'text/xml', 'application/vnd.ms-outlook', 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'application/vnd.ms-powerpoint'];
+                            typesPrompt = "* Only image/jpeg, image/jpg, image/gif, image/bmp, application/pdf, application/msword, application/excel,'application/postscript', 'application/octet-stream', 'application/xml', 'text/xml', 'application/vnd.ms-outlook', 'application/mspowerpoint' and  'application/vnd.openxmlformats-officedocument.presentationml.presentation' files are allowed";
 
                         }
                         var isMac = (navigator.platform.toLowerCase().indexOf('mac') != -1);
@@ -52,7 +52,7 @@
                             if (isMac && !isInvalidType) { //&& value.type == "binary/octet-stream" ?? 
                                 var extension = (/[.]/.exec(value.name)) ? /[^.]+$/.exec(value.name) : undefined;
                                 if (extension) {
-                                    isInvalidType = ($.inArray(extension[0], ['txt', 'jpeg', 'jpg', 'gif', 'png', 'bmp', 'pdf', 'doc', 'docx', 'xlsx', 'xls', 'csv', 'eps','psd','xml', 'msg','pptx']) == -1);
+                                    isInvalidType = ($.inArray(extension[0], ['txt', 'jpeg', 'jpg', 'gif', 'png', 'bmp', 'pdf', 'doc', 'docx', 'xlsx', 'xls', 'csv', 'eps','psd','xml', 'msg','pptx', 'ppt']) == -1);
                                 }
                             }
 
