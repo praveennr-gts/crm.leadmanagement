@@ -15,7 +15,12 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
         api.addTemplate(params, function (result) {
             modalComplete(result);
             if (result.Status) {
-                setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: result.Data.IdEmailTemplate, referer:"templatemanager/listing_marketing"}); }, 500);
+                setTimeout(function () { 
+                    UIManager.navigateTo("TemplateDetail", { 
+                        id: result.Data.IdEmailTemplate, 
+                        referer:"templatemanager/listing_marketing"
+                    }); 
+                }, 500);
             }
         });
     };
@@ -373,15 +378,10 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
     };
 
     generateBrochure.wrap = function (element, pagination) {
-        var me = this;
-        var images = $(element).find('img');
-        var count = images.length;
-
-        //TODO:rdumitrescu improve this method
-        //we may need to handle the case when no image is available
-        images.load(function () {
-            count--;
-            if (!count) {
+        var me = this,
+            images = $(element).find('img'),
+            count = images.length,
+            resize = function(){
                 //wrap after images are loaded; for correct height measurements
                 var rectangle = element.getBoundingClientRect();
                 /* the element "js-size-wrapper" was created with the purpose of keeping 
@@ -411,9 +411,18 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
                         "height": me.lastKnownHeight
                     });
                 };
-                
-            }
-        }).filter(function () { return this.complete; }).load();
+            };
+
+        if (count == 0){
+            resize();
+        } else {
+            images.load(function () {
+                count--;
+                if (!count) {
+                    resize();
+                }
+            }).filter(function () { return this.complete; }).load();
+        }
     };
 
     generateBrochure.changeDocumentType = function () {
@@ -1494,11 +1503,12 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
         var me = this;
         var title = getListingTitle();
         var content = me.getBrochureContent();
+        var el = viewInBrowser ? me.modal.find(".js-view-pdf > span") : me.modal.find(".js-download-pdf > span");
         
         api.processPdfBrochure({ "content": encodeURIComponent(content),
             title: title.join("-"),
             pdfsettings: JSON.stringify(generateBrochure.template.pdfsettings) //!IMPORTANT stringify
-        }, $(".js-download-pdf > span"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (response) {
+        }, el, $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (response) {
 
             if (response.Status) {
 
@@ -1798,6 +1808,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
     generateBrochure.initializeStepThree = function (documentType) {
         var me = this,
             htmlSource = me.modal.find($(".js-preview-area")[documentType]),
+            step = me.modal.find(".js-step-three"),
             target = me.modal.find(".js-preview-three"),
             source = '<div class="js-size-wrapper js-remove-main size-wrapper">' + me.modal.find(".js-main-table:visible").parent().clone().html() + '</div>';
 
@@ -1805,10 +1816,12 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
             case "0":
                 target.append(source);
                 target.attr("document-type", "flyer");
+                step.attr("document-type", "flyer");
                 break;
             case "2":
                 target.append(source);
                 target.attr("document-type", "newsletter");
+                step.attr("document-type", "newsletter");
                 break;
         };
         this.removeHidden();

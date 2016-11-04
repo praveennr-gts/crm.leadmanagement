@@ -286,7 +286,8 @@
 				  				<div class="js-name">Warburg 4-PG Brochure</div>
 				  				<div class="dimensions">Letter (4 pages)</div>
 				  			</a>
-				  			<a class="flyer-type common-type js-select-type" id="024" type="0" private="533">
+				  			<!--this was hidden as a request on CLM-2571-->
+				  			<a class="flyer-type common-type js-select-type" id="024" type="0" private="533" style="display:none;">
 				  				<figure>
 				  					<span class="inside-object text" style="height: 5%; margin-top: 10%;"></span>
 				  					<span class="inside-object image" style="margin-top: 0;"></span>
@@ -845,7 +846,7 @@
 	            </div>
 
 	            <!-- STEP 3 -->
-	            <div class="brochure-step-three brochure-step js-brochure-step row" active="false">
+	            <div class="brochure-step-three brochure-step js-brochure-step js-step-three row" active="false">
 	            	<div class="col-md-6 step-three__left">
 	            		<div class="title">Document details:</div>
 
@@ -865,13 +866,17 @@
                     	<br>
                     	<!--<div class="title">Output options:</div>-->
                     	<div id="pdfRendered"></div>
-                    	<div class="output-options">
+                    	<div class="output-options flyer-options">
                     		<button type="button" class="btn btn-default js-view-pdf" >View PDF<span/></button>
-                    		<button type="button" class="btn btn-default js-email-pdf" disabled>Email PDF</button>
+							<button type="button" class="btn btn-default js-preview-print">View Proof</button>
                     		<button type="button" class="btn btn-primary js-download-pdf">Download PDF<span/></button>
-                    		<button type="button" class="btn btn-default js-preview-print">View Proof</button>
-                    		<button type="button" class="btn btn-default" disabled>Email Proof</button>
-                    		{{#enablePremiumBrochureProcessing}}{{/enablePremiumBrochureProcessing}}
+                    		<button type="button" class="btn btn-warning js-save-document">{{#edit}}Update Document{{/edit}}{{^edit}}Save Document{{/edit}}<span/></button>
+                    	</div>
+                    	<div class="output-options newsletter-options">
+                    		<button type="button" class="btn btn-default" disabled>View PDF<span/></button>
+							<button type="button" class="btn btn-default" disabled>View Proof</button>
+                    		<button type="button" class="btn btn-primary btn-submit">Send email</button>
+                    		<button type="button" class="btn btn-warning btn-submit">{{#edit}}Update Document{{/edit}}{{^edit}}Save Document{{/edit}}<span/></button>
                     	</div>
 	            	</div>
 	            	<div class="col-md-6 step-three__right">
@@ -884,7 +889,7 @@
                 <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
                 <button type="button" class="btn btn-blue disabled brochure-next-step js-next-step">Next Step</button>
                 <button type="button" class="btn btn-blue brochure-save-document js-save-document">{{#edit}}Update Document{{/edit}}{{^edit}}Save Document{{/edit}}</button>
-                <button type="button" class="btn btn-blue btn-submit brochure-save-template js-save-template">Save as template</button>
+                <button type="button" class="btn btn-blue btn-submit brochure-save-template">{{#edit}}Update Document{{/edit}}{{^edit}}Save Document{{/edit}}</button>
             </div>
         </div>
     </div>

@@ -68,7 +68,7 @@
         <div class="col-md-6">
             <div class="box">
                 <div class="box-header">
-                    <span class="title">Warburg U</span>  
+                    <span class="title">Warburg Workshops</span>  
 					<ul class="box-toolbar">
 						<li><span id="lbl_count" class="label label-green">-</span></li>
 					</ul>      

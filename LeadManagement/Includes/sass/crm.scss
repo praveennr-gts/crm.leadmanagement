@@ -3355,6 +3355,19 @@ $brochure-width: 1200px;
     }
 }
 
+.brochure-step-three {
+    &[document-type="flyer"]{
+        .flyer-options {
+            display: block;
+        }
+    }
+    &[document-type="newsletter"]{
+        .newsletter-options {
+            display: block;
+        }
+    }
+}
+
 .step-three__left {
     input { 
         width:100%; 
@@ -3363,8 +3376,9 @@ $brochure-width: 1200px;
         margin-bottom:5px;
     }
     .output-options {
+        display: none;
         .btn {
-            width: 19.5%;
+            width: 24.5%;
         }
     }
 }
