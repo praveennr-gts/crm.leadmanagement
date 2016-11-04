@@ -10,16 +10,21 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
     var modalDefaults = '';
     var modalCallback = function (formData, modalComplete) {
         //TODO add IsShared: $('.isShared').prop('checked') ? "Y" : "N" },
+       
         var params = $.extend({ "Body": generateBrochure.templateContent, IsShared: "N", IdEmailTemplateType: 25, "IdListing": generateBrochure.listingData["IdListing"] }, formData);
-
+        
         api.addTemplate(params, function (result) {
             modalComplete(result);
+            var navigateParams = {
+                id: result.Data.IdEmailTemplate,
+                referer: "templatemanager/listing_marketing"
+            };
+            if (formData["submittype"]) {
+                navigateParams = $.extend(navigateParams, { action: formData["submittype"] });
+            }
             if (result.Status) {
                 setTimeout(function () { 
-                    UIManager.navigateTo("TemplateDetail", { 
-                        id: result.Data.IdEmailTemplate, 
-                        referer:"templatemanager/listing_marketing"
-                    }); 
+                    UIManager.navigateTo("TemplateDetail", navigateParams); 
                 }, 500);
             }
         });

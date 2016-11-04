@@ -972,10 +972,11 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 "columns": [
                     { "data": "DocumentName" },
                     { "data": "IdDocumentType" },
+                    { "data": "DateCreated"},
                     { "data": null }
                 ],
                 "columnDefs": [
-                    { "className": "actions-wrap", "orderable": false, "targets": [1,2] }
+                    { "className": "actions-wrap", "orderable": false, "targets": [3] }
                 ],
                 "rowCallback": function (nRow, aData) {
                     $('td:eq(0)', nRow).html(aData.DocumentName);
@@ -994,7 +995,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                     }
                    
                     $('td:eq(1)', nRow).html(type);
-                    $('td:eq(2)', nRow).html(html);
+                    $('td:eq(3)', nRow).html(html);
                 },
                 "footerCallback": function (thead, data, start, end, display) {
                     $(".js-document-count").html(display.length);

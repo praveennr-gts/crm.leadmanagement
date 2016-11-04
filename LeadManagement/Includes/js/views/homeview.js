@@ -84,6 +84,8 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                 if (result.success) {
                     api.getUserDetail(function () {
                         if ($.urlParam('redirectUrl')) {
+                            console.log(window.location);
+                            console.log($.urlParam('redirectUrl'));
                             window.location = $.urlParam('redirectUrl');
                         } else {
                             UIManager.navigateTo("dashboard");

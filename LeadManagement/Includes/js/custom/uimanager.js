@@ -27,6 +27,18 @@
             return null;
         }
     };
+    UIManager.getAction = function (action) {
+        var act = "";
+        var regex = new RegExp("[\\?&]action=([^&#]*)");
+        var results = regex.exec(location.search);
+        if (results !== null) {
+            act = decodeURIComponent(results[1].replace(/\+/g, " "));
+            return act == action;
+        }
+        else {
+            return false;
+        }
+    };
     UIManager.formatNavbar = function () {
         var navbaractivelink = $(".primary-sidebar li.active").last();
         if (navbaractivelink.length > 0) {
@@ -985,10 +997,16 @@
             else if ("tag" in params)
                 url = "/" + view + "#" + params.tag;
 
-
+            var qs = [];
             if ("referer" in params) {
-                url += "?referer=" + params.referer;
+                qs.push("referer=" + params.referer);
+               
             }
+            if ("action" in params) {
+                qs.push("action=" + params.action);
+            }
+           
+            url += qs.join("&").length>0? "?" +qs.join("&") : "";
             window.open(url, (newWindow) ? "_blank" : "_self");
         }
     };

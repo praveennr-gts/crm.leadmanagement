@@ -875,8 +875,8 @@
                     	<div class="output-options newsletter-options">
                     		<button type="button" class="btn btn-default" disabled>View PDF<span/></button>
 							<button type="button" class="btn btn-default" disabled>View Proof</button>
-                    		<button type="button" class="btn btn-primary btn-submit">Send email</button>
-                    		<button type="button" class="btn btn-warning btn-submit">{{#edit}}Update Document{{/edit}}{{^edit}}Save Document{{/edit}}<span/></button>
+                    		<button type="button" class="btn btn-primary btn-submit" data-submittype="sendemail">Send email</button>
+                    		<button type="button" class="btn btn-warning btn-submit" >{{#edit}}Update Document{{/edit}}{{^edit}}Save Document{{/edit}}<span/></button>
                     	</div>
 	            	</div>
 	            	<div class="col-md-6 step-three__right">

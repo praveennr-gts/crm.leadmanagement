@@ -3,6 +3,7 @@
         el: "#mainContentView",
 
         initialize: function (options) {
+            console.log(options);
             var me = this;
             AddonManager.getAddon(options.view, options, function (addon) {
                 api.setViewCache("addon", addon);
@@ -12,6 +13,8 @@
                 me.id = options.id;
                 me.wizardDripEmail = null;
                 me.render(options);
+                //api.setViewCache("action", options["action"]);
+                console.log(UIManager.getAction());
             });
             api.setViewCache("IdWebsite", null);
         },
@@ -31,7 +34,7 @@
             "click .btn-upload": "convertToImageAndUploadTemplate",
             "click .btn-clone": "cloneTemplate",
             "click .btn-delete": "deleteTemplate",
-            "click #btn_drip": "dripEmailWizard",
+            "click #btn_drip": "sendemail",
             "click #btn_email_settings": "emailSettings",
             "click .js-test-email": "sendTestEmail",
             "click .js-edit-template": "editTemplate"
@@ -53,6 +56,9 @@
 
                     }
                     api.setViewCache("IdEmailTemplateType", result.IdEmailTemplateType);
+                    if (UIManager.getAction("sendemail")) {
+                        this.sendemail();
+                    }
                     var templateStudio = (api.getViewCache("IdEmailTemplateType") == 500) ? true : false;
                     options = $.extend(options, { "update": (result.AllowUpdate != "N"), "studio": templateStudio });
 
@@ -160,10 +166,9 @@
             generateTemplate.render(api.getViewCache("IdWebsite"), true, params, html);
         },
 
-        dripEmailWizard: function () {
+        sendemail: function () {
             //if button doesnt exists the trigger event will not fire...
-            $(".btn-update").trigger("click");
-           
+            $(".btn-update").trigger("click");           
             var defaults = {
                 type: api.getViewCache("IdEmailTemplateType"),
                 template: this.id

@@ -159,7 +159,7 @@ namespace LeadManagement.Includes.ajax
                                             T => new { id = T.IdEmailTemplate, name = T.Name })
                             });
 
-                            grouppedTemplates = grouppedTemplates.Where(G => G.templates.Any()).Select(G => G);
+                            grouppedTemplates = grouppedTemplates.Where(G => G.templates.Any()).Select(G => G).ToArray();
 
                             //gets the enum values for lead type
                             List<KeyValuePair<string, int>> leadType = curLoginUser.GetLeadType();
@@ -220,7 +220,7 @@ namespace LeadManagement.Includes.ajax
                                         groups = gr,
                                         statusgroups = statusgroup,
                                         templates = temps.ToArray(),
-                                        tempgroups = grouppedTemplates.ToArray(),
+                                        tempgroups = grouppedTemplates,
                                         taggroups = allTags.Select(T => new { IdTag = T, Name = T }).ToArray(),
                                         predefinedtaggroups = predefinedTags.Select(T => new { IdTag = T, Name = T }).ToArray().ToArray(),
                                         leadtypegroups = lt,

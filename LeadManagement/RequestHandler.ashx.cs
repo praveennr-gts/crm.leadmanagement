@@ -28,7 +28,7 @@ namespace LeadManagement
             ILoginUser curLoginUser = (context.Session["CRM_LoginUser"] != null) ? (ILoginUser)(context.Session["CRM_LoginUser"]) : null;
             string template = "";
             string configuration = "";
-
+           
             if (!String.IsNullOrEmpty(context.Request["view"]))
             {
                 var config = new Dictionary<string, object>();
@@ -36,6 +36,18 @@ namespace LeadManagement
                 bool ssoLogin = (context.Request["id"] == "SSOLogin");
                 config["view"] = (context.Request["view"] + "View").ToLower();
                 
+                List<string> temp = new List<string>();
+                if (!String.IsNullOrEmpty(context.Request["action"]))
+                {
+                    temp.Add("action=" + context.Request["action"]);
+                }
+                if (!String.IsNullOrEmpty(context.Request["referer"]))
+                {
+                    temp.Add("referer=" + context.Request["referer"]);
+                }
+                string qs = String.Join("&", temp.ToArray());
+
+
                 if (curLoginUser == null)
                 {
                     if (config["view"].ToString() != "homeview" && config["view"].ToString() != "signupview")
@@ -74,7 +86,8 @@ namespace LeadManagement
                         {
                             redirectUrl = redirectUrl.Split('-')[0].Replace("CustomerDetail", "VendorDetail");
                         }
-
+                        //redirectUrl += String.IsNullOrEmpty(qs) ? "" : "?" + context.Server.UrlEncode(qs);
+                        redirectUrl += String.IsNullOrEmpty(qs) ? "" : "?" + qs;
                         context.Response.Redirect(DEFAULT_LOGIN_PAGE + "?redirectUrl=" + redirectUrl, true);                                              
                         return;
                     }
@@ -129,6 +142,7 @@ namespace LeadManagement
                                 };
 
                         config["id"] = context.Request["id"];
+                        config["action"] = context.Request["action"];
                     }
                     
                     
