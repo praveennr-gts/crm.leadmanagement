@@ -23,7 +23,7 @@ define(['config'], function (config) {
     };
 
     api.getChartServiceUrl = function (id, appuser, action) {
-        return "http://deckerbullock-charting.crm.gabriels.net/" + id + "?IdAppUser=" + appuser + "&action=" + action;
+        return "https://deckerbullock-charting.crm.gabriels.net/" + id + "?IdAppUser=" + appuser + "&action=" + action;
         //return "http://localhost:8080/" + id + "?IdAppUser=" + appuser + "&action=" + action;
     }
     //---------------------------RSVP Events-------------------------------------------
@@ -529,7 +529,10 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/reports.aspx", "RunReport", params, callback);
     };
-
+    api.runReportAction = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/reports.aspx", "RunReportAction", params, callback);
+    };
     api.reportToCSV = function (data) {
         var params = $.extend({}, data);
         return host + 'ajax/reports.aspx?action=ToCSV&' + decodeURIComponent($.param(params));
