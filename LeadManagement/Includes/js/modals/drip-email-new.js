@@ -165,6 +165,7 @@
             objTemplate.val(wizardContext.template || 0);
             objTemplate.uniform.update();
 
+            
             /* returns form data for submission or for preview template */
             wizardModal.getWizardFormData = function () {
                 //TODO: Brian question - here in the context of the function "this" and "wizardModal" return the same object
@@ -484,25 +485,25 @@
                 } else {
                     $(".wizard-modal-footer").find(".wizard-next").addClass("disabled");
                 }
-
                 card.wizard.el.find("input.icheck[value=" + recipientType + "]").iCheck("check");
                 card.el.find('.recipient').hide();
                 card.el.find('div[id="' + recipientType + '"]').show();
             });
 
             wizardModal.cards["templates"].on("selected", function (card) {
-                console.log("triggered selected");
+                console.log("Wizzard Template Tab is Selected");
                 //we will enable next button because we are not catching the event on the ckeditor ...
-
                 wizard.enableNextButton();
             });
 
             wizardModal.cards["templates"].on("loaded", function (card) {
-                
+                console.log("Wizzard Template Tab is Loaded");
                 //$(".wizard-modal-footer").find(".wizard-next").addClass("disabled");
                 var objTemplate = card.el.find("select[name='idtemplate']");
                 console.log(objTemplate.val());
                 objTemplate.on("change", function () {
+                    console.log("Template change event is triggered");
+                    console.log("idtemplate:" + $(this).val());
                     card.el.find(".popover").remove();
                     if ($(this).val() == 0) {
                         myEditor.setData("");
@@ -513,32 +514,29 @@
                         card.el.find("input[name='DefaultBCC']").val("");
                         card.el.find("input[name='DefaultFrom']").val("");
                         wizardDefaults.type = templateType;
-
-                    } else {
+                    } else {                        
                         api.getTemplate({ IdEmailTemplate: $(this).val() }, function (response) {
                             if (response.Status) {
                                 var result = response.Data.template;
-                                myEditor.setData(result.Body);
+                                myEditor.setData(result.Body, function () {
+                                    console.log('get template ajax call: content of selected template is set in ckeditor');
+                                });
                                 myEditor.updateElement();
+                                console.log("Template loaded");
                                 wizard.el.find("input[name='campaignname']").val(result.Name + " - " + getTodayDate().replace(/\//g, ""));
                                 card.el.find("input[name='Subject']").val(result.Subject);
                                 card.el.find("input[name='DefaultCC']").val(result.DefaultCC);
                                 card.el.find("input[name='DefaultBCC']").val(result.DefaultBCC);
                                 card.el.find("input[name='DefaultFrom']").val(result.DefaultFrom);
                                 wizardDefaults.type = result.IdEmailTemplateType;
-
                                 //--- we can add all the properties of the saved template 
                             }
-
                         });
                     }
-
                 });
 
-                myEditor.setData(wizardContext.body || "");                       
-
-                objTemplate.trigger("change");
-                
+                myEditor.setData(wizardContext.body || "", function () { console.log('content is initialized in ckeditor'); });
+                objTemplate.trigger("change");                
                
                 card.el.find("#advanced").click(function () {
                     card.el.find(".popover").remove();
@@ -803,6 +801,7 @@
             });
 
             wizardModal.on("reset", function (wizard) {
+                console.log("reset is triggered");
                 $(".wizard-modal-footer").find(".wizard-next").removeClass("disabled");
                 wizard.changeNextButton("Next", "btn wizard-next btn-green");
                 $("#confirm").html("");
