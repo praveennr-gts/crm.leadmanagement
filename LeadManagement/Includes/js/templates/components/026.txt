@@ -1,0 +1,189 @@
+{{=<% %>=}}
+<script type="text/mustache-template" id="html-base" class="js-template-remove">
+  <table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">
+      <tr>
+          <td>
+              <table bgcolor="#FFF" class="js-main-container" width="2227" border="0" cellpadding="0" cellspacing="0">
+                  <tr>
+                      <td>
+                        <table class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="0" active="true" align="center" bgcolor="#FFF" width="2227" height="732" border="0" cellpadding="0" cellspacing="0">
+                          	<tr>
+	                          	<td valign="top" width="1114">
+	                          		<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+	                          			<tr>
+							              <td class="js-drop-zone js-big-image" valign="middle" height="593" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
+  						                </tr>
+  						                {{{content3}}}
+	                          		</table>
+	                          	</td>
+	                          	<td valign="top" width="1114">
+	                          		<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+	                          			<tr>
+							              <td class="js-drop-zone js-big-image" valign="middle" height="593" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
+							            </tr>
+							            {{{content1}}}
+	                          		</table>
+	                          	</td>
+                          	</tr>
+                        </table>
+                        <table class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="1" active="false" align="center" bgcolor="#FFF" width="2227" height="732" border="0" cellpadding="0" cellspacing="0">
+                          	<tr>
+	                          	<td valign="top" width="1114">
+	                          		<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+	                          			{{{content2}}}
+	                          		</table>
+	                          	</td>
+	                          	<td valign="top" width="1114">
+	                          		<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+	                          			<tr>
+							              <td class="js-drop-zone js-big-image" valign="middle" height="732" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
+							            </tr>
+	                          		</table>
+	                          	</td>
+                          	</tr>
+                          </table>
+                      </td>
+                  </tr>
+              </table>
+          </td>
+      </tr>
+  </table>
+</script>
+
+<script type="text/mustache-template" id="headerlayout1" class="js-template-remove">
+  <tr bgcolor="#002B5E" class="js-header js-theme-modifier" modifier-type="background">
+    <td valign="middle" style="padding: 0px 15px;" height="139">
+      <table width="100%" border="0" cellpadding="0" cellspacing="0">
+        <tr>
+          	<td align="left" valign="middle"  style="color: #FFFFFF; font-family:sans-serif;" width="713">                                                
+	            <table width="100%" border="0" cellpadding="0" cellspacing="0">
+		            {{#text0}}
+		            <tr>
+		                <td valign="middle" width="100%" align="left" style="font-size: 18pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
+		                	<div class="js-text-container text-container">
+		                  		<div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="width:713px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#ffffff; height:40px;">{{text}}</div>
+		                  	</div>
+		                </td>
+		            </tr>
+		            {{/text0}}
+		            {{#text1}}
+		            <tr>
+		                <td valign="middle" width="100%" align="left" style="font-size: 18pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
+		               		<div class="js-text-container text-container">
+		                  		<div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="width:713px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#ffffff">{{text}}</div>
+		                  	</div>
+		                </td>
+		            </tr>
+		            {{/text1}}
+	            </table>
+          	</td>
+          	<td align="right" valign="middle" style="padding-right: 0px;" width="371">
+            	{{#logo}}
+            	<img width="350" src="{{url}}"/>
+            	{{/logo}}
+          	</td> 
+        </tr>
+      </table>
+    </td>
+  </tr>
+</script>
+
+<script type="text/mustache-template" id="textlayout1" class="js-template-remove">    
+    <tr class="js-text">
+      	<td width="100%" height="732" valign="top">
+       		<table border="0" cellpadding="0" cellspacing="0">
+            	<tr>
+            		<td width="100%" style="padding:130px; vertical-align:middle;">
+                        <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                            <tr>
+	                            <td>
+	                                <table width="100%" border="0" cellspacing="0" cellpadding="0">
+	                                    {{#text0}}
+								            <tr>
+								                <td valign="middle" width="100%" align="left" style="font-size: 19pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; color:#002B5E;">
+								                	<div class="js-text-container text-container">
+								                  		<div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="width:713px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#002B5E; height:45px;">{{text}}</div>
+								                  	</div>
+								                </td>
+								            </tr>
+								        {{/text0}}
+								        {{#text1}}
+								            <tr>
+								                <td valign="middle" width="100%" align="left" style="font-size: 16pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#002B5E;">
+								               		<div class="js-text-container text-container">
+								                  		<div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="width:713px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#002B5E; padding: 0px 0px;">{{text}}</div>
+								                  	</div>
+								                </td>
+								            </tr>
+								        {{/text1}}
+								        {{#text2}}
+								        	<tr>
+							                    <td width="100%" valign="top" style="line-height: {{lineHeight}}; font-size: {{fontSize}}; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; color:#002B5E;; text-align:justify; padding-top:25px;" >                    
+							                      <div class="js-text-container text-container">
+							                        <div class="js-text-filtered" data-id="{{id}}" type="{{type}}" style="height="330px">
+							                            {{{text}}}
+							                            </div>
+							                        </div>
+							                    </td>            
+							                </tr>
+								        {{/text2}}
+								        {{#text3}}
+								            <tr>
+								                <td valign="middle" width="100%" align="right" style="font-size: 16pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#002B5E; padding-top:15px;">
+								               		<div class="js-text-container text-container">
+								                  		<div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="width:713px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#002B5E;text-align:right;"><a style="color:#002B5E; text-decoration:none;" target="_blank" >{{{text}}}</a></div>
+								                  	</div>
+								                </td>
+								            </tr>
+								        {{/text3}}
+	                                </table>
+	                            </td>
+	                        </tr>
+                        </table>
+                    </td>
+            	</tr>
+            </table>
+	    </td>
+    </tr>
+</script>
+
+<script type="text/mustache-template" id="footerlayout1" class="js-template-remove">
+  	<tr bgcolor="#002B5E" class="js-footer js-theme-modifier" modifier-type="background">
+	    <td valign="middle" style="padding: 0px 15px;" height="139">
+	      <table width="100%" border="0" cellpadding="0" cellspacing="0">
+	        <tr>
+	          	<td align="left" valign="middle"  style="color: #FFFFFF; font-family:sans-serif;" width="713">                                                
+		            <table width="100%" border="0" cellpadding="0" cellspacing="0">
+			            {{#agent}}
+			            <tr>
+			                <td agent-id="{{id}}" width="{{width}}" align="left" valign="bottom" style="padding-left:25px;">
+			                    <table border="0" cellspacing="0" cellspacing="0" width="100%">
+			                      <tr>
+			                        {{#image}}
+			                        <td align="left" valign="top" class="photo" width="{{imageWidth}}" style="padding-right:15px">
+			                            <div style="background-image: url({{image}}); background-size: 100%; width:{{imageWidth}}px; height: {{imageHeight}}px; overflow:hidden;"></div>
+			                        </td>
+			                        {{/image}}
+			                        <td align="left" valign="top" width="auto" style="line-height:1.2">
+			                          <div style="word-break: break-word; color:#FFF; font-size: 20pt;  font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{name}}</div>
+			                          <div style="word-break: break-word; color:#FFF; font-size: 20pt;  font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{phone}}</div>
+			                          <div style="word-break: break-word; color: #FFFFFF; font-size: 18pt;  font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
+			                        </td>
+			                      </tr>
+			                    </table>
+			                  </td>
+			            </tr>
+			            {{/agent}}
+		            </table>
+	          	</td>
+	          	<td align="right" valign="middle" style="padding-right: 0px;" width="371">
+	            	{{#logo}}
+	            	<img width="350" src="{{url}}"/>
+	            	{{/logo}}
+	          	</td> 
+	        </tr>
+	      </table>
+	    </td>
+  	</tr>
+</script>
+<%={{ }}=%>
