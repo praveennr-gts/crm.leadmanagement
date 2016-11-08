@@ -11,8 +11,42 @@ namespace Gabriels.CRM.LeadManagement
     public static class ContactController
     {
         #region Get Contacts/ Contact Groups/ Get Contacts Context
-        
 
+        public static Dictionary<string, object> GetContactContext(string IdAgent, int IdAccount, int IdAccountGroup, string IdContact)
+        {
+            Dictionary<string, object> contactContext = new Dictionary<string, object>();
+            List<BaseContact> contacts = new List<BaseContact>();
+
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAgent", String.IsNullOrEmpty(IdAgent)?null:IdAgent),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@IdAccount", IdAccount),
+                                                new SqlParameter("@Mode", 2),
+                                                new SqlParameter("@IdContacts", IdContact)
+                                            };
+            try
+            {
+                DataSet userContact = DbHelperSQL.RunProcedure("usp_CRM_GetContacts", parameters, "Contact");
+                if (userContact != null)
+                {
+                    if (userContact != null && userContact.Tables.Count > 0)
+                    {
+                        contactContext = (userContact.Tables[0].Rows[0].Table.Columns.Cast<DataColumn>().ToDictionary<DataColumn, string, object>(Column => Column.ColumnName, Column => userContact.Tables[0].Rows[0][Column.ColumnName]));
+                    }
+
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM Retrieving contact context for {0} Error ", IdContact), ex));
+
+            }
+            return contactContext;
+
+        }
         public static ProcessActionResult GetContacts(string IdAgent, int IdAccount, int IdAccountGroup, int Mode = 1, string IdContacts = null, string IdLead = null)
         {
            

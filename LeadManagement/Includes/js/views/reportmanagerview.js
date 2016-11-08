@@ -90,7 +90,21 @@
 
            
             UIManager.formatView(this);
+            $("body").on("click", '.btn-reportAction', function (e) {
+                var btn = $(this);
+                var params = { 'action': btn.data('action'), 'id': btn.data('id') }
+                console.log(params);
+                api.runReportAction(params, function (result) {
+                    //we can return from procedure the callback - discuss later
+                    UIManager.promptResult(result, btn.text(), function (result) {
+                        //we can check the result.Data - maybe something else to call, refresh the page, re-run the report - ASK BRIAN
+                        btn.hide();
+                        btn.closest('tr').find('.btn-reportActionComplete').show();
+                    });
 
+                });
+               
+            });
             $("body").on('click', '.report-name', function () {
                 if ($(this).hasClass("active")) return false;
                 else {
@@ -259,7 +273,6 @@
                         rows += "</tr>";
 
                     });
-
                     //var subtotalRow = "<tr><td></td><td></td><th>" + currentDate + "</th><th>" + subtotal["Affinity Revenue"] + "</th><th>" + subtotal["Xcelerate Revenue"] + "</th></tr>";
                     if (showSubtotal && !isSummaryRow) {
                         var subtotalRow = "<tr><td></td><td></td><th>" + currentDate + "</th>";

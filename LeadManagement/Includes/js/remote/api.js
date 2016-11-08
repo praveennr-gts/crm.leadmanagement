@@ -113,6 +113,18 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "AddLeadListingAssociation", params, callback);
     };
+    api.getLeadEmailContext=function(idlead, callback){
+        var params = {IdLead:idlead};
+        apiRequest("/ajax/leads.aspx", "GetLeadEmailContext", params, function(result){
+            if(result.Status){
+                var leadEmailContext = $.extend({}, result.Data.leadcontext, result.Data.user);
+                callback({Status:true, Data:{leadEmailContext:leadEmailContext}});
+            }else{
+                callback({Status:false, Data:{leadEmailContext:null}})
+            }
+            
+        });
+    }
     api.getLeads = function (formData, callback) {
         var params = $.extend({ "mode": 1 }, formData);
         apiRequest("/ajax/leads.aspx", "ViewAll", params, callback);

@@ -22,7 +22,35 @@ namespace LeadManagement.Includes.ajax
             ProcessActionResult actionResult;
             switch (Action)
             {
-                
+                #region GetLeadEmailContext
+                case PageAction.GetLeadEmailContext:
+                    {
+                        
+                        if (ActionParameters.GetInt("idlead") > 0)
+                        {
+                            Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
+                            if (lead == null)
+                            {
+                                //set error 500
+                                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
+                            }
+                            else
+                            {
+                                Dictionary<string, object> leadContext = curLoginUser.GetContactContext(Convert.ToString(lead.IdContact));
+                                actionResult = new ProcessActionResult { Status = true, Data = new { leadcontext = leadContext, user = curLoginUser.RenderContext } };
+                                returnValue = LeadManagementHelper.Serialize(actionResult);
+                            }
+
+                        }
+                        else
+                        {
+                            HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters for action");
+                        }
+                        break;
+                    }
+                    
+                #endregion
+
                 #region ViewAll, ToCSV
                 case PageAction.LeadLookup:
                     {
@@ -82,8 +110,7 @@ namespace LeadManagement.Includes.ajax
                         break;
 
                     }
-                #endregion
-                
+                #endregion                
                     
                 #region GetChildContacts
                 case PageAction.GetChildContacts:

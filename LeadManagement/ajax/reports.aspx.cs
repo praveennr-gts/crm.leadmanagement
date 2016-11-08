@@ -42,8 +42,9 @@ namespace LeadManagement.Includes.ajax
                     }
                 #endregion
 
-                #region RunReport
+                #region RunReport, RunReportAction
                 case PageAction.RunReport:
+                case PageAction.RunReportAction:
                     {
                         ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -79,6 +80,8 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+                
+                    
 
                 #region GetWidgetsConfigurations
                 case PageAction.GetWidgetsConfigurations:

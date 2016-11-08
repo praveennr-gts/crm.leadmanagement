@@ -40,6 +40,9 @@ namespace Gabriels.CRM.LeadManagement
         string IdNotificationPreference { get; }
         Website Website { get; }
         string HeaderLogo { get; }
+
+        Dictionary<string, object> GetContactContext(string idContact);
+
         string PropertyWebsiteURL { get; }
 
         bool Exists();
@@ -88,7 +91,7 @@ namespace Gabriels.CRM.LeadManagement
         List<Listing> GetPocketListings();
         KeyValuePair<Int64, List<Listing>> GetOfflineListings();
         List<Listing> GetExpiredListings(ActionParams Parameters);
-
+        
         Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters();
         Lead GetLead(int IdLead);
 

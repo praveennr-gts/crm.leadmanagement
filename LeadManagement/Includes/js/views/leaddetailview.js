@@ -84,6 +84,12 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
 
                 UIManager.formatView(this);
                 this.loadLeadData();
+                //CLM-2557 _  Create new utility function to return lead emall tokens 
+                /*api.getLeadEmailContext(api.getViewCache("idLead"), function (result) {
+                    console.log("Lead Email Context");
+                    console.log(result.Data.leadEmailContext);
+                });*/
+                //END 
             },
 
             renderMobile: function (options) {

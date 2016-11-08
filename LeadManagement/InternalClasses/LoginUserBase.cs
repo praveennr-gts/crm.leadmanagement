@@ -495,6 +495,10 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Methods
+        public Dictionary<string, object> GetContactContext(string IdContact)
+        {
+            return ContactController.GetContactContext(this.UserType == UserType.Agent ? IdUser : null, IdAccount, IdAccountGroup, IdContact);
+        }
         public List<AEProject> GetAEProjectConfig() {
 
             List<AEProject> config = new List<AEProject>();
@@ -3008,11 +3012,16 @@ namespace Gabriels.CRM.LeadManagement
                                        Message = (status) ? "Success adding showing" : "Error adding showing"
                                    };
 
-                        #endregion
+                    #endregion
 
-                        #region RunReport
+                    #region  RunReportAction
+                    case PageAction.RunReportAction:
+                        bool statusActionReport = ReportController.RunReportAction(this.Token, Parameters.GetString("action"), Parameters.GetString("id"));
 
-                        case PageAction.RunReport:
+                        return new ProcessActionResult { Data = null,  Status = statusActionReport };
+                    #endregion
+                    #region RunReport
+                    case PageAction.RunReport:
                         case PageAction.ToCSV:
                         ReportConfig config = ReportController.GetReportConfigById(Parameters.GetInt("IdReport"));
                         if (config.IdReport > 0)

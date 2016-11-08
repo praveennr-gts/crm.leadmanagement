@@ -303,7 +303,9 @@
         GetFileTag,
         RequestListingSupport,
         AEConfiguration,
-        AppendAEProjectLog
+        AppendAEProjectLog,
+        RunReportAction,
+        GetLeadEmailContext
     }
 
     public enum ListingFilterType
