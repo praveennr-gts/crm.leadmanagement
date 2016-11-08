@@ -32,6 +32,9 @@
                     "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
                     "emptyTable": "<span> No records found ...</span>"
                 },
+                "initComplete": function (settings) {
+                    $(".iButton-icons").iButton("toggle");
+                },
                 "pagingType": "full_numbers",
                 "dom": "<\"table-header\">t<\"table-footer\"ip>"
             };

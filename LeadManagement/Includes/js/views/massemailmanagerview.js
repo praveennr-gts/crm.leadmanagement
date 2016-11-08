@@ -27,7 +27,6 @@
             this.$el.html(UIManager.getTemplate({ template: "massemailmanager", data: options }));
             UIManager.formatView(this);
 
-
             var tableDefaults = {
                 "autoWidth": false,
                 "lengthChange": false,
@@ -35,7 +34,10 @@
                     "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
                     "emptyTable": "<span> No records found ...</span>"
                 },
-                "pagingType": "full_numbers",
+                "initComplete": function (settings) {
+                    $(".iButton-icons").iButton("toggle");
+                },
+            "pagingType": "full_numbers",
                 "dom": "<\"table-header\">t<\"table-footer\"ip>"
             };
 
@@ -122,7 +124,7 @@
             });
 
             var massEmailTable = $("#myMassEmail table").DataTable(listTableConfig);
-            massEmailTable.column(4).visible(false); //hide Active column
+            //massEmailTable.column(4).visible(false); //hide Active column
             $("#myMassEmail .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myMassEmail .table-header").append("<div id='activeStatus' class='clearfix'><label>Show Active Only:</label><input class='iButton-icons' type='checkbox' /></div>").addClass("clearfix");
 
@@ -140,6 +142,7 @@
                     massEmailTable.columns(4).search(checked).draw();
                 }
             });
+            
         },
 
         renderMobile: function (options) {
