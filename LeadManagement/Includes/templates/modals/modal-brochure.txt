@@ -186,16 +186,7 @@
 				  				<div class="js-name">4 Page Brochure</div>
 				  				<div class="dimensions">11" x 17" (double sided)</div>
 				  			</a>
-
-				  			<a class="flyer-type common-type js-select-type" id="014" type="0" private="288">
-				  				<figure style="height: 120px;">
-				  					<span class="inside-object text" style="height: 75%;"></span>
-					  				<span class="inside-object text" style="height: 5%;margin-top:0;"></span>	
-				  				</figure>
-				  				<div class="js-name">2 Page Brochure</div>
-				  				<div class="dimensions">11" x 8.5" (double sided)</div>
-				  			</a>
-				  			
+			  			
 				  			<a class="flyer-type common-type js-select-type" id="013" type="0" private="288">
 				  				<figure>
 				  					<span class="inside-object text" style="height: 5%; margin-top: 10%;"></span>
@@ -210,6 +201,15 @@
 				  				</figure>
 				  				<div class="js-name">Provisional Flyer</div>
 				  				<div class="dimensions">8.5" × 11"</div>
+				  			</a>
+
+				  			<a class="flyer-type common-type js-select-type" id="014" type="0" private="288">
+				  				<figure style="height: 120px;">
+				  					<span class="inside-object text" style="height: 75%;"></span>
+					  				<span class="inside-object text" style="height: 5%;margin-top:0;"></span>	
+				  				</figure>
+				  				<div class="js-name">2 Page Brochure</div>
+				  				<div class="dimensions">11" x 8.5" (double sided)</div>
 				  			</a>
 
 				  			<a class="flyer-type common-type js-select-type" id="016" type="0" private="510">
@@ -313,6 +313,22 @@
 				  				</figure>
 				  				<div class="js-name">Atlantic SIR - 2Page Brochure</div>
 				  				<div class="dimensions">&nbsp;</div>
+				  			</a>
+				  			<a class="flyer-type common-type js-select-type" id="026" type="0" private="546">
+				  				<figure style="height: 120px;">
+				  					<span class="inside-object text" style="height: 75%;"></span>
+					  				<span class="inside-object text" style="height: 5%;margin-top:0;"></span>	
+				  				</figure>
+				  				<div class="js-name">CLB 4-PG Brochure </div>
+				  				<div class="dimensions">5.5" x 17" (double sided)</div>
+				  			</a>
+				  			<a class="flyer-type common-type js-select-type" id="027" type="0" private="546">
+				  				<figure style="height: 120px;">
+				  					<span class="inside-object text" style="height: 75%;"></span>
+					  				<span class="inside-object text" style="height: 5%;margin-top:0;"></span>	
+				  				</figure>
+				  				<div class="js-name">CLB 4-PG Brochure</div>
+				  				<div class="dimensions">8.5" x 5.5" (double sided)</div>
 				  			</a>
 				  		</div>
 
@@ -596,7 +612,7 @@
 				  					<span class="inside-object text" style="margin-top: 0; height:5%;"></span>
 				  				</figure>
 				  				<div class="js-name">Warburg Listing Announcement</div>
-				  				<div class="dimensions">Letter (2 pages)</div>
+				  				<div class="dimensions">Letter</div>
 				  			</a>
 
 				  			<a class="newsletter-type common-type js-select-type" id="221" type="2" private="529">
@@ -875,7 +891,7 @@
                     	<div class="output-options newsletter-options">
                     		<button type="button" class="btn btn-default" disabled>View PDF<span/></button>
 							<button type="button" class="btn btn-default" disabled>View Proof</button>
-                    		<button type="button" class="btn btn-primary btn-submit" data-submittype="sendemail">Send email</button>
+                    		<button type="button" class="btn btn-primary btn-submit" data-submittype="sendemail">Send Email</button>
                     		<button type="button" class="btn btn-warning btn-submit" >{{#edit}}Update Document{{/edit}}{{^edit}}Save Document{{/edit}}<span/></button>
                     	</div>
 	            	</div>

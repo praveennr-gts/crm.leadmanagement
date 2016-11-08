@@ -18,18 +18,10 @@ var template = {
       "header":false,
       "image":false,
       "text":false,
-      "agent": {
-        "active":false,
-        "content":{
-          "options":[
-            {"id":0, "active":true , "name":"standard a"},
-            {"id":1, "active":false, "name":"standard b"}
-          ]
-        },
-      },
+      "agent": false,
       "footer":false,
       "theme": {
-        "active":false,
+        "active":true,
         "layouts":[
           {"id":0, "active":true , "name":"marine blue"},
           {"id":1, "active":false, "name":"burgundy"},
@@ -141,15 +133,15 @@ var template = {
       showingAgent();
     };
 
-    if (parseInt(me.selectedAgentContent) == 0) {
-      showTitle = false;
-      me.template.menu.agent.content.options[0].active = true;
-      me.template.menu.agent.content.options[1].active = false;
-    } else {
+    // if (parseInt(me.selectedAgentContent) == 0) {
+    //   showTitle = false;
+    //   me.template.menu.agent.content.options[0].active = true;
+    //   me.template.menu.agent.content.options[1].active = false;
+    // } else {
       showTitle = true;
-      me.template.menu.agent.content.options[0].active = false;
-      me.template.menu.agent.content.options[1].active = true;
-    };
+    //   me.template.menu.agent.content.options[0].active = false;
+    //   me.template.menu.agent.content.options[1].active = true;
+    // };
 
     options = {
       "agent": me.template.agentOptions(me, agentData[0], showTitle, 80, 102, 0) 

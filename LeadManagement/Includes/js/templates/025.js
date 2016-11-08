@@ -78,7 +78,7 @@ var template = {
     modifier = function(A){
       return (A == false) ? false : {
             'AgentEmail': A.AgentEmail,
-            'AgentPhonePrimary': A.AgentPhonePrimary,            
+            'AgentPhonePrimary': A.AgentPhonePrimary.replace("+1",""),            
             'AgentUrl' : (AgentURl == false) ? false : AgentURl
       }
     }

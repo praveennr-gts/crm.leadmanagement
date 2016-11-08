@@ -146,4 +146,10 @@
     "img": "../includes/images/themes/023.jpg",
     "title": "Monthly Newsletter",
     "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer"
+},{
+    "id": "026",
+    "privateID": "533", 
+    "img": "../includes/images/themes/026.jpg",
+    "title": "November Flatiron Newsletter",
+    "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer"
 }]

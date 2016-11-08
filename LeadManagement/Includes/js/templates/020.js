@@ -1,6 +1,6 @@
 //Warburg Listing Showsheet
 var template = {
-  "version": 2,
+  "version": 2.1,
   "documenttype":"flyer",
   "templayouts": { 
     "agent": 0,
@@ -14,21 +14,16 @@ var template = {
     "page-count" : 2
   },
   "hasLayoutsInComponentsFolder": true,
+  "supportForAgentCustomization": true,
   "fonts": [{name: 'FreigTexProBook', file: 'FreigTexProBook.otf'},
             {name: 'FreigSanMedSC',   file: 'FreigSanMedSC.otf'},
             {name: 'FreigDisProMed',  file: 'FreigDisProMed.otf'}],
   "menu": {
-      "header":{
-        "active":true,
-        "layouts":[
-          {"id":0, "active":true , "name":"logo left"},
-          {"id":1, "active":false, "name":"logo right"}
-        ]
-      },
+      "header":false,
       "image":false,
       "text":false,
       "agent": {
-        "active":false,
+        "active":true,
         "layout":{
           "options":[
             {"id":0, "active":true , "name":"one agent"},
@@ -56,7 +51,8 @@ var template = {
   "config": { //each section is inserted inside the base html at a specific position, in this case 'content'
     "header": 'content1',
     "agent":  'content2',
-    "text":   'content3'
+    "text":   'content3',
+    "textonepage": 'content4',
   },
   //-------------render--------------
   render : function (me) {
@@ -66,7 +62,7 @@ var template = {
         A1 = (me.newAgentData[1]!=undefined) ? me.newAgentData[1] : false,
         A2 = (me.newAgentData[2]!=undefined) ? me.newAgentData[2] : false;
         A3 = (me.newAgentData[3]!=undefined) ? me.newAgentData[3] : false;
-        console.log('AD: '+AD+' A1: '+A1.AgentName+' A2 ' +A2.AgentName+'A3: '+me.newAgentData[3]);
+        //console.log('AD: '+AD+' A1: '+A1.AgentName+' A2 ' +A2.AgentName+'A3: '+me.newAgentData[3]);
     //general parameters
     me.currentTemplateParams = {
       'LogoURL': me.new_companyLogo(AD, me.template.logocolor), 
@@ -77,10 +73,45 @@ var template = {
       'Agent3': A3
     }; 
 
+    me.textEditorCollection = [{
+      'id': 0,
+      'width': 914,
+      'text': me.listingData.Neighborhood + ', ' + me.listingData.AddrCity+', ' +me.listingData.AddrStateAbbr,
+      'type': "single-row"
+    }, {
+      'id': 1,
+      'width': 914,
+      'text': me.listingData.Address,
+      'type': "single-row"
+    }, {
+      'id': 2,
+      'text': me.textRemoveHTMLTags(me.listingData.CommentsLong, "property-description"),
+      'type': "property-description",
+      'words': 250,
+      'wordsPerLine': 8
+     }, {
+      'id': 3, 
+      'bedroom': me.listingData.Bedroom,
+      'baths':   me.listingData.BathsFull,
+      'price':   me.listingData.Price,
+      'charges': me.listingData.RealEstateTaxMonthly,
+      'type':    me.listingData.DecodePropertyType,
+      'surface': me.listingData.SqFeetInteriorDisplay,
+      'amenities': me.listingData.Inclusions.split(",").join(";<br>") ,
+      'mls':     me.listingData.IdMLS,
+      'chargesText': ((me.listingData.DecodePropertyType == "Condominium" || me.listingData.DecodePropertyType == "Condo") ? 'Common Charge' : ((me.listingData.DecodePropertyType == "Coop" || me.listingData.DecodePropertyType == "Cooperative" || me.listingData.DecodePropertyType == "Co-op") ? 'Maintenance' : false)),
+      'bedroomText': ((me.listingData.Bedroom)>1) ? 'BEDROOMS' : 'BEDROOM',
+      'bathText': ((me.listingData.BathsFull)>1) ? 'BATHS' : 'BATH'
+    }, {
+      'id': 4,
+      'text': "Your view is our command.",
+      'type': "single-row"
+    }];
     //load each section
     me.template.changeHeaderLayout("0", me, true); 
     me.template.changeAgentLayout("0", me, true, "layout"); 
     me.template.changeTextLayout("0", me, true);
+    me.template.textOnePage(me);
   },
   //-------------sections--------------
   changeHeaderLayout : function(layout, me, add){
@@ -90,8 +121,8 @@ var template = {
     switch (layout) {
       case "0":
         var options = {
-           text1: { 'id': 1, 'text': me.buildString([p.Listing.Neighborhood, p.Listing.AddrCity, p.Listing.AddrStateAbbr]), 'width': 914},
-           text2: { 'id': 2, 'text': p.Listing.Address, 'width': 914}
+           text1: me.textEditorCollection[0],
+           text2: me.textEditorCollection[1]
         };
         me.renderSection(section, "#headerlayout1", options, "header");
       break;
@@ -120,19 +151,8 @@ var template = {
     var l = me.currentTemplateParams.Listing, words = 250;
 
     var options = {
-       text3: {'id': 0, 'text': (me.getEditorText({'id': 0, 'words': words}) != '') ? me.getEditorText({'id': 0, 'words': words}) : l.CommentsLong, 'words': words , 'wordsPerLine': 8 },
-       text4: {'id': 4, 
-               'bedroom': l.Bedroom,
-               'baths':   l.BathsFull,
-               'price':   l.Price,
-               'charges': l.RealEstateTaxMonthly,
-               'type':    l.DecodePropertyType,
-               'surface': l.SqFeetInteriorDisplay,
-               'amenities': l.Inclusions.split(",").join(";<br>") ,
-               'mls':     l.IdMLS,
-               'chargesText': ((l.DecodePropertyType == "Condominium" || l.DecodePropertyType == "Condo") ? 'Common Charge' : ((l.DecodePropertyType == "Coop" || l.DecodePropertyType == "Cooperative" || l.DecodePropertyType == "Co-op") ? 'Maintenance' : false)),
-               'bedroomText': ((l.Bedroom)>1) ? 'BEDROOMS' : 'BEDROOM',
-               'bathText': ((l.BathsFull)>1) ? 'BATHS' : 'BATH'}
+       text3: me.textEditorCollection[2],
+       text4: me.textEditorCollection[3]
      };
 
     me.renderSection(section, "#textlayout1", options, "text");
@@ -307,5 +327,11 @@ var template = {
     $('.js-cancel-adding').on('click', function () {
       $(".js-info-overlay").hide();
     });
+  },
+  textOnePage : function(me){
+    var options = {
+      text5: me.textEditorCollection[4]
+    };
+    me.renderSection(true, null, options, "textonepage");
   }
 }

@@ -164,7 +164,7 @@ var template = {
     // var options = me.template.agentOptions(me, me.currentTemplateParams.Agent1, false, false); 
     var options = me.template.agentOptions(me, A1, A2, me.agentScheme[1]==1);
 
-    me.renderSection(section, "#agentlayout1", options, "agent");
+    me.renderSection(section, "#agentlayout2", options, "agent");
   },
   changeAgentLayout : function (layout, documentType, me, add, action) { //selectedAgentData comes from the 'modal' used to edit agent data
     var section = (add == true) ? true : me.modal.find(".js-agent:visible");
@@ -177,7 +177,7 @@ var template = {
         switch (layout) {
           case "0":
                 var options = me.template.agentOptions(me, A1, A2, me.agentScheme[1]==1);
-                me.renderSection(section, "#agentlayout1", options, "agent");
+                me.renderSection(section, "#agentlayout2", options, "agent");
           break;
           case "1": 
                 var options = me.template.agentOptions(me, A1, false, me.agentScheme[1]==1);
@@ -409,25 +409,18 @@ var template = {
                             '</td>'+
                          '</tr>'+
                          '<tr>'+
-                            '<td>'+
-                               '<table width="100%" border="0" cellpadding="0" cellspacing="0" >'+
-                                  '<tr>'+
-                                     '<td align="center" style="font-size:12px;font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;padding-top:8px">'+
-                                        '<div style="font-size:20px"><b>Explore Communities:Hawaii Kai</b></div>'+
-                                        '<p style="text-align:center;font-size:12px">Hawaii Kai is Consistently one of Honolulu&#39;s most preferref address. It is home to designer estates, marina and excutive residences, and luxury high-rise condominiums and townhouse.</p>'+
-                                        '<p style="text-align:center">Located on that island of Oahu, Hawaii Kai is the largest of several communities at the eastern end of the island the are was largely developed in the 1950s by Henry J.Kaiser who dreamt of crating a community where quality of life was reflected in every home and open space. Upscale and vibrant, Hawaii Kai includes the notable neighbothoods of mariners Ridge, Kalama valley,Queens Gate , Hahaione Valley, and the renowned Portlock.</p>'+
-                                        '<p style="text-align:center">Hawaii Kai&#39;s residents enjoy a peaceful quiet, yet energetic place, with wide waterways and gently curving roads the lead to awe-inspiring vistas. Homes are built around a series of lagoons and canals lined with rock walls, and the community also ectends back into the several valleys and up their majestic riders.</p>'+
-                                        '<p style="text-align:center">With its location on serene Maunalua Bay, activities such ad jet and water-skiling,boating, parasailing kayaking and fishing are plentiful. Some of Hawaii&#39;s most famous water spots are nearby: Hanauma Bay Nature Preserve, Halona Blowhole Lookout, Makapu&#39;s and Sandy Beach. There are also two golf courses. The valleys above Hawaii Kai invite hiking or a leisurely trek to the Koko Head Botanical Garden. Koko Head Crater offers magnificient views of surf breaks and the coastline  from its 646-foot summit as well as glimpses of the neighboring islands of Molokai and Lanai.</p>'+
-                                        '<p style="text-align:center">The Koko Marina Center, Hawaii Kai Shopping Center and Hawaii Kai Towne Center provide the Hawaii Kai community with unique eateries, entertainment, waterfront dining, quaint boutique, gifr shops, national chain stores, financial institution, and convenience stores.</p>'+
-                                     '</td>'+
-                                  '</tr>'+
-                               '</table>'+
+                           '<td>'+
+                              '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+          
+                                '<tr>'+
+                                    '<td style="padding:5px 0px"></td>'+
+                                '</tr>'+
+                              '</table>'+
                             '</td>'+
-                         '</tr>'+
-                         '<tr>'+
-                         '<td>'+
-                          '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+                          
-                            '<tr class="js-agent"></tr>'+
+                          '</tr>'+
+                          '<tr>'+
+                          '<td>'+
+                              '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="background-color: rgb(220, 221, 223); ">'+                          
+                                '<tr class="js-agent"></tr>'+
                           '</table>'+
                           '</td>'+
                         '</tr>'+
@@ -443,12 +436,17 @@ var template = {
                             '</td>'+
                           '</tr>'+
                           '<tr>'+
-                            '<td style="font-size: 9px;color: #ffffff;text-align:center">'+
-                              '<div>KAHALA OFFICE:42&nbsp;|&nbsp;|&nbsp;Waialae Avenue Suite 100&nbsp;|&nbsp;Honolulu. HI 96816&nbsp;| t 808.735.2411&nbsp;| f808.739.4411&nbsp;|&nbsp;<a href="www.listsothebysrealty.com" style="color:#ffffff;text-decoration:none">www.listsothebysrealty.com</a></div>'+
+                            '<td style="font-size: 9px;color: #ffffff;text-align:center;padding-top:10px">'+
+                              '<div><span style="color: #FFFF00;">KAHALA OFFICE</span>:42&nbsp;|&nbsp;|&nbsp;Waialae Avenue Suite 100&nbsp;|&nbsp;Honolulu. HI 96816&nbsp;| t 808.735.2411&nbsp;| f808.739.4411&nbsp;|&nbsp;<a href="www.listsothebysrealty.com" style="color:#ffffff;text-decoration:none">www.listsothebysrealty.com</a></div>'+
                             '</td>'+
                           '</tr>'+
                           '<tr>'+
-                            '<td align="center" style="font-size: 9px;color: #ffffff; padding: 5px 4px 10px 4px;word-break: break-word;">'+
+                            '<td style="font-size: 9px;color: #ffffff;text-align:center">'+
+                              '<div><span style="color:#FFFF00;">ALA MOANA OFFICE:</span>&nbsp;677 Ala Moana Boulevard, Suite 111&nbsp;|&nbsp;Honolulu, HI 96814&nbsp;|&nbsp;t 808.439.8510&nbsp;|&nbsp;f 808.439.8539</div>'+
+                            '</td>'+
+                          '</tr>'+                          
+                          '<tr>'+
+                            '<td align="center" style="font-size: 9px;color: #ffffff; padding: 10px 4px;word-break: break-word;">'+
                               '<div>Each Office is independently Owned and Operated.the above information was gathered from sources deemed releable but is not guaranted by LIST Sotheby&#39;s International Realty ot its agents. All square footage is approximate and may not match tax office records.</div>'+
                            '</td>'+
                           '</tr>'+

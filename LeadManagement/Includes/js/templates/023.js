@@ -93,7 +93,11 @@ var template = {
       'id': 1,
       'text': me.textRemoveHTMLTags(me.listingData.CommentsLong, "property-description"),
       'type': "property-description"
-     }];
+     },{
+      'id': 2,
+      'text': "",
+       'type': "single-row"
+     },];
     //load each section
     me.template.changeHeaderLayout("0", me, true); 
     me.template.changeAgentLayout("0", me, true, "layout"); 

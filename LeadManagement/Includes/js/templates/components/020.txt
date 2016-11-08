@@ -89,12 +89,7 @@
                                                   <tr>
                                                     <td>
                                                       <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                                                        <tr>
-                                                          <td valign="bottom" style="font-family:FreigTexProBook;font-size:45px;color:#796F6E">
-                                                            <div class="js-new-edit" edit-align="left" data-id="3" type="single-row" style="width:600px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Your view is our command.
-                                                            </div>
-                                                          </td>
-                                                        </tr>
+                                                        {{{content4}}}
                                                       </table>
                                                     </td>
                                                   </tr>
@@ -148,10 +143,14 @@
   <div style="background: rgba(0, 0, 0, 0.5); position: absolute; bottom: 10%; width: 994px;">
     <div style="padding: 40px; color:#FFFFFF;">
       {{#text1}}
-        <div class="js-new-edit" edit-align="left" data-id="{{id}}" type="single-row" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#FFFFFF; font-size:28px; font-family:FreigTexProBook; line-height:20pt;">{{text}}</div>
+        <div class="js-text-container text-container">
+          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#FFFFFF; font-size:28px; font-family:FreigTexProBook; line-height:20pt;">{{text}}</div>
+        </div>      
       {{/text1}}
       {{#text2}}
-        <div class="js-new-edit" edit-align="left" data-id="{{id}}" type="single-row" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#FFFFFF; font-size:55px; font-family:FreigTexProBook; line-height: 55pt;">{{text}}</div>
+        <div class="js-text-container text-container">
+          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#FFFFFF; font-size:55px; font-family:FreigTexProBook; line-height: 55pt;">{{text}}</div>
+        </div>
       {{/text2}}
     </div>
   </div>
@@ -381,6 +380,31 @@
   </tr>
 </script>
 
+<script type="text/mustache-template" id="agent-window" class="js-template-remove">
+  <div class="js-editing-overlay editing-overlay">
+    <div class="edit-box" style="left:calc(50% - {{leftDistance}}px); width: {{windowWidth}}px;">
+      <div class="header">Edit agent</div>
+      <div>
+        <div class="editbox__header">"Showing Agent" text:</div>
+        <div class="editbox__radio">
+          <input type="radio" name="icheck" class="icheck js-hide-showingagent"/>
+          <label>Hide</label>
+          <input type="radio" name="icheck" class="icheck js-show-showingagent"/>
+          <label>Show</label>
+        </div>
+        <div class="editbox__header">Change Agent</div>
+        <div class="editbox__select js-agents-list">
+          <input type="hidden"/>
+        </div>
+      </div>
+      <div class="wrap-btn">
+        <button type="button" class="js-cancel-editing btn btn-default">Cancel</button>
+        <button type="button" class="js-done-editing btn btn-blue">Save</button>
+      </div>
+    </div>
+  </div>
+</script>
+
 <script type="text/mustache-template" id="textlayout1" class="js-template-remove">
   <table border="0" cellpadding="0" cellspacing="0" width="100%" height="1080"> <!-- 1080px: we need to keep the logo at the same level with the text on the left -->
     <tr>
@@ -389,7 +413,9 @@
           {{#text3}}
             <tr>
               <td valign="top" width="100%" style="font-size:16px; font-family:FreigTexProBook; color: #796F6E; text-align:left;">
-                  <div class="js-new-edit" edit-align="center" data-id="{{id}}" type="property-description" words="{{words}}" wpl="{{wordsPerLine}}"></div>
+                <div class="js-text-container text-container">
+                  <div class="js-text-filtered" edit-align="center" data-id="{{id}}" type="{{type}}" words="{{words}}" wpl="{{wordsPerLine}}" style="height:480px;">{{{text}}}</div>
+                </div>
               </td>
             </tr>
           {{/text3}}
@@ -418,22 +444,36 @@
                   </tr>
                   {{#chargesText}}
                     <tr align="left" bgcolor="#958A88">
-                    <td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;">{{chargesText}}</td>
-                    <td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 21px;">{{#charges}}{{charges}}{{/charges}}{{^charges}}-{{/charges}}</td>
+                      <td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;">{{chargesText}}</td>
+                      <td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 21px;">{{#charges}}{{charges}}{{/charges}}{{^charges}}-{{/charges}}</td>
                     </tr>
-                  {{/chargesText}}
+                    <tr align="left" bgcolor="#796F6E">
+                      <td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;">TYPE</td>
+                      <td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 21px;">{{#type}}{{type}}{{/type}}{{^type}}-{{/type}}</td>
+                    </tr>
+                    <tr align="left" bgcolor="#958A88">
+                    <td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;">SQ. FEET</td>
+                    <td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 21px;">{{#surface}}{{surface}}{{/surface}}{{^surface}}-{{/surface}}</td>
+                  </tr>
                   <tr align="left" bgcolor="#796F6E">
-                  <td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;">TYPE</td>
-                  <td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 21px;">{{#type}}{{type}}{{/type}}{{^type}}-{{/type}}</td>
+                    <td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;">AMENITIES</td>
+                    <td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 21px;">{{#amenities}}{{&amenities}}{{/amenities}}{{^amenities}}-{{/amenities}}</td>
+                  </tr>
+                  {{/chargesText}}
+                  {{^chargesText}}
+                  <tr align="left" bgcolor="#958A88">
+                    <td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;">TYPE</td>
+                    <td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 21px;">{{#type}}{{type}}{{/type}}{{^type}}-{{/type}}</td>
+                  </tr>
+                  <tr align="left" bgcolor="#796F6E">
+                    <td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;">SQ. FEET</td>
+                    <td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 21px;">{{#surface}}{{surface}}{{/surface}}{{^surface}}-{{/surface}}</td>
                   </tr>
                   <tr align="left" bgcolor="#958A88">
-                  <td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;">SQ. FEET</td>
-                  <td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 21px;">{{#surface}}{{surface}}{{/surface}}{{^surface}}-{{/surface}}</td>
+                    <td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;">AMENITIES</td>
+                    <td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 21px;">{{#amenities}}{{&amenities}}{{/amenities}}{{^amenities}}-{{/amenities}}</td>
                   </tr>
-                  <tr align="left" bgcolor="#796F6E">
-                  <td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;">AMENITIES</td>
-                  <td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 21px;">{{#amenities}}{{&amenities}}{{/amenities}}{{^amenities}}-{{/amenities}}</td>
-                  </tr>
+                {{/chargesText}}
                 </table>
               </td>
             </tr>
@@ -442,5 +482,17 @@
       </td>
     </tr>
   </table>
+</script>
+
+<script type="text/mustache-template" id="textonepagelayout1" class="js-template-remove">
+  {{#text5}}
+  <tr>
+    <td valign="bottom" style="font-family:FreigTexProBook;font-size:45px;color:#796F6E">
+      <div class="js-text-container text-container">
+        <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="width:600px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{text}}</div>
+      </div>
+    </td>
+  </tr>
+  {{/text5}}
 </script>
 <%={{ }}=%>
