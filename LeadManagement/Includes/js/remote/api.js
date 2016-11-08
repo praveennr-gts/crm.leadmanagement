@@ -24,7 +24,7 @@ define(['config'], function (config) {
 
     api.getChartServiceUrl = function (id, appuser, action) {
         return "https://deckerbullock-charting.crm.gabriels.net/" + id + "?IdAppUser=" + appuser + "&action=" + action;
-        //return "http://localhost:8080/" + id + "?IdAppUser=" + appuser + "&action=" + action;
+        //return "http://localhost:8080/" + id + "?IdAppUser=" + appuser + "&action=" + action + "&env=dev";
     }
     //---------------------------RSVP Events-------------------------------------------
     api.getRSVPEvents = function (formData, callback) {

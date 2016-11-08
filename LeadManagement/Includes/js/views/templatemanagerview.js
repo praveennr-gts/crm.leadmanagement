@@ -95,6 +95,7 @@
                     if (api.getViewCache("idEmailTemplateType") > 20)
                     {
                         $(".js-filter-group").hide();
+                        $(".js-filter-move").hide();
                     }
                     initGroups();
 
