@@ -35,10 +35,6 @@
                             <td><div>Status</div></td>
                             <td><div>{{#Active}}Active{{/Active}}{{^Active}}Inactive{{/Active}}</div></td>
                         </tr>
-                         <tr>
-                            <td><div>Status</div></td>
-                            <td><div>{{#Active}}Active{{/Active}}{{^Active}}Inactive{{/Active}}</div></td>
-                        </tr>
                         <tr>
                             <td><div>Tag</div></td>
                             <td><div>{{Tag}}</div></td>
