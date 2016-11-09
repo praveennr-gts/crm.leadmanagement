@@ -393,8 +393,8 @@
         $("#Accountability").on('click', function () {
             var  getReviewInfo = function getReviewInfo(project) {
                 var review = project.serializeObjectById();
-                review.Rating = review.rating || "0";
-                review.Comments = review.comments || "N/A";
+                review.rating = review.rating || "0";
+                review.comments = review.comments || "N/A";
                 return review;
             };
             var settings = {};
@@ -444,7 +444,7 @@
                         console.log(formData);
                         api.appendAEProjectLog(formData, function (result) {
                             modalComplete(result);
-                            api.appendRecordLookup($.extend({}, formData, { "Title": formData.DisplayAddress }));
+                            api.appendRecordLookup($.extend({}, formData, { "thumbnail": formData.PropertyThumbnail,"title": formData.DisplayAddress }));
                         });
                         
                         }, true);

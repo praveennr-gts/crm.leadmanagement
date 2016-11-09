@@ -595,6 +595,7 @@ define(['config'], function (config) {
         //the form data is being passed from different places and keys are of a different case. 
 
         if (cache["appendRecordLookupId"] == paramsLowercase["idlisting"]) return;
+        console.log(params);
         apiRequest("/ajax/listings.aspx", "AppendRecordLookup", params, function (result) {
             if (result.Status) {
                 cache["appendRecordLookupId"] = paramsLowercase["idlisting"];

@@ -3041,8 +3041,8 @@ namespace Gabriels.CRM.LeadManagement
                             
                             sqlParams.Add(new SqlParameter("IdAccount", this.IdAccount));
                             sqlParams.Add(new SqlParameter("IdAccountGroup", this.IdAccountGroup));
-                            sqlParams.Add(new SqlParameter("IdUser", null));
-                                //TODO: create another property IdAppUser (IdUser ref. to login id of the user) assuming the application user 
+                            sqlParams.Add(new SqlParameter("IdUser", this.IdAppUser));
+                            
 
                             ReportData rd = ReportController.RunReport(Website.IdWebsite, procedure, sqlParams);
                             if (rd.DataRows.Count > 0)
