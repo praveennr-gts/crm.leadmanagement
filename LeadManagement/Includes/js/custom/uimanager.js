@@ -404,6 +404,7 @@
             var category = [{ Key: "PR", Value: "PR" }, { Key: "Listing eBlast", Value: "Listing eBlast" }, { Key: "Listing Brochure", Value: "Listing Brochure" }, {Key:"Facebook", Value:"Facebook"}];//api.getAEProjectType();
             //we should pass what here?
             api.getAEProjectConfig(function (config) {
+                console.log(config);
                 api.getAgents(function (agents) {
                     var modal = UIManager.loadModal('modal-ae-project', { agents: agents, config: config, category: category }, modalDefaults,
                         function (formData, modalComplete) {
@@ -440,14 +441,16 @@
                             isValid = false;
                         }
                         if (!isValid) return;
+                        console.log(formData);
                         api.appendAEProjectLog(formData, function (result) {
                             modalComplete(result);
                             api.appendRecordLookup($.extend({}, formData, { "Title": formData.DisplayAddress }));
                         });
                         
-                    }, true);
-                    modal.find(".uniform").uniform();
-                    if (!modal.loaded) {
+                        }, true);
+
+                    //modal.find(".uniform").uniform();
+                    //if (!modal.loaded) {
 
                         var el = modal.find('#rating-input');
                         el.rating({
@@ -720,7 +723,7 @@
                         });
                         /* End of Add & Delete Contact Fields */
 
-                    }
+                    //}
                     modal.find("#empty-message").empty();
                     modal.find(".js-ad-category").hide();
 

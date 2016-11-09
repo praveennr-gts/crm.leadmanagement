@@ -75,18 +75,24 @@
                         </div>
                         <!--description and time section-->
                         <div class="row">
-                           <div class="col-lg-6">
+                           <div class="col-lg-5">
                                 <div class="form-group">
                                     <label id="js-project-timespent-label" data-prompt-position="topRight">Time Spent: (min)</label>
                                     <input type="text" name="TimeSpent" />
                                 </div>
                             </div>
-                            <div class="col-lg-6">
+                            <div class="col-lg-4">
                                 <div class="form-group">
                                     <label>Value/Cost: ($)</label>
                                     <input type="text" name="ProjectValue" />
                                 </div>
                             </div>
+                            <div class="col-lg-3">
+                                <div class="form-group" style="padding-top:22px;" >                                   
+                                    <div><input type="checkbox" name="IsCharged" value='Y' class="icheck" /> <label class="text-info"> Charged?</label></div>
+                                </div>
+                            </div>
+                           
                         </div>
 
                         <!--listing and new listing section-->

@@ -1389,7 +1389,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                                 Parameters.GetString("IdAgents"),
                                                                                 Parameters.GetString("IdListing"),
                                                                                 Parameters.GetInt("Rating"),
-                                                                                Parameters.GetString("Comments"));
+                                                                                Parameters.GetString("Comments"),
+                                                                                Parameters.Exists("IsCharged")?"Y":"N");
                         return new ProcessActionResult
                         {
                             Status = appended,

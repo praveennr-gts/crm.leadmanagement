@@ -354,7 +354,7 @@ define(['config'], function (config) {
 
     api.getAEProjectConfig = function (callback) {
         if (api.getViewCache("aeproject_config")) {
-            callback(api.getViewCache("ae_project_configs"));
+            callback(api.getViewCache("aeproject_config"));
         }
         else {
             apiRequest("/ajax/stats.aspx", "AEConfiguration", {}, function (response) {

@@ -37,7 +37,8 @@ namespace Gabriels.CRM.LeadManagement
             string IdAgents, 
             string IdListings, 
             int Rating, 
-            string Comments)
+            string Comments,
+            string IsCharged)
         {
             string strSqlProcedureLog = "";
             SqlParameter[] parameters = new SqlParameter[]
@@ -53,7 +54,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdAgents", IdAgents),
                                                 new SqlParameter("@IdListings", IdListings),
                                                 new SqlParameter("@Rating", Rating),
-                                                new SqlParameter("@Comments",Comments)
+                                                new SqlParameter("@Comments",Comments),
+                                                new SqlParameter("@IsCharged",IsCharged)
                                             };
             try
             {
