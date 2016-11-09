@@ -1378,7 +1378,7 @@ namespace Gabriels.CRM.LeadManagement
                     #region AppendAEProjectLog
                     case PageAction.AppendAEProjectLog:
 
-                        bool appended = AEProjectController.AppendAEProjectLog(Parameters.GetInt("IdAEProject"),
+                        bool appended = AEProjectController.AppendAEProjectLog(IdAppUser,Parameters.GetInt("IdAEProject"),
                                                                                 Parameters.GetString("Description"),
                                                                                 Parameters.GetInt("TimeSpent"),
                                                                                 Parameters.GetString("InteractionVia"),

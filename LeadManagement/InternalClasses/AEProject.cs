@@ -26,7 +26,7 @@ namespace Gabriels.CRM.LeadManagement
         }
     }
     public class AEProjectController {
-        public static bool AppendAEProjectLog(int IdAEProject, 
+        public static bool AppendAEProjectLog(int IdAppUser, int IdAEProject, 
             string Description, 
             int TimeSpent, 
             string InteractionVia, 
@@ -43,6 +43,7 @@ namespace Gabriels.CRM.LeadManagement
             string strSqlProcedureLog = "";
             SqlParameter[] parameters = new SqlParameter[]
                                             {
+                                                new SqlParameter("@IdAppUser", IdAppUser),
                                                 new SqlParameter("@IdAEProject", IdAEProject),
                                                 new SqlParameter("@Description", Description),
                                                 new SqlParameter("@TimeSpent", TimeSpent),
