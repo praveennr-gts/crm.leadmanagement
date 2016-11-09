@@ -1063,15 +1063,19 @@
     var counter = 1;
     UIManager.loadModal = function (name, context, defaults, callback, reload) {
 
-        reload = (typeof reload === "undefined") ? false : reload;
-        if (name in modals)
-            if (reload)
+        reload = (typeof reload === "undefined") ? false : reload;        
+        if (name in modals) {           
+            if (reload){
+                modals[name].modal("hide");
                 modals[name].remove();
+            }
             else {
                 var tmp = UIManager.getModal(name, defaults, callback);
                 tmp.loaded = true;
                 return tmp;
             }
+        }
+            
 
         var modalHtml = getTemplateAjax({ template: name, data: context, path: "modals/" });
         var modal = $(modalHtml);
