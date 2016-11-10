@@ -260,8 +260,8 @@
                         function (formData, modalComplete) {
                             var params = $.extend({}, { IdAppUser: idAppUser, Active: user[0].Active, IdPermissionGroup: user[0].IdPermissionGroup }, formData);
 
-                            if (modal.find("#txtPassword").length > 0 && $("#txtPassword").val().length > 0 && $("#txtPassword").val().length < 7) {
-                                $("#txtPassword").validationEngine('showPrompt', '* Min 7 characters', 'load');
+                            if (modal.find("#txtPassword").length > 0 && $("#txtPassword").val().length > 0 && $("#txtPassword").val().length < 4) {
+                                $("#txtPassword").validationEngine('showPrompt', '* Min 4 characters', 'load');
                                 return;
                             }
                             if (formData.submittype == "deactivate") {

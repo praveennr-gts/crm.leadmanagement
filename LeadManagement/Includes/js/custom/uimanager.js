@@ -284,8 +284,8 @@
                     $.extend(result, { isAdmin: result.UserType == "Broker" }, config, { allowGoogleSync: (config.allowGoogleSync && result.UserType != "Broker") }),
                     { password: "", LeadRoutingEnabled: result.LeadRoutingEnabled, IdNotificationPreference: result.IdNotificationPreference },
                     function (formData, modalComplete) {
-                        if ($("#txtPassword").val().length > 0 && $("#txtPassword").val().length < 7) {
-                            $("#txtPassword").validationEngine('showPrompt', '* Min 7 characters', 'load');
+                        if ($("#txtPassword").val().length > 0 && $("#txtPassword").val().length < 4) {
+                            $("#txtPassword").validationEngine('showPrompt', '* Min 4 characters', 'load');
                             return;
                         }
                         api.updateProfile(formData, function (data) {
