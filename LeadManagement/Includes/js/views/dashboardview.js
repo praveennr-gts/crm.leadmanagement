@@ -667,31 +667,33 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                     });
                 },
                 "columns": [
-                    { "data": "Name", "width": "160px" },
-                    { "data": "Description", "width": "260px" },
+                    { "data": "Name", "width": "420px" },                    
                     { "data": "StartDate", "width": "140px" },
                     { "data": "EndDate", "width": "140px" },
                     { "data": "ParticipantLimit", "width": "130px" },
                     { "data": null, "width": "70px" }
                 ],
                 "columnDefs": [
-                    { "orderable": false, "targets": [2, 3, 4, 5] },
-                    { "className": "center", "targets": [4, 5] }
+                    { "orderable": false, "targets": [2, 3, ] },
+                    { "className": "center", "targets": [3,4] }
                 ],
                 "rowCallback": function (nRow, aData) {
-                    $('td:eq(3)', nRow).html((aData.IsAllDay == "Y") ? "All Day" : aData.EndDate);
+                    console.log(aData.Description);
+                    var temp = aData.Description.replace(/\s/g, '');
+                    $('td:eq(0)', nRow).html((temp != "" ? ("<span class='tip' title='" + aData.Description + "'>" + aData.Name + "</span>") : aData.Name));
+                    $('td:eq(2)', nRow).html((aData.IsAllDay == "Y") ? "All Day" : aData.EndDate);
 
                     var confirmed = aData.ConfirmedParticipantCount;
                     if (aData.ParticipantLimit > 0) {
                         confirmed += " out of " + aData.ParticipantLimit;
                     }
-                    $('td:eq(4)', nRow).html(confirmed);
+                    $('td:eq(3)', nRow).html(confirmed);
 
                     var actionHtml = "<button class='tip btn btn-blue btn-rsvp' style= 'width:80px;' title='RSVP' data-id='" + aData.IdRSVPEvent + "'>Confirm</button>";
                     if (aData.IsConfirmed == 'Y') {
                         actionHtml = "<button class='tip btn btn-default' title='RSVP' disabled>Confirmed</button>";
                     }
-                    $('td:eq(5)', nRow).html(actionHtml);
+                    $('td:eq(4)', nRow).html(actionHtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
                 },
                 "footerCallback": function (thead, data, start, end, display) {
