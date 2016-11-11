@@ -6,6 +6,7 @@
     dealManager.editDeal = function (IdDeal, settings, callback) {
 
         var modalCallback = function (formData, modalComplete) {
+            formData["DisplayAddress"] = formData["DisplayAddress"] || formData.address;
             var params = $.extend({ IdDeal: IdDeal }, formData);
             api.updateDeal(params, function (data) {
                 console.log(params);
@@ -37,7 +38,7 @@
     dealManager.addDeal = function (settings, callback) {
 
         var modalCallback = function (formData, modalComplete) {
-
+            formData.DisplayAddress = formData.DisplayAddress || formData.address;
             api.appendRecordLookup($.extend({}, formData, { "Title": formData.DisplayAddress }));
             api.addDeal($.extend({}, formData), function (data) {
                 modalComplete(data);
@@ -61,6 +62,7 @@
         };
         modalDefaults = $.extend({ title: "Add Deal" }, modalDefaults, settings);
         loadModal(settings, modalDefaults, function (formData, modalComplete) {
+
             if (formData["IdListing"]) {
                 modalCallback(formData, modalComplete);
             } else {
@@ -209,9 +211,11 @@
 
             });
 
+
         }
 
         modal.find("#empty-message").empty();
+        modal.find("#empty-message-listings").empty();
         if (settings.source == "listingdetailview") {
             modal.find(".current-listing").hide();
             modal.find(".add-listing").addClass("for-listing").show().find(".col-lg-6").hide();
