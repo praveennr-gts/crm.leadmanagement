@@ -404,7 +404,7 @@
             var category = [{ Key: "PR", Value: "PR" }, { Key: "Listing eBlast", Value: "Listing eBlast" }, { Key: "Listing Brochure", Value: "Listing Brochure" }, {Key:"Facebook", Value:"Facebook"}];//api.getAEProjectType();
             //we should pass what here?
             api.getAEProjectConfig(function (config) {
-                console.log(config);
+                //console.log(config);
                 api.getAgents(function (agents) {
                     var modal = UIManager.loadModal('modal-ae-project', { agents: agents, config: config, category: category }, modalDefaults,
                         function (formData, modalComplete) {
@@ -440,18 +440,41 @@
                             modal.find("#rating-label").validationEngine('showPrompt', 'Not Rated - Please select at least one star.', 'load');
                             isValid = false;
                         }
+                        
+                        if ($("#IdAgent").val()  == "") {
+                            modal.find("#agent").validationEngine('showPrompt', 'Please select agent', 'load');
+                            isValid = false;
+                        }
+                        
                         if (!isValid) return;
-                        console.log(formData);
+                        //console.log(formData);
                         api.appendAEProjectLog(formData, function (result) {
                             modalComplete(result);
-                            api.appendRecordLookup($.extend({}, formData, { "thumbnail": formData.PropertyThumbnail,"title": formData.DisplayAddress }));
+                            if (!formData["IdListing"] || formData["IdListing"] == "") {
+                                api.getUserDetail(function (user) {
+                                    var parts = [];
+                                    parts.push(user.IdWebsite);
+                                    parts.push("l");
+                                    parts.push("manual");
+                                    if(formData["MLSId"] && formData["MLSId"] !="")
+                                        parts.push(formData["MLSId"]);
+                                    parts.push((new Date()).valueOf());
+                                    formData["IdListing"] = parts.join("-");
+                                    api.appendRecordLookup($.extend({}, formData, { "thumbnail": formData.PropertyThumbnail, "title": formData.DisplayAddress }));
+                                });
+                                
+                            }else{
+                                api.appendRecordLookup($.extend({}, formData, { "thumbnail": formData.PropertyThumbnail,"title": formData.DisplayAddress }));
+                            }
+                            
                         });
                         
                         }, true);
 
                     //modal.find(".uniform").uniform();
                     //if (!modal.loaded) {
-
+                    $("#IdAgent").select2("val", "");
+                    
                         var el = modal.find('#rating-input');
                         el.rating({
                             min: 0,
@@ -569,7 +592,7 @@
                                     var listing = api.getViewCache("listingLookup").filter(function (l) {
                                         return l.IdListing == ui.item.id;
                                     })[0];
-                                    console.log(listing);                                    
+                                    //console.log(listing);                                    
                                     modal.find("select[name=Channel]").removeAttr('disabled');
                                     modal.find("input[name=IdListing]").removeAttr('disabled');
                                     modal.find("input[name=DisplayAddress]").removeAttr('disabled');
