@@ -51,8 +51,9 @@
                         <div class="row">
                             <div class="col-lg-6">
                                 <div class="form-group">
-                                    <label>Agent:</label>
-                                    <select class="chzn-select" name="IdAgents">
+                                    <label id="agent">Agent:</label>
+                                    <select class="chzn-select" name="IdAgents"  id="IdAgent" >
+                                        <option value="">--Select Agent--</option>
                                         {{#agents}}
                                         <option value="{{Key}}">
                                             {{Value}}
@@ -146,13 +147,13 @@
                             <div class="col-lg-6">
                                 <div class="form-group">
                                     <label>Listing Price: ($)</label>
-                                    <input type="text" name="ListingPrice" class="validate[required] formatMoney" data-prompt-position="topLeft" />
+                                    <input type="text" name="ListingPrice"  data-prompt-position="topLeft" />
                                 </div>
                             </div>
                             <div class="col-lg-6">
                                 <div class="form-group">
                                     <label>MLS ID:</label>
-                                    <input type="text" name="MLSId" class="validate[required]" data-prompt-position="topLeft" />
+                                    <input type="text" name="MLSId"  />
                                 </div>
                             </div>
                         </div>

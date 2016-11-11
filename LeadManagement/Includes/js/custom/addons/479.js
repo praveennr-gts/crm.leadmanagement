@@ -78,13 +78,14 @@
     };
     //END TEMPLATE DETAILS
     //DASHBOARD
-    dashboardview.init = function () {
+    dashboardview.init = function (callback) {
         $("#tagsummary [data-toggle=crm-buttons]").data("action", getTagCount);
 
         $("body").on("click", ".tagcontact", function (e) {
             var tag = $(e.currentTarget).closest("li").data("tag");
             UIManager.navigateTo("contactmanager", { tag: tag });
         });
+        if (callback) callback();
     };
 
     dashboardview.loadTab = function (tab) {

@@ -271,9 +271,7 @@
 								<th>
 									<div>Name</div>
 								</th>
-								<th>
-									<div>Description</div>
-								</th>
+								
 								<th>
 									<div>Start</div>
 								</th>

@@ -19,7 +19,9 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             }
         },
         dashboardview: {
-            init: function () {
+            init: function (callback) {
+                if (callback)
+                    callback();
             },
             loadTab: function (tab) {
             },

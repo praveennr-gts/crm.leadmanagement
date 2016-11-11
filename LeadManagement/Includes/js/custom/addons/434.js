@@ -119,7 +119,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
         });
 
     };
-    dashboardview.init = function () {
+    dashboardview.init = function (callback) {
         initWidgets($("#widgets"));
 
         api.getTeams(function (response) {
@@ -173,7 +173,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
         });
 
         $("#activitysummary [data-toggle=crm-buttons]").data("action", getActivityChart);
-
+        if(callback) callback();
     };
 
     dashboardview.loadTab = function (tab) {

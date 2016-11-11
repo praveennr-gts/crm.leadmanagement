@@ -47,25 +47,24 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                 $el.html(UIManager.getTemplate({ template: "dashboard", data: options }));
 
                 getUpcomingEvents();
-                getLeadMessage();
-                loadTab();
+                getLeadMessage();               
                 api.getViewCache("addon").getFollowUps(); //gts users
-
-                api.getViewCache("addon").init();
+                api.getViewCache("addon").init(loadTab);
                 getNewListings();
                 getRsvpEvents();
                 UIManager.formatView(view);
 
-                $("#leadsummary [data-toggle=crm-buttons]").data("action", getCountChart);
+               
 
                 $("body").on('click', '[data-toggle=crm-buttons]', function (e) {
                     var $btn = $(e.target);
                     var $btngroup = $(e.currentTarget);
+                    
                     var name;
 
                     if (!$btn.hasClass('btn')) $btn = $btn.closest('.btn');
                     name = $btn.find("input[type=radio]").attr("name");
-
+                   
                     if ($btn.hasClass("active")) return false;
                     else {
                         $btngroup.find("input[type=radio]").prop("checked", false);
@@ -77,6 +76,8 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                     }
                 });
             });
+           
+            $("body").on('click', "#dashboardTabs li > a", loadTab);
             var loadEvents = $.proxy(this.loadEvents, this);
             $("body").on('click', ".btn-rsvp", function (e) {
                 var btn = $(e.currentTarget);
@@ -143,7 +144,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
             "click .leadstatus": "navigateToLead",
             "click #btnMore": "getLeadMessage",
             "click #btnViewCalendar": "navigateToCalendar",
-            "click #dashboardTabs li > a": "loadTab",
+            //"click #dashboardTabs li > a": "loadTab",
             "click .events": "loadEvents",
             "click #btnCompleted": "completeEvent",
             "click .btn-rsvp": "acknowledgeRsvpEvent",
@@ -214,13 +215,11 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
         loadTab: function (e) {
             //TODO: change the logic the click happens before the class is changed...
             var tab = (e) ? $(e.currentTarget).attr("href") : $("#dashboardTabs li.active > a").attr("href");
-
-            api.getViewCache("addon").loadTab(tab);
-
+            api.getViewCache("addon").loadTab(tab);           
             if (tab == "#leadsummary") {
+                $("#leadsummary [data-toggle=crm-buttons]").data("action", this.getCountChart);
                 this.getLeadStatusCount();
-                this.getCountChart();
-            }
+                this.getCountChart();            }
         },
 
         loadEvents: function (e) {
@@ -678,7 +677,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                     { "className": "center", "targets": [3,4] }
                 ],
                 "rowCallback": function (nRow, aData) {
-                    console.log(aData.Description);
+                    
                     var temp = aData.Description.replace(/\s/g, '');
                     $('td:eq(0)', nRow).html((temp != "" ? ("<span class='tip' title='" + aData.Description + "'>" + aData.Name + "</span>") : aData.Name));
                     $('td:eq(2)', nRow).html((aData.IsAllDay == "Y") ? "All Day" : aData.EndDate);
@@ -700,8 +699,8 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                     $("#lbl_count").html(display.length);
                 }
             });
-
-            oTable.column(5).visible((api.getUserType() == "Agent"));
+            
+            oTable.column(4).visible((api.getUserType() == "Agent"));
 
         },
         getNewListings: function () {

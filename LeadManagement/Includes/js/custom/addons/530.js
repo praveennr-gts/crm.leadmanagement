@@ -1,10 +1,10 @@
 ﻿define(["config", "api", "uimanager"], function (config, api, UIManager) {
     var dashboardview = {};
 
-    dashboardview.init = function () {
+    dashboardview.init = function (callback) {
         initWidgets($("#widgets"));
     };
-    function initWidgets(parentContainer) {
+    function initWidgets(parentContainer, callback) {
         var id = parentContainer.data("idwidgettemplate");
 
         console.log(id);
@@ -47,7 +47,7 @@
                 console.log({ bannerLeft: bannerLeft, bannerCenter: bannerCenter, bannerRight: bannerRight });
 
                 parentContainer.html(UIManager.getTemplate({ path: "renderwidget/", template: id, data: { widgetConfig: { bannerLeft: bannerLeft, bannerCenter: bannerCenter, bannerRight: bannerRight}} })).carousel({ interval: false });
-
+                if (callback) callback();
             }
         });
     };

@@ -42,8 +42,8 @@
         return true;
     };
 
-    dashboardview.init = function () {
-        initWidgets($("#widgets"));
+    dashboardview.init = function (callback) {
+        initWidgets($("#widgets"), callback);
     };
     function initWidgets(parentContainer) {
         var id = parentContainer.data("idwidgettemplate");
@@ -88,7 +88,7 @@
                 console.log({ bannerLeft: bannerLeft, bannerCenter: bannerCenter, bannerRight: bannerRight });
 
                 parentContainer.html(UIManager.getTemplate({ path: "renderwidget/", template: id, data: { widgetConfig: { bannerLeft: bannerLeft, bannerCenter: bannerCenter, bannerRight: bannerRight}} })).carousel({ interval: 1000 * 3 });
-
+                if (callback) callback();
             }
         });
     };

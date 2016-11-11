@@ -10,8 +10,9 @@
     pocketlistingmanagerview.enableMarketingButton = function () {
         $(".btn-listing-marketing").hide();
     };
-    dashboardview.init = function () {
-        initWidgets($("#widgets"));
+    dashboardview.init = function (callback) {
+        initWidgets($("#widgets"), callback);
+
     };
     
     listingdetailview.showUserNameAndPassword = function () {
@@ -34,7 +35,7 @@
             return ele.IdListingAgent == api.getIdUser();
         });
     };
-    function initWidgets(parentContainer) {
+    function initWidgets(parentContainer, callback) {
         var id = parentContainer.data("idwidgettemplate");
         api.getCustomWidgetConfigurationById({ idcustomwidgettemplate: id }, function (result) {
             if (result.Status) {
@@ -76,7 +77,8 @@
 
                 var widgetConfigData = { companyMessage: companyMessage, bannerCenter: bannerCenter, bannerRight: bannerRight, tabs: tabs.tabs };
                 console.log(widgetConfigData);
-                parentContainer.html(UIManager.getTemplate({ path: "renderwidget/", template: id, data: { widgetConfig: widgetConfigData} })).carousel({ interval: false });
+                parentContainer.html(UIManager.getTemplate({ path: "renderwidget/", template: id, data: { widgetConfig: widgetConfigData } })).carousel({ interval: false });
+                callback();
             }
         });
     };

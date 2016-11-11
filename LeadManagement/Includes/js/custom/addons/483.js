@@ -2,7 +2,7 @@
     var dashboardview = {};
 
     //DASHBOARD
-    dashboardview.init = function () {
+    dashboardview.init = function (callback) {
         $("body").on("click", ".btn-floor-duty", function (e) {
             var buttonContainer = $(e.currentTarget).closest(".row");
             api.requestFloorDuty({}, function (response) {
@@ -13,6 +13,7 @@
                 UIManager.promptResult(response, "Request Floor Duty");
             });
         });
+        if (callback) callback();
     };
 
     dashboardview.loadTab = function (tab) {

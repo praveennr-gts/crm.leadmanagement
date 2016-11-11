@@ -126,7 +126,7 @@
                 if ($(e.currentTarget).hasClass("tab")) {
                     //get content of the current tab
                     ele = $(".tab-pane.active");
-                    dataid = $(".tab-pane.active").attr("id");
+                    dataid = $(".tab-pane.active").attr("data-id");
                 } else if ($(e.currentTarget).hasClass("message")) {
                     //get content of the company message
                     ele = $(".htmlcontainer");
@@ -177,7 +177,6 @@
 
                 $("#widgetConfig").find(".html").each(function () {
                     var section = $.extend({}, htmlSection[0], $(this).serializeObjectById());
-                    console.log(section);
                     configs.push(section);
                 });
 
@@ -272,12 +271,14 @@
                         }
                     });
 
+                                           
                     var settings = $.extend({}, defaultConfig, widgetConfig);
 
 
 
                     var form = $("#widgetConfig");
                     $.each(settings, function (ind, section) {
+
                         var template = "#tpl_" + section.type;
                         form.append(Mustache.render($(template).html(), section)).find(".uniform").uniform();
 
