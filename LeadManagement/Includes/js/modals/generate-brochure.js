@@ -100,6 +100,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
             agentDataCustom: '',
             agentOptions : '',
             agentScheme: [],
+            loadStepTwo: false,
             cachedImages: '', //similar to multipleEdits; this stores all type of text (it's not limited only to property description); structure [{id: 0, data: "data"},{id: 1, data: "data"}]
             contentBuiltSections : '',
             contentBuildLast: '',
@@ -172,9 +173,14 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
         //remove current state 
         if (index != undefined && index != me.Step.currentStep) {
             $(item[me.Step.currentStep]).removeClass("current");
+            if ((index == 1 && me.Step.currentStep == 2) || me.templateSelectionHappened) { 
+                me.loadStepTwo = true; 
+            } else {
+                me.loadStepTwo = false; 
+            };
             me.Step.currentStep = index;
             me.changeStep();
-        }
+        };
 
         //add current state 
         $(item[me.Step.currentStep]).addClass("current");
@@ -236,6 +242,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
         el.on('click', function (event) { 
             me.contentBuiltSections = new Object();
             me.currentTemplateId = event.currentTarget.id;
+            me.templateSelectionHappened = false;
 
             /*  example id == 234   2-- represents the document type, in this case newsletter
             -34 represents the newsletter #34 */
@@ -318,6 +325,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
                
                 p.removeClass('active'); //hide loader overlay
                 if (me.edit) {
+                    me.templateSelectionHappened = false;
                     me.selectStep(1); //jump to step 2
                     me.rotatePage(false);
                 } else {
@@ -508,20 +516,24 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
         var me = this,
             suboption = $(".js-document-suboption");
 
-        //remove additional html created for step 3
-        $(".js-remove-main").remove();
+        me.templateSelectionHappened = true;
 
-        //remove previously navigation created for templates with multiple pages
-        $(".js-arrow-navigation").remove();
+        if (!me.loadStepTwo){
+            //remove additional html created for step 3
+            $(".js-remove-main").remove();
 
-        //enable next step
-        setTimeout(function () {
-            me.StepTwo.enableNext = true;
-        }, 1000);
+            //remove previously navigation created for templates with multiple pages
+            $(".js-arrow-navigation").remove();
 
-        if (!me.navigationCreated) {
-            me.generateLayoutOptions();
-            me.navigationCreated = true;
+            //enable next step
+            setTimeout(function () {
+                me.StepTwo.enableNext = true;
+            }, 1000);
+
+            if (!me.navigationCreated) {
+                me.generateLayoutOptions();
+                me.navigationCreated = true;
+            };
         };
 
         var el = me.menuOptions = $(".js-document-option:visible");
@@ -529,216 +541,217 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
         me.modifySource($(el[0]), el, "active");
         me.modifyTarget($(".js-document-suboption"), "active", 0);
 
-        //bind to events
-        el.on('click', function () {
-            me.modifySource($(this), me.menuOptions, "active");
-            me.modifyTarget($(".js-document-suboption"), "active", me.menuOptions.index($(this)));
-        });
-
-        //change layout of each configurable option
-        me.modal.find(".js-activate-suboption").on('click', function () {
-            if ($(this).attr('available') != 'false'){
-                var layout  = $(this).attr('layout'),
-                    element = $(this).attr('element'),
-                    action  = $(this).attr('action'),
-                    suboptionActive = $(".js-document-suboption[active='true']");
-                if (action != undefined) {
-                    me.modifySource($(this), suboptionActive.find($('.js-activate-suboption[action="'+action+'"]')), "active");
-                } else {
-                    me.modifySource($(this), suboptionActive.find($(".js-activate-suboption")), "active");
-                };
-                
-                //each section can use custom layouts defined in each template
-                var documentType = me.StepOne.selectedDocumentType;
-                if (Math.floor(me.template.version) == 2) { 
-                    switch (element) {
-                        case "header": 
-                            me.template.changeHeaderLayout(layout, me);
-                        break;
-                        case "image":  
-                            me.template.changeImageLayout(layout, me);
-                        break;
-                        case "text":   
-                            me.template.changeTextLayout(layout, me);
-                        break;
-                        case "agent":  
-                            me.template.changeAgentLayout(layout, me, false, action);
-                        break;
-                        case "footer": 
-                            me.template.changeFooterLayout(layout, me);
-                        break;
-                        case "theme":  
-                            me.changeThemeLayout(layout);
-                        break;
-                        case "page":   
-                            me.removeFloorplan(layout);
-                        break;
-                    } 
-                } else { //TODO:rdumitrescu remove after all templates are updated to v2.0
-                    switch (element) {
-                        case "header": 
-                            me.template.changeHeaderLayout != undefined ? me.template.changeHeaderLayout(layout, documentType, me) : me.changeHeaderLayout(layout, documentType);
-                        break;
-                        case "image": 
-                            me.template.changeImageLayout != undefined ? me.template.changeImageLayout(layout, documentType, me) : me.changeImageLayout(layout, documentType);
-                        break;
-                        case "text": 
-                            me.template.changeTextLayout != undefined ? me.template.changeTextLayout(layout, documentType, me) : me.changeTextLayout(layout, documentType);
-                        break;
-                        case "agent": 
-                            me.template.changeAgentLayout != undefined ? me.template.changeAgentLayout(layout, documentType, me, false, action) : me.changeAgentLayout(layout, documentType);
-                        break;
-                        case "footer": 
-                            me.template.changeFooterLayout != undefined ? me.template.changeFooterLayout(layout, documentType, me) : me.changeFooterLayout(layout, documentType);
-                        break;
-                        case "theme": 
-                            me.template.changeThemeLayout != undefined ? me.template.changeThemeLayout(layout, me) : me.changeThemeLayout(layout);
-                        break;
-                        case "page": 
-                            me.removeFloorplan(layout);
-                        break;
-                    } 
-                }
-
-                me.calculateScale();
-                me.updateMenuSettings(element, layout, action);
-                //wrap template
-                me.wrap($(".js-main-table:visible")[0], false);
-            }
-        });
-
-        $(".js-agent-change").on('click', function () {
-
-            //select the desired agent information 
-            var n = $(".js-agent-change").length;
-            var agentData;
-            if (n == 2) {
-                agentData = ($(this).attr("layout") == 0) ? me.agentDataCustom[0] : me.agentData;
-            } else if (n == 3) {
-                switch (parseInt($(this).attr("layout"))) {
-                    case 0:
-                        agentData = me.agentDataCustom[0];
-                        break;
-                    case 1:
-                        agentData = me.agentDataCustom[1];
-                        break;
-                    case 2:
-                        agentData = me.agentData;
-                        break;
-                }
-            };
-
-            //add agent information
-            if (me.template.addAgentData != undefined && me.agentDataCustom[0] != '') {
-                me.template.addAgentData(me, $(this).attr("layout"));
-            } else {
-                me.addAgentData(agentData);
-            };
-
-            me.modifySource($(this), $(".js-agent-change"), "active");
-            $(".js-edit-text[data-type='agent']").append(me.editTextButton).on('click', function (event) {
-                me.textEditor(event);
+        if (!me.loadStepTwo){
+            //bind to events
+            el.on('click', function () {
+                me.modifySource($(this), me.menuOptions, "active");
+                me.modifyTarget($(".js-document-suboption"), "active", me.menuOptions.index($(this)));
             });
-        });
 
-        $(".js-agent-content").on('click', function () {
-            var layout = $(this).attr("layout");
-            var main = $(".js-main-table:visible");
-            var name = $(".js-agent-name");
-            var photo = main.find(".js-agent-photo");
-            var title = main.find(".js-agent-title");
-            var email = main.find(".js-agent-email");
-            var phone = main.find(".js-agent-phoneM");
-            var cell = main.find(".js-agent-phoneO");
-            var url = main.find(".js-website")
+            //change layout of each configurable option
+            me.modal.find(".js-activate-suboption").on('click', function () {
+                if ($(this).attr('available') != 'false'){
+                    var layout  = $(this).attr('layout'),
+                        element = $(this).attr('element'),
+                        action  = $(this).attr('action'),
+                        suboptionActive = $(".js-document-suboption[active='true']");
+                    if (action != undefined) {
+                        me.modifySource($(this), suboptionActive.find($('.js-activate-suboption[action="'+action+'"]')), "active");
+                    } else {
+                        me.modifySource($(this), suboptionActive.find($(".js-activate-suboption")), "active");
+                    };
+                    
+                    //each section can use custom layouts defined in each template
+                    var documentType = me.StepOne.selectedDocumentType;
+                    if (Math.floor(me.template.version) == 2) { 
+                        switch (element) {
+                            case "header": 
+                                me.template.changeHeaderLayout(layout, me);
+                            break;
+                            case "image":  
+                                me.template.changeImageLayout(layout, me);
+                            break;
+                            case "text":   
+                                me.template.changeTextLayout(layout, me);
+                            break;
+                            case "agent":  
+                                me.template.changeAgentLayout(layout, me, false, action);
+                            break;
+                            case "footer": 
+                                me.template.changeFooterLayout(layout, me);
+                            break;
+                            case "theme":  
+                                me.changeThemeLayout(layout);
+                            break;
+                            case "page":   
+                                me.removeFloorplan(layout);
+                            break;
+                        } 
+                    } else { //TODO:rdumitrescu remove after all templates are updated to v2.0
+                        switch (element) {
+                            case "header": 
+                                me.template.changeHeaderLayout != undefined ? me.template.changeHeaderLayout(layout, documentType, me) : me.changeHeaderLayout(layout, documentType);
+                            break;
+                            case "image": 
+                                me.template.changeImageLayout != undefined ? me.template.changeImageLayout(layout, documentType, me) : me.changeImageLayout(layout, documentType);
+                            break;
+                            case "text": 
+                                me.template.changeTextLayout != undefined ? me.template.changeTextLayout(layout, documentType, me) : me.changeTextLayout(layout, documentType);
+                            break;
+                            case "agent": 
+                                me.template.changeAgentLayout != undefined ? me.template.changeAgentLayout(layout, documentType, me, false, action) : me.changeAgentLayout(layout, documentType);
+                            break;
+                            case "footer": 
+                                me.template.changeFooterLayout != undefined ? me.template.changeFooterLayout(layout, documentType, me) : me.changeFooterLayout(layout, documentType);
+                            break;
+                            case "theme": 
+                                me.template.changeThemeLayout != undefined ? me.template.changeThemeLayout(layout, me) : me.changeThemeLayout(layout);
+                            break;
+                            case "page": 
+                                me.removeFloorplan(layout);
+                            break;
+                        } 
+                    }
 
-            switch (layout) {
-                case "0":
-               if (me.currentTemplateId == "200" || me.currentTemplateId == "201" || me.currentTemplateId == "202" || me.currentTemplateId == "203" || me.currentTemplateId == "204" || me.currentTemplateId == "205" || me.currentTemplateId == "001" || me.currentTemplateId == "006" || me.currentTemplateId == "008" ||  me.currentTemplateId == "220" ){ 
-                    name.show().css('font-weight','bold');
-                    name.show().css('color','#666');
-                    photo.show().removeClass("js-hidden-empty");
-                    cell.hide().addClass("js-hidden-empty");
+                    me.calculateScale();
+                    me.updateMenuSettings(element, layout, action);
+                    //wrap template
+                    me.wrap($(".js-main-table:visible")[0], false);
                 }
-                    break;
-                case "1":
-                 if (me.currentTemplateId== "200" || me.currentTemplateId == "201" || me.currentTemplateId == "202" || me.currentTemplateId== "203" || me.currentTemplateId == "204" || me.currentTemplateId == "205" || me.currentTemplateId == "001" || me.currentTemplateId == "006" || me.currentTemplateId == "008" ||  me.currentTemplateId == "220"){ 
-                    name.show().css('font-weight','bold');
-                    name.show().css('color','#001F50');
-                    photo.hide().addClass("js-hidden-empty");
-                    cell.show().removeClass("js-hidden-empty");                    
-                }
-                break;
-            };
+            });
 
-            me.modifySource($(this), $(".js-agent-content"), "active");
-        });
+            $(".js-agent-change").on('click', function () {
 
-        me.imageID();
+                //select the desired agent information 
+                var n = $(".js-agent-change").length;
+                var agentData;
+                if (n == 2) {
+                    agentData = ($(this).attr("layout") == 0) ? me.agentDataCustom[0] : me.agentData;
+                } else if (n == 3) {
+                    switch (parseInt($(this).attr("layout"))) {
+                        case 0:
+                            agentData = me.agentDataCustom[0];
+                            break;
+                        case 1:
+                            agentData = me.agentDataCustom[1];
+                            break;
+                        case 2:
+                            agentData = me.agentData;
+                            break;
+                    }
+                };
 
-        //show the drop area for the selected document type
-        switch (me.StepOne.selectedDocumentType) {
-            case "0":
-                me.modal.find('.js-preview-area[type="newsletter"]').removeAttr('active');
-                me.modal.find('.js-preview-area[type="flyer"]').attr('active', true);
-                break;
-            case "2":
-                me.modal.find('.js-preview-area[type="flyer"]').removeAttr('active');
-                me.modal.find('.js-preview-area[type="newsletter"]').attr('active', true);
-                break;
-        }
+                //add agent information
+                if (me.template.addAgentData != undefined && me.agentDataCustom[0] != '') {
+                    me.template.addAgentData(me, $(this).attr("layout"));
+                } else {
+                    me.addAgentData(agentData);
+                };
 
-        //add data to the template 
-        if (!me.StepTwo.visited) {
-            var el = me.modal.find(".js-html-template");
-            var x = (me.template.documenttype == "flyer") ? 0 : 1, html;
-            //create html structure
-            if(me.edit){
-                var obj = $.parseHTML(me.editData.DocumentContent).filter(function(o){
-                    if ($(o).hasClass("js-main-container")) 
-                        return o
+                me.modifySource($(this), $(".js-agent-change"), "active");
+                $(".js-edit-text[data-type='agent']").append(me.editTextButton).on('click', function (event) {
+                    me.textEditor(event);
                 });
-                html = '<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF"><tr><td>' + obj[0].outerHTML + '</td></tr></table>';
-            } else {
-                //new type represents V2 of the generate brochure - loading content with the help of mustache templates
-                html = (Math.floor(me.template.version) == 2) ? me.new_addData() : me.template.html;
+            });
+
+            $(".js-agent-content").on('click', function () {
+                var layout = $(this).attr("layout");
+                var main = $(".js-main-table:visible");
+                var name = $(".js-agent-name");
+                var photo = main.find(".js-agent-photo");
+                var title = main.find(".js-agent-title");
+                var email = main.find(".js-agent-email");
+                var phone = main.find(".js-agent-phoneM");
+                var cell = main.find(".js-agent-phoneO");
+                var url = main.find(".js-website")
+
+                switch (layout) {
+                    case "0":
+                   if (me.currentTemplateId == "200" || me.currentTemplateId == "201" || me.currentTemplateId == "202" || me.currentTemplateId == "203" || me.currentTemplateId == "204" || me.currentTemplateId == "205" || me.currentTemplateId == "001" || me.currentTemplateId == "006" || me.currentTemplateId == "008" ||  me.currentTemplateId == "220" ){ 
+                        name.show().css('font-weight','bold');
+                        name.show().css('color','#666');
+                        photo.show().removeClass("js-hidden-empty");
+                        cell.hide().addClass("js-hidden-empty");
+                    }
+                        break;
+                    case "1":
+                     if (me.currentTemplateId== "200" || me.currentTemplateId == "201" || me.currentTemplateId == "202" || me.currentTemplateId== "203" || me.currentTemplateId == "204" || me.currentTemplateId == "205" || me.currentTemplateId == "001" || me.currentTemplateId == "006" || me.currentTemplateId == "008" ||  me.currentTemplateId == "220"){ 
+                        name.show().css('font-weight','bold');
+                        name.show().css('color','#001F50');
+                        photo.hide().addClass("js-hidden-empty");
+                        cell.show().removeClass("js-hidden-empty");                    
+                    }
+                    break;
+                };
+
+                me.modifySource($(this), $(".js-agent-content"), "active");
+            });
+
+            me.imageID();
+
+            //show the drop area for the selected document type
+            switch (me.StepOne.selectedDocumentType) {
+                case "0":
+                    me.modal.find('.js-preview-area[type="newsletter"]').removeAttr('active');
+                    me.modal.find('.js-preview-area[type="flyer"]').attr('active', true);
+                    break;
+                case "2":
+                    me.modal.find('.js-preview-area[type="flyer"]').removeAttr('active');
+                    me.modal.find('.js-preview-area[type="newsletter"]').attr('active', true);
+                    break;
             }
-            // load custom fonts, if any available; add html structure
-            $(el[x]).empty().append('<style>' + me.font(me.template.fonts) + '</style>' + html);
-            //if the data needs to be handled in a different way call the addData method from the current template file
-            var data = (me.agentDataCustom != '') ? me.agentDataCustom[0] : me.agentData;
-            //add data for old type of templates
-            if(!me.edit && Math.floor(me.template.version) != 2){ me.template.addData != undefined ? me.template.addData(me, data) : me.addData()};
-            //we need to store each editable text and limit it before we start editing 
-            if (Math.floor(me.template.version) == 2 || me.template.version == 1.2) {
-                me.newTextEditor(me.modal.find(".js-main-table:visible .js-new-edit"));
+
+            //add data to the template 
+            if (!me.StepTwo.visited) {
+                var el = me.modal.find(".js-html-template");
+                var x = (me.template.documenttype == "flyer") ? 0 : 1, html;
+                //create html structure
+                if(me.edit){
+                    var obj = $.parseHTML(me.editData.DocumentContent).filter(function(o){
+                        if ($(o).hasClass("js-main-container")) 
+                            return o
+                    });
+                    html = '<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF"><tr><td>' + obj[0].outerHTML + '</td></tr></table>';
+                } else {
+                    //new type represents V2 of the generate brochure - loading content with the help of mustache templates
+                    html = (Math.floor(me.template.version) == 2) ? me.new_addData() : me.template.html;
+                }
+                // load custom fonts, if any available; add html structure
+                $(el[x]).empty().append('<style>' + me.font(me.template.fonts) + '</style>' + html);
+                //if the data needs to be handled in a different way call the addData method from the current template file
+                var data = (me.agentDataCustom != '') ? me.agentDataCustom[0] : me.agentData;
+                //add data for old type of templates
+                if(!me.edit && Math.floor(me.template.version) != 2){ me.template.addData != undefined ? me.template.addData(me, data) : me.addData()};
+                //we need to store each editable text and limit it before we start editing 
+                if (Math.floor(me.template.version) == 2 || me.template.version == 1.2) {
+                    me.newTextEditor(me.modal.find(".js-main-table:visible .js-new-edit"));
+                };
+                me.StepTwo.visited = true;
+
+                if (me.edit) {
+                    me.modal.find(".js-next-step").on('click', function () { if (me.StepTwo.enableNext == true && me.Step.currentStep == 1) me.triggerMenuClick(2)});
+                    me.bindNextButtonEvent();
+                    me.bindActionButtonEvent();
+                }
             };
-            me.StepTwo.visited = true;
 
-            if (me.edit) {
-                me.modal.find(".js-next-step").on('click', function () { if (me.StepTwo.enableNext == true && me.Step.currentStep == 1) me.triggerMenuClick(2)});
-                me.bindNextButtonEvent();
-                me.bindActionButtonEvent();
-            }
+            me.bindEditButtonEvent();
+            if(Math.floor(me.template.version) == 2){
+                me.editAgentEditor();
+            };
+            me.addEditingAreas();
+            me.documentPagination();
+            me.calculateScale();
+            me.wrap($(".js-main-table:visible")[0], false); //wrap template
+            me.bindDropEvents();
+            me.showRotateButton();
+
+            //override default theme for certain website ids
+            if (me.overrideTheme) me.useSpecificTheme(me.agentData.IdWebsite);
+            //we use this to generate item description for order print
+            me.itemDescription = me.modal.find(".js-select-type[active=true]").text().replace(/\s+/g, ' ').trim();
+            me.waitFontToLoad();
         };
-
-        me.bindEditButtonEvent();
-        if(Math.floor(me.template.version) == 2){
-            me.editAgentEditor();
-        };
-        me.addRemoveEditButtons();
-        me.addRemoveAgentEditButtons();
-        me.documentPagination();
-        me.calculateScale();
-        me.wrap($(".js-main-table:visible")[0], false); //wrap template
-        me.bindDropEvents();
-        me.showRotateButton();
-
-        //override default theme for certain website ids
-        if (me.overrideTheme) me.useSpecificTheme(me.agentData.IdWebsite);
-        //we use this to generate item description for order print
-        me.itemDescription = me.modal.find(".js-select-type[active=true]").text().replace(/\s+/g, ' ').trim();
-        me.waitFontToLoad();
     };
 
     generateBrochure.waitFontToLoad = function(){
@@ -1008,28 +1021,17 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
         });
     };
 
-    generateBrochure.addRemoveEditButtons = function () {
-        var me = this,
-            textEditingArea = me.modal.find(".js-button-edit"),
-            textOverlay = me.modal.find(".js-text-overlay");
-
-        if (me.Step.currentStep == 1 && textEditingArea.length == 0){
-            me.modal.find(".js-edit-text:visible").append(me.editTextButton);
-        } else {
-            textEditingArea.remove();
-        };
-        //new
-        if (me.Step.currentStep == 1 && textOverlay.length == 0){
-            me.modal.find(".js-text-container:visible").append(me.edittextOverlay);
-        } else {
-            textOverlay.remove();
-        };
-    };
-
-    generateBrochure.addRemoveAgentEditButtons = function () {
+    generateBrochure.addEditingAreas = function () {
         var me = this;
+
+        if (me.modal.find(".js-button-edit").length == 0){
+            me.modal.find(".js-edit-text:visible").append(me.editTextButton);
+        } 
+        //new v2.0 and up
+        if (me.modal.find(".js-text-overlay").length == 0){
+            me.modal.find(".js-text-container:visible").append(me.edittextOverlay);
+        };
         me.addAgentEditButtons();
-        me.removeAgentEditButtons();
     };
 
     generateBrochure.addAgentEditButtons = function () {
@@ -1812,29 +1814,24 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
 
     generateBrochure.initializeStepThree = function (documentType) {
         var me = this,
-            htmlSource = me.modal.find($(".js-preview-area")[documentType]),
             step = me.modal.find(".js-step-three"),
             target = me.modal.find(".js-preview-three"),
-            source = '<div class="js-size-wrapper js-remove-main size-wrapper">' + me.modal.find(".js-main-table:visible").parent().clone().html() + '</div>';
+            type = (documentType == "0") ? 'flyer' : 'newsletter';
 
-        switch (documentType) {
-            case "0":
-                target.append(source);
-                target.attr("document-type", "flyer");
-                step.attr("document-type", "flyer");
-                break;
-            case "2":
-                target.append(source);
-                target.attr("document-type", "newsletter");
-                step.attr("document-type", "newsletter");
-                break;
-        };
-        this.removeHidden();
-        this.templateEmailSettings();
-        this.addRemoveEditButtons();
-        this.addRemoveAgentEditButtons();
-        this.generateTemplateContent();
-        this.rotatePage(true);
+        target.empty().append('<div class="js-size-wrapper js-remove-main size-wrapper">' + me.modal.find(".js-main-table:visible").parent().clone().html() + '</div>');
+        target.attr("document-type", type);
+        step.attr("document-type", type);
+        me.removeHidden();
+        me.templateEmailSettings();
+        me.removeEditingAreas(target)
+        me.generateTemplateContent();
+        me.rotatePage(true);
+    };
+
+    generateBrochure.removeEditingAreas = function(target){
+        target.find(".js-button-edit").remove(),
+        target.find(".js-text-overlay").remove(),
+        target.find(".js-agent-overlay").remove();
     };
 
     generateBrochure.rotatePage = function (rotate) {

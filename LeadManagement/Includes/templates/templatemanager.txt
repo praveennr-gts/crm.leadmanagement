@@ -133,17 +133,17 @@
 									{{^PreviewImageUrl}}<img src="/includes/images/templatescreen-sample.png" alt="{{Name}}"/>{{/PreviewImageUrl}}
                                         
                                     <div class="templateSnipHover">
-                                     <a href="/TemplateDetail/{{IdEmailTemplate}}?referer={{referer}}">
-                                        <div class="templateSnip">
+                                      <div class="templateSnip">
+                                        <a href="/TemplateDetail/{{IdEmailTemplate}}?referer={{referer}}">
                                             <div align="center" class="templateSnipTitleBox">
                                                 <div align="center" class="templateSnipTitle">{{Name}}</div>
                                             </div> 
-                                            <div align="right" width="100%">
-                                                <div class="btn btn-edit-template btn-blue" title="Email Settings"><i class="icon-cog"></i></div>
-                                                <div class="btn btn-clone-template btn-gold" title="Clone"><i class="icon-clone"></i></div>
-                                            </div>  
-                                        </div>
-                                     </a>
+                                        </a>
+                                        <div align="right" width="100%" >
+                                            <div class="btn btn-edit-template btn-blue" title="Email Settings"><i class="icon-cog"></i></div>
+                                            <div class="btn btn-clone-template btn-gold" title="Clone"><i class="icon-clone"></i></div>
+                                        </div>  
+                                      </div>
                                     </div>
 
                                     {{#studio}}<span title="Created with Template Studio" class="template-studio-icon small" position="bottom right"></span>{{/studio}}
@@ -183,17 +183,17 @@
                     {{^PreviewImageUrl}}<img src="/includes/images/templatescreen-sample.png" alt="{{Name}}"/>{{/PreviewImageUrl}}
                             
                     <div class="templateSnipHover">
-                     <a href="/TemplateDetail/{{IdEmailTemplate}}?referer={{referer}}">
-                        <div class="templateSnip">
+                      <div class="templateSnip">
+                        <a href="/TemplateDetail/{{IdEmailTemplate}}?referer={{referer}}">
                             <div align="center" class="templateSnipTitleBox">
                                 <div align="center" class="templateSnipTitle">{{Name}}</div>
-                            </div>   
-                            <div align="right" width="100%">
-                                <div class="btn btn-edit-template btn-blue" title="Email Settings"><i class="icon-cog"></i></div>
-                                <div class="btn btn-clone-template btn-gold" title="Clone"><i class="icon-clone"></i></div>
-                            </div>   
-                        </div>
-                     </a>
+                            </div> 
+                        </a>
+                        <div align="right" width="100%" >
+                            <div class="btn btn-edit-template btn-blue" title="Email Settings"><i class="icon-cog"></i></div>
+                            <div class="btn btn-clone-template btn-gold" title="Clone"><i class="icon-clone"></i></div>
+                        </div>  
+                      </div>
                     </div>
                                         
                     {{#studio}}<span title="Created with Template Studio" class="template-studio-icon small" position="bottom right"></span>{{/studio}}

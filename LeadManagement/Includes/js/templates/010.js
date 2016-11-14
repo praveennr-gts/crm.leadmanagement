@@ -133,15 +133,7 @@ var template = {
       showingAgent();
     };
 
-    // if (parseInt(me.selectedAgentContent) == 0) {
-    //   showTitle = false;
-    //   me.template.menu.agent.content.options[0].active = true;
-    //   me.template.menu.agent.content.options[1].active = false;
-    // } else {
-      showTitle = true;
-    //   me.template.menu.agent.content.options[0].active = false;
-    //   me.template.menu.agent.content.options[1].active = true;
-    // };
+    showTitle = true;
 
     options = {
       "agent": me.template.agentOptions(me, agentData[0], showTitle, 80, 102, 0) 

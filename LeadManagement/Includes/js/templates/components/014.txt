@@ -123,14 +123,14 @@
                     </td>
                   </tr>
                   <tr class="js-agents js-keep-section" data-id="2">
-                    <td width="100%" height="223" valign="bottom">
+                    <td width="100%" height="225" valign="bottom">
                       <table border="0" cellpadding="0" cellspacing="0" width="100%" height="100%">
                         <tr>
                           <td valign="bottom" height="100%">
                             <table border="0" cellspacing="0" cellspacing="0" width="100%" height="100%"> 
                               <tr>
                                 {{#agent}}
-                                  <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="{{width}}" align="right" valign="bottom" style="padding-left:10px;">
+                                  <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="{{width}}" align="right" valign="top" style="padding-left:10px;padding-top:70px">
                                     <table border="0" cellspacing="0" cellspacing="0" width="100%">
                                       <tr>
                                         <td align="right" valign="bottom" width="auto">
@@ -341,14 +341,14 @@
 
 <script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
   <tr class="js-agents js-keep-section" data-id="2">
-    <td width="100%" height="223" valign="bottom">
+    <td width="100%" height="225" valign="bottom">
       <table border="0" cellpadding="0" cellspacing="0" width="100%" height="100%">
         <tr>
           <td valign="bottom" height="100%">
             <table border="0" cellspacing="0" cellspacing="0" width="100%" height="100%">  
               <tr>
                 {{#agent}}
-                  <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="{{width}}" align="right" valign="bottom" style="padding-left:10px;">
+                  <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="{{width}}" align="right" valign="top" style="padding-left:10px;padding-top:70px">
                     <table border="0" cellspacing="0" cellspacing="0" width="100%">
                       <tr>
                         <td align="right" valign="bottom" width="auto">
@@ -380,7 +380,7 @@
 
 <script type="text/mustache-template" id="agentlayout2" class="js-template-remove">
   <tr class="js-agents js-keep-section" data-id="2">
-    <td width="100%" height="223" valign="bottom">
+    <td width="100%" height="225" valign="bottom">
       <table border="0" cellpadding="0" cellspacing="0" width="100%" height="100%">
         <tr>
           <td valign="bottom" height="100%">
@@ -388,7 +388,7 @@
               <tr>
                 {{#left}}
                   {{#agent}}
-                    <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="{{width}}" align="left" valign="bottom" style="padding-right:10px;">
+                    <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="{{width}}" align="left" valign="top" style="padding-right:10px;padding-top:70px">
                       <table border="0" cellspacing="0" cellspacing="0" width="100%">
                         <tr>
                           {{#image}}
@@ -412,7 +412,7 @@
                 {{/left}}
                 {{#right}}
                   {{#agent}}
-                    <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="{{width}}" align="right" valign="bottom" style="padding-left:10px;">
+                    <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="{{width}}" align="right" valign="top" style="padding-left:10px;padding-top:70px">
                       <table border="0" cellspacing="0" cellspacing="0" width="100%">
                         <tr>
                           <td align="right" valign="bottom" width="auto">
@@ -445,7 +445,7 @@
 
 <script type="text/mustache-template" id="agentlayout3" class="js-template-remove">
   <tr class="js-agents js-keep-section" data-id="2">
-    <td width="100%" height="223" valign="bottom">
+    <td width="100%" height="225" valign="bottom">
       <table border="0" cellpadding="0" cellspacing="0" width="100%" height="100%">
         <tr>
           <td valign="bottom" height="100%">
@@ -453,7 +453,7 @@
               <tr>
                 {{#sections}}
                   {{#agent}}
-                    <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" style="padding-right:10px;" width="{{width}}" valign="bottom">
+                    <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" style="padding-right:10px;padding-top:70px" width="{{width}}" valign="top">
                       <table border="0" cellspacing="0" cellspacing="0" width="100%">
                           {{#image}}
                           <tr>
