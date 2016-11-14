@@ -31,7 +31,6 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
             var getUpcomingEvents = $.proxy(this.getUpcomingEvents, this);
             var getCountChart = $.proxy(this.getCountChart, this);
             var getActivityChart = $.proxy(this.getActivityChart, this);
-            var getLeadStatusCount = $.proxy(this.getLeadStatusCount, this);
             var getLeadMessage = $.proxy(this.getLeadMessage, this);
             var loadTab = $.proxy(this.loadTab, this);
             var getNewListings = $.proxy(this.getNewListings, this);
@@ -49,11 +48,11 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                 getUpcomingEvents();
                 getLeadMessage();               
                 api.getViewCache("addon").getFollowUps(); //gts users
+                
                 api.getViewCache("addon").init(loadTab);
                 getNewListings();
                 getRsvpEvents();
                 UIManager.formatView(view);
-
                
 
                 $("body").on('click', '[data-toggle=crm-buttons]', function (e) {
@@ -78,7 +77,9 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
             });
            
             $("body").on('click', "#dashboardTabs li > a", loadTab);
+
             var loadEvents = $.proxy(this.loadEvents, this);
+
             $("body").on('click', ".btn-rsvp", function (e) {
                 var btn = $(e.currentTarget);
                 var id = btn.data("id");
@@ -115,9 +116,9 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
             this.$el.html(UIManager.getTemplate({ template: "dashboard", data: options }));
 
             this.getUpcomingEvents();
+            api.getViewCache("addon").init(loadTab);
             this.getLeadMessage();
-            this.getLeadStatusCount();
-            this.getCountChart();
+
 
             UIManager.formatView(this);
 
@@ -134,6 +135,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                 getCountChart();
                 e.preventDefault();
             });
+            $("body").on('click', "#dashboardTabs li > a", loadTab);
         },
 
         events: {
@@ -219,7 +221,8 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
             if (tab == "#leadsummary") {
                 $("#leadsummary [data-toggle=crm-buttons]").data("action", this.getCountChart);
                 this.getLeadStatusCount();
-                this.getCountChart();            }
+                this.getCountChart();
+            }
         },
 
         loadEvents: function (e) {

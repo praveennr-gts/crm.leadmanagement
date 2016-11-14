@@ -528,11 +528,11 @@ namespace Gabriels.CRM.LeadManagement
 
         public List<RsvpEvent> GetRsvpEvents()
         {
-            return CalendarController.GetRsvpEvents(this.IdAccountGroup, this.IdAccount, this.UserType==UserType.Agent?IdUser:null);
+            return CalendarController.GetRsvpEvents(IdAppUser, this.IdAccountGroup, this.IdAccount, this.UserType==UserType.Agent?IdUser:null);
         }
         public  bool AcknowledgeRsvpEvent(int IdRsvpEvent)
         {
-            return CalendarController.AcknowledgeRsvpEvent(IdAccountGroup, IdAccount, UserType == UserType.Agent?IdUser:null, IdRsvpEvent);
+            return CalendarController.AcknowledgeRsvpEvent(IdAppUser, IdAccountGroup, IdAccount, UserType == UserType.Agent?IdUser:null, IdRsvpEvent);
         }
 
         public RsvpEvent GetRsvpEventById(int IdRsvpEvent)
@@ -1114,7 +1114,7 @@ namespace Gabriels.CRM.LeadManagement
         //}
         public List<CalendarEvent> GetCalendarEvents(string IdListing = null)
         {
-            return CalendarController.GetEvents(IdAccountGroup, IdAccount, (UserType == UserType.Agent) ? IdUser : null, IdListing);
+            return CalendarController.GetEvents(IdAppUser, IdAccountGroup, IdAccount, (UserType == UserType.Agent) ? IdUser : null, IdListing);
         }
 
         public List<RecurringEvent> GetRecurringEvents()
@@ -2075,7 +2075,7 @@ namespace Gabriels.CRM.LeadManagement
                             string[] leads = idleads.Split(new char[]{','},StringSplitOptions.RemoveEmptyEntries);
                             foreach (string idlead in leads)
                             {
-                                status = CampaignController.AddDripMarketingCampaign(Convert.ToInt32(idlead),
+                                status = CampaignController.AddDripMarketingCampaign(IdAppUser, Convert.ToInt32(idlead),
                                                                                      Parameters.GetInt("dripmarketingworkflow"),
                                                                                      IdUser,
                                                                                      Parameters.GetString("StartDate"),
@@ -2110,7 +2110,7 @@ namespace Gabriels.CRM.LeadManagement
                         int driptype = (Parameters.Exists("type")
                                         ? Parameters.GetInt("type")
                                         : (int) CampaignType.DripMarketing);
-                        status = CampaignController.AddDripMarketingCampaign(Parameters.GetInt("idlead"), 
+                        status = CampaignController.AddDripMarketingCampaign(IdAppUser, Parameters.GetInt("idlead"), 
                                                                              Parameters.GetInt("dripmarketingworkflow"), 
                                                                              IdUser,
                                                                              Parameters.GetString("StartDate"),
@@ -2546,7 +2546,7 @@ namespace Gabriels.CRM.LeadManagement
                         #region Case Add Calendar Event
 
                         case PageAction.AddEvent:
-                            Int32 idCalendarEvent = CalendarController.AddEvent(IdAccountGroup,
+                            Int32 idCalendarEvent = CalendarController.AddEvent(IdAppUser, IdAccountGroup,
                                                                                 IdAccount,
                                                                                 Parameters.GetString("eventtitle"),
                                                                                 Parameters.GetString("description"),
@@ -2589,7 +2589,7 @@ namespace Gabriels.CRM.LeadManagement
                         #region Case Update Calendar Event
 
                     case PageAction.UpdateEvent:
-                        status = CalendarController.UpdateEvent(
+                        status = CalendarController.UpdateEvent(IdAppUser,
                                                                 this.Token,
                                                                 Parameters.GetInt("idevent"),
                                                                 Parameters.GetString("title"),

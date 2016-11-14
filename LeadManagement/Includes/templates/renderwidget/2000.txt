@@ -31,7 +31,7 @@
         <div class="box">
             <div class="box-header">
                 <ul class="nav nav-tabs nav-tabs-left" id="dashboardTabs">
-                    <li class="active">
+                    <li class="active" data-source="leadmanager">
                         <a href="#leadsummary" data-toggle="tab" class="tab leadsummary">
                             <div>Leads</div>
                         </a>
@@ -47,7 +47,7 @@
             </div>           
             <div class="box-content padded">                                           
                 <div class="tab-content">
-                    <div class="tab-pane active" id="leadsummary" data-id="leadsummary">
+                    <div class="tab-pane active" id="leadsummary" data-id="leadsummary" data-source="leadmanager">
                         
                         <div class="row">
                             <div style="margin-top: 5px;" class="col-md-5 separate-sections">

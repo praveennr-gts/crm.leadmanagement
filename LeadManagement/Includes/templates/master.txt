@@ -4,7 +4,7 @@
 {{#curUser}} 
     <div class="navbar-header">
         <a class="navbar-brand" href="#">
-            {{#TemplateHeaderLogo}}<img height="35" src="{{TemplateHeaderLogo}}">{{/TemplateHeaderLogo}}
+            {{#TemplateHeaderLogo}}<img height="35" src="{{{TemplateHeaderLogo}}}">{{/TemplateHeaderLogo}}
 			{{^TemplateHeaderLogo}}<img height="35" src="/includes/images/xcellerate.png">{{/TemplateHeaderLogo}}
         </a> 
    

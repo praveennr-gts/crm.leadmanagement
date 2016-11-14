@@ -29,7 +29,7 @@
                 else
                     options["PhotoUrl"] = "http://imagescdn.gabriels.net/nova/imagereader.aspx?w=200&h=200&BestFit=true&imageurl=" + options["PhotoUrl"];
             }
-            UIManager.RestrictedViews = options.RestrictedViews;
+            UIManager.setRestrictedViews(options.RestrictedViews);
             this.$el.html(UIManager.getTemplate({ template: template, data: options }));
             var myview = "views/" + options.view;
 

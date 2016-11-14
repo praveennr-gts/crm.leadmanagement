@@ -124,7 +124,7 @@
             });
 
             var massEmailTable = $("#myMassEmail table").DataTable(listTableConfig);
-            //massEmailTable.column(4).visible(false); //hide Active column
+            massEmailTable.column(4).visible(false); //hide Active column
             $("#myMassEmail .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
             $("#myMassEmail .table-header").append("<div id='activeStatus' class='clearfix'><label>Show Active Only:</label><input class='iButton-icons' type='checkbox' /></div>").addClass("clearfix");
 

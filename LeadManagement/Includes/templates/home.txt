@@ -36,7 +36,7 @@
 
                     {{^isMobile}}
                     <div class="div-group">
-                        <input type="checkbox" class="icheck" name="remember" checked />
+                        <input type="checkbox" class="icheck" name="remember" />
                         <label for="remember">Remember me</label>
                     </div>
                     {{/isMobile}}

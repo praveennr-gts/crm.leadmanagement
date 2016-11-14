@@ -82,7 +82,7 @@
             </div>
         </div>
       </div>
-    <div class="col-md-6">
+    <div class="col-md-6" data-source="leadmanager">
         <div class="box">
             <div class="box-header">
                 <span class="title">Recent Inquiries</span>
@@ -108,70 +108,68 @@
         </div>
             
     </div>
-    
-    {{#enableNewListingsWidget}}
-            <div class="row">
-                <div class="col-md-6">
-                <div class="box">
-                    <div class="box-header">
+    <div class="row">
+        {{#enableNewListingsWidget}}
+
+        <div class="col-md-6">
+            <div class="box">
+                <div class="box-header">
                     <span class="title">New Exclusive Listings Announcement</span>
-            
                 </div>
                 <div class="box-content">
                     <div id="newListings">
                         <table cellpadding="0" cellspacing="0" border="0">
                             <thead class="show-browser">
-                                <th></th>
-                                <th><div>Thumbnail</div></th>
-                                <th><div>Listing Detail</div></th>
-                                <th><div>Listing Agent</div></th>
+                            <th></th>
+                            <th><div>Thumbnail</div></th>
+                            <th><div>Listing Detail</div></th>
+                            <th><div>Listing Agent</div></th>
                             </thead>
                             <tbody></tbody>
                         </table>
                     </div>
-			
-                </div> 
-                    </div>	
                 </div>
-            {{/enableNewListingsWidget}}
-			{{#enableRSVP}}
+            </div>
+        </div>
+        {{/enableNewListingsWidget}}
+        {{#enableRSVP}}
         <div class="col-md-6">
             <div class="box">
                 <div class="box-header">
-                    <span class="title">RSVP Events</span>  
-					<ul class="box-toolbar">
-						<li><span id="lbl_count" class="label label-green">-</span></li>
-					</ul>      
+                    <span class="title">RSVP Events</span>
+                    <ul class="box-toolbar">
+                        <li><span id="lbl_count" class="label label-green">-</span></li>
+                    </ul>
                 </div>
                 <div class="box-content">
-                    <div id="rsvpEvents" >
-                     <table cellpadding="0" cellspacing="0" border="0" >				
-                    
-						 <thead class="show-browser">
-							<tr>
-								<th>
-									<div>Name</div>
-								</th>
-							
-								<th>
-									<div>Start</div>
-								</th>
-								 <th>
-									<div>End</div>
-								</th>
-								<th>
-									<div>Confirmed</div>
-								</th>								
-								<th><div>Action</div></th>
-							</tr>
-						</thead>
-                   
-                    <tbody></tbody>
-                </table>
+                    <div id="rsvpEvents">
+                        <table cellpadding="0" cellspacing="0" border="0">
+
+                            <thead class="show-browser">
+                                <tr>
+                                    <th>
+                                        <div>Name</div>
+                                    </th>
+
+                                    <th>
+                                        <div>Start</div>
+                                    </th>
+                                    <th>
+                                        <div>End</div>
+                                    </th>
+                                    <th>
+                                        <div>Confirmed</div>
+                                    </th>
+                                    <th><div>Action</div></th>
+                                </tr>
+                            </thead>
+
+                            <tbody></tbody>
+                        </table>
                     </div>
-                </div> 
+                </div>
             </div>
         </div>
-	{{/enableRSVP}}   
-</div>
+        {{/enableRSVP}}
+    </div>
 

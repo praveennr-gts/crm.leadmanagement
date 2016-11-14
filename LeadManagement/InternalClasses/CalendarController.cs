@@ -11,7 +11,7 @@ namespace Gabriels.CRM.LeadManagement
     public static class CalendarController
     {
         #region Update Calendar Event
-        public static bool UpdateEvent(string AuthenticationToken,
+        public static bool UpdateEvent(int IdAppUser, string AuthenticationToken,
                                         int IdCalendarEvent, 
                                         string Title, 
                                         string Description, 
@@ -24,6 +24,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
+                                                new SqlParameter("@IdAppUser", IdAppUser),
                                                 new SqlParameter("@IdCalendarEvent", IdCalendarEvent),
                                                 new SqlParameter("@IdEventType", IdEventType),
                                                 new SqlParameter("@Title", Title),
@@ -54,7 +55,8 @@ namespace Gabriels.CRM.LeadManagement
 #endregion
 
         #region Add Calendar Event
-        public static int AddEvent(int IdAccountGroup, 
+        public static int AddEvent(int IdAppUser,
+                                    int IdAccountGroup, 
                                     int IdAccount, 
                                     string Title, 
                                     string Description, 
@@ -67,9 +69,10 @@ namespace Gabriels.CRM.LeadManagement
                                     string IdAgent = null,
                                     string IdListing = null)
         {
-            
+            string parametersValues = "";
             SqlParameter[] parameters = new SqlParameter[]
                                             {
+                                                new SqlParameter("@IdAppUser", IdAppUser ),
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup ),
                                                 new SqlParameter("@IdAccount", IdAccount ),
                                                 new SqlParameter("@IdAgent", IdAgent  ),
@@ -86,7 +89,8 @@ namespace Gabriels.CRM.LeadManagement
                                             };
            try
            {
-               DataSet newEvent = DbHelperSQL.RunProcedure("usp_CRM_CreateCalendarEvent", parameters, "Event");
+                parametersValues = String.Join(",", parameters.Where(P => P.Value != null).Select(P => String.Format(" {0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
+                DataSet newEvent = DbHelperSQL.RunProcedure("usp_CRM_CreateCalendarEvent", parameters, "Event");
                 if (newEvent != null)
                 {
                     DataRow row = newEvent.Tables[0].Rows[0];
@@ -96,7 +100,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("CRM Adding Calendar Events for {0} Error ", IdAgent ?? IdAccount.ToString()), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM Adding Calendar Events for {0} Error [parameters value {1}]", IdAgent ?? IdAccount.ToString(), parametersValues), ex));
 
             }
             return -1;
@@ -105,11 +109,12 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Get Events
-        public static List<CalendarEvent> GetEvents(int IdAccountGroup, int IdAccount, string IdAgent, string IdListing)
+        public static List<CalendarEvent> GetEvents(int IdAppUser, int IdAccountGroup, int IdAccount, string IdAgent, string IdListing)
         {
             List<CalendarEvent> events = new List<CalendarEvent>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
+                                                new SqlParameter("@IdAppUser", IdAppUser),
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                 new SqlParameter("@IdAccount", IdAccount),
                                                 new SqlParameter("@IdAgent", IdAgent),
@@ -351,11 +356,12 @@ namespace Gabriels.CRM.LeadManagement
 
 
         #region Get RSVPEvents
-          public static List<RsvpEvent> GetRsvpEvents (int IdAccountGroup, int IdAccount, string IdAgent = null)
+          public static List<RsvpEvent> GetRsvpEvents (int IdAppUser, int IdAccountGroup, int IdAccount, string IdAgent = null)
           {
               List<RsvpEvent> events = new List<RsvpEvent>();
               SqlParameter[] parameters = new SqlParameter[]
                                                 {
+                                                    new SqlParameter("@IdAppUser", IdAppUser),
                                                     new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                     new SqlParameter("@IdAccount", IdAccount),
                                                     new SqlParameter("@IdAgent", IdAgent)
@@ -495,14 +501,15 @@ namespace Gabriels.CRM.LeadManagement
         #region Acknowledge RSVPEvent
 
         //
-        public static bool AcknowledgeRsvpEvent(int IdAccountGroup, int IdAccount, string IdAgent, int IdRsvpEvent)
+        public static bool AcknowledgeRsvpEvent(int IdAppUser, int IdAccountGroup, int IdAccount, string IdAgent, int IdRsvpEvent)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                 new SqlParameter("@IdAccount", IdAccount),
                                                 new SqlParameter("@IdAgent", IdAgent),
-                                                new SqlParameter("@IdRsvpEvent", IdRsvpEvent)                                           
+                                                new SqlParameter("@IdRsvpEvent", IdRsvpEvent),
+                                                new SqlParameter("@IdAppUser", IdAppUser)
                                             };
 
             string parametersValues = String.Join(",", parameters.Where(P => P.Value != null).Select(P => String.Format(" {0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());

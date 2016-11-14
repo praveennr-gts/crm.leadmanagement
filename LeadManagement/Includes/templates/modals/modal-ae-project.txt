@@ -52,7 +52,7 @@
                             <div class="col-lg-6">
                                 <div class="form-group">
                                     <label id="agent">Agent:</label>
-                                    <select class="chzn-select" name="IdAgents"  id="IdAgent" >
+                                    <select class="chzn-select" name="IdAgents"  id="IdAgent" multiple="true" >
                                         <option value="">--Select Agent--</option>
                                         {{#agents}}
                                         <option value="{{Key}}">

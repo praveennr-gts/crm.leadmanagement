@@ -3,10 +3,13 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         el: "#mainContentView",
 
         initialize: function (options) {
+                       
             var data = api.persistLogin();
 
-            if (data)
-                this.processLogin(data);
+            if (data){
+                this.processLogin(data);                
+                //make sure we check remember me
+            }   
             else
                 this.render(options);
         },
@@ -14,9 +17,9 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
         render: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "home", data: options }));
             //TODO: ask Brian to use host (that includes port number if its not 80) or hostname 
-
+            
             var hostname = (options.isMobile) ? "" : window.location.hostname;
-
+           
             api.getAccounts(hostname, function (response) {
                 if (response.Status) {
                     var result = response.Data.accounts;
@@ -30,7 +33,11 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
             });
 
             UIManager.formatView(this);
-
+            console.log(api.loadData('authData'));
+            if (api.loadData('authData')) {
+                //check the box
+                this.$(".icheck").iCheck("check");
+            }
             return this;
         },
 
@@ -88,9 +95,7 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                         } else {
                             UIManager.navigateTo("dashboard");
                         }
-
-                        mobile.registerPushNotification();
-                      
+                        mobile.registerPushNotification();                      
                     });
                 } else {
                     Growl.error({

@@ -5,6 +5,7 @@
     var navHistory = [];
     var notificationData = {};
     var messageData = {};
+    var restrictedViews = null;
 
     UIManager.bindMessageEvents = function (eventType, callback) {
         window.addEventListener("message", function (event) {
@@ -199,7 +200,7 @@
         }
     };
 
-    UIManager.setupNavbar = function (view, name, id, restrictedViews) {
+    UIManager.setupNavbar = function (view, name, id) {
        
         if (restrictedViews && restrictedViews.length > 0) {
             $.each(restrictedViews, function (ind, ele) {
@@ -992,7 +993,14 @@
 
     UIManager.masterView = null;
     UIManager.subview = null;
-    UIManager.RestrictedViews = null;
+
+    UIManager.restrictedViews = null;
+
+    UIManager.setRestrictedViews = function(views)
+    {
+        restrictedViews = views;
+    }
+
     UIManager.navigateTo = function (view, params, newWindow) {
 
         params = params || {};
@@ -1310,7 +1318,7 @@
         var customTKey = options.path == "" ? options.template : "/" + options.path + options.template;
         var t = config.templates[customTKey] || (options.path + options.template);
         var template = mustache_templates[t];
-        console.log(t);
+        
         if (!template) {
             $.ajax({
                 url: tplBaseUrl + t + options.extension + "?v=" + APP_VERSION,
@@ -1339,8 +1347,8 @@
             });
         }
         
-        if (UIManager.RestrictedViews && UIManager.RestrictedViews.length > 0) {
-            $.each(UIManager.RestrictedViews, function (ind, restrictedView) {
+        if (restrictedViews && restrictedViews.length > 0) {
+            $.each(restrictedViews, function (ind, restrictedView) {
                 var elementsToRemove = container.find("[data-source='" + restrictedView + "']");
                 console.log(elementsToRemove.length);
                 $.each(elementsToRemove, function (ind, ele) {
