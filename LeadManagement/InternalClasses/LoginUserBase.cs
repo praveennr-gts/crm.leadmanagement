@@ -2746,6 +2746,9 @@ namespace Gabriels.CRM.LeadManagement
                                                                             (Parameters.Exists("IsShared")
                                                                             ? Parameters.GetString("IsShared")
                                                                             : null),
+                                                                            (Parameters.Exists("UseTemplateStudio")
+                                                                            ? Parameters.GetString("UseTemplateStudio")
+                                                                            : "N"),
                                                                             Parameters.GetString("Subject"),
                                                                             Parameters.GetString("Body"),
                                                                             (Parameters.Exists("IdEmailTemplateType")&&

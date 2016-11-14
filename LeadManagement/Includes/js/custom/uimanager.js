@@ -1350,7 +1350,6 @@
         if (restrictedViews && restrictedViews.length > 0) {
             $.each(restrictedViews, function (ind, restrictedView) {
                 var elementsToRemove = container.find("[data-source='" + restrictedView + "']");
-                console.log(elementsToRemove.length);
                 $.each(elementsToRemove, function (ind, ele) {
                     $(ele).remove();
                 });

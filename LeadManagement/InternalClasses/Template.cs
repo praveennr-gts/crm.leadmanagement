@@ -22,6 +22,7 @@ namespace Gabriels.CRM.LeadManagement
         public int IdEmailTemplateType { get; set; }
         public int IdEmailTemplateGroup { get; set; }
         public string ListingSectionList { get; set; }
+        public string UseTemplateStudio { get; set; }
 
         public Template(DataRow Record)
         {
@@ -35,6 +36,7 @@ namespace Gabriels.CRM.LeadManagement
             DefaultFromName = DefaultFrom;
             DateModified = Convert.ToString(Record["DateModified"]);
             IsShared = (Record.Table.Columns.Contains("IsShared")) ? Convert.ToString(Record["IsShared"]) : null;
+            UseTemplateStudio = (Record.Table.Columns.Contains("UseTemplateStudio")) ? Convert.ToString(Record["UseTemplateStudio"]) : null;
             PreviewImageUrl = (Record.Table.Columns.Contains("PreviewImageUrl")) ? Convert.ToString(Record["PreviewImageUrl"]) : null;
             AllowUpdate = (Record.Table.Columns.Contains("AllowUpdate")) ? Convert.ToString(Record["AllowUpdate"]) : null;
             IdEmailTemplateType = (Record.Table.Columns.Contains("IdEmailTemplateType")) ? Convert.ToInt32(Record["IdEmailTemplateType"]) : -1;

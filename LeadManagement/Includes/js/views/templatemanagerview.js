@@ -81,7 +81,7 @@
                                 };
                             },
                             "studio": function () {
-                                if (result[i].IdEmailTemplateType == 500) {
+                                if (result[i].UseTemplateStudio == "Y") {
                                     i += 1;
                                     return true;
                                 } else {

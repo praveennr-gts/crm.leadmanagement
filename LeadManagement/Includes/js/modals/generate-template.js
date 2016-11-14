@@ -78,7 +78,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             },
                 function (formData, modalComplete) {
                     
-                    var params = $.extend({ "Body": "", IsShared: $('.isShared').prop('checked') ? "Y" : "N", "IdEmailTemplateType":  20 }, formData);
+                    var params = $.extend({ "Body": "", IsShared: $('.isShared').prop('checked') ? "Y" : "N", "IdEmailTemplateType": 20, 'useTemplateStudio': 'N' }, formData);
                     params.Subject = n.val();
                     if (modal.find('.js-write').prop('checked')) {
                         api.addTemplate(params, function (result) {
@@ -90,7 +90,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                     } else {
                         var iframe = modal.find(".js-edit-zone").contents();
                         iframe.find('.js-no-content').remove();
-                        $.extend(params, { "Body": iframe.find('.js-main').html(), IdEmailTemplateType: 500 }); //this is for template studio templates
+                        $.extend(params, { "Body": iframe.find('.js-main').html(), 'useTemplateStudio': 'Y' }); //this is for template studio templates
                         api.addTemplate(params, function (result) {
                             modalComplete(result);
                             if (result.Status) {

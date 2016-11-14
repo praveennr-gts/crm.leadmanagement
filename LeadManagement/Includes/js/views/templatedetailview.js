@@ -209,8 +209,10 @@
             var templateDetails = $("#templateDetails");
 
             if (templateDetails.validationEngine("validate")) {
-                var body = (api.getViewCache("IdEmailTemplateType") == 500) ? api.getViewCache("iframe") : api.getViewCache("ckeditor").getData();
-                var params = $.extend({}, templateDetails.serializeObject(), { IdEmailTemplate: this.id, Body: body });
+                
+                var formData = templateDetails.serializeObject();
+                var body = (formData["UseTemplateStudio"] == 'Y') ? api.getViewCache("iframe") : api.getViewCache("ckeditor").getData();
+                var params = $.extend({}, formData, { IdEmailTemplate: this.id, Body: body });
 
                 api.updateTemplate(params, function (response) {
                     if (response.Status) {

@@ -11,7 +11,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
     var modalCallback = function (formData, modalComplete) {
         //TODO add IsShared: $('.isShared').prop('checked') ? "Y" : "N" },
        
-        var params = $.extend({ "Body": generateBrochure.templateContent, IsShared: "N", IdEmailTemplateType: 25, "IdListing": generateBrochure.listingData["IdListing"] }, formData);
+        var params = $.extend({ "Body": generateBrochure.templateContent, IsShared: "N", useTemplateStudio:'N', IdEmailTemplateType: 25, "IdListing": generateBrochure.listingData["IdListing"] }, formData);
         
         api.addTemplate(params, function (result) {
             modalComplete(result);

@@ -25,18 +25,18 @@ define(["uimanager", "api", "mobile", "backbone"], function (UIManager, api, mob
                     var result = response.Data.accounts;
                     for (var i = 0; i < result.length; i++)
                         this.$('#account').append(new Option(result[i].Value, result[i].Key));
-                    this.$("form").deserializeJSON(api.loadData('authData') || {});
 
+                    this.$("form").deserializeJSON(api.loadData('authData') || {});
                     $.uniform.update();
                 }
 
             });
 
             UIManager.formatView(this);
-            console.log(api.loadData('authData'));
+            
             if (api.loadData('authData')) {
-                //check the box
-                this.$(".icheck").iCheck("check");
+                this.$(".icheck").prop('checked', true);
+                $(".icheck").iCheck('update');
             }
             return this;
         },
