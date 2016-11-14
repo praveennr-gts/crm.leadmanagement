@@ -200,6 +200,7 @@
     };
 
     UIManager.setupNavbar = function (view, name, id, restrictedViews) {
+       
         if (restrictedViews && restrictedViews.length > 0) {
             $.each(restrictedViews, function (ind, ele) {
                 $(".primary-sidebar  a[data-ref^='" + ele + "']").parent().remove();
@@ -420,7 +421,9 @@
                                 }
                             });               
                             
-                        var info = getReviewInfo(modal.find("#projectDetails"));
+                            var info = getReviewInfo(modal.find("#projectDetails"));
+                          
+                            
                         formData = $.extend(formData, info, { projectFiles: projectFiles.join(","), projectUrls: projectUrls.join(",") });
 
                         var isValid = true;
@@ -441,13 +444,15 @@
                             isValid = false;
                         }
                         
-                        if ($("#IdAgent").val()  == "") {
+                        if (modal.find("#IdAgent").val()  == "") {
                             modal.find("#agent").validationEngine('showPrompt', 'Please select agent', 'load');
                             isValid = false;
                         }
-                        
+                        if (formData["IdAgents"] && typeof (formData["IdAgents"])!="string") {
+                            formData["IdAgents"] = $.grep(formData["IdAgents"], Boolean).join(",");
+                        }
                         if (!isValid) return;
-                        //console.log(formData);
+                        console.log(formData);
                         api.appendAEProjectLog(formData, function (result) {
                             modalComplete(result);
                             if (!formData["IdListing"] || formData["IdListing"] == "") {
@@ -987,7 +992,7 @@
 
     UIManager.masterView = null;
     UIManager.subview = null;
-
+    UIManager.RestrictedViews = null;
     UIManager.navigateTo = function (view, params, newWindow) {
 
         params = params || {};
@@ -1299,44 +1304,50 @@
     };
 
     function getTemplateAjax(params) {
-
+        
         var options = $.extend({}, defaults, params);
+       
         var customTKey = options.path == "" ? options.template : "/" + options.path + options.template;
         var t = config.templates[customTKey] || (options.path + options.template);
         var template = mustache_templates[t];
-
+        console.log(t);
         if (!template) {
             $.ajax({
                 url: tplBaseUrl + t + options.extension + "?v=" + APP_VERSION,
                 dataType: "text",
                 async: false,
-                success: function (data) {
+                success: function (data) {                     
                     mustache_templates[t] = template = data;
                 }
             });
         }
-
         //Brian - the new logic to remove elements by IdPermissionGroup 
         //the elements that should be restricted to level say 900 and above should have 
         //data-permission defined to data-permission = 900;
         //we will parse the returned html and remove all elements with higher permission level set  that the user's ..
-
         var container = $("<div />");
         container.html(Mustache.render(template, options.data));
-
-
+        //lets remove elements 
         var idPermissionGroup = api.getPermissionGroup();
         if (idPermissionGroup) {
             var elementsToRemove = container.find("*").filter(function (i, el) {
                 return $(this).data("permission") !== undefined
                     && $(this).data("permission") > idPermissionGroup;
             });
-
             $.each(elementsToRemove, function (ind, ele) {
                 $(ele).remove();
             });
         }
-
+        
+        if (UIManager.RestrictedViews && UIManager.RestrictedViews.length > 0) {
+            $.each(UIManager.RestrictedViews, function (ind, restrictedView) {
+                var elementsToRemove = container.find("[data-source='" + restrictedView + "']");
+                console.log(elementsToRemove.length);
+                $.each(elementsToRemove, function (ind, ele) {
+                    $(ele).remove();
+                });
+            });
+        }
         return container.html();
     }
 

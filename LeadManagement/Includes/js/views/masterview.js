@@ -29,7 +29,7 @@
                 else
                     options["PhotoUrl"] = "http://imagescdn.gabriels.net/nova/imagereader.aspx?w=200&h=200&BestFit=true&imageurl=" + options["PhotoUrl"];
             }
-
+            UIManager.RestrictedViews = options.RestrictedViews;
             this.$el.html(UIManager.getTemplate({ template: template, data: options }));
             var myview = "views/" + options.view;
 
@@ -40,6 +40,7 @@
                 var subview = new View(options);
                 me.listenTo(subview, "onSubviewRenderCompleted", function () {
                     if (!setupNavbarCompleted) {
+                        
                         UIManager.setupNavbar(subview, options.view, options.id, options.RestrictedViews);
                         UIManager.formatNavbar();
                         setupNavbarCompleted = true;
