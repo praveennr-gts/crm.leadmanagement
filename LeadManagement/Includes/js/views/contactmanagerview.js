@@ -121,8 +121,8 @@
                     { "data": "IdAgent", "width": "110px" }
                 ],
                 "columnDefs": [
-                    { "orderable": false, "targets": [0, 5, 6] },
-                    { "className": "center", "targets": [6] }
+                    { "orderable": false, "targets": [0, 5, 7] },
+                    { "className": "center", "targets": [7] }
                 ],
                 "rowCallback": function (nRow, aData) {
 
