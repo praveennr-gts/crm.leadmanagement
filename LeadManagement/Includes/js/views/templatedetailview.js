@@ -59,7 +59,7 @@
                     if (UIManager.getAction("sendemail")) {
                         this.sendemail();
                     }
-                    var templateStudio = (api.getViewCache("IdEmailTemplateType") == 500) ? true : false;
+                    var templateStudio = result.UseTemplateStudio=='Y' ? true : false;
                     options = $.extend(options, { "update": (result.AllowUpdate != "N"), "studio": templateStudio });
 
                     this.$el.html(UIManager.getTemplate({ template: "templatedetail", data: options }));
@@ -69,7 +69,7 @@
                     $("#templateDetails").find(".btn-group .btn input[type='radio']:checked").closest('.btn').addClass("active");
                     $("#templateName").html(result.Name);
                     //500 is for templates created with template studio
-                    if (result.IdEmailTemplateType !== 500) {
+                    if (result.UseTemplateStudio !== 'Y') {
                         this.$el.find('.js-template-details').attr('studio', false);
                         api.setViewCache("ckeditor", CKEDITOR.replace("myEditor", {
                             customConfig: '../ckeditor/config_full.js'
@@ -190,7 +190,7 @@
                             "subject": $("#templateDetails").find("input[name='Subject']").val(),
                             "to": modal.find('input[name="Name"]').val(),
                             "defaultFrom": api.getViewCache("defaultFrom"),
-                            "body": (api.getViewCache("IdEmailTemplateType") == 500) ? api.getViewCache("iframe") : api.getViewCache("ckeditor").getData()
+                            "body": ($("#templateDetails").find("input[name='UseTemplateStudio']").val() == 'Y') ? api.getViewCache("iframe") : api.getViewCache("ckeditor").getData()
                         },
                         $(".btn-preview > span"),
                         $("<span/>").append("<i class='icon-spinner icon-spin'></i>"),
