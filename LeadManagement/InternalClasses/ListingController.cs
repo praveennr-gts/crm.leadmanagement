@@ -1130,7 +1130,7 @@ namespace Gabriels.CRM.LeadManagement
             try
             {
                 DataSet showings = DbHelperSQL.RunProcedure("usp_Listing_GetShowingEvent", parameters, "showings");
-                if (showings != null)
+                if (showings != null && showings.Tables.Count > 0 && showings.Tables[0].Rows.Count > 0)
                 {
                     listingShowings.AddRange(from DataRow record in showings.Tables[0].Rows select new Showing(record));
                 }
