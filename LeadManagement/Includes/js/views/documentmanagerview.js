@@ -104,52 +104,8 @@
                                 var rootName = response.Data.root;
                                 //console.log(rootName);
 
-                                result.splice(0, 0, { "id": "0",
-                                    "parent": "#",
-                                    "text": rootName,
-                                    "type": "folder",
-                                    "IdFile": "0",
-                                    "FileName": rootName,
-                                    "Url": "",
-                                    "DateCreated": "",
-                                    "FileType": "folder",
-                                    "state": { "opened": true }
-                                },
-                                { "id": "10",
-                                    "parent": "0",
-                                    "text": "Company",
-                                    "type": "folder",
-                                    "IdFile": "10",
-                                    "FileName": "Company",
-                                    "Url": "",
-                                    "DateCreated": "",
-                                    "FileType": "folder",
-                                    "state": { "opened": isCorporateAccount }
-                                },
-                                { "id": "20",
-                                    "parent": "0",
-                                    "text": "Office",
-                                    "type": "folder",
-                                    "IdFile": "20",
-                                    "FileName": "Office",
-                                    "Url": "",
-                                    "DateCreated": "",
-                                    "FileType": "folder",
-                                    "state": { "opened": isOfficeAccount || isCorporateAccount }
-                                });
-                                if (isAgentAccount) {
-                                    result.splice(3, 0, { "id": "30",
-                                        "parent": "0",
-                                        "text": "My Storage",
-                                        "type": "folder",
-                                        "IdFile": "30",
-                                        "FileName": "My Storage",
-                                        "Url": "",
-                                        "DateCreated": "",
-                                        "FileType": "folder",
-                                        "state": { "opened": true }
-                                    });
-                                } 
+                                result = api.getViewCache("addon").addDefaultFolders(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName);
+
                                 
                                 var managerFolder = api.getViewCache("addon").getManagerFolder();
                                 if (managerFolder != null) {

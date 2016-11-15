@@ -1,6 +1,10 @@
 ﻿define(["config", "api", "uimanager"], function (config, api, UIManager) {
     var listingdetailview = {};
     var leaddetailview = {};
+    var dealdetailview = {};
+    dealdetailview.showSendTestimonialsButton = function () {
+        return true;
+    };
     listingdetailview.addWebsiteUrlUnbrandedLink = function (url) {
         var unbrandedUrl = "";
         unbrandedUrl = "http://" + url + "/?unbranded";
@@ -14,6 +18,7 @@
 
     return {
         listingdetailview: listingdetailview,
-        leaddetailview: leaddetailview
+        leaddetailview: leaddetailview,
+        dealdetailview: dealdetailview
     };
 });
