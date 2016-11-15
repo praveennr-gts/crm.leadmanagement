@@ -70,6 +70,10 @@
                     var displayStatus = [];
                     var csscls = [];
                     var status = (aData.ProcessStatus == 100 && aData.ScheduledDateTime != "") ? 110 : aData.ProcessStatus;
+                    if (aData.Active == 'N') {
+                        displayStatus.push("Archived");
+                        csscls.push("red");
+                    }
                     switch (status) {
                         case 0:
                             displayStatus.push("Queued");
@@ -98,9 +102,10 @@
                             csscls.push("warning");
                             break;
                     }
+                   
                     var statusDisplay = "";
                     for (var i = 0; i < displayStatus.length; i++) {
-                        statusDisplay += " <div class='pull-right'><span  class='label label-" + csscls[i] + "'>" + displayStatus[i] + "</span></div>";
+                        statusDisplay += " <div class='pull-right' style='margin-left: 1px;'><span  class='label label-" + csscls[i] + "'>" + displayStatus[i] + "</span></div> ";
                     }
                     $('td:eq(0)', nRow).html(aData.Name + statusDisplay);
                     //$('td:eq(0)', nRow).html(aData.Name + '<span class="pull-right label label-blue">' + aData.ScheduleStatus + '</span> ' + ' <span class="pull-right label label-warning">' + aData.PendingStatus + '</span>');
