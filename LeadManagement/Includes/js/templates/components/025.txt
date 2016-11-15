@@ -234,7 +234,7 @@
          <table width="100%" cellspacing="0" cellpadding="0">
             <tr>
                <td align="right" width="45%">
-                  <div style="color:#ffffff;font-size:21px;line-height:33px;word-wrap: break-word;width: 350px;">{{#AgentPhonePrimary}}{{{AgentPhonePrimary}}}<br>{{/AgentPhonePrimary}}
+                  <div style="color:#ffffff;font-size:19px;line-height:33px;word-wrap: break-word;width: 350px;">{{#AgentPhonePrimary}}{{{AgentPhonePrimary}}}<br>{{/AgentPhonePrimary}}
                     {{#AgentUrl}} {{{AgentUrl}}}<br>{{/AgentUrl}}
                      <a href="mailto:kweaver@atlanticsothebysrealty.com" target="_blank" style="text-decoration:none;color:#ffffff;">kweaver@atlanticsothebysrealty.com</a>
                   </div>

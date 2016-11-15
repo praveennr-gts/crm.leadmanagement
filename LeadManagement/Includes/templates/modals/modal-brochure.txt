@@ -1,6 +1,17 @@
 <div class="modal fade" data-title="{{title}}">
     <div class="modal-dialog brochure-dialog">
-         <div class="js-modal-content modal-content">
+    	<div class="js-modal-content modal-content">
+    		<div class="js-error-overlay error-overlay">
+    			<div class="text">
+    				The selected template was upgraded to a newer version. <br>Please select one of the actions below.
+    			</div>
+    			<div class="buttons">
+    				<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+		            <button type="button" class="btn btn-blue js-preview-print">View Proof</button>
+	        		<button type="button" class="btn btn-primary js-download-pdf">Download PDF<span/></button>
+    			</div>
+    		</div>
+
         	<div class="brochure-dialog__preloader js-preloader">
         		<i class="icon-spinner icon-spin"></i>
         	</div>

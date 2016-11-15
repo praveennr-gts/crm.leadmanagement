@@ -294,18 +294,17 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
     generateBrochure.bindActionButtonEvent = function () {
         var me = this;
 
-        me.modal.find(".js-preview-print").on('click', function () { me.printableFlyer() }),
-        me.modal.find(".js-download-pdf").on('click', function () { me.downloadPdf() }),
-        me.modal.find(".js-view-pdf").on('click', function () { me.downloadPdf(true) }),
+        me.modal.find(".js-preview-print").off('click').on('click', function () { me.printableFlyer() }),
+        me.modal.find(".js-download-pdf").off('click').on('click', function () { me.downloadPdf(this, false) }),
+        me.modal.find(".js-view-pdf").on('click', function () { me.downloadPdf(this, true) }),
         me.modal.find(".js-save-document").on('click', function () { me.saveDocument() }),
         me.modal.find(".js-email-pdf").on('click', function () { me.emailPdf() }),
         me.modal.find(".js-share-pdf").on('click', function (e) { /*if (e.target !== this) return; me.sharePdf();*/ });
     };
 
     generateBrochure.loadTemplate = function () {
-        var me = this;
-
-        var p = me.modal.find(".js-preloader");
+        var me = this,
+            p = me.modal.find(".js-preloader");
     
         //show overlay
         p.addClass('active');
@@ -318,19 +317,31 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
         $.getScript("/includes/js/templates/" + me.currentTemplateId + '.js')
             .done(function (data, textStatus, jqxhr) {
                 me.template = template;
-                
-                //$('head').append('<style>'+me.font(me.template.fonts)+'</style>');
-                //load Mustache layouts
-                me.getLayouts(me.currentTemplateId);
-               
-                p.removeClass('active'); //hide loader overlay
                 if (me.edit) {
-                    me.templateSelectionHappened = false;
-                    me.selectStep(1); //jump to step 2
-                    me.rotatePage(false);
+                    //if the document is too old it won't have a document version defined; in this case we always display the error panel, 'version 0'
+                    var documentVersion = JSON.parse(me.editData.DocumentMetaData).documentVersion,
+                        version = (documentVersion == undefined) ? 0 : documentVersion; 
+                    if (me.template.version != version) {
+                        me.modal.find(".js-error-overlay").show();
+                        p.removeClass('active'); //hide loader overlay
+                        me.modal.find(".js-preview-print").off('click').on('click', function () { 
+                            me.printableFlyer(me.editData.DocumentContent);
+                        });
+                        me.modal.find(".js-download-pdf").off('click').on('click', function () { 
+                            me.downloadPdf(this, false, me.editData.DocumentContent);
+                        });
+                    } else {
+                        me.getLayouts(me.currentTemplateId);
+                        p.removeClass('active'); //hide loader overlay
+                        me.templateSelectionHappened = false;
+                        me.selectStep(1); //jump to step 2
+                        me.rotatePage(false);
+                    }
                 } else {
+                    me.getLayouts(me.currentTemplateId);
+                    p.removeClass('active'); //hide loader overlay
                     me.triggerMenuClick(1); //go to the next step
-                }
+                };
             })
             .fail(function (jqxhr, settings, exception) {
                 p.removeClass('active');
@@ -1470,7 +1481,6 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
         var title = getListingTitle();
         var content = me.getBrochureContent();
 
-
         api.emailPdfBrochure({ "content": encodeURIComponent(content),
             title: title.join("-"),
             pdfsettings: JSON.stringify(generateBrochure.template.pdfsettings), //!IMPORTANT stringify
@@ -1504,25 +1514,17 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
         });
     };
     
-    generateBrochure.downloadPdf = function (viewInBrowser) {
-
-        viewInBrowser = viewInBrowser || false;
-        var me = this;
-        var title = getListingTitle();
-        var content = me.getBrochureContent();
-        var el = viewInBrowser ? me.modal.find(".js-view-pdf > span") : me.modal.find(".js-download-pdf > span");
+    generateBrochure.downloadPdf = function (el, viewInBrowser, html) {
+        var me = this,
+            title = getListingTitle(),
+            content = (html != undefined) ? html : me.getBrochureContent();
         
         api.processPdfBrochure({ "content": encodeURIComponent(content),
             title: title.join("-"),
             pdfsettings: JSON.stringify(generateBrochure.template.pdfsettings) //!IMPORTANT stringify
-        }, el, $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (response) {
-
+        }, $(el), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"), function (response) {
             if (response.Status) {
-
                 api.getUtilityServiceContext({}, function (data) {
-
-                    console.log(data.ServiceUrl + "/pdf/" + response.Data);
-                    
                     if (viewInBrowser) {
                         var url = data.ServiceUrl + "/viewPdf?file=" + response.Data;
                         window.open(url);
@@ -1597,9 +1599,9 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
         }
     };
 
-    generateBrochure.printableFlyer = function () {
+    generateBrochure.printableFlyer = function (html) {
         var me = this;
-        var content = me.getBrochureContent();
+        var content = (html != undefined) ? html : me.getBrochureContent();
         var printShowingWindow = window.open("", 'printFlyer', "width=800, height=500, scrollbars=yes");
         printShowingWindow.document.write(content);
     };
@@ -2005,13 +2007,13 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
         var me = this;
         var content = '';
         var html = $(".js-main-table:visible").html();
-        var fonts = (me.template.fonts != undefined) ? me.template.fonts : '';
+        var font = (me.template.fonts != undefined) ? me.font(me.template.fonts) : '';
         content = '' +
         '<html>' +
             '<head>' +
                 '<link href="http://fonts.googleapis.com/css?family=Open+Sans:400italic,700italic,400,700" rel="stylesheet" type="text/css">' +
                 '<style type="text/css">' +
-                    me.font(me.template.fonts) +
+                    font +
                     'table {font-family: "Open Sans", Helvetica, Garamond, sans-serif}' +
                     'body {margin:0px; padding: 0px;}' +
                 '</style>' +

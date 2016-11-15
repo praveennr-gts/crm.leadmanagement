@@ -2331,6 +2331,22 @@ $brochure-width: 1200px;
     }
 }
 
+.error-overlay {
+    display: none;
+    background-color: #FFF;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    text-align: center;
+    .text {
+        font-size: 13px;
+        padding: 100px 0 50px;
+    }
+}
+
 .brochure-dialog__header {
     border-bottom: none;
 }
@@ -4957,8 +4973,9 @@ $brochure-width: 1200px;
                 @include translate(50%,50%); 
             } 
             img {
-                width: auto; 
-                height: 100px;
+                // most images are landscape, revert to show complete image
+                width: 100px;
+                height: auto;
                 @include translate(-50%,-50%);
             }   
             .icon-spinner {
