@@ -454,26 +454,22 @@
                         }
                         if (!isValid) return;
                         console.log(formData);
-                        api.appendAEProjectLog(formData, function (result) {
-                            modalComplete(result);
+                        api.getUserDetail(function (user) {
                             if (!formData["IdListing"] || formData["IdListing"] == "") {
-                                api.getUserDetail(function (user) {
-                                    var parts = [];
-                                    parts.push(user.IdWebsite);
-                                    parts.push("l");
-                                    parts.push("manual");
-                                    if(formData["MLSId"] && formData["MLSId"] !="")
-                                        parts.push(formData["MLSId"]);
-                                    parts.push((new Date()).valueOf());
-                                    formData["IdListing"] = parts.join("-");
-                                    api.appendRecordLookup($.extend({}, formData, { "thumbnail": formData.PropertyThumbnail, "title": formData.DisplayAddress }));
-                                });
-                                
-                            }else{
-                                api.appendRecordLookup($.extend({}, formData, { "thumbnail": formData.PropertyThumbnail,"title": formData.DisplayAddress }));
+                                var parts = [];
+                                parts.push(user.IdWebsite);
+                                parts.push("l");
+                                parts.push("manual");
+                                if (formData["MLSId"] && formData["MLSId"] != "")
+                                    parts.push(formData["MLSId"]);
+                                parts.push((new Date()).valueOf());
+                                formData["IdListing"] = parts.join("-");  
                             }
-                            
-                        });
+                            api.appendAEProjectLog(formData, function (result) {
+                                modalComplete(result);
+                                api.appendRecordLookup($.extend({}, formData, { "thumbnail": formData.PropertyThumbnail, "title": formData.DisplayAddress }));
+                            });
+                         });
                         
                         }, true);
 
