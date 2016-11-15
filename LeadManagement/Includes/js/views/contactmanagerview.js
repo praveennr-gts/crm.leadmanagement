@@ -38,7 +38,8 @@
             var isMasterLogin = (api.getUserType() == "Broker" && api.getPermissionGroup() == 1000);
             var data = $.extend({}, options, {
                 showEditGroupButton: isMasterLogin,
-                showDownload: isMasterLogin                
+                showDownload: isMasterLogin
+                
             });
             this.$el.html(UIManager.getTemplate({ template: "contactmanager", data: data }));
             UIManager.formatView(this);
@@ -131,7 +132,7 @@
                     $("#lbl_count").html(display.length);
                 }
             });
-            oTable.column(7).visible(false);
+            //oTable.column(7).visible(false);
             oTable.column(8).visible(false);
             oTable.column(9).visible(false);
             oTable.column(10).visible(false);
@@ -623,7 +624,7 @@
                 $('td:eq(5)', nRow).html(displayPhoneFormatter(aData.Phone));
 
                 actionhtml = "<button class='tip btn btn-blue edit' title='Edit' data-id='" + aData.IdContact + "'><i class='icon-edit'></i></button>";
-                $('td:eq(6)', nRow).html(actionhtml);
+                $('td:eq(7)', nRow).html(actionhtml);
 
             } else {
                 $('td:eq(2)', nRow).html(aData.ContactGroupName);
@@ -636,7 +637,7 @@
                             "<button class='tip btn btn-blue btn-bhhs-contact-detail' title='Details' data-id='" + aData.IdLead + "'><i class='icon-book'></i></button>";
                 }
 
-                $('td:eq(5)', nRow).html(actionhtml);
+                $('td:eq(6)', nRow).html(actionhtml);
             }
             $(nRow).find(".tip").tooltip("destroy").tooltip();
         },
