@@ -70,9 +70,6 @@
       <HintPath>..\packages\CsvHelper.2.16.3.0\lib\net45\CsvHelper.dll</HintPath>
       <Private>True</Private>
     </Reference>
-    <Reference Include="LeadCore">
-      <HintPath>..\LeadCore\bin\Debug\LeadCore.dll</HintPath>
-    </Reference>
     <Reference Include="log4net, Version=1.2.15.0, Culture=neutral, PublicKeyToken=669e0ddf0bb1aa2a, processorArchitecture=MSIL">
       <HintPath>..\packages\log4net.2.0.5\lib\net45-full\log4net.dll</HintPath>
       <Private>True</Private>
@@ -189,6 +186,7 @@
     <Content Include="Includes\css\crm.css" />
     <Content Include="Includes\css\fonts.css" />
     <Content Include="Includes\css\ie.css" />
+    <Content Include="Includes\css\introjs.css" />
     <Content Include="Includes\css\jquery.sapling.css" />
     <Content Include="Includes\css\minicolors.css" />
     <Content Include="Includes\css\mobile.css" />
@@ -251,8 +249,14 @@
     <Content Include="Includes\images\themes\017.jpg" />
     <Content Include="Includes\images\themes\018.jpg" />
     <Content Include="Includes\images\themes\019.jpg" />
+    <Content Include="Includes\images\themes\020.jpg" />
     <Content Include="Includes\images\themes\021.jpg" />
     <Content Include="Includes\images\themes\022.jpg" />
+    <Content Include="Includes\images\themes\023.jpg" />
+    <Content Include="Includes\images\themes\024.jpg" />
+    <Content Include="Includes\images\themes\025.jpg" />
+    <Content Include="Includes\images\themes\026.jpg" />
+    <Content Include="Includes\images\themes\027.jpg" />
     <Content Include="Includes\images\throbber.gif" />
     <Content Include="Includes\images\xcellerate.png" />
     <Content Include="Includes\index.html" />
@@ -618,7 +622,10 @@
     <Content Include="Includes\js\libs\ckeditor\skins\moono\images\lock.png" />
     <Content Include="Includes\js\libs\ckeditor\skins\moono\images\refresh.png" />
     <Content Include="Includes\js\libs\ckeditor\styles.js" />
+    <Content Include="Includes\js\libs\dotdotdot.min.js" />
+    <Content Include="Includes\js\libs\FontSpy.js" />
     <Content Include="Includes\js\libs\goog.js" />
+    <Content Include="Includes\js\libs\intro.js" />
     <Content Include="Includes\js\libs\minicolors.js" />
     <Content Include="Includes\js\libs\moment.js" />
     <Content Include="Includes\js\libs\sapling.min.js" />
@@ -655,13 +662,46 @@
     <Content Include="Includes\js\remote\browser.js" />
     <Content Include="Includes\js\remote\config.js" />
     <Content Include="Includes\js\remote\mobile.js" />
+    <Content Include="Includes\js\templates\024.js" />
+    <Content Include="Includes\js\templates\025.js" />
+    <Content Include="Includes\js\templates\026.js" />
+    <Content Include="Includes\js\templates\027.js" />
     <Content Include="Includes\js\templates\231.js" />
     <Content Include="Includes\js\templates\232.js" />
     <Content Include="Includes\js\templates\233.js" />
     <Content Include="Includes\js\templates\234.js" />
     <Content Include="Includes\js\templates\235.js" />
     <Content Include="Includes\js\templates\236.js" />
+    <Content Include="Includes\js\templates\components\001.txt" />
     <Content Include="Includes\js\templates\components\002.txt" />
+    <Content Include="Includes\js\templates\components\003.txt" />
+    <Content Include="Includes\js\templates\components\004.txt" />
+    <Content Include="Includes\js\templates\components\006.txt" />
+    <Content Include="Includes\js\templates\components\008.txt" />
+    <Content Include="Includes\js\templates\components\009.txt" />
+    <Content Include="Includes\js\templates\components\010.txt" />
+    <Content Include="Includes\js\templates\components\011.txt" />
+    <Content Include="Includes\js\templates\components\021.txt" />
+    <Content Include="Includes\js\templates\components\024.txt" />
+    <Content Include="Includes\js\templates\components\025.txt" />
+    <Content Include="Includes\js\templates\components\026.txt" />
+    <Content Include="Includes\js\templates\components\027.txt" />
+    <Content Include="Includes\js\templates\components\201.txt" />
+    <Content Include="Includes\js\templates\components\202.txt" />
+    <Content Include="Includes\js\templates\components\203.txt" />
+    <Content Include="Includes\js\templates\components\204.txt" />
+    <Content Include="Includes\js\templates\components\205.txt" />
+    <Content Include="Includes\js\templates\components\208.txt" />
+    <Content Include="Includes\js\templates\components\210.txt" />
+    <Content Include="Includes\js\templates\components\211.txt" />
+    <Content Include="Includes\js\templates\components\212.txt" />
+    <Content Include="Includes\js\templates\components\214.txt" />
+    <Content Include="Includes\js\templates\components\215.txt" />
+    <Content Include="Includes\js\templates\components\216.txt" />
+    <Content Include="Includes\js\templates\components\217.txt" />
+    <Content Include="Includes\js\templates\components\218.txt" />
+    <Content Include="Includes\js\templates\components\220.txt" />
+    <Content Include="Includes\js\templates\components\222.txt" />
     <Content Include="Includes\js\templates\components\231.txt" />
     <Content Include="Includes\js\templates\components\232.txt" />
     <Content Include="Includes\js\templates\components\233.txt" />
@@ -1065,8 +1105,14 @@
     <Content Include="Includes\templates\themes\017.txt" />
     <Content Include="Includes\templates\themes\018.txt" />
     <Content Include="Includes\templates\themes\019.txt" />
+    <Content Include="Includes\templates\themes\020.txt" />
     <Content Include="Includes\templates\themes\021.txt" />
     <Content Include="Includes\templates\themes\022.txt" />
+    <Content Include="Includes\templates\themes\023.txt" />
+    <Content Include="Includes\templates\themes\024.txt" />
+    <Content Include="Includes\templates\themes\025.txt" />
+    <Content Include="Includes\templates\themes\026.txt" />
+    <Content Include="Includes\templates\themes\027.txt" />
     <Content Include="Includes\templates\themes\components\js\section-006.js">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
@@ -1090,7 +1136,10 @@
     <Content Include="Includes\templates\themes\components\sections-017.txt" />
     <Content Include="Includes\templates\themes\components\sections-018.txt" />
     <Content Include="Includes\templates\themes\components\sections-019.txt" />
+    <Content Include="Includes\templates\themes\components\sections-020.txt" />
     <Content Include="Includes\templates\themes\components\sections-021.txt" />
+    <Content Include="Includes\templates\themes\components\sections-023.txt" />
+    <Content Include="Includes\templates\themes\components\sections-026.txt" />
     <Content Include="Includes\templates\themes\components\sections-common.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
@@ -1421,6 +1470,13 @@
     <None Include="Includes\sass\print.scss" />
     <None Include="Includes\sass\screen.scss" />
     <Content Include="packages.config" />
+    <None Include="Properties\PublishProfiles\Local Export.pubxml" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\LeadCore\LeadCore.csproj">
+      <Project>{9a1b8d88-8745-4068-bd1d-bc2c486a6ed2}</Project>
+      <Name>LeadCore</Name>
+    </ProjectReference>
   </ItemGroup>
   <PropertyGroup>
     <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
