@@ -35,11 +35,10 @@
         },
 
         renderBrowser: function (options) {
-            var showEditGroupButton = api.getViewCache("addon").allowEditGroup();
+            var isMasterLogin = (api.getUserType() == "Broker" && api.getPermissionGroup() == 1000);
             var data = $.extend({}, options, {
-                showEditGroupButton: showEditGroupButton,
-                showDownload: api.getViewCache("addon").showDownload(config.allowAgentAccessBrokerContacts, api.getUserType())
-                
+                showEditGroupButton: isMasterLogin,
+                showDownload: isMasterLogin                
             });
             this.$el.html(UIManager.getTemplate({ template: "contactmanager", data: data }));
             UIManager.formatView(this);

@@ -194,12 +194,6 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             },
             BHHSContact: function () {
                 return false;
-            },
-            showDownload: function (allowAgentAccessBrokerContacts, userType) {
-                return !allowAgentAccessBrokerContacts && userType == "Agent"; //!config.allowAgentAccessBrokerContacts && api.getUserType() == "Agent"
-            },
-            allowEditGroup: function () {
-                return api.getUserType() == "Broker";
             }
         },
         listingmanagerview: {

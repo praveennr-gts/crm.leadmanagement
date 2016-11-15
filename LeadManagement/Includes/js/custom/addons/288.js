@@ -7,15 +7,7 @@
     var dashboardview = {};
     var calendarmanagerview = {};
     var pocketlistingmanagerview = {};
-    var contactmanagerview = {};
-
-    contactmanagerview.allowEditGroup = function () {
-        return (api.getUserType() == "Broker" && api.getPermissionGroup() == 1000);
-    };
-
-    contactmanagerview.showDownload = function () {
-        return (api.getUserType() == "Broker" && api.getPermissionGroup() == 1000);
-    };
+       
 
     pocketlistingmanagerview.enableMarketingButton = function () {
         $(".btn-listing-marketing").hide();
@@ -261,7 +253,6 @@
         templatemanagerview: templatemanagerview,
         dashboardview: dashboardview,
         calendarmanagerview: calendarmanagerview,
-        pocketlistingmanagerview: pocketlistingmanagerview,
-        contactmanagerview:contactmanagerview
+        pocketlistingmanagerview: pocketlistingmanagerview
     };
 });
