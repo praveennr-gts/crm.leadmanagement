@@ -35,7 +35,9 @@
         },
 
         renderBrowser: function (options) {
-            var data = $.extend({}, options, { showEditGroupButton: api.getUserType() == "Agent" ? false : true,
+            var showEditGroupButton = api.getViewCache("addon").allowEditGroup();
+            var data = $.extend({}, options, {
+                showEditGroupButton: showEditGroupButton,
                 showDownload: api.getViewCache("addon").showDownload(config.allowAgentAccessBrokerContacts, api.getUserType())
                 
             });
