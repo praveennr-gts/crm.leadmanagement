@@ -24,7 +24,7 @@ namespace LeadManagement
 
         public void ProcessRequest(HttpContext context)
         {
-            
+            string favicon = "/includes/favicon/" + context.Request.Url.Host + ".ico";                      
             ILoginUser curLoginUser = (context.Session["CRM_LoginUser"] != null) ? (ILoginUser)(context.Session["CRM_LoginUser"]) : null;
             string template = "";
             string configuration = "";
@@ -189,9 +189,10 @@ namespace LeadManagement
 
             context.Response.Write(ProcessTemplate(template, new Dictionary<string, string>()
                                                                          {
-                                                                             {"options",configuration},
+                                                                             {"options", configuration},
                                                                              {"version", BaseConfiguration.Version},
-                                                                             {"theme", theme}
+                                                                             {"theme", theme},
+                                                                             {"favicon", favicon}
                                                                          }, context));
             
         }
