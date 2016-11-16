@@ -71,7 +71,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
             string LocalTestEmail = "",
             string ReplyTo = "crm@gabriels.net",
             string EmailAddressFrom = "crm@gabriels.net",
-            string EmailAddressFromDisplayName = "Xcelerate CRM")
+            string EmailAddressFromDisplayName = "Xcelerate CRM",
+            string EmailAddressCC = null)
         {
             // Simplified logic for notification email only
             MailAddress fromAddress = new MailAddress(EmailAddressFrom, EmailAddressFromDisplayName);
@@ -88,12 +89,13 @@ namespace Gabriels.CRM.LeadCore.Utilities
             mailMessage.Body = Message;
             
             SetMailMessageBCC(mailMessage, "cyzhang@gabriels.net");
-            /*
-            SetMailMessageCC(mailMessage, CC);
-            */
+
+            if (!String.IsNullOrEmpty(EmailAddressCC))
+                SetMailMessageCC(mailMessage, EmailAddressCC);            
 
             PopulateMailAddressCollection(mailMessage.To, EmailAddressesTo, "", LocalTestEmail);
             // set the encoding type for email body, header and subject to UTF8
+
             mailMessage.BodyEncoding = System.Text.Encoding.UTF8;
             mailMessage.HeadersEncoding = System.Text.Encoding.UTF8;
             mailMessage.SubjectEncoding = System.Text.Encoding.UTF8;

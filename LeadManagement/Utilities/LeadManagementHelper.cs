@@ -40,6 +40,7 @@ namespace Gabriels.CRM.LeadManagement
         public static string EmailServiceUrl { get; set; }
         public static string XcelerateConnectUrl{ get; set; }
         public static string AdminV4SSOUrl { get; set; }
+        public static bool IsDebugEnabled { get; set; }
         public static GoogleSyncConfiguration GoogleSyncConfiguration { get; set; }
         public static Dictionary<int, Dictionary<string, string>> CustomTemplateCollection { get; set; }
 

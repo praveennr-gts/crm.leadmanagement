@@ -295,8 +295,7 @@ namespace LeadManagement.Includes.ajax
 
                                 renderData.Add("Comments", ActionParameters.GetString("comments"));
                                 renderData.Add("Name", ActionParameters.GetString("name"));
-                                renderData.Add("UserProvidedEmail", ActionParameters.GetString("email"));
-                                
+                                renderData.Add("UserProvidedEmail", ActionParameters.GetString("email"));                                
                             
                             
                                  //0 For Reassign, 1/2 for Sign Up/Register, 3 for Support
@@ -305,12 +304,14 @@ namespace LeadManagement.Includes.ajax
                                 Nustache.Core.Render.StringToString(dbtemplate.Body, renderData);
 
                                     SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
-                                MailMessage mailMessage = MailUtility.GetMailMessage(BaseConfiguration.GTSSupportEmail,
+                                    MailMessage mailMessage = MailUtility.GetMailMessage(BaseConfiguration.GTSSupportEmail,
                                                                                      dbtemplate.Subject, message,
                                                                                      ReplyTo:(!String.IsNullOrEmpty(ActionParameters.GetString("email"))? ActionParameters.GetString("email"): ""),
                                                                                      EmailAddressFrom:ActionParameters.GetString("email"),
-                                                                                     EmailAddressFromDisplayName:ActionParameters.GetString("name"));
-                                    smtpClient.Send(mailMessage);
+                                                                                     EmailAddressFromDisplayName:ActionParameters.GetString("name"),
+                                                                                     EmailAddressCC:( curLoginUser.Website.IdWebsite==533 && !LeadManagementHelper.IsDebugEnabled ? "helpdesk@warburgrealty.com" : ""));
+                                                                                    //TEMPORARY Fix to add CC to support ticket for Warburg REalty so their helpdesk also recieves a copy of the issue - CLM-2615
+                                smtpClient.Send(mailMessage);
                                 returnValue =
                                     LeadManagementHelper.Serialize(new ProcessActionResult()
                                                                        {

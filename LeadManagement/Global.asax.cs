@@ -29,6 +29,7 @@ namespace Gabriels.CRM.LeadManagement
             LeadManagementHelper.EmailServiceUrl = LeadManagementHelper.GetEnvironmentVariable("EmailServiceUrl");
             LeadManagementHelper.XcelerateConnectUrl = LeadManagementHelper.GetEnvironmentVariable("XcelerateConnectUrl");
             LeadManagementHelper.AdminV4SSOUrl = LeadManagementHelper.GetEnvironmentVariable("AdminV4SSOUrl");
+            LeadManagementHelper.IsDebugEnabled = HttpContext.Current.IsDebuggingEnabled;
             try
             {
 
