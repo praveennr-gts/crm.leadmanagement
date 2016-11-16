@@ -201,6 +201,7 @@
     <Content Include="Includes\css\themes\mandy\theme.css" />
     <Content Include="Includes\css\zabuto_calendar.min.css" />
     <Content Include="Includes\data\realplusdata.txt" />
+    <Content Include="Includes\favicon\crm-management-local.gabriels.net.ico" />
     <Content Include="Includes\favicon\marketcenter.deckerbullocksir.com.ico" />
     <Content Include="Includes\favicon\dashboard2.warburgrealty.com.ico" />
     <Content Include="Includes\fonts\glyphicons-halflings-regular.svg">
