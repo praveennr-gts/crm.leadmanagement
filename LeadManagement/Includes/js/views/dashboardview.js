@@ -761,7 +761,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                     cityzipstate = cityzipstate.filter(function (p) {
                         return p !== null && p !== "" && typeof (p) !== "undefined";
                     });
-                    listingDetail.push("<strong>" + aData.AddressFormatted + ", " + cityzipstate.join(", ") + "</strong>");
+                    listingDetail.push("<strong><a target='_blank' href='/ListingDetail/"+aData.IdListing+"'>" + aData.AddressFormatted + ", " + cityzipstate.join(", ") + "</a></strong>");
                     listingDetail.push("<p style='margin-top:10px;'><label class='label label-blue'>" + aData.DecodePropertyType + "</label> <strong>" + aData.Price + "</strong>" + (aData.Bedroom ? " / " + aData.Bedroom + " bd" : "") + (aData.BathsFull ? " / " + aData.BathsFull + " ba" : "") + "</p>");
 
                     if (aData.OpenHouse.length > 0) {
