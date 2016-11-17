@@ -1098,7 +1098,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         public List<ReportConfig> GetReports()
         {
-            return ReportController.GetReports(this.IdAccount, this.IdAccountGroup, UserType==UserType.Agent ? IdUser : null);
+            return ReportController.GetReports(this.Token);
         }
         public ReportConfig GetReportConfigById(int IdReport)
         {

@@ -12,14 +12,12 @@ namespace Gabriels.CRM.LeadManagement
     public static class ReportController
     {
         #region GetReports
-        public static List<ReportConfig> GetReports(int IdAccount, int IdAccountGroup, string IdAgent = null)
+        public static List<ReportConfig> GetReports(string AuthenticationToken)
         {
             List<ReportConfig> reports = new List<ReportConfig>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
-                                               new SqlParameter("@IdAgent", IdAgent),
-                                               new SqlParameter("@IdAccount", IdAccount),
-                                               new SqlParameter("@IdAccountGroup", IdAccountGroup)
+                                               new SqlParameter("@AuthenticationToken", AuthenticationToken)
                                                
                                            };
             try
