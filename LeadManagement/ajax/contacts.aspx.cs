@@ -28,9 +28,15 @@ namespace LeadManagement.Includes.ajax{
                                 
                     string strAllTags = String.Join(",", contacts.Select(O => O.Tag).ToArray());
                     string[] allTags = strAllTags.Split(',').Distinct().ToArray();
+                    
+                    List<KeyValuePair<string, int>> tags = new List<KeyValuePair<string, int>>();
 
-                               
-                   
+                        foreach (string tag in allTags) {
+                            int count = contacts.Where(O => O.Tag.ToLower().Contains(tag.ToLower())).ToList().Count;
+                            tags.Add(new KeyValuePair<string, int>(tag, count));
+                        } 
+                       
+
                     actionResult = new ProcessActionResult
                     {
                         Message = "",
@@ -38,8 +44,9 @@ namespace LeadManagement.Includes.ajax{
                         Data = new
                             {
                                 contacts = contacts,
-                                tags = allTags
-                            }
+                                tags = allTags,
+                                tagswithcount = tags.ToArray()
+                        }
                     };
                     returnValue = LeadManagementHelper.Serialize(actionResult);
                                 

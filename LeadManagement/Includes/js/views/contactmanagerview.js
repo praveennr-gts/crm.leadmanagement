@@ -56,20 +56,22 @@
             var contactProperties = [];
 
             var onTagChange = function (tag) {
-                var title = $.trim($("#leadStatus").find(".title").text());
-                if (tag !== title) {
-                    window.location.hash = tag;
-                    $("#tableTagFilter").find("input").select2("data", { id: tag, text: tag });
+                
+                window.location.hash = tag;
+                $("#tableTagFilter").find("input").select2("data", { id: tag, text: tag });
 
-                    if (tag === "") {
-                        history.pushState('', document.title, window.location.pathname);
-                        $("#tableTagFilter").find("input").select2("val", []);
-                    }
-
-                    if (tag) oTable.column(7).search("," + tag + ",").draw();
-                    else oTable.column(7).search("").draw();
-
+                if (tag === "") {
+                    history.pushState('', document.title, window.location.pathname);
+                    $("#tableTagFilter").find("input").select2("val", []);
                 }
+                console.log(tag);
+                if (tag) {
+                    oTable.column(7).search("," + tag + ",").draw();
+                }
+                else {
+                    oTable.column(7).search("").draw();
+                }                   
+                
 
             };
             var fullyLoaded = false;
@@ -93,16 +95,16 @@
                 "ajax": function (data, callback) {
                     api.getContacts({}, function (result) {
                         if (result.Status) {
-                            var tags = $.grep(result.Data.tags, function (s) { return $.trim(s).length != 0 && s.indexOf("STATE:")==-1; });
-                            tags.unshift(""); //one empty tag to make sure we have initial value
+                            var tags = $.grep(result.Data.tagswithcount, function (s) { return $.trim(s.Key).length != 0 &&s.Key.indexOf("STATE:") == -1; });                            
+                            tags.unshift({ Key: "", Value: result.Data.contacts.length});                            
+                            //var tags = $.grep(result.Data.tags, function (s) { return $.trim(s).length != 0 && s.indexOf("STATE:")==-1; });
+                            //tags.unshift(""); //one empty tag to make sure we have initial value
                             
                             api.setViewCache("tags", tags);
-
                             populateTags();
                             var contacts = $.each(result.Data.contacts, function (ind, ele) {
                                 ele.IdContactGroup = paddingWithZeros(ele.IdContactGroup);
                             });
-
                             callback({ "data": contacts });
                         }
                     });
@@ -183,7 +185,6 @@
             $("#tableTagFilter").on('change', 'input', function (e) {
                 var tagVal = $(this).select2("data").text;
                 onTagChange(tagVal);
-
             });
 
             $("#tableLeadFilter").on('click', 'input', function (e) {
@@ -464,9 +465,11 @@
         },
         populateTags: function () {
             var tags = api.getViewCache("tags");
+            tags.sort(function (a, b) { return b.Value - a.Value });
+
             var data = [];
             for (var i = 0; i < tags.length; i++) {
-                data.push({ id: tags[i], text: tags[i] });
+                data.push({ id: tags[i].Key, text: tags[i].Key });
             }
             $("#tableTagFilter > input").select2({
                 //multiple: true,
@@ -731,12 +734,23 @@
 
                 //i need to find the row by id cause that is what im passing
                 var nRow = $(e.currentTarget).closest("tr")[0];
-
+               
                 var newTagList = formData.Tag.split(",");
                 $.each(newTagList, function (i, e) {
-                    if ($.inArray(e, api.getViewCache("tags")) == -1)
-                        api.getViewCache("tags").push(e);
-                });
+                    var allTags = api.getViewCache("tags").map(function (ele) { return ele.Key.toLowerCase() });                    
+                    e = e.toLowerCase();                    
+                    if ($.inArray(e, allTags) == -1) {                        
+                        //add element with count = 1
+                        api.getViewCache("tags").push({ Key: e.toUpperCase(), Value: 1 });
+                    } else {
+                        $.each(api.getViewCache("tags"), function (ind, ele) {
+                            if (ele.Key.toLowerCase() == e) {
+                                ele.Value += 1;
+                            }
+                        });
+                        //exists - add count;
+                    }                        
+                });                
                 populateTags();
                 aData.IdContactGroup = paddingWithZeros(aData.IdContactGroup);
 
