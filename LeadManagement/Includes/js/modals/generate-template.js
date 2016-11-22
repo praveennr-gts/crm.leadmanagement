@@ -743,11 +743,17 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 imageWidth = me.getImageNaturalWidth(newImg);
 
             //set new attributes to the image
-            var width = (imageWidth < table.width()) ? imageWidth : table.width();
+            var actualAvailableWidth = table.width() - me.paddingProcessor(me.currentImage.currentPadding);
+            var width = (imageWidth < actualAvailableHeight) ? imageWidth : actualAvailableWidth;
             oldImg.attr({ 'src': newImg.attr("src"), 'name': newImg.attr("name"), 'width': width, 'height': '' });
 
             //update panel values
-            var properties = { src: newImg.attr("src"), width: width, height: oldImg.height() };
+            var properties = { 
+                src: newImg.attr("src"), 
+                width: width, 
+                height: oldImg.height(), 
+                padding: (me.currentImage.currentPadding != undefined) ? me.currentImage.currentPadding : "0px"
+            };
             me.updatePanelValues('image', properties);
         });
 
@@ -1325,6 +1331,25 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         el.children('table').replaceWith(html);
     };
 
+    generateTemplate.paddingProcessor = function(padding){
+        var paddingArray = (padding != undefined) ? padding.split(' ') : ["0px"];
+        switch (paddingArray.length) {
+            case 1: //e.g. padding: 20px; ==> 20*2
+                padding = parseInt(paddingArray[0]) * 2;
+                break;
+            case 2: //e.g. padding: 20px 10px; ==> 10*2
+                padding = parseInt(paddingArray[1]) * 2;
+                break;
+            case 3: //e.g. padding: 20px 10px 15px; ==> 10*2
+                padding = parseInt(paddingArray[1]) * 2;
+                break;
+            case 4: //e.g. padding: 20px 10px 15px 18px; ==> 10+18
+                padding = parseInt(paddingArray[1]) + parseInt(paddingArray[3]);
+                break;
+        }
+        return padding; //total padding size we should take in consideration
+    };
+
     generateTemplate.imageResizeInputEvents = function (event) {
         var me = this,
             modal = api.getViewCache("generateTemplate"),
@@ -1334,25 +1359,6 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             c = me.currentImage, //we take parent width as reference in order to know how far to go
             error = modal.find(".js-edit-error"),
             maxWidth = iframe.find(".js-editable-section.active img").closest('table').width();
-
-        var paddingProcessor = function (padding) {
-            var paddingArray = padding.split(' ');
-            switch (paddingArray.length) {
-                case 1: //e.g. padding: 20px; ==> 20*2
-                    padding = parseInt(paddingArray[0]) * 2;
-                    break;
-                case 2: //e.g. padding: 20px 10px; ==> 10*2
-                    padding = parseInt(paddingArray[1]) * 2;
-                    break;
-                case 3: //e.g. padding: 20px 10px 15px; ==> 10*2
-                    padding = parseInt(paddingArray[1]) * 2;
-                    break;
-                case 4: //e.g. padding: 20px 10px 15px 18px; ==> 10+18
-                    padding = parseInt(paddingArray[1]) + parseInt(paddingArray[3]);
-                    break;
-            }
-            return padding; //total padding size we should take in consideration
-        }
 
         switch (event.type) {
 
@@ -1370,7 +1376,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 if (el.name == "padding") {
                     c.currentPadding = el.value;
                     var aspR = c.oldWidth / c.oldHeight;
-                    var maxImageWidth = maxWidth - paddingProcessor(c.currentPadding);
+                    var maxImageWidth = maxWidth - me.paddingProcessor(c.currentPadding);
                     if (c.currentWidth > maxImageWidth) {
                         error.show().text("Padding is too big!");
                     } else {
@@ -1378,7 +1384,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                         iframe.find(".js-editable-section.active img").closest('td')[0].style.padding = c.currentPadding;
                     }
                 } else {
-                    var maxImageWidth = maxWidth - paddingProcessor(c.currentPadding);
+                    var maxImageWidth = maxWidth - me.paddingProcessor(c.currentPadding);
                     var measure = x ? "Width" : "Height"
                     if (el.value > maxImageWidth) {
                         error.show().text(measure + " is too big!");

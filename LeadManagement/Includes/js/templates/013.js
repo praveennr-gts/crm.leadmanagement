@@ -301,11 +301,11 @@ var template = {
         case 2:
           options = {
             sections: [{
-              "agent": me.template.agentOptions(me, agentData[0], showImage, 115, 135, 0, 355)
+              "agent": me.template.agentOptions(me, agentData[0], showImage, 130, 145, 0, 355)
             },{
-              "agent": me.template.agentOptions(me, agentData[1], showImage, 115, 135, 1, 354)
+              "agent": me.template.agentOptions(me, agentData[1], showImage, 130, 145, 1, 354)
             },{
-              "agent": me.template.agentOptions(me, agentData[2], showImage, 115, 135, 2, 355)
+              "agent": me.template.agentOptions(me, agentData[2], showImage, 130, 145, 2, 355)
             }]
           }; 
           me.renderSection(section, "#agentlayout3", options, "agent");

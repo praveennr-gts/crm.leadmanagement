@@ -1,5 +1,5 @@
 var template = {                   
-  "version": 2.1,                  //version 
+  "version": 2.1,                  //version 1.2; 
   "documenttype":"flyer",          //specify document type (value: flyer or newsletter)
   "templayouts": { 
     "agent": 0,                    //this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
@@ -8,12 +8,15 @@ var template = {
   "imageasbackground": true,
   "multipleagents": true,          //for layouts with multiple agents (value: true or false)
   "pdfsettings": {
-    "page-height" : "11.13in",    //1449px
-    "page-width" : "8.63in",
+    "page-height" : "11.71in",  //1522px     //height per page 1031px - 4 pages //after refactoring 1)1027px, 2)1028px 3)1027px 4)1028px
+    "page-width" : "9.21in",     //1197px
     "page-count" : 2
   },
   "hasLayoutsInComponentsFolder": true,
-  "fonts": [{name: 'BentonSans-Book', file: 'BentonSans-Book.otf'}],
+  "fonts": [{name: 'TrajanBold', file: 'TrajanBold.ttf'},
+            {name: 'MyriadPro-Light', file: 'MyriadPro-Light.otf'},
+            {name: 'MyriadPro-Regular', file: 'MyriadPro-Regular.otf'},
+            {name: 'MyriadPro-Cond', file: 'MyriadPro-Cond.otf'}],
   "supportForAgentCustomization": true,
   "menu": {
       "header":false,
@@ -25,13 +28,13 @@ var template = {
       "page": false
   },
   "config": { //each section is inserted inside the base html at a specific position
-    "image":          'content1',
+    "imagepageone":  'content1',
     "footer":         'content1',
     "imagepagetwo":   'content2',
     "header":         'content2',
-    "imagepagethree": 'content3',
-    "textpagefour":   'content4',
-    "imagepagefour":  'content4'
+    "textpagethree":   'content3',
+    "imagepagethree":  'content3',
+    "image": 'content4'
   },
   //-------------render--------------
   render : function (me) {
@@ -52,227 +55,64 @@ var template = {
 
     me.textEditorCollection = [{
       'id': 0,
-      'text': 'www.deckerbullocksir.com',
+      'text': 'Rodeo Realty Inc. does not guarantee the accuracy of square footage, lot size or other information concerning the property by the seller. This is not intended as a solicitation if your property is currently listed..  Rodeo Realty Marketing Department',
       'type': "single-row"
     },{
       'id': 1,
-      'text': me.listingData.Price,
+      'text': me.listingData.Address+', '+me.listingData.AddrCity+', '+me.listingData.AddrStateAbbr+', '+me.listingData.AddrZip,
       'type': "single-row"
     },{
       'id': 2,
+      'text': me.listingData.Price,
+      'type': "single-row"
+    },{
+      'id': 3,
       'text': me.textRemoveHTMLTags(me.listingData.CommentsLong, "property-description"),
       'type': "property-description",
       'fontSize': '',
       'lineHeight': ''
-    },{
-      'id': 3,
-      'text': "• <br>• <br>• <br>• <br>• <br>• <br>",
-      'type': "bulleted-list",
-      'fontSize': 14,
-      'lineHeight': 18
-    },{
-      'id': 4,
-      'text': me.listingData.Address+', '+me.listingData.AddrCity+', '+me.listingData.AddrStateAbbr+', '+me.listingData.AddrZip,
-      'type': "single-row"
-    },{
-      'id': 5,
-      'text': me.listingData.Address+', '+me.listingData.AddrCity+', '+me.listingData.AddrStateAbbr+', '+me.listingData.AddrZip,
-      'type': "single-row"
-    },{
-      'id': 6,
-      'text':me.listingData.Price,
-      'type': "single-row"
-    },{
-      'id': 7,
-       'text': '',
-      'type': "multiple-row"
     }];
 
     //load each section
-    me.template.changeImageLayout("0", me, true); 
+    me.template.pageOneImageLayout(me); 
     me.template.changeFooterLayout("0", me, true);
     me.template.pageTwoImageLayout(me);
     me.template.changeHeaderLayout(me);
     me.template.pageThreeImageLayout(me);
-    me.template.pageFourImageLayout(me);
-    me.template.pageFourTextLayout(me);
+    me.template.pageThreeTextLayout(me);
+    me.template.changeImageLayout("0", me, true); 
+    
   },
   //-------------sections--------------
-  changeImageLayout: function (layout, me, add) {
-    var section = (add == true) ? true : me.modal.find(".js-images:visible");
-    var agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : me.agentData;
-    var showImage = true;
+  pageOneImageLayout: function (me) {
+   
+    var p = me.currentTemplateParams;
 
-    //the images section containes other sections as property description and agent data so
-    //we to keep those sections to add them back after new image layout is added
-    me.storeImages();
-    me.storeSectionToKeep();
-    switch (layout) {
-        case "0":
-            //          H  , W   , h  , w 
-            var size = [475, 632, 300, 413]; 
-            var images = me.renderImage(size);
-            var options = {
-              "small": { images: [{height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[1], padding: '24px 12px 24px 24px', containerwidth: '449'},
-                                  {height: size[2], width: size[3], url: images[2], urlO: me.cachedImages[2], padding: '24px 12px 24px 12px', containerwidth: '437'},
-                                  {height: size[2], width: size[3], url: images[3], urlO: me.cachedImages[3], padding: '24px 24px 24px 12px', containerwidth: '449'}] 
-                      },
-              "IMAGE": { height: size[0], width: size[1], url: images[0], urlO: me.cachedImages[0] },
-              "text0": me.textEditorCollection[0],
-              "text1": me.textEditorCollection[1],
-              "text2": me.textEditorCollection[2],
-              "agent": me.template.agentOptions(me, agentData[0], showImage, 120, 145, 0, "100%") 
-            };
-            me.renderSection(section, "#imagelayout1", options, "image");
-            me.addSectionToKeep();
-        break;
-        case "1":
-            var size = [475, 632, 300, 303]; 
-            var images = me.renderImage(size);
-            var options = {
-              small: { images: [{height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[1], padding: '24px 12px 24px 24px', containerwidth: '340'},
-                                {height: size[2], width: size[3], url: images[2], urlO: me.cachedImages[2], padding: '24px 12px 24px 12px', containerwidth: '327'},
-                                {height: size[2], width: size[3], url: images[3], urlO: me.cachedImages[3], padding: '24px 12px 24px 12px', containerwidth: '327'},
-                                {height: size[2], width: size[3], url: images[4], urlO: me.cachedImages[4], padding: '24px 24px 24px 12px', containerwidth: '340'}] 
-                      },
-              IMAGE: {  height: size[0], width: size[1], url: images[0], urlO: me.cachedImages[0] }
-            };
-            me.renderSection(section, "#imagelayout1", options, "image");
-            me.addSectionToKeep();
-        break;
-        case "2":
-            var size = [799, 632, 300, 303]; 
-            var images = me.renderImage(size);
-            var options = {
-              IMAGE: {  height: size[0], width: size[1], url: images[0], urlO: me.cachedImages[0] },
-              small: { images: [{height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[1], padding: '24px 12px 24px 12px', containerwidth: '327'},
-                                {height: size[2], width: size[3], url: images[2], urlO: me.cachedImages[2], padding: '24px 24px 24px 12px', containerwidth: '340'}] 
-                      }
-            };
-            me.renderSection(section, "#imagelayout2", options, "image");
-            me.addSectionToKeep();
-        break;
-        case "3":
-            var size = [799, 632, 300, 631]; 
-            var images = me.renderImage(size);
-            var options = {
-              IMAGE: {  height: size[0], width: size[1], url: images[0], urlO: me.cachedImages[0] },
-              small: { images: [{height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[1], padding: '24px 24px 24px 12px', containerwidth: '100%'}] }
-            };
-            me.renderSection(section, "#imagelayout2", options, "image");
-            me.addSectionToKeep();
-        break;
-    }
+    var options = { 
+      "IMAGE": { "height": 578, "width": 1335 }
+    };
+
+   me.renderSection(true, null, options, "imagepageone");
+
   },
-  changeTextLayout : function(layout, me, add) {
-    var section = (add == true) ? true : me.modal.find(".js-text:visible");
-
-    switch (layout) {
-      case "0":
-        me.textEditorCollection[2].fontSize = 14;
-        me.textEditorCollection[2].lineHeight = 18;
-        var options = {
-          "text2": me.textEditorCollection[2]
-        }; 
-        me.renderSection(section, "#textlayout1", options, "text");
-      break;
-      case "1":
-        me.textEditorCollection[2].fontSize = 12;
-        me.textEditorCollection[2].lineHeight = 16;
-        var options = {
-          "text2": me.textEditorCollection[2]
-        };
-        me.renderSection(section, "#textlayout1", options, "text");
-      break;
-      case "2":
-        me.textEditorCollection[2].fontSize = 14;
-        me.textEditorCollection[2].lineHeight = 18;
-        var options = {
-          "text2": me.textEditorCollection[2],
-          "text3": me.textEditorCollection[3]
-        };
-        me.renderSection(section, "#textlayout2", options, "text");
-      break;
-      case "3":
-        var options = {
-          "text3": me.textEditorCollection[3]
-        }; 
-        me.renderSection(section, "#textlayout3", options, "text");
-      break;
-      case "4":
-        me.textEditorCollection[2].fontSize = 12;
-        me.textEditorCollection[2].lineHeight = 16;
-        var options = {
-          "text2": me.textEditorCollection[2]
-        };
-        me.renderSection(section, "#textlayout1", options, "text");
-      break;
-    }
+  changeFooterLayout : function(layout, me, add){
+    // layout = parseInt(layout);
+    var section = (add == true) ? true : me.modal.find(".js-footer:visible"),
+        p = me.currentTemplateParams,
+        agentData = (p.Agent1 != false) ? p.Agent1 : p.DefaultAgent;
+        console.log(me.agentData)
+    var options = {
+      "agent": me.template.agentOptions(me, agentData, true, 148, 171, 0, 400),
+      'logo': { 'url': p.LogoURL},
+      'text1': me.textEditorCollection[0]
+    };
+    me.renderSection(section, "#footerlayout1", options, "footer");
   },
-  changeFooterLayout: function(layout, me, add){
-    me.renderSection(add, null, { "logo": { "url": me.currentTemplateParams.LogoURL}}, "footer");
-  },
-  changeAgentLayout : function (layout, me, add, action, selectedAgentData, id, showShowingAgentText) { //selectedAgentData comes from the 'modal' used to edit agent data
-    var section = me.modal.find(".js-agents:visible"), options,
-        agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : me.agentData,
-        layout = parseInt(layout);
-
-      var showingAgent = function(){
-        showShowingAgentText ? 
-            $.extend(agentData[id], {'ShowingAgent': true}) :
-            $.extend(agentData[id], {'ShowingAgent': false});
-      };
-
-      if (action=="layout") me.selectedAgentLayout = layout; //move this inside changeAgentLayout after each template is update to v2
-      if (action=="content") me.selectedAgentContent = layout;
-
-      if (id != undefined){
-        if (selectedAgentData != undefined) {
-          $.extend(selectedAgentData, { 'AgentName': selectedAgentData.AgentNameFirst +' '+ selectedAgentData.AgentNameLast });
-          agentData[id] = selectedAgentData;
-        };
-        showingAgent();
-      };
-
-      var showImage = (parseInt(me.selectedAgentContent) == 0) ? true : false;
-      switch (parseInt(me.selectedAgentLayout)) {
-          case 0:
-            options = { 
-              "agent": me.template.agentOptions(me, agentData[0], showImage, 120, 145, 0, "50%") 
-            };
-            me.renderSection(section, "#agentlayout1", options, "agent");
-          break;
-          case 1:
-            options = {
-                left: { 
-                  "agent": me.template.agentOptions(me, agentData[0], showImage, 120, 145, 0, "50%") 
-                },
-                right: { 
-                  "agent": me.template.agentOptions(me, agentData[1], showImage, 120, 145, 1, "50%") 
-                }
-            }; 
-            me.renderSection(section, "#agentlayout2", options, "agent");
-          break;
-          case 2:
-            options = {
-              sections: [{
-                "agent": me.template.agentOptions(me, agentData[0], showImage, 95, 115, 0, 355)
-              },{
-                "agent": me.template.agentOptions(me, agentData[1], showImage, 95, 115, 1, 354)
-              },{
-                "agent": me.template.agentOptions(me, agentData[2], showImage, 95, 115, 2, 355)
-              }]
-            }; 
-            me.renderSection(section, "#agentlayout3", options, "agent");
-          break;
-      }
-      me.addAgentEditButtons();
-    },
   pageTwoImageLayout : function (me){
     var p = me.currentTemplateParams;
 
     var options = { 
-      "IMAGE": { "height": 893, "width": 1335 }
+      "IMAGE": { "height": 578, "width": 1335 }
     };
     me.renderSection(true, null, options, "imagepagetwo");
   },
@@ -280,52 +120,77 @@ var template = {
     var p = me.currentTemplateParams;
   
     var options = {
-      'text4': me.textEditorCollection[4],
-      'text5': me.textEditorCollection[5],
+      'text4': me.textEditorCollection[1],
       'logo': { 'url': p.LogoURL}
     };
     me.renderSection(true, null, options, "header");
+  },
+  changeImageLayout : function(layout, me, add) {
+    var section = (add == true) ? true : me.modal.find(".js-images:visible"),
+        p = me.currentTemplateParams;
+
+        me.storeImages();
+        switch (layout) {
+        case "0":
+          //          H  , W   , h  , w 
+          var size =  ['', '',360, 548]; 
+          var images = me.renderImage(size);
+          var options = {
+              left:  { images: [{height: size[2], width: size[3], url: images[0], urlO: me.cachedImages[0], padding: '0px 10px 10px 40px'},
+                                {height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[1], padding: '0px 10px 0px 40px'}]
+                     },
+              right: { images: [{height: size[2], width: size[3], url: images[2], urlO: me.cachedImages[2], padding: '0px 40px 10px 0px'},
+                                {height: size[2], width: size[3], url: images[3], urlO: me.cachedImages[3], padding: '0px 40px 0px 0px'}]
+                     }
+            };
+          me.renderSection(section, "#imagelayout1", options, "image");
+          break;
+        case "1":
+            //          H  , W   , h  , w 
+            var size = [590, 548, 290, 548]; 
+            var images = me.renderImage(size);
+            var options = {
+              small: { images: [{height: size[2], width: size[3], url: images[0], urlO: me.cachedImages[0], padding: '40px 10px 10px 40px'},
+                                {height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[1], padding: '0px 10px 40px 40px'}]
+                      },
+                IMAGE: {  height: size[0], width: size[3], url: images[2], urlO: me.cachedImages[2], padding: '40px 40px 40px 0px'}
+            };
+
+           me.renderSection(section, "#imagelayout2", options, 'image');
+        break;
+        }
+  },
+  pageThreeTextLayout : function(me){
+    var p = me.currentTemplateParams;
+
+    var options = {
+      "text5": me.textEditorCollection[0],
+      "text6": me.textEditorCollection[2],
+      "text7": me.textEditorCollection[3]
+    };
+    me.renderSection(true, null, options, "textpagethree");
   },
   pageThreeImageLayout : function (me){
     var p = me.currentTemplateParams;
 
     var options = { 
-      "top": [{"height": 478, "padding": '24px 12px 12px 24px', "containerwidth": '50%'},
-              {"height": 478, "padding": '24px 24px 12px 12px', "containerwidth": '50%'}],
-      "bottom": [{"height": 478, "padding": '12px 12px 24px 24px', "containerwidth": '50%'},
-                 {"height": 478, "padding": '12px 24px 24px 12px', "containerwidth": '50%'}]
+      "image": {"height": 420, "padding": '5px 100px 0px 100px;'}
     };
     me.renderSection(true, null, options, "imagepagethree");
   },
-  pageFourImageLayout : function (me){
-    var p = me.currentTemplateParams;
-
-    var options = { 
-      "image": {"height": 650, "padding": '30px 105px'}
-    };
-    me.renderSection(true, null, options, "imagepagefour");
-  },
-  pageFourTextLayout : function(me){
-    var p = me.currentTemplateParams;
-
-    var options = {
-      "text6": me.textEditorCollection[6],
-      "text7": me.textEditorCollection[7]
-    };
-    me.renderSection(true, null, options, "textpagefour");
-  },
-  
-  agentOptions: function(me, agent, showImage, imageWidth, imageHeight, id, containerWidth){
+   agentOptions: function(me, agent, image, imageWidth, imageHeight, id, containerWidth){
     modifier = function(agent){
       return (agent == false) ? false : {
         'id': id,
-        'showingAgent': (agent.ShowingAgent == undefined) ? false : agent.ShowingAgent,
         'name' : agent.AgentName, 
-        'phone': agent.AgentPhonePrimary.replace(/\+1/g,""), 
+        'phone': agent.AgentPhonePrimary, 
         'title': agent.AgentTitle, 
         'email': agent.AgentEmail, 
-        'image': (agent.AgentPhoto == undefined || agent.AgentPhoto == '' || showImage == false) ? false : me.generateImage(imageWidth, imageHeight, agent.AgentPhoto, true, true),
-        'width': containerWidth
+        'websiteURL': agent.AgentUrl, 
+        'image': (agent.AgentPhoto == undefined || agent.AgentPhoto == '' || image == false) ? false : me.generateImage(imageWidth, imageHeight, agent.AgentPhoto, true, true),
+        'width': containerWidth,
+        'imageHeight': imageHeight,
+        'imageWidth': imageWidth
       }
     };
     return modifier(agent);

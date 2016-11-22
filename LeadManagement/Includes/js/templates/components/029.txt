@@ -1,0 +1,218 @@
+{{=<% %>=}}
+<script type="text/mustache-template" id="html-base" class="js-template-remove">
+  <table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">
+      <tr>
+          <td>
+              <table bgcolor="#FFF" class="js-main-container" width="2162" border="0" cellpadding="0" cellspacing="0">
+                  <tr>
+                      <td>
+                        <table class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="0" active="true" align="center" bgcolor="#FFF" width="2162" height="537" border="0" cellpadding="0" cellspacing="0">
+                          	<tr>
+                          		<td valign="top" width="721">
+	                          		<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+	                          			<tr>
+									      	<td width="100%" height="537" valign="middle">
+									       		<table border="0" cellpadding="0" cellspacing="0">
+									            	<tr>
+									            		<td width="100%" style="padding:60px; vertical-align:middle;">
+									                        <table width="100%" border="0" cellspacing="0" cellpadding="0">
+						                          			{{{content2}}}
+						                          			</table>
+									                    </td>
+									            	</tr>
+									            </table>
+										    </td>
+									    </tr>
+	                          		</table>
+	                          	</td>
+                          		<td valign="top" width="721">
+	                          		<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+	                          			<tr>
+							              <td class="js-drop-zone js-big-image" valign="middle" height="537" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
+							            </tr>
+	                          		</table>
+	                          	</td>
+	                          	<td valign="top" width="721">
+	                          		<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+	                          			<tr>
+							              <td class="js-drop-zone js-big-image" valign="middle" height="537" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
+							            </tr>
+	                          		</table>
+	                          	</td>
+	                          	
+                          	</tr>
+                        </table>
+                        <table class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="1" active="false" align="center" bgcolor="#FFF" width="2162" height="537" border="0" cellpadding="0" cellspacing="0">
+                          	<tr>
+	                          	<td valign="top" width="721">
+	                          		<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+	                          			<tr>
+							              <td class="js-drop-zone js-big-image" valign="middle" height="537" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">Drop image here</td>
+							            </tr>
+	                          		</table>
+	                          	</td>
+	                          	<td valign="top" width="721">
+	                          		<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+	                          			<tr>
+							              	<td width="100%" height="537" valign="top">
+									       		<table border="0" cellpadding="0" cellspacing="0">
+									            	<tr>
+									            		<td width="100%" style="padding-left:0px; vertical-align:top;">
+									                        <table width="100%" border="0" cellspacing="0" cellpadding="0">
+									                        	<tr>
+															  		<td width="100%" style="vertical-align:top; padding-top: 50px; height:240px;">
+															            <table width="260" border="0" cellspacing="0" cellpadding="0" style="margin: 0 auto;">
+																		    <tr>
+																		    	<td style="word-break: break-word; color:#001A34; font-size: 22pt; text-align:center; font-family:TrajanBold;    border-bottom: 1px solid #001A34;">RODEO REALTY</td>
+																		    </tr>
+																		    {{{content5}}}
+															            </table>
+																    </td>
+																</tr>
+						                          			{{{content4}}}
+						                          			</table>
+									                    </td>
+									            	</tr>
+									            	<tr>
+									            		<td width="100%" valign="middle">
+												       		<table border="0" cellpadding="0" cellspacing="0" width="100%">
+												            	<tr>
+												    				<td align="center" width="680" style="word-break: break-word; color:#001A34; font-size: 12pt; padding: 15px 25px;     font-family: MyriadPro-Cond;">Rodeo Realty Inc. does not guarantee the accuracy of square footage, lot size or other information concerning the property by the seller. This is not intended as a solicitation if your property is currently listed.. Rodeo Realty Marketing Department</td>
+												    			</tr>
+												            </table>
+													    </td>
+												    </tr>
+									            </table>
+										    </td>
+							            </tr>
+	                          		</table>
+	                          	</td>
+	                          	<td valign="top" width="721">
+	                          		<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+	                          			<tr bgcolor="#001A34" class="js-footer js-theme-modifier" modifier-type="background">
+									      	<td width="100%" height="537" valign="middle">
+									       		<table border="0" cellpadding="0" cellspacing="0">
+									            	<tr>
+									            		<td width="100%" style="padding-left:60px; vertical-align:middle;">
+									                        <table width="100%" border="0" cellspacing="0" cellpadding="0">
+						                          			{{{content3}}}
+						                          			</table>
+									                    </td>
+									            	</tr>
+									            </table>
+										    </td>
+									    </tr>
+	                          		</table>
+	                          	</td>
+                          	</tr>
+                          </table>
+                      </td>
+                  </tr>
+              </table>
+          </td>
+      </tr>
+  </table>
+</script>
+
+<script type="text/mustache-template" id="textonepagefivelayout1" class="js-template-remove">
+	{{#text1}}
+		<tr>
+			<td style="word-break: break-word; color:#001A34; font-size: 18pt; text-align:center; font-family:TrajanBold;">
+				<div class="js-text-container text-container">
+		      		<div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="single-row" style="width:100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#001A34; height:40px;">{{text}}</div></div>
+		    </td>
+		</tr>
+	{{/text1}}
+</script>
+
+<script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
+  	<tr class="js-agent" height="200">
+  		<td valign="bottom" width="100%" style="padding:0px 110px;">
+            <table width="100%" border="0" cellspacing="0" cellpadding="0">
+			    <tr>
+			    	<td align="left" valign="bottom"  style="color: #FFFFFF; font-family:sans-serif;" width="721">                                                
+			            <table width="100%" border="0" cellpadding="0" cellspacing="0">
+				            {{#agent}}
+				            <tr>
+				                <td agent-id="{{id}}" width="{{width}}" align="left" valign="bottom" style="padding-left:25px;">
+				                    <table border="0" cellspacing="0" cellspacing="0" width="100%">
+				                      <tr>
+				                        {{#image}}
+				                        <td align="left" valign="top" class="photo" width="{{imageWidth}}" height="{{imageHeight}}" style="padding-right:15px">
+				                            <div style="background-image: url({{image}}); background-size: 100%; width:{{imageWidth}}px; height: {{imageHeight}}px; overflow:hidden;"></div>
+				                        </td>
+				                        {{/image}}
+				                        <td align="left" valign="bottom" width="auto" style=" font-weight: 400; letter-spacing: 1px; font-family: MyriadPro-Regular; font-size: 18pt;line-height:1.2" height="{{imageHeight}}">
+				                          <div style="word-break: break-word; color:#001A34; text-transform: initial;">{{{name}}}
+				                          {{#phone}}<br />{{{phone}}}{{/phone}}
+				                          {{#email}}<br />{{{email}}}{{/email}}
+				                          {{#url}}<br />{{{url}}}{{/url}}
+				                          {{#title}}<br />{{title}}{{/title}}
+				                          </div>
+				                        </td>
+				                      </tr>
+				                    </table>
+				                  </td>
+				            </tr>
+				            {{/agent}}
+			            </table>
+		          	</td>
+			    </tr>
+			    
+  			</table>
+        </td>
+  	</tr>
+</script>
+
+<script type="text/mustache-template" id="textlayout1" class="js-template-remove">    
+    <tr class="js-text">
+        <td>
+            <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                {{#text0}}
+		            <tr>
+		                <td valign="middle" width="100%" align="left" style="font-size: 17pt; font-family:MyriadPro-Light; color:#000;">
+		                	<div class="js-text-container text-container">
+		                  		<div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="width:600px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#000; height:40px;">{{text}}</div>
+		                  	</div>
+		                </td>
+		            </tr>
+		        {{/text0}}
+		        {{#text2}}
+		        	<tr>
+	                    <td width="100%" valign="top" style="line-height: {{lineHeight}}; font-size: {{fontSize}}; font-family:MyriadPro-Light; color:#000;; text-align:justify; padding-top:15px;" >                    
+	                      	<div class="js-text-container text-container">
+	                        	<div class="js-text-filtered" style="height:362px" data-id="{{id}}" type="{{type}}">
+	                            {{{text}}}
+	                            </div>
+	                        </div>
+	                    </td>            
+	                </tr>
+		        {{/text2}}
+            </table>
+        </td>
+    </tr>                  
+</script>
+
+<script type="text/mustache-template" id="footerlayout1" class="js-template-remove">
+  	<tr>
+  		<td align="left" valign="middle" style="padding-right: 20px;    border-right: 1px solid #fff;" width="110">
+        	{{#logo}}
+        	<div><img width="110" src="{{url}}"/></div>
+        	{{/logo}}
+      	</td>
+	    <td align="right" valign="top"  style="padding-left: 20px; color: #FFFFFF;" width="100%">                                                
+            <table width="100%" border="0" cellpadding="0" cellspacing="0">
+	            <tr>
+	            	<td valign="top" style="color: #FFF; font-family:TrajanBold; font-size: 16pt; text-transform: uppercase;">{{address}}</td>
+	            </tr>
+	            <tr>
+	            	<td valign="top" style="color: #FFF; font-family:TrajanBold;font-size: 16pt; text-transform: uppercase;">{{addressCity}}</td>
+	            </tr>
+	            <tr>
+	            	<td  valign="bottom" style="color: #FFF; font-family:MyriadPro-Regular; font-size: 13pt; padding-top: 30px;">Presented by <br/>{{agent}}</td>
+	            </tr>
+            </table>
+      	</td>
+  	</tr>
+</script>
+<%={{ }}=%>

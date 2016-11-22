@@ -29,7 +29,7 @@
               </tr>
               <!-- header subsection -->
               <tr class="js-drop-item" draggable="true">
-                <td width="100%" valign="top" align="center">
+                <td width="100%" valign="top" align="center" style=" font-family: helvetica,arial,sans-serif; ; line-height: 38px; font-size:22px">
                   <div class="js-editable-section editable-section" type="text">
                     <table width="100%" cellpadding="0" cellspacing="0">
                       <tr class="js-text-section">
@@ -73,7 +73,7 @@
                   <div class="js-editable-section editable-section" type="text">
                     <table width="340" cellspacing="0" cellpadding="0" border="0" align="center">
                       <tr class="js-text-section">
-                        <td valign="top">
+                        <td valign="top" >
                           <table cellpadding="0" cellspacing="0">
                             <tr>
                               <td align="center" style="color: #000000; font-family: helvetica,arial,sans-serif; font-size: 18px; line-height: 32px; padding-top: 30px;font-weight:normal;">
@@ -84,7 +84,7 @@
                               </td>
                             </tr>
                             <tr>
-                              <td width="100%" align="center" valign="top" style="padding-top:10px;font-size:17px;">
+                              <td width="100%" align="center" valign="bottom" style="padding-top:10px;font-size:17px;">
                                 <table width="250" cellpadding="0" cellspacing="0">
                                   <tr>
                                     <td width="100%" style="border-bottom:2px solid #000000;">&#160;
@@ -131,10 +131,10 @@
                   <div class="js-editable-section editable-section" type="text">
                     <table width="360" cellspacing="0" cellpadding="0" border="0" align="center">
                       <tr class="js-text-section">
-                        <td valign="top">
+                        <td align="center" valign="top" style="color: #000000; font-family: helvetica,arial,sans-serif; font-size: 17px; border-top:1px solid #000;padding-top:15px">
                           <table cellpadding="0" cellspacing="0">
                             <tr>
-                              <td align="center" style="color: #000000; font-family: helvetica,arial,sans-serif; font-size: 17px; line-height: 32px; border-top:1px solid #000;padding-top:15px">
+                              <td align="center" style="color: #000000; font-family: helvetica,arial,sans-serif; font-size: 17px; line-height: 32px;">
                                 Sotheby’s International Realty Affiliates LLC       
                               </td>
                             </tr>

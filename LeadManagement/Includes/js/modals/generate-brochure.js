@@ -528,6 +528,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
             suboption = $(".js-document-suboption");
 
         me.templateSelectionHappened = true;
+        me.modal.find(".js-final-template").remove();
 
         if (!me.loadStepTwo){
             //remove additional html created for step 3
