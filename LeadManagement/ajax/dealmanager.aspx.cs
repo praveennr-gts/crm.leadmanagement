@@ -17,6 +17,67 @@ namespace LeadManagement.ajax
             ProcessActionResult actionResult;
             switch (Action)
             {
+                case PageAction.ResendTestimonial:
+                    {
+                        int iddeal = ActionParameters.GetInt("IdDeal");
+                        int idTestimonial = ActionParameters.GetInt("IdTestimonial");
+                        bool status = TestimonialController.ResendTestimonial(idTestimonial);
+                        Testimonial t = new Testimonial();
+                        if (status)
+                        {
+                            List<Testimonial> testimonials = TestimonialController.GetTestimonials(iddeal);
+                            
+                            if (testimonials.Count > 0)
+                            {
+                                t = testimonials.Where(T => T.IdTestimonial == idTestimonial).FirstOrDefault();
+                            }
+                        }else
+                        {
+                            t.ProcessStatus = -1;
+                        }
+                       
+                        actionResult = new ProcessActionResult { Status = status, Data = new { testimonial = t } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                case PageAction.RequestTestimonial:
+                    {
+                        int iddeal = ActionParameters.GetInt("IdDeal"); 
+                        int idTestimonial = TestimonialController.RequestTestimonial(iddeal);
+                        Testimonial t = new Testimonial();
+                        if (idTestimonial > 0)
+                        {
+                            List<Testimonial> testimonials = TestimonialController.GetTestimonials(iddeal);
+                            if (testimonials.Count > 0)
+                            {
+                                t = testimonials.Where(T => T.IdTestimonial == idTestimonial).FirstOrDefault();
+                            }
+                        }
+                        else
+                        {
+                            t.ProcessStatus = -1;
+                        }                       
+                        
+                        actionResult = new ProcessActionResult { Status = (idTestimonial > 0), Data = new { testimonial = t } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                case PageAction.GetTestimonial:
+                    {
+                        List<Testimonial> testimonials = TestimonialController.GetTestimonials(ActionParameters.GetInt("IdDeal"));
+                        Testimonial t = new Testimonial();
+                        if (testimonials.Count > 0)
+                        {
+                            t = testimonials.OrderByDescending(T => T.DateCreated).FirstOrDefault();
+                        }else
+                        {
+                            t.ProcessStatus = -10;
+                        }
+                        
+                        actionResult = new ProcessActionResult { Status = (testimonials != null), Data = new { testimonial = t } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
                 case PageAction.ViewAll:
                     {
                         List<Deal> deals = curLoginUser.GetDeals();

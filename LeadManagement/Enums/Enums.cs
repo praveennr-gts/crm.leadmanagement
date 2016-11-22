@@ -305,7 +305,10 @@
         AEConfiguration,
         AppendAEProjectLog,
         RunReportAction,
-        GetLeadEmailContext
+        GetLeadEmailContext,
+        RequestTestimonial,
+        GetTestimonial,
+        ResendTestimonial
     }
 
     public enum ListingFilterType

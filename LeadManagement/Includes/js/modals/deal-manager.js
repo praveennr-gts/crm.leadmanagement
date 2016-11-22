@@ -39,7 +39,7 @@
 
         var modalCallback = function (formData, modalComplete) {
             formData.DisplayAddress = formData.DisplayAddress || formData.address;
-            api.appendRecordLookup($.extend({}, formData, { "Title": formData.DisplayAddress }));
+            api.appendRecordLookup($.extend({}, formData, { "Title": formData.DisplayAddress , "thumbnail" : formData.PropertyThumbnail}));
             api.addDeal($.extend({}, formData), function (data) {
                 modalComplete(data);
                 if (callback) callback(data);
@@ -105,7 +105,7 @@
                                     if (config.enableGTS) {
                                         displayDealListing = listing.Address;
                                     }
-                                    listingdata += ("<li class='listing' data-idlisting='" + listing.IdListing + "' data-channel='" + listing.Channel + "'  data-mlsid='" + listing.IdMLS + "' data-listingprice='" + listing.PriceUnformatted + "'><a>" + displayDealListing + "</a></li>");
+                                    listingdata += ("<li class='listing' data-thumb='" + listing.PropertyThumbnail + "' data-idlisting='" + listing.IdListing + "' data-channel='" + listing.Channel + "'  data-mlsid='" + listing.IdMLS + "' data-listingprice='" + listing.PriceUnformatted + "'><a>" + displayDealListing + "</a></li>");
                                 });
                                 if (listingdata.length > 0) {
                                     modal.find(".add-listing").find("input").val("").end().hide();
@@ -127,13 +127,16 @@
                 modal.find("input[name=DisplayAddress]").removeAttr('disabled');
                 modal.find("input[name=ListingPrice]").removeAttr('disabled');
                 modal.find("input[name=MLSId]").removeAttr('disabled');
+                modal.find("input[name=PropertyThumbnail]").removeAttr('disabled');
 
                 modal.find("select[name=Channel]").val($(this).data("channel"));
                 $.uniform.update();
+
                 modal.find("input[name=IdListing]").val($(this).data("idlisting"));
                 modal.find("input[name=DisplayAddress]").val($(this).text());
                 modal.find("input[name=ListingPrice]").val($(this).data("listingprice"));
                 modal.find("input[name=MLSId]").val($(this).data("mlsid"));
+                modal.find("input[name=PropertyThumbnail]").val($(this).data("thumb"));
             });
 
             modal.on("click", ".btn-new", function () {
@@ -144,6 +147,7 @@
                 modal.find("input[name=DisplayAddress]").removeAttr('disabled');
                 modal.find("input[name=ListingPrice]").removeAttr('disabled');
                 modal.find("input[name=MLSId]").removeAttr('disabled');
+                modal.find("input[name=PropertyThumbnail]").removeAttr('disabled');
 
                 modal.find("select[name=Channel]").val("Sales");
                 $.uniform.update();
@@ -151,6 +155,7 @@
                 modal.find("input[name=DisplayAddress]").val("");
                 modal.find("input[name=ListingPrice]").val("");
                 modal.find("input[name=MLSId]").val("");
+                modal.find("input[name=PropertyThumbnail]").val("");
                 modal.find(".search-listing").find(".form-group").empty().end().hide();
                 modal.find(".add-listing").show();
             });
@@ -229,7 +234,7 @@
             modal.find("input[name=DisplayAddress]").attr('disabled', 'disabled');
             modal.find("input[name=ListingPrice]").attr('disabled', 'disabled');
             modal.find("input[name=MLSId]").attr('disabled', 'disabled');
-
+            modal.find("input[name=PropertyThumbnail]").attr('disabled', 'disabled');
         } else {
             modal.find(".search-listing").find(".form-group").empty().end().hide();
             modal.find(".add-listing").find("input").val("").end().hide();

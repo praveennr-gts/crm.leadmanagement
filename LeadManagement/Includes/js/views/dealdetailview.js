@@ -20,7 +20,7 @@
 
         render: function (options) {
             api.getViewCache("addon").init();
-            var data = $.extend(options, { showEdit: api.getUserType() == "Broker" });
+            var data = $.extend(options, { showSendTestimonials:api.getViewCache("addon").showSendTestimonialsButton(), showEdit: api.getUserType() == "Broker" });
             this.$el.html(UIManager.getTemplate({ template: "dealdetail", data: data }));
             UIManager.formatView(this);
             this.getDealData();
@@ -55,9 +55,120 @@
             "click #btn_editCommission": "addCommission",
             "click #btn_editDeal": "editDeal",
             "click #btn_deleteDeal": "deleteDeal",
-            "click .btn-lead-detail": "navigateToDetail"
+            "click .btn-lead-detail": "navigateToDetail",
+            "click #btn_requestestimonial": "requestTestimonial"
         },
+        requestTestimonial: function () {
+            
+            var modal = {};
+            var iddeal = api.getViewCache("idDeal");
+           
+            var buttonLabel = ["Request Testimonial", "Resend"];
+            
+            var showTestimonialStatusSection = function (testimonialData, message) {
+                modal.find("[data-status='TESTIMONIAL']").hide();
+                modal.find(".testimonial-status").each(function () {
+                    $(this).hide();
+                });
+                
+                var processStatus = testimonialData.ProcessStatus;
+                
 
+                modal.find(".btn-create").html(buttonLabel[0]);
+                console.log(testimonialData);
+                switch (processStatus) {
+                    case -10:
+                        {
+                            modal.find("div[data-status='NO_TESTIMONIAL']").show();
+                            modal.find(".btn-create").show();
+                            modal.find(".btn-create").html(buttonLabel[0]);
+                            modal.find(".btn-create").data("submittype", "create");
+                            break;
+                        }
+                    case -1:
+                        {
+                            modal.find("div[data-status='ERROR']").show();
+                            modal.find(".btn-create").hide();
+                            break;
+                        }                 
+                    case 0:
+                    case 2:
+                    case 1:
+                        {
+                            modal.find("div[data-status='IN_PROGRESS']").show();                            
+                            modal.find(".btn-create").html(buttonLabel[1]);
+                            modal.find(".btn-create").show();
+                            modal.find(".btn-create").data("submittype", "resend");
+                            break;
+                        }                    
+                    case 10:
+                        {
+                            modal.find("[data-status='TESTIMONIAL']").show();
+                            console.log(testimonialData);
+                            if (buttonLabel[1]) {
+                                modal.find(".btn-create").hide();                               
+                            }
+                            break;
+                        }
+                    default: {
+                        break;
+                    }
+                }
+            };           
+          
+            api.getTestimonial({ iddeal: iddeal }, function (response) {
+                //if (response.Status) {
+                console.log(response);
+                var testimonialData = response.Data.testimonial;               
+                var idTestimonial = testimonialData.IdTestimonial;
+                modal = UIManager.loadModal(
+                         "modal-testimonial",
+                         $.extend({}, {
+                             title: "Request Testimonial",
+                             IdDeal: iddeal
+                         }, testimonialData),
+                         {},
+                         function (formData, modalComplete) {
+                             var params = { IdDeal: iddeal };
+                             showTestimonialStatusSection({ ProcessStatus: 0 });
+                             if (formData.submittype == "create") {
+                                 api.requestTestimonial(params, function (data) {
+                                     modalComplete(data);
+                                     showTestimonialStatusSection(data.Data.testimonial);
+                                 });
+                             }
+                             else {//resend 
+                                 api.resendTestimonial($.extend({}, { IdTestimonial: idTestimonial }, params), function (data) {
+                                     modalComplete(data);
+                                     showTestimonialStatusSection(data.Data.testimonial);
+                                 });
+                             }
+                             
+                            
+
+                         }, true);
+                var el = modal.find('#rating-input');
+                el.rating({
+                    disabled:true,
+                    min: 0,
+                    max: 5,
+                    step: 1,
+                    value:testimonialData.Rating,
+                    size: 'sm',
+                    showClear: true,
+                    starCaptions: {
+                        1: 'Awful!',
+                        2: 'Not Good',
+                        3: 'It\'s Ok',
+                        4: 'Pretty Good',
+                        5: 'Perfect!'
+                    }
+                });
+                showTestimonialStatusSection(testimonialData);
+                modal.modal("show");
+            });
+
+        },
         getDealData: function () {
             api.getDeal({ "idDeal": api.getViewCache("idDeal"), "forcerefresh": true }, function (response) {
                 var agents = [];

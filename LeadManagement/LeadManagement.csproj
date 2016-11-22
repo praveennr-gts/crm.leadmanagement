@@ -957,6 +957,7 @@
     <Content Include="Includes\templates\modals\modal-request-update.txt" />
     <Content Include="Includes\templates\modals\modal-route-lead.txt" />
     <Content Include="Includes\templates\modals\modal-template-lead.txt" />
+    <Content Include="Includes\templates\modals\modal-testimonial.txt" />
     <Content Include="Includes\templates\modals\modal-update-protected.txt" />
     <Content Include="Includes\templates\modals\modal-workflowtask.txt" />
     <Content Include="Includes\templates\modals\modal-approve-reject.txt" />
@@ -1259,6 +1260,7 @@
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="InternalClasses\AEProject.cs" />
+    <Compile Include="InternalClasses\TestimonialController.cs" />
     <Compile Include="SamlRequestHandler.cs" />
     <Compile Include="Impersonate.aspx.cs">
       <DependentUpon>Impersonate.aspx</DependentUpon>

@@ -26,6 +26,22 @@ define(['config'], function (config) {
         return "https://deckerbullock-charting.crm.gabriels.net/" + id + "?IdAppUser=" + appuser + "&action=" + action;
         //return "http://localhost:8080/" + id + "?IdAppUser=" + appuser + "&action=" + action + "&env=dev";
     }
+    //---------------------------TESTIMONIAL-------------------------------------------
+
+    api.requestTestimonial = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/dealmanager.aspx", "RequestTestimonial", params, callback);
+    };
+    api.getTestimonial = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/dealmanager.aspx", "GetTestimonial", params, callback);
+    };
+    api.resendTestimonial = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/dealmanager.aspx", "ResendTestimonial", params, callback);
+    };
+
+    //---------------------------END TESTIMONIAL---------------------------------------
     //---------------------------RSVP Events-------------------------------------------
     api.getRSVPEvents = function (formData, callback) {
         var params = $.extend({}, formData);
