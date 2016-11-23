@@ -326,14 +326,14 @@
 				  				<div class="js-name">Atlantic SIR - 2Page Brochure</div>
 				  				<div class="dimensions">&nbsp;</div>
 				  			</a>
-				  			<a class="flyer-type common-type js-select-type" id="028" type="0" private="546">
+				  			<!--a class="flyer-type common-type js-select-type" id="028" type="0" private="546">
 				  				<figure style="height: 120px;">
 				  					<span class="inside-object text" style="height: 75%;"></span>
 					  				<span class="inside-object text" style="height: 5%;margin-top:0;"></span>	
 				  				</figure>
 				  				<div class="js-name">CLB-B Brochure</div>
 				  				<div class="dimensions">8.4" x 14" (double sided)</div>
-				  			</a>
+				  			</a-->
 				  			<a class="flyer-type common-type js-select-type" id="027" type="0" private="546">
 				  				<figure style="height: 120px;">
 				  					<span class="inside-object text" style="height: 75%;"></span>
@@ -358,7 +358,7 @@
 				  				<div class="js-name">CLB-F 6-PG Brochure </div>
 				  				<div class="dimensions">4.0" x 16.5" (double sided)</div>
 				  			</a>
-				  			<a class="flyer-type common-type js-select-type" id="030" type="0" private="546">
+				  			<!--a class="flyer-type common-type js-select-type" id="030" type="0" private="546">
 				  				<figure style="height: 150px;">
 				  					<div style="height: 47%; margin-left: 5.5%; margin-right: 5.5%; margin-top: 2%; margin-bottom: 2%; padding-top: 5px;">
 					  					<span class="inside-object text" style="width: 48%; float:left; margin-top: 0; margin-right: 2%; height: 100%;"></span>
@@ -371,7 +371,7 @@
 				  				</figure>
 				  				<div class="js-name">FNL_Oct2016 </div>
 				  				<div class="dimensions">11.0" x 17.0"</div>
-				  			</a>
+				  			</a-->
 				  			<a class="flyer-type common-type js-select-type" id="031" type="0" private="204">
 				  				<figure style="height: 150px;">
 				  					<span class="inside-object text" style="height:40%"></span>
@@ -385,22 +385,22 @@
 				  				<div class="js-name">UK SIR - 2Page Brochure</div>
 				  				<div class="dimensions">&nbsp;</div>
 				  			</a>
-				  			<a class="flyer-type common-type js-select-type" id="032" type="0" private="546">
+				  			<!--a class="flyer-type common-type js-select-type" id="032" type="0" private="546">
 				  				<figure style="height: 120px;">
 				  					<span class="inside-object text" style="height: 75%;"></span>
 					  				<span class="inside-object text" style="height: 5%;margin-top:0;"></span>	
 				  				</figure>
 				  				<div class="js-name">CLB-B 4-PG Brochure</div>
 				  				<div class="dimensions">8.5" x 14" (double sided)</div>
-				  			</a>
-				  			<a class="flyer-type common-type js-select-type" id="033" type="0" private="546">
+				  			</a-->
+				  			<!--a class="flyer-type common-type js-select-type" id="033" type="0" private="546">
 				  				<figure style="height: 120px;">
 				  					<span class="inside-object text" style="height: 75%;"></span>
 					  				<span class="inside-object text" style="height: 5%;margin-top:0;"></span>	
 				  				</figure>
 				  				<div class="js-name">FFPC_OCT 2-PG Brochure</div>
 				  				<div class="dimensions">6.08" x 11.08" (double sided)</div>
-				  			</a>
+				  			</a-->
 				  		</div>
 
 				  		<!-- HTML Newsletter Section-->

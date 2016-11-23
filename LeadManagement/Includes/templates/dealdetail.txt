@@ -64,7 +64,7 @@
                 {{#showSendTestimonials}}
                 <div class="col-sm-3 action-nav-button">
                     <a href="javascript:void(0);" id="btn_requestestimonial">
-                        <span>Send Testimonials</span>
+                        <span>Testimonials</span>
                     </a>
                     <span class="triangle-button blue"><i class="icon-envelope"></i></span>
                 </div>
