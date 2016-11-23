@@ -206,6 +206,11 @@ namespace Gabriels.CRM.LeadCore.Utilities
             {
                 eqlLimitByRegion = String.Format(" and (IdRegionState = \"{0}\")", "200006");
             }
+            //WARBURG REALTY -- PRE-FILTER LOCATION SUGGESTION LIMITING TO NYC
+            if(IdWebsite == 533)
+            {
+                eqlLimitByRegion = String.Format(" and (IdRegionState = \"{0}\")", "200040");
+            }
             //END CUSTOM LOGIC
 
             string eqlExpression = String.Format("collection()/record[{0} and {1} and {2} and {3} and {4} {5}]", eqlLevels,
