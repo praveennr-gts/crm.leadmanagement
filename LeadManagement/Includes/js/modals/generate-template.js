@@ -744,6 +744,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
 
             //set new attributes to the image
             var actualAvailableWidth = table.width() - me.paddingProcessor(me.currentImage.currentPadding);
+            var actualAvailableHeight = table.height() - me.paddingProcessor(me.currentImage.currentPadding);
             var width = (imageWidth < actualAvailableHeight) ? imageWidth : actualAvailableWidth;
             oldImg.attr({ 'src': newImg.attr("src"), 'name': newImg.attr("name"), 'width': width, 'height': '' });
 

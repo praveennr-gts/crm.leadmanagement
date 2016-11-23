@@ -5,6 +5,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
 
         initialize: function (options) {
             api.setViewCache("options", options);
+            api.setViewCache("adminMode", options.AdminMode);
             var me = this;
 
             this.once("googleInitComplete", this.renderListingDetail);

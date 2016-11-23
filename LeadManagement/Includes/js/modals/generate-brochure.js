@@ -46,6 +46,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
 
         var modal = UIManager.loadModal('modal-brochure',
             {
+                adminMode: api.getViewCache("adminMode"),
                 id: agentData.IdWebsite,
                 title: title,
                 documentTypes: me.documentTypes,

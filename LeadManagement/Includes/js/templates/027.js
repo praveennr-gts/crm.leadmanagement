@@ -59,7 +59,7 @@ var template = {
       'type': "single-row"
     },{
       'id': 1,
-      'text': me.listingData.Address+', '+me.listingData.AddrCity+', '+me.listingData.AddrStateAbbr+', '+me.listingData.AddrZip,
+      'text': me.listingData.AddrDisplay+', '+me.listingData.AddrCity+', '+me.listingData.AddrStateAbbr+', '+me.listingData.AddrZip,
       'type': "single-row"
     },{
       'id': 2,
@@ -71,6 +71,10 @@ var template = {
       'type': "property-description",
       'fontSize': '',
       'lineHeight': ''
+    }, {
+      'id': 4,
+      'text': 'www.rodeore.com',
+      'type': "single-row"
     }];
 
     //load each section
@@ -89,7 +93,7 @@ var template = {
     var p = me.currentTemplateParams;
 
     var options = { 
-      "IMAGE": { "height": 578, "width": 1335 }
+      "IMAGE": { "height": 558, "width": 1335 }
     };
 
    me.renderSection(true, null, options, "imagepageone");
@@ -112,7 +116,7 @@ var template = {
     var p = me.currentTemplateParams;
 
     var options = { 
-      "IMAGE": { "height": 578, "width": 1335 }
+      "IMAGE": { "height": 558, "width": 1335 }
     };
     me.renderSection(true, null, options, "imagepagetwo");
   },
@@ -166,7 +170,8 @@ var template = {
     var options = {
       "text5": me.textEditorCollection[0],
       "text6": me.textEditorCollection[2],
-      "text7": me.textEditorCollection[3]
+      "text7": me.textEditorCollection[3],
+      "text8": me.textEditorCollection[4]
     };
     me.renderSection(true, null, options, "textpagethree");
   },

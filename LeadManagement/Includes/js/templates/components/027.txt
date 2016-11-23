@@ -7,16 +7,40 @@
           <tr>
             <td>
               <table class="js-multiple-page js-rotate-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFFFFF;" active="true" align="center" width="1197" height="761" bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0" page-number="0">
-                {{{content1}}}
+                  <tr>
+                      <td style="padding:0px 20px 20px 20px">
+                          <table  border="0" cellpadding="0" cellspacing="0" width="100%">
+                              {{{content1}}}
+                          </table>
+                      </td>
+                  </tr>
               </table>
               <table class="js-multiple-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFFFFF;" active="false" align="center" width="1197" height="761" bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0" page-number="1">
-                {{{content2}}}
+                <tr>
+                      <td style="padding:0px 20px 20px 20px">
+                          <table  border="0" cellpadding="0" cellspacing="0" width="100%">
+                              {{{content2}}}
+                          </table>
+                      </td>
+                  </tr>
               </table>
               <table class="js-multiple-page js-rotate-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFFFFF;" active="false" align="center" width="1197" height="761" bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0" page-number="2">
-                {{{content3}}}
+                <tr>
+                      <td style="padding:0px 20px">
+                          <table  border="0" cellpadding="0" cellspacing="0" width="100%">
+                              {{{content3}}}
+                          </table>
+                      </td>
+                  </tr>
               </table>
               <table class="js-multiple-page js-rotate-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFFFFF;" active="false" align="center" width="1197" height="761" bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0" page-number="3">
-                {{{content4}}}
+                <tr>
+                      <td style="padding:0px 20px">
+                          <table  border="0" cellpadding="0" cellspacing="0" width="100%">
+                              {{{content4}}}
+                          </table>
+                      </td>
+                  </tr>
               </table>
             </td>
           </tr>
@@ -27,7 +51,7 @@
 </script>
 
 <script type="text/mustache-template" id="imagepageonelayout1" class="js-template-remove">
-  <tr height="578">
+  <tr height="558">
       <td valign="top">
 
           <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
@@ -106,7 +130,7 @@
 </script>
 
 <script type="text/mustache-template" id="imagepagetwolayout1" class="js-template-remove">
-  <tr height="578">
+  <tr height="558">
     <td valign="top">
       <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
         <tr>
@@ -151,7 +175,7 @@
               <tr>
                 <td valign="middle" width="100%" align="left" style="text-align:center">
                   <div class="js-text-container text-container">
-                    <div class="js-text-filtered" data-id="{{id}}" style="height:48px; width:921px; font-family:TrajanBold;text-align:center;font-size:25pt; color:#FFFFFF;">
+                    <div class="js-text-filtered" data-id="{{id}}" style="height:48px; width:921px; font-family:TrajanBold;text-align:left;font-size:22pt; color:#FFFFFF;">
                       {{{text}}}
                     </div>
                   </div>
@@ -180,9 +204,9 @@
             <table width="100%" border="0" cellspacing="0" cellpadding="0">
               <tr height="180">
                 {{#text7}}
-                  <td width="100%" valign="top" height="180" style="line-height: 20pt; font-size: 16pt;  font-family:MyriadPro-Light; color:#000;; text-align:left; padding:0 24px 12px;word-spacing: 3px;text-align:justify">
+                  <td width="100%" valign="top" height="160" style="line-height: 20pt; font-size: 16pt;  font-family:MyriadPro-Light; color:#000;; text-align:left; padding:0 24px 12px;word-spacing: 3px;text-align:justify">
                     <div class="js-text-container text-container">
-                      <div class="js-text-filtered" data-id="{{id}}" style="height:180px;">
+                      <div class="js-text-filtered" data-id="{{id}}" style="height:160px;">
                         {{{text}}}
                       </div>
                     </div>
@@ -193,12 +217,23 @@
                 {{#text6}}
                 <td width="100%" valign="top" style="color: #000; padding:0 24px 12px;  font-family:MyriadPro-Light; text-align: center;">
                   <div class="js-text-container text-container">
-                    <div class="js-text-filtered" data-id="{{id}}" style="height:60px; font-size:25pt;">
+                    <div class="js-text-filtered" data-id="{{id}}" style="height:50px; font-size:25pt;">
                       {{{text}}}
                     </div>
                   </div>
                 </td>
                 {{/text6}}
+              </tr>
+              <tr height="60">
+                {{#text8}}
+                <td width="100%" valign="top" style="color: #000; padding:0 24px 12px;  font-family:MyriadPro-Light; text-align: center;">
+                  <div class="js-text-container text-container">
+                    <div class="js-text-filtered" data-id="{{id}}" style="height:50px; font-size:25pt;">
+                      {{{text}}}
+                    </div>
+                  </div>
+                </td>
+                {{/text8}}
               </tr>
             </table>
           </td>
@@ -214,7 +249,7 @@
     <td class="js-small-image" valign="middle" width="100%" style="padding: {{padding}};">
       <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" width="100%">
         <tr>
-          <td class="js-drop-zone" align="center" bgcolor="#DDD" height="420" width="997" style="color:#999; font-size:19px;">Drop image here</td>
+          <td class="js-drop-zone" align="center" bgcolor="#DDD" height="410" width="997" style="color:#999; font-size:19px;">Drop image here</td>
         </tr>
       </table>
     </td>

@@ -278,7 +278,7 @@
         $(".admin4sso").on("click", admin4SsoHandler);
         
 
-        $("#Profile ").on("click", function () {
+        $("#Profile").on("click", function () {
 
             api.getUserDetail(function (result) {
                 var modal = UIManager.loadModal(
@@ -370,26 +370,29 @@
         } else { $("#Leads").removeClass("new-alert"); }
 
         $("#Help").on('click', function () {
-            var items = [{ name: "Login & Registration", link: "http://screencast.com/t/PTnsoB7i" },
-                         { name: "Dashboard", link: "http://screencast.com/t/hJ1iNJVyAn" },
-                         { name: "Lead Manager", link: "http://screencast.com/t/RogpTYWB" },
-                         { name: "Lead Detail (part 1)", link: "http://screencast.com/t/mKIG0zDOA" },
-                         { name: "Lead Detail (part 2)", link: "http://screencast.com/t/HIoBcStw" },
-                         { name: "Send Listing To Lead", link: "http://screencast.com/t/SuiA1wP3eDC" },
-                         { name: "CRM Tutorial - Mass Email (Newsletter / Holiday Greetings)", link: "http://screencast.com/t/Qv3EfJU2JD1f" },
-                         { name: "CRM Tutorial - Upload Contacts", link: "http://screencast.com/t/ypGXrr822qpV" },
-                         //{ name: "Feature Spotlight - Custom Listing Filter", link: "http://screencast.com/t/qjWIbM1fgwm" },
-                         //{ name: "Feature Spotlight - Template Generation", link: "http://screencast.com/t/8uncYO38p" },
-                         { name: "Feature Spotlight - Campaign Social Share", link: "http://screencast.com/t/ddExT4Sva" },
-                         { name: "Xcelerate CRM Webinar - Introduction to Xcelerate CRM", link: "https://www.youtube.com/watch?v=XzEI_Lq02RA"}];
+            api.getUserDetail(function (user) {
+                var items = [{ name: "Login & Registration", link: "http://screencast.com/t/PTnsoB7i" },
+                             { name: "Dashboard", link: "http://screencast.com/t/hJ1iNJVyAn" },
+                             { name: "Lead Manager", link: "http://screencast.com/t/RogpTYWB" },
+                             { name: "Lead Detail (part 1)", link: "http://screencast.com/t/mKIG0zDOA" },
+                             { name: "Lead Detail (part 2)", link: "http://screencast.com/t/HIoBcStw" },
+                             { name: "Send Listing To Lead", link: "http://screencast.com/t/SuiA1wP3eDC" },
+                             { name: "CRM Tutorial - Mass Email (Newsletter / Holiday Greetings)", link: "http://screencast.com/t/Qv3EfJU2JD1f" },
+                             { name: "CRM Tutorial - Upload Contacts", link: "http://screencast.com/t/ypGXrr822qpV" },
+                             { name: "Feature Spotlight - Campaign Social Share", link: "http://screencast.com/t/ddExT4Sva" },
+                             { name: "Xcelerate CRM Webinar - Introduction to Xcelerate CRM", link: "https://www.youtube.com/watch?v=XzEI_Lq02RA"}];
 
-            var modal = UIManager.loadModal('modal-help', { items: items }, {}, function (formData, modalComplete) {
-                //do we need to do something here....
+                if (user.IdWebsite == 452) // Kuper SIR
+                    items.push({ naem: "Xcelerate Staff Training - Listing Marketing (Kuper SIR)", link: "https://youtu.be/gbSvwtMZbvg"});
+
+                var modal = UIManager.loadModal('modal-help', { items: items }, {}, function (formData, modalComplete) {
+                    //do we need to do something here....
+                });
+                if (!modal.loaded) {
+                    //we may add the modal.modal("hide") when links are clicked? 
+                }
+                modal.modal("show");
             });
-            if (!modal.loaded) {
-                //we may add the modal.modal("hide") when links are clicked? 
-            }
-            modal.modal("show");
         });
 
         $("#Accountability").on('click', function () {

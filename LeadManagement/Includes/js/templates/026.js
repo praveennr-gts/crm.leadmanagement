@@ -69,7 +69,7 @@ var template = {
       'lineHeight': '2'
     }, {
       'id': 3,
-      'text': 'Property Url',
+      'text': 'www.rodeore.com',
       'type': "single-row"
     }];
 

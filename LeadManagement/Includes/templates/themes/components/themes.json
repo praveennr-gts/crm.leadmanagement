@@ -23,7 +23,13 @@
     "title": "PERPECTIVES Market Report",
     "description": "<b>Section:</b> header with logo, text and agent details",
     "lead": true
-}, {
+},{
+    "id": "028",
+    "privateGroup": "sir",
+    "img": "../includes/images/themes/028.jpg",
+    "title": "Art & Home",
+    "description": "<b>Issue:</b>November, 2016 <br><b>Section:</b> header, main section with photo and description, two sub-sections and footer"
+},{
     "id": "027",
     "privateGroup": "sir",
     "img": "../includes/images/themes/027.jpg",
@@ -157,5 +163,11 @@
     "privateID": "533", 
     "img": "../includes/images/themes/026.jpg",
     "title": "November Flatiron Newsletter",
+    "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer"
+},{
+    "id": "029",
+    "privateID": "533", 
+    "img": "../includes/images/themes/029.jpg",
+    "title": "Thanksgiving",
     "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer"
 }]

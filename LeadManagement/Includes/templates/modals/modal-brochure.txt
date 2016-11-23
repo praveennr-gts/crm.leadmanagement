@@ -297,8 +297,8 @@
 				  				<div class="js-name">Warburg 4-PG Brochure</div>
 				  				<div class="dimensions">Letter (4 pages)</div>
 				  			</a>
-				  			<!--this was hidden as a request on CLM-2571-->
-				  			<a class="flyer-type common-type js-select-type" id="024" type="0" private="533" style="display:none;">
+				  			{{#adminMode}} <!--this was hidden as a request on CLM-2571-->
+				  			<a class="flyer-type common-type js-select-type" id="024" type="0" private="533">
 				  				<figure>
 				  					<span class="inside-object text" style="height: 5%; margin-top: 10%;"></span>
 				  					<span class="inside-object image" style="margin-top: 0;"></span>
@@ -312,6 +312,7 @@
 				  				<div class="js-name">Warburg 6-PG Brochure</div>
 				  				<div class="dimensions">Letter (6 pages)</div>
 				  			</a>
+				  			{{/adminMode}}
 				  			<a class="flyer-type common-type js-select-type" id="025" type="0" private="537">
 				  				<figure>
 				  					<span class="inside-object text" style="height: 5%; margin-top: 10%;"></span>

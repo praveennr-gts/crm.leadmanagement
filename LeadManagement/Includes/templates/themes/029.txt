@@ -1,0 +1,163 @@
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>029
+    </title>
+    <link rel="stylesheet" type="text/css" href="../includes/templates/themes/style.css">
+  </head>
+  <body style="padding:0; margin:0;">
+    <div class="js-main">
+<table align="center" cellpadding="0" cellspacing="0" style="padding:5px; font-family:Georgia, serif;background-color:#FFFFFF; border:0px solid white;" width="668">
+   <tbody>
+      <tr>
+         <td align="center" valign="top" width="656">
+         <table align="center" cellpadding="0" cellspacing="0" class="js-drop-zone" style="font-family:Georgia, serif;color:#7B716F" theme="029" width="656">
+            <tbody>
+               <tr class="js-drop-item" draggable="true">
+                  <td align="center" valign="top" width="656">
+                  <div align="center" class="js-editable-section editable-section" type="image">
+                  <table align="center" cellpadding="0" cellspacing="0" width="644" style="border:0px solid white; padding:5px;">
+                     <tbody>
+                        <tr>
+                           <td align="center">
+                           <table align="center" cellpadding="0" cellspacing="0" style="border:1px solid #000; padding:10px;" width="646">
+                     <tbody>
+                        <tr>
+                           <td align="center">
+                           <table align="center" cellpadding="0" cellspacing="0" style="border:1px solid #000; padding:10px;" width="624">
+                              <tbody>
+                                 <tr class="js-image-section">
+                                    <td align="center" valign="top"><a href="" target="_blank"> <img padding="0px" src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?W=0&amp;H=0&amp;ImageURL=https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/happythanksgiving.jpg" width="600" /> </a></td>
+                                 </tr>
+                              </tbody>
+                           </table>
+                           </td>
+                        </tr>
+                     </tbody>
+                  </table>
+                           </td>
+                        </tr>
+                     </tbody>
+                  </table>
+                  </div>
+                  </td>
+               </tr>
+               <tr class="js-drop-item" draggable="true">
+                  <td>
+                  <div class="js-editable-section editable-section" type="text">
+                  <table align="center" border="0" cellpadding="0" cellspacing="0" width="540">
+                     <tbody>
+                        <tr>
+                           <td style="color:#555555; font-family:helvetica,arial,sans-serif; font-size:12px; line-height:22px; margin:0; padding:10px 0; word-wrap: break-word; word-break: break-word;">
+                           <div style="text-align: center;"><strong>Happy Thanksgiving!</strong></div>
+                           </td>
+                        </tr>
+                     </tbody>
+                  </table>
+                  </div>
+                  </td>
+               </tr>
+               <tr>
+                     <td valign="top" width="600">
+                        <table align="left" border="0" cellpadding="0" cellspacing="0" width="100%">
+                           <tbody>
+                              <tr>
+                                 <td valign="top">
+                                    <table align="left" border="0" cellpadding="0" cellspacing="0" width="100%">
+                                       <tbody>
+                                          <tr>
+                                             <td style="padding:25px 0;" valign="top" width="460px">
+                                                <table cellpadding="0" cellspacing="0" width="460px">
+                                                   <tbody>
+                                                      <tr class="js-drop-item" draggable="true">
+                                                         <td valign="top" width="460px">
+                                                            <div class="js-editable-section editable-section" type="agent">
+                                                               <table border="0" cellpadding="0" cellspacing="0" width="460px">
+                                                                  <tbody>
+                                                                     <tr class="js-agent-section">
+                                                                        <td align="left" style=" padding-right: 20px;" valign="top" width="360">
+                                                                           <table align="left" cellpadding="0" cellspacing="0" width="100%">
+                                                                              <tbody>
+                                                                                 <tr>
+                                                                                    <td align="center" style="padding-bottom:10px;color: #6E6F71; font-family: helvetica,arial,sans-serif; font-size: 16px; padding-bottom: 5px;padding-right:10px;background-color: #D8D8D8; width:120px; height: 130px;">
+                                                                                       <table cellpadding="0" cellspacing="0" style="background-color: #D8D8D8; width:120px; height: 130px;">
+                                                                                          <tbody>
+                                                                                             <tr>
+                                                                                                <td style="background-color: #D8D8D8; width:120px; height: 130px;"></td>
+                                                                                                <td style="background-color: #D8D8D8; width:120px; height: 130px;"></td>
+                                                                                             </tr>
+                                                                                          </tbody>
+                                                                                       </table>
+                                                                                    </td>
+                                                                                    <td align="left" style="padding-bottom: 30px; font-family: helvetica,arial,sans-serif; font-size: 14px; color:#766C6A;padding-left:10px;line-height:1.5" valign="top" width="100%">
+                                                                                       <table cellpadding="0" cellspacing="0" style="" width="300">
+                                                                                          <tbody>
+                                                                                             <tr>
+                                                                                                <td style="color:#E26C6A;font-family: helvetica,arial,sans-serif; font-size: 14px; padding-bottom:7px"><span>Agent Name </span></td>
+                                                                                             </tr>
+                                                                                             <tr>
+                                                                                                <td style="font-family: helvetica,arial,sans-serif; font-size: 14px; color:#766C6A; padding-bottom:7px">Agent Title</td>
+                                                                                             </tr>
+                                                                                             <tr>
+                                                                                                <td style="font-family: helvetica,arial,sans-serif; font-size: 14px; color:#766C6A;padding-bottom:7px">O: 000.000.0000 | m: 000.000.0000</td>
+                                                                                             </tr>
+                                                                                             <tr>
+                                                                                                <td style="font-family: helvetica,arial,sans-serif; font-size: 14px; color:#766C6A;">aname@ <span style="color:#E26C6A">warburgrealty </span></td>
+                                                                                             </tr>
+                                                                                          </tbody>
+                                                                                       </table>
+                                                                                    </td>
+                                                                                 </tr>
+                                                                              </tbody>
+                                                                           </table>
+                                                                        </td>
+                                                                     </tr>
+                                                                  </tbody>
+                                                               </table>
+                                                            </div>
+                                                         </td>
+                                                      </tr>
+                                                   </tbody>
+                                                </table>
+                                             </td>
+                                             <td valign="right">
+                                                <table cellpadding="0" cellspacing="0" width="140">
+                                                   <tbody>
+                                                      <tr>
+                                                         <td style="padding-left:0px;padding-top:10px" valign="middle">
+                                                            <div class="js-editable-section editable-section" type="image">
+                                                               <table cellpadding="0" cellsapcing="0" width="105">
+                                                                  <tbody>
+                                                                     <tr class="js-image-section">
+                                                                        <td valign="middle" width="100%"><a href="javascript:void(0);" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/logos/dark/Warburg.png" width="130" /> </a></td>
+                                                                     </tr>
+                                                                  </tbody>
+                                                               </table>
+                                                            </div>
+                                                         </td>
+                                                      </tr>
+                                                   </tbody>
+                                                </table>
+                                             </td>
+                                          </tr>
+                                       </tbody>
+                                    </table>
+                                 </td>
+                              </tr>
+                           </tbody>
+                        </table>
+                     </td>
+                  </tr>
+               <tr>
+                  <td style="padding-top:20px"></td>
+               </tr>
+            </tbody>
+         </table>
+         </td>
+      </tr>
+   </tbody>
+</table>
+
+    </div>
+  </body>
+</html>
