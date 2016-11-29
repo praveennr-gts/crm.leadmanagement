@@ -226,11 +226,12 @@ namespace Gabriels.CRM.LeadManagement
 
             try
             {
-                
-                    int rowsAffected = 0;
-                    DbHelperSQL.RunProcedure("usp_Report_ProcessReportAction", parameters, out rowsAffected);
-                    return (rowsAffected > 0);
-               
+                DataSet reportAction = DbHelperSQL.RunProcedure("usp_Report_ProcessReportAction", parameters, "reportAction");
+                if (reportAction != null && reportAction.Tables.Count > 0 && reportAction.Tables[0].Rows.Count > 0)
+                {
+                    return Convert.ToBoolean(reportAction.Tables[0].Rows[0]["Status"]);
+                  
+                }              
 
             }
             catch (Exception ex)
