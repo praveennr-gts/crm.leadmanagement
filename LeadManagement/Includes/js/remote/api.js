@@ -388,6 +388,10 @@ define(['config'], function (config) {
     };
     //---------------------------End AE Project Config---------------------------------------
     //---------------------------CONTACTS----------------------------------------------------
+    api.tagContacts = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/contacts.aspx", "TagContacts", params, callback);
+    };
     api.getTags = function (callback) {
         if (api.getViewCache("tags")) {
             callback(api.getViewCache("tags"));
@@ -398,9 +402,10 @@ define(['config'], function (config) {
                     var tags = response.Data.tags;
                     var data = [];
                     for (var i = 0; i < tags.length; i++) {
-                        data.push({ id: i, text: tags[i] });
+                        data.push({ Value: i, Key: tags[i] });
                     }
                     api.setViewCache("tags", data);
+                    console.log(data);
                     callback(data);
                 }
             });

@@ -98,7 +98,7 @@
                            
                             <div class="form-group">
                                 <label>Tags:</label>
-                                <input type="text" placeholder="Tags" name="Tag" class="tagsInput" />
+                                <div id="tags"></div>
                             </div>
                             {{#enableGTS}}
                             <div class="form-group">

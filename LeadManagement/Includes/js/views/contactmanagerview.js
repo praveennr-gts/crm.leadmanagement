@@ -1,4 +1,4 @@
-﻿define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "modals/contact-manager", "backbone"], function (Mustache, UIManager, AddonManager, api, mobile, config, contactManager) {
+﻿define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "modals/contact-manager", "backbone", "magicsuggest"], function (Mustache, UIManager, AddonManager, api, mobile, config, contactManager) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -43,11 +43,12 @@
             });
             this.$el.html(UIManager.getTemplate({ template: "contactmanager", data: data }));
             UIManager.formatView(this);
-
+            
             var loadRowData = $.proxy(this.loadRowData, this);
             var clearContact = $.proxy(this.clearContact, this);
             var moveGroup = $.proxy(this.moveGroup, this);
             var deleteContact = $.proxy(this.deleteContact, this);
+            var tagContacts = $.proxy(this.tagContacts, this);
             var populateTags = $.proxy(this.populateTags, this);
 
             //UIManager.loadModal('modal-contactgroup', { "title": "Edit Groups" });
@@ -144,11 +145,13 @@
             $("#myContacts .dataTables_length").before('<div id="tableFilter" class="clearfix"><input type="text" placeholder="Search" /></div>');
             $("#myContacts .dataTables_length").before('<div id="contactGroups" class="clearfix"><label>Group:</label></div>' +
                 '<div id="moveGroup" class="clearfix"><label class="disabled">Move to:</label></div>' +
-                '<div id="deleteContact" class="clearfix"><button title="Delete Contacts" class="tip btn btn-red disabled" style="margin-top: 2px;padding-bottom: 5px;"><i class="icon-trash"></i></button></div>');
+                '<div id="deleteContact" class="clearfix"><button title="Delete Contacts" class="tip btn btn-red disabled" style="margin-top: 2px;padding-bottom: 5px;"><i class="icon-trash"></i></button></div>'+
+                '<div id="tagContacts" class="clearfix"><button title="Tag Contacts" class="tip btn btn-green disabled" style="margin-top: 2px;padding-bottom: 5px;"><i class="icon-tag"></i></button></div>');
             $("#myContacts .dataTables_length").before('<div id="tableTagFilter" class="clearfix"><input type="hidden" style="width:200px;" /></div>');
 
             $("#moveGroup").hide();
             $("#deleteContact").hide();
+            $("#tagContacts").hide();
             if (options.UserDetail.UserType !== "Agent" || config.allowAgentAccessBrokerContacts == true) {
                 $("#myContacts .dataTables_length").before('<div id="agents" class="clearfix"><input type="hidden"/></div>');
                 this.loadAgentSelect(options.UserDetail.UserType);
@@ -311,6 +314,9 @@
 
             $("#deleteContact").on("click.deleteContact", function () {
                 deleteContact();
+            });
+            $("#tagContacts").on("click.tagContacts", function () {
+                tagContacts();
             });
 
             $("#myContacts").on("page", "table", function (eve, obj) {
@@ -545,6 +551,67 @@
                     });
                 }
             );
+            modal.modal("show");
+
+        },
+        tagContacts: function () {
+            var populateTags = $.proxy(this.populateTags, this);
+            var toggleCheckAll = $.proxy(this.toggleCheckAll, this);
+            var myTable = $("#myContacts table").DataTable();
+            var ids = api.getViewCache("selectedContacts").map(function (item) { return item["id"]; });
+
+            var arrtags = api.getViewCache("tags").map(function (ele) { return ele.Key }).filter(function (ele) { return ele.indexOf("STATE:") == -1 && ele!==""});
+            var tagselected;
+            var callback = $.proxy(function (tag) {
+                var allTags = api.getViewCache("tags").map(function (ele) { return ele.Key.toLowerCase() });      
+                if ($.inArray(tag.toLowerCase(), allTags) == -1) {                        
+                    //add element with count = 1
+                    api.getViewCache("tags").push({ Key: tag.toUpperCase(), Value: 1 });
+                } else {
+                    $.each(api.getViewCache("tags"), function (ind, ele) {
+                        if (ele.Key.toLowerCase() == tag.toLowerCase()) {
+                            ele.Value += 1;
+                        }
+                    });
+                    //exists - add count;
+                }
+                api.setViewCache("selectedContacts", []);
+                $("#btn_checkAll").prop("checked", false).trigger("change");
+                populateTags();
+                myTable.ajax.reload();
+            }, this);
+
+            var modal = UIManager.loadModal('modal-tag-contacts', { "title": "Tag Contacts" }, {},
+                function (formData, modalComplete) {
+                    var params = $.extend({}, { "IdContacts": ids.join(","), "tag": formData[tagselected.getName()] });
+                    api.tagContacts(params, function (result) {
+                        modalComplete(result);
+                        if (result.Status) {
+                            callback(result.Data.Tag); 
+                        }
+                    });
+                }, true
+            );
+            //http://nicolasbize.com/magicsuggest/doc.html
+            tagselected = modal.find("#contactstag").magicSuggest({
+                placeholder:'Type new tag or choose existing',
+                data: arrtags,
+                maxDropHeight: 75,
+                maxSelection: 1,
+                name: 'Tag',
+                expandOnFocus: true,
+                useZebraStyle: true,
+                //style: 'border-radius: 0 !important' adds inline CSS to the component's container.
+                //cls: 'custom'
+                //When the MagicSuggest component is rendered, the input field is surrounded with a div container that has a base class called ms-ctn. By specifying a custom class, it will be put next to the ms-ctn specifications, thus enabling you to override the base CSS settings
+                //cls:speicifies an additional CSS class to apply to the container element,
+                
+            });
+            console.log(tagselected.getName());
+            $(tagselected).on('selectionchange', function (e, m) {
+                modal.find(".btn-submit").toggleClass("disabled");                
+            });
+           
             modal.modal("show");
 
         },
@@ -931,14 +998,18 @@
             if (api.getViewCache("selectedContacts").length > 0) {
                 $("#moveGroup").find(".disabled").removeClass("disabled");
                 $("#deleteContact").find(".disabled").removeClass("disabled");
+                $("#tagContacts").find(".disabled").removeClass("disabled");
                 $("#moveGroup").show();
                 $("#deleteContact").show();
+                $("#tagContacts").show();
             } else {
                 $("#moveGroup").children("label").addClass("disabled");
                 $("#moveGroup").find(".dropdown-toggle").addClass("disabled");
                 $("#deleteContact").find(".btn-red").addClass("disabled");
+                $("#tagContacts").find(".btn-green").addClass("disabled");
                 $("#moveGroup").hide();
                 $("#deleteContact").hide();
+                $("#tagContacts").hide();
 
             }
         },

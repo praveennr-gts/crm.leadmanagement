@@ -1,9 +1,9 @@
-﻿define(["mustache", "uimanager", "api"], function (Mustache, UIManager, api) {
+﻿define(["mustache", "uimanager", "api", "magicsuggest"], function (Mustache, UIManager, api) {
     var contactManager = {};
 
 
     var templatesLoaded = false;
-
+    var $Tag = "";
     contactManager.showAddContactEditor = function (modalOptions, callback) {
         loadExtraInfoTemplates();
         console.log(modalOptions);
@@ -21,6 +21,9 @@
 
                 }
             }
+            formData[$Tag] = formData[$Tag] || "";
+            formData["Tag"] = typeof (formData[$Tag]) == "string" ? formData[$Tag] : formData[$Tag].join(",");
+            
             formData = $.extend(formData, { LeadMode: modalOptions.LeadMode, "extraInfo": JSON.stringify(info), "idparentcontact": modalOptions.idParentContact });
             api.addContact(formData, function (result) {
                 modalComplete(result);
@@ -90,14 +93,19 @@
                         var contactDetails = $("#contactDetails");
                         var info = getContactInfo(contactDetails);
                         //icheck multiple values are arrays, single value is string
-                        var tags = [];
-                        if (formData["Tag"].length > 0) {
-                            tags = formData["Tag"].split(",");
+                        var temp = "";
+                        formData[$Tag] = formData[$Tag] || "";
+                        if(typeof (formData[$Tag]) == "string"){
+                            temp = formData[$Tag]
+                        }else{
+                            temp = formData[$Tag].join(",");
                         }
+                        tags = temp.split(",");
+                       
                         if (formData["LocationTag"]) {
                             tags.push(formData["LocationTag"]);
                         }
-                        formData["Tag"] = tags.join(",");
+                        formData["Tag"] = tags.join(",") ;
                        
                         if (typeof (formData["LeadFlag"]) == "object") {
                             formData["LeadFlag"] = formData["LeadFlag"].join(",");
@@ -112,8 +120,7 @@
                     };
                     
                     //GTS US_States locations tag
-                   
-                    
+                                      
                     var modalOptions = $.extend({}, {
                         "title": vendor ? "Edit Vendor" : "Edit Lead",
                         "Name": lead.Name,
@@ -133,6 +140,7 @@
                         "showLeadFlag": { "leadflag": api.getLeadFlag(), "adminMode": adminMode },
                         "enableGTS": enableGTS
                     });
+                    console.log("showEditLeadEditor");
                     console.log(modalOptions);
 
                     modalLoad(modalOptions, modalCallback, extraInfo);
@@ -160,6 +168,10 @@
                         var modalCallback = function (formData, modalComplete) {
                             var contactDetails = $("#contactDetails");
                             var info = getContactInfo(contactDetails);
+                            formData[$Tag] = formData[$Tag] || "";
+                            formData["Tag"] = typeof (formData[$Tag]) == "string" ? formData[$Tag] : formData[$Tag].join(",");
+                            
+                            console.log(formData.Tag);
                             if (formData.submittype == "delete") {
                                 api.deleteContact({ "idcontact": idContact }, function (result) {
                                     modalComplete(result);
@@ -212,13 +224,13 @@
 
     function modalLoad(modalOptions, modalCallback, extraInfo) {
 
-        var showTags = "";
+        var showTags = [];
         var locationTag = "";
         var tag = modalOptions["Tag"];
         if (tag && tag != "") {
             showTags = $.grep(tag.split(","), function (ele, ind) {
-                return ele.indexOf("STATE:") == -1;
-            }).join(",");
+                return ele.indexOf("STATE:") == -1 && ele!=="";
+            });
 
             var locationTag = $.grep(tag.split(","), function (ele, ind) {
                 return ele.indexOf("STATE:") > -1;
@@ -227,7 +239,7 @@
             locationTag = locationTag.length > 0 ? locationTag[0] : "";
         }
         modalOptions["LocationTag"] = locationTag;
-        modalOptions["Tag"] = showTags;
+        
 
         modalOptions = $.extend({
             "Name": "",
@@ -269,8 +281,28 @@
 
             modal.find(".unsubscribed").show();
             $("#unsubscribe").iCheck("uncheck");
-
+            console.log(api.getViewCache("tags"));
             if (!modal.loaded) {
+                var arrtags = api.getViewCache("tags").map(function (ele) { return ele.Key }).filter(function (ele) { return ele.indexOf("STATE:") == -1 && ele!==""});
+                console.log(arrtags);
+                //http://nicolasbize.com/magicsuggest/doc.html
+                var tagselected = modal.find("#tags").magicSuggest({                    
+                    value: showTags,
+                    data: arrtags,
+                    maxDropHeight: 100,
+                    name: 'Tag',
+                    toogelOnClick: true,
+                    useZebraStyle: true,
+
+                    //style: 'border-radius: 0 !important' adds inline CSS to the component's container.
+                    //cls: 'custom'
+                    //When the MagicSuggest component is rendered, the input field is surrounded with a div container that has a base class called ms-ctn. By specifying a custom class, it will be put next to the ms-ctn specifications, thus enabling you to override the base CSS settings
+                    //cls:speicifies an additional CSS class to apply to the container element,
+
+                });
+
+                $Tag = tagselected.getName();
+
                 modal.on("ifChanged", "#Unsubscribe", function () {
                     if ($(this).prop("checked")) {
                         $("[name='IdEmailPreference']").val("-1");
@@ -347,6 +379,7 @@
         modal.find(".btn-green").removeClass("btn-green").addClass("btn-red").find("i").removeClass("icon-ok").addClass("icon-pencil");
         modal.find(".deleting").removeClass("deleting").end().find(".btn-delete").hide();
         modal.find(".extra").remove();
+
         //custom logic for mauritius idwebsite=487 countries 
         //$("#countries").val("MUS");
         //$.uniform.update();

@@ -82,7 +82,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                         if (arr.length > 1) {
                             try {
                                 var tag = arr[1];
-                                var id = api.getViewCache("tags").filter(function (d) { return d.text.toUpperCase() == tag.toUpperCase(); })[0].id;
+                                var id = api.getViewCache("tags").filter(function (d) { return d.Key.toUpperCase() == tag.toUpperCase(); })[0].Value;
                                 $("#contactTags").find("input").select2("val", id);
                                 $("#contactTags").find("input[type=hidden]").trigger("change");
                             } catch (ex) {
@@ -1344,7 +1344,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     var ind = api.getViewCache("tags").length;
                     $.each(newTagList, function (i, e) {
                         if ($.inArray(e, api.getViewCache("tags")) == -1) {
-                            api.getViewCache("tags").push({ id: ind, text: e.toUpperCase() });
+                            api.getViewCache("tags").push({ Key: e.toUpperCase(), Value: i });
                             ind++;
                         }
                     });

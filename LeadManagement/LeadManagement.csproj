@@ -188,6 +188,7 @@
     <Content Include="Includes\css\ie.css" />
     <Content Include="Includes\css\introjs.css" />
     <Content Include="Includes\css\jquery.sapling.css" />
+    <Content Include="Includes\css\magicsuggest-min.css" />
     <Content Include="Includes\css\minicolors.css" />
     <Content Include="Includes\css\mobile.css" />
     <Content Include="Includes\css\print.css" />
@@ -629,6 +630,7 @@
     <Content Include="Includes\js\libs\FontSpy.js" />
     <Content Include="Includes\js\libs\goog.js" />
     <Content Include="Includes\js\libs\intro.js" />
+    <Content Include="Includes\js\libs\magicsuggest-min.js" />
     <Content Include="Includes\js\libs\minicolors.js" />
     <Content Include="Includes\js\libs\moment.js" />
     <Content Include="Includes\js\libs\sapling.min.js" />
@@ -956,6 +958,7 @@
     <Content Include="Includes\templates\modals\modal-propertywebsite-settings.txt" />
     <Content Include="Includes\templates\modals\modal-request-update.txt" />
     <Content Include="Includes\templates\modals\modal-route-lead.txt" />
+    <Content Include="Includes\templates\modals\modal-tag-contacts.txt" />
     <Content Include="Includes\templates\modals\modal-template-lead.txt" />
     <Content Include="Includes\templates\modals\modal-testimonial.txt" />
     <Content Include="Includes\templates\modals\modal-update-protected.txt" />

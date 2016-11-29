@@ -244,8 +244,7 @@
                 'modal-support',
                 {},
                 { comments: "", name: api.getUserType() == "Agent" ? api.getUserName() : "", email: api.getUserType() == "Agent" ? api.getUserEmail() : "" },
-                function (formData, modalComplete) {
-                    
+                function (formData, modalComplete) {                    
                     api.sendFeedback(formData, function (data) {
                         modalComplete(data);
                     });
@@ -310,6 +309,53 @@
 
 
                 if (!modal.loaded) {
+
+                    var fileDropZone = modal.find(".js-dotted"),
+                        selectFile = modal.find(".js-select-file");
+                    var generateFileCallback = function (filename, url) {
+                        var fileContainer = modal.find(".js-file-container");
+                        fileContainer.find("li").last().after('<li class="js-ae-file" data-url="' + url + '">' + '<div class="ae-file dotted" style="position:relative;">' + filename + '<a class="remove js-remove-file"></a></div></li>');
+                    };
+                    fileDropZone.on('drop dragdrop', function () {
+                        fileDropZone.removeClass("is-hovered");
+                        event.preventDefault();
+                        var file = event.dataTransfer.files[0];
+                        generateFile(event, file, generateFileCallback);
+                    });
+
+                    fileDropZone.on('dragleave', function () {
+                        fileDropZone.removeClass("is-hovered");
+                    });
+
+                    fileDropZone.on('dragover', function (event) {
+                        fileDropZone.addClass("is-hovered");
+                        event.preventDefault();
+                    });
+
+                    fileDropZone.on('ondragend', function (event) {
+                        event.preventDefault();
+                    });
+
+                    fileDropZone.on('click', function (event) {
+                        event.preventDefault();
+                        selectFile.trigger('click');
+                    });
+
+                    selectFile.on('click', function () {
+                        $(this).val("");
+                    });
+
+                    selectFile.on('change', function () {
+                        var file = this.files[0];
+                        generateFile(this, file, generateFileCallback);
+                    });
+
+                    modal.find(".drag-drop").on("click", ".js-remove-file", function (e) {
+                        console.log(e);
+                        $(e.currentTarget).parent().remove();
+                    });
+
+
                     modal.on("ifChanged", "#email", function () {
                         if ($(this).prop("checked")) {
                             $("#IdNotificationPreference").val(parseInt($("#IdNotificationPreference").val()) + 1);
@@ -630,56 +676,18 @@
 
 
                         });
-
-                        var generateFile = function (e, file) {
-
-                            api.getUtilityServiceContext({}, function (result) {
-                                var uri = result.ServiceUrl + '/uploadpublic',
-                                token = result.Token,
-                                type = FileTypeEnum.UPLOADONLY;
-                                fileContainer = modal.find(".js-file-container");
-
-                                var xmlHttpRequest = new XMLHttpRequest();
-                                xmlHttpRequest.onreadystatechange = function (e) {
-                                    //we cant access status or most of the xmlHttpRequest data...
-
-                                    if (xmlHttpRequest.readyState == 4 && xmlHttpRequest.status == 200) {
-                                        try {
-                                            var message = JSON.parse(xmlHttpRequest.responseText);
-                                            var url = message.Url;
-                                            var filename = message.FileName;
-                                            if (message.status) {
-                                                fileContainer.find("li").last().after('<li class="js-ae-file" data-url="' + url + '">' + '<div class="ae-file dotted" style="position:relative;">' + filename + '<a class="remove js-remove-file"></a></div></li>');
-                                                Growl.success({ title: message.title, text: message.text });
-                                            }
-                                            else {
-                                                Growl.error({ title: message.title, text: message.text });
-                                            }
-                                        } catch (ex) {
-                                            console.log(ex);
-                                        }
-                                    }
-                                };
-                                xmlHttpRequest.open("POST", uri, true);
-                                var formData = new FormData();
-
-                                formData.append("uploadedFile", file);
-                                formData.append("Token", token);
-                                formData.append("IdFileType", type);
-                                formData.append("postMessageToParent", false);
-                                formData.append("doSave", false);
-                                xmlHttpRequest.send(formData);
-                            });
-                        };
-
+                    
                         var fileDropZone = modal.find(".js-dotted"),
                         selectFile = modal.find(".js-select-file");
-
+                        var generateFileCallback = function (filename, url) {
+                            var fileContainer = modal.find(".js-file-container");
+                            fileContainer.find("li").last().after('<li class="js-ae-file" data-url="' + url + '">' + '<div class="ae-file dotted" style="position:relative;">' + filename + '<a class="remove js-remove-file"></a></div></li>');
+                        };
                         fileDropZone.on('drop dragdrop', function () {
                             fileDropZone.removeClass("is-hovered");
                             event.preventDefault();
                             var file = event.dataTransfer.files[0];
-                            generateFile(event, file);
+                            generateFile(event, file, generateFileCallback);
                         });
 
                         fileDropZone.on('dragleave', function () {
@@ -706,7 +714,7 @@
 
                         selectFile.on('change', function () {
                             var file = this.files[0];
-                            generateFile(this, file);
+                            generateFile(this, file, generateFileCallback);
                         });
 
                         modal.find(".drag-drop").on("click",  ".js-remove-file", function (e) {
@@ -1124,8 +1132,10 @@
             checkboxClass: 'icheckbox_flat-aero',
             radioClass: 'iradio_flat-aero'
         });
-        modal.find(".tagsInput").tagsInput();
 
+        
+        modal.find(".tagsInput").tagsInput();
+     
         modal.find(".form_datetime").datetimepicker({
             format: "m/d/yyyy",
             autoclose: true,
@@ -1225,7 +1235,7 @@
             modal.on("click.modalManager", ".btn-submit", function () {
                 if (form.validationEngine("validate")) {
                     var radios = modal.find(".radio-required");
-
+                    
                     if (radios.length > 0) {
                         var radioValidated = false;
                         radios.each(function (i, e) {
@@ -1242,6 +1252,7 @@
                     }
 
                     var submittype = $(this).data("submittype");
+                   
                     var data = $.extend({}, { submittype: submittype }, form.serializeObject());
 
                     callback(data, function (result, showPrompt) {
@@ -1356,6 +1367,47 @@
         }
         return container.html();
     }
+    function generateFile(e, file, callback) {
 
+        api.getUtilityServiceContext({}, function (result) {
+            var uri = result.ServiceUrl + '/uploadpublic',
+            token = result.Token,
+            type = FileTypeEnum.UPLOADONLY;
+            //fileContainer = modal.find(".js-file-container");
+
+            var xmlHttpRequest = new XMLHttpRequest();
+            xmlHttpRequest.onreadystatechange = function (e) {
+                //we cant access status or most of the xmlHttpRequest data...
+
+                if (xmlHttpRequest.readyState == 4 && xmlHttpRequest.status == 200) {
+                    try {
+                        var message = JSON.parse(xmlHttpRequest.responseText);
+                        var url = message.Url;
+                        var filename = message.FileName;
+                        if (message.status) {
+                            if (callback) {
+                                callback(filename, url);
+                            }
+                            Growl.success({ title: message.title, text: message.text });
+                        }
+                        else {
+                            Growl.error({ title: message.title, text: message.text });
+                        }
+                    } catch (ex) {
+                        console.log(ex);
+                    }
+                }
+            };
+            xmlHttpRequest.open("POST", uri, true);
+            var formData = new FormData();
+
+            formData.append("uploadedFile", file);
+            formData.append("Token", token);
+            formData.append("IdFileType", type);
+            formData.append("postMessageToParent", false);
+            formData.append("doSave", false);
+            xmlHttpRequest.send(formData);
+        });
+    };
     return UIManager;
 });

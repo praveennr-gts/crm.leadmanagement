@@ -76,8 +76,25 @@ namespace LeadManagement.Includes.ajax{
                             break;
                         }
 
-                    #endregion
+                #endregion
+                #region TagContacts
+                case PageAction.TagContacts:
+                    {
+                        string idcontacts = ActionParameters.GetString("idcontacts");
+                        string tag = ActionParameters.GetString("tag");
+                       
+                        if (String.IsNullOrEmpty(idcontacts) || String.IsNullOrEmpty(tag))
+                        {
+                            HandleError((int)HttpStatusCode.InternalServerError, "Bad Parameters");
+                        }
 
+                        bool status = curLoginUser.TagContacts(idcontacts, tag);
+
+                        actionResult = new ProcessActionResult { Status = status, Data = new { Tag = tag } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                #endregion
                 #region Detail
                 case PageAction.Detail:
                         {

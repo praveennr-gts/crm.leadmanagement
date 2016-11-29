@@ -495,6 +495,10 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Methods
+        public bool TagContacts(string IdContacts, string Tag)
+        {
+            return ContactController.TagContacts(this.Token, IdContacts, Tag);
+        }
         public Dictionary<string, object> GetContactContext(string IdContact)
         {
             return ContactController.GetContactContext(this.UserType == UserType.Agent ? IdUser : null, IdAccount, IdAccountGroup, IdContact);
@@ -1264,6 +1268,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             return DealController.GetDeals(IdAccount, IdAccountGroup, (this.UserType == UserType.Agent ? IdUser : null), this.Website);
         }
+       
         public Deal GetDeal(int IdDeal)
         {
             return DealController.GetDeal(IdDeal, this.Website, Token);
@@ -3019,7 +3024,7 @@ namespace Gabriels.CRM.LeadManagement
 
                     #region  RunReportAction
                     case PageAction.RunReportAction:
-                        bool statusActionReport = ReportController.RunReportAction(this.Token, Parameters.GetString("action"), Parameters.GetString("id"));
+                        bool statusActionReport = ReportController.RunReportAction(Parameters.GetString("action"), Parameters.GetString("id"));
 
                         return new ProcessActionResult { Data = null,  Status = statusActionReport };
                     #endregion

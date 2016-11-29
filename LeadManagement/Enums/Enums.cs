@@ -308,7 +308,8 @@
         GetLeadEmailContext,
         RequestTestimonial,
         GetTestimonial,
-        ResendTestimonial
+        ResendTestimonial,
+        TagContacts
     }
 
     public enum ListingFilterType

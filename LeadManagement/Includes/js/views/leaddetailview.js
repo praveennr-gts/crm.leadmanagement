@@ -419,7 +419,10 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                     loadLeadData();
                 };
                 var adminMode = (api.getUserType() == "Broker");
-                contactManager.showEditLeadEditor({ idlead: api.getViewCache("leadContext").IdLead, adminMode: adminMode, enableGTS: config.enableGTS }, callback);
+                api.getTags(function (tags) {
+                    contactManager.showEditLeadEditor({ idlead: api.getViewCache("leadContext").IdLead, adminMode: adminMode, enableGTS: config.enableGTS }, callback);
+                })
+                
             },
 
             dripEmailWizzard: function () {

@@ -90,6 +90,7 @@ namespace Gabriels.CRM.LeadManagement
             Pipeline Pipeline = Pipeline.ActiveListings);
         List<Listing> GetPocketListings();
         KeyValuePair<Int64, List<Listing>> GetOfflineListings();
+        bool TagContacts(string contacts, string tag);
         List<Listing> GetExpiredListings(ActionParams Parameters);
         
         Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters();

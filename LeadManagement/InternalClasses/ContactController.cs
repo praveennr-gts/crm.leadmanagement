@@ -535,5 +535,27 @@ namespace Gabriels.CRM.LeadManagement
 
             return result;
         }
+
+        internal static bool TagContacts(string AuthenticationToken, string IdContacts, string Tag)
+        {
+            
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@AuthenticationToken", AuthenticationToken),
+                                                new SqlParameter("@IdContacts", IdContacts),                                                
+                                                new SqlParameter("@Tag", Tag)
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_BatchUpdateContactTag", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("TagContacts IdContactws [{0}] - tag {1}", IdContacts, Tag), ex));
+            }
+            return false;
+        }
     }
 }

@@ -115,7 +115,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             $("#btn_workflow").parent().hide();
             $("#btn_listingSupport").parent().hide();
 
-            api.getViewCache("addon").overrideGenerateBrochureButtonTitle();
+            
 
             UIManager.formatView(this);
 

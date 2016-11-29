@@ -331,22 +331,22 @@
                     oTable.column(1).search(status).draw();
                 }
             });
-
-
-
-
-
-
-
         },
-
+        loadContactTags: function ($ele) {
+            api.getTags(function (data) {                    
+                var temp = [];
+                for (var i = 0; i < data.length; i++) {
+                    temp.push({ id: i, text: data[i].Key });
+                }
+                temp.unshift({ id: -1, text: "[ALL]" });
+                $ele.select2({ data: temp, placeholder: "Select Tag" });
+            });
+        },
         loadAdvancedSearch: function () {
             $("#Reset").after(Mustache.render($("#tpl_advanced").html(), { "leadtype": api.getLeadType(), "leadflag": api.getLeadFlag() }));
             $("#myLeads .table-header").find(".uniform").uniform();
 
-            api.getTags(function (data) {
-                $("#contactTags").select2({ data: data });
-            });
+            this.loadContactTags($("#myLeads .table-header").find("#contactTags > input"));
         },
         editContact: function (e) {
             var nRow = $(e.currentTarget).closest("tr")[0];
@@ -357,13 +357,11 @@
                 var ind = api.getViewCache("tags").length;
                 $.each(newTagList, function (i, e) {
                     if ($.inArray(e, api.getViewCache("tags")) == -1) {
-                        api.getViewCache("tags").push({ id: ind, text: e.toUpperCase() });
+                        api.getViewCache("tags").push({ Key: e.toUpperCase(), Value: i });
                         ind++;
                     }
                 });
-                api.getTags(function (data) {
-                    $("#contactTags").select2({ data: data });
-                });
+               this.loadContactTags($("#myLeads .table-header").find("#contactTags > input"));
                 aData["LeadType"] = paddingWithZeros(aData["LeadType"]);
                 $("#myLeads table").DataTable().row(nRow).data(aData).draw();
             };

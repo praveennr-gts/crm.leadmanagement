@@ -237,8 +237,11 @@
             });
         },
         editContact: function (e) {
-            var callback = $.proxy(this.loadContactData, this);
-            contactManager.showEditContactEditor({ enableGTS: config.enableGTS, idContact: api.getViewCache("idContact") }, callback);
+            api.getTags(function (tags) {
+                var callback = $.proxy(this.loadContactData, this);
+                contactManager.showEditContactEditor({ enableGTS: config.enableGTS, idContact: api.getViewCache("idContact") }, callback);
+            });
+            
 
         }
 

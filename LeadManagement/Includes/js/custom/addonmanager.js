@@ -129,9 +129,11 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                 oTable.column(8).search(temp).draw();
             },
             loadContactTags: function ($ele) {
-                api.getTags(function (data) {
-                    var temp = $.extend([], data);
-
+                api.getTags(function (data) {                    
+                    var temp = [];
+                    for (var i = 0; i < data.length; i++) {
+                        temp.push({ id: i, text: data[i].Key });
+                    }
                     temp.unshift({ id: -1, text: "[ALL]" });
                     $ele.select2({ data: temp, placeholder: "Select Tag" });
                 });
@@ -305,10 +307,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             overridePrintBrochureSettings: function (isAdmin) {
                 return false;
             },
-            overrideGenerateBrochureButtonTitle: function () {
-                return;
-            },
-            showUserNameAndPassword: function () {
+                        showUserNameAndPassword: function () {
                 return true;
             }
         },

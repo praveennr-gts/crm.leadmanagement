@@ -214,30 +214,28 @@ namespace Gabriels.CRM.LeadManagement
             return null;
         }
 
-        public static bool RunReportAction(string AuthenticationToken, string Action, string Id)
+        public static bool RunReportAction(string Action, string Id)
         {
-            return true;
+            
 
             SqlParameter[] parameters = new SqlParameter[]
                                                        {
-                                               new SqlParameter("@AuthenticationToken", AuthenticationToken),
-                                               new SqlParameter("@Id", Id),
+                                               new SqlParameter("@IdObject", Id),
                                                new SqlParameter("@Action", Action)                                            
                                               };
 
             try
             {
-                DataSet ActionReportResultData = DbHelperSQL.RunProcedure("usp_Report_RunActionReport", parameters, "ActionReport");
-                if (ActionReportResultData != null)
-                {
-                    //what will you pass here - I need Status 
-                    return true;
-                }
+                
+                    int rowsAffected = 0;
+                    DbHelperSQL.RunProcedure("usp_Report_ProcessReportAction", parameters, out rowsAffected);
+                    return (rowsAffected > 0);
+               
 
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Error Running  usp_Report_RunActionReport {0}, {1}, {2}", AuthenticationToken, Id, Action), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("Error Running  usp_Report_RunActionReport {0}, {1}", Id, Action), ex));
 
             }
 
