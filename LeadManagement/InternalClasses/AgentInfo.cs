@@ -57,6 +57,12 @@ namespace Gabriels.CRM.LeadManagement
         public string AgentDestination { get; set; }
         public string AgentAddressHTML { get; set; }
 
+        public string AddressStreet { get; set; }
+        public string AddressCity { get; set; }
+        public string AddressState { get; set; }
+        public string AddressCountry { get; set; }
+        public string AddressZip { get; set; }
+
         public ListingAgent()
         {
         }
@@ -73,7 +79,12 @@ namespace Gabriels.CRM.LeadManagement
              AgentProfile = (Record.Table.Columns.Contains("AgentProfile")) ? Convert.ToString(Record["AgentProfile"]) : "";  
              AgentTitle = (Record.Table.Columns.Contains("AgentTitle")) ? Convert.ToString(Record["AgentTitle"]) : "";
              AgentDestination = (Record.Table.Columns.Contains("AgentDestination")) ? Convert.ToString(Record["AgentDestination"]) : "";
-             AgentAddressHTML = (Record.Table.Columns.Contains("AgentAddressHTML")) ? Convert.ToString(Record["AgentAddressHTML"]) : "";  
+             AgentAddressHTML = (Record.Table.Columns.Contains("AgentAddressHTML")) ? Convert.ToString(Record["AgentAddressHTML"]) : "";
+             AddressStreet = (Record.Table.Columns.Contains("BrokerAddress1")) ? Convert.ToString(Record["BrokerAddress1"]) : "";
+             AddressCity = (Record.Table.Columns.Contains("BrokerAddressCity")) ? Convert.ToString(Record["BrokerAddressCity"]) : "";
+             AddressState = (Record.Table.Columns.Contains("BrokerAddressState")) ? Convert.ToString(Record["BrokerAddressState"]) : "";
+            AddressCountry = (Record.Table.Columns.Contains("BrokerAddressCountry")) ? Convert.ToString(Record["BrokerAddressCountry"]) : "";
+             AddressZip = (Record.Table.Columns.Contains("BrokerAddressZip")) ? Convert.ToString(Record["BrokerAddressZip"]) : "";
         }
         
 

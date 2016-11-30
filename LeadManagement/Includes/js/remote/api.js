@@ -1302,6 +1302,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/user.aspx", "GetFileTag", params, callback);
     };
+
     api.getUserDetail = function (callback) {
         if (isMobile && userDetail)
             callback(userDetail);
@@ -1439,6 +1440,14 @@ define(['config'], function (config) {
     api.getUserType = function () {
         return (userDetail) ? userDetail.UserType : null;
     };
+    api.getAgentId = function () {
+        var type = (userDetail) ? userDetail.UserType : null;
+        if (type == "Agent") {
+            return userDetail.IdUser;
+        } else 
+            return null;
+        
+    }
     api.getUserRecordType = function () {
         return (userDetail) ? userDetail.RecordType : null;
     };

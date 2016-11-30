@@ -136,7 +136,7 @@
                           <label>Address</label>
                         </div>
                         <div class="col-lg-8">
-                          <textarea name="Address" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Address is required!">{{AgentAddressStreet}}</textarea>
+                          <textarea name="Address" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Address is required!">{{AddressStreet}}</textarea>
                         </div>
                       </div>
                       <div class="row">
@@ -144,7 +144,7 @@
                           <label>City</label>
                         </div>
                         <div class="col-lg-8">
-                          <input class="full validate[required]" type="text" name="City" value="{{AgentAddressCity}}" data-prompt-position="topLeft" data-errormessage-value-missing="City is required!"/>  
+                          <input class="full validate[required]" type="text" name="City" value="{{AddressCity}}" data-prompt-position="topLeft" data-errormessage-value-missing="City is required!"/>  
                         </div>
                       </div>
                       <div class="row">
@@ -152,7 +152,7 @@
                           <label>State</label>
                         </div>
                         <div class="col-lg-8">
-                          <input class="full validate[required]" type="text" name="State" value="{{AgentAddressState}}" data-prompt-position="topLeft" data-errormessage-value-missing="State is required!"/>  
+                          <input class="full validate[required]" type="text" name="State" value="{{AddressState}}" data-prompt-position="topLeft" data-errormessage-value-missing="State is required!"/>  
                         </div>
                       </div>
                       <div class="row">
@@ -160,7 +160,7 @@
                           <label>Zip</label>
                         </div>
                         <div class="col-lg-8">
-                          <input class="full validate[required]" type="text" name="Zip" value="{{AgentAddressZip}}" data-prompt-position="topLeft" data-errormessage-value-missing="Zip is required!"/>  
+                          <input class="full validate[required]" type="text" name="Zip" value="{{AddressZip}}" data-prompt-position="topLeft" data-errormessage-value-missing="Zip is required!"/>  
                         </div>
                       </div>
                       <div class="row">

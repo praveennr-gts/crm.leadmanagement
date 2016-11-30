@@ -1722,7 +1722,26 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
         orderPrints: function (e) {
             this.appendRecordLookup();
             var documentData = $.proxy(this.getDocumentData, this);
-            orderPrints.render(documentData(e), api.getViewCache("agentContactInfo"));
+
+            // override with listing agent if agent login            
+            var idagent = api.getAgentId();           
+            var address = {"AddressStreet":"","AddressCity":"","AddressState":"", "AddressCountry":"","AddressZip":"" };
+           
+            if (idagent && api.getViewCache("agentContactInfoCustom").length > 0) {
+                var agents = api.getViewCache("agentContactInfoCustom").filter(function (a) { return a.AgentId == idagent });                
+                if (agents.length > 0) {
+                    var listingAgent = agents[0];
+                    address = {
+                        "AddressStreet": listingAgent.AddressStreet,
+                        "AddressCity": listingAgent.AddressCity,
+                        "AddressState": listingAgent.AddressState,
+                        "AddressCountry": listingAgent.AddressCountry,
+                        "AddressZip": listingAgent.AddressZip
+                    };
+                }
+                
+            }            
+            orderPrints.render(documentData(e), $.extend({}, api.getViewCache("agentContactInfo") , address));
             return false;
         }
     });
