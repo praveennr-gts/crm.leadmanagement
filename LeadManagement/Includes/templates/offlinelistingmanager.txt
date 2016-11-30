@@ -24,7 +24,7 @@
 
             <div class="breadcrumb-button">
                 <span class="breadcrumb-label">
-                <i class="icon-home"></i> Offline Listings
+                <i class="icon-home title"></i> Offline Listings
                 </span>
                 <span class="breadcrumb-arrow"><span></span></span>
             </div>
@@ -55,7 +55,7 @@
     <div class="box">
         <!--<input type="text" id="location" value="" allowdefault="false"></input>-->
         <div class="box-header">
-            <span class="title">Offline Listings</span>
+            <span class="datacontent title">Offline Listings</span>
             <ul class="box-toolbar">
                 <li><span class="label label-default sel-counter">0</span> / <span id="lbl_count" class="label label-green">-</span></li> 
             </ul>

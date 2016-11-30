@@ -119,6 +119,11 @@
             </a>
             <ul id="Listings" class="collapse">
                 <li>
+                    <a data-ref="offlinelistingmanager" >
+                        Draft Listings
+                    </a>
+                </li>
+                <li>
                     <a  data-ref="mylistingmanager" data-id="AgentListings">
                         My Listings
                     </a>

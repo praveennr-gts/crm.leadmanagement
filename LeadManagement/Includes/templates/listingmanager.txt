@@ -75,7 +75,7 @@
     <div class="box">
         <!--<input type="text" id="location" value="" allowdefault="false"></input>-->
         <div class="box-header">
-            <span class="title">Listings</span>
+            <span class="datacontent title">Listings</span>
             <ul class="box-toolbar">
                 <li><span class="label label-default sel-counter">0</span> / <span id="lbl_count" class="label label-green">-</span></li> 
             </ul>

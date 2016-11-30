@@ -60,7 +60,7 @@
     
     <div class="box">
        <div class="box-header">
-            <span class="title">Listings</span>
+            <span class="datacontent title">Listings</span>
             <ul class="box-toolbar">
                 <li><span id="lbl_count" class="label label-green">-</span></li>
             </ul>
