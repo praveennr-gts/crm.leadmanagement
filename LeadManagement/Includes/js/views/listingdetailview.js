@@ -1725,23 +1725,26 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
 
             // override with listing agent if agent login            
             var idagent = api.getAgentId();           
-            var address = {"AddressStreet":"","AddressCity":"","AddressState":"", "AddressCountry":"","AddressZip":"" };
+            var AgentContactInfo = {"AddressStreet":"","AddressCity":"","AddressState":"", "AddressCountry":"","AddressZip":"","AgentEmail":"", "AgentPhonePrimary":"", "AgentName":"" };
            
             if (idagent && api.getViewCache("agentContactInfoCustom").length > 0) {
                 var agents = api.getViewCache("agentContactInfoCustom").filter(function (a) { return a.AgentId == idagent });                
                 if (agents.length > 0) {
                     var listingAgent = agents[0];
-                    address = {
+                    AgentContactInfo = {
                         "AddressStreet": listingAgent.AddressStreet,
                         "AddressCity": listingAgent.AddressCity,
                         "AddressState": listingAgent.AddressState,
                         "AddressCountry": listingAgent.AddressCountry,
-                        "AddressZip": listingAgent.AddressZip
+                        "AddressZip": listingAgent.AddressZip,
+                        "AgentEmail": listingAgent.AgentEmail,
+                        "AgentPhonePrimary": listingAgent.AgentPhonePrimary,
+                        "AgentName":listingAgent.AgentName
                     };
                 }
                 
             }            
-            orderPrints.render(documentData(e), $.extend({}, api.getViewCache("agentContactInfo") , address));
+            orderPrints.render(documentData(e), AgentContactInfo);
             return false;
         }
     });
