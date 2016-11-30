@@ -132,7 +132,7 @@
                 var idprintorder = $(e.currentTarget).data("id");
                 var printorders = api.getViewCache("printOrders");
                 var order = printorders.filter(function (ele) {
-                    return ele.IdPrintOrder = idprintorder;
+                    return ele.IdPrintOrder == idprintorder;
                 });
 
                 if (order.length > 0) {
