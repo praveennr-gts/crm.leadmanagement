@@ -33,7 +33,8 @@
         'enableMassEmailAudit': false,
         'enableAdminV4SSO': false,
         'enableSendEmailUsingTemplateStudio': false,
-        'enableRSVP':false,
+        'enableRSVP': false,
+        'enableAgentContactGroup':false,
         'templates' : []
     };
     return config;

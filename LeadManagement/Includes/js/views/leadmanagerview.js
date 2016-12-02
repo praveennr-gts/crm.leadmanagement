@@ -13,6 +13,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     api.setViewCache("idagent", "");
                     api.setViewCache("tag", "");
                     api.setViewCache("selectedLeads", []);
+                    api.setViewCache("enableAgentContactGroup", (api.getUserType() == "Broker" || config.enableAgentContactGroup));
 
                 });
 
@@ -503,15 +504,25 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 api.getContactGroups({}, function (data) {
                     api.getUtilityServiceContext({}, function (response) {
                         api.getAgents(function (agents) {
-                            var modal = UIManager.loadModal('modal-upload-contacts',
-                        { "title": "Upload Leads", "contactgroup": data, ServiceUrl: response.ServiceUrl, agents: agents, showConvertToLead: false },
-                        { IdContactGroup: 0, filename: "", IdFileType: FileTypeEnum.CSV, Token: response.Token },
+                        var modal = UIManager.loadModal('modal-upload-contacts',
+                        {
+                            "title": "Upload Leads",
+                            "contactgroup":  data,
+                            ServiceUrl: response.ServiceUrl,
+                            //agents: agents,
+                            "enableAgentContactGroup" :api.getViewCache("enableAgentContactGroup"),
+                            showConvertToLead: false
+                        },
+                        { IdContactGroup: api.getViewCache("enableAgentContactGroup") ? 0 : 5, filename: "", IdFileType: FileTypeEnum.CSV, Token: response.Token },
                         function (formData, modalComplete) {
 
                             modal.find("form")[0].submit();
                             modal.find(".modal-footer").append('<i class="icon-spinner icon-spin"></i>');
 
                         }, true);
+
+                        if (api.getUserType() == "Agent")
+                            modal.find(".icheck").iCheck("check");
 
                             if (!modal.loaded) {
                                 if (api.getUserType() == "Agent") {

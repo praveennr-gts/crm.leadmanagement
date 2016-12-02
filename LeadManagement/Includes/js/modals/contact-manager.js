@@ -1,12 +1,12 @@
-﻿define(["mustache", "uimanager", "api", "magicsuggest"], function (Mustache, UIManager, api) {
+﻿define(["mustache", "uimanager", "api", "config", "magicsuggest"], function (Mustache, UIManager, api, config) {
     var contactManager = {};
-
-
     var templatesLoaded = false;
     var $Tag = "";
+    var enableAgentContactGroup = (api.getUserType() == "Broker" || config.enableAgentContactGroup);
+    
     contactManager.showAddContactEditor = function (modalOptions, callback) {
         loadExtraInfoTemplates();
-        console.log(modalOptions);
+        
         var leadMode = modalOptions["LeadMode"] || false;
         var vendor = modalOptions["Vendor"] || false;
         var adminMode = modalOptions["adminMode"] || false;
@@ -81,7 +81,7 @@
             api.getReferralAgents({}, function (result) {
                 if (response.Status) {
                     var lead = response.Data.lead;
-                    console.log(lead);
+                    //console.log(lead);
                     var vendor = (lead.LeadStatus >= 2000);
                     var extraInfo = [];
                     try {
@@ -140,8 +140,8 @@
                         "showLeadFlag": { "leadflag": api.getLeadFlag(), "adminMode": adminMode },
                         "enableGTS": enableGTS
                     });
-                    console.log("showEditLeadEditor");
-                    console.log(modalOptions);
+                    //console.log("showEditLeadEditor");
+                    //console.log(modalOptions);
 
                     modalLoad(modalOptions, modalCallback, extraInfo);
                 }
@@ -171,7 +171,7 @@
                             formData[$Tag] = formData[$Tag] || "";
                             formData["Tag"] = typeof (formData[$Tag]) == "string" ? formData[$Tag] : formData[$Tag].join(",");
                             
-                            console.log(formData.Tag);
+                            //console.log(formData.Tag);
                             if (formData.submittype == "delete") {
                                 api.deleteContact({ "idcontact": idContact }, function (result) {
                                     modalComplete(result);
@@ -245,7 +245,7 @@
             "Name": "",
             "Email": "",
             "Phone": "",
-            "IdContactGroup": 0,
+            "IdContactGroup": enableAgentContactGroup ? 0 : 5,
             "title": "Add Contact",
             "Tag": "",
             "LocationTag":"",
@@ -256,7 +256,7 @@
             "enableGTS": false,
             "Flag": ""
         }, modalOptions);
-        console.log(modalOptions);
+        //console.log(modalOptions);
 
         api.getContactGroups({}, function (data) {
             var countries = $.extend([], COUNTRIES);
@@ -264,7 +264,8 @@
             var gts_location_states = $.extend([], US_STATES);
             gts_location_states.push({ "name": "International", "value": "INT" });
             var modal = UIManager.loadModal('modal-contact',
-                { "contactgroup": data,
+                {
+                    "contactgroup":  data,
                     "ChildContact": modalOptions.ChildContact,
                     "leadstatus": api.getLeadStatus(),
                     "enableGTS": modalOptions.enableGTS,
@@ -276,15 +277,16 @@
                     "showLeadFlag": modalOptions.showLeadFlag,
                     "showUnsubscribe": (modalOptions.IdEmailPreference != -1),
                     "countries": countries,
-                    "US_STATES": gts_location_states
+                    "US_STATES": gts_location_states,
+                    "enableAgentContactGroup":enableAgentContactGroup
                 }, modalOptions, modalCallback, true);
 
             modal.find(".unsubscribed").show();
             $("#unsubscribe").iCheck("uncheck");
-            console.log(api.getViewCache("tags"));
+            //console.log(api.getViewCache("tags"));
             if (!modal.loaded) {
                 var arrtags = api.getViewCache("tags").map(function (ele) { return ele.Key }).filter(function (ele) { return ele.indexOf("STATE:") == -1 && ele!==""});
-                console.log(arrtags);
+                
                 //http://nicolasbize.com/magicsuggest/doc.html
                 var tagselected = modal.find("#tags").magicSuggest({                    
                     value: showTags,
@@ -294,7 +296,7 @@
                     toogelOnClick: true,
                     useZebraStyle: true,
 
-                    //style: 'border-radius: 0 !important' adds inline CSS to the component's container.
+                    style: 'height:94px' //adds inline CSS to the component's container.
                     //cls: 'custom'
                     //When the MagicSuggest component is rendered, the input field is surrounded with a div container that has a base class called ms-ctn. By specifying a custom class, it will be put next to the ms-ctn specifications, thus enabling you to override the base CSS settings
                     //cls:speicifies an additional CSS class to apply to the container element,
@@ -321,7 +323,7 @@
                 });
 
                 modal.on("click.deleteMode", ".btn-delete", function () {
-                    console.log("here");
+                    
                     var form = $(this).closest(".form-group");
                     if (!form.hasClass("deleting")) {
                         $(this).removeClass("btn-red").addClass("btn-green").find("i").removeClass("icon-pencil").addClass("icon-ok");
@@ -354,7 +356,7 @@
                     if (foundflag.length > 0) {
                         if (adminMode) {
                             modal.find("[value='" + foundflag[0].Value + "']").iCheck("check");
-                            console.log("check the flag");
+                            
                         } else {
                             //var matches = foundflag[0].Value.match(/\b(\w)/g);
                             //var acronym = matches.join('');

@@ -105,14 +105,19 @@
                             {{/showLeadFlag}}
                         </div>
                         <div class="col-lg-6">
-                            <div class="form-group">
-                                <label>Contact Group:</label>
-                                <select class="uniform" name="IdContactGroup">
-                                    {{#contactgroup}}
-                                    <option value={{IdContactGroup}}>{{Name}}</option>
-                                    {{/contactgroup}}
-                                </select>
-                            </div>
+                            {{#enableAgentContactGroup}}
+                                <div class="form-group">
+                                    <label>Contact Group:</label>
+                                    <select class="uniform" name="IdContactGroup">
+                                        {{#contactgroup}}
+                                        <option value={{IdContactGroup}}>{{Name}}</option>
+                                        {{/contactgroup}}
+                                    </select>
+                                </div>
+                                {{/enableAgentContactGroup}}
+                                {{^enableAgentContactGroup}}
+                                <input type="hidden" name="IdContactGroup" value="5">
+                                {{/enableAgentContactGroup}}
                            
                             <div class="form-group">
                                 <label>Tags:</label>

@@ -17,6 +17,7 @@
                             </div>  
 
                             <div class="form-group row">
+                                {{#enableAgentContactGroup}}
                                 <div class="col-sm-6">
                                     <label>Contact Group:</label>
                                     <select class="uniform" name="IdContactGroup">
@@ -25,7 +26,12 @@
                                         {{/contactgroup}}
                                     </select>								
                                 </div>
-
+                                {{/enableAgentContactGroup}}
+                                {{^enableAgentContactGroup}}
+                                <input type="hidden" name="IdContactGroup" value="5">
+                                {{/enableAgentContactGroup}}
+                                
+                                {{#agents.0}}
     							<div class="col-sm-6">
     								<label>Agent: </label>
     								<select class="uniform" name="idagent">
@@ -36,6 +42,7 @@
     									{{/agents}}
     								</select>
     							</div>
+                                {{/agents.0}}
                             </div>
 							
                             <div class="form-group">

@@ -96,6 +96,7 @@
                             {{/showLeadFlag}}
                         </div>
                         <div class="col-lg-6">
+                            {{#enableAgentContactGroup}}
                             <div class="form-group">
                                 <label>Contact Group:</label>
                                 <select class="uniform" name="IdContactGroup">
@@ -104,7 +105,10 @@
                                     {{/contactgroup}}
                                 </select>
                             </div>
-                           
+                           {{/enableAgentContactGroup}}
+                           {{^enableAgentContactGroup}}
+                            <input type="hidden" name="IdContactGroup" value="5">
+                           {{/enableAgentContactGroup}}
                             <div class="form-group">
                                 <label>Tags:</label>
                                 <div id="tags"></div>
