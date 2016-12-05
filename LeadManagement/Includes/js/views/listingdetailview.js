@@ -1722,29 +1722,8 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
         orderPrints: function (e) {
             this.appendRecordLookup();
             var documentData = $.proxy(this.getDocumentData, this);
-
-            // override with listing agent if agent login            
-            var idagent = api.getAgentId();           
-            var AgentContactInfo = {"AddressStreet":"","AddressCity":"","AddressState":"", "AddressCountry":"","AddressZip":"","AgentEmail":"", "AgentPhonePrimary":"", "AgentName":"" };
-           
-            if (idagent && api.getViewCache("agentContactInfoCustom").length > 0) {
-                var agents = api.getViewCache("agentContactInfoCustom").filter(function (a) { return a.AgentId == idagent });                
-                if (agents.length > 0) {
-                    var listingAgent = agents[0];
-                    AgentContactInfo = {
-                        "AddressStreet": listingAgent.AddressStreet,
-                        "AddressCity": listingAgent.AddressCity,
-                        "AddressState": listingAgent.AddressState,
-                        "AddressCountry": listingAgent.AddressCountry,
-                        "AddressZip": listingAgent.AddressZip,
-                        "AgentEmail": listingAgent.AgentEmail,
-                        "AgentPhonePrimary": listingAgent.AgentPhonePrimary,
-                        "AgentName":listingAgent.AgentName
-                    };
-                }
-                
-            }            
-            orderPrints.render(documentData(e), AgentContactInfo);
+            
+            orderPrints.render(documentData(e), api.getViewCache("agentContactInfo"));
             return false;
         }
     });
