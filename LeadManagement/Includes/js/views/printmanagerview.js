@@ -54,11 +54,12 @@
                     { "data": "Date", "width": "130px" },
                     { "data": "DocumentName" },
                     { "data": null, "width": "120px" }
-                ],
+                    ],
                     "columnDefs": [
                     { "orderable": false, "targets": [4] },
                     { "className": "center", "targets": [4] }
-                ],
+                    ],
+                    "order":[[2, "desc"]],
                     "rowCallback": function (nRow, aData) {
                         loadRowData(nRow, aData);
                     },
@@ -67,6 +68,10 @@
                     }
                 });
 
+                $("#myPrintOrders .table-header").append('<div id="tableFilter" class="clearfix"><input type="text" placeholder="Search Document" /></div>');
+                $("#tableFilter").on('keyup', 'input', function () {
+                    oTable.column(3).search(this.value).draw();
+                });
             },
 
             loadRowData: function (nRow, aData) {
