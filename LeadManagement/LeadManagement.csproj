@@ -188,7 +188,6 @@
     <Content Include="Includes\css\ie.css" />
     <Content Include="Includes\css\introjs.css" />
     <Content Include="Includes\css\jquery.sapling.css" />
-    <Content Include="Includes\css\magicsuggest-min.css" />
     <Content Include="Includes\css\minicolors.css" />
     <Content Include="Includes\css\mobile.css" />
     <Content Include="Includes\css\print.css" />
@@ -632,7 +631,6 @@
     <Content Include="Includes\js\libs\FontSpy.js" />
     <Content Include="Includes\js\libs\goog.js" />
     <Content Include="Includes\js\libs\intro.js" />
-    <Content Include="Includes\js\libs\magicsuggest-min.js" />
     <Content Include="Includes\js\libs\minicolors.js" />
     <Content Include="Includes\js\libs\moment.js" />
     <Content Include="Includes\js\libs\sapling.min.js" />
