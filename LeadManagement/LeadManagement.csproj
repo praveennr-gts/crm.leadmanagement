@@ -261,6 +261,8 @@
     <Content Include="Includes\images\themes\025.jpg" />
     <Content Include="Includes\images\themes\026.jpg" />
     <Content Include="Includes\images\themes\027.jpg" />
+    <Content Include="Includes\images\themes\028.jpg" />
+    <Content Include="Includes\images\themes\029.jpg" />
     <Content Include="Includes\images\throbber.gif" />
     <Content Include="Includes\images\xcellerate.png" />
     <Content Include="Includes\index.html" />
@@ -671,6 +673,9 @@
     <Content Include="Includes\js\templates\025.js" />
     <Content Include="Includes\js\templates\026.js" />
     <Content Include="Includes\js\templates\027.js" />
+    <Content Include="Includes\js\templates\028.js" />
+    <Content Include="Includes\js\templates\029.js" />
+    <Content Include="Includes\js\templates\032.js" />
     <Content Include="Includes\js\templates\231.js" />
     <Content Include="Includes\js\templates\232.js" />
     <Content Include="Includes\js\templates\233.js" />
@@ -691,6 +696,9 @@
     <Content Include="Includes\js\templates\components\025.txt" />
     <Content Include="Includes\js\templates\components\026.txt" />
     <Content Include="Includes\js\templates\components\027.txt" />
+    <Content Include="Includes\js\templates\components\028.txt" />
+    <Content Include="Includes\js\templates\components\029.txt" />
+    <Content Include="Includes\js\templates\components\032.txt" />
     <Content Include="Includes\js\templates\components\201.txt" />
     <Content Include="Includes\js\templates\components\202.txt" />
     <Content Include="Includes\js\templates\components\203.txt" />
@@ -1028,6 +1036,7 @@
     <Content Include="Includes\templates\pocketlistingdetail.txt" />
     <Content Include="Includes\templates\pocketlistingmanager.txt" />
     <Content Include="Includes\templates\printmanager.txt" />
+    <Content Include="Includes\templates\quickmessages\000.txt" />
     <Content Include="Includes\templates\realplusleadmanager.txt" />
     <Content Include="Includes\templates\realplusleaddetail.txt" />
     <Content Include="Includes\templates\dealdetail.txt" />
@@ -1120,6 +1129,8 @@
     <Content Include="Includes\templates\themes\025.txt" />
     <Content Include="Includes\templates\themes\026.txt" />
     <Content Include="Includes\templates\themes\027.txt" />
+    <Content Include="Includes\templates\themes\028.txt" />
+    <Content Include="Includes\templates\themes\029.txt" />
     <Content Include="Includes\templates\themes\components\js\section-006.js">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
@@ -1147,6 +1158,7 @@
     <Content Include="Includes\templates\themes\components\sections-021.txt" />
     <Content Include="Includes\templates\themes\components\sections-023.txt" />
     <Content Include="Includes\templates\themes\components\sections-026.txt" />
+    <Content Include="Includes\templates\themes\components\sections-029.txt" />
     <Content Include="Includes\templates\themes\components\sections-common.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
@@ -1473,11 +1485,18 @@
     <Content Include="Includes\js\templates\fonts\BentonSans-Medium.woff" />
     <Content Include="Includes\js\templates\fonts\FreigDisProMed.otf" />
     <Content Include="Includes\js\templates\fonts\FreigTexProBookIt.otf" />
+    <Content Include="Includes\js\templates\fonts\century-gothic.ttf" />
+    <Content Include="Includes\js\templates\fonts\GillSans.ttc" />
+    <Content Include="Includes\js\templates\fonts\MyriadPro-Cond.otf" />
+    <Content Include="Includes\js\templates\fonts\MyriadPro-Light.otf" />
+    <Content Include="Includes\js\templates\fonts\MyriadPro-Regular.otf" />
+    <Content Include="Includes\js\templates\fonts\TrajanBold.ttf" />
     <None Include="Includes\sass\crm.scss" />
     <None Include="Includes\sass\ie.scss" />
     <None Include="Includes\sass\print.scss" />
     <None Include="Includes\sass\screen.scss" />
     <Content Include="packages.config" />
+    <Content Include="Includes\templates\quickmessages\components\quick-messages.json" />
     <None Include="Properties\PublishProfiles\Local Export.pubxml" />
   </ItemGroup>
   <ItemGroup>
