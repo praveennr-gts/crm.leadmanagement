@@ -6,14 +6,19 @@
                 <h6 id="modal-formLabel">{{title}}</h6>
             </div>
             <div class="modal-body">
-                <form >
-                   <div id="contactstag"></div>                  
+               
+                <form class="fill-up">
+                    <div class="form-group">
+                        <label>Enter the tag you want to apply to selected contacts and click "Tag":</label>
+                        <input type="text" placeholder="Enter tag here" name="tag" class="autocomplete-tags js-add-new-tag" /><span id="loader" />
+                        <div id="suggestBox"></div>                            
+                    </div>
                 </form>
             </div>
            
             <div class="modal-footer">
                 <button class="btn btn-default" data-dismiss="modal">Cancel</button>
-                <button class="btn btn-submit btn-blue disabled">Update</button>
+                <button class="btn btn-submit btn-blue disabled">Tag</button>
             </div>
         </div>
     </div>

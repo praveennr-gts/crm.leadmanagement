@@ -1136,8 +1136,8 @@
         });
 
         
-        modal.find(".tagsInput").tagsInput();
-     
+        modal.find(".tagsInput").tagsInput({ defaultText: '', interactive: true });
+
         modal.find(".form_datetime").datetimepicker({
             format: "m/d/yyyy",
             autoclose: true,
@@ -1222,6 +1222,7 @@
                     var predefinedTagsHtml = '<div class="predefined-tags js-predefined-tags group">' +
                     '<a class="arrow"></a>' + element + '</div>';
                     $(predefinedTagsHtml).insertAfter(".tagsinput");
+                    //$(predefinedTagsHtml).insertAfter("#tags");
                 };
             };
         }

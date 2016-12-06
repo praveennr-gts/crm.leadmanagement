@@ -428,6 +428,10 @@ $linkcolor: #C8C8C8;
     > div { @include tag-selector-width; }
 }
 
+.customtag input  { width:100px; }
+
+
+
 #leadStatus .btn-group { display: inline-block; }
 
 #advancedSearch { 
@@ -949,7 +953,7 @@ select#IdTemplate {
 
 #contactDetails {
     .addfield { margin-bottom: 5px; 
-        > button { float: right; display: inline; margin-left: 3px; }
+        > div { float: right; display: inline; margin-left: 3px; }
     }
     .extra { margin-bottom: 5px; }
     .tagname { width: 31%; margin-right: 3px; }

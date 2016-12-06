@@ -566,6 +566,7 @@
             modal.modal("show");
 
         },
+
         tagContacts: function () {
             var populateTags = $.proxy(this.populateTags, this);
             var toggleCheckAll = $.proxy(this.toggleCheckAll, this);
@@ -593,9 +594,10 @@
                 myTable.ajax.reload();
             }, this);
 
-            var modal = UIManager.loadModal('modal-tag-contacts', { "title": "Tag Contacts" }, {},
+            var modal = UIManager.loadModal('modal-tag-contacts', { "title": "Tag Contacts" }, null,
                 function (formData, modalComplete) {
-                    var params = $.extend({}, { "IdContacts": ids.join(","), "tag": formData[tagselected.getName()] });
+                    var params = $.extend({}, formData, { "IdContacts": ids.join(",") });
+                    console.log(params);
                     api.tagContacts(params, function (result) {
                         modalComplete(result);
                         if (result.Status) {
@@ -604,26 +606,59 @@
                     });
                 }, true
             );
-            //http://nicolasbize.com/magicsuggest/doc.html
-            tagselected = modal.find("#contactstag").magicSuggest({
-                placeholder:'Type new tag or choose existing',
-                data: arrtags,
-                maxDropHeight: 75,
-                maxSelection: 1,
-                name: 'Tag',
-                expandOnFocus: true,
-                useZebraStyle: true,
-                //style: 'border-radius: 0 !important' adds inline CSS to the component's container.
-                //cls: 'custom'
-                //When the MagicSuggest component is rendered, the input field is surrounded with a div container that has a base class called ms-ctn. By specifying a custom class, it will be put next to the ms-ctn specifications, thus enabling you to override the base CSS settings
-                //cls:speicifies an additional CSS class to apply to the container element,
-                
+            var ajaxTagsSource = function (request, response) {
+
+                api.getTags(function (returndata) {
+                   
+                    if (returndata.length > 0) {
+                        
+
+                        var temp = returndata.filter(function (ele) {
+                            return ele.Key.indexOf("STATE:") < 0 &&
+                                   ele.Key != "" && 
+                                   ele.Key.indexOf(request.term.toUpperCase()) > -1;
+                        });                      
+                       
+                        response($.map(temp, function (item) {
+                            return {
+                                label: item.Key,
+                                value: item.Key,
+                                id: item.Key
+                            };
+                        }));
+                    }
+
+                }, modal.find("#loader"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
+            };
+            modal.find("input").on("keyup", function (e) {
+              
+                if ($(e.currentTarget).hasClass("autocomplete-tags")) {
+                    
+                    if($(this).val()!="")
+                        modal.find(".btn-submit").removeClass("disabled");
+                    else
+                        modal.find(".btn-submit").addClass("disabled");
+                }
+                   
             });
-            console.log(tagselected.getName());
-            $(tagselected).on('selectionchange', function (e, m) {
-                modal.find(".btn-submit").toggleClass("disabled");                
+            modal.find(".autocomplete-tags").one("keydown", function (e) {
+                if ($(this).val() == "")
+                    modal.find(".btn-submit").addClass("disabled");
+                else
+                    modal.find(".btn-submit").removeClass("disabled");
+                modal.find(".autocomplete-tags").autocomplete({
+                    source: ajaxTagsSource,
+                    select: function (e, ui) {
+                        $(this).val(ui.item.value);
+                    },
+                    appendTo: "#suggestBox"
+                });
+                modal.find(".autocomplete-tags").one("autocompletesearch", function () {
+                    modal.find(".autocomplete-tags").autocomplete("option", "source", ajaxTagsSource);
+                });
+
             });
-           
+
             modal.modal("show");
 
         },

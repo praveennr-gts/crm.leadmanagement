@@ -103,7 +103,9 @@
                            
                             <div class="form-group">
                                 <label>Tags:</label>
-                                <div id="tags"></div>
+                                <input type="text" placeholder="Add a tag" name="" class="autocomplete-tags js-add-new-tag" />
+                                <div id="suggestBox"></div>
+                                <input type="text" name="Tag" class="tagsInput" />
                             </div>
                             {{#enableGTS}}
                             <div class="form-group">

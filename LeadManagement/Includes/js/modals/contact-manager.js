@@ -1,7 +1,7 @@
-﻿define(["mustache", "uimanager", "api", "config", "magicsuggest"], function (Mustache, UIManager, api, config) {
+﻿define(["mustache", "uimanager", "api", "config"], function (Mustache, UIManager, api, config) {
     var contactManager = {};
     var templatesLoaded = false;
-    var $Tag = "";
+   
     var enableAgentContactGroup = (api.getUserType() == "Broker" || config.enableAgentContactGroup);
     
     contactManager.showAddContactEditor = function (modalOptions, callback) {
@@ -21,8 +21,6 @@
 
                 }
             }
-            formData[$Tag] = formData[$Tag] || "";
-            formData["Tag"] = typeof (formData[$Tag]) == "string" ? formData[$Tag] : formData[$Tag].join(",");
             
             formData = $.extend(formData, { LeadMode: modalOptions.LeadMode, "extraInfo": JSON.stringify(info), "idparentcontact": modalOptions.idParentContact });
             api.addContact(formData, function (result) {
@@ -93,14 +91,10 @@
                         var contactDetails = $("#contactDetails");
                         var info = getContactInfo(contactDetails);
                         //icheck multiple values are arrays, single value is string
-                        var temp = "";
-                        formData[$Tag] = formData[$Tag] || "";
-                        if(typeof (formData[$Tag]) == "string"){
-                            temp = formData[$Tag]
-                        }else{
-                            temp = formData[$Tag].join(",");
+                        var tags = [];
+                        if (formData["Tag"].length > 0) {
+                            tags = formData["Tag"].split(",");
                         }
-                        tags = temp.split(",");
                        
                         if (formData["LocationTag"]) {
                             tags.push(formData["LocationTag"]);
@@ -168,8 +162,7 @@
                         var modalCallback = function (formData, modalComplete) {
                             var contactDetails = $("#contactDetails");
                             var info = getContactInfo(contactDetails);
-                            formData[$Tag] = formData[$Tag] || "";
-                            formData["Tag"] = typeof (formData[$Tag]) == "string" ? formData[$Tag] : formData[$Tag].join(",");
+                            
                             
                             //console.log(formData.Tag);
                             if (formData.submittype == "delete") {
@@ -224,13 +217,13 @@
 
     function modalLoad(modalOptions, modalCallback, extraInfo) {
 
-        var showTags = [];
+        var showTags = "";
         var locationTag = "";
         var tag = modalOptions["Tag"];
         if (tag && tag != "") {
             showTags = $.grep(tag.split(","), function (ele, ind) {
                 return ele.indexOf("STATE:") == -1 && ele!=="";
-            });
+            }).join(",");;
 
             var locationTag = $.grep(tag.split(","), function (ele, ind) {
                 return ele.indexOf("STATE:") > -1;
@@ -239,7 +232,7 @@
             locationTag = locationTag.length > 0 ? locationTag[0] : "";
         }
         modalOptions["LocationTag"] = locationTag;
-        
+        modalOptions["Tag"] = showTags;
 
         modalOptions = $.extend({
             "Name": "",
@@ -285,26 +278,7 @@
             $("#unsubscribe").iCheck("uncheck");
             //console.log(api.getViewCache("tags"));
             if (!modal.loaded) {
-                var arrtags = api.getViewCache("tags").map(function (ele) { return ele.Key }).filter(function (ele) { return ele.indexOf("STATE:") == -1 && ele!==""});
                 
-                //http://nicolasbize.com/magicsuggest/doc.html
-                var tagselected = modal.find("#tags").magicSuggest({                    
-                    value: showTags,
-                    data: arrtags,
-                    maxDropHeight: 100,
-                    name: 'Tag',
-                    toogelOnClick: true,
-                    useZebraStyle: true,
-
-                    style: 'height:94px' //adds inline CSS to the component's container.
-                    //cls: 'custom'
-                    //When the MagicSuggest component is rendered, the input field is surrounded with a div container that has a base class called ms-ctn. By specifying a custom class, it will be put next to the ms-ctn specifications, thus enabling you to override the base CSS settings
-                    //cls:speicifies an additional CSS class to apply to the container element,
-
-                });
-
-                $Tag = tagselected.getName();
-
                 modal.on("ifChanged", "#Unsubscribe", function () {
                     if ($(this).prop("checked")) {
                         $("[name='IdEmailPreference']").val("-1");
@@ -312,7 +286,8 @@
                         $("[name='IdEmailPreference']").val("1");
                     }
                 });
-                modal.on("click.addMode", ".btn-add", function () {
+                modal.find(".btn-add").on("click.addMode", function (e) {
+                   
                     var form = $(this).closest(".form-group");
                     var template = "#tpl_" + $(this).data("field");
                     form.append(Mustache.render($(template).html(), {})).find(".uniform").uniform();
@@ -320,6 +295,9 @@
                     if (form.hasClass("deleting")) {
                         form.find(".icon-remove-sign").show().end().find(".edit").css("width", "90%");
                     }
+                    //e.preventDefault();
+                    //e.stopPropagation();
+                   
                 });
 
                 modal.on("click.deleteMode", ".btn-delete", function () {
@@ -340,6 +318,68 @@
                         form.removeClass("deleting").find(".btn-delete").hide().removeClass("btn-green").addClass("btn-red").find("i").removeClass("icon-ok").addClass("icon-pencil");
 
                     $(this).closest(".extra").remove();
+                });
+
+                var ajaxTagsSource = function (request, response) {
+
+                    api.getTags(function (returndata) {
+                        //lets not show
+
+                        if (returndata.length > 0) {
+                            //question - should we remove the assigned tags from suggest list?
+                            
+                            var temp = returndata.filter(function (ele) {                                
+                                return ele.Key.indexOf("STATE:") < 0 &&
+                                       ele.Key != "" && $("input.tagsInput").val().split(",").indexOf(ele.Key.toUpperCase()) < 0 &&
+                                       ele.Key.indexOf(request.term.toUpperCase()) > -1;
+                            });
+                          
+                            
+                            /* enter key fix
+                            if (temp.length == 0) {
+                                temp.push({ Value: request.term.toUpperCase(), Key: request.term.toUpperCase() });
+                            }
+                            */
+
+                            response($.map(temp, function (item) {
+                                return {
+                                    label: item.Key,
+                                    value: item.Key,
+                                    id: item.Key
+                                };
+                            }));
+                        }
+
+                    }, modal.find("#loader"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
+                };
+                modal.find("input").on("keydown", function (e) {
+                    
+                    if ((e.which || e.keyCode) === 13) {
+
+                        if ($(e.currentTarget).hasClass("autocomplete-tags")) {
+                            $("input.tagsInput").addTag($(this).val(), { focus: false, unique: true });
+                            $(this).val(null);
+                            return false;
+                        }                        
+                        e.stopPropagation();
+                        
+                    }
+                });
+                modal.find(".autocomplete-tags").one("keydown", function (e) {
+                    
+                    modal.find(".autocomplete-tags").autocomplete({
+                        source: ajaxTagsSource,
+                        select: function (e, ui) {
+                            $("input.tagsInput").addTag(ui.item.value, { focus: false, unique: true});
+                            $(this).val(null);
+                            return false;
+                        },
+                        appendTo: "#suggestBox"
+                    });
+                    modal.find(".autocomplete-tags").one("autocompletesearch", function () {
+                        modal.find(".autocomplete-tags").autocomplete("option", "source", ajaxTagsSource);
+                    });
+                    
                 });
             }
             //lead unsubscribe initialization

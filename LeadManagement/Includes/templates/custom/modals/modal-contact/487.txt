@@ -121,14 +121,16 @@
                            
                             <div class="form-group">
                                 <label>Tags:</label>
-                                <input type="text" placeholder="Tags" name="Tag" class="tagsInput" />
+                                <input type="text" placeholder="Add a tag" name="" class="autocomplete-tags js-add-new-tag" /><span id="loader" />
+                                <div id="suggestBox"></div>
+                                <input type="text" name="Tag" class="tagsInput" />
                             </div>
                             
                             <div class="form-group">
                                 <div class="addfield clearfix">
                                     <label>Address:</label>
-                                    <button class="btn btn-xs btn-blue btn-add" data-field="address"><i class="icon-plus"></i></button>
-                                    <button class="btn btn-xs btn-red btn-delete"><i class="icon-pencil"></i></button>
+                                    <div class="btn btn-xs btn-blue btn-add" data-field="address"><i class="icon-plus"></i></div>
+                                    <div class="btn btn-xs btn-red btn-delete"><i class="icon-pencil"></i></div>
                                 </div>
                             </div>
                             <div class="form-group">
@@ -148,8 +150,8 @@
                             <div class="form-group">
                                 <div class="addfield clearfix">
                                     <label>Other (e.g. Spouse, Pets, etc):</label>
-                                    <button class="btn btn-xs btn-blue btn-add" data-field="other"><i class="icon-plus"></i></button>
-                                    <button class="btn btn-xs btn-red btn-delete"><i class="icon-pencil"></i></button>
+                                    <div class="btn btn-xs btn-blue btn-add" data-field="other"><i class="icon-plus"></i></div>
+                                    <div class="btn btn-xs btn-red btn-delete"><i class="icon-pencil"></i></div>
                                 </div>
                             </div>
                               
