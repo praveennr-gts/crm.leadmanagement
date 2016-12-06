@@ -323,7 +323,7 @@
 				  					</div>
 				  					<span class="inside-object text" style="margin-top: 0; height:6%;"></span>
 				  				</figure>
-				  				<div class="js-name">Atlantic SIR - 2Page Brochure</div>
+				  				<div class="js-name">Atlantic SIR - 2 Page Brochure</div>
 				  				<div class="dimensions">&nbsp;</div>
 				  			</a>
 				  			<!--a class="flyer-type common-type js-select-type" id="028" type="0" private="546">
@@ -333,7 +333,7 @@
 				  				</figure>
 				  				<div class="js-name">CLB-B Brochure</div>
 				  				<div class="dimensions">8.4" x 14" (double sided)</div>
-				  			</a-->
+				  			</a>
 				  			<a class="flyer-type common-type js-select-type" id="027" type="0" private="546">
 				  				<figure style="height: 120px;">
 				  					<span class="inside-object text" style="height: 75%;"></span>

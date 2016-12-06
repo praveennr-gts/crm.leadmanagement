@@ -2,7 +2,7 @@
 <script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
   <tr class="js-agent">
     {{#Agent1}}
-    <td valign="top" width="50%" style="padding-top: 10px;padding-left: 5px;">
+    <td valign="top" width="50%">
         <table border="0" cellspacing="0" cellspacing="0" width="100%">
             <tr>
                 {{#AgentPhoto}}
@@ -13,30 +13,21 @@
                 <td align="left" valign="bottom" width="auto" style="padding-left:6px">
                     <div style="color:#002B5E; font-weight:bold; font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentName}}}</div>
                     {{#AgentTitle}}
-                      <div style="color: #333; font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentTitle}}}</div>
+                      <div style="color: #333; font-size: 12px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentTitle}}}</div>
                     {{/AgentTitle}}
-                    <div style="color: #333; font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentPhonePrimary}}}</div>
-                    <div style="color: #333; font-size: 15px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentEmail}}}</div>
+                    <div style="color: #333; font-size: 12px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentPhonePrimary}}}</div>
+                    <div style="color: #333; font-size: 12px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentEmail}}}</div>
                 </td>
             </tr>
         </table>
     </td>
     {{/Agent1}}
-    <td valign="middle" width="50%" style="">
-        <table border="0" cellspacing="0" cellspacing="0" width="100%" >
-            <tr>
-                <td align="center" style="vertical-align:middle">
-                    <img src="https://s3.amazonaws.com/gtsmedia/[abd43f59-cf01-443b-b1b5-526433039afa]artglobe.fw.png">                    
-                </td>
-            </tr>
-        </table>
-    </td>
   </tr>
 </script>
 <script type="text/mustache-template" id="agentlayout2" class="js-template-remove">
   <tr class="js-agent">
     {{#Agent1}}
-    <td valign="top" width="50%" style="padding-left:5px;">
+    <td valign="top" width="50%">
         <table border="0" cellspacing="0" cellspacing="0" width="100%" >
             <tr>
                 {{#AgentPhoto}}
@@ -47,10 +38,10 @@
                 <td align="left" valign="bottom" width="auto" style="padding-left:6px">
                     <div style="color:#002B5E; font-weight:bold; font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentName}}}</div>
                     {{#AgentTitle}}
-                      <div style="color: #333; font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentTitle}}}</div>
+                      <div style="color: #333; font-size: 12px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentTitle}}}</div>
                     {{/AgentTitle}}
-                    <div style="color: #333; font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentPhonePrimary}}}</div>
-                    <div style="color: #333; font-size: 15px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentEmail}}}</div>
+                    <div style="color: #333; font-size: 12px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentPhonePrimary}}}</div>
+                    <div style="color: #333; font-size: 12px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentEmail}}}</div>
                 </td>
             </tr>
         </table>
@@ -63,13 +54,13 @@
                 <td align="right" valign="top" width="auto" style="padding-right:7px">
                     <div style="color:#002B5E; font-weight:bold; font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentName}}}</div>
                     {{#AgentTitle}}
-                      <div style="color: #333; font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentTitle}}}</div>
+                      <div style="color: #333; font-size: 12px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentTitle}}}</div>
                     {{/AgentTitle}}
-                    <div style="color: #333; font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentPhonePrimary}}}</div>
-                    <div style="color: #333; font-size: 15px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentEmail}}}</div>
+                    <div style="color: #333; font-size: 12px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentPhonePrimary}}}</div>
+                    <div style="color: #333; font-size: 12px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentEmail}}}</div>
                 </td>
                 {{#AgentPhoto}}
-                <td align="right" valign="top" width="80" height="102" style="padding-right:5px">
+                <td align="right" valign="top" width="80" height="102">
                   <img width="80" height="102" src="{{{AgentPhoto}}}"></img>
                 </td>
                 {{/AgentPhoto}}

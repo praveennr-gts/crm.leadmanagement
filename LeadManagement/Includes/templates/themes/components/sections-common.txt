@@ -186,7 +186,7 @@
                 <!--Gallery-->
                 <div class="edit__section--subsection edit__section--gallery">
                     <div class="edit__section-subtitle"><span class="edit__section-icon gallery"></span>Gallery</div>
-                    <ul class="js-tab-content js-image-container tab-content clearfix" active="true">
+                    <ul class="js-image-container clearfix" active="true">
                         <li class="dotted js-dotted">
                             <i class="icon-plus-sign"></i>
                             <div class="dotted-text">Upload image</div>
@@ -236,7 +236,7 @@
                 <!--Gallery-->
                 <div class="edit__section--subsection edit__section--gallery">
                     <div class="edit__section-subtitle"><span class="edit__section-icon gallery"></span>Charts</div>
-                    <ul class="js-tab-content js-image-container tab-content clearfix" active="true">
+                    <ul class="js-image-container clearfix" active="true">
                         <li class="dotted js-dotted">
                             <i class="icon-plus-sign"></i>
                             <div class="dotted-text">Upload chart</div>

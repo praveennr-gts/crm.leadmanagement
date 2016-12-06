@@ -13,9 +13,6 @@
                 api.setViewCache("file", me.file); //just in case..
                 me.render(options);
             });
-
-
-
         },
 
         render: function (options) {
@@ -53,7 +50,7 @@
                 level = "30";
             }
             api.setViewCache("level", level); //setting it for custom menu logic
-
+            //api.setViewCache("selectedPathId", 0); // used to upload in particular path //GaneshKumar
             var customMenu = $.proxy(this.customMenu, this);
 
             $('#fileBrowser').jstree({
@@ -97,7 +94,6 @@
 
                     "data": function (obj, cb) {
                         api.getPublicFiles({ IdFileType: FileTypeEnum.DOCUMENT }, function (response) {
-                            console.log(response);
                             if (response.Status) {
                                 //api.setViewCache("documents", result);
                                 var result = response.Data.files;
@@ -106,12 +102,13 @@
 
                                 result = api.getViewCache("addon").addDefaultFolders(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName);
 
-                                
                                 var managerFolder = api.getViewCache("addon").getManagerFolder();
                                 if (managerFolder != null) {
                                     result.splice(2, 0, managerFolder);
                                 }
+
                                 cb.call(this, result);
+
                             }
 
 
@@ -129,18 +126,17 @@
                 //                    return (this.get_node(a).IdFile > this.get_node(b).IdFile) ? 1 : -1;
                 //                },
                 //                "plugins": ["contextmenu", "dnd", "types", "wholerow", "sort"]
-                "plugins": ["contextmenu", "dnd", "types", "wholerow"]
+                "plugins": ["contextmenu", "dnd", "types", "wholerow", "search",]
             });
 
             //related UI change on #fileDetail
             $("#fileBrowser").on("changed.jstree", function (e, data) {
-
                 if (data.selected.length == 0 || data.selected == "fileroot") {
                     $("#fileDetail").html("");
                 } else {
                     var ele = {};
                     var selected = data.instance.get_node(data.selected[0]).original;
-                    
+
                     ele.FileName = selected.FileName;
                     if (ele.Url !== "") ele.Url = selected.Url;
                     ele.DateCreated = selected.DateCreated;
@@ -181,7 +177,13 @@
         },
 
         events: {
-            "click #toolBar #btnUpload": "uploadFile"
+            "click #toolBar #btnUpload": "uploadFile",
+            "keyup .search-doc": "searchDocuments"
+        },
+
+        searchDocuments: function () {
+            var name = $(".search-doc").val();
+            $('#fileBrowser').jstree(true).search(name);
         },
 
         uploadFile: function () {

@@ -88,8 +88,14 @@
         <span class="title">Documents</span>
     </div>
 
-    <div class="box-content padded">
-		<div class="row">
+    <div class="box-content">
+        <div class="table-header clearfix">
+            <div class="templates-options__search templates-group">
+                <label>Search:</label>
+                <input type="text" class="search-doc">
+            </div>
+        </div>           
+		<div class="row padded">
 			<div id="fileBrowser" class="col-md-8">
 			</div>
 

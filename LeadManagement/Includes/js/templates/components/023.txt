@@ -118,9 +118,8 @@
                                                     <tr>
                                                         <td valign="middle" class="js-drop-zone" align="center" bgcolor="#DDD" height="870" width="100%" style="color:#999; font-size:19px;">Drop image here</td>
                                                     </tr> 
-                                                    <tr>
-                                                        <td width="100%" valign="top" style="font-family:FreigTexProBook; font-size:20px; color:#796F6E; padding:10px; 10px"><div class="js-new-edit" edit-align="left" data-id="4" type="single-row" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#796F6E; font-size:20px; font-family:FreigTexProBook; line-height:20pt;">&nbsp;</div></td>
-                                                    </tr>                                                   
+                                                     <tr>
+                                                     {{{content7}}}                                       </tr>         
                                                   </table>
                                               </td>
                                           </tr>
@@ -141,7 +140,7 @@
                                                           <td valign="middle" class="js-drop-zone" align="center" bgcolor="#DDD" height="395" width="100%" style="color:#999; font-size:19px;">Drop image here</td>
                                                       </tr>
                                                       <tr>
-                                                          <td width="100%" valign="top" style="font-family:FreigTexProBook; font-size:20px; color:#796F6E; padding:10px; 10px"><div class="js-new-edit" edit-align="left" data-id="5" type="single-row" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#796F6E; font-size:20px; font-family:FreigTexProBook; line-height:20pt;">&nbsp;</div></td>
+                                                          {{{content8}}}
                                                       </tr>
                                                       <tr>
                                                           <td valign="top" width="100%">
@@ -179,10 +178,10 @@
                                                                   </tr>
                                                                   
                                                               </table>
-                                                              </td>
+                                                            </td>
                                                       </tr>
                                                       <tr>
-                                                          <td width="100%" valign="top" style="font-family:FreigTexProBook; font-size:20px; color:#796F6E; padding:10px; 10px"><div class="js-new-edit" edit-align="left" data-id="6" type="single-row" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#796F6E; font-size:20px; font-family:FreigTexProBook; line-height:20pt;">&nbsp;</div></td>
+                                                          {{{content9}}}
                                                       </tr>
                                                       <tr>
                                                           <td valign="top" width="100%">
@@ -221,10 +220,10 @@
                                                           </td>
                                                       </tr>
                                                       <tr>
-                                                          <td width="100%" valign="top" style="font-family:FreigTexProBook; font-size:20px; color:#796F6E; padding:10px; 10px"><div class="js-new-edit" edit-align="left" data-id="8" type="single-row" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#796F6E; font-size:20px; font-family:FreigTexProBook; line-height:20pt;">&nbsp;</div></td>
+                                                          {{{content10}}}
                                                       </tr>
                                                   </table>
-                                                  </td>
+                                                </td>
                                           </tr>
                                       </table>
                                 </td>
@@ -241,11 +240,59 @@
   </table>
 </script>
 
+<script type="text/mustache-template" id="textonepagethreelayout1" class="js-template-remove">
+  {{#text1}}
+      <td width="100%" valign="top" style="font-family:FreigTexProBook; line-height:20pt; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#796F6E; font-size:20px; padding:10px;">       
+       <div class="js-text-container text-container">
+          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height:{{height}};">
+            {{{text}}}
+          </div>
+        </div>
+      </td>
+  {{/text1}}
+</script>
+
+<script type="text/mustache-template" id="textonepagefourlayout1" class="js-template-remove">
+  {{#text1}}
+      <td width="100%" valign="top" style="font-family:FreigTexProBook; line-height:20pt; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#796F6E; font-size:20px; padding:10px;">       
+       <div class="js-text-container text-container">
+          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height:{{height}};">
+            {{{text}}}
+          </div>
+        </div>
+      </td>
+  {{/text1}}
+</script>
+
+<script type="text/mustache-template" id="texttwopagefourlayout1" class="js-template-remove">
+  {{#text1}}
+      <td width="100%" valign="top" style="font-family:FreigTexProBook; line-height:20pt; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#796F6E; font-size:20px; padding:10px;">       
+       <div class="js-text-container text-container">
+          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height:{{height}};">
+            {{{text}}}
+          </div>
+        </div>
+      </td>
+  {{/text1}}
+</script>
+
+<script type="text/mustache-template" id="textthreepagefourlayout1" class="js-template-remove">
+  {{#text1}}
+      <td width="100%" valign="top" style="font-family:FreigTexProBook; line-height:20pt; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#796F6E; font-size:20px; padding:10px;">       
+       <div class="js-text-container text-container">
+          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height:{{height}};">
+            {{{text}}}
+          </div>
+        </div>
+      </td>
+  {{/text1}}
+</script>
+
 <script type="text/mustache-template" id="textonepagetwolayout1" class="js-template-remove">
   {{#text1}}
-      <td valign="top" width="100%" style="font-family:FreigTexProBook; color: #002B5E; text-align:left; font-size:35px;background-color:#E1DAD2; padding: 20px">
+      <td valign="top" width="100%" style="font-family:FreigTexProBook; color: #002B5E; text-align:left; font-size:35px; background-color:#E1DAD2; padding: 20px">
         <div class="js-text-container text-container">
-          <div class="js-text-filtered" data-id="{{id}}" style="height:355px;">
+          <div class="js-text-filtered" data-id="{{id}}" type="{{type}}"  style="height:355px;">
             {{{text}}}
           </div>
         </div>
@@ -257,7 +304,7 @@
   {{#text2}}
     <td valign="top" align="center" height="100%" width="100%" style="font-family:FreigTexProBook; color: #796F6E; text-align:left; font-size:35px;background-color:#E1DAD2;padding: 20px">
       <div class="js-text-container text-container">
-        <div class="js-text-filtered" data-id="{{id}}" style="height:355px;">
+        <div class="js-text-filtered" data-id="{{id}}"  type="{{type}}"  style="height:355px;">
           {{{text}}}
         </div>
       </div>
@@ -296,11 +343,22 @@
           <td valign="top" width="100%">
             <div style="background-color: rgba(47, 44, 44, 0.68); position: absolute; top: 1140px; width: 1115px;">
               <div style="padding: 40px; color:#FFFFFF;">
+
                 {{#text1}}
-                  <div class="js-new-edit" edit-align="left" data-id="{{id}}" type="single-row" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#FFFFFF; font-size:28px; font-family:FreigTexProBook; line-height:20pt;">{{text}}</div>
+                  <div class="js-text-container text-container" style="padding: 5px;">
+                    <div class="js-text-filtered" edit-align="left" data-id="{{id}}"  type="{{type}}"  style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#FFFFFF; font-size:28px; font-family:FreigTexProBook; line-height:20pt;">
+                      {{{text}}}
+                    </div>
+                  </div>
                 {{/text1}}
                 {{#text2}}
-                  <div class="js-new-edit" edit-align="left" data-id="{{id}}" type="single-row" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#FFFFFF; font-size:55px; font-family:FreigTexProBook; line-height: 55pt;">{{text}}</div>
+                  <div style="padding-top: 5px;">
+                    <div class="js-text-container text-container" style="padding: 5px;">
+                      <div class="js-text-filtered" edit-align="left" data-id="{{id}}"  type="{{type}}"  style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#FFFFFF; font-size:55px; font-family:FreigTexProBook; line-height: 55pt;">
+                        {{{text}}}
+                      </div>
+                    </div>
+                  </div>
                 {{/text2}}
               </div>
             </div>

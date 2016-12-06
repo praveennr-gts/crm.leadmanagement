@@ -134,9 +134,8 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                         var t = [];
                         if (me.affiliates.indexOf(IdWebsite) != -1) p = 'sir'; //check to see if we have a SIR affiliate 
                         me.themes.filter(function (o) { //filter themes based on privateGroup, privateID; we have themes that are available only for privateIDs
-                            (o.privateGroup == p || o.privateID == IdWebsite || void 0 == o.privateID && void 0 == o.privateGroup) && t.push(o);
+                            (o.privateGroup == p || o.privateID == IdWebsite || void 0 == o.privateID && void 0 == o.privateGroup && o.unavailable != IdWebsite) && t.push(o);
                         });
-                        console.log(me.themes);
                         modal.find(".js-themes-placeholder").replaceWith(Mustache.render($('.js-theme-thumbnail').html(), { "themes": t })),
                         me.settings.name = n.val(),
                         me.chooseTheme();
@@ -260,8 +259,8 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
 
         //the drag events from jquery UI didn't have the proper behavior so we need to use native drag and drop events
         el.on('dragstart', function (event) {
-            event.originalEvent.dataTransfer.setData('application/node type', this); //Firefox requires that dataTransfer is set before the drag event is fired
             me.dragType = $(event.currentTarget).attr("type"); //type is used for the drop event where we need to know what type of content to add
+            event.originalEvent.dataTransfer.setData('application/node type', this); //Firefox requires that dataTransfer is set before the drag event is fired
         });
 
         dropZone.on('dragenter', function (event) {

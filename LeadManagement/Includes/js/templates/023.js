@@ -62,7 +62,11 @@ var template = {
     "text":   'content3',
     "image":  'content4',
     "textonepagetwo": 'content5',
-    "texttwopagetwo": 'content6'
+    "texttwopagetwo": 'content6',
+    "textonepagethree": 'content7',
+    "textonepagefour": 'content8',
+    "texttwopagefour": 'content9',
+    "textthreepagefour": 'content10'
   },
   //-------------render--------------
   render : function (me) {
@@ -97,7 +101,27 @@ var template = {
       'id': 2,
       'text': "",
        'type': "single-row"
-     },];
+     },{
+      'id': 3,
+      'height':'35px',
+      'text': "Optional text here. Please update or delete.<br/><br/>",
+      'type': "single-row"
+     },{
+      'id': 4,
+      'height':'35px',
+      'text': "Optional text here. Please update or delete.<br/><br/>",
+      'type': "single-row"
+     },{
+      'id': 5,
+      'height':'35px',
+      'text': "Optional text here. Please update or delete.<br/><br/>",
+      'type': "single-row"
+     },{
+      'id': 6,
+      'height':'35px',
+      'text': "Optional text here. Please update or delete.<br/><br/>",
+      'type': "single-row"
+     }];
     //load each section
     me.template.changeHeaderLayout("0", me, true); 
     me.template.changeAgentLayout("0", me, true, "layout"); 
@@ -105,6 +129,10 @@ var template = {
     me.template.changeImageLayout("0", me, true);
     me.template.textOnePageTwo(me);
     me.template.textTwoPageTwo(me);
+    me.template.textOnePageThree(me);
+    me.template.textOnePageFour(me);
+    me.template.textTwoPageFour(me);
+    me.template.textThreePageFour(me);
   },
   //-------------sections--------------
   changeHeaderLayout : function(layout, me, add){
@@ -183,8 +211,31 @@ var template = {
     var options = {
       "text2": me.textEditorCollection[1]
     }; 
-    //console.log("options.."+JSON.stringify(options));
     me.renderSection(true, null, options, "texttwopagetwo");
+  },
+  textOnePageThree : function(me){
+    var options = {
+      "text1": me.textEditorCollection[3]
+    };
+    me.renderSection(true, null, options, "textonepagethree");
+  },
+  textOnePageFour : function(me){
+    var options = {
+      "text1": me.textEditorCollection[4]
+    };
+    me.renderSection(true, null, options, "textonepagefour");
+  },
+  textTwoPageFour : function(me){
+    var options = {
+      "text1": me.textEditorCollection[5]
+    };
+    me.renderSection(true, null, options, "texttwopagefour");
+  },
+  textThreePageFour : function(me){
+    var options = {
+      "text1": me.textEditorCollection[6]
+    };
+    me.renderSection(true, null, options, "textthreepagefour");
   },
   changeImageLayout : function(layout, me, add) {
     layout = parseInt(layout);

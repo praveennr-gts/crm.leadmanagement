@@ -1,4 +1,4 @@
-﻿<div class="modal fade fullscreen" data-title="{{title}}" data-type="template">
+﻿<div class="modal fade fullscreen template-studio" data-title="{{title}}" data-type="template" page="templatemanager">
     <div class="modal-dialog">
         <div class="modal-content js-modal-content">
           <div class="modal-header">

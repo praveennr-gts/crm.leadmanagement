@@ -202,18 +202,58 @@
         <div class="theme js-theme col-lg-4 col-md-6 col-sm-6" data-id="{{id}}">
             <div class="row wrap-theme">
                 <div class="col-lg-6">
-                    <div class="placeholder js-theme-image" style="background-image: url({{img}});"></div>
+                    <div class="theme-placeholder js-theme-image" style="background-image: url({{img}});"></div>
                 </div>
                 <div class="col-lg-6">
                     <div class="description-wrapper">
-                        <h5 data-id="{{id}}">{{title}}</h5>
+                        <h5 class="theme-title" data-id="{{id}}">{{title}}</h5>
                         <div class="description">{{{description}}}</div>
                     </div>
-                    <button class="btn btn-gray js-select-theme" type="button" template-type="{{type}}">Select</button>
+                    <button type="button" class="btn btn-green js-preview" preview-image="{{img}}">Preview</button>
+                    <button type="button" class="btn btn-blue js-select" data-id="{{id}}">Select</button>
                 </div>
             </div>
         </div>
     {{/themes}}
+</script>
+<%={{ }}=%>
+
+{{=<% %>=}}
+<script type="text/mustache-template" class="js-existing-templates">
+    {{#templates}}
+        <div class="theme js-theme col-lg-3 col-md-6 col-sm-6" data-id="{{IdEmailTemplate}}">
+            <div class="row wrap-theme">
+                <div class="col-lg-12">
+                    <h5 class="template-title" data-id="{{IdEmailTemplate}}" title="{{Name}}">{{Name}}</h5>
+                    {{#PreviewImageUrl}}
+                    <div class="theme-placeholder js-theme-image" style="background-image: url({{PreviewImageUrl}});"></div>
+                    {{/PreviewImageUrl}}
+                    {{^PreviewImageUrl}}
+                        <div class="theme-placeholder js-theme-image" style="background-image: url('/includes/images/templatescreen-sample.png');"></div>
+                    {{/PreviewImageUrl}}
+                    <button type="button" class="btn btn-green js-preview" data-id="{{IdEmailTemplate}}">Preview</button>
+                    <button type="button" class="btn btn-blue js-select" data-id="{{IdEmailTemplate}}">Select</button>
+                </div>
+            </div>
+        </div>
+    {{/templates}}
+</script>
+<%={{ }}=%>
+
+{{=<% %>=}}
+<script type="text/mustache-template" class="js-templates-list">
+    <ul class="templates-list">
+    {{#tempgroups}}
+        <li>
+            <h5>{{groupname}}</h5>
+            <ul class="templates-list__list">
+                {{#templates}}
+                <li class="js-select-template templates-list__item" data-id="{{id}}">{{name}}</li>
+                {{/templates}}
+            </ul>
+        </li>
+    {{/tempgroups}}
+    </ul>
 </script>
 <%={{ }}=%>
 

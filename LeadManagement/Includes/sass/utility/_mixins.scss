@@ -1,0 +1,51 @@
+@mixin transparent {
+    background: transparent;
+}
+
+@mixin selector-width {
+    width: 180px !important;
+}
+
+@mixin table-header-div {
+    > div { 
+        float: left; 
+        height: 33px; 
+        line-height: 33px; 
+        margin-right: 12px;
+        label { 
+            margin-right: 5px;
+        }
+        @include respond-to(max-width, 991px) {
+            width: 100%; margin-top: 8px; float: none; height: auto; line-height: normal;
+        }
+    }
+}
+
+@mixin arrow-shape {
+    position: absolute; 
+    display: block; 
+    width: 0; 
+    height: 0; 
+    border-color: transparent; 
+    border-style: solid;
+    content: '';
+}
+
+@mixin btn-padding($x, $y) {
+    padding: $x $y;
+}
+
+@mixin respond-to($val, $query) {
+    @media ($val: $query) {
+        @content
+    }
+}
+
+@mixin square($dim) {
+    width: $dim;
+    height: $dim;
+}
+
+@mixin tag-selector-width {
+    width: 120px !important;
+}
