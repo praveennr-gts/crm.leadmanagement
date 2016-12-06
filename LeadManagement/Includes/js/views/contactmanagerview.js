@@ -1,4 +1,4 @@
-﻿define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "modals/contact-manager", "backbone", "magicsuggest"], function (Mustache, UIManager, AddonManager, api, mobile, config, contactManager) {
+﻿define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "modals/contact-manager", "backbone"], function (Mustache, UIManager, AddonManager, api, mobile, config, contactManager) {
     return Backbone.View.extend({
         el: "#mainContentView",
 

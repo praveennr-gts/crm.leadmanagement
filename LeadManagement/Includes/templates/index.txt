@@ -12,13 +12,12 @@
   <link href="/includes/css/crm.css" media="screen" rel="stylesheet" type="text/css" />
   <link href="/includes/css/themes/{{theme}}/theme.css" media="screen" rel="stylesheet" type="text/css" />
   <link href="/includes/css/fonts.css" media="screen" rel="stylesheet" type="text/css" />
-  <link href="/includes/css/star-rating.css" media="screen" rel="stylesheet" type="text/css" />
   
+  <link href="/includes/css/star-rating.css" media="screen" rel="stylesheet" type="text/css" />  
   <link href="/includes/css/minicolors.css" media="screen" rel="stylesheet" type="text/css" />
   <link rel="shortcut icon" href="{{favicon}}" type="image/x-icon" />
   <link rel="stylesheet" href="/includes/css/jquery.sapling.css">
-  <link rel="stylesheet" href="/includes/css/zabuto_calendar.min.css">
-  <link href="/includes/css/magicsuggest-min.css" media="screen" rel="stylesheet" type="text/css" />
+  <link rel="stylesheet" href="/includes/css/zabuto_calendar.min.css">  
   <script src="https://www.facebook.com/assets.php/en_US/sdk.js" async></script>
 </head>
 
@@ -45,8 +44,7 @@
         'async': 'libs/async',
         'goog': 'libs/goog',
         'propertyParser': 'libs/propertyParser',
-        'star-rating': 'libs/star-rating.min',
-        'magicsuggest':'libs/magicsuggest-min',
+        'star-rating': 'libs/star-rating.min',        
         'ellipsis': 'libs/dotdotdot.min',
         'zabuto-calendar': 'libs/zabuto_calendar.min',
         'sapling': 'libs/sapling.min',

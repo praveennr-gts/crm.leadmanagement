@@ -1562,6 +1562,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 modal = UIManager.loadModal(
                          modalName,
                          $.extend({}, {
+                             isAdmin:(api.getUserType()=="Broker"),
                              themes: themes,
                              enableThemes: enableThemes,
                              title: modalTitle,
