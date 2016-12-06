@@ -307,7 +307,7 @@
      <li>
          <span class="glow"></span>
          <a data-ref="reportmanager">
-             <i class="icon-bar-chart icon-2x"></i>
+             <i class="fa-table icon-2x"></i>
              <span>Reports</span>
          </a>
      </li>
@@ -328,7 +328,7 @@
      <li class="dark-nav">
          <span class="glow"></span>
          <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Links">
-             <i class="icon-cogs icon-2x"></i>
+             <i class="icon-link icon-2x"></i>
              <span>Links<i class="icon-caret-down"></i></span>
          </a>
          <ul id="Links" class="collapse">

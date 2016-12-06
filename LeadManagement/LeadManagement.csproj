@@ -1453,6 +1453,7 @@
     <Content Include="Includes\fonts\glyphicons-halflings-regular.woff2">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="Includes\fonts\fontawesome-webfont.woff2" />
     <None Include="Includes\js\libs\ckeditor\plugins\scayt\LICENSE.md" />
     <None Include="Includes\js\libs\ckeditor\plugins\scayt\README.md" />
     <None Include="Includes\js\libs\ckeditor\plugins\wsc\LICENSE.md" />
