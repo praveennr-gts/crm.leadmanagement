@@ -67,6 +67,7 @@
                                     <label>Interaction Via:</label>
                                     <select class="uniform" name="InteractionVia">
                                         <option value="">None</option>
+                                        <option value="Assistant">Agent's Assistant</option>
                                         <option value="Phone">Phone</option>
                                         <option value="Email">Email</option>
                                         <option value="In Person">In Person</option>
