@@ -28,7 +28,7 @@
             ContractPrice: "",
             ClosingDate: ""
         };
-        modalDefaults = $.extend({ title: "Edit Deal" }, modalDefaults, settings);
+        modalDefaults = $.extend({ title: "Edit Deal", mode:"edit" }, modalDefaults, settings);
         console.log(modalDefaults);
         loadModal(settings, modalDefaults, modalCallback);
 
@@ -39,7 +39,9 @@
 
         var modalCallback = function (formData, modalComplete) {
             formData.DisplayAddress = formData.DisplayAddress || formData.address;
-            api.appendRecordLookup($.extend({}, formData, { "Title": formData.DisplayAddress , "thumbnail" : formData.PropertyThumbnail}));
+
+            api.appendRecordLookup($.extend({}, formData, { "Title": formData.DisplayAddress, "thumbnail": formData.PropertyThumbnail }));
+            
             api.addDeal($.extend({}, formData), function (data) {
                 modalComplete(data);
                 if (callback) callback(data);
@@ -83,7 +85,7 @@
     };
 
     function loadModal(settings, modalDefaults, modalCallback) {
-        var modal = UIManager.loadModal('modal-add-deal', { status: dealStatus, type: dealType }, modalDefaults, modalCallback);
+        var modal = UIManager.loadModal('modal-add-deal', { status: dealStatus, type: dealType, editMode: (modalDefaults.mode=="edit") }, modalDefaults, modalCallback);
         modal.find(".uniform").uniform();
         if (!modal.loaded) {
             $('.form_datetime').datetimepicker('setStartDate', null);
@@ -224,7 +226,6 @@
         if (settings.source == "listingdetailview") {
             modal.find(".current-listing").hide();
             modal.find(".add-listing").addClass("for-listing").show().find(".col-lg-6").hide();
-
         } else if (settings.source == "dealdetailview") {
 
             modal.find(".add-listing").show();
@@ -232,7 +233,7 @@
             modal.find("select[name=Channel]").attr('disabled', 'disabled');
             modal.find("input[name=IdListing]").attr('disabled', 'disabled');
             modal.find("input[name=DisplayAddress]").attr('disabled', 'disabled');
-            modal.find("input[name=ListingPrice]").attr('disabled', 'disabled');
+            //modal.find("input[name=ListingPrice]").attr('disabled', 'disabled');
             modal.find("input[name=MLSId]").attr('disabled', 'disabled');
             modal.find("input[name=PropertyThumbnail]").attr('disabled', 'disabled');
         } else {

@@ -3187,12 +3187,9 @@ namespace Gabriels.CRM.LeadManagement
 
                     case PageAction.UpdateDeal:
                         status = DealController.UpdateDeal(Parameters.GetInt("IdDeal"),
-                                                           Parameters.GetIntOrNull("IdLead"),
-                                                           Parameters.GetString("IdListing"),
-                                                           Parameters.GetIntOrNull("IdDealStatus"),
-                                                           Parameters.GetString("DisplayAddress"),
-                                                           Parameters.GetDoubleOrNull("ListingPrice"),
-                                                           Parameters.GetString("MLSID"),
+                                                           Parameters.GetIntOrNull("IdLead"),                                                           
+                                                           Parameters.GetIntOrNull("IdDealStatus"),                                                           
+                                                           Parameters.GetDoubleOrNull("ListingPrice"),                                                          
                                                            Parameters.GetDoubleOrNull("ContractPrice"),
                                                            Parameters.GetString("ClosingDate"),
                                                            Parameters.GetString("DealSide"),

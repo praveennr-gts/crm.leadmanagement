@@ -71,12 +71,9 @@ namespace Gabriels.CRM.LeadManagement
         #region UpdateDeal
 
         public static bool UpdateDeal(int IdDeal,
-                            int? IdLead,
-                            string IdListing,
-                            int? IdDealStatus,
-                            string DisplayAddress,
-                            double? ListingPrice,
-                            string MLSId,
+                            int? IdLead,                            
+                            int? IdDealStatus,                            
+                            double? ListingPrice,                           
                             double? ContractPrice,
                             string ClosingDate,
                             string DealSide,
@@ -109,13 +106,14 @@ namespace Gabriels.CRM.LeadManagement
             SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdDeal", IdDeal),
-                                               new SqlParameter("@AddressDisplay", DisplayAddress),
-                                               new SqlParameter("@IdListing", IdListing),
+                                               //the following fields will not modify - for wrong address recreate the deal
+                                               //new SqlParameter("@AddressDisplay", DisplayAddress),
+                                               //new SqlParameter("@IdListing", IdListing),
                                                new SqlParameter("@IdDealStatus", IdDealStatus),
                                                new SqlParameter("@IdDealType", IdDealType),
                                                new SqlParameter("@IdLead", IdLead),
                                                new SqlParameter("@ListingPrice", ListingPrice),
-                                               new SqlParameter("@MLSId", MLSId),
+                                               //new SqlParameter("@MLSId", MLSId),
                                                new SqlParameter("@ContractPrice", ContractPrice),
                                                new SqlParameter("@ClosingDate", ClosingDate),
                                                new SqlParameter("@IdDealSide", idDealSide),
