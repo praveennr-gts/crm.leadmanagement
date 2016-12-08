@@ -30050,7 +30050,7 @@ Za(E,1);Z||(n.afterShow||xb)();F--}}function S(k){if(j()){F++;pa();o===ma&&u();v
         input.css('width', minWidth);
     };
 
-    $.fn.addTag = function(value,options) {
+    $.fn.addTag = function (value, options) {
         options = jQuery.extend({focus:false,callback:true},options);
         this.each(function() {
             var id = $(this).attr('id');
@@ -30063,7 +30063,7 @@ Za(E,1);Z||(n.afterShow||xb)();F--}}function S(k){if(j()){F++;pa();o===ma&&u();v
             value = jQuery.trim(value);
 
             if (options.unique) {
-                var skipTag = $(this).tagExist(value);
+                var skipTag = $(this).tagExist(value);                
                 if(skipTag == true) {
                     //Marks fake input as not_valid to let styling it
                     $('#'+id+'_tag').addClass('not_valid');
@@ -30279,6 +30279,9 @@ Za(E,1);Z||(n.afterShow||xb)();F--}}function S(k){if(j()){F++;pa();o===ma&&u();v
                 });
 
                 // if user clicks a predefined tag
+                // removing the click event handler as if we have more that one .tagsInput(...) on the page
+                // the event handler is called as many times as we initiate it.
+                $(document).off('click', '.js-add-tag');
                 $(document).on('click', '.js-add-tag', function() {
 				    if ($(".tagsinput .not_valid")){
                 		$(".tagsinput .not_valid").removeAttr("class");

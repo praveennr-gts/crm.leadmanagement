@@ -610,15 +610,14 @@
 
                 api.getTags(function (returndata) {
                    
-                    if (returndata.length > 0) {
-                        
+                    if (returndata.length > 0) {                       
 
                         var temp = returndata.filter(function (ele) {
                             return ele.Key.indexOf("STATE:") < 0 &&
                                    ele.Key != "" && 
                                    ele.Key.indexOf(request.term.toUpperCase()) > -1;
                         });                      
-                       
+                        console.log(temp);
                         response($.map(temp, function (item) {
                             return {
                                 label: item.Key,
@@ -630,8 +629,7 @@
 
                 }, modal.find("#loader"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
             };
-            modal.find("input").on("keyup", function (e) {
-              
+            modal.find("input").on("keyup", function (e) {              
                 if ($(e.currentTarget).hasClass("autocomplete-tags")) {
                     
                     if($(this).val()!="")
@@ -646,12 +644,12 @@
                     modal.find(".btn-submit").addClass("disabled");
                 else
                     modal.find(".btn-submit").removeClass("disabled");
-                modal.find(".autocomplete-tags").autocomplete({
+                    modal.find(".autocomplete-tags").autocomplete({
                     source: ajaxTagsSource,
                     select: function (e, ui) {
                         $(this).val(ui.item.value);
                     },
-                    appendTo: "#suggestBox"
+                    appendTo: "#tagContactsSuggest"
                 });
                 modal.find(".autocomplete-tags").one("autocompletesearch", function () {
                     modal.find(".autocomplete-tags").autocomplete("option", "source", ajaxTagsSource);
@@ -660,7 +658,7 @@
             });
 
             modal.modal("show");
-
+            modal.find(".tagsinput input").attr("disabled", true);
         },
         moveGroup: function (IdContactGroup) {
             var myTable = $("#myContacts table").DataTable();

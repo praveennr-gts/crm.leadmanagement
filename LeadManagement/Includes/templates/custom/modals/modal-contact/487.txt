@@ -122,7 +122,7 @@
                             <div class="form-group">
                                 <label>Tags:</label>
                                 <input type="text" placeholder="Add a tag" name="" class="autocomplete-tags js-add-new-tag" /><span id="loader" />
-                                <div id="suggestBox"></div>
+                                <div id="tagSuggest"></div>
                                 <input type="text" name="Tag" class="tagsInput" />
                             </div>
                             

@@ -321,14 +321,14 @@
                 });
 
                 var ajaxTagsSource = function (request, response) {
-
                     api.getTags(function (returndata) {
                         //lets not show
 
                         if (returndata.length > 0) {
                             //question - should we remove the assigned tags from suggest list?
                             
-                            var temp = returndata.filter(function (ele) {                                
+                            var temp = returndata.filter(function (ele) {
+                               
                                 return ele.Key.indexOf("STATE:") < 0 &&
                                        ele.Key != "" && $("input.tagsInput").val().split(",").indexOf(ele.Key.toUpperCase()) < 0 &&
                                        ele.Key.indexOf(request.term.toUpperCase()) > -1;
@@ -351,20 +351,7 @@
                         }
 
                     }, modal.find("#loader"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
-                };
-                modal.find("input").on("keydown", function (e) {
-                    
-                    if ((e.which || e.keyCode) === 13) {
-
-                        if ($(e.currentTarget).hasClass("autocomplete-tags")) {
-                            $("input.tagsInput").addTag($(this).val(), { focus: false, unique: true });
-                            $(this).val(null);
-                            return false;
-                        }                        
-                        e.stopPropagation();
-                        
-                    }
-                });
+                };               
                 modal.find(".autocomplete-tags").one("keydown", function (e) {
                     
                     modal.find(".autocomplete-tags").autocomplete({
@@ -374,12 +361,25 @@
                             $(this).val(null);
                             return false;
                         },
-                        appendTo: "#suggestBox"
+                        appendTo: "#tagSuggest"
                     });
                     modal.find(".autocomplete-tags").one("autocompletesearch", function () {
                         modal.find(".autocomplete-tags").autocomplete("option", "source", ajaxTagsSource);
                     });
                     
+                });
+                modal.find("input").on("keydown", function (e) {
+
+                    if ((e.which || e.keyCode) === 13) {
+
+                        if ($(e.currentTarget).hasClass("autocomplete-tags")) {
+                            $("input.tagsInput").addTag($(this).val(), { focus: false, unique: true });
+                            $(this).val(null);
+                            return false;
+                        }
+                        e.stopPropagation();
+
+                    }
                 });
             }
             //lead unsubscribe initialization
@@ -412,6 +412,7 @@
             //else modal.find(".unsubscribed").hide();
 
             modal.modal("show");
+            modal.find(".tagsinput input").attr("disabled", true);
 
         });
 
