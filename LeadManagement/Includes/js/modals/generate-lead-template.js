@@ -1235,7 +1235,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 url: imageURL,
                 width: videoWidth 
             });
-            var post = $.post('http://fileservice.crm.gabriels.net/htmlToImage', {width: videoWidth, data: html});
+            var post = $.post('https://fileservice.crm.gabriels.net/htmlToImage', {width: videoWidth, data: html});
             post.done(function(data) {
                 el.find('a').attr('href', videoURL);
                 el.find('img').attr('src', JSON.parse(data).Data);
