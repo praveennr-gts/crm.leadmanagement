@@ -110,8 +110,8 @@
                 $('td:eq(1)', nRow).html(formatMoney(aData.TransactionAmount, 2, ".", ",", "$"));
                 $('td:eq(3)', nRow).html(aData.DocumentName);
 
-                var actionhtml = "<button class='tip btn btn-blue viewproof' title='View' data-id='" + aData.IdPrintOrder + "'><i class='icon-eye-open'></i></button>" +
-                    " <button class='tip btn btn-blue resend' title='Resend' data-id='" + aData.IdPrintOrder + "'><i class=' icon-retweet'></i></button>";
+                var actionhtml = "<button class='tip btn btn-blue viewproof' title='View' data-id='" + aData.IdPrintOrder + "'><i class='icon-eye-open'></i></button>";
+                  // + " <button class='tip btn btn-blue resend' title='Resend' data-id='" + aData.IdPrintOrder + "'><i class=' icon-retweet'></i></button>";
                 $('td:eq(4)', nRow).html(actionhtml);
                 $(nRow).find(".tip").tooltip("destroy").tooltip();
             },
