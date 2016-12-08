@@ -90,10 +90,11 @@
 
            
             UIManager.formatView(this);
+            var runReport = $.proxy(this.runReport, this);
             $("body").on("click", '.btn-reportAction', function (e) {
                 var btn = $(this);
                 var params = { 'action': btn.data('action'), 'id': btn.data('id') }
-                console.log(params);
+                console.log(params);               
                 api.runReportAction(params, function (result) {
                     //we can return from procedure the callback - discuss later
                     UIManager.promptResult(result, btn.text(), function (result) {
@@ -101,6 +102,10 @@
                         btn.hide();
                         btn.closest('tr').find('.btn-reportActionComplete').show();
                     });
+                    if (result.Status) {
+                        //re-run report
+                        runReport();
+                    }
 
                 });
                

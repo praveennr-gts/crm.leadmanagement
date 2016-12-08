@@ -229,7 +229,7 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet reportAction = DbHelperSQL.RunProcedure("usp_Report_ProcessReportAction", parameters, "reportAction");
                 if (reportAction != null && reportAction.Tables.Count > 0 && reportAction.Tables[0].Rows.Count > 0)
                 {
-                    return Convert.ToBoolean(reportAction.Tables[0].Rows[0]["Status"]);
+                    return Convert.ToInt16(reportAction.Tables[0].Rows[0]["ProcessStatus"])==1;
                   
                 }              
 
