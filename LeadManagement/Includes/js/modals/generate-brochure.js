@@ -8,10 +8,17 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
     //modal parameters
     var settings = '';
     var modalDefaults = '';
+
     var modalCallback = function (formData, modalComplete) {
         //TODO add IsShared: $('.isShared').prop('checked') ? "Y" : "N" },
-       
-        var params = $.extend({ "Body": generateBrochure.templateContent, IsShared: "N", useTemplateStudio:'N', IdEmailTemplateType: 25, "IdListing": generateBrochure.listingData["IdListing"] }, formData);
+        var me = this;
+        var params = $.extend({
+            "Body": generateBrochure.templateContent,
+            IsShared: "N",
+            useTemplateStudio: 'N',
+            IdEmailTemplateType: 25,
+            "IdListing": generateBrochure.listingData["IdListing"]
+        }, formData);
         
         api.addTemplate(params, function (result) {
             modalComplete(result);
@@ -19,14 +26,20 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
                 id: result.Data.IdEmailTemplate,
                 referer: "templatemanager/listing_marketing"
             };
-            if (formData["submittype"]) {
-                navigateParams = $.extend(navigateParams, { action: formData["submittype"] });
-            }
+           
             if (result.Status) {
-                setTimeout(function () { 
-                    UIManager.navigateTo("TemplateDetail", navigateParams); 
-                }, 500);
-            }
+                if (formData["submittype"]) {
+                    navigateParams = $.extend(navigateParams, { action: formData["submittype"] });
+                    setTimeout(function () {
+                        UIManager.navigateTo("TemplateDetail", navigateParams);
+                    }, 500);
+                } else {                   
+                    $('button.close').trigger('click');
+                    //update listing documents table
+                    var oTable = $(".js-listing-documents table").DataTable();
+                    oTable.ajax.reload();                   
+                }                
+            } 
         });
     };
 
