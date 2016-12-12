@@ -1649,6 +1649,17 @@ namespace Gabriels.CRM.LeadManagement
                                                                            UserType == UserType.Agent ? IdUser : null);
 
                         return new ProcessActionResult { Status = (iddripmarketingworkflow > 0), Data = new { id = iddripmarketingworkflow }, Message = status ? "Success Creating Drip Workflow" : "Error Creating Drip Workflow" };
+                    /*case PageAction.UpdateDripMarketingWorkflow:
+                       bool updateDripWorkflowStatus = 
+                            CampaignController.UpdateDripMarketingWorkflow(Parameters.GetInt("IdDripMarketingWorkflow"),
+                                                                           Parameters.GetString("Name"),
+                                                                           Parameters.GetString("Description"),                                                                           
+                                                                           IdAccount,
+                                                                           IdAccountGroup,
+                                                                           UserType == UserType.Agent ? IdUser : null);
+
+                        return new ProcessActionResult { Status = updateDripWorkflowStatus, Message = updateDripWorkflowStatus ? "Success Updating Drip Workflow" : "Error Updating Drip Workflow" };
+*/
                     case PageAction.CreateDripMarketingWorkflowTask:
                        int idDripMarketingWorkflowTask = CampaignController.CreateDripMarketingWorkflowTask(Token, 
                                                                            Parameters.GetInt("IdDripMarketingWorkflow"),
@@ -2175,6 +2186,7 @@ namespace Gabriels.CRM.LeadManagement
                             ContactWebsite = Parameters.GetString("ContactWebsite");
                             InstagramUrl = Parameters.GetString("InstagramUrl");
                             LeadRoutingEnabled = Parameters.GetString("LeadRoutingEnabled");
+                            _renderContext = GetRenderContext();
                         }
                         message = (status) ? "" : "Error Updating Profile";
                         return new ProcessActionResult() {Status = status, Message = message};
@@ -3347,7 +3359,7 @@ namespace Gabriels.CRM.LeadManagement
                                     //the id is unique identifier we should have one contact
                                     if (rows.Count > 0)
                                     {
-                                        DataRow record = rows[0];
+                                        DataRow record = rows[0];                                        
                                         return new ProcessActionResult { Status = true, Message = "Success updating appuser", Data = new {appUser = new AppUserInfo(record)} };
                                         
                                     }
