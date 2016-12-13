@@ -21,6 +21,7 @@
 
             events: {
                 "click #btnAdd": "createDripMarketingWorkflow",
+                "click .updateworkflow": "updateDripMarketingWorkflow",
                 "click .editworkflow": "navigateToDetail",
                 "click .copyworkflow": "copyWorkflow",
                 "click .deleteworkflow": "deleteWorkflow"
@@ -112,22 +113,49 @@
                 modal.modal("show");
             },
             loadRowData: function (nRow, aData) {
-                var disabled = aData.AllowUpdate === false ? " disabled style='visibility:hidden;' " : "";
-                var actionhtml = "<button class='tip btn btn-green editworkflow' title='Detail' data-id='" + aData.IdDripMarketingWorkflow + "'><i class='icon-book'></i></button>&nbsp;" + 
-                                 "<button class='tip btn btn-gold copyworkflow' title='Copy' data-id='" + aData.IdDripMarketingWorkflow + "'><i class='icon-copy'></i></button>&nbsp;" + 
-                                 "<button class='tip btn btn-red deleteworkflow' data-recipients='"+aData.CountActiveRecipient+"' data-idworkflow='" + aData.IdDripMarketingWorkflow + "' title='Delete' " + disabled +" data-id='" + aData.IdDripMarketingWorkflow + "'><i class='icon-trash'></i></button>";                
+                //var disabled = aData.AllowUpdate === false ? " disabled style='visibility:hidden;' " : "";
+                //var actionhtml = "<button class='tip btn btn-green editworkflow' title='Detail' data-id='" + aData.IdDripMarketingWorkflow + "'><i class='icon-book'></i></button>&nbsp;" + 
+                //                 "<button class='tip btn btn-gold copyworkflow' title='Copy' data-id='" + aData.IdDripMarketingWorkflow + "'><i class='icon-copy'></i></button>&nbsp;" + 
+                //                 "<button class='tip btn btn-red deleteworkflow' data-recipients='"+aData.CountActiveRecipient+"' data-idworkflow='" + aData.IdDripMarketingWorkflow + "' title='Delete' " + disabled +" data-id='" + aData.IdDripMarketingWorkflow + "'><i class='icon-trash'></i></button>";                
+                var actionhtml = "";
+                if (aData.AllowUpdate === false) {
+                    actionhtml = "<button class='tip btn btn-green editworkflow' title='Detail' data-id='" + aData.IdDripMarketingWorkflow + "'><i class='icon-book'></i></button>&nbsp;" +
+                                    "<button class='tip btn btn-gold copyworkflow' title='Copy' data-id='" + aData.IdDripMarketingWorkflow + "'><i class='icon-copy'></i></button>&nbsp;";
+                } else {
+                    actionhtml = "<button class='tip btn btn-blue updateworkflow' title='Update Workflow' data-id='" + aData.IdDripMarketingWorkflow + "' data-name='" + aData.Name + "' data-description='" + aData.Description + "'><i class='icon-edit'></i></button>&nbsp;" +
+                                 "<button class='tip btn btn-green editworkflow' title='Detail' data-id='" + aData.IdDripMarketingWorkflow + "'><i class='icon-book'></i></button>&nbsp;" +
+                                 "<button class='tip btn btn-gold copyworkflow' title='Copy' data-id='" + aData.IdDripMarketingWorkflow + "'><i class='icon-copy'></i></button>&nbsp;" +
+                                 "<button class='tip btn btn-red deleteworkflow' data-recipients='" + aData.CountActiveRecipient + "' data-idworkflow='" + aData.IdDripMarketingWorkflow + "' title='Delete' "  + " data-id='" + aData.IdDripMarketingWorkflow + "'><i class='icon-trash'></i></button>";
+                }
                 $('td:eq(0)', nRow).html("<a href='javascript:void(0);' data-id='" + aData.IdDripMarketingWorkflow + "' class='editworkflow'>" + aData.Name + "</a>");
                 $('td:eq(2)', nRow).html(aData.Duration + ' days');
                 $('td:eq(3)', nRow).html("<i class='icon-envelope-alt'/> " + aData.CountEmail + "<i class='icon-calendar' style='padding-left:20px'/> " + aData.CountCalendarEvent);
                 $('td:eq(4)', nRow).html("<i class='icon-user'/> " + aData.CountActiveRecipient);
                 $('td:eq(5)', nRow).html(actionhtml);
             },
-            createDripMarketingWorkflow: function () {
-                var callback = function () {
-                    $("#myWorkflows table").DataTable().ajax.reload();
-                };
+            updateDripMarketingWorkflow: function (e) {
+                var name = $(e.currentTarget).data("name");
+                var description = $(e.currentTarget).data("description");
+                var id = $(e.currentTarget).data("id");
                 var modal = UIManager.loadModal('modal-create-workflow',
-                    {title:"Create Workflow"},
+                    { title: "Update Workflow", caption:"Update Workflow" },
+                    {Name:name, Description:description},
+                    function (formData, modalComplete) {
+                        var params = $.extend({}, formData, { IdDripMarketingWorkflow: id });
+                        api.updateDripMarketingWorkflow(params, function (response) {
+                            if (response.Status) {
+                                $("#myWorkflows table").DataTable().ajax.reload();
+                            }
+                            modalComplete(response);
+                        });
+                    }, true);
+
+                modal.modal("show");
+            },
+            createDripMarketingWorkflow: function () {
+               
+                var modal = UIManager.loadModal('modal-create-workflow',
+                    {title:"Create Workflow", caption:"Add Workflow"},
                     {},
                     function (formData, modalComplete) {
                         var params = $.extend({}, formData);

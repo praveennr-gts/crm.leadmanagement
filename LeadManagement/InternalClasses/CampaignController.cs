@@ -1117,6 +1117,33 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
+
+        public static bool UpdateDripMarketingWorkflow(int IdDripMarketingWorkflow, 
+            string Name, 
+            string Description,
+            string AuthenticationToken)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                             {
+                                               new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow),
+                                               new SqlParameter("@Name", Name),
+                                               new SqlParameter("@Description", Description)  ,
+                                               new SqlParameter("@AuthenticationToken", AuthenticationToken)
+                                             };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_UpdateDripMarketingWorkflow", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("CampaignController usp_CRM_UpdateDripMarketingWorkflow  Error - IdDripMarketingWorkflow [{0}-{1}]", IdDripMarketingWorkflow, AuthenticationToken), ex));
+
+            }
+            return false;
+        }
     }
 
     

@@ -916,7 +916,13 @@ select#IdTemplate {
 } 
 
 #campaignFilters > span { display: inline-block; margin-right: 3px; margin-bottom: 3px; }
-
+/* Workflows */
+#myWorkflows{
+    table .btn-blue, 
+    table .btn-red,
+    table .btn-gold,
+    table .btn-green { @include btn-padding(4px, 7px); } 
+}
 /* Contacts */
 #myContacts {
     .table-header { 
