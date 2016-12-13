@@ -1505,13 +1505,14 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
 
                             var websiteUrl = modal.find("a[name='WebsiteUrl']").first();
                             if (siteData.DedicatedDomain) {
-                                websiteUrl.attr("href", "http://" + siteData.DedicatedDomain);
-                                websiteUrl.text("http://" + siteData.DedicatedDomain);
+                                websiteUrl.attr("href", "http://" + siteData.WebsiteUrl);
+                                websiteUrl.text("http://" + siteData.WebsiteUrl);
 
                                 modal.find("#customDomain").show();
+
                                 var internalUrl = modal.find("a[name='InternalUrl']").first();
-                                internalUrl.attr("href", "http://" + siteData.WebsiteUrl);
-                                internalUrl.text("http://" +  siteData.WebsiteUrl);
+                                internalUrl.attr("href", "http://" + siteData.DedicatedDomain);
+                                internalUrl.text("http://" + siteData.DedicatedDomain);
                             } else {
                                 modal.find("#customDomain").hide();
 

@@ -51,14 +51,15 @@
                     ERROR!
                 </div>
                 <div data-status="SITE" class="website-status form-group">
+                    <div id="customDomain">
+                        <label>Dedicated Domain Url:</label>
+                        <a name="InternalUrl" target="_blank" style="color:#3d94c0; text-decoration:underline"></a>
+                    </div>
                     <label>Website URL:</label>
 						<a name="WebsiteUrl" target="_blank" style="color:#3d94c0; text-decoration:underline"></a>
                     <br/>
                     <span id="unbranded"></span>
-                    <div id="customDomain">
-                        <label >Dedicated Domain Url:</label>
-                        <a name="InternalUrl" target="_blank" style="color:#3d94c0; text-decoration:underline"></a>
-                    </div>
+                    
                     <span id="jsLogin">
 					<label>UserName:</label><span name="Username"></span> <br/>
                     <label>Password:</label><span name="Password"></span> <br/>   
