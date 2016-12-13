@@ -33,6 +33,14 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 me.settings.name = params.Name;
                 modal = UIManager.loadModal('modal-template', params);
                 if (!modal.loaded) {
+                    //RADU - please review the fix
+                    //Capture close event on bootsrap modal
+                    modal.on("hidden.bs.modal", function () {
+                        var iframe = modal.find('.js-edit-zone').contents();
+                        iframe.find('.js-no-content').remove();
+                        api.setViewCache("iframe", iframe.find('.js-main').html());
+                    });
+
                     modal.find('.js-update-template').bind('click', function () {
                         var iframe = modal.find('.js-edit-zone').contents();
                         iframe.find('.js-no-content').remove();
