@@ -18,7 +18,7 @@
         },
 
         render: function (options) {
-            this.$el.html(UIManager.getTemplate({ template: "serviceproviderdetail", data: options }));
+            this.$el.html(UIManager.getTemplate({ template: "serviceproviderdetail", data: $.extend({}, { isAdmin: api.getUserType() == "Broker" }, options) }));
             this.loadServiceProviderData();
             UIManager.formatView(this);
 
