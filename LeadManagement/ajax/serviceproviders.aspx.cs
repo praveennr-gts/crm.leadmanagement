@@ -88,6 +88,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.AddServiceProvider:
                 case PageAction.UpdateServiceProvider:
                 case PageAction.ReviewServiceProvider:
+                case PageAction.DeleteServiceProvider:
                     {
                         int id = ActionParameters.GetInt("idserviceprovider");
 

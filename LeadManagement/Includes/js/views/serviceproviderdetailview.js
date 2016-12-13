@@ -27,10 +27,22 @@
 
         events: {
             "click #toolBar #btn_edit": "editServiceProvider",
+            "click #toolBar #btn_delete": "deleteServiceProvider",
             "click .js-add-review": "reviewProvider",
             "click .js-more-reviews": "moreReviews"
         },
+        deleteServiceProvider: function () {
+            var modal = UIManager.loadModal('modal-confirmation', { title: "Confirm", what: 'service provider' }, {}, function (formData, modalComplete) {
+                api.deleteServiceProvider({ idServiceProvider: api.getViewCache("idServiceProvider")}, function (response) {
+                    UIManager.promptResult(response, "Remove Service Provider");
+                    if (response.Status) {
+                        window.setTimeout(function () { UIManager.navigateTo("ServiceProviderManager") }, 1000);
+                    }
 
+                });
+            });
+            modal.modal("show");
+        },
         loadServiceProviderData: function () {
             var me = this;
 

@@ -1577,6 +1577,16 @@ namespace Gabriels.CRM.LeadManagement
                                    };
 
                     #endregion
+                    #region Case DeleteServiceProvider
+                    case PageAction.DeleteServiceProvider:
+                        status = ServiceProviderController.DeleteServiceProvider(Parameters.GetInt("IdServiceProvider"));
+                        return new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = (status) ? "Success Deleting Service Provider" : "Error Deleting Service Provider"                            
+                        };
+
+                    #endregion
                     #region Case AddPocketListing
 
                     case PageAction.AddPocketListing:
@@ -1659,7 +1669,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                            UserType == UserType.Agent ? IdUser : null);
 
                         return new ProcessActionResult { Status = updateDripWorkflowStatus, Message = updateDripWorkflowStatus ? "Success Updating Drip Workflow" : "Error Updating Drip Workflow" };
-*/
+                    */
                     case PageAction.CreateDripMarketingWorkflowTask:
                        int idDripMarketingWorkflowTask = CampaignController.CreateDripMarketingWorkflowTask(Token, 
                                                                            Parameters.GetInt("IdDripMarketingWorkflow"),

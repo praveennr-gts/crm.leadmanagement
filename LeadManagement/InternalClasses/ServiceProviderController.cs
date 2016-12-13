@@ -181,6 +181,31 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
         #endregion
+        #region Update ServiceProvider
+        public static bool DeleteServiceProvider(int IdServiceProvider)
+        {
+            
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdServiceProvider", IdServiceProvider),
+                                                new SqlParameter("@Active", 'N')
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                //string temp =
+                //    String.Format("usp_CRM_UpdateServiceProvider " +
+                //                  String.Join(", ", parameters.Select(P => P.ParameterName + "=" + P.Value).ToArray()));
+                DbHelperSQL.RunProcedure("usp_CRM_UpdateServiceProvider", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("DeleteServiceProvider IdContact {0}", IdServiceProvider), ex));
+            }
+            return false;
+        }
+        #endregion
 
         #region Review
         public static bool ReviewServiceProvider(int IdServiceProvider, string IdAgent, int Rating, string Comments)

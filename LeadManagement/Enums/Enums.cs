@@ -180,6 +180,7 @@
         GetPropertyWebsite,
         UpdatePropertyWebsiteSettings,
         CreatePropertyWebsite,
+        DeleteServiceProvider,
 
         PreviewGeneratedTemplate,
         GenerateTemplate,
@@ -277,6 +278,7 @@
         GetCampaignSocialCounts,
         
         CreateDripMarketingWorkflow,
+        UpdateDripMarketingWorkflow,
         CreateDripMarketingWorkflowTask,
         GetWorkflowTasks,
         RemoveWorkflowTask,

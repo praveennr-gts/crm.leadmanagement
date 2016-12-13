@@ -492,6 +492,11 @@ define(['config'], function (config) {
         }
 
     };
+    api.deleteServiceProvider = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/serviceproviders.aspx", "DeleteServiceProvider", params, callback);
+    };
+
     api.getServiceProvider = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/serviceproviders.aspx", "Detail", params, callback);
@@ -869,6 +874,10 @@ define(['config'], function (config) {
     api.createDripMarketingWorkflow = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/campaigns.aspx", "CreateDripMarketingWorkflow", params, callback);
+    };
+    api.updateDripMarketingWorkflow = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/campaigns.aspx", "UpdateDripMarketingWorkflow", params, callback);
     };
     //----- send it to EMAIL.aspx as the page has validateRequest turned off for html data in editor...
     api.createDripMarketingWorkflowTask = function (formData, callback) {
