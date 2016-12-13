@@ -115,7 +115,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                         if (nameInput.val() == '') {
                             nameInput.validationEngine("showPrompt", "Name is required!", "load")
                         } else if (generate.prop("checked")) {
-                            templateStudio.getThemes(api.getViewCache("IdWebsite"), false, function(themes){
+                            templateStudio.getThemes(api.getViewCache("IdWebsite"), 'general', function(themes){
                                 me.themes = themes;
                                 $(".js-themes-placeholder").replaceWith(Mustache.render($('.js-theme-thumbnail').html(), { "themes": themes }));
                                 me.settings.name = nameInput.val();

@@ -428,7 +428,8 @@
                              { name: "CRM Tutorial - Mass Email (Newsletter / Holiday Greetings)", link: "http://screencast.com/t/Qv3EfJU2JD1f" },
                              { name: "CRM Tutorial - Upload Contacts", link: "http://screencast.com/t/ypGXrr822qpV" },
                              { name: "Feature Spotlight - Campaign Social Share", link: "http://screencast.com/t/ddExT4Sva" },
-                             { name: "Xcelerate CRM Webinar - Introduction to Xcelerate CRM", link: "https://www.youtube.com/watch?v=XzEI_Lq02RA"}];
+                             { name: "Xcelerate CRM Webinar - Introduction to Xcelerate CRM", link: "https://www.youtube.com/watch?v=XzEI_Lq02RA"},
+                             { name: "Send Email to Leads - Quick Message (Beta Release)", link: "https://youtu.be/3lXvyUb8394"}];
 
                 if (user.IdWebsite == 452) // Kuper SIR
                     items.push({ naem: "Xcelerate Staff Training - Listing Marketing (Kuper SIR)", link: "https://youtu.be/gbSvwtMZbvg"});

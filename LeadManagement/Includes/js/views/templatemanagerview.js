@@ -89,7 +89,7 @@
                         "referer": api.getViewCache("referer")
                     };
 
-                    templateStudio.getThemes(api.getViewCache("IdWebsite"), false, function(themes){
+                    templateStudio.getThemes(api.getViewCache("IdWebsite"), 'company', function(themes){
                         $(".js-themes-placeholder").replaceWith(Mustache.render($('.js-theme-thumbnail').html(), { "themes": themes }));
                         api.setViewCache("themes", themes);
                     });
