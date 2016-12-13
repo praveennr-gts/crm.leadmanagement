@@ -52,7 +52,8 @@
         'minicolors': 'libs/minicolors',
         'search-listings': 'libs/search-listings',
         'intro': 'libs/intro',
-        'fontSpy': 'libs/FontSpy'
+        'fontSpy': 'libs/FontSpy',
+        'templateStudio': 'libs/template-studio'
         },
 
         shim: {

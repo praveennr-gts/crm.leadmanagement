@@ -202,6 +202,11 @@
                      </a>
                  </li>
                  <li>
+                     <a data-ref="templatemanager/company_themes" data-id="company_themes">
+                         Company
+                     </a>
+                 </li>
+                 <li>
                      <a data-ref="templatemanager/listing_marketing" data-id="listing_marketing">
                          Listing Marketing
                      </a>

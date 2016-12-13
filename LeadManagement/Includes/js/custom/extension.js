@@ -354,6 +354,17 @@ var US_STATES = [
         "value": "WY"
     }
 ];
+
+function getObjectById(array, id){
+    array.filter(function (object) {
+        if (object.id == id){
+            result = object;
+            return false;
+        };
+    });
+    return result;
+};
+
 function getKeyByValue(arrKvpLookup, value) {
     var result = "";
     $.each(arrKvpLookup, function (ind, kvp) {
@@ -376,6 +387,7 @@ function getValueByKey(arrKvpLookup, value) {
 
     return result;
 };
+
 function getShortDateString(date, format, removePadding) {
     format = format || "mm/dd/yyyy";
     removePadding = removePadding || false;
@@ -384,7 +396,8 @@ function getShortDateString(date, format, removePadding) {
     var mm = (date.getMonth() + 1) < 10 ? padding + (date.getMonth() + 1) : date.getMonth() + 1; //January is 0!
     var yyyy = date.getFullYear();
     return format.replace("mm", mm).replace("dd", dd).replace("yyyy", yyyy);
-}
+};
+
 function getShortTimeString(date) {
     var hh = date.getHours();
     var period = "AM";
@@ -396,12 +409,15 @@ function getShortTimeString(date) {
     if (mm < 10) mm = "0" + mm;
     return (hh + ":" + mm + " " + period);
 };
+
 function getTodayDate(format) {
     return getShortDateString(new Date(), format);
 };
+
 function getCurrentTime() {
     return getShortTimeString(new Date());
 };
+
 function ordinal_suffix_of(i) {
     var j = i % 10,
         k = i % 100;
@@ -416,6 +432,7 @@ function ordinal_suffix_of(i) {
     }
     return i + "th";
 };
+
 function nFormatter(num, curSymbol) {
     curSymbol = curSymbol || "$";
     if (Number(num) == NaN) return num;
@@ -427,7 +444,7 @@ function nFormatter(num, curSymbol) {
     return curSymbol + num;
 };
 
-formatSqFt = function (n) {
+function formatSqFt(n) {
     var d = "",
     t = ",",
     s = n < 0 ? "-" : "",
@@ -440,7 +457,7 @@ formatSqFt = function (n) {
     var formatted = s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (d + Math.abs(n - i).toFixed(0).slice(2));
     return formatted + " sq.ft.";
 };
-formatSqMeter = function (n) {
+ function formatSqMeter(n) {
     var d = "" ,
     t = "," ,
     s = n < 0 ? "-" : "",

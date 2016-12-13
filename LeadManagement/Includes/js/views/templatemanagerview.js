@@ -1,4 +1,4 @@
-﻿define(["mustache", "uimanager", "addonmanager", "config", "api", "modals/drip-email-new", "modals/upload-manager", "modals/generate-template", "backbone"], function (Mustache, UIManager, AddonManager, config, api, dripEmail, publicUpload, generateTemplate) {
+﻿define(["mustache", "uimanager", "addonmanager", "config", "api", "modals/drip-email-new", "modals/upload-manager", "modals/generate-template", "backbone", "templateStudio"], function (Mustache, UIManager, AddonManager, config, api, dripEmail, publicUpload, generateTemplate) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -17,12 +17,7 @@
         },
 
         render: function (options) {
-
-            if (options.isMobile) {
-                this.renderMobile(options);
-            } else {
-                this.renderBrowser(options);
-            }
+            options.isMobile ? this.renderMobile(options) : this.renderBrowser(options);
             return this;
         },
 
@@ -36,7 +31,9 @@
             //"click .btn-template-detail, .btn-edit-template": "navigateToDetail",
             "click .btn-template-detail": "navigateToDetail",
             "click #btn_drip": "dripEmailWizard",
-            "keyup .search-temp": "searchTemplate"
+            "keyup .search-temp": "searchTemplate",
+            "keyup  .js-search-themes": "searchThemes",
+            "click  .js-select-theme": "selectTheme" 
             //"click #btn_associate": "setAssociation"
         },
 
@@ -56,52 +53,59 @@
                         });
                     } 
                     api.setViewCache("tempatesLookup", result);
+                    var data = (api.getViewCache("referer") == "templatemanager/company_themes") ? {
+                        "company": true
+                    } : {
+                        "company": false,
+                        "showAddButton": (api.getViewCache("idEmailTemplateType")==20) && api.getViewCache("addon").showAddTemplateButton(isAdminMode),
+                        "templates": result,
+                        "wrapped": function () {
+                            return function (text, render) {
+                                return render(text).split(" ")[0];
+                            };
+
+                        },
+                        "checked": function () {
+                            return function (text, render) {
+                                if (render(text) == "Y") return '<span class="label label-green">SHARED</span>';
+                                else return "";
+                            };
+                        },
+                        "showquickedit": function () {
+                            return function (text, render) {
+                                if (render(text) == "Y") return '<button class="btn-edit-template btn btn-blue">Quick Edit</button>';
+                                else return "";
+                            };
+                        },
+                        "studio": function () {
+                            if (result[i].UseTemplateStudio == "Y") {
+                                i += 1;
+                                return true;
+                            } else {
+                                i += 1;
+                                return false;
+                            }
+                        },
+                        "referer": api.getViewCache("referer")
+                    };
+
+                    templateStudio.getThemes(api.getViewCache("IdWebsite"), false, function(themes){
+                        $(".js-themes-placeholder").replaceWith(Mustache.render($('.js-theme-thumbnail').html(), { "themes": themes }));
+                        api.setViewCache("themes", themes);
+                    });
 
                     el.html(UIManager.getTemplate({
-                        template: "templatemanager",
-                        data: {
-                            "showAddButton": (api.getViewCache("idEmailTemplateType")==20) && api.getViewCache("addon").showAddTemplateButton(isAdminMode),
-                            "templates": result,
-                            "wrapped": function () {
-                                return function (text, render) {
-                                    return render(text).split(" ")[0];
-                                };
-
-                            },
-                            "checked": function () {
-                                return function (text, render) {
-                                    if (render(text) == "Y") return '<span class="label label-green">SHARED</span>';
-                                    else return "";
-                                };
-                            },
-                            "showquickedit": function () {
-                                return function (text, render) {
-                                    if (render(text) == "Y") return '<button class="btn-edit-template btn btn-blue">Quick Edit</button>';
-                                    else return "";
-                                };
-                            },
-                            "studio": function () {
-                                if (result[i].UseTemplateStudio == "Y") {
-                                    i += 1;
-                                    return true;
-                                } else {
-                                    i += 1;
-                                    return false;
-                                }
-                            },
-                            "referer": api.getViewCache("referer")
-                        }
+                        "template": "templatemanager",
+                        "data": data
                     }));
-                    if (api.getViewCache("idEmailTemplateType") > 20)
-                    {
+
+                    if (api.getViewCache("idEmailTemplateType") > 20){
                         $(".js-filter-group").hide();
                         $(".js-filter-move").hide();
-                    }
+                    };
+
                     initGroups();
-
-
                     UIManager.formatView(me);
-
 
                     //trigger change event on the real input
                     $(".js-template-thumb .iCheck-helper").on('click', function () {
@@ -143,7 +147,11 @@
                 api.getViewCache("upload").getFiles();
             });
             
-
+            api.getAgentContactInfo({}, function (response) {
+                if (response.Status) {
+                    api.setViewCache('agentData', response.Data.agentContactInfo);
+                }
+            });
         },
 
         moveGroup: function (e) {
@@ -200,7 +208,7 @@
         },
 
         addTemplate: function () {
-            generateTemplate.render(api.getViewCache("IdWebsite"), false);
+            generateTemplate.render(api.getViewCache("IdWebsite"), "create");
         },
 
         editTemplate: function (e) {
@@ -306,6 +314,22 @@
 
             });
             e.preventDefault();
+        },
+
+        selectTheme: function(e){
+            var params = {
+                'id': $(e.currentTarget).data('id'),
+                'name': e.currentTarget.name + " - " + getShortDateString(new Date())
+            };
+            generateTemplate.render(api.getViewCache("IdWebsite"), "company", params);
+        },
+
+        searchThemes: function(e){
+            var name = $(e.currentTarget).val().toLowerCase();
+            $(".js-theme h5").each(function () {
+                var id = $(this).data("id");
+                ($(this).text().toLowerCase().indexOf(name) !== -1) ? $(".js-theme[data-id=" + id + "]").show() : $(".js-theme[data-id=" + id + "]").hide();
+            });
         },
 
         searchTemplate: function () {

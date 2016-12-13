@@ -8,10 +8,10 @@
 
 <body style="padding:0; margin:0;">
     <div class="js-main">
-        <table align="center" width="600" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif">
+        <table align="center" width="600" cellpadding="0" cellspacing="0" style="font-family: {{{font}}}">
             <tr>
                 <td valign="top">
-                    <table theme="014" class="js-drop-zone" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF;font-family:Georgia, serif;color:#7B716F">
+                    <table theme="014" class="js-drop-zone" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF;font-family: {{{font}}};color:#7B716F">
                         <tr class="js-drop-item" draggable="true">
                             <td colspan="2" valign="top">
                                 <div class="js-editable-section editable-section" type="image">
@@ -29,17 +29,17 @@
                         </tr>
                         <tr>
                             <td>
-                                <table width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif">
+                                <table width="100%" cellpadding="0" cellspacing="0" style="font-family: {{{font}}}">
                                     <tr>
                                         <td valign="top">
-                                            <table width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif">
+                                            <table width="100%" cellpadding="0" cellspacing="0" style="font-family: {{{font}}}">
                                                 <tr class="js-drop-item" draggable="true">
                                                     <td style="padding:0px">
                                                         <table cellspacing="0" cellpadding="0">
                                                             <tr>
                                                                 <td valign="top">
                                                                     <div class="js-editable-section editable-section" type="text">
-                                                                        <table width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1.2">
+                                                                        <table width="100%" cellpadding="0" cellspacing="0" style="font-family: {{{font}}};line-height:1.2">
                                                                             <tr class="js-text-section">
                                                                                 <td style="font-size:15px">
                                                                                     <p style="color:#88716F;font-size:40px;color:#DF5957;margin-bottom:0px;">2016 First Quarter Market Review
@@ -57,7 +57,7 @@
                                                 <tr class="js-drop-item" draggable="true">
                                                     <td style="padding:0px">
                                                         <div class="js-editable-section editable-section" type="text">
-                                                            <table width="95%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1.2">
+                                                            <table width="95%" cellpadding="0" cellspacing="0" style="font-family: {{{font}}};line-height:1.2">
                                                                 <tr class="js-text-section">
                                                                     <td style="font-size:15px;padding-top:10px;">
                                                                         <p>As we wrap up the first quarter of 2016, the headlines are all abuzz with tales of market woe. &#x00022;Is The Boom Over?&#x00022; &#x00022;This Real Estate Market Is About To Crash.&#x00022; The market is so divided that such questions remain impossible to answer accurately. The boom in high-priced newly built condos appears to be over. The boom in one-bedroom apartments in Brooklyn continues unabated. In a market in which the pace can change over the course of a month, closed sales, the contracts of which have been signed anywhere from two months (for some resales) to several years (for new developments), don&#x00027;t represent up-to-date information with which to judge the direction of the market. We have to look at contracts signed and on the ground reports from our agents to get the latest story.</p>
@@ -72,7 +72,7 @@
                                                 <tr class="js-drop-item" draggable="true">
                                                     <td style="padding-top:10px">
                                                         <div class="js-editable-section editable-section" type="image">
-                                                            <table width="80%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1.2">
+                                                            <table width="80%" cellpadding="0" cellspacing="0" style="font-family: {{{font}}};line-height:1.2">
                                                                 <tr class="js-image-section">
                                                                     <td style="font-size:15px">
                                                                         <p> <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/141.jpg" />
@@ -86,7 +86,7 @@
                                                 <tr class="js-drop-item" draggable="true">
                                                     <td style="padding-top:10px">
                                                         <div class="js-editable-section editable-section" type="text">
-                                                            <table width="95%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1.2">
+                                                            <table width="95%" cellpadding="0" cellspacing="0" style="font-family: {{{font}}};line-height:1.2">
                                                                 <tr class="js-text-section">
                                                                     <td style="font-size:15px">
                                                                         <p>Meanwhile, the marketplace of properties bought by real New Yorkers continues to show stability. While trading was slower during the first two months of the year, March has seen an uptick in absorption; with little property coming onto the market, this has led to a shortage in numerous submarkets. Well-priced six and seven room apartments on both the Upper East and Upper West Sides are in short supply, and while it is now more the exception than the rule that properties are snapped up during the first open house, many receive offers at acceptable prices during the first few weeks. And the smaller the unit, the greater the demand. Properties properly priced under $2,000,000 still excite 50 to 100 visitors at the first open house. Buyers still risk losing one deal after another unless they act aggressively. The pace of the market overall is slower, but acute inventory shortage still drive submarkets across Manhattan’s tonier neighborhoods.</p>
@@ -101,7 +101,7 @@
                                                 <tr class="js-drop-item" draggable="true">
                                                     <td style="padding-top:10px">
                                                         <div class="js-editable-section editable-section" type="text">
-                                                            <table width="95%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1.2">
+                                                            <table width="95%" cellpadding="0" cellspacing="0" style="font-family: {{{font}}};line-height:1.2">
                                                                 <tr class="js-text-section">
                                                                     <td style="font-size:15px">
                                                                         <p>Co-op prices, held back by restrictive financing rules and even stricter Boards, lag ever further behind new condominium prices; they represent, at this point, the best values in the city. A co-op in need of renovation east of Third Avenue on Manhattan’s Upper East Side offers more bang for the buck than a similarly sized condo in the East Village, on the Lower East Side, or in most neighborhoods in brownstone Brooklyn. The value propositions in the city have radically realigned towards the south; Tribeca now holds the title of New York&#x02019;s most expensive zip code. First, Second, and Third Avenues north of 59th Street now offer some of the best values in the whole city. </p>
@@ -114,7 +114,7 @@
                                                 <tr class="js-drop-item" draggable="true">
                                                     <td style="padding-top:10px">
                                                         <div class="js-editable-section editable-section" type="image">
-                                                            <table width="80%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1.2">
+                                                            <table width="80%" cellpadding="0" cellspacing="0" style="font-family: {{{font}}};line-height:1.2">
                                                                 <tr class="js-image-section">
                                                                     <td>
                                                                         <p><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/143.jpg" />
@@ -128,7 +128,7 @@
                                                 <tr class="js-drop-item" draggable="true">
                                                     <td style="padding-top:10px">
                                                         <div class="js-editable-section editable-section" type="text">
-                                                            <table width="95%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;line-height:1.2">
+                                                            <table width="95%" cellpadding="0" cellspacing="0" style="font-family: {{{font}}};line-height:1.2">
                                                                 <tr class="js-text-section">
                                                                     <td style="font-size:15px">
                                                                         <p>Overall, even though sales have regained momentum in the past month, the overall feeling of the real estate market is distinctly cooler than at this time last year. Global economic woes and local stock market fluctuations have taken their toll on consumer confidence. Buyers don&#x02019;t offer on overpriced listings, frustrating though many sellers find this. Prices must be right on the mark to attract buyer interest; even a tad too high and offers simply are not forthcoming. Demand still outstrips supply in many of the market segments not covered by the press, who seem interested only in the top 5% of the market. But prices for new deals are either holding steady or slightly down from last year&#x02019;s levels. Only time will tell what the oft-celebrated spring market will bring!</p>
@@ -142,7 +142,7 @@
                                             </table>
                                         </td>
                                         <td valign="top">
-                                            <table width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif">
+                                            <table width="100%" cellpadding="0" cellspacing="0" style="font-family: {{{font}}}">
                                                 <td valign="top" style="background-color:#DFD8D1;padding:10px">
                                                     <table cellspacing="0" cellpadding="0" width="100%">
                                                         <tr class="js-drop-item" draggable="true">

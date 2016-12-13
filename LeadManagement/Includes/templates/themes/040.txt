@@ -1,0 +1,120 @@
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <title>040</title>
+  <link rel="stylesheet" type="text/css" href="../includes/templates/themes/style.css">
+</head>
+
+<body style="padding:0; margin:0;">
+  <div class="js-main">
+    <table style="padding:0; margin:0; min-height:100%;" align="center" bgcolor="#e3e3e3" border="0" cellpadding="0" cellspacing="0" width="100%">
+      <tr>
+        <td align="center">
+          <table theme="040" class="js-drop-zone" align="center" bgcolor="#ffffff" border="0" cellpadding="0" cellspacing="0" width="600">
+            <!-- logo -->
+            <tr class="js-drop-item" draggable="true">
+              <td>
+                <div class="js-editable-section editable-section" type="image">
+                  <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tr>
+                      <td style="padding:30px; text-align:center;">
+                        <a href="javascript:void(0);" target="_blank">
+                          <img border="0" height="62" src="{{TemplateHeaderLogoDark}}"> </a>
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+              </td>
+            </tr>
+
+            <!-- image section -->
+            <tr class="js-drop-item" draggable="true">
+              <td>
+                <div class="js-editable-section editable-section" type="image">
+                  <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                    <tr>
+                      <td>
+                        <a href="javascript:void(0);">
+                          <img alt="cover" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/400.jpg" width="600">
+                        </a>
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+              </td>
+            </tr>
+
+            <!-- content-->
+            <tr class="js-drop-item" draggable="true">
+              <td valign="top" align="center">
+                <div class="js-editable-section editable-section" type="text">
+                  <table width="400" cellspacing="0" cellpadding="0" border="0" align="center">
+                    <tr>
+                      <td align="center" style="color: #555555; font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px; padding-top: 30px;  padding-bottom: 10px;">
+
+                        <div><span style="color:#555555; font-family:arial,helvetica,sans-serif; font-size:16px">Ebis et vellut et faccus, comnimpor sandam consequi im quibus ame cullab in Ant officim re necestrum ipsus acero volorem quatibus magnatias etur rem quae venit et faccum, il ium que simetus, que cuscite mperro illit aliquia id ea cullam quam remolor epratiis quam latas </span></div>
+
+                        <br>
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+              </td>
+            </tr>
+            <tr class="js-drop-item" draggable="true">
+              <td valign="top" width="100%" align="center">
+                <table width="100" cellspacing="0" cellpadding="0" border="0" align="center">
+                  <tr>
+                    <td align="center" style="border-bottom: 1px solid #999;">
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- agent -->
+            <tr class="js-drop-item" draggable="true">
+                <td valign="top" align="center">
+                    <div class="js-editable-section editable-section" type="agent">
+                        <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                            <tr>
+                                <td style="padding: 10px 30px;">
+                                    <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                        <tr>
+                                            <td align="left" width="110" style="padding-right:10px;">
+                                              <img alt="profile" src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?W=100&amp;H=0&amp;IDListing=CRM&amp;Option=N&amp;ImageUrl={{AgentPhoto}}" width="100"/>
+                                            </td>
+                                            <td valign="top" width="430" style="font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 20px;">
+                                              <div style="color: #444; font-size:17px;">
+                                                <span>{{AgentName}}{{AgentNameFirst}} {{AgentNameLast}}<br/></span>
+                                                <span style="color: #555;">{{AgentTitle}}</span>
+                                              </div>
+                                              <div style="display:inline-block;">
+                                                <span style="color:#555;">{{{AgentAddressHTML}}}<br />
+                                                {{AgentPhonePrimary}} | <a href="mailto:{{AgentEmail}}" style="text-decoration:none; color:#555;">{{AgentEmail}}</a>
+                                                </span>
+                                              </div>
+                                              <br/>
+                                              <div style="display:inline-block;">
+                                                <span style="color:#555;">
+                                                    <a target="_blank" href="{{AgentUrl}}" style="text-decoration:none; color:#555;">{{AgentUrl}}</a>
+                                                </span>
+                                              </div>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </div>
+</body>
+
+</html>

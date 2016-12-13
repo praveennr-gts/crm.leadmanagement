@@ -103,7 +103,7 @@
                                 <div>{{AgentNameFirst}} {{AgentNameLast}}
                                 </div>
                                 {{#title}}
-                                <div style="font-size:11px; text-transform: uppercase; font-family: Arial, Helvetica, sans-serif">{{AgentTitle}}
+                                <div style="font-size:11px; text-transform: uppercase; font-family: {{{font}}}">{{AgentTitle}}
                                 </div>{{/title}}
                               </td>
                             </tr>

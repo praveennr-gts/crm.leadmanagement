@@ -7,11 +7,11 @@
   </head>
   <body style="padding:0; margin:0;">
     <div class="js-main">
-<table align="center" cellpadding="0" cellspacing="0" style="padding:5px; font-family:Georgia, serif;background-color:#FFFFFF; border:0px solid white;" width="668">
+<table align="center" cellpadding="0" cellspacing="0" style="padding:5px; font-family: {{{font}}};background-color:#FFFFFF; border:0px solid white;" width="668">
    <tbody>
       <tr>
          <td align="center" valign="top" width="656">
-         <table align="center" cellpadding="0" cellspacing="0" class="js-drop-zone" style="font-family:Georgia, serif;color:#7B716F" theme="029" width="656">
+         <table align="center" cellpadding="0" cellspacing="0" class="js-drop-zone" style="font-family: {{{font}}};color:#7B716F" theme="029" width="656">
             <tbody>
                <tr class="js-drop-item" draggable="true">
                   <td align="center" valign="top" width="656">

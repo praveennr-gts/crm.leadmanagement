@@ -163,7 +163,7 @@
                 IsShared: d.find("input[name='IsShared']").val()
             };
             var html = d.find('iframe.js-iframe').contents().find('html body').html();
-            generateTemplate.render(api.getViewCache("IdWebsite"), true, params, html);
+            generateTemplate.render(api.getViewCache("IdWebsite"), "edit", params, html);
         },
 
         sendemail: function () {

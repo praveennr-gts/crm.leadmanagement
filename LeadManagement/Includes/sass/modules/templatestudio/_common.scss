@@ -23,3 +23,58 @@
     }
     overflow-y: hidden;
 }
+
+.margin-zero {
+    margin: 0;
+}
+
+//this is used globally 
+.theme-thumbnail {
+    margin-bottom: 20px;
+    .wrap-theme {
+        background-color: #FFF;
+        border: 1px solid #E0E0E0;
+        @include border-radius (3px);
+        margin: 0;
+        h5 {
+            border-bottom: 1px solid #999;
+        }
+        .theme-placeholder {
+            background-color: #eee;
+            background-size: 100%;
+            background-repeat: no-repeat;
+            border: 1px solid #E0E0E0;
+            height: 200px;
+            width: 100%;
+            display: table;
+            margin: 10px 0;
+            &.blank {
+                text-align: center;
+                > div {
+                    display: table-cell;
+                    vertical-align: middle;
+                }
+                span {
+                    background-color: #FFF;
+                    @include border-radius (70px);
+                    line-height: 70px;
+                    height: 70px;
+                    width: 70px;
+                    display: inline-block;
+                    font-size: 12px;
+                    color: #858585;
+                }
+            }
+        }
+        .description-wrapper {
+            height: 170px; 
+        }
+        .button-wrapper {
+            text-align: center;
+        }
+        button { 
+            width: 100%; 
+            margin-bottom: 10px;
+        }
+    }
+}

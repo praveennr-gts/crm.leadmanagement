@@ -31,8 +31,8 @@
                                                     <td valign="top" align="left" width="425">
                                                         <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                                             <tr class="js-text-section">
-                                                                <td valign="top" style="font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px;">
-                                                                    <h2 class="name" style="color: #444; margin-top:0px; margin-bottom:7px; padding-top:0px; padding-bottom:7px; font-family:'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:18px; line-height:120%; font-weight:400;">{{AgentNameFirst}} {{AgentNameLast}}
+                                                                <td valign="top" style="font-family: {{{font}}}; font-size: 12px; line-height: 22px;">
+                                                                    <h2 class="name" style="color: #444; margin-top:0px; margin-bottom:7px; padding-top:0px; padding-bottom:7px; font-family: {{{font}}}; font-size:18px; line-height:120%; font-weight:400;">{{AgentNameFirst}} {{AgentNameLast}}
                                                                     <br/>
                                                                     <span style="color: #555;">{{AgentDesignation}}</span>
                                                                     <br/>
@@ -59,10 +59,10 @@
                                         <td style="padding-top:5px; border-top: 1px solid #DDD;">
                                             <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                                 <tr>
-                                                    <td style="color: #444; margin-top:0px; margin-bottom:7px; padding-top:0px; padding-bottom:7px; font-family:'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:17px; line-height:100%; font-weight:400;">{{BrokerName}}</td>
+                                                    <td style="color: #444; margin-top:0px; margin-bottom:7px; padding-top:0px; padding-bottom:7px; font-family: {{{font}}}; font-size:17px; line-height:100%; font-weight:400;">{{BrokerName}}</td>
                                                 </tr>
                                                 <tr>
-                                                    <td style="color: #00468C; margin-top:0px; margin-bottom:7px; padding-top:0px; padding-bottom:7px; font-family:'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:13px; line-height:100%; font-weight:400;">
+                                                    <td style="color: #00468C; margin-top:0px; margin-bottom:7px; padding-top:0px; padding-bottom:7px; font-family: {{{font}}}; font-size:13px; line-height:100%; font-weight:400;">
                                                         <div><span>Phone: {{BrokerPhone}}</span> | <span><a href="mailto:{{BrokerEmail}}" style="text-decoration:none; color:#00468C;">{{BrokerEmail}}</a></span> | <span><a target="_blank" href="{{BrokerOfficeName}}" style="color: #00468C; text-decoration:none;">{{BrokerOfficeName}}</a></span></div>
                                                         <div style="margin-top:5px;">Address: {{{AgentAddressHTML}}}</div>
                                                     </td>
@@ -101,8 +101,8 @@
                                     <td valign="top" align="left" width="425">
                                         <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                             <tr class="js-text-section">
-                                                <td valign="top" style="font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px;">
-                                                    <h2 class="name" style="color: #444; margin-top:0px; margin-bottom:7px; padding-top:0px; padding-bottom:7px; font-family:'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:18px; line-height:120%; font-weight:400;">{{AgentNameFirst}} {{AgentNameLast}}
+                                                <td valign="top" style="font-family: {{{font}}}; font-size: 12px; line-height: 22px;">
+                                                    <h2 class="name" style="color: #444; margin-top:0px; margin-bottom:7px; padding-top:0px; padding-bottom:7px; font-family: {{{font}}}; font-size:18px; line-height:120%; font-weight:400;">{{AgentNameFirst}} {{AgentNameLast}}
                                                     <br/>
                                                     <span style="color: #555;">{{AgentDesignation}}</span>
                                                     <br/>
@@ -129,10 +129,10 @@
                         <td style="padding-top:5px; border-top: 1px solid #DDD;">
                             <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                 <tr>
-                                    <td style="color: #444; margin-top:0px; margin-bottom:7px; padding-top:0px; padding-bottom:7px; font-family:'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:17px; line-height:100%; font-weight:400;">{{BrokerName}}</td>
+                                    <td style="color: #444; margin-top:0px; margin-bottom:7px; padding-top:0px; padding-bottom:7px; font-family: {{{font}}}; font-size:17px; line-height:100%; font-weight:400;">{{BrokerName}}</td>
                                 </tr>
                                 <tr>
-                                    <td style="color: #00468C; margin-top:0px; margin-bottom:7px; padding-top:0px; padding-bottom:7px; font-family:'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:13px; line-height:100%; font-weight:400;">
+                                    <td style="color: #00468C; margin-top:0px; margin-bottom:7px; padding-top:0px; padding-bottom:7px; font-family: {{{font}}}; font-size:13px; line-height:100%; font-weight:400;">
                                         <div><span>Phone: {{BrokerPhone}}</span> | <span><a href="mailto:{{BrokerEmail}}" style="text-decoration:none; color:#00468C;">{{BrokerEmail}}</a></span> | <span><a target="_blank" href="{{BrokerOfficeName}}" style="color: #00468C; text-decoration:none;">{{BrokerOfficeName}}</a></span></div>
                                         <div style="margin-top:5px;">Address: {{{AgentAddressHTML}}}</div>
                                     </td>
@@ -145,9 +145,7 @@
         </tr>
       </table>
     </script>
-<%={{ }}=%>
 
-{{=<% %>=}}
     <script type="text/mustache-template" id="divider-edit" class="js-template-section">
         <div class="divider-section edit__section-container">
             <div class="edit__section--title">Divider Section</div>
@@ -176,9 +174,7 @@
             </td>
         </tr>
     </script>
-<%={{ }}=%>
 
-{{=<% %>=}}
     <script type="text/mustache-template" id="image-edit" class="js-template-section">
         <div class="image-section edit__section-container">
             <div class="edit__section--title">Image Section</div>
@@ -228,7 +224,7 @@
             </div>
         </div>
     </script>
-	{{=<% %>=}}
+
     <script type="text/mustache-template" id="chart-edit" class="js-template-section">
         <div class="js-chart-section edit__section-container" style="display:none;">
             <div class="edit__section--title">Chart Section</div>
@@ -335,9 +331,6 @@
         </tr>
     </script>
 
-<%={{ }}=%>
-
-{{=<% %>=}}
     <script type="text/mustache-template" id="image-text-new" class="js-template-section">
         <tr class="js-drop-item js-new-dropped" draggable="true">
             <td>
@@ -361,12 +354,12 @@
                                         <td valign="top" align="left" width="260" style="padding-left:20px;">
                                             <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                                 <tr class="js-text-section">
-                                                    <td valign="top" style="color: #555555; font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px;">
-                                                        <div><span style="color: #002349;"><strong><span style="font-family: 'times new roman', times, serif; font-size: 18px;">Title</span> </strong>
+                                                    <td valign="top" style="color: #555555; font-family: {{{font}}}; font-size: 12px; line-height: 22px;">
+                                                        <div><span style="color: #002349;"><strong><span style="font-family: {{{font}}}; font-size: 18px;">Title</span> </strong>
                                                             </span>
                                                         </div>
-                                                        <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;">Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s</span></div>
-                                                        <div><span style="font-family: arial, helvetica, sans-serif; font-size: 12px; color: #555555;"><a href="#"><em>Read Article &gt;&gt;</em> </a> </span></div>
+                                                        <div><span style="font-family: {{{font}}}; font-size: 12px; color: #555555;">Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s</span></div>
+                                                        <div><span style="font-family: {{{font}}}; font-size: 12px; color: #555555;"><a href="#"><em>Read Article &gt;&gt;</em> </a> </span></div>
                                                     </td>
                                                 </tr>
                                             </table>
@@ -380,9 +373,7 @@
             </td>
         </tr>
     </script>
-<%={{ }}=%>
 
-{{=<% %>=}}
     <script type="text/mustache-template" id="listing-edit" class="js-template-section">
         <div class="text-section edit__section-container">
             <div class="edit__section--title">Listing Section</div>
@@ -448,7 +439,7 @@
                     </td>
                 </tr>
                 <tr class="js-text-section">
-                    <td style="text-align:center; color: #555555; font-family: helvetica,arial,sans-serif; font-size: 11px; padding-top: 5px; line-height: 15px;">
+                    <td style="text-align:center; color: #555555; font-family: {{{font}}}; font-size: 11px; padding-top: 5px; line-height: 15px;">
                         <div>{{address}}</div>
                         <div>{{price}}</div>
                         <div><a href="{{link}}" style="color:#002C61; text-decoration: none;">Details &gt;&gt;</a></div>
@@ -469,7 +460,7 @@
                         </td>
                     </tr>
                     <tr class="js-text-section">
-                        <td style="text-align:center; color: #555555; font-family: helvetica,arial,sans-serif; font-size: 11px; padding-top: 5px; line-height: 15px;">
+                        <td style="text-align:center; color: #555555; font-family: {{{font}}}; font-size: 11px; padding-top: 5px; line-height: 15px;">
                             <div>2207 East Drive New City, NJ</div>
                             <div>US $695,000</div>
                             <div><a href="" style="color:#002C61; text-decoration: none;">Details &gt;&gt;</a></div>
@@ -479,9 +470,7 @@
             </td>
         {{/listing}}
     </script>
-<%={{ }}=%>
 
-{{=<% %>=}}
     <script type="text/mustache-template" id="media-edit" class="js-template-section">
         <div class="text-section edit__section-container">
             <div class="edit__section--title">Social Media Section</div>
@@ -531,9 +520,7 @@
             </tr>
         </table> 
     </script>
-<%={{ }}=%>
 
-{{=<% %>=}}
     <script type="text/mustache-template" id="multiple-listings-new" class="js-template-section">
         <tr class="js-drop-item js-new-dropped" draggable="true">
             <td style="padding: 0 25px;">
@@ -549,7 +536,7 @@
                                         </td>
                                     </tr>
                                     <tr class="js-text-section">
-                                        <td style="text-align:center; color: #555555; font-family: helvetica,arial,sans-serif; font-size: 11px; padding-top: 5px; line-height: 15px;">
+                                        <td style="text-align:center; color: #555555; font-family: {{{font}}}; font-size: 11px; padding-top: 5px; line-height: 15px;">
                                             <div>2207 East Drive New City, NJ</div>
                                             <div>US $695,000</div>
                                             <div><a href="" style="color:#002C61; text-decoration: none;">Details &gt;&gt;</a></div>
@@ -564,9 +551,7 @@
             </td>
         </tr>
     </script>
-<%={{ }}=%>
 
-{{=<% %>=}}
     <script type="text/mustache-template" id="search-listing" class="js-template-section">
         {{#listing}}
             <li id="{{id}}" class="js-select-listing select-listing clearfix">
@@ -579,9 +564,7 @@
             </li>
         {{/listing}}
     </script>
-<%={{ }}=%>
 
-{{=<% %>=}}
     <script type="text/mustache-template" id="text-edit" class="js-template-section">
         <div class="text-section edit__section-container">
             <div class="edit__section--title">Text Section</div>
@@ -597,16 +580,14 @@
                 <div class="js-editable-section editable-section" type="text">
                     <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
                         <tr>
-                             <td style="color:#555555; font-family:helvetica,arial,sans-serif; font-size:12px; line-height:22px; margin:0; padding:10px 0; word-wrap: break-word; word-break: break-word;">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</td>
+                             <td style="color:#555555; font-family: {{{font}}}; font-size:12px; line-height:22px; margin:0; padding:10px 0; word-wrap: break-word; word-break: break-word;">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</td>
                         </tr>
                     </td>
                 </div>
             </table>
         </tr>
     </script>
-<%={{ }}=%>
 
-{{=<% %>=}}
     <script type="text/mustache-template" id="video-edit" class="js-template-section">
         <div class="text-section edit__section-container">
             <div class="edit__section--title">Video Section</div>
@@ -646,9 +627,7 @@
             </div>
         </body>
     </script>
-<%={{ }}=%>
 
-{{=<% %>=}}
     <script type="text/mustache-template" class="js-blue-wrapper">
         <div class="edit-container js-edit-container">
             <div class="icon-wrap">

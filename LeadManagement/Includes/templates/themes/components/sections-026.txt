@@ -21,19 +21,19 @@
                                     <td valign="top" style="padding-left:10px">
                                     <table cellpadding="0" cellspacing="0" width="100%">
                                     <tr>
-                                    <td valign="top" width="360" align="left" style="color:#766C6A; font-size: 16px; font-weight:normal; line-height: 23px;font-family: Helvetica;">
+                                    <td valign="top" width="360" align="left" style="color:#766C6A; font-size: 16px; font-weight:normal; line-height: 23px;font-family: {{{font}}};">
                                     {{AgentNameFirst}} {{AgentNameLast}}</td>
                                     </tr>
                                     <tr>
-                                    <td valign="top" style="font-family: Helvetica; font-size: 13px; padding-bottom:5px; line-height: 20px; color:#766C6A;">
+                                    <td valign="top" style="font-family: {{{font}}}; font-size: 13px; padding-bottom:5px; line-height: 20px; color:#766C6A;">
                                     {{#AgentTitle}}{{AgentTitle}}{{/AgentTitle}}</td>
                                     </tr>
                                     <tr>
-                                    <td valign="top" style="font-family: Helvetica; font-size: 13px; padding-bottom:5px; line-height: 20px; color:#766C6A;">O: {{#AgentPhonePrimary}} {{AgentPhonePrimary}} {{/AgentPhonePrimary}} <br/>
+                                    <td valign="top" style="font-family: {{{font}}}; font-size: 13px; padding-bottom:5px; line-height: 20px; color:#766C6A;">O: {{#AgentPhonePrimary}} {{AgentPhonePrimary}} {{/AgentPhonePrimary}} <br/>
                                     {{#AgentPhoneOffice}} {{AgentPhoneOffice}}{{/AgentPhoneOffice}}</td>
                                     </tr>
                                     <tr>
-                                    <td valign="top" style="font-family: Helvetica; font-size: 13px; padding-bottom:5px; line-height: 20px; color:#766C6A;">
+                                    <td valign="top" style="font-family: {{{font}}}; font-size: 13px; padding-bottom:5px; line-height: 20px; color:#766C6A;">
                                     {{#AgentEmail}}<a href="mailto:{{AgentEmail}}" style="text-decoration:none; color: #766C6A;">{{AgentEmail}}</a>{{/AgentEmail}}
                                     </td>
                                     </tr>
@@ -68,20 +68,20 @@
                         <td valign="top" style="padding-left:10px">
                             <table cellpadding="0" cellspacing="0">
                             <tr>
-                        <td valign="top" width="340" align="left" style="color: #766C6A; font-size: 16px; font-weight:normal; line-height: 23px;font-family: Helvetica;">
+                        <td valign="top" width="340" align="left" style="color: #766C6A; font-size: 16px; font-weight:normal; line-height: 23px;font-family: {{{font}}};">
                            {{AgentNameFirst}} {{AgentNameLast}}
                             </td>
                             </tr>
                             <tr>
-                            <td valign="top" style="font-family: Helvetica; font-size: 13px; padding-bottom:5px; line-height: 20px; color:#766C6A;">
+                            <td valign="top" style="font-family: {{{font}}}; font-size: 13px; padding-bottom:5px; line-height: 20px; color:#766C6A;">
                             {{#AgentTitle}}{{AgentTitle}}{{/AgentTitle}}</td></tr>
                             <tr>
-                            <td valign="top" style="font-family: Helvetica; font-size: 13px; padding-bottom:5px; line-height: 20px; color:#766C6A;">
+                            <td valign="top" style="font-family: {{{font}}}; font-size: 13px; padding-bottom:5px; line-height: 20px; color:#766C6A;">
                             O: {{#AgentPhonePrimary}} {{AgentPhonePrimary}} {{/AgentPhonePrimary}} <br/>
                             {{#AgentPhoneOffice}} {{AgentPhoneOffice}} {{/AgentPhoneOffice}}
                              </td></tr>
                             <tr>
-                            <td valign="top" style="font-family: Helvetica; font-size: 13px; padding-bottom:5px; line-height: 20px; color:#766C6A;">
+                            <td valign="top" style="font-family: {{{font}}}; font-size: 13px; padding-bottom:5px; line-height: 20px; color:#766C6A;">
                             {{#AgentEmail}}<a href="mailto:{{AgentEmail}}" style="text-decoration:none; color: #766C6A;">{{AgentEmail}}</a>{{/AgentEmail}}      
                             </td>
                             </tr>
@@ -116,16 +116,16 @@
                                 <td valign="top" style="padding-left:10px">
                                     <table cellpadding="0" cellspacing="0">
                                     <tr>
-                                <td valign="top" width="340" align="left" style="color: #231F20; font-size: 16px; font-weight:normal; line-height: 23px;font-family: Helvetica;#766C6A;">
+                                <td valign="top" width="340" align="left" style="color: #231F20; font-size: 16px; font-weight:normal; line-height: 23px;font-family: {{{font}}};#766C6A;">
                                     {{AgentNameFirst}} {{AgentNameLast}}</td></tr>
                                     <tr>
-                                    <td valign="top" style="font-family: Helvetica; font-size: 13px; padding-bottom:5px; line-height: 20px; color:#766C6A;">
+                                    <td valign="top" style="font-family: {{{font}}}; font-size: 13px; padding-bottom:5px; line-height: 20px; color:#766C6A;">
                                         {{#AgentTitle}}{{AgentTitle}}{{/AgentTitle}}</tr></td>
                                   <tr>
-                                  <td valign="top" style="font-family: Helvetica; font-size: 13px; padding-bottom:5px; line-height: 20px; color:#766C6A;"> O: {{#AgentPhonePrimary}} {{AgentPhonePrimary}} {{/AgentPhonePrimary}} <br/>
+                                  <td valign="top" style="font-family: {{{font}}}; font-size: 13px; padding-bottom:5px; line-height: 20px; color:#766C6A;"> O: {{#AgentPhonePrimary}} {{AgentPhonePrimary}} {{/AgentPhonePrimary}} <br/>
                                   {{#AgentPhoneOffice}} {{AgentPhoneOffice}} {{/AgentPhoneOffice}}
                                    </td></tr>
-                                    <td valign="top" style="font-family: Helvetica; font-size: 13px;padding-bottom:5px; line-height: 20px; color:#766C6A;>
+                                    <td valign="top" style="font-family: {{{font}}}; font-size: 13px;padding-bottom:5px; line-height: 20px; color:#766C6A;>
                                      {{#AgentEmail}}<a href="mailto:{{AgentEmail}}" style="text-decoration:none; color: #766C6A;">Email: {{AgentEmail}}</a>{{/AgentEmail}}</td>
                                      </tr>
                                      </table>

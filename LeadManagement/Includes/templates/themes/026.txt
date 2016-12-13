@@ -7,10 +7,10 @@
   </head>
   <body style="padding:0; margin:0;">
     <div class="js-main">
-      <table align="center" width="600" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;background-color:#FFFFFF">
+      <table align="center" width="600" cellpadding="0" cellspacing="0" style="font-family: {{{font}}};background-color:#FFFFFF">
         <tr>
           <td valign="top" width="600">
-            <table theme="026" class="js-drop-zone" width="100%" cellpadding="0" cellspacing="0" style="font-family:Georgia, serif;color:#7B716F">
+            <table theme="026" class="js-drop-zone" width="100%" cellpadding="0" cellspacing="0" style="font-family: {{{font}}};color:#7B716F">
               <tr class="js-drop-item" draggable="true">
                 <td valign="top" width="600">
                   <div class="js-editable-section editable-section" type="image">
@@ -51,7 +51,7 @@
                                   </tr>
                                   <tr>
                                     <td align="center" width="100%" style="padding-left:20px;">
-                                      <table width="70%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family:Georgia, serif;line-height:1.5;">
+                                      <table width="70%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family: {{{font}}};line-height:1.5;">
                                         <tr class="js-text-section">
                                           <td width="90%" align="center" style="color:#7B716F;font-size:14px; padding-top:20px; padding-bottom:20px;line-height:18px">
                                             <table cellpadding="0" cellspacing="0">
@@ -197,7 +197,7 @@
                                   </tr>
                                   <tr>
                                     <td align="center" width="100%" style="padding-left:20px;">
-                                      <table width="70%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family:Georgia, serif;line-height:1.5;">
+                                      <table width="70%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family: {{{font}}};line-height:1.5;">
                                         <tr class="js-text-section">
                                           <td width="90%" align="center" style="color:#7B716F;font-size:14px; padding-top:20px; padding-bottom:20px;line-height:18px">
                                             <table cellpadding="0" cellspacing="0">
@@ -343,7 +343,7 @@
                                   </tr>
                                   <tr>
                                     <td align="center" width="100%" style="padding-left:20px;">
-                                      <table width="70%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family:Georgia, serif;line-height:1.5;">
+                                      <table width="70%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family: {{{font}}};line-height:1.5;">
                                         <tr class="js-text-section">
                                           <td width="90%" align="center" style="color:#7B716F;font-size:14px; padding-top:20px; padding-bottom:20px;line-height:18px">
                                             <table cellpadding="0" cellspacing="0">
@@ -489,7 +489,7 @@
                                   </tr>
                                   <tr>
                                     <td align="center" width="100%" style="padding-left:20px;">
-                                      <table width="70%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family:Georgia, serif;line-height:1.5;">
+                                      <table width="70%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family: {{{font}}};line-height:1.5;">
                                         <tr class="js-text-section">
                                           <td width="90%" align="center" style="color:#7B716F;font-size:14px; padding-top:20px; padding-bottom:20px;line-height:18px">
                                             <table cellpadding="0" cellspacing="0">

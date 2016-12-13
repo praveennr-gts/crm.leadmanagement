@@ -74,10 +74,10 @@
                                 <i class="icon-search"></i>
                             </span>
                         </div>
-                        <!--div class="theme js-theme col-lg-4 col-md-6 col-sm-6" data-id="000">
+                        <div class="theme-thumbnail js-theme col-lg-4 col-md-6 col-sm-6" data-id="000">
                             <div class="row wrap-theme">
                                 <div class="col-lg-6">
-                                    <div class="placeholder blank js-theme-image">
+                                    <div class="theme-placeholder blank js-theme-image">
                                         <div>
                                             <span>blank</span>
                                         </div>
@@ -91,7 +91,7 @@
                                     <button type="button" class="btn btn-gray js-select-theme">Select</button>
                                 </div>
                             </div>
-                        </div-->
+                        </div>
                         <div class="js-themes-placeholder">
                             <!-- themes go here - the template can be found in templatemanager.txt-->
                         </div>

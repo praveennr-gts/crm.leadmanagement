@@ -6,18 +6,18 @@
   </head> 
   <body style="padding:0; margin:0;">
     <div class="js-main">      
-  <table align="center" width="600" cellpadding="0" cellspacing="0" style="font-family: Georgia, serif;line-height:1.5">
+  <table align="center" width="600" cellpadding="0" cellspacing="0" style="font-family: {{{font}}};line-height:1.5">
         <tr>
           <td valign="top">
-            <table theme="007" class="js-drop-zone" width="100%" align="center" cellspacing="0" cellpadding="0" border="0" style="background-color:#F9F8F6;padding-top:10px;font-family: Georgia, serif;line-height:1.5">
+            <table theme="007" class="js-drop-zone" width="100%" align="center" cellspacing="0" cellpadding="0" border="0" style="background-color:#F9F8F6;padding-top:10px;font-family: {{{font}}};line-height:1.5">
              <!-- logo -->
               <tr class="js-drop-item" draggable="true">
                 <td>
                   <div class="js-editable-section editable-section" type="image-text">
-                    <table width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#7B716F; font-family: Georgia, serif;">
+                    <table width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#7B716F; font-family: {{{font}}};">
                       <tr>
-                        <td valign="top" style="font-family: Georgia, serif; padding:20px; 0px; 20px; 0px">
-                          <table  width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff; font-family: Georgia, serif;">
+                        <td valign="top" style="font-family: {{{font}}}; padding:20px; 0px; 20px; 0px">
+                          <table  width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff; font-family: {{{font}}};">
                            <tr class="js-text-section">
                            <td>
                           <p><span style="font-size:25px;color:#fff;font-weight:bold">The Hutchings Report</span><br>
@@ -27,7 +27,7 @@
                         </tr>
                       </table>
                           </td>
-                        <td rowspan="2" valign="top" align="right" style="font-family: Georgia, serif; padding:20px; 0px; 20px 20px;">
+                        <td rowspan="2" valign="top" align="right" style="font-family: {{{font}}}; padding:20px; 0px; 20px 20px;">
                           <table  width="100%" cellpadding="0" cellspacing="0">
                            <tr class="js-image-section">
                             <td align="right">
@@ -44,7 +44,7 @@
                       <tr class="js-drop-item" draggable="true">
                         <td>
                           <div class="js-editable-section editable-section" type="text">
-                            <table border="0" cellpadding="0" cellspacing="0" width="100%" style="font-family: Georgia, serif;">
+                            <table border="0" cellpadding="0" cellspacing="0" width="100%" style="font-family: {{{font}}};">
                         <td valign="top" align="center" style="padding-top:15px">
                           <div style="font-size:25px;color:#7B716F">A Dream Home In The Sky</div>
                           <div style="color:#7B716F;padding-top:5px">1965 Broadway, Apt. 22AB | $9,000,000</div>
@@ -75,7 +75,7 @@
               <tr class="js-drop-item" draggable="true">
                 <td>
                   <div class="js-editable-section editable-section" type="text">
-                    <table width="100%" align="center" cellspacing="0" cellpadding="0" border="0" style="font-family: Georgia, serif;line-height:1.5">
+                    <table width="100%" align="center" cellspacing="0" cellpadding="0" border="0" style="font-family: {{{font}}};line-height:1.5">
                       <tr>
                         <td valign="top" align="left" style="padding-left:10px;padding-right:10px;font-size:14px;color:#7B716F;">
                           <div style="padding-top:15px;">
@@ -96,10 +96,10 @@
               <tr class="js-drop-item" draggable="true">
                 <td>
                   <div class="js-editable-section editable-section" type="image-text">
-                    <table align="center" cellspacing="0" cellpadding="0" border="0" style="border-top:1px solid #7B716F;border-bottom:1px solid #7B716F;color:#7B716F;font-size:14px; font-family: Georgia, serif;">
+                    <table align="center" cellspacing="0" cellpadding="0" border="0" style="border-top:1px solid #7B716F;border-bottom:1px solid #7B716F;color:#7B716F;font-size:14px; font-family: {{{font}}};">
                       <tr>
                         <td valign="top" align="left" style="line-height:20px;padding-top:10px;padding-bottom:10px;padding-left:10px;padding-right:10px;">
-                          <table align="left" cellspacing="0" cellpadding="0" border="0" width="100%" style="font-family: Georgia, serif;">
+                          <table align="left" cellspacing="0" cellpadding="0" border="0" width="100%" style="font-family: {{{font}}};">
                       <tr class="js-image-section">
                         <td valign="top" align="left" style="line-height:20px;padding-top:10px;padding-bottom:10px;padding-left:10px;padding-right:10px; ">
                       <img alt="" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/71.jpg" /></td>
@@ -107,7 +107,7 @@
                   </table>
                         </td>
                         <td valign="top" style="line-height:20px;padding-top:10px;padding-bottom:10px;padding-left:10px;padding-right:10px;">
-                        <table cellspacing="0" cellpadding="0" style="color:#7B716F;font-size:14px; font-family: Georgia, serif;line-height:1.5">
+                        <table cellspacing="0" cellpadding="0" style="color:#7B716F;font-size:14px; font-family: {{{font}}};line-height:1.5">
                           <tr class="js-text-section">
                         <td valign="middle" style="padding-top:10px;">
                           <div style="text-align:center;font-size:20px;font-weight:bold">Noteworthy Contract Of The Month</div>
@@ -125,14 +125,14 @@
               <tr>
                 <td valign="top">
                   <div>
-                    <table align="center" width="600" cellspacing="0" cellpadding="0" border="0" style="color:#7B716F;font-size:14px;border-bottom:1px solid #7B716F; font-family: Georgia, serif;">
+                    <table align="center" width="600" cellspacing="0" cellpadding="0" border="0" style="color:#7B716F;font-size:14px;border-bottom:1px solid #7B716F; font-family: {{{font}}};">
                       <tr class="js-drop-item" draggable="true">
                         <td valign="top" align="center" style="padding-top:20px;border-right:1px solid #7B716F;color:#7B716F;">
                           <div class="js-editable-section editable-section" type="text">
-                          <table cellpadding="0" cellspacing="0" style="color:#7B716F;font-size:14px; font-family: Georgia, serif;">
+                          <table cellpadding="0" cellspacing="0" style="color:#7B716F;font-size:14px; font-family: {{{font}}};">
                             <tr>
                               <td>
-                              <table cellpadding="0" cellspacing="0" style="color:#7B716F;font-size:14px; font-family: Georgia, serif;line-height:1.5">
+                              <table cellpadding="0" cellspacing="0" style="color:#7B716F;font-size:14px; font-family: {{{font}}};line-height:1.5">
                                 <tr class="js-text-section">
                                   <td valign="top">
                             <div style="font-size:20px;font-weight:bold;padding-right:20px;text-align:center">Q4 Facts &amp; Figures</div>
@@ -166,14 +166,14 @@
                       </table>     
                         </td>
                         <td valign="top" align="right">
-                          <table cellspacing="0" cellpadding="0" style="color:#7B716F;font-size:14px; font-family: Georgia, serif;">
+                          <table cellspacing="0" cellpadding="0" style="color:#7B716F;font-size:14px; font-family: {{{font}}};">
                             <tr class="js-drop-item" draggable="true">
                               <td style="padding-left:10px;padding-top:15px">
                                  <div class="js-editable-section editable-section" type="text">
-                                <table cellspacing="0" cellpadding="0" style="color:#7B716F;font-size:14px; font-family: Georgia, serif;">
+                                <table cellspacing="0" cellpadding="0" style="color:#7B716F;font-size:14px; font-family: {{{font}}};">
                                   <tr>
                                     <td valign="top">
-                                      <table cellspacing="0" cellpadding="0" style="color:#7B716F;font-size:14px; font-family: Georgia, serif;line-height:1.5">
+                                      <table cellspacing="0" cellpadding="0" style="color:#7B716F;font-size:14px; font-family: {{{font}}};line-height:1.5">
                                         <tr class="js-text-section">
                                           <td valign="top">
                                 <div style="font-size:20px;text-align:center;font-weight:bold">
@@ -199,10 +199,10 @@
               </tr>
               <tr class="js-drop-item" draggable="true">
                 <td>                
-                    <table align="center" width="600" cellspacing="0" cellpadding="0" border="0" style="color:#7B716F; font-family: Georgia, serif;">
+                    <table align="center" width="600" cellspacing="0" cellpadding="0" border="0" style="color:#7B716F; font-family: {{{font}}};">
                       <tr class="js-text-section">
                         <td valign="top" style="font-size:12px;padding-top:12px;width:400px">
-                         <table align="center" width="600" cellspacing="0" cellpadding="0" border="0" style="color:#7B716F;font-size:12px;width:400px; font-family: Georgia, serif;line-height:1.5">
+                         <table align="center" width="600" cellspacing="0" cellpadding="0" border="0" style="color:#7B716F;font-size:12px;width:400px; font-family: {{{font}}};line-height:1.5">
                           <tr>
                             <td style="padding-top:12px;">
                           <span>Warburg Realty Partnership LTD, as the Exclusive Agent, represents the seller of this property. All information in this document is from sources deemed reliable but is subject to errors, omissions, or changes without prior notice. No representation is made as to the accuracy of any information, including, without limitation, any description, amenities, floor plans, measurements or square footage. All information should be independently confirmed and any reliance is solely at buyer's own risk. Real estate brokers and salespeople affiliated with Warburg Realty are independent contractors and are not employees of Warburg Realty. Equal Housing Opportunity.</span>
@@ -212,7 +212,7 @@
                         </td>
                         <td valign="top">
                           <div class="js-editable-section editable-section" type="text">
-                          <table cellspacing="0" cellpadding="0" border="0" style="color:#7B716F; font-family: Georgia, serif;line-height:1.5">
+                          <table cellspacing="0" cellpadding="0" border="0" style="color:#7B716F; font-family: {{{font}}};line-height:1.5">
                             <tr class="js-text-section">
                         <td valign="top" style="padding-top:20px;line-height:17px;padding-left:10px">
                           <div style="color:#D8515C;">Leslie Hutchings</div>

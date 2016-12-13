@@ -24,19 +24,19 @@
 		'enableShowings' : true,
 		'enableListingWorkflow':false,
         'enableListingExpense':false,
-'enableMessageCenter':false,
-'enableNewListingsWidget':false,
-'allowAgentDeleteLead':false,
-'allowAgentAccessBrokerListings':false,
-'enableListingEnhancement':false,
-'enableListingNotes' : false,
-'enableListingDocumentPrintOrder':false,
-'enableMassEmailAudit':false,
-'enableAdminV4SSO':false,
-'enableSendEmailUsingTemplateStudio':false,
-'enableAgentContactGroup':false,
-'enableRSVP':false,
-		templates:{}
+		'enableMessageCenter':false,
+		'enableNewListingsWidget':false,
+		'allowAgentDeleteLead':false,
+		'allowAgentAccessBrokerListings':false,
+		'enableListingEnhancement':false,
+		'enableListingNotes' : false,
+		'enableListingDocumentPrintOrder':false,
+		'enableMassEmailAudit':false,
+		'enableAdminV4SSO':false,
+		'enableSendEmailUsingTemplateStudio':false,
+		'enableAgentContactGroup':false,
+		'enableRSVP':false,
+		'templates':{}
 	};
     config = $.extend({ }, config, {{{options}}});
 	return config;

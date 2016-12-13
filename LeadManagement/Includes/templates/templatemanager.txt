@@ -39,6 +39,7 @@
 </div>
 {{/isMobile}}
 
+{{^company}}
 <div class="container">
     <div class="row">
         <div id="toolBar" class="col-md-8 action-nav-normal action-nav-line">
@@ -67,109 +68,148 @@
         </div>
     </div>
 </div>
+{{/company}}
 
 <div class="container">
 	<div class="row">
 		<div class="col-md-12">
 			<div class="box">
 				<div class="box-header">
-					<span class="title">Templates</span>
+                    {{#company}}
+                        <span class="title">Themes</span>
+                    {{/company}}
+                    {{^company}}
+                        <span class="title">Templates</span>
+                    {{/company}}
 				</div>
 
 				<div class="box-content">
 					<form class="templates-options">
                         <div class="table-header clearfix">
-                                <div class="templates-options__search templates-group">
-    								<label>Search:</label>
-    								<input type="text" class="search-temp">
+                            {{#company}}
+                            <div class="templates-options__search templates-group">
+                                <label>Search:</label>
+                                <input type="text" class="js-search-themes">
+                            </div>
+                            {{/company}}
+                            {{^company}}
+                            <div class="templates-options__search templates-group">
+                                <label>Search:</label>
+                                <input type="text" class="search-temp">
+                            </div>
+							<div class="templates-options__filter templates-group js-filter-shared">
+								<label>Filter:</label>
+                                <div class="btn-group">
+                                    <button class="btn btn-default dropdown-toggle" data-toggle="dropdown">
+                                        <span class="title">All</span>
+                                        <span class="caret"></span>
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li><a data-statusdisplay="Shared"><i class="icon-check-empty" value="Y"></i>Shared</a></li>
+                                        <li><a data-statusdisplay="Private"><i class="icon-check-empty" value="N"></i>Private</a></li>
+                                        <li class="divider"></li>
+                                        <li><a data-value="All"><i class="icon-check" value=""></i>All</a></li>
+                                    </ul>
                                 </div>
-    							<div class="templates-options__filter templates-group js-filter-shared">
-    								<label>Filter:</label>
-                                    <div class="btn-group">
-                                        <button class="btn btn-default dropdown-toggle" data-toggle="dropdown">
-                                            <span class="title">All</span>
-                                            <span class="caret"></span>
-                                        </button>
-                                        <ul class="dropdown-menu">
-                                            <li><a data-statusdisplay="Shared"><i class="icon-check-empty" value="Y"></i>Shared</a></li>
-                                            <li><a data-statusdisplay="Private"><i class="icon-check-empty" value="N"></i>Private</a></li>
-                                            <li class="divider"></li>
-                                            <li><a data-value="All"><i class="icon-check" value=""></i>All</a></li>
-                                        </ul>
-                                    </div>
-    							</div>
-                                <div class="templates-options__group templates-group js-filter-group">
-                                    <label>Group:</label>
-                                    <div class="btn-group">
-                                        <button class="btn btn-default dropdown-toggle" data-toggle="dropdown">
-                                            <span class="title">All</span>
-                                            <span class="caret"></span>
-                                        </button>
-                                        <ul class="js-templates-group js-remove-groups dropdown-menu"></ul>
-                                    </div>
+							</div>
+                            <div class="templates-options__group templates-group js-filter-group">
+                                <label>Group:</label>
+                                <div class="btn-group">
+                                    <button class="btn btn-default dropdown-toggle" data-toggle="dropdown">
+                                        <span class="title">All</span>
+                                        <span class="caret"></span>
+                                    </button>
+                                    <ul class="js-templates-group js-remove-groups dropdown-menu"></ul>
                                 </div>
-                                <div class="templates-options__move templates-group js-filter-move">
-                                    <label>Move to:</label>
-                                    <div class="btn-group">
-                                        <button class="btn btn-default dropdown-toggle disabled" data-toggle="dropdown">
-                                            <i class="icon-folder-open"></i>
-                                            <span class="caret"></span>
-                                        </button>
-                                        <ul class="js-templates-move js-remove-groups dropdown-menu"></ul>
-                                    </div>
+                            </div>
+                            <div class="templates-options__move templates-group js-filter-move">
+                                <label>Move to:</label>
+                                <div class="btn-group">
+                                    <button class="btn btn-default dropdown-toggle disabled" data-toggle="dropdown">
+                                        <i class="icon-folder-open"></i>
+                                        <span class="caret"></span>
+                                    </button>
+                                    <ul class="js-templates-move js-remove-groups dropdown-menu"></ul>
                                 </div>
-    						</div>
-                        </div>
+                            </div>
+                            {{/company}}
+                         </div>
 					</form>
 
-					<div id="myTemplates" class="row templates-grouping">
-						<div class="col-md-12">
-						{{#templates}}
-						<div class="col-lg-3 col-md-4 col-sm-6 js-template-thumb">
-							<div class="template" data-id="{{IdEmailTemplate}}">
-								<div class="template-screenshot">
-                                   
-									{{#PreviewImageUrl}}<img data-original="{{{PreviewImageUrl}}}" alt="{{Name}}" class="lazy"/>{{/PreviewImageUrl}}
-									{{^PreviewImageUrl}}<img src="/includes/images/templatescreen-sample.png" alt="{{Name}}"/>{{/PreviewImageUrl}}
-                                        
-                                    <div class="templateSnipHover">
-                                      <div class="templateSnip">
-                                        <a href="/TemplateDetail/{{IdEmailTemplate}}?referer={{referer}}">
-                                            <div align="center" class="templateSnipTitleBox">
-                                                <div align="center" class="templateSnipTitle">{{Name}}</div>
-                                            </div> 
-                                        </a>
-                                        <div align="right" width="100%" >
-                                            <div class="btn btn-edit-template btn-blue" title="Email Settings"><i class="icon-cog"></i></div>
-                                            <div class="btn btn-clone-template btn-gold" title="Clone"><i class="icon-clone"></i></div>
-                                        </div>  
-                                      </div>
+                    {{#company}}
+                        <div class="row margin-zero">
+                            <!--themes-->
+                            <div class="theme-thumbnail js-theme col-lg-4 col-md-6 col-sm-6" data-id="000">
+                                <div class="row wrap-theme">
+                                    <div class="col-lg-6">
+                                        <div class="theme-placeholder blank js-theme-image">
+                                            <div>
+                                                <span>blank</span>
+                                            </div>
+                                        </div>
                                     </div>
-
-                                    {{#studio}}<span title="Created with Template Studio" class="template-studio-icon small" position="bottom right"></span>{{/studio}}
-								</div>
-								<h5 class="template-name">
-                                    <div class="template-title">
-                                        <span title="{{Name}}">{{Name}}</span>
+                                    <div class="col-lg-6">
+                                        <div class="description-wrapper">
+                                            <h5 class="theme-title" data-id="000">Blank</h5>
+                                            <div class="description">Empty theme</div>
+                                        </div>
+                                        <button type="button" class="btn btn-gray js-select-theme" name="Blank" data-id="000">Select</button>
                                     </div>
-                                    <div class="template-date">
-                                        <span class="date-modified">Modified on {{#wrapped}}{{DateModified}}{{/wrapped}}</span>
-                                        <span class="is-shared">{{#checked}}{{IsShared}}{{/checked}}</span>
-                                    </div>
-                                </h5>
+                                </div>
+                            </div>
+                            <div class="js-themes-placeholder">
+                                <!-- themes go here - created from templatemanager.txt-->
+                            </div>
+                        </div>
+                    {{/company}}
+                    {{^company}}    
+    					<div id="myTemplates" class="row templates-grouping">
+    						<div class="col-md-12">
+    						{{#templates}}
+    						<div class="col-lg-3 col-md-4 col-sm-6 js-template-thumb">
+    							<div class="template" data-id="{{IdEmailTemplate}}">
+    								<div class="template-screenshot">
+                                       
+    									{{#PreviewImageUrl}}<img data-original="{{{PreviewImageUrl}}}" alt="{{Name}}" class="lazy"/>{{/PreviewImageUrl}}
+    									{{^PreviewImageUrl}}<img src="/includes/images/templatescreen-sample.png" alt="{{Name}}"/>{{/PreviewImageUrl}}
+                                            
+                                        <div class="templateSnipHover">
+                                          <div class="templateSnip">
+                                            <a href="/TemplateDetail/{{IdEmailTemplate}}?referer={{referer}}">
+                                                <div align="center" class="templateSnipTitleBox">
+                                                    <div align="center" class="templateSnipTitle">{{Name}}</div>
+                                                </div> 
+                                            </a>
+                                            <div align="right" width="100%" >
+                                                <div class="btn btn-edit-template btn-blue" title="Email Settings"><i class="icon-cog"></i></div>
+                                                <div class="btn btn-clone-template btn-gold" title="Clone"><i class="icon-clone"></i></div>
+                                            </div>  
+                                          </div>
+                                        </div>
 
-							</div>
-						</div>
-						{{/templates}}
-						</div>
-                        <div class="js-no-result no-results">No matching records found</div>
-					</div>
+                                        {{#studio}}<span title="Created with Template Studio" class="template-studio-icon small" position="bottom right"></span>{{/studio}}
+    								</div>
+    								<h5 class="template-name">
+                                        <div class="template-title">
+                                            <span title="{{Name}}">{{Name}}</span>
+                                        </div>
+                                        <div class="template-date">
+                                            <span class="date-modified">Modified on {{#wrapped}}{{DateModified}}{{/wrapped}}</span>
+                                            <span class="is-shared">{{#checked}}{{IsShared}}{{/checked}}</span>
+                                        </div>
+                                    </h5>
 
+    							</div>
+    						</div>
+    						{{/templates}}
+    						</div>
+                            <div class="js-no-result no-results">No matching records found</div>
+    					</div>
+                    {{/company}}
 				</div>
 			</div>
 		</div>
 	</div>
-
 </div>
 
 {{=<% %>=}}
@@ -215,17 +255,17 @@
 {{=<% %>=}}
 <script type="text/mustache-template" class="js-theme-thumbnail">
     {{#themes}}
-        <div class="theme js-theme col-lg-4 col-md-6 col-sm-6" data-id="{{id}}">
+        <div class="theme-thumbnail js-theme col-lg-4 col-md-6 col-sm-6" data-id="{{id}}">
             <div class="row wrap-theme">
                 <div class="col-lg-6">
-                    <div class="placeholder js-theme-image" style="background-image: url({{img}});"></div>
+                    <div class="theme-placeholder js-theme-image" style="background-image: url({{img}});"></div>
                 </div>
                 <div class="col-lg-6">
                     <div class="description-wrapper">
                         <h5 data-id="{{id}}">{{title}}</h5>
                         <div class="description">{{{description}}}</div>
                     </div>
-                    <button class="btn btn-gray js-select-theme" type="button" template-type="{{type}}">Select</button>
+                    <button class="btn btn-gray js-select-theme" type="button" name="{{title}}" data-id="{{id}}" template-type="{{type}}">Select</button>
                 </div>
             </div>
         </div>

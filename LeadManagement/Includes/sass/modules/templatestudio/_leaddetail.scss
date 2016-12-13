@@ -1000,8 +1000,7 @@
             height: 100%;
             overflow: auto;
         }
-        .theme { 
-            margin-bottom: 20px;
+        .theme-thumbnail { 
             @include respond-to(max-width, 1540px) {
                 .col-lg-6 {
                     width:100%;

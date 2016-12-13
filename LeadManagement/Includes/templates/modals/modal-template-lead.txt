@@ -51,7 +51,7 @@
                         </div>
                         <div class="tab-content thumbnails-wrapper js-tab-container js-themes-wrapper" tab-content="3">
                             <!--themes-->
-                            <div class="theme js-theme col-lg-4 col-md-6 col-sm-6" data-id="000">
+                            <div class="theme-thumbnail js-theme col-lg-4 col-md-6 col-sm-6" data-id="000">
                                 <div class="row wrap-theme">
                                     <div class="col-lg-6">
                                         <div class="theme-placeholder blank js-theme-image">

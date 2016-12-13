@@ -1,34 +1,17 @@
-define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors", "ellipsis"], function (UIManager, api, config, Mustache) {
-    var generateTemplate = {};
+define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors", "ellipsis", "templateStudio"], function (UIManager, api, config, Mustache) {
 
-    generateTemplate.settings = { name: '', subject: '', group: '', shared: ''};
-
-    //the section object is used when the user tries to edit a section of the template; we store the content inside this object
-    generateTemplate.imageSection = { width: '', height: '', href: '', src: '', padding: '', color:'' }
-    generateTemplate.editSectionActive = false;
-    generateTemplate.imageFitWidth = false;
-    generateTemplate.currentImage = { oldHeight: 0, oldWidth: 0, oldPadding:0, currentHeight: '', currentWidth: '', currentPadding: ''};
-    generateTemplate.CKEeditor = '';
-    generateTemplate.editTemplateCKEeditor = '';
-    generateTemplate.dragType = '';
-    generateTemplate.dragEl = undefined;
-    generateTemplate.preview = false;
-    generateTemplate.access = config.enableTemplateStudio;
-    generateTemplate.ln = 0; //listings number per section
-    generateTemplate.lastListing = '';
-    generateTemplate.sectionPosition = false; //false above, true under
-    generateTemplate.listingSettings = [{width: 173, height: 115, containerWidth: 183, padding: 5}, {width: 260, height: 152, containerWidth: 275, padding: 7.5}, {width: 520, height: 303, containerWidth: 550, padding: 15}];
-    generateTemplate.listingsNumber = 3; //3 is the number of listings shown by default
-    generateTemplate.affiliates = [180,288,225,401,479,286,295,395,243,453,222,467,452,397,279,242,280,469,258,223,375,499,274,198,478,328,272,310,338,391,398,352,451,436,458,470,449,487,488]; //SIR Affiliates
-    generateTemplate.agentData = '';
-    generateTemplate.AgentEmail = '';
-    generateTemplate.templatesList = '';
-    generateTemplate.templateCreationMethod = '';
-    generateTemplate.selectedTemplateId = '';
-    generateTemplate.agents = '';
-    generateTemplate.templateDetails = '';
-    generateTemplate.generatedStepOne = false;
-    generateTemplate.quickMessagesTable = '';
+    var generateTemplate = {
+        'access': config.enableTemplateStudio,
+        'editTemplateCKEeditor': '',
+        'AgentEmail': '',
+        'templatesList': '',
+        'templateCreationMethod': '',
+        'agents': '',
+        'templateDetails': '',
+        'generatedStepOne': false,
+        'quickMessagesTable': ''
+    };
+    $.extend(generateTemplate, templateStudio.config);
 
     generateTemplate.render = function (IdWebsite, el, leadDetails) {
         var me = this, modal,
@@ -141,10 +124,9 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 return false;
             });
             modal.find(".js-select").off().on('click', function(){
-                var id = $(this).data('id');
                 modal.find(".js-step-two").attr("active-tab", 1);
                 api.setViewCache("subject",$(this).attr('subject'));
-                me.customizeTemplate(currentTabStepOne(), id);
+                me.customizeTemplate(currentTabStepOne(), $(this).data('id'));
                 return false;
             });
         };
@@ -209,14 +191,11 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 }
             });                   
 
-            $.getJSON("/includes/templates/themes/components/themes.json", function(data){ //we are getting only the thumbnail image, description etc, not the whole theme
-                var themes = [];
-                data.filter(function(theme){ //filter themes based on privateGroup, privateID; we have themes that are available only for privateIDs
-                    if (theme.lead == true) themes.push(theme);
-                });
-                modal.find(".js-themes-placeholder").replaceWith(Mustache.render($('.js-theme-thumbnail').html(),{"themes": themes}));
+            templateStudio.getThemes(api.getViewCache("IdWebsite"), true, function(themes){
+                me.themes = themes;
+                $(".js-themes-placeholder").replaceWith(Mustache.render($('.js-theme-thumbnail').html(), { "themes": themes }));
                 bindButtonEvents();
-            }).fail(function() { Growl.error({ title: 'Error', text: 'Failed to load themes'})});
+            });
 
             me.generatedStepOne = true;
         };
@@ -324,24 +303,30 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 api.getTemplate({ IdEmailTemplate: id }, function (response) {
                     if (response.Status) {
                         me.templateDetails = response.Data.template;
+                        var body = Mustache.render(me.templateDetails.Body, api.getViewCache("leadContext"));
                         if (me.editTemplateCKEeditor == '') {
                             me.editTemplateCKEeditor = CKEDITOR.replace("existing-template-editor", { customConfig: '../ckeditor/config_generate-template.js'});
-                            me.editTemplateCKEeditor.setData(me.templateDetails.Body);
+                            me.editTemplateCKEeditor.setData(body);
 
                             //the CKEditor does not have a method in order to dinamically change height
                             me.editTemplateCKEeditor.on('instanceReady', function(){
                                 $("#cke_1_contents").css("height", 600);
                             });
                         } else {
-                            me.editTemplateCKEeditor.setData(me.templateDetails.Body);
+                            me.editTemplateCKEeditor.setData(body);
                         };
-                        api.setViewCache("CKEditorContent", me.templateDetails.Body);
+                        api.setViewCache("CKEditorContent", body);
                     }
                 });
             break;
             case 3:
             //choose theme
+                me.themeId = id;
                 html = me.getTemplate(id);
+
+                //we have two fonts: one from theme and one from the client - the one from the client has the priority
+                me.font = templateStudio.getThemeFont([getObjectById(me.themes, id).font, getObjectById(me.clientsFont, api.getViewCache("IdWebsite")).font], me.font);
+
                 insertIframeHtml(modal.find(".js-themes-edit iframe"), html);
                 //get section templates from the components folder
                 var sectionTypes = ['common', id], i, html = '';
@@ -358,6 +343,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 //bind events
                 me.bindEditableEvents(api.getViewCache("iframe").find(".js-editable-section"), iframe);
                 me.bindSectionEvents();
+                me.fillEmpty();
             break;
         };
 
@@ -382,8 +368,6 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             me.chooseTheme();
         });
         //modal.find(".js-modal-title").text(me.settings.name);
-
-        me.fillEmpty();
     };
 
     generateTemplate.insertIframeContent = function(targetIframe, html){
@@ -479,35 +463,42 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         var template = "#"+type;
         switch (type){
             case "multiple-listings-new":
-                html = Mustache.render($(template).html(), { 
+                html = Mustache.render($(template).html(), {
                     // we add three images as default
-                    images : [{container: c, width: w, height: h, number: 1},
-                              {container: c, width: w, height: h, number: 2},
-                              {container: c, width: w, height: h, number: 3}] 
+                    'images': [{ container: c, width: w, height: h, number: 1 },
+                               { container: c, width: w, height: h, number: 2 },
+                               { container: c, width: w, height: h, number: 3 }],
+                    'font': me.font
                 });
-            break;
+                break;
             case "reposition":
                 html = (movedEl !== undefined) ? movedEl : html;
-            break;
+                break;
             case "agent-new":
-                html = me.agentDataGeneration(me.agents[0], '#agent-new');
-            break;
+                html = me.agentDataGeneration(api.getViewCache("agents")[0], '#agent-new');
+                break;
             case "media-new":
                 html = Mustache.render($(template).html(), {
-                    item: [{img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_rss.png", name: "Blog", link: ""},
-                           {img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_facebook.png", name: "Facebook", link: ""},
-                           {img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_twitter.png", name: "Twitter", link: ""},
-                           {img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_linkedin.png", name: "LinkedIn", link: ""},
-                           {img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_instagram.png", name: "Instagram", link: ""},
-                           {img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_pinterest.png", name: "Pinterest", link: ""},
-                           {img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_youtube.png", name: "YouTube", link: ""}]
+                    'item': [{ img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_rss.png", name: "Blog", link: "" },
+                             { img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_facebook.png", name: "Facebook", link: "" },
+                             { img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_twitter.png", name: "Twitter", link: "" },
+                             { img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_linkedin.png", name: "LinkedIn", link: "" },
+                             { img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_instagram.png", name: "Instagram", link: "" },
+                             { img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_pinterest.png", name: "Pinterest", link: "" },
+                             { img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_youtube.png", name: "YouTube", link: ""}],
+                    'font': me.font
                 });
-            break;
+                break;
             case "video-new":
-                html = Mustache.render($(template).html(), { link: '' });
-            break;
+                html = Mustache.render($(template).html(), { 
+                    'link': '', 
+                    'font': me.font 
+                });
+                break;
             default:
-                html = Mustache.render($(template).html(), {});
+                html = Mustache.render($(template).html(), {
+                    'font': me.font
+                });   
         }
         
         //add new section and hide placeholder
@@ -850,10 +841,12 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
     };
 
     generateTemplate.agentDataGeneration = function(obj, template){
-        var modal = api.getViewCache("generateTemplate"),
-            iframe = api.getViewCache("iframe"),
+        var me = this,
+            modal = api.getViewCache("generateTemplate"),
+            iframe = modal.find(".js-edit-zone").contents(),
             html = '', brokerAddress = '';
 
+        $.extend(obj, {'font': me.font});
         html = Mustache.render($(template).html(), obj);
         return html;
     };
@@ -957,7 +950,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
 
         var sectionID = mainEl.data("id");
         //load custom sections with AJAX
-        $.getScript("/includes/templates/themes/components/js/section-" + me.selectedTemplateId + ".js").done(function (data, textStatus, jqxhr) {
+        $.getScript("/includes/templates/themes/components/js/section-" + me.themeId + ".js").done(function (data, textStatus, jqxhr) {
                 s.handleCustomLayouts(options);
             }).fail(function (jqxhr, settings, exception) {
                 console.log(exception);
@@ -1550,19 +1543,6 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         });
     };
 
-    generateTemplate.colorGenerator = function (){
-        var me = this,
-            color = 'rgb(0,44,97)';                          //default color
-        me.colors = [{'id': 533, 'color': 'rgb(192,51,49)'}, //mandy
-                     {'id': 514, 'color': 'rgb(63,7,48)'}]   //cabernet
-
-        me.colors.filter(function(obj){
-            if (obj.id == me.IdWebsite) color = obj.color
-        });
-
-        return {'Color': color};
-    };
-
     generateTemplate.getQuickMessageHtml =  function (id, message){
         var me = this, x = {}, template, html = '';
 
@@ -1577,17 +1557,33 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         return html;
     };
 
-    generateTemplate.getTemplate =  function (id){
+    generateTemplate.getTemplate = function (id) {
         var me = this, x = {}, template, html = '';
+
+        var additionalParameters = function(){
+            var color = 'rgb(0,44,97)';                           //default color
+            me.colors = [{'id': 533, 'color': 'rgb(192,51,49)' }, //mandy
+                         {'id': 514, 'color': 'rgb(63,7,48)'}]    //cabernet
+
+            me.colors.filter(function (obj) {
+                if (obj.id == me.IdWebsite) color = obj.color
+            });
+
+            return { 
+                'color': color, 
+                'font': me.font
+            };
+        };
 
         $.ajax({
             url: "/includes/templates/themes/" + id + ".txt?v=2.0.1",
             dataType: "text",
             async: false,
             success: function (data) {
-                html = Mustache.render(data, $.extend(me.agentData, me.colorGenerator()));
+                html = Mustache.render(data, $.extend(me.agentData, additionalParameters()));
             }
         });
+
         return html;
     };
 

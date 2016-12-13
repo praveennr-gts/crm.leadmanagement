@@ -1118,14 +1118,17 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
         }
     };
 
-    generateBrochure.new_companyLogo = function(d, c, v) { //data, color, vertical
+    generateBrochure.new_companyLogo = function(data, color, vertical) {
+        var me = this;
         //we use png files for flyers if svg files are not available
-        var u = "black" == c && "" != d.TemplateHeaderLogoDark ? d.TemplateHeaderLogoDark : d.TemplateHeaderLogo,
-            u = v === true ? u.replace(/logos/g, "logos/vert") : u,
-            s = (u == null || u == "")? "" : u.substr(0, u.lastIndexOf(".")) + ".svg";
-        return $('<img src="' + s + '"/>').on("load", function() {
-            u = s
-        }), u
+        var url = "black" == color && "" != data.TemplateHeaderLogoDark ? data.TemplateHeaderLogoDark : data.TemplateHeaderLogo,
+            url = vertical === true ? url.replace(/logos/g, "logos/vert") : url,
+            svgUrl = (url == null || url == "")? "" : url.substr(0, url.lastIndexOf(".")) + ".svg";
+        $('<img src="' + svgUrl + '"/>').on("load", function() {
+            var pngImg = me.modal.find("img[src$='"+url+"']");
+            pngImg.attr('src', svgUrl);
+        });
+        return url;
     };
 
     generateBrochure.companyLogo = function (agentData, el, color, maxWidth, height, vertical) {
