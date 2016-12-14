@@ -1724,8 +1724,12 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
         orderPrints: function (e) {
             this.appendRecordLookup();
             var documentData = $.proxy(this.getDocumentData, this);
-            
-            orderPrints.render(documentData(e), api.getViewCache("agentContactInfo"));
+            if (api.getUserType() == "Agent") {
+                orderPrints.render(documentData(e), api.getViewCache("agentContactInfo"));
+            } else {
+                orderPrints.render(documentData(e), {});
+            }
+           
             return false;
         }
     });
