@@ -362,7 +362,11 @@ function getObjectById(array, id){
             return false;
         };
     });
-    return result;
+    if (typeof(result) != "undefined"){
+        return result; 
+    } else {
+        return false;
+    }
 };
 
 function getKeyByValue(arrKvpLookup, value) {

@@ -19,7 +19,9 @@
                                     <table border="0" cellpadding="0" cellspacing="0" width="100%">
                                         <tr>
                                             <td style="padding:30px; text-align:center;">
-                                                <a href="javascript:void(0);" target="_blank"><img border="0" height="101" src="{{TemplateHeaderLogoDark}}" style="max-width:540px"></a>
+                                                <a href="javascript:void(0);" target="_blank">
+                                                    <img border="0" src="{{TemplateHeaderLogoDark}}" style="max-width:540px">
+                                                </a>
                                             </td>
                                         </tr>
                                     </table>

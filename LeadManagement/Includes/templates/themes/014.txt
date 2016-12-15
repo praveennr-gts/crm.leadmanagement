@@ -82,6 +82,36 @@
 		                           </div>
 		                        </td>
 		                    </tr>
+		                    <tr class="js-drop-item" draggable="true">
+	                            <td valign="top" align="center">
+	                                <div class="js-editable-section editable-section" type="custom" data-id="custom-1">
+	                                    <table width="100%" cellspacing="0" cellpadding="0" border="0">
+	                                        <tr>
+	                                            <td>
+	                                                <table border="0" cellpadding="10" cellspacing="0" width="100%" style="color: rgb(100, 100, 100); line-height: 19.2px; font-family: Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 600; background-color: rgb(223, 223, 223);">
+	                                                    <tr>
+	                                                        <td align="left" width="130"><img alt="profile" src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?W=120&amp;H=0&amp;IDListing=CRM&amp;Option=N&amp;ImageUrl={{AgentPhoto}}" width="120" /></td>
+	                                                        <td valign="top" style="padding:10px 0;">
+	                                                        <span style="color: rgb(192,51,49); font-family: serif; font-size: 12pt;"><b>{{#AgentName}}{{AgentName}}<br />{{/AgentName}}{{^AgentName}}{{AgentNameFirst}} {{AgentNameLast}}<br />{{/AgentName}}</b></span>
+	                                                        <span style="color: #796F6E; font-family: serif; font-size: 9pt;">
+	                                                            {{#AgentTitle}}{{{AgentTitle}}}<br />{{/AgentTitle}}
+	                                                            {{#AgentPhoneOffice}}O: {{AgentPhoneOffice}} | {{/AgentPhoneOffice}} {{#AgentPhonePrimary}}M: {{AgentPhonePrimary}}<br />{{/AgentPhonePrimary}}
+	                                                            {{#AgentEmail}}{{AgentEmail}}{{/AgentEmail}}
+	                                                        </span>
+	                                                        </td>
+	                                                        <td style="padding:10px; text-align:right; background-color: rgb(223, 223, 223);">
+	                                                            <a href="javascript:void(0);">
+	                                                                <img border="0" src="https://xcelerate-us.s3.amazonaws.com/logos/custom/warburg/warburg-logo-red.png" height="62">
+	                                                            </a>
+	                                                        </td>
+	                                                    </tr>
+	                                                </table>
+	                                            </td>  
+	                                        </tr>
+	                                    </table>
+	                                </div>
+	                            </td>
+	                        </tr>
 		                </table>
 		            </td>
        			</tr>

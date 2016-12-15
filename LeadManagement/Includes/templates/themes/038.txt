@@ -20,7 +20,8 @@
                     <tr>
                       <td style="padding:30px; text-align:center;">
                         <a href="javascript:void(0);" target="_blank">
-                          <img border="0" height="62" src="{{TemplateHeaderLogoDark}}"> </a>
+                          <img border="0" src="{{TemplateHeaderLogoDark}}" style="max-width:540px">
+                        </a>
                       </td>
                     </tr>
                   </table>

@@ -72,7 +72,7 @@
                                                </td>
                                               </tr>
                                             </table>    
-                                            </div>
+                                        </div>
                                        <!--text section-->
                                     </td>
                                  </tr>

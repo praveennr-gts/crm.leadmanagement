@@ -33,18 +33,16 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 me.settings.name = params.Name;
                 modal = UIManager.loadModal('modal-template', params);
                 if (!modal.loaded) {
-                    //RADU - please review the fix
-                    //Capture close event on bootsrap modal
+                    var setIframeContent = function(){
+                        var iframe = modal.find('.js-edit-zone').contents();
+                        iframe.find('.js-no-content').remove();
+                        api.setViewCache("iframe", iframe.find('.js-main').html());
+                    };
                     modal.on("hidden.bs.modal", function () {
-                        var iframe = modal.find('.js-edit-zone').contents();
-                        iframe.find('.js-no-content').remove();
-                        api.setViewCache("iframe", iframe.find('.js-main').html());
+                        setIframeContent();
                     });
-
                     modal.find('.js-update-template').bind('click', function () {
-                        var iframe = modal.find('.js-edit-zone').contents();
-                        iframe.find('.js-no-content').remove();
-                        api.setViewCache("iframe", iframe.find('.js-main').html());
+                        setIframeContent();
                         //replace previous html
                         $('.js-iframe').contents().find('html').html(api.getViewCache("iframe"));
                         //update template
@@ -52,8 +50,8 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                     })
                 };
                 setVariables();
-                //jump to step 3
-                me.jumpToStep(html);
+                me.customizeTemplate(true, html);
+                me.bindSectionEvents();
             break;
             case "create":
                 modal = UIManager.getModal('modal-template', {
@@ -133,7 +131,9 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 me.settings.name = params.name;
                 me.themeId = params.id;
                 //we have two fonts: one from theme and one from the client - the one from the client has the priority
-                me.font = templateStudio.getThemeFont([getObjectById(api.getViewCache('themes'), me.themeId).font, getObjectById(me.clientsFont, api.getViewCache("IdWebsite")).font], me.font);
+                me.font = (me.themeId == "000") ?
+                    templateStudio.getThemeFont([getObjectById(me.clientsFont, api.getViewCache("IdWebsite")).font], me.font) : 
+                    templateStudio.getThemeFont([getObjectById(api.getViewCache('themes'), me.themeId).font, getObjectById(me.clientsFont, api.getViewCache("IdWebsite")).font], me.font);
 
                 modal = UIManager.loadModal('modal-template', params, {},
                     function (formData, modalComplete) {
@@ -190,13 +190,6 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             }
         });
     };
-    generateTemplate.jumpToStep = function (html) {
-        //jump to 3rd step
-        var me = this;
-
-        me.customizeTemplate(true, html);
-        me.bindSectionEvents();
-    };
 
     // 2nd Step
     generateTemplate.chooseTheme = function () {
@@ -229,7 +222,9 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             me.themeType = $(this).attr("template-type");
 
             //we have two fonts: one from theme and one from the client - the one from the client has the priority
-            me.font = templateStudio.getThemeFont([getObjectById(me.themes, me.themeId).font, getObjectById(me.clientsFont, api.getViewCache("IdWebsite")).font], me.font);
+            me.font = (me.themeId == "000") ?
+                templateStudio.getThemeFont([getObjectById(me.clientsFont, api.getViewCache("IdWebsite")).font], me.font) :
+                templateStudio.getThemeFont([getObjectById(me.themes, me.themeId).font, getObjectById(me.clientsFont, api.getViewCache("IdWebsite")).font], me.font);
 
             //set preview image
             var image = $(this).parent().parent().find(".js-theme-image").css("background-image");
@@ -556,6 +551,10 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                     case "image-text":
                         me.editImageText(el, add);
                         break;
+                    case "image-text-bg":
+                        modal.find(".js-save-edit").text("Generate");
+                        me.editImageTextBg(el, add);
+                        break;
                     case "listing":
                         me.editListing(el, add);
                         break;
@@ -796,13 +795,10 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         modal.find('.js-select-chart').off('click').on('click', function () {
             //we should go to the next step here passing the title and the id
 
-            console.log($(this).data("id"));
-            console.log($(this).data("title"));
             me.showChartUpload($(this).data("id"), $(this).data("title"));
             //me.showUploadChartStepFour($(this).data("id"), $(this).data("title"));
 
         });
-
     };
 
     generateTemplate.editText = function (mainEl, add, avoid) {
@@ -845,6 +841,23 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         });*/
 
         me.cancelSaveEvents('image-text', mainEl, originalHtml, add);
+    };
+
+    generateTemplate.editImageTextBg = function (mainEl, add) {
+        var me = this,
+            el = mainEl.find('td'),
+            modal = api.getViewCache("generateTemplate"),
+            originalHtml = mainEl.html(),
+            img = mainEl.find(".js-image-section"),
+            text = mainEl.find(".js-text-section");
+
+        me.editImage(img, null, true);
+        me.editText(text, null, true);
+        /*modal.find(".js-accordion").accordion({
+        heightStyle: "content"
+        });*/
+
+        me.cancelSaveEvents('image-text-bg', mainEl, originalHtml, add);
     };
 
     generateTemplate.editListing = function (mainEl, add) {
@@ -1210,6 +1223,9 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                     case "image-text":
                         el.html(html);
                         break;
+                    case "image-text-bg":
+                        el.html(html);
+                        break;
                     case "agent":
                         el.html(htmlCopy);
                         break;
@@ -1223,9 +1239,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             }
            
                 defuse();
-                me.fillEmpty();
-                 
-                     
+                me.fillEmpty();  
             
         });
 
@@ -1237,6 +1251,22 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                     case "chart":
                     case "image-text":
                         table.find('a').attr("href", $(".js-href-image").val());
+                    break;
+                    case "image-text-bg":
+                             Growl.success({ title: "", text: "Generating.." });
+                           var post = $.post('http://fileservice.crm.gabriels.net/htmlToImage', { width: "540", data: htmlCopy});
+                            post.done(function (data) {
+                                el.find('a').attr('href', JSON.parse(data).Data);
+                                el.find('img').attr('src', JSON.parse(data).Data);
+                                console.log( JSON.parse(data).Data);
+                                 Growl.success({ title: "", text: "Success.." });
+                            }).fail(function () {
+                                Growl.error({ title: 'Error', text: 'Failed to load video preview' });
+                                modal.find(".js-cancel-edit").trigger('click');
+                            });
+                        //console.log(".."+el.closest("table").html());
+                        ///console.log("save...image-text-bg");
+                        //table.find('a').attr("href", $(".js-href-image").val());
                     break;
                     case "listing":
                         el.find(".js-listing:hidden").remove();
@@ -1307,7 +1337,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             if (match) {
                 $.ajax({
                     type: 'GET',
-                    url: 'http://vimeo.com/api/v2/video/' + match[5] + '.json',
+                    url: 'https://vimeo.com/api/v2/video/' + match[5] + '.json',
                     jsonp: 'callback',
                     dataType: 'jsonp',
                     success: function (data) {
