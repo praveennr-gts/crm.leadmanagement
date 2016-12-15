@@ -19,7 +19,7 @@
                                         <tr>
                                             <td style="padding:10px; text-align:left; background-color: {{color}};">
                                                 <a href="javascript:void(0);">
-                                                    <img border="0" src="{{TemplateHeaderLogo}}" height="62">
+                                                    <img border="0" src="https://xcelerate-us.s3.amazonaws.com/logos/custom/warburg/warburg-logo-white.png" height="62">
                                                 </a>
                                             </td>
                                         </tr>

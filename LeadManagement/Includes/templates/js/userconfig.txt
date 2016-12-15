@@ -24,6 +24,7 @@
 		'enableShowings' : true,
 		'enableListingWorkflow':false,
         'enableListingExpense':false,
+        'enableTemplateStudio': true,
 		'enableMessageCenter':false,
 		'enableNewListingsWidget':false,
 		'allowAgentDeleteLead':false,
