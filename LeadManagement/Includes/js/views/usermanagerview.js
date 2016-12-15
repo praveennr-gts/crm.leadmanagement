@@ -221,7 +221,7 @@
             var user = api.getViewCache("appusers").filter(function (ele) {
                 return ele.IdAppUser == idAppUser;
             });
-
+            console.log(user[0]);
             switch (actionType) {
                 case "login":
                     {
@@ -267,6 +267,10 @@
                             if (formData.submittype == "deactivate") {
                                 params = $.extend({}, { IdAppUser: idAppUser, Active: !user[0].Active }, formData);
                             }
+                            if (type == "resetpassword") {
+                                params = $.extend({}, { "ShouldNotifyAgentByEmail": $(".notification").prop("checked") ? "Y" : "N"}, params);
+                            }
+                            console.log(params);
                             api.updateAppUser(params, function (result) {
                                 modalComplete(result);
                                 var aData = result.Data.appUser;
@@ -276,6 +280,7 @@
                             });
                         }, true);
                         modal.find(".uniform").uniform();
+                        modal.find(".notification").iCheck("check");
                         $.uniform.update();
                         modal.modal("show");
                         break;

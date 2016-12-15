@@ -125,6 +125,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             _loginUsers.RemoveAll(user => user.Token == Token);
         }
+
         
         public static KeyValuePair< bool, string> ResetPasswordByEmail(ActionParams ActionParameters)
         {
@@ -410,7 +411,7 @@ namespace Gabriels.CRM.LeadManagement
         }
        
         
-        private static void SendUserConfirmationEmail(String Username, string UserEmail, string UserPassword, bool IsSignUp = true, string TemplateHeaderLogo = "", string HostName = "")
+        internal static void SendUserConfirmationEmail(String Username, string UserEmail, string UserPassword, bool IsSignUp = true, string TemplateHeaderLogo = "", string HostName = "")
         {
             var userSignUpData = new
             {
@@ -432,7 +433,6 @@ namespace Gabriels.CRM.LeadManagement
             Template dbtemplate = TemplateController.GetNotificationTemplate(idNotificationType);
             string message =
                 Nustache.Core.Render.StringToString(dbtemplate.Body, renderData);
-
 
             try
             {

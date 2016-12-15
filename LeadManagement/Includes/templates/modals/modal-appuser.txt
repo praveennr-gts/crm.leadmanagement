@@ -49,6 +49,9 @@
                 </form>
             </div>
             <div class="modal-footer">
+                {{#resetpassword}}
+                <div style="float:left;"><input type="checkbox" name="ShouldNotifyAgentByEmail" value="Y" class="icheck notification" /><label class="text-info">Notify Agent By Email</label></div>
+                {{/resetpassword}}
                 {{#changestatus}}
                     <button class="btn btn-red btn-submit" data-submittype="deactivate" style="float:left;">{{#active}}Deactivate{{/active}}{{^active}}Activate{{/active}}</button>
                 {{/changestatus}}

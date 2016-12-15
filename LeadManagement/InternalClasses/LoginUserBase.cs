@@ -3348,9 +3348,9 @@ namespace Gabriels.CRM.LeadManagement
                         case PageAction.UpdateAppUser:
                         {
 
-                            string password = Parameters.GetString("password") == null ? null : Parameters.GetString("password").Trim();
+                            string password = Parameters.GetString("password") == null ? null : Parameters.GetString("password").Trim();                           
                             string hashedPwd = password == null ? null : AuthenticationManager.GenerateMD5Hash(password);
-
+                            bool sendNotification = Parameters.Exists("ShouldNotifyAgentByEmail") ? (Parameters.GetString("ShouldNotifyAgentByEmail") == "Y"): false;
                             SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@IdAppUser", Parameters.GetInt("IdAppUser")),
@@ -3367,7 +3367,13 @@ namespace Gabriels.CRM.LeadManagement
                                     //the id is unique identifier we should have one contact
                                     if (rows.Count > 0)
                                     {
-                                        DataRow record = rows[0];                                        
+                                        DataRow record = rows[0];
+                                        if (sendNotification)
+                                        {
+                                            List<string> nameparts = new List<string> { record["FirstName"].ToString(), record["LastName"].ToString() };
+                                            string agentName = String.Join(" ", nameparts.Select(N => !String.IsNullOrEmpty(N)).ToArray());
+                                            AuthenticationManager.SendUserConfirmationEmail(agentName, record["Email"].ToString(), password, false, record["TemplateHeaderLogo"].ToString());
+                                        }                                  
                                         return new ProcessActionResult { Status = true, Message = "Success updating appuser", Data = new {appUser = new AppUserInfo(record)} };
                                         
                                     }
