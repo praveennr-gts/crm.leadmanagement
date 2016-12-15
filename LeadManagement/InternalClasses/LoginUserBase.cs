@@ -3371,7 +3371,8 @@ namespace Gabriels.CRM.LeadManagement
                                         if (sendNotification)
                                         {
                                             List<string> nameparts = new List<string> { record["FirstName"].ToString(), record["LastName"].ToString() };
-                                            string agentName = String.Join(" ", nameparts.Select(N => !String.IsNullOrEmpty(N)).ToArray());
+                                            nameparts.RemoveAll(N => String.IsNullOrEmpty(N));
+                                            string agentName = String.Join(" ", nameparts.ToArray());
                                             AuthenticationManager.SendUserConfirmationEmail(agentName, record["Email"].ToString(), password, false, record["TemplateHeaderLogo"].ToString());
                                         }                                  
                                         return new ProcessActionResult { Status = true, Message = "Success updating appuser", Data = new {appUser = new AppUserInfo(record)} };
