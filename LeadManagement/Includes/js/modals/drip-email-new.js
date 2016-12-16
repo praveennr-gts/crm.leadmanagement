@@ -710,7 +710,10 @@
                             "type": wizardModal.Type,
                             "numberofrecipients": response.Data.count
                         };
-
+                        if (response.Data.count > 5) {
+                            $("#campaign .icheck").prop('checked', true);
+                            $("#campaign .icheck").iCheck('update');
+                        }
                         confirmation.recipientConfirmation = function () {
                             return function (val, render) {
                                 if (render(val) == 0) {
