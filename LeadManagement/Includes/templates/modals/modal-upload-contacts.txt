@@ -50,15 +50,23 @@
                                 <input type="hidden" name = "IdFileType" />
                                 <input type="hidden" name="Token"  />
                             </div>  
-							
+							{{#showAllowOverwrite}}
+                                <div>
+                                    <input type="checkbox" class="icheck" name="allowoverwrite" />
+                                    <label class="text-info">Allow Overwrite</label>
+                                </div>
+                            {{/showAllowOverwrite}}
+                           
                             <div>
                                 {{#showConvertToLead}}
-									<input type="checkbox" class="icheck" name="saveaslead" />
+									<input type="checkbox" class="icheck savelead" name="saveaslead" />
 									<label class="text-info">Automatically Convert To Lead</label>
                                 {{/showConvertToLead}} 
 								{{^showConvertToLead}}
 									<input type="hidden" name="saveaslead" value="on" />
 								{{/showConvertToLead}}
+                               
+                               
                                 <span class="status" style="color:red;"></span>
                                 <span class="error" style="color:red;"></span>
                             </div>

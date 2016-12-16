@@ -39,8 +39,7 @@
             var isMasterLogin = (api.getUserType() == "Broker" && api.getPermissionGroup() == 1000);
             var data = $.extend({}, options, {
                 showEditGroupButton: isMasterLogin,
-                showDownload: isMasterLogin
-                
+                showDownload: api.getViewCache("addon").showDownloadButton()                
             });
             this.$el.html(UIManager.getTemplate({ template: "contactmanager", data: data }));
             UIManager.formatView(this);
@@ -783,10 +782,15 @@
                         ServiceUrl: response.ServiceUrl,
                         "enableAgentContactGroup": api.getViewCache("enableAgentContactGroup"),
                             //agents: agents,
-                            showConvertToLead: true
+                        showConvertToLead: true,
+                        showAllowOverwrite: false //TODO: use when DB Logic is implemented api.getViewCache("addon").allowUploadContactOverwrite
                             
                         },
-                        { IdContactGroup:  api.getViewCache("enableAgentContactGroup") ? 0 : 5, filename: "", IdFileType: FileTypeEnum.CSV, Token: response.Token },
+                        {
+                            IdContactGroup: api.getViewCache("enableAgentContactGroup") ? 0 : 5,
+                            filename: "", IdFileType: FileTypeEnum.CSV,
+                            Token: response.Token
+                        },
                         function (formData, modalComplete) {
                             modal.find("form")[0].submit();
                             modal.find(".modal-footer").append('<i class="icon-spinner icon-spin"></i>');
@@ -794,8 +798,9 @@
                         }, true);
 
                         if(api.getUserType()=="Agent")
-                            modal.find(".icheck").iCheck("check");
+                            modal.find(".savelead").iCheck("check");
 
+                        
                         if (!modal.loaded) {
 
                             if (api.getUserType() == "Agent") {
