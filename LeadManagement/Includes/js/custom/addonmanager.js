@@ -250,6 +250,9 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             },
             BHHSContact: function () {
                 return false;
+            },
+            showDownloadButton: function () {
+                return api.getUserType() == "Agent";
             }
         },
         listingmanagerview: {

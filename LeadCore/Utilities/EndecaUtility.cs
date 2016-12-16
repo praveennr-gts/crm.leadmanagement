@@ -188,11 +188,12 @@ namespace Gabriels.CRM.LeadCore.Utilities
                                                              ToArray()));
             string eqlLanguage = String.Format("(Language = \"{0}\")", Language.ToUpper());
             string eqlTypeKey = "(TypeKey = \"R\")";
+            Term = System.Threading.Thread.CurrentThread.CurrentCulture.TextInfo.ToTitleCase(Term.ToLower());
             string eqlMatchesTerm = String.Format("(endeca:matches(., \"SuggestFull\", \"{0}*\", \"all\"))",
-                                                  Term.ToUpper().Replace(" ", "-"));
+                                                  Term.Replace(" ", "-"));
             
             //just in case we will want to start from begining...
-            string eqlMatchesForExactBeg = GetSuggestEQLExpression(Term.ToUpper());
+            string eqlMatchesForExactBeg = GetSuggestEQLExpression(Term);
             string eqlLimitByRegion = "";
 
             //CUSTOM LOGIC to limit returned result to location VALUES FOR REGION IDs ARE HARDCODED 

@@ -745,7 +745,7 @@ $linkcolor: #C8C8C8;
     }
 } 
 
-#tagContactsSuggest , #tagSuggest  { 
+#tagContactsSuggest , #tagSuggest, #suggestBox  { 
     position: absolute; z-index: 10; 
     ul { 
         border: 1px solid #68a6ce; background-color: #fff; list-style: none inside none; max-height: 215px; overflow-y: auto; left: 0px !important;

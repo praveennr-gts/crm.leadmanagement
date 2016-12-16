@@ -4,6 +4,9 @@
     
     var listingdetailview = {};
     var leadmanagerview = {};
+    var contactmanagerview = {};
+
+    contactmanagerview.allowUploadContactOverwrite = function () { return true;}
     leadmanagerview.getLeadDetailLinkTarget = function () {
         return "_blank";
     };
@@ -111,7 +114,7 @@
     return {
         dashboardview: dashboardview,
         templatemanagerview: templatemanagerview,
-        
+        contactmanagerview:contactmanagerview, 
         listingdetailview: listingdetailview,
         leadmanagerview: leadmanagerview
     };

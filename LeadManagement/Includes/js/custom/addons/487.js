@@ -1,6 +1,10 @@
 ﻿define(["config", "api", "uimanager"], function (config, api, UIManager) {
 
     var leadmanagerview = {};
+    var contactmanagerview = {};
+    contactmanagerview.showDownloadButton = function () {
+       return api.getUserType() == "Broker" && api.getPermissionGroup() == 1000;
+    };
     //LEADMANAGER
     leadmanagerview.sortDefault = function (oTable) {
         oTable.order([11, 'asc']).draw();
@@ -205,6 +209,7 @@
     };
     return {
         leadmanagerview: leadmanagerview,
-        leaddetailview: leaddetailview
+        leaddetailview: leaddetailview,
+        contactmanagerview:contactmanagerview
     };
 });

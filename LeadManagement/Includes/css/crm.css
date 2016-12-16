@@ -3815,12 +3815,12 @@
 }
 
 /* line 748, ../sass/crm.scss */
-#tagContactsSuggest, #tagSuggest {
+#tagContactsSuggest, #tagSuggest, #suggestBox {
   position: absolute;
   z-index: 10;
 }
 /* line 750, ../sass/crm.scss */
-#tagContactsSuggest ul, #tagSuggest ul {
+#tagContactsSuggest ul, #tagSuggest ul, #suggestBox ul {
   border: 1px solid #68a6ce;
   background-color: #fff;
   list-style: none inside none;
@@ -3829,20 +3829,20 @@
   left: 0px !important;
 }
 /* line 752, ../sass/crm.scss */
-#tagContactsSuggest ul li, #tagSuggest ul li {
+#tagContactsSuggest ul li, #tagSuggest ul li, #suggestBox ul li {
   font-size: 11px;
   padding: 3px 6px;
 }
 /* line 754, ../sass/crm.scss */
-#tagContactsSuggest ul li a, #tagSuggest ul li a {
+#tagContactsSuggest ul li a, #tagSuggest ul li a, #suggestBox ul li a {
   color: #333333;
 }
 /* line 755, ../sass/crm.scss */
-#tagContactsSuggest ul li:hover, #tagSuggest ul li:hover {
+#tagContactsSuggest ul li:hover, #tagSuggest ul li:hover, #suggestBox ul li:hover {
   background-color: #2997C2;
 }
 /* line 757, ../sass/crm.scss */
-#tagContactsSuggest ul li:hover a, #tagSuggest ul li:hover a {
+#tagContactsSuggest ul li:hover a, #tagSuggest ul li:hover a, #suggestBox ul li:hover a {
   color: #fff;
 }
 
