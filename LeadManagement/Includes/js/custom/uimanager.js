@@ -689,8 +689,10 @@
                         fileDropZone.on('drop dragdrop', function () {
                             fileDropZone.removeClass("is-hovered");
                             event.preventDefault();
-                            var file = event.dataTransfer.files[0];
-                            generateFile(event, file, generateFileCallback);
+                            for (var i = 0; i < event.dataTransfer.files.length; i++) {
+                                var file = event.dataTransfer.files[i];
+                                generateFile(event, file, generateFileCallback);
+                            }
                         });
 
                         fileDropZone.on('dragleave', function () {
@@ -716,8 +718,10 @@
                         });
 
                         selectFile.on('change', function () {
-                            var file = this.files[0];
-                            generateFile(this, file, generateFileCallback);
+                            for (var i = 0; i < this.files.length; i++) {
+                                var file = this.files[i];
+                                generateFile(this, file, generateFileCallback);
+                            }
                         });
 
                         modal.find(".drag-drop").on("click",  ".js-remove-file", function (e) {

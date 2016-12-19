@@ -124,12 +124,13 @@
                         selectImage = $(".js-select-image");
 
                     imageDropZone.on('drop dragdrop', function () {
-
                         imageDropZone.removeClass("is-hovered");
                         event.preventDefault();
-                        var file = event.dataTransfer.files[0];
-
-                        generateImage(event, file);
+                        for (var i = 0; i < event.dataTransfer.files.length; i++) {
+                            var file = event.dataTransfer.files[i];
+                            generateImage(event, file);
+                        }
+                       
                     });
 
                     imageDropZone.on('dragleave', function () {
@@ -152,8 +153,11 @@
 
                     //browse and select image
                     selectImage.on('change', function () {
-                        var file = this.files[0];
-                        generateImage(this, file);
+                        for (var i = 0; i < this.files.length; i++) {
+                            var file = this.files[i];
+                            generateImage(this, file);
+                        }
+                       
                     });
 
                     $('.js-sortable').sortable({ items: ".image" });
