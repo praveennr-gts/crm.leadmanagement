@@ -84,7 +84,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public override ProcessActionResult GetContacts(int Mode = 1, string IdContacts = null, string IdAgent = null, string IdLead = null)
         {
-            return ContactController.GetContacts(IdAgent, this.IdAccount, this.IdAccountGroup, Mode, IdContacts, IdLead:IdLead);
+            return ContactController.GetContacts(true, IdAgent, this.IdAccount, this.IdAccountGroup, Mode, IdContacts, IdLead:IdLead);
         }
 
         public override List<MyPortfolioUser> GetPortfolioUsers()

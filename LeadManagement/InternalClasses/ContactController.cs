@@ -47,13 +47,15 @@ namespace Gabriels.CRM.LeadManagement
             return contactContext;
 
         }
-        public static ProcessActionResult GetContacts(string IdAgent, int IdAccount, int IdAccountGroup, int Mode = 1, string IdContacts = null, string IdLead = null)
+        
+        public static ProcessActionResult GetContacts(bool EnableAgentContactGroup, string IdAgent, int IdAccount, int IdAccountGroup, int Mode = 1, string IdContacts = null, string IdLead = null)
         {
            
             List<BaseContact> contacts = new List<BaseContact>();
             
             SqlParameter[] parameters = new SqlParameter[]
                                             {
+                                                new SqlParameter("@EnableAgentContactGroup", EnableAgentContactGroup),
                                                 new SqlParameter("@IdAgent", String.IsNullOrEmpty(IdAgent)?null:IdAgent),
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                 new SqlParameter("@IdAccount", IdAccount),
