@@ -226,6 +226,7 @@
     <Content Include="Includes\images\controls.png" />
     <Content Include="Includes\images\crm-logo.png" />
     <Content Include="Includes\images\default-placeholder.png" />
+    <Content Include="Includes\images\docusign_logo.png" />
     <Content Include="Includes\images\edit-template-icons.png" />
     <Content Include="Includes\images\event-icons.png" />
     <Content Include="Includes\images\template-studio-edit-icons.png" />
@@ -890,6 +891,7 @@
     <Content Include="Includes\templates\credits.txt" />
     <Content Include="Includes\templates\custom\dashboard\288.txt" />
     <Content Include="Includes\templates\custom\dashboard\434.txt" />
+    <Content Include="Includes\templates\custom\dashboard\452.txt" />
     <Content Include="Includes\templates\custom\dashboard\479.txt" />
     <Content Include="Includes\templates\custom\dashboard\483.txt" />
     <Content Include="Includes\templates\custom\dashboard\514.txt" />
@@ -963,6 +965,7 @@
     <Content Include="Includes\templates\modals\modal-listing-support.txt" />
     <Content Include="Includes\templates\modals\modal-property-domain.txt" />
     <Content Include="Includes\templates\modals\modal-propertywebsite-settings.txt" />
+    <Content Include="Includes\templates\modals\modal-remove-tag.txt" />
     <Content Include="Includes\templates\modals\modal-request-update.txt" />
     <Content Include="Includes\templates\modals\modal-route-lead.txt" />
     <Content Include="Includes\templates\modals\modal-tag-contacts.txt" />

@@ -27,6 +27,7 @@
             "click  #btnToCSV": "contactsToCSV",
             "click #toolBar #btnConvertFromCSV": "convertContacts",
             "click #toolBar #groupAdd": "processContactGroup",
+            "click #toolBar #removeTag": "removeTags",
             "change .icheck": "toggleCheck",
             "change #btn_checkAll": "toggleCheckAll",
             "click .btn-contact-detail, .btn-lead-detail": "navigateToDetail",
@@ -39,6 +40,7 @@
             var isMasterLogin = (api.getUserType() == "Broker" && api.getPermissionGroup() == 1000);
             var data = $.extend({}, options, {
                 showEditGroupButton: isMasterLogin,
+                showEditTagButton:(api.getUserType()=="Agent" && !config.enableAgentContactGroup),//THE BUTTON IS HIDDEN ON CONTACTS TEMPLATE 
                 showDownload: api.getViewCache("addon").showDownloadButton()                
             });
             this.$el.html(UIManager.getTemplate({ template: "contactmanager", data: data }));
@@ -415,6 +417,42 @@
             });
 
         },
+
+        removeTags: function () {
+            var deleted = false;
+            var oTable = this.$("#myContacts table").DataTable();
+
+            var reloadTable = function () {
+                if (deleted) {
+                    oTable.ajax.reload();
+                    deleted = false;
+                }
+            };
+            var populateTags = $.proxy(this.populateTags, this);
+            var modal = UIManager.loadModal('modal-remove-tag', { "title": "Remove Tags" }, { "Name": "" });
+            this.populateTags(); //should we refresh the tag list entirely? Agents only contacts... 
+            modal.modal("show");
+            $("body").on("click.removeTag", "#removeTags .icon-trash", function () {
+                var tag = $(this).closest("tr").data("tag");
+                console.log(tag);
+                var formData = {tag:tag};
+                api.removeTag(formData, function (response) {
+                    UIManager.promptResult(response, "Remove Tag");
+                    if (response.Status) {
+                        deleted = true;
+                        modal.find(".dataTable tbody > tr[data-tag='" + tag + "']").remove();
+                    }
+                });
+            });
+
+            $("body").on("click.refreshTable", "#closeRemoveGroup", function () {
+                reloadTable();
+            });
+
+            $("body").on("hide.bs.modal", ".modal[data-title='Remove Tags']", function () {
+                reloadTable();
+            });
+        },
         contactsToCSV: function () {
             var modal = UIManager.loadModal('modal-csv-format',
                     { "title": "Download Format",
@@ -480,19 +518,34 @@
             modal.modal("show");
 
         },
-        populateTags: function () {
+        populateTags: function (title) {
             var tags = api.getViewCache("tags");
             tags.sort(function (a, b) { return b.Value - a.Value });
+
+            if ($("#removeTags")) $("#removeTags").find(".tags").empty();
+            var t = '';
+            $.each(tags, function (ind, ele) {
+                if(ele.Key=="") return;
+                var removeicon = "<i class='icon-trash'></i>";
+                t += '<tr data-tag="' + ele.Key + '">' +
+                    '<td>' + ele.Key + '</td>' +
+                    '<td>' + ele.Value + '</td>' +
+                    '<td><span class="btn label label-red btn-delete">' + removeicon + '</span></td>' +
+                '</tr>';
+            });
+            if ($("#removeTags")) $("#removeTags").find(".tags").append(t); //modal
 
             var data = [];
             for (var i = 0; i < tags.length; i++) {
                 data.push({ id: tags[i].Key, text: tags[i].Key });
             }
-            $("#tableTagFilter > input").select2({
+            
+            $("#tableTagFilter > input").select2("destroy").select2({
                 //multiple: true,
                 data: data,
                 placeholder: "Select Tag"
             });
+
         },
         loadAgentSelect: function (usertype) {
             var callback = function (result) {
@@ -515,7 +568,6 @@
             }
 
         },
-
         navigateToDetail: function (e) {
             var id = $(e.currentTarget).data("id");
             if (e.ctrlKey && !config.isMobile) return false;
@@ -565,7 +617,6 @@
             modal.modal("show");
 
         },
-
         tagContacts: function () {
             var populateTags = $.proxy(this.populateTags, this);
             var toggleCheckAll = $.proxy(this.toggleCheckAll, this);
@@ -575,22 +626,11 @@
             var arrtags = api.getViewCache("tags").map(function (ele) { return ele.Key }).filter(function (ele) { return ele.indexOf("STATE:") == -1 && ele!==""});
             var tagselected;
             var callback = $.proxy(function (tag) {
-                var allTags = api.getViewCache("tags").map(function (ele) { return ele.Key.toLowerCase() });      
-                if ($.inArray(tag.toLowerCase(), allTags) == -1) {                        
-                    //add element with count = 1
-                    api.getViewCache("tags").push({ Key: tag.toUpperCase(), Value: 1 });
-                } else {
-                    $.each(api.getViewCache("tags"), function (ind, ele) {
-                        if (ele.Key.toLowerCase() == tag.toLowerCase()) {
-                            ele.Value += 1;
-                        }
-                    });
-                    //exists - add count;
-                }
                 api.setViewCache("selectedContacts", []);
                 $("#btn_checkAll").prop("checked", false).trigger("change");
-                populateTags();
                 myTable.ajax.reload();
+                //important - call ajax reload first!
+                populateTags();
             }, this);
 
             var modal = UIManager.loadModal('modal-tag-contacts', { "title": "Tag Contacts" }, null,
@@ -691,7 +731,6 @@
                 callback();
             });
         },
-
         loadRowData: function (nRow, aData) {
 
             var checked = "";
@@ -765,7 +804,6 @@
             }
             $(nRow).find(".tip").tooltip("destroy").tooltip();
         },
-
         convertContacts: function () {
             var myTable = $("#myContacts table").DataTable();
 
@@ -851,7 +889,6 @@
             });
 
         },
-
         addContact: function () {
             var callback = function () {
                 $("#myContacts table").DataTable().ajax.reload();
@@ -859,7 +896,6 @@
             contactManager.showAddContactEditor({ idParentContact: 0, enableGTS: config.enableGTS }, callback);
 
         },
-
         editContact: function (e) {
             var populateTags = $.proxy(this.populateTags, this);
 
@@ -893,7 +929,6 @@
             contactManager.showEditContactEditor({ enableGTS: config.enableGTS, idContact: $(e.currentTarget).data("id") }, callback);
 
         },
-
         initType: function () {
             var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown">' +
             '<span class="title">All</span><i class="icon-sitemap"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
@@ -902,7 +937,6 @@
             r += '<li class="divider"></li><li><a><i class="icon-check"></i>All</a></li></ul></div>';
             $("#contactType").append(r).find(".title").hide();
         },
-
         initGroups: function (forcerefresh) {
 
             if (!api.getViewCache("enableAgentContactGroup")) return;
