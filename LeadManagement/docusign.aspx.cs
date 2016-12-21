@@ -63,11 +63,20 @@ namespace LeadManagement
                     //should we load issuer data from db by curLoginUser - maybe later
                     string samlRelay = Session["RelayState"].ToString();
                     string consumerUrl = Session["ConsumerServiceUrl"].ToString();
-                    string assertionIssuer = Session["Issuer"].ToString();
+                    string audience = Session["Issuer"].ToString();
+                    string assertionIssuer = "";
+                    if (curLoginUser.Website.IdWebsite == 533)
+                    {
+                        assertionIssuer = "http://dashboard2.warburgrealty.com/SSO";
+                    }else if(curLoginUser.Website.IdWebsite == 452)
+                    {
+                        assertionIssuer = "http://crm-management-local.gabriels.net/SSO";
+                    }
+                    
                     //change to assertionIssuer ...
                     string samlResponse = SAML20Assertion.CreateSAML20Response(assertionIssuer,
                         5,
-                        assertionIssuer,
+                        audience,
                         NameID,
                         consumerUrl,
                         SAMLAttributes,
