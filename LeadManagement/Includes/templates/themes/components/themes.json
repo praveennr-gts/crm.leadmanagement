@@ -27,6 +27,14 @@
       "templateManager":false
    },
    {
+     "id": "033",
+     "privateID": "533",
+     "img": "../includes/images/themes/033.jpg",
+     "title": "OpenHouse - Sushi",
+     "description": "<b>Section:</b> header with logo, text and agent details",
+     "lead": true
+   },
+   {
      "id": "037",
      "privateGroup": "sir",
      "img": "../includes/images/themes/037.jpg",
@@ -70,6 +78,13 @@
       "lead":true
    },
    {
+      "id":"042",
+      "privateGroup":"sir",
+      "img":"../includes/images/themes/042.jpg",
+      "title":"Art & Home",
+      "description":"<b>Issue:</b>December, 2016 <br><b>Section:</b> header, main section with photo and description, two sub-sections and footer"
+   },
+   {
       "id":"028",
       "privateGroup":"sir",
       "img":"../includes/images/themes/028.jpg",
@@ -103,6 +118,30 @@
       "img":"../includes/images/themes/022.jpg",
       "title":"Art & Home",
       "description":"<b>Issue:</b> Summer, 2016 <br><b>Section:</b> header, main section with photo and description, two sub-sections and footer"
+   },
+   {
+      "id":"034",
+      "privateID":"533",
+      "img":"../includes/images/themes/034.jpg",
+      "title":"Merry Christmas",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "font":"Georgia, serif"
+   },   
+   {
+      "id":"032",
+      "privateID":"533",
+      "img":"../includes/images/themes/032.jpg",
+      "title":"Open House BreakfastBrunch",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "font":"Georgia, serif"
+   },
+   {
+      "id":"035",
+      "privateID":"533",
+      "img":"../includes/images/themes/035.jpg",
+      "title":"Open House Generic",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "font":"Georgia, serif"
    },
    {
       "id":"006",

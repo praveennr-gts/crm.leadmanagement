@@ -31,7 +31,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
 
         modal = UIManager.loadModal('modal-template-lead', { "title": "Send email", "idContact": leadDetails.idContact, /*"agentName": leadDetails.agentName,*/ "leadEmail": leadDetails.email, "leadName": leadDetails.name, "defaultCC": "", "defaultBCC": ""}, null,
             function (formData, modalComplete) {
-                var body = api.getViewCache("iframe").find(".js-main").html();
+                var body = (modal.find(".js-modal-content").attr('creation-method')==2) ? me.editTemplateCKEeditor.getData() : api.getViewCache("iframe").find(".js-main").html();
                 var leadContext = api.getViewCache("leadContext");
                 var data = $.extend({ "body": body, "idcontacts": leadContext.IdContact }, formData)
                 if (modal.find(".js-subject").val()==''){
@@ -245,9 +245,9 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 if (activeTabNumber==2){
                     //Preview Tab
                     modal.find(".js-preview-big iframe").empty();
-                    if (creationMethod ==2){
+                    if (creationMethod == 2){
                         //from existing templates
-                        me.insertIframeContent(modal.find(".js-preview-big iframe")[0], api.getViewCache("CKEditorContent"));
+                        me.insertIframeContent(modal.find(".js-preview-big iframe")[0], me.editTemplateCKEeditor.getData());
                     } else {
                         //quick message and theme library
                         me.insertIframeContent(modal.find(".js-preview-big iframe")[0], currentIframe.contents().find("html").html());
@@ -315,7 +315,6 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                         } else {
                             me.editTemplateCKEeditor.setData(body);
                         };
-                        api.setViewCache("CKEditorContent", body);
                     }
                 });
             break;

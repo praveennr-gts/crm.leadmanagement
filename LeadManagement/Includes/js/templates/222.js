@@ -75,7 +75,6 @@ var template = {                   //Warburg Listing Announcement
       }
     if(date1 != '' && time1 != '')   
       OpenHouse = date1 +', '+ time1;
-    console.log(me.listingData.MonthlyCCMaintainence);
 
     me.textEditorCollection = [{
       'id': 0,
@@ -108,7 +107,7 @@ var template = {                   //Warburg Listing Announcement
       'text': me.textRemoveHTMLTags(me.listingData.CommentsLong, "property-description"),
       'type': "property-description",
       'width': 400,
-      'SeoURL': me.listingData.SeoURL,
+      'SeoURL': "www.warburgrealty.com",
       'AddrDisplay': me.listingData.AddrDisplay
      }];
     //load each section
@@ -181,7 +180,7 @@ var template = {                   //Warburg Listing Announcement
           options = { 
             "Agent1": me.template.agentOptions(me, agentData[0], showImage, 130, 145, 0, 400) 
           };
-          console.log("options1.."+JSON.stringify(options));
+          //console.log("options1.."+JSON.stringify(options));
           me.renderSection(section, "#agentlayout1", options, "agent");
         break;
         case 1:
@@ -189,7 +188,7 @@ var template = {                   //Warburg Listing Announcement
                 "Agent1": me.template.agentOptions(me, agentData[0], showImage, 130, 145, 0, 537), 
                 "Agent2": me.template.agentOptions(me, agentData[1], showImage, 130, 145, 1, 537) 
           }; 
-          console.log("options2.."+JSON.stringify(options));
+          //console.log("options2.."+JSON.stringify(options));
           me.renderSection(section, "#agentlayout1", options, "agent");
         break;
         case 2:
@@ -198,7 +197,7 @@ var template = {                   //Warburg Listing Announcement
               "Agent2": me.template.agentOptions(me, agentData[1], showImage, 115, 135, 1, 354),
               "Agent3": me.template.agentOptions(me, agentData[2], showImage, 115, 135, 2, 355)
           }; 
-          console.log("options3.."+JSON.stringify(options));
+          //console.log("options3.."+JSON.stringify(options));
           me.renderSection(section, "#agentlayout3", options, "agent");
         break;
     }
@@ -208,7 +207,7 @@ var template = {                   //Warburg Listing Announcement
     modifier = function(agent){
       return (agent == false) ? false : {
         'AgentName' : agent.AgentName, 
-        'AgentPhonePrimary': agent.AgentPhonePrimary.replace(/\+1/g,""), 
+        'AgentPhonePrimary': (((agent.AgentPhonePrimary.replace(/\+1/g,"").toString()).length) > 0) ? 'o:'+ agent.AgentPhonePrimary.replace(/\+1/g,"") : '', 
         'AgentTitle': agent.AgentTitle, 
         'AgentEmail': agent.AgentEmail, 
         'AgentPhoto': (agent.AgentPhoto == undefined || agent.AgentPhoto == '' || image == false) ? false : me.generateImage(imageWidth, imageHeight, agent.AgentPhoto, true, true),

@@ -8,7 +8,6 @@
               <td valign="middle" style="padding:20px;">
                 <table width="100%" border="0" cellpadding="0" cellspacing="0">
                   {{{content1}}}
-                  
                 </table>
               </td>
             </tr>
@@ -61,10 +60,10 @@
                     <td valign="middle" width="100%" align="left" style="font-family:Georgia, serif;font-size:14px;border:none;color:#bebcb3;">{{neighborhood}}</td>
                   </tr>
                   <tr>
-                    <td valign="middle" width="100%" align="left" style="font-family:Georgia, serif;font-size:20px;border:none;color:#FFFFFF;">{{address}}</td>
+                    <td valign="middle" width="100%" align="left" style="font-family:Georgia, serif;font-size:18px;border:none;color:#FFFFFF;">{{address}}</td>
                  </tr>
                  <tr>
-                    <td valign="middle" width="100%" align="left" style="font-family:Georgia, serif;font-size:18px;border:none;color:#FFFFFF;">{{openhouse}}</td>
+                    <td valign="middle" width="100%" align="left" style="font-family:Georgia, serif;font-size:17px;border:none;color:#FFFFFF;">{{openhouse}}</td>
                  </tr>
                 </table>
               </td>
@@ -77,89 +76,142 @@
 
   <script type="text/mustache-template" id="textlayout1" class="js-template-remove">
     <tr class="js-text" bgcolor="#F9F8F6">
-      <td valign="top">
+      <td valign="top" width="100%">
         <table width="100%" border="0" cellpadding="0" cellspacing="0">
-          {{#text2}}
-            <tr>
-              <td valign="middle" style="padding:20px 20px 0;" >
-                <table width="100%" border="0" cellpadding="0" cellspacing="0">
+          <tr>
+
+            <td valign="top" width="67%">
+              <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                {{#text2}}
                   <tr>
-                    <td width="340" valign="top">
+                    <td valign="middle" style="padding:20px 20px 0;" >
                       <table width="100%" border="0" cellpadding="0" cellspacing="0">
-                        <tr bgcolor="#796F6E" height="40">
-                          <td style="color: #fff; border-right: 1px solid #fff; text-align: center; font: normal 12px 'Open Sans', HelveticaNeue, Helvetica, Arial;" width="75">Rooms</td>
-                          <td style="color: #fff; border-right: 1px solid #fff; text-align: center; font: normal 12px 'Open Sans', HelveticaNeue, Helvetica, Arial;">{{bedroomText}}</td>
-                          <td style="color: #fff; border-right: 1px solid #fff; text-align: center; font: normal 12px 'Open Sans', HelveticaNeue, Helvetica, Arial;">{{bathText}}</td>
-                          <td style="color: #fff; border-right: 1px solid #fff;text-align: center; font: normal 12px 'Open Sans', HelveticaNeue, Helvetica, Arial;" width="100">Sq. Ft.</td>
-                        </tr>
-                        <tr bgcolor="#958A88" height="80" style="font-size:25px">
-                          <td style=" border-right: 1px solid #fff; font-family:Georgia, serif; color:#fff; padding: 10px; text-align:center;">{{totalRooms}}</td>
-                          <td style=" border-right: 1px solid #fff;font-family:Georgia, serif; color:#fff; padding: 10px; text-align:center;">{{bedroom}}</td>
-                          <td style=" border-right: 1px solid #fff;font-family:Georgia, serif; color:#fff; padding: 10px; text-align:center;">{{baths}}</td>
-                          <td style=" border-right: 1px solid #fff;font-family:Georgia, serif; color:#fff; padding: 10px; text-align:center;">{{surface}}</td>
-                        </tr>
-                      </table>
-                    </td>
-                    <td width="20"></td>
-                    <td width="190" valign="top" style="font-family:Georgia, serif;font-size:12px;">
-                      <table width="100%" border="0" cellpadding="10" cellspacing="0">
-                        <tr height="30" style="border-bottom: thin solid #fff;font-family:Georgia, serif;font-size:12px;">
-                          <td bgcolor="#796F6E" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left; border-bottom: 1px solid #fff; font-family: Georgia, serif; ">Price</td>
-                          <td bgcolor="#958A88" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left; border-bottom: 1px solid #fff; font-family: Georgia, serif;">{{price}}</td>
-                        </tr>
-                        {{#chargesText}}
-                        <tr height="30" style="border-bottom: thin solid #fff;font-family:Georgia, serif;font-size:12px;">
-                          <td bgcolor="#796F6E" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left;border-bottom: 1px solid #fff; font-family: Georgia, serif;">{{chargesText}}</td>
-                          <td bgcolor="#958A88" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left; border-bottom: 1px solid #fff; font-family: Georgia, serif;">{{cc}}</td>
-                        </tr>
-                        {{/chargesText}}
-                        <tr height="30" style="border-bottom: thin solid #fff;font-family:Georgia, serif;font-size:12px;">
-                          <td bgcolor="#796F6E" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left; border-bottom: 1px solid #fff; font-family: Georgia, serif;">R.E. Tax</td>
-                          <td bgcolor="#958A88" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left; border-bottom: 1px solid #fff; font-family: Georgia, serif;">{{tax}}</td>
-                        </tr>
-                        <tr height="30" style="border-bottom: thin solid #fff;font-family:Georgia, serif;font-size:12px;">
-                          <td bgcolor="#796F6E" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left; border-bottom: 1px solid #fff; font-family: Georgia, serif;">Type</td>
-                          <td bgcolor="#958A88" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left;  border-bottom: 1px solid #fff; font-family: Georgia, serif;">{{type}}</td>
-                        </tr>
-                        <tr height="30" style="border-bottom: thin solid #fff; font-family:Georgia, serif;font-size:12px;">
-                          <td bgcolor="#796F6E" style="padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left; border-bottom: 1px solid #fff; font-family: Georgia, serif;">Amenities</td>
-                          <td bgcolor="#958A88" style="padding-top: 2px; padding-bottom: 2px; padding-left: 5px;color: #fff; border-right: 1px solid #fff;text-align: left;  border-bottom: 1px solid #fff; font-family: Georgia, serif;">{{{amenities}}}</td>
+                        <tr>
+                          <td width="100%" valign="top">
+                            <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                              <tr bgcolor="#796F6E">
+                                <td style="padding:4px; color: #fff; border-right: 1px solid #fff; text-align: center; font: normal 12px 'Open Sans', HelveticaNeue, Helvetica, Arial;" width="75">Rooms</td>
+                                <td style="padding:4px; color: #fff; border-right: 1px solid #fff; text-align: center; font: normal 12px 'Open Sans', HelveticaNeue, Helvetica, Arial;">{{bedroomText}}</td>
+                                <td style="padding:4px; color: #fff; border-right: 1px solid #fff; text-align: center; font: normal 12px 'Open Sans', HelveticaNeue, Helvetica, Arial;">{{bathText}}</td>
+                                <td style="padding:4px; color: #fff; border-right: 1px solid #fff;text-align: center; font: normal 12px 'Open Sans', HelveticaNeue, Helvetica, Arial;" width="100">Sq. Ft.</td>
+                              </tr>
+                              <tr bgcolor="#958A88" style="font-size:25px">
+                                <td style=" border-right: 1px solid #fff; font-family:Georgia, serif; color:#fff; padding: 5px; text-align:center;">{{totalRooms}}</td>
+                                <td style=" border-right: 1px solid #fff;font-family:Georgia, serif; color:#fff; padding: 5px; text-align:center;">{{bedroom}}</td>
+                                <td style=" border-right: 1px solid #fff;font-family:Georgia, serif; color:#fff; padding: 5px; text-align:center;">{{baths}}</td>
+                                <td style=" border-right: 1px solid #fff;font-family:Georgia, serif; color:#fff; padding: 5px; text-align:center;">{{surface}}</td>
+                              </tr>
+                            </table>
+                          </td>
+                         
                         </tr>
                       </table>
                     </td>
                   </tr>
-                </table>
-              </td>
-            </tr>
-            {{/text2}}
-          {{#text3}}
-            <tr> 
-              <td style="vertical-align:top; padding: 10px 20px 0px 20px;font-family:Georgia, serif;">
-                <table width="100%" border="0" cellspacing="0" cellpadding="0" >  
+                {{/text2}}
+                {{#text3}}
                   <tr> 
-                    <td width="360"  valign="top"  style="text-align: left; color: #BEBCB3; font-weight:600; font-size: 26px; font-family:Georgia, serif;">{{AddrDisplay}}</td> 
-                    <td width="210" valign="top" style="color: #BEBCB3; font-size: 18px;">
-                      <table width="100%" border="0" cellpadding="10" cellspacing="0">
-                        <tr height="30" style="border-bottom: thin solid #fff;">
-                          <td style="font-size:14px;padding-left: 5px; border: 1px solid #796F6E;text-align: center;" class="js-property-seourl"><a href="{{SeoURL}}" target="_blank" style="color: #796F6E; text-decoration:none; font-family:Georgia, serif;">WEBSITE</a></td>
+                    <td style="vertical-align:top; padding: 10px 20px 0px 20px;font-family:Georgia, serif;">
+                      <table width="100%" border="0" cellspacing="0" cellpadding="0" >  
+                        <tr> 
+                          <td width="100%"  valign="top"  style="text-align: left; color: #BEBCB3; font-weight:600; font-size: 26px; font-family:Georgia, serif;">{{AddrDisplay}}</td> 
+                          
                         </tr>
-                        <tr height="5"></tr>
-                        <tr height="30" style="border-bottom: thin solid #fff;">
-                          <td style="font-size:14px;padding-left: 5px;color: #796F6E; border: 1px solid #796F6E;text-align: center;" class="js-property-floor"><a href="{{SeoURL}}" target="_blank" style="color: #796F6E; text-decoration:none; font-family:Georgia, serif;">FLOOR PLAN</a></td>
+                        <tr> 
+                          <td width="{{width}}" type="{{type}}" valign="top"  style="text-align: justify; color: #796F6E; font-size: 14px; font-family:Georgia, serif;">{{text}}</td> 
+                        </tr>
+                      </table>
+                    </td> 
+                  </tr>
+                {{/text3}}
+              </table>
+            </td>
+
+            <td valign="top" width="33%">
+              <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                {{#text2}}
+                  <tr>
+                    <td valign="middle" style="padding:20px 20px 0 0;" >
+                      <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                        <tr>
+                          
+                          <td width="100%" valign="top" style="font-family:Georgia, serif;font-size:12px;">
+                            <table width="100%" border="0" cellpadding="10" cellspacing="0">
+                              <tr style="border-bottom: thin solid #fff;font-family:Georgia, serif;font-size:11px;">
+                                <td bgcolor="#796F6E" style="padding:5px 0px 5px 5px;color: #fff; border-right: 1px solid #fff;text-align: left; border-bottom: 1px solid #fff; font-family: Georgia, serif;">Price</td>
+                                <td bgcolor="#958A88" style="padding:5px 0px 5px 5px;color: #fff; border-right: 1px solid #fff;text-align: left; border-bottom: 1px solid #fff; font-family: Georgia, serif;">{{price}}</td>
+                              </tr>
+                              {{#chargesText}}
+                              <tr style="border-bottom: thin solid #fff;font-family:Georgia, serif;font-size:12px;">
+                                <td bgcolor="#796F6E" style="padding:5px 0px 5px 5px; color: #fff; border-right: 1px solid #fff;text-align: left;border-bottom: 1px solid #fff; font-family: Georgia, serif;">{{chargesText}}</td>
+                                <td bgcolor="#958A88" style="padding:5px 0px 5px 5px; color: #fff; border-right: 1px solid #fff;text-align: left; border-bottom: 1px solid #fff; font-family: Georgia, serif;">{{cc}}</td>
+                              </tr>
+                              {{/chargesText}}
+                              <tr style="border-bottom: thin solid #fff;font-family:Georgia, serif;font-size:12px;">
+                                <td bgcolor="#796F6E" style="padding:5px 0px 5px 5px; color: #fff; border-right: 1px solid #fff;text-align: left; border-bottom: 1px solid #fff; font-family: Georgia, serif;">R.E. Tax</td>
+                                <td bgcolor="#958A88" style="padding:5px 0px 5px 5px; color: #fff; border-right: 1px solid #fff;text-align: left; border-bottom: 1px solid #fff; font-family: Georgia, serif;">{{tax}}</td>
+                              </tr>
+                              <tr style="border-bottom: thin solid #fff;font-family:Georgia, serif;font-size:12px;">
+                                <td bgcolor="#796F6E" style="padding:5px 0px 5px 5px; color: #fff; border-right: 1px solid #fff;text-align: left; border-bottom: 1px solid #fff; font-family: Georgia, serif;">Type</td>
+                                <td bgcolor="#958A88" style="padding:5px 0px 5px 5px;color: #fff; border-right: 1px solid #fff;text-align: left;  border-bottom: 1px solid #fff; font-family: Georgia, serif;">{{type}}</td>
+                              </tr>
+                              <tr style="border-bottom: thin solid #fff; font-family:Georgia, serif;font-size:12px;">
+                                <td bgcolor="#796F6E" style="padding:5px 0px 5px 5px; color: #fff; border-right: 1px solid #fff;text-align: left; border-bottom: 1px solid #fff; font-family: Georgia, serif;">Amenities</td>
+                                <td bgcolor="#958A88" style="padding:5px 0px 5px 5px; color: #fff; border-right: 1px solid #fff;text-align: left;  border-bottom: 1px solid #fff; font-family: Georgia, serif;">{{{amenities}}}</td>
+                              </tr>
+                            </table>
+                          </td>
                         </tr>
                       </table>
                     </td>
                   </tr>
+                {{/text2}}
+                {{#text3}}
                   <tr> 
-                    <td width="{{width}}" type="{{type}}" valign="top"  style="text-align: left; color: #796F6E; font-size: 14px; font-family:Georgia, serif;">{{text}}</td> 
+                    <td width="33%" valign="top" style="vertical-align:top; padding: 10px 20px 0px 0px;font-family:Georgia, serif;">
+                      <table width="100%" border="0" cellspacing="0" cellpadding="0" >  
+                        <tr> 
+                          <td valign="top" width="100%" style="color: #BEBCB3; font-size: 18px;">
+                            <table width="100%" border="0" cellpadding="10" cellspacing="0">
+                              <tr>
+                                <td width="100%" valign="top" style=" border: 1px solid #796F6E;">
+                                  <table width="100%" border="0" cellpadding="2" cellspacing="0">
+                                   <tr>
+                                     <td width="100%" valign="top" style=" text-decoration:none; padding: 5px;font-size:14px; border: 0;text-align: center;" ><a href="{{SeoURL}}" target="_blank" style="border: 0; color: #796F6E; text-decoration:none; font-family:Georgia, serif;">WEBSITE</a>
+                                     </td>
+                                   </tr>
+                                  </table>   
+                                </td>
+                              </tr>
+                              <tr>
+                                <td width="100%" valign="top" style="padding: 5px 0;">
+                                </td>
+                              </tr>  
+                              <tr>
+                                <td width="100%" valign="top" style="border: 1px solid #796F6E; ">
+                                  <table width="100%" border="0" cellpadding="20" cellspacing="0" >
+                                   <tr>
+                                     <td width="100%" valign="top" style="text-decoration:none;  padding: 5px;font-size:14px; border: 0;text-align: center;" ><a href="{{SeoURL}}" target="_blank" style="border: 0; color: #796F6E; text-decoration:none; font-family:Georgia, serif;">FLOOR PLAN</a>
+                                     </td>
+                                   </tr>
+                                  </table>   
+                                </td>
+                              </tr>
+                            </table>
+                          </td>
+                        </tr>
+                      </table>
+                    </td> 
                   </tr>
-                </table>
-              </td> 
-            </tr>
-          {{/text3}}
+                {{/text3}}
+              </table>
+            </td>
+
+          </tr>
         </table>
       </td>
-    </tr>
+    </tr>      
+
   </script>
 
   <script type="text/mustache-template" id="footerlayout1" class="js-template-remove">

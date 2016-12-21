@@ -6,7 +6,7 @@ var template = {
     "text": 0 
   },
   "imageasbackground": true,
-  "multipleagents": false,
+  "multipleagents": true,
   "pdfsettings": {
     "page-height" : "5.63in",
     "page-width" : "8.63in",
@@ -18,7 +18,21 @@ var template = {
       "header":false,
       "image":false,
       "text":false,
-      "agent": false,
+      "agent": {
+        "active":false,
+        "layout":{
+          "options":[
+            {"id":0, "active":true , "name":"one agent"},
+            {"id":1, "active":false, "name":"2 agents"}
+          ]
+        },
+        "content":{
+          "options":[
+            {"id":0, "active":true , "name":"Headshot"},
+            {"id":1, "active":false, "name":"Text-only"}
+          ]
+        }
+      },
       "footer":false,
       "theme": {
         "active":true,
@@ -46,7 +60,8 @@ var template = {
 
     //general parameters
     me.currentTemplateParams = {
-      'LogoURL': me.new_companyLogo(AD, me.template.logocolor),
+      'LogoURLWhite': me.new_companyLogo(AD, 'white'),
+      'LogoURLDark': me.new_companyLogo(AD, 'black'),
       'Listing': me.listingData,
       'agentData': me.agentData,
       'DefaultAgent': AD,
@@ -68,8 +83,8 @@ var template = {
       'type': "property-description"
     },{
       'id': 3,
-      'text': me.agentData.AgentAddressHTML,
-      'type': "multiple-rows"
+      'text': A1.AgentAddressHTML,
+      'type': "single-row"
     }];
 
     //load each section
@@ -87,7 +102,7 @@ var template = {
     var options = {
       'text0': me.textEditorCollection[0],
       'text1': me.textEditorCollection[1],
-      'logo': { 'url': p.LogoURL}
+      'logo': { 'url': p.LogoURLWhite}
     };
     me.renderSection(section, "#headerlayout1", options, "header");
   },
@@ -123,7 +138,8 @@ var template = {
           $.extend(agentData[id], {'ShowingAgent': false});
     };
 
-    if (action=="content") me.selectedAgentContent = layout;
+    if (action == "layout") me.selectedAgentLayout = layout;
+    if (action == "content") me.selectedAgentContent = layout;
 
     if (id != undefined){
       if (selectedAgentData != undefined) {
@@ -133,33 +149,48 @@ var template = {
       showingAgent();
     };
 
-    showTitle = true;
-
-    options = {
-      "agent": me.template.agentOptions(me, agentData[0], showTitle, 80, 102, 0) 
-    };
-    me.renderSection(section, "#agentlayout1", options, "agent");
+    var showImage = (parseInt(me.selectedAgentContent) == 0) ? true : false;
+    switch (parseInt(me.selectedAgentLayout)) {
+      case 0:
+        options = {
+          "agent": me.template.agentOptions(me, agentData[0], showImage, 80, 102, 0, "50%") 
+        };
+        me.renderSection(section, "#agentlayout1", options, "agent");
+        break;
+      case 1:
+        options = {
+          left: { 
+            "agent": me.template.agentOptions(me, agentData[0], showImage, 80, 102, 0, "50%") 
+          },
+          right: { 
+            "agent": me.template.agentOptions(me, agentData[1], showImage, 80, 102, 1, "50%") 
+          } 
+        }; 
+          me.renderSection(section, "#agentlayout2", options, "agent");
+        break;
+    }
     me.addAgentEditButtons();
   },
   customTextLayout : function(me){
     var p = me.currentTemplateParams;
   
     var options = {
-      "logo": { 'url': p.LogoURL },
+      "logo": { 'url': 'https://xcelerate-us.s3.amazonaws.com/logos/dark/deckerbullock-bluelogo.png' },
       "text3": me.textEditorCollection[3]
     };
     me.renderSection(true, "#customlayout1", options, "custom");
   },
-  agentOptions: function(me, agent, showTitle, imageWidth, imageHeight, id){
+  agentOptions: function(me, agent, showImage, imageWidth, imageHeight, id, containerWidth){
     modifier = function(agent){
       return (agent == false) ? false : {
         'id': id,
         'showingAgent': (agent.ShowingAgent == undefined) ? false : agent.ShowingAgent,
         'name' : agent.AgentName, 
         'phone': agent.AgentPhonePrimary.replace(/\+1/g,""), 
-        'title': showTitle ? agent.AgentTitle : false, 
+        'title': agent.AgentTitle, 
         'email': agent.AgentEmail, 
-        'image': (agent.AgentPhoto == undefined || agent.AgentPhoto == '') ? false : me.generateImage(imageWidth, imageHeight, agent.AgentPhoto, true, true)
+        'image': (agent.AgentPhoto == undefined || agent.AgentPhoto == '' || showImage == false) ? false : me.generateImage(imageWidth, imageHeight, agent.AgentPhoto, true, true),
+        'width': containerWidth
       }
     };
     return modifier(agent);

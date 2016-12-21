@@ -210,7 +210,7 @@
                         <div class="description">{{{description}}}</div>
                     </div>
                     <button type="button" class="btn btn-green js-preview" preview-image="{{img}}">Preview</button>
-                    <button type="button" class="btn btn-blue js-select" data-id="{{id}}">Select</button>
+                    <button type="button" class="btn btn-blue js-select" data-id="{{id}}" subject="{{title}}">Select</button>
                 </div>
             </div>
         </div>
@@ -232,7 +232,7 @@
                         <div class="theme-placeholder js-theme-image" style="background-image: url('/includes/images/templatescreen-sample.png');"></div>
                     {{/PreviewImageUrl}}
                     <button type="button" class="btn btn-green js-preview" data-id="{{IdEmailTemplate}}">Preview</button>
-                    <button type="button" class="btn btn-blue js-select" data-id="{{IdEmailTemplate}}">Select</button>
+                    <button type="button" class="btn btn-blue js-select" data-id="{{IdEmailTemplate}}" subject="{{{Subject}}}">Select</button>
                 </div>
             </div>
         </div>

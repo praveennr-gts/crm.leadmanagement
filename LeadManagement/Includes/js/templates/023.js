@@ -104,24 +104,36 @@ var template = {
      },{
       'id': 3,
       'height':'35px',
-      'text': "Optional text here. Please update or delete.<br/><br/>",
-      'type': "single-row"
+      'text': "Optional text here. Please update or delete.<br/><br/>  ",
+      'type': "property-description"
      },{
       'id': 4,
       'height':'35px',
-      'text': "Optional text here. Please update or delete.<br/><br/>",
-      'type': "single-row"
+      'text': "Optional text here. Please update or delete.<br/><br/>  ",
+      'type': "property-description"
      },{
       'id': 5,
       'height':'35px',
-      'text': "Optional text here. Please update or delete.<br/><br/>",
-      'type': "single-row"
+      'text': "Optional text here. Please update or delete.<br/><br/>  ",
+      'type': "property-description"
      },{
       'id': 6,
       'height':'35px',
-      'text': "Optional text here. Please update or delete.<br/><br/>",
+      'text': "Optional text here. Please update or delete.<br/><br/>  ",
+      'type': "property-description"
+     },{
+      'id': 7,
+      'height':'35px',
+      'width':914,
+      'text': me.buildString([me.listingData.Neighborhood, me.listingData.AddrCity, me.listingData.AddrStateAbbr]),
       'type': "single-row"
-     }];
+     },{
+      'id': 8,
+      'height':'35px',
+      'width':914,
+      'text':  me.listingData.Address,
+      'type': "single-row"
+     }]; 
     //load each section
     me.template.changeHeaderLayout("0", me, true); 
     me.template.changeAgentLayout("0", me, true, "layout"); 
@@ -242,8 +254,8 @@ var template = {
     var section = (add == true) ? true : me.modal.find(".js-image:visible");
         p = me.currentTemplateParams;
     var options = {
-       text1: { 'id': 1, 'text': me.buildString([p.Listing.Neighborhood, p.Listing.AddrCity, p.Listing.AddrStateAbbr]), 'width': 914},
-       text2: { 'id': 2, 'text': p.Listing.Address, 'width': 914},
+       text1: me.textEditorCollection[7],
+       text2: me.textEditorCollection[8]
     };
     me.renderSection(section, "#imagelayout1", options, "image");
   },
@@ -386,6 +398,7 @@ var template = {
           };
         });
         $(".js-edit-box").remove();
+        
         for ( i=0; i < x.length; i++) {
           color =  (i % 2 === 0)  ? '#796F6E' : '#958A88';
            //if(y[i].toLowerCase().trim() == "amenities") 
@@ -397,7 +410,7 @@ var template = {
     });
 
     $('.js-add-info').on('click', function () {
-      if ($(".js-editing-textarea input").length < 10){
+      if ($(".js-editing-textarea input").length < 8){
         $(".js-info-overlay").show();
       }
     });

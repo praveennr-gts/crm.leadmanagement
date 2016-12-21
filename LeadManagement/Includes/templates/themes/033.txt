@@ -1,0 +1,103 @@
+<html>
+   <head>
+      <meta charset="utf-8">
+      <title>033</title>
+      <link rel="stylesheet" type="text/css" href="../includes/templates/themes/style.css">
+   </head>
+   <body style="padding:0; margin:0;">
+      <div class="js-main">
+         <table align="center" width="600" cellpadding="0" cellspacing="0" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;background:#FFFDD0;">
+            <tr>
+               <td valign="top" width="600">
+                  <table bgcolor="#FFF" align="center" width="100%" border="0" cellpadding="0" cellspacing="0">
+                     <tr>
+                        <td width="100%" valign="top" style="padding:15px;">
+                           <table width="100%" border="0" cellpadding="0" cellspacing="0" >
+                              <tr class="js-image-section">
+                                 <td valign="top" width="100%" align="center" style="padding-top: 70px;">
+                                 	<div class="js-editable-section editable-section" type="image">
+									   <table border="0" cellpadding="0" cellspacing="0">
+									        <tr>
+										        <td class="js-image-section" valign="top">
+											        <a href="javascript:void(0);" target="_blank">
+		                                    			<img height="350" src="https://s3.amazonaws.com/gtsmedia/[ef37bdb4-5306-4ace-a9ac-ea2af98446d2]sushi.png"/>
+		                                    		</a>
+		                                    	</td>
+	                                        </tr>
+	                                    </table>
+	                                </div>      		
+                                 </td>
+                              </tr>
+                              <tr>
+                                 <td valign="top">
+                                    <table width="100%" border="0" cellpadding="0" cellspacing="0" style="color:#796F6E; font-size:14pt; font-family:FreigTexProBook; font-weight:normal; text-align: center; word-spacing: 5px; ">
+                                       <tr class="js-text-section">
+                                          <td valign="top" width="100%" align="center" style="padding-top:70px;">
+                                             <div class="js-editable-section editable-section" type="text" >
+                                                <table border="0" cellpadding="0" cellspacing="0">
+                                                   <tr>
+                                                      <td align="center" valign="top" style="font-size:14pt; font-weight:normal; color:#796F6E; font-family:FreigTexProBook; text-align: center;">
+                                                         PLEASE JOIN ME AND YOUR FELLOW NEIGHBORS FOR A
+                                                      </td>
+                                                   </tr>
+                                                </table>
+                                             </div>
+                                          </td>
+                                       </tr>
+                                       <tr class="js-text-section">
+                                          <td valign="top" width="100%" align="center" style="padding-top:45px;">
+                                             <div class="js-editable-section editable-section" type="text" >
+                                                <table border="0" cellpadding="0" cellspacing="0">
+                                                   <tr>
+                                                      <td align="center" valign="top" style="font-size:55pt; font-weight:900; color:#796F6E; font-family:FreigTexProBook; text-align: center;">
+                                                         sushi gathering
+                                                      </td>
+                                                   </tr>
+                                                </table>
+                                             </div>
+                                          </td>
+                                       </tr>
+                                       <tr class="js-text-section">
+                                          <td valign="top" width="100%" align="center" style="padding-top:45px;">
+                                             <div class="js-editable-section editable-section" type="text" >
+                                                <table border="0" cellpadding="0" cellspacing="0">
+                                                   <tr>
+                                                      <td align="center" valign="top" style="font-size:14pt; font-weight:normal; color:#796F6E; font-family:FreigTexProBook; text-align: center;">
+                                                         DAY, DATE FROM 5PM - 7PM | ADDRESS, APARTMENT ___
+                                                      </td>
+                                                   </tr>
+                                                </table>
+                                             </div>
+                                          </td>
+                                       </tr>
+                                       <tr class="js-text-section">
+                                          <td valign="top" width="100%" align="center" style="padding-top:45px;">
+                                             <div class="js-editable-section editable-section" type="text" >
+                                                <table border="0" cellpadding="0" cellspacing="0">
+                                                   <tr>
+                                                      <td align="center" valign="top" style="font-size:14pt; font-weight:normal; color:#796F6E; font-family:FreigTexProBook; text-align: center;">
+                                                         SPONSORED BY WARBURG REALTY AND BANK OF AMERICA.<br/>PLEASE RSVP TO EVENTS@WARBURGREALTY.COM BY ____.
+                                                      </td>
+                                                   </tr>
+                                                </table>
+                                             </div>
+                                          </td>
+                                       </tr>
+                                    </table>
+                                 </td>
+                              </tr>
+                              <tr>
+                                 <td valign="top" width="100%" align="center" style="padding-top:45px; padding-bottom:15px;">
+                                    <img height="100" src="https://xcelerate-us.s3.amazonaws.com/logos/custom/warburg/warburg-logo-gray.png"/>
+                                 </td>
+                              </tr>
+                           </table>
+                        </td>
+                     </tr>
+                  </table>
+               </td>
+            </tr>
+         </table>
+      </div>
+   </body>
+</html>
