@@ -856,6 +856,7 @@
                         return { label: a.AgentNameFirst + " " + a.AgentNameLast, value: a.AgentPhoto, id: a.IdAgent, lastname: a.AgentNameLast };
                     });
 
+                    source.unshift({ label: "ALL STAFF", value: "../Includes/Images/default-placeholder.png", id: "STAFF", lastname: "Staff" });
                     source.unshift({ label: "ALL AGENTS", value: "../Includes/Images/default-placeholder.png", id: "ALL", lastname: "Agents" });
                     $(".autocomplete-agent").val("ALL AGENTS");
                     api.setViewCache("IdAgents", "ALL");
@@ -871,7 +872,7 @@
                                         return null;
                                     }
                                 });
-                                response(data);
+                                        response(data);
                             },
                             minLength: 1,
                             select: function (e, ui) {
@@ -918,7 +919,7 @@
                         var messageVia = $(e.currentTarget).hasClass("sms") ? 20 :
                             ($(e.currentTarget).hasClass("email") ? 10 : 30);
                         var params = { "IdAgents": api.getViewCache("IdAgents"), "Body": modal.find("textarea").val(), "MessageVia": messageVia };
-
+                        console.log(params);
                         api.pushMessage(params, function (response) {
                             if (response.Status) {
                                 modal.find("textarea").val("");
