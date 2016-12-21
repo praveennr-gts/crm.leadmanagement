@@ -11,7 +11,7 @@ using Gabriels.CRM.LeadManagement;
 using System.Security.Cryptography;
 namespace LeadManagement
 {
-    public class SSO : BasePage
+    public class SSOAuth : BasePage
     {
         protected string ssoType;
         protected string ssoTypeDisplay;

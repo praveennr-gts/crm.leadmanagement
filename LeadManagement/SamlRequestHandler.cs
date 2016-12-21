@@ -33,6 +33,7 @@ namespace Gabriels.CRM.LeadManagement
         public void ProcessRequest(HttpContext context)
         {
            
+
             try
             {
                 switch (context.Request.HttpMethod)
@@ -54,6 +55,7 @@ namespace Gabriels.CRM.LeadManagement
                             Convert.FromBase64String(context.Request.Params["SAMLRequest"].ToString()));
 
                         ExceptionLogger.LogException(new CRMException(String.Format(" ASSERTION {0} -  RELAYSTATE {1}", SAMLRequestString, context.Request.Params["RelayState"].ToString())));
+                        string issuer = "";
                         try
                         {
                             SAMLXML.LoadXml(SAMLRequestString);
@@ -64,7 +66,7 @@ namespace Gabriels.CRM.LeadManagement
                                 context.Session["ConsumerServiceUrl"] = consumerurl;
                             }
 
-                            string issuer = GetIssuer(SAMLXML);
+                            issuer = GetIssuer(SAMLXML);
                             if (!String.IsNullOrEmpty(issuer))
                             {
                                 context.Session["Issuer"] = issuer;
@@ -80,11 +82,11 @@ namespace Gabriels.CRM.LeadManagement
                         }
                         catch (Exception ex)
                         {
-                            ExceptionLogger.LogException(new CRMException("Load assertion from docusign", ex));
+                            ExceptionLogger.LogException(new CRMException(String.Format("Load assertion from {0}", issuer), ex));
                         }
 
 
-                        // should we log assertions 
+                        //should we log assertions 
                         //AssertionType assertion = GetAssertionFromXMLDoc(SAMLXML);
 
                         // At this point any specific work that needs to be done to establish user context with

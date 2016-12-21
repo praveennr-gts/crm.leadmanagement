@@ -12,7 +12,7 @@ using System.Web.UI.HtmlControls;
 
 namespace LeadManagement
 {
-    public class Docusign : BasePage
+    public class SSOSaml : BasePage
     {
         protected global::System.Web.UI.HtmlControls.HtmlForm IdPFormRedirect;
         protected global::System.Web.UI.HtmlControls.HtmlInputText SAMLResponse;
@@ -21,8 +21,7 @@ namespace LeadManagement
         protected void Page_Load(object sender, EventArgs e)
         {
 
-            if (Session["SAMLRequest"] == null ||
-                Session["RelayState"] == null ||
+            if (Session["RelayState"] == null ||
                 Session["ConsumerServiceUrl"] == null ||
                 Session["Issuer"] == null)
             {
@@ -65,11 +64,10 @@ namespace LeadManagement
                     string consumerUrl = Session["ConsumerServiceUrl"].ToString();
                     string audience = Session["Issuer"].ToString();
                     string assertionIssuer = "";
-                    if (curLoginUser.Website.IdWebsite == 533)
-                    {
+                    if (curLoginUser.Website.IdWebsite == 533){
                         assertionIssuer = "http://dashboard2.warburgrealty.com/SSO";
-                    }else if(curLoginUser.Website.IdWebsite == 452)
-                    {
+
+                    }else if(curLoginUser.Website.IdWebsite == 452){
                         assertionIssuer = "http://crm-management-local.gabriels.net/SSO";
                     }
                     
