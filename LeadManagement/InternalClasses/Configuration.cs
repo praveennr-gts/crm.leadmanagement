@@ -65,8 +65,7 @@ namespace Gabriels.CRM.LeadManagement
                     enableAdminV4SSO=false,
                     enableSendEmailUsingTemplateStudio = false,
                     enableRSVP = false,
-                    enableAgentContactGroup = false
-                   
+                    enableAgentContactGroup = false                   
                 };
         #endregion
 

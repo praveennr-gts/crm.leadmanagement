@@ -263,6 +263,16 @@
     <Content Include="Includes\images\themes\027.jpg" />
     <Content Include="Includes\images\themes\028.jpg" />
     <Content Include="Includes\images\themes\029.jpg" />
+    <Content Include="Includes\images\themes\032.jpg" />
+    <Content Include="Includes\images\themes\033.jpg" />
+    <Content Include="Includes\images\themes\034.jpg" />
+    <Content Include="Includes\images\themes\035.jpg" />
+    <Content Include="Includes\images\themes\037.jpg" />
+    <Content Include="Includes\images\themes\038.jpg" />
+    <Content Include="Includes\images\themes\039.jpg" />
+    <Content Include="Includes\images\themes\040.jpg" />
+    <Content Include="Includes\images\themes\041.jpg" />
+    <Content Include="Includes\images\themes\042.jpg" />
     <Content Include="Includes\images\throbber.gif" />
     <Content Include="Includes\images\xcellerate.png" />
     <Content Include="Includes\index.html" />
@@ -641,6 +651,7 @@
     <Content Include="Includes\js\libs\require.js" />
     <Content Include="Includes\js\libs\search-listings.js" />
     <Content Include="Includes\js\libs\star-rating.min.js" />
+    <Content Include="Includes\js\libs\template-studio.js" />
     <Content Include="Includes\js\libs\zabuto_calendar.min.js" />
     <Content Include="Includes\js\modals\calendar-manager.js" />
     <Content Include="Includes\js\modals\chartwidget-manager.js" />
@@ -676,6 +687,9 @@
     <Content Include="Includes\js\templates\028.js" />
     <Content Include="Includes\js\templates\029.js" />
     <Content Include="Includes\js\templates\032.js" />
+    <Content Include="Includes\js\templates\039.js" />
+    <Content Include="Includes\js\templates\040.js" />
+    <Content Include="Includes\js\templates\041.js" />
     <Content Include="Includes\js\templates\231.js" />
     <Content Include="Includes\js\templates\232.js" />
     <Content Include="Includes\js\templates\233.js" />
@@ -699,6 +713,9 @@
     <Content Include="Includes\js\templates\components\028.txt" />
     <Content Include="Includes\js\templates\components\029.txt" />
     <Content Include="Includes\js\templates\components\032.txt" />
+    <Content Include="Includes\js\templates\components\039.txt" />
+    <Content Include="Includes\js\templates\components\040.txt" />
+    <Content Include="Includes\js\templates\components\041.txt" />
     <Content Include="Includes\js\templates\components\201.txt" />
     <Content Include="Includes\js\templates\components\202.txt" />
     <Content Include="Includes\js\templates\components\203.txt" />
@@ -1133,6 +1150,16 @@
     <Content Include="Includes\templates\themes\027.txt" />
     <Content Include="Includes\templates\themes\028.txt" />
     <Content Include="Includes\templates\themes\029.txt" />
+    <Content Include="Includes\templates\themes\032.txt" />
+    <Content Include="Includes\templates\themes\033.txt" />
+    <Content Include="Includes\templates\themes\034.txt" />
+    <Content Include="Includes\templates\themes\035.txt" />
+    <Content Include="Includes\templates\themes\037.txt" />
+    <Content Include="Includes\templates\themes\038.txt" />
+    <Content Include="Includes\templates\themes\039.txt" />
+    <Content Include="Includes\templates\themes\040.txt" />
+    <Content Include="Includes\templates\themes\041.txt" />
+    <Content Include="Includes\templates\themes\042.txt" />
     <Content Include="Includes\templates\themes\components\js\section-006.js">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
@@ -1142,6 +1169,12 @@
     </Content>
     <Content Include="Includes\templates\themes\components\js\section-016.js" />
     <Content Include="Includes\templates\themes\components\js\section-017.js" />
+    <Content Include="Includes\templates\themes\components\js\section-035.js" />
+    <Content Include="Includes\templates\themes\components\js\section-037.js" />
+    <Content Include="Includes\templates\themes\components\js\section-038.js" />
+    <Content Include="Includes\templates\themes\components\js\section-039.js" />
+    <Content Include="Includes\templates\themes\components\js\section-040.js" />
+    <Content Include="Includes\templates\themes\components\js\section-041.js" />
     <Content Include="Includes\templates\themes\components\sections-003.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
@@ -1161,6 +1194,14 @@
     <Content Include="Includes\templates\themes\components\sections-023.txt" />
     <Content Include="Includes\templates\themes\components\sections-026.txt" />
     <Content Include="Includes\templates\themes\components\sections-029.txt" />
+    <Content Include="Includes\templates\themes\components\sections-032.txt" />
+    <Content Include="Includes\templates\themes\components\sections-034.txt" />
+    <Content Include="Includes\templates\themes\components\sections-035.txt" />
+    <Content Include="Includes\templates\themes\components\sections-037.txt" />
+    <Content Include="Includes\templates\themes\components\sections-038.txt" />
+    <Content Include="Includes\templates\themes\components\sections-039.txt" />
+    <Content Include="Includes\templates\themes\components\sections-040.txt" />
+    <Content Include="Includes\templates\themes\components\sections-041.txt" />
     <Content Include="Includes\templates\themes\components\sections-common.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>

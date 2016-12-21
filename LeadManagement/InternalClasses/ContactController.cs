@@ -55,7 +55,7 @@ namespace Gabriels.CRM.LeadManagement
             
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@EnableAgentContactGroup", EnableAgentContactGroup),
+                                                new SqlParameter("@EnableAgentContactGroup", EnableAgentContactGroup ? "Y" : "N"),
                                                 new SqlParameter("@IdAgent", String.IsNullOrEmpty(IdAgent)?null:IdAgent),
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                 new SqlParameter("@IdAccount", IdAccount),
@@ -80,8 +80,8 @@ namespace Gabriels.CRM.LeadManagement
 
             }
             return new ProcessActionResult { Data = contacts, Status = false, Message = "" };
-
         }
+
         public static List<ContactGroup> GetContactGroups(UserType UserType, string IdUser, int IdAccount, int IdAccountGroup)
         {
             List<ContactGroup> contactsGroups = new List<ContactGroup>();
