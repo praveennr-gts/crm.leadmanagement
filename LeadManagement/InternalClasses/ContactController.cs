@@ -559,5 +559,27 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
+        internal static bool RemoveContactsTag(string IdAgent, int IdAccount, int IdAccountGroup, string Tag)
+        {
+
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAgent", IdAgent),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@IdAccount", IdAccount),
+                                                new SqlParameter("@Tag", Tag)
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_Remove_ContactTag", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("RemoveContactsTag agent [{0}] - tag {1}", IdAgent, Tag), ex));
+            }
+            return false;
+        }
     }
 }

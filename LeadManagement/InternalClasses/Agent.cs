@@ -64,7 +64,10 @@ namespace Gabriels.CRM.LeadManagement
         {
             return NotificationController.GetLeadRoutingList(IdAccountGroup, IdAccount, this.IdUser);
         }
-
+        public override bool RemoveContactsTag(string Tag)
+        {
+            return ContactController.RemoveContactsTag(this.IdUser, IdAccount, IdAccountGroup, Tag);
+        }
         protected override List<AgentInfo> GetAgents()
         {
             //List<AgentInfo> _agents = new List<AgentInfo>();

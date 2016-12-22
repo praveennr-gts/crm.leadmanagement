@@ -394,7 +394,7 @@ define(['config'], function (config) {
     };
     api.removeTag = function (formData, callback) {
         var params = $.extend({}, formData);
-        apiRequest("/ajax/contacts.aspx", "RemoveTagFromAllContacts", params, callback);
+        apiRequest("/ajax/contacts.aspx", "RemoveContactsTag", params, callback);
     }
     api.getTags = function (callback) {
         if (api.getViewCache("tags")) {

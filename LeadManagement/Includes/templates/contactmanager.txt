@@ -73,12 +73,12 @@
                 </div>
                 {{/showEditGroupButton}} 
                 {{#showEditTagButton}}
-                <!--div class="col-sm-3 action-nav-button">
+                <div class="col-sm-3 action-nav-button">
                     <a href="javascript:void(0);" id="removeTag">
                         <span>Remove Tag</span>
                     </a>
                     <span class="triangle-button red"><i class="icon-tag"></i></span>
-                </div-->
+                </div>
                 {{/showEditTagButton}}
                                                                                                                                                                                                                                                                                                                                                                      
                 {{/isMobile}}

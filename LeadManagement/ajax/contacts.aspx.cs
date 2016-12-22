@@ -89,12 +89,27 @@ namespace LeadManagement.Includes.ajax{
                         }
 
                         bool status = curLoginUser.TagContacts(idcontacts, tag);
-
                         actionResult = new ProcessActionResult { Status = status, Data = new { Tag = tag } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
                 #endregion
+                #region RemoveContactsTag
+                case PageAction.RemoveContactsTag:
+                    {
+                        string tag = ActionParameters.GetString("tag");
+
+                        if (String.IsNullOrEmpty(tag))
+                        {
+                            HandleError((int)HttpStatusCode.InternalServerError, "Bad Parameters");
+                        }
+                      
+                        bool tagremoved = curLoginUser.RemoveContactsTag(tag);
+                        actionResult = new ProcessActionResult { Status = tagremoved };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                 #endregion                    
                 #region Detail
                 case PageAction.Detail:
                         {

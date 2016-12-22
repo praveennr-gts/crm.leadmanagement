@@ -32,10 +32,13 @@ namespace Gabriels.CRM.LeadManagement
 
         public void ProcessRequest(HttpContext context)
         {
-           
-
             try
             {
+                //IDP-initiated SSO process
+
+                //SP-initiated sso process - docusign sends the assertion for processing, the assertion is processed and we redirect process to our sso/saml.aspx page
+                //to build saml response
+
                 switch (context.Request.HttpMethod)
                 {
                     case "POST":

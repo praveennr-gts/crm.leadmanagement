@@ -57,26 +57,8 @@
             this.initGroups();
 
             var contactProperties = [];
-
-            var onTagChange = function (tag) {
-                
-                window.location.hash = tag;
-                $("#tableTagFilter").find("input").select2("data", { id: tag, text: tag });
-
-                if (tag === "") {
-                    history.pushState('', document.title, window.location.pathname);
-                    $("#tableTagFilter").find("input").select2("val", []);
-                }
-                console.log(tag);
-                if (tag) {
-                    oTable.column(7).search("," + tag + ",").draw();
-                }
-                else {
-                    oTable.column(7).search("").draw();
-                }                   
-                
-
-            };
+            var onTagChange = $.proxy(this.onTagChange, this);
+           
             var fullyLoaded = false;
             var typingFlag = false;
             var oTable = this.$("#myContacts table").DataTable({
@@ -337,6 +319,8 @@
             });
 
 
+
+
         },
 
         renderMobile: function (options) {
@@ -417,11 +401,28 @@
             });
 
         },
+        onTagChange : function (tag) {
+            var oTable = this.$("#myContacts table").DataTable();
+            window.location.hash = tag;
+            $("#tableTagFilter").find("input").select2("data", { id: tag, text: tag });
 
+            if (tag === "") {
+                history.pushState('', document.title, window.location.pathname);
+                $("#tableTagFilter").find("input").select2("val", []);
+            }
+               
+            if (tag) {
+                    
+                oTable.column(7).search("," + tag + ",").draw();
+            }
+            else {
+                oTable.column(7).search("").draw();
+            }
+        },
         removeTags: function () {
+            var onTagChange = $.proxy(this.onTagChange, this);
             var deleted = false;
             var oTable = this.$("#myContacts table").DataTable();
-
             var reloadTable = function () {
                 if (deleted) {
                     oTable.ajax.reload();
@@ -441,16 +442,19 @@
                     if (response.Status) {
                         deleted = true;
                         modal.find(".dataTable tbody > tr[data-tag='" + tag + "']").remove();
+
                     }
                 });
             });
 
-            $("body").on("click.refreshTable", "#closeRemoveGroup", function () {
+            $("body").off("click.refreshTable").on("click.refreshTable", "#closeRemoveGroup", function () {
                 reloadTable();
+                onTagChange('');
             });
 
-            $("body").on("hide.bs.modal", ".modal[data-title='Remove Tags']", function () {
+            $("body").off("hide.bs.modal").on("hide.bs.modal", ".modal[data-title='Remove Tags']", function () {
                 reloadTable();
+                onTagChange('');
             });
         },
         contactsToCSV: function () {
@@ -1057,11 +1061,11 @@
                     });
                 });
 
-                $("body").on("click.refreshTable", "#closeGroup", function () {
+                $("body").off("click.refreshTable").on("click.refreshTable", "#closeGroup", function () {
                     reloadTable();
                 });
 
-                $("body").on("hide.bs.modal", ".modal[data-title='Edit Groups']", function () {
+                $("body").off("hide.bs.modal").on("hide.bs.modal", ".modal[data-title='Edit Groups']", function () {
                     reloadTable();
                 });
             }

@@ -312,7 +312,7 @@
         GetTestimonial,
         ResendTestimonial,
         TagContacts,
-        RemoveTagFromAllContacts
+        RemoveContactsTag
     }
 
     public enum ListingFilterType

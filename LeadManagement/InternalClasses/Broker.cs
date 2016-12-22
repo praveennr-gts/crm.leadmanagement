@@ -106,6 +106,10 @@ namespace Gabriels.CRM.LeadManagement
             }
             return lead;
         }
+        public override bool RemoveContactsTag(string Tag)
+        {
+            return false;
+        }
         protected override List<AgentInfo> GetAgents()
         {
             return GetDBAgents();

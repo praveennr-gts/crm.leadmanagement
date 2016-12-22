@@ -330,8 +330,12 @@ namespace Gabriels.CRM.LeadManagement
         {
             throw new NotImplementedException();
         }
+        
+        public  virtual bool RemoveContactsTag(string Tag)
+        {
+            throw new NotImplementedException();            
+        }
 
-       
         protected virtual List<AgentInfo> GetBrokerAgents()
         {
             throw new NotImplementedException();
@@ -499,6 +503,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ContactController.TagContacts(this.Token, IdContacts, Tag);
         }
+
         public Dictionary<string, object> GetContactContext(string IdContact)
         {
             return ContactController.GetContactContext(this.UserType == UserType.Agent ? IdUser : null, IdAccount, IdAccountGroup, IdContact);
