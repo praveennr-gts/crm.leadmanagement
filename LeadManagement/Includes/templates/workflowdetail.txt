@@ -45,6 +45,12 @@
         <div id="toolBar" class="col-md-12 action-nav-normal action-nav-line">
             <div class="row action-nav-row">
                 <div class="col-sm-2 action-nav-button">
+                    <a href="javascript:void(0);" id="btnEditWorkflow">
+                        <span>Edit Workflow</span>
+                    </a>
+                    <span class="triangle-button green"><i class="icon-edit"></i></span>
+                </div>
+                <div class="col-sm-2 action-nav-button">
                     <a href="javascript:void(0);" id="btnAddTask">                      
                         <span>Add Task</span>
                     </a>
@@ -61,6 +67,10 @@
     </div>
 </div>
 <div class="container">
+    <div class="box">
+        <div id="workflowDetails">      
+        </div>
+    </div>
     <div class="box">
         <div class="box-header">
             <span class="title">Workflow Tasks</span>
@@ -154,8 +164,32 @@
             </div>
         {{/dripEmailDetails}}
     </script>
-<%={{ }}=%>
 
+    <script type="text/mustache-template" id="tpl_workflowDetails">
+        <div class="box-header">
+            <span class="title">Workflow Details</span>
+        </div>
+        <div class="box-content">
+            <table cellpadding="0" cellspacing="0" border="0" class="dataTable">
+                <tbody>
+                    <tr>
+                        <td class="blue"><div>Name</div></td>
+                        <td><div>{{Name}}</div></td>
+                        <td class="blue"><div>Description</div></td>
+                        <td><div>{{Description}}</div></td>
+                    </tr>
+                    <tr>
+                        <td class="blue"><div>Duration</div></td>
+                        <td><div>{{Duration}} days</div></td>
+                        <td class="blue"><div>Status</div></td>
+                        <td><div>{{#Active}}Active{{/Active}}{{^Active}}Inactive{{/Active}}</div></td>
+                    </tr>
+                  
+                </tbody>
+            </table>
+        </div>
+    </script>
+<%={{ }}=%>
 
 
 

@@ -161,7 +161,9 @@
                         var params = $.extend({}, formData);
                         api.createDripMarketingWorkflow(params, function (response) {
                             if (response.Status) {
-                                $("#myWorkflows table").DataTable().ajax.reload();
+                                setTimeout(function () {
+                                    UIManager.navigateTo("WorkflowDetail", { id: response.Data.id });
+                                }, 500);
                             }
                             modalComplete(response);
                         });
