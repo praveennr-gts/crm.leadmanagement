@@ -317,10 +317,16 @@
         }, modalOptions);
 
         console.log(modalOptions);
+        console.log(api.getUserType() == "Broker");
 
         var loadModal = function () {
             var modal = UIManager.loadModal('modal-add-event',
-                { "isMobile": config.isMobile, "ListingTitle": modalOptions.ListingTitle, IdListing: modalOptions.IdListing },
+                {
+                    "isMobile": config.isMobile,
+                    "ListingTitle": modalOptions.ListingTitle,
+                    IdListing: modalOptions.IdListing,
+                    isAdmin: (api.getUserType() == "Broker")
+                },
                 modalOptions,
                 modalCallback, true);
 

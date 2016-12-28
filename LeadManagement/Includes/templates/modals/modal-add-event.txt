@@ -235,6 +235,7 @@
                            </div>
                        </div>
                        {{/ListingTitle}}
+                       {{#isAdmin}}
                        <div class="col-lg-6">
                            <div class="form-group">
                                <label>Privacy:</label>
@@ -248,6 +249,10 @@
                                </div>
                            </div>
                        </div>
+                       {{/isAdmin}}
+                       {{^isAdmin}}
+                       <input type="hidden" name="isPrivate" value="Y">
+                       {{/isAdmin}}
                    </div>
                </form>
             </div>
