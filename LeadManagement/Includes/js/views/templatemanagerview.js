@@ -89,15 +89,15 @@
                         "referer": api.getViewCache("referer")
                     };
 
-                    templateStudio.getThemes(api.getViewCache("IdWebsite"), 'company', function(themes){
-                        $(".js-themes-placeholder").replaceWith(Mustache.render($('.js-theme-thumbnail').html(), { "themes": themes }));
-                        api.setViewCache("themes", themes);
-                    });
-
                     el.html(UIManager.getTemplate({
                         "template": "templatemanager",
                         "data": data
                     }));
+
+                    templateStudio.getThemes(api.getViewCache("IdWebsite"), 'company', function(themes){
+                        $(".js-themes-placeholder").replaceWith(Mustache.render($('.js-theme-thumbnail').html(), { "themes": themes }));
+                        api.setViewCache("themes", themes);
+                    });                   
 
                     if (api.getViewCache("idEmailTemplateType") > 20){
                         $(".js-filter-group").hide();
