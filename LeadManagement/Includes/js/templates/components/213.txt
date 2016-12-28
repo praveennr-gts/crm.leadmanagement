@@ -277,40 +277,40 @@
           <table border="0" cellpadding="0" cellspacing="0">
             <tr>
               <td valign="top" style="padding:10px 0px;">
-                <table border="0" cellspacing="0" cellspacing="0" width="700px"> 
+                <table border="0" cellspacing="0" cellspacing="0" width="700"> 
                   <tr>
-                        <td valign="top" width="50%">
+                        <td align="left" valign="top" width="50%">
                     {{#Agent1}}
-                          <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                          <table align="left" border="0" cellspacing="0" cellspacing="0" width="100%">
                             <tr>
                                 {{#AgentPhoto}}
-                              <td height="120" width="100" align="left" valign="bottom">
-                                <img width="100" height="120" src="{{{AgentPhoto}}}"></img>
+                              <td  width="80" height="102" align="left" valign="bottom">
+                                <img  width="80" height="102" src="{{{AgentPhoto}}}"></img>
                               </td>
                               {{/AgentPhoto}}
                               <td align="left" valign="bottom" style="padding-left:15px">
-                                <div style="word-break: break-all; color:#002B5E; font-size: 18px; font-family: Verdana, Geneva, sans-serif;">1{{{AgentName}}}</div>
+                                <div style="word-break: break-all; color:#002B5E; font-size: 18px; font-family: Verdana, Geneva, sans-serif;">{{{AgentName}}}</div>
                                 <div style="word-break: break-all; color:#002B5E; font-size: 16px; font-family: Verdana, Geneva, sans-serif;">{{{AgentPhonePrimary}}}</div>
                                 {{#AgentTitle}}<div style="word-break: break-all; color:#002B5E; font-size: 13px; font-family: Verdana, Geneva, sans-serif;">{{{AgentTitle}}}</div>{{/AgentTitle}}
-                                <div style="word-break: break-all; color: #333; font-size: 13px; font-family: Verdana, Geneva, sans-serif;">email:{{{AgentEmail}}}</div>
+                                <div style="word-break: break-all; color: #333; font-size: 13px; font-family: Verdana, Geneva, sans-serif;"><a href="mailto:{{AgentEmail}}">{{{AgentEmail}}}</a></div>
                               </td>
                            </tr>
                           </table>
                     {{/Agent1}}
                         </td>
-                        <td valign="top" width="50%">
+                        <td align="right" valign="top" width="50%">
                     {{#Agent2}}
-                          <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                          <table align="right" border="0" cellspacing="0" cellspacing="0" width="100%">
                             <tr>
                               <td align="right" valign="bottom">
                                 <div style="word-break: break-all; color:#002B5E; font-size: 18px; font-family: Verdana, Geneva, sans-serif;">{{{AgentName}}}</div>
                                 <div style="word-break: break-all; color:#002B5E; font-size: 16px; font-family: Verdana, Geneva, sans-serif;">{{{AgentPhonePrimary}}}</div>
                                 {{#AgentTitle}}<div style="word-break: break-all; color:#002B5E; font-size: 13px; font-family: Verdana, Geneva, sans-serif;">{{{AgentTitle}}}</div>{{/AgentTitle}}
-                                <div style="word-break: break-all; color: #333; font-size: 13px; font-family: Verdana, Geneva, sans-serif;">email:{{{AgentEmail}}}</div>
+                                <div style="word-break: break-all; color: #333; font-size: 13px; font-family: Verdana, Geneva, sans-serif;"><a href="mailto:{{AgentEmail}}">{{{AgentEmail}}}</a></div>
                               </td>
                               {{#AgentPhoto}}
-                              <td height="120" width="100" align="right" valign="bottom" style="padding-left:20px">
-                                <img width="100" height="120" src="{{{AgentPhoto}}}"></img>
+                              <td  width="80" height="102" align="right" valign="bottom" style="padding-left:20px">
+                                <img  width="80" height="102" src="{{{AgentPhoto}}}"></img>
                               </td>
                               {{/AgentPhoto}}
                             </tr>

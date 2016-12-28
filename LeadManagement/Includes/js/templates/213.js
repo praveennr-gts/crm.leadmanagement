@@ -336,7 +336,7 @@ var template = {                   //Listing announcement
                'AgentWebsite': A.AgentUrl,
                'AgentAddressHTML': A.AgentAddressHTML,
                'AdvertiserName':A.AdvertiserName,
-               'AgentPhoto': image ? me.generateImage(100, 140, A.AgentPhoto, true) : false
+               'AgentPhoto': image ? me.generateImage(80, 102, A.AgentPhoto, true) : false
          }
        }
        return {
@@ -429,7 +429,7 @@ var template = {                   //Listing announcement
               '<td width="100%">'+
                 '<table border="0" cellpadding="0" cellspacing="0">'+
                   '<tr>'+ 
-                    '<td width="100%" valign="top" style="padding:15px 0px; line-height: 16px; font-size: 14px; font-family: Verdana, Geneva, sans-serif; color: rgb(0, 43, 94); text-align:left;">' + 
+                    '<td width="100%" valign="top" style=" padding:15px 0px; line-height: 16px; font-size: 14px; font-family: Verdana, Geneva, sans-serif; color: rgb(0, 43, 94); text-align:justify;">' + 
                       '<div data-id="2" type="property-description" words="1000" wpl="20" class="js-new-edit"></div>' + 
                     '</td>'+
                   '</tr>' + 
