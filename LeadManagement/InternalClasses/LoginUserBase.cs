@@ -871,9 +871,9 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ListingController.GetInstructions(IdListing);
         }
-        public int AddMassEmailCampaign(string CampaignName, string PreviewEmailHTML = null, string PreviewEmailSubject = null)
+        public int AddMassEmailCampaign(string CampaignName, int IdEmailTemplate, string PreviewEmailHTML = null, string PreviewEmailSubject = null)
         {
-            return CampaignController.AddMassEmailCampaign(IdAccount, IdAccountGroup, CampaignName, PreviewEmailHTML, PreviewEmailSubject, IdUser);
+            return CampaignController.AddMassEmailCampaign(IdAccount, IdAccountGroup, IdEmailTemplate, CampaignName, PreviewEmailHTML, PreviewEmailSubject, IdUser);
         }
         public List<WidgetConfig> GetWidgetsConfigurations()
         {

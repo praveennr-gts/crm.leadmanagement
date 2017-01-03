@@ -837,9 +837,10 @@ namespace Gabriels.CRM.LeadManagement
 
             return userGroups;
         }
-        public static int AddMassEmailCampaign(int IdAccount, int IdAccountGroup, string CampaignName, string PreviewEmailHTML, string PreviewEmailSubject,  string IdUser)
+        public static int AddMassEmailCampaign(int IdAccount, int IdAccountGroup, int IdEmailTemplate, string CampaignName, string PreviewEmailHTML, string PreviewEmailSubject,  string IdUser)
         {
-            SqlParameter[] parameters = new SqlParameter[]
+
+            List<SqlParameter> parameters = new List<SqlParameter>
                                             {
                                                 new SqlParameter("@Name", CampaignName ),
                                                 new SqlParameter("@CreatedBy", IdUser ),
@@ -847,10 +848,14 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup ),
                                                 new SqlParameter("@PreviewEmailSubject", PreviewEmailSubject )
                                             };
+            if (IdEmailTemplate > 0)
+            {
+                parameters.Add(new SqlParameter("@IdEmailTemplate", IdEmailTemplate));
+            } 
             try
             {
                 string parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : null)).ToArray());
-                DataSet newCampaign = DbHelperSQL.RunProcedure("usp_CRM_CreateCampaign_MassEmail", parameters, "MassEmailCampaign");
+                DataSet newCampaign = DbHelperSQL.RunProcedure("usp_CRM_CreateCampaign_MassEmail", parameters.ToArray(), "MassEmailCampaign");
                 if (newCampaign != null)
                 {
                     DataRow row = newCampaign.Tables[0].Rows[0];

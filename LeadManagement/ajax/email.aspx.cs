@@ -34,6 +34,7 @@ namespace LeadManagement.Includes.ajax
                            
                            PushDripCampaignQueue(
                                 Convert.ToString(lead.IdContact),
+                                30,
                                 "",
                                 "",
                                 "",
@@ -99,10 +100,11 @@ namespace LeadManagement.Includes.ajax
                         string cc = ActionParameters.GetString("DefaultCC");
                         string bcc = ActionParameters.GetString("DefaultBCC");
                         string from = "";
-
+                        int idtemplate = -1;
                         if (ActionParameters.Exists("idtemplate"))
                         {
-                            Template dbtemplate = curLoginUser.GetTemplate(ActionParameters.GetInt("idtemplate"));
+                            idtemplate = ActionParameters.GetInt("idtemplate");
+                               Template dbtemplate = curLoginUser.GetTemplate(ActionParameters.GetInt("idtemplate"));
                            
                             if (dbtemplate != null)
                             {
@@ -125,13 +127,13 @@ namespace LeadManagement.Includes.ajax
                             !String.IsNullOrEmpty(ActionParameters.GetString("campaignname")))
                         {
                             campaignId =
-                            curLoginUser.AddMassEmailCampaign(ActionParameters.GetString("campaignname"), bodyNoContactRender, subject);
+                            curLoginUser.AddMassEmailCampaign(ActionParameters.GetString("campaignname"), idtemplate, bodyNoContactRender, subject);
                         }
                         else if(numberofrecipients > 5 && curLoginUser.Configuration.GetBool("enableMassEmailAudit"))
                         {
                             string campaignName = "[" + subject + "]" + DateTime.Now.ToShortDateString();
                             campaignId =
-                            curLoginUser.AddMassEmailCampaign(campaignName, bodyNoContactRender, subject);
+                            curLoginUser.AddMassEmailCampaign(campaignName, idtemplate, bodyNoContactRender, subject);
                         }
                     string auth_token = curLoginUser.Token;
 
@@ -150,6 +152,7 @@ namespace LeadManagement.Includes.ajax
                     }
                     PushDripCampaignQueue(
                                ActionParameters.GetString("idcontacts", ""),
+                               idtemplate,
                                 ActionParameters.GetString("idstatusgroups", ""),
                                 ActionParameters.GetString("idgroups", ""),
                                 ActionParameters.GetString("idtaggroups", ""),
@@ -208,6 +211,7 @@ namespace LeadManagement.Includes.ajax
                     Template surveyTemplate = curLoginUser.GetTemplate(188); //SPECIAL 
                     Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
                     PushDripCampaignQueue(ActionParameters.GetString("IdContact"),
+                                            188,
                                             "",
                                             "",
                                             "",
@@ -247,6 +251,7 @@ namespace LeadManagement.Includes.ajax
             
         }
         private void PushDripCampaignQueue( string IdContacts,
+                                            int IdEmailTemplate, 
                                             string IdStatusGroups,
                                             string IdContactGroups,
                                             string IdTagGroups,
@@ -303,6 +308,11 @@ namespace LeadManagement.Includes.ajax
             {
                 parameters.Add(new SqlParameter("@ProcessStatus", 100));
             }
+            if(IdEmailTemplate > 0)
+            {
+                parameters.Add(new SqlParameter("@IdEmailTemplate", IdEmailTemplate));
+            }
+
             string parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}',", P.ParameterName, (P.Value!=null)?P.Value.ToString():"null")).ToArray());
             try
             {
