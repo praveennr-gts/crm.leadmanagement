@@ -278,6 +278,9 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                 api.setViewCache("enableListingSupport", false);
 
             },
+            enablePropertyMarketing: function (adminOrListingAgent) {
+                return true;
+            },
             enablePropertySettings: function () {
                 return false;
             },

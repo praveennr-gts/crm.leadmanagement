@@ -114,7 +114,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             $("#btn_editListing").parent().hide();
             $("#btn_workflow").parent().hide();
             $("#btn_listingSupport").parent().hide();
-
+            $("#btn_generateBrochure").parent().hide();
             
 
             UIManager.formatView(this);
@@ -220,8 +220,6 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                             listingAgent = listingResult.IdAgents.indexOf(api.getIdUser()) > -1;
                             adminOrListingAgent = (api.getUserType() == "Broker" || listingAgent);
                         }
-                        
-                        
 
                         if (listingResult.IsBrokerListing && api.getViewCache("addon").getPropertyWebsiteSettings((api.getUserType() == "Broker"), listingAgent))
                             $("#btn_propertyWebsite").parent().show();
@@ -236,6 +234,9 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                         if (listingResult.IsBrokerListing)
                             $("#btn_editListing").parent().show();
 
+                        if (api.getViewCache("addon").enablePropertyMarketing(adminOrListingAgent)) {
+                            $("#btn_generateBrochure").parent().show();
+                        }
                         console.log(options.enableShowings && (adminOrListingAgent || options.allowAgentAccessBrokerListings));
                         if (options.enableShowings && (adminOrListingAgent || options.allowAgentAccessBrokerListings)) {
                             showingPermissions = PermissionsEnum.FULL;

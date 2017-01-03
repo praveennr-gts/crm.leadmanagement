@@ -60,7 +60,9 @@
         initWidgets($("#widgets"), callback);
 
     };
-    
+    listingdetailview.enablePropertyMarketing = function (adminOrListingAgent) {
+        return adminOrListingAgent;
+    };
     listingdetailview.showUserNameAndPassword = function () {
         return (api.getPermissionGroup() == 800 || api.getPermissionGroup() == 1000);
     };
