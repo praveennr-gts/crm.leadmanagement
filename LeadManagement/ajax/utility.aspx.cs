@@ -109,6 +109,7 @@ namespace LeadManagement.Includes.ajax
                         String idgroups = ActionParameters.GetString("idgroups");
                         String idleadtypegroups = ActionParameters.GetString("idleadtypegroups");
                         String idagent = ActionParameters.GetString("idagent");
+                        String idlead = ActionParameters.GetString("idlead");
                         String childContactsOnly = ActionParameters.Exists("childContactsOnly") &&
                             ActionParameters.GetBool("childContactsOnly")? "Y" : "N" ;
                         url = LeadManagementHelper.FileServiceUrl + "/getEmailRecipientsCount";
@@ -120,7 +121,10 @@ namespace LeadManagement.Includes.ajax
                             postData += "&idleadtypegroups=" + idleadtypegroups;
                             postData += "&idagent=" + idagent;
                             postData += "&childContactsOnly=" + childContactsOnly;
-
+                            if (!String.IsNullOrEmpty(idlead))
+                            {
+                                postData += "&idlead=" + idlead;
+                            }
 
                         returnValue = GetUtilityActionResultString(url, postData);
                         break;
@@ -131,6 +135,7 @@ namespace LeadManagement.Includes.ajax
                     {
 
                         String idcontacts = ActionParameters.GetString("idcontacts");
+                        String idlead = ActionParameters.GetString("idlead");
                         String idstatusgroups = ActionParameters.GetString("idstatusgroups");
                         String idtaggroups = ActionParameters.GetString("idtaggroups");
                         String idgroups = ActionParameters.GetString("idgroups");
@@ -150,8 +155,11 @@ namespace LeadManagement.Includes.ajax
                         string subject = !String.IsNullOrEmpty(ActionParameters.GetString("subject")) ? HttpUtility.UrlEncode(ActionParameters.GetString("subject")) : "";
                         string body =!String.IsNullOrEmpty(ActionParameters.GetString("body")) ? HttpUtility.UrlEncode (ActionParameters.GetString("body")):"";
                         string idlistings = ActionParameters.GetString("idlistings");
-
                         postData = "idcontacts=" + idcontacts;
+                        if (!String.IsNullOrEmpty(idlead))
+                        {
+                            postData += "&idlead=" + idlead;
+                        }                        
                         postData += "&idstatusgroups=" + idstatusgroups;
                         postData += "&idgroups=" + idgroups;
                         postData += "&idtaggroups=" + idtaggroups;
@@ -246,6 +254,10 @@ namespace LeadManagement.Includes.ajax
                         url = LeadManagementHelper.FileServiceUrl + "/viewCampaignEmailById";
                         postData = "&IdCampaignEmail=" + ActionParameters.GetInt("IdCampaignEmail");
                         postData += "&IdContact=" + ActionParameters.GetInt("IdContact");
+                        if (!String.IsNullOrEmpty(ActionParameters.GetString("IdLead")))
+                        {
+                            postData += "&idlead=" + ActionParameters.GetString("idlead");
+                        }
                         returnValue = GetUtilityActionResultString(url, postData);
                         break;
                     }

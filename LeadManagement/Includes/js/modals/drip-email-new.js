@@ -602,7 +602,7 @@
                 wizard.disableNextButton();
                 $("#preview-loader").html("<h3>Generating Preview <i class='icon-spinner icon-spin icon-large'></i></h3>");
                 $("#preview-loader").show();
-                api.previewTemplate($.extend({ "listingtype": wizardDefaults.listingtype, "type": wizardDefaults.type,
+                api.previewTemplate($.extend({ "listingtype": wizardDefaults.listingtype, "type": wizardDefaults.type, "idlead":wizardDefaults.idlead,
                     "childContactsOnly": wizardDefaults.childContactsOnly
                 }, data, { "body": myEditor.getData() }), null, null, function (result) {
 
@@ -691,7 +691,8 @@
                     "idtaggroups": selectedTagIds.join(","),
                     "idleadtypegroups": selectedLeadTypesIds.join(","),
                     "idagent": wizardModal.el.find("select[name=idagent]").val(),
-                    "childContactsOnly": wizardDefaults.childContactsOnly
+                    "childContactsOnly": wizardDefaults.childContactsOnly,
+                    "idlead": wizardDefaults.idlead
                 }, function (response) {
                     //other controls on the wizard ui
                     if (response.Status) {
