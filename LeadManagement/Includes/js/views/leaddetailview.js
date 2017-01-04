@@ -207,7 +207,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                 document.getElementById('previewer').contentWindow.document.body.innerHTML = "";
                 modal.modal("show");
                 $("#preview-loader").html("");
-                api.getCampaignEmailById({ IdCampaignEmail: idCampaignEmail, IdContact: api.getViewCache("contactContext").IdContact },
+                api.getCampaignEmailById({ IdCampaignEmail: idCampaignEmail, IdContact: api.getViewCache("contactContext").IdContact, idlead: api.getViewCache("idLead") },
 
                     function (response) {
 
@@ -1019,12 +1019,16 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                 var idLead = api.getViewCache("idLead");
                 var idAgent = api.getViewCache("leadContext").IdAgent;
                 loadLeadData = $.proxy(this.loadLeadData, this);
-
+               
                 switch (activitytype) {
                     case ActivityTypeEnum.REASSIGNLEAD:
                         api.getAgents(function (result) {
+                            var agents = $.extend(true, [], result);
+                            if (api.getUserType() == "Broker") {
+                                agents.unshift({ "Key": "unassigned", "Value": "[unassigned]" });
+                            }
                             modal = UIManager.loadModal('modal-reassign',
-                            { "title": "Reassign Leads", "agents": result, adminMode: (api.getUserType() == "Broker") },
+                            { "title": "Reassign Leads", "agents": agents, adminMode: (api.getUserType() == "Broker") },
                             { "idagent": idAgent, Comments: "" }, function (formData, modalComplete) {
                                 api.reassignLead(idLead, $.extend({}, formData, { "ShouldNotifyAgentByEmail": $(".notification").prop("checked") ? "Y" : "N" }), function (result) {
                                     modalComplete(result);
