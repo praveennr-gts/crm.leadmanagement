@@ -682,7 +682,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 var temp = [];
                 var attachments = [];
                 if (ele.Attachments && ele.Attachments != "") {
-                    temp = ele.Attachments.split(";");
+                    temp = ele.Attachments.split(",");
                     $.each(temp, function (ind, o) {
                         var name = o.split("|")[1];
                         var displayname = name;
@@ -801,7 +801,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 $.each(attachmentContainer.find("a"), function (ind,ele) {
                     attachments.push(ele.href + "|" + ele.title);
                 });                
-                var formdata = $.extend({}, { idlisting: api.getViewCache("idListing"), attachments: attachments.join(";") }, form.serializeObject());
+                var formdata = $.extend({}, { idlisting: api.getViewCache("idListing"), attachments: attachments.join(",") }, form.serializeObject());
                 api.addListingExpense(formdata, function (response) {
                     var callback = (response.Status) ? showListingExpenses : null;
                     UIManager.promptResult(response, "Add Listing Expense", callback);
@@ -810,7 +810,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                         recordData["DisplayAmount"] = nFormatter(recordData["Amount"], 0, '.', ',', '$');
                         attachmentsHtml = "-";
                         if (recordData["Attachments"] && recordData["Attachments"] != "") {
-                            var temp = recordData["Attachments"].split(";");
+                            var temp = recordData["Attachments"].split(",");
                             attachmentsHtml = "";
                             $.each(temp, function (ind, ele) {
                                 var url = ele.split("|")[0];
