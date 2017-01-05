@@ -684,7 +684,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 if (ele.Attachments && ele.Attachments != "") {
                     temp = ele.Attachments.split(",");
                     $.each(temp, function (ind, o) {
-                        var name = o.split("|")[1];
+                        var name = o.split("|")[1] || o.split("|")[0];
                         var displayname = name;
                         if (name.split(".")[0].length > 14) {
                             displayname = name.split(".")[0].substring(0, 13) + "..." + name.split(".")[1];
@@ -762,11 +762,12 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                                 console.log(message);
                                 if (message.status) {
                                     //build link from element message.FileName, message.Url and append it to the container...
+                                    console.log(message);
                                     var displayName = message.FileName;
                                     if (displayName.split(".")[0].length > 12) {
                                         displayName = displayName.substring(0, 11) + "..." + displayName.split(".")[1];
                                     }
-                                    var eleLink = '<div><a href="' + message.Url + '" title="' + message.FileName + '" target="_blank">' + displayName + '</a> &nbsp; <a class="js-remove-attachment"><i class="icon-remove icon"></i></a></div>';
+                                    var eleLink = '<div><a href="' + message.Url + '" title="' + message.FileName + '" target="_blank" class="js-attachment">' + displayName + '</a> &nbsp; <a class="js-remove-attachment"><i class="icon-remove icon"></i></a></div>';
                                     attachmentContainer.find(".js-loader").remove();
                                     attachmentContainer.append(eleLink);
                                     if (attachmentContainer.find("a").length == Max_Uploaded)
@@ -787,7 +788,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                     formData.append("uploadedFile", file);
                     formData.append("Token", token);
                     formData.append("IdFileType", type);
-                    formData.append("Tag", api.getViewCache("tag"));
+                    formData.append("Tag", api.getViewCache("tag") || "");
                     formData.append("postMessageToParent", false);
                     xmlHttpRequest.send(formData);
                 });
@@ -798,10 +799,15 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             modal.on("click", ".btn-add", function () {
                 var form = modal.find("form:first");
                 var attachments = [];
-                $.each(attachmentContainer.find("a"), function (ind,ele) {
+                console.log(attachmentContainer.find("a.js-attachment"));
+
+                $.each(attachmentContainer.find("a.js-attachment"), function (ind, ele) {
+                    console.log(ele.href);
+                    console.log(ele.title);
                     attachments.push(ele.href + "|" + ele.title);
                 });                
                 var formdata = $.extend({}, { idlisting: api.getViewCache("idListing"), attachments: attachments.join(",") }, form.serializeObject());
+                
                 api.addListingExpense(formdata, function (response) {
                     var callback = (response.Status) ? showListingExpenses : null;
                     UIManager.promptResult(response, "Add Listing Expense", callback);
@@ -814,7 +820,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                             attachmentsHtml = "";
                             $.each(temp, function (ind, ele) {
                                 var url = ele.split("|")[0];
-                                var name = ele.split("|")[1];
+                                var name = ele.split("|")[1] || url;
                                 attachmentsHtml += "<a href='"+url+"' target='_blank' style='display:block'>" + name + "</a>"
                             });
                         }
