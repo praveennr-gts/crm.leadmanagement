@@ -462,7 +462,8 @@
                     { "title": "Download Format",
                         "includesStandard": "Contact's Name, Email, Phone, Agent Name, Contact Group Name and Tags",
                         "includesMailing": "Contact's Name, Email, Phone, Agent Name, Contact Group Name, Tags and Address",
-                        "includesExtraInfoRaw": "Lead's Name, Email, Phone, Lead Status, Lead Type, Date Last Active, Agent Name, Tags and all raw data from ExtraInfo"
+                        "includesExtraInfoRaw": "Lead's Name, Email, Phone, Lead Status, Lead Type, Date Last Active, Agent Name, Tags and all raw data from ExtraInfo",
+                        "includesBatchUpdate": "Contact's Id, Name, Email, Phone and Tags. Use this format to update existing contacts."
                     },
                     { "IdFormat": 1 },
                     function (formData, modalComplete) {
@@ -495,16 +496,24 @@
                     if ($(this).val() == 10) {//mailing
                         modal.find(".standard").find(".label").removeClass('label-green').addClass('label-default').find("i").removeClass("icon-check").addClass("icon-check-empty");
                         modal.find(".raw").find(".label").removeClass('label-green').addClass('label-default').find("i").removeClass("icon-check").addClass("icon-check-empty");
+                        modal.find(".update").find(".label").removeClass('label-green').addClass('label-default').find("i").removeClass("icon-check").addClass("icon-check-empty");
                         modal.find(".mailing").find(".label").removeClass('label-default').addClass('label-green').find("i").removeClass("icon-check-empty").addClass("icon-check");
-
                     } else if ($(this).val() == 1) {
                         modal.find(".mailing").find(".label").removeClass('label-green').addClass('label-default').find("i").removeClass("icon-check").addClass("icon-check-empty");
                         modal.find(".raw").find(".label").removeClass('label-green').addClass('label-default').find("i").removeClass("icon-check").addClass("icon-check-empty");
+                        modal.find(".update").find(".label").removeClass('label-green').addClass('label-default').find("i").removeClass("icon-check").addClass("icon-check-empty");
                         modal.find(".standard").find(".label").removeClass('label-default').addClass('label-green').find("i").removeClass("icon-check-empty").addClass("icon-check");
-                    } else {
+                    } else if ($(this).val() == 20) {
                         modal.find(".raw").find(".label").removeClass('label-default').addClass('label-green').find("i").removeClass("icon-check-empty").addClass("icon-check");
                         modal.find(".mailing").find(".label").removeClass('label-green').addClass('label-default').find("i").removeClass("icon-check").addClass("icon-check-empty");
+                        modal.find(".update").find(".label").removeClass('label-green').addClass('label-default').find("i").removeClass("icon-check").addClass("icon-check-empty");
                         modal.find(".standard").find(".label").removeClass('label-green').addClass('label-default').find("i").removeClass("icon-check").addClass("icon-check-empty");
+                    } else { //30 update
+                        modal.find(".update").find(".label").removeClass('label-default').addClass('label-green').find("i").removeClass("icon-check-empty").addClass("icon-check");
+                        modal.find(".mailing").find(".label").removeClass('label-green').addClass('label-default').find("i").removeClass("icon-check").addClass("icon-check-empty");
+                        modal.find(".standard").find(".label").removeClass('label-green').addClass('label-default').find("i").removeClass("icon-check").addClass("icon-check-empty");
+                        modal.find(".raw").find(".label").removeClass('label-green').addClass('label-default').find("i").removeClass("icon-check").addClass("icon-check-empty");
+
                     }
 
                 });
@@ -513,8 +522,10 @@
                         modal.find(".uniform").val("10").change();
                     } else if (this.className.indexOf("standard") > -1) {
                         modal.find(".uniform").val("1").change();
-                    } else {
+                    } else if (this.className.indexOf("raw") > -1) {
                         modal.find(".uniform").val("20").change();
+                    } else {
+                        modal.find(".uniform").val("30").change();
                     }
                     $.uniform.update();
                 });
@@ -825,8 +836,7 @@
                         "enableAgentContactGroup": api.getViewCache("enableAgentContactGroup"),
                             //agents: agents,
                         showConvertToLead: true,
-                        showAllowOverwrite: false //TODO: use when DB Logic is implemented api.getViewCache("addon").allowUploadContactOverwrite
-                            
+                        showAllowOverwrite: false //api.getViewCache("addon").allowUploadContactOverwrite                            
                         },
                         {
                             IdContactGroup: api.getViewCache("enableAgentContactGroup") ? 0 : 5,
@@ -865,8 +875,12 @@
                             UIManager.bindMessageEvents(FileTypeEnum.CSV, function (message) {
                                 if (message.status) {
                                     modal.find(".status").html("");
-
-                                    $("<div/>").html(message.count + " new contact(s) has been created").appendTo(modal.find(".status"));
+                                    if (message.process == "Add") {
+                                        $("<div/>").html(message.count + " new contact(s) has been created").appendTo(modal.find(".status"));
+                                    } else {
+                                        $("<div/>").html(message.count + " contact(s) has been updated").appendTo(modal.find(".status"));
+                                    }
+                                        
                                     modal.find(".status").css("color", "green").show();
                                     if (message.invalid.length) {
                                         $("<div/>").html(message.invalid.length + " errors occured.").css("color", "red").appendTo(modal.find(".status"));

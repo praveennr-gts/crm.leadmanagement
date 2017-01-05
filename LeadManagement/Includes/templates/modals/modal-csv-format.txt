@@ -16,7 +16,7 @@
 	                                    <option value="1">Standard (Excel)</option>
 	                                    <option value="10">Mailing (Excel)</option>
 										<option value="20">Raw (Excel)</option>
-	                                    
+                                        <option value="30">Batch Update (Excel)</option>
 	                                </select>
 	                            </div>
 	                        </div>
@@ -41,6 +41,12 @@
 	                                <blockquote class="note" style="padding:5px">Excel / CSV File. Includes {{includesExtraInfoRaw}}</blockquote>
 	                            </div>
 	                    </div> 
+                            <div class="col-lg-6 update format-option">
+                                <div class="form-group">
+                                    <label><span class="label label-default "><i class="icon-check-empty"></i>Batch Update (Excel)</span></label>
+                                    <blockquote class="note" style="padding:5px">Excel / CSV File. Includes {{includesBatchUpdate}}</blockquote>
+                                </div>
+                            </div> 
 		                </div>
                 </form>
 				

@@ -648,10 +648,19 @@ namespace Gabriels.CRM.LeadManagement
             get { return _EneListing.ContainsKey("IdBroker") && Convert.ToString(_EneListing["IdBroker"]).StartsWith(String.Format("{0}-b",Convert.ToString(this.IdWebsite))); }
             set { }
         }
-
+        
         public string SeoURL
         {
-            get { return (String.IsNullOrEmpty(this.WebsiteUrl)?"" :String.Format("http://{0}/id/{1}", this.WebsiteUrl, this.IdListing)); }
+            get {
+                if(_EneListing.ContainsKey("PropertyWebsiteURL") && !String.IsNullOrEmpty(_EneListing["PropertyWebsiteURL"]))
+                {
+                    return Convert.ToString(_EneListing["PropertyWebsiteURL"]);
+                }else
+                {
+                    return (String.IsNullOrEmpty(this.WebsiteUrl) ? "" : String.Format("http://{0}/id/{1}", this.WebsiteUrl, this.IdListing));
+                }
+                
+            }
             set { }
         }
 
