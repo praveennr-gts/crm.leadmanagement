@@ -219,6 +219,13 @@
 
              </ul>
          </li>
+         <li>
+             <span class="glow"></span>
+             <a data-ref="static/1/marketing_guide">
+                 <i class="icon-book icon-2x"></i>
+                 <span>Marketing Guide</span>
+             </a>
+         </li>
         {{#enableContactManager}}
         <li>
             <span class="glow"></span>
@@ -270,7 +277,7 @@
                 <span>Opportunities</span>
             </a>
         </li>
-         <li>
+        <li>
              <span class="glow"></span>
              <a href="https://account.docusign.com/organizations/cbbb8561-92bd-458b-82b7-2877a165fc26/saml2/login/sp/16339844-28ca-4bd9-864a-7390ac22793f" target="_blank">
                  <i class="icon- icon-link icon-2x"></i>

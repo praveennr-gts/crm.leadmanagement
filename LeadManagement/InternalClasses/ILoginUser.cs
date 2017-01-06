@@ -25,6 +25,9 @@ namespace Gabriels.CRM.LeadManagement
         RecordType RecordType { get; }
         string Phone { get; }
         string LeadRoutingEnabled { get; }
+
+        string GetPageContent(int idPage);
+
         string OfficePhone { get; }
         string PhotoUrl { get; }
         string Email { get;  }

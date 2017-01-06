@@ -499,6 +499,35 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Methods
+        public string GetPageContent(int idPage)
+        {
+            /*SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                                new SqlParameter("@IdPage", Id),
+                                                new SqlParameter("@AuthenticationToken", Token)
+                                           };
+            AgentBlog ab = new AgentBlog(-1);
+            try
+            {
+                DataSet pagecontent = DbHelperSQL.RunProcedure("PROCEDURE", parameters, "content");
+                if (pagecontent != null && pagecontent.Tables.Count > 0 && pagecontent.Tables[0].Rows.Count > 0)
+                {
+                    return Convert.ToString(pagecontent.Tables[0].Rows[0]["PageContent"]);
+                }
+                else
+                {
+                    return "";
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM GetPageContent  {0} Error ", idPage), ex));
+
+            }*/
+            return "<h1>Marketing Guide</h1>";
+        }
         public bool TagContacts(string IdContacts, string Tag)
         {
             return ContactController.TagContacts(this.Token, IdContacts, Tag);

@@ -1191,6 +1191,11 @@ define(['config'], function (config) {
     //--------------------------------END STATISTICS----------------------------------------
 
     //--------------------------------USER-FILES, CONTEXT, USERDATA-------------------------
+    api.getStaticPage = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/user.aspx", "GetStaticPage", params, callback);
+    };
+
     api.getAgentBlog = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/user.aspx", "GetAgentBlog", params, callback);

@@ -857,6 +857,7 @@
     <Content Include="Includes\js\views\reportmanagerview.js" />
     <Content Include="Includes\js\views\serviceproviderdetailview.js" />
     <Content Include="Includes\js\views\serviceprovidermanagerview.js" />
+    <Content Include="Includes\js\views\staticview.js" />
     <Content Include="Includes\js\views\teammanagerview.js" />
     <Content Include="Includes\js\views\templatedetailview.js" />
     <Content Include="Includes\js\views\customerdetailview.js" />
@@ -1090,6 +1091,7 @@
     <Content Include="Includes\templates\serviceproviderdetail.txt" />
     <Content Include="Includes\templates\serviceprovidermanager.txt" />
     <Content Include="Includes\templates\signup.txt" />
+    <Content Include="Includes\templates\static.txt" />
     <Content Include="Includes\templates\teammanager.txt" />
     <Content Include="Includes\templates\templatedetail.txt" />
     <Content Include="Includes\templates\templatemanager.txt" />

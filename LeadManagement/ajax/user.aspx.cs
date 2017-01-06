@@ -19,8 +19,16 @@ namespace LeadManagement.Includes.ajax
             String returnValue = "";
             ProcessActionResult actionResult;
             switch (Action)
-            { 
+            {
                 #region Users
+                case PageAction.GetStaticPage:
+                    {
+                        int IdPage = ActionParameters.GetInt("id");
+                        string content = curLoginUser.GetPageContent(IdPage);
+                        actionResult = new ProcessActionResult { Status = (content != null), Data = new { PageContent = content } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
                 case PageAction.ViewAllMessages:
                     {
                         int filterMonthLimit = 2;
