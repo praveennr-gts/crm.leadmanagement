@@ -36,10 +36,7 @@ namespace Gabriels.CRM.LeadManagement
                      Distinct().
                      OrderBy(R => R.date).
                      Select(R => R.formatted).
-                     ToList();
-                    
-
-              
+                     ToList();                  
 
                 Sites = ImpressionsData.AsEnumerable().
                     Select(R => Convert.ToString(R["WebsiteName"])).

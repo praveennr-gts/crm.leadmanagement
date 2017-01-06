@@ -397,14 +397,14 @@ namespace Gabriels.CRM.LeadManagement
         {
             get
             {
-                if (this._ListingInfo.OpenHouse == 1 )
-                {
-                    return this._ListingInfo.OpenHouse1Date;
-                }else
-                {
+                //if (this._ListingInfo.OpenHouse == 1 )
+                //{
+                //    return this._ListingInfo.OpenHouse1Date;
+                //}else
+                //{
                     double date1 = ((!_EneListing.ContainsKey("OpenHouse1Date")) ? 0 : Convert.ToDouble(_EneListing["OpenHouse1Date"]));
                     return GetOpenHouseDateTime(date1, "");
-                }
+                //}
                 
             }
         }
@@ -412,14 +412,14 @@ namespace Gabriels.CRM.LeadManagement
         {
             get
             {
-                if (this._ListingInfo.OpenHouse == 1)
-                {
-                    return this._ListingInfo.OpenHouse2Date;
-                }else
-                {
+                //if (this._ListingInfo.OpenHouse == 1)
+                //{
+                //    return this._ListingInfo.OpenHouse2Date;
+                //}else
+                //{
                     double date2 = ((!_EneListing.ContainsKey("OpenHouse2Date")) ? 0 : Convert.ToDouble(_EneListing["OpenHouse2Date"]));
                     return GetOpenHouseDateTime(date2, "");
-                }
+                //}
                
             }
         }
@@ -428,14 +428,14 @@ namespace Gabriels.CRM.LeadManagement
         {
             get
             {
-                if (this._ListingInfo.OpenHouse == 1)
-                {
-                    return this._ListingInfo.OpenHouse3Date;
-                }else
-                {
+                //if (this._ListingInfo.OpenHouse == 1)
+                //{
+                //    return this._ListingInfo.OpenHouse3Date;
+                //}else
+                //{
                     double date3 = ((!_EneListing.ContainsKey("OpenHouse3Date")) ? 0 : Convert.ToDouble(_EneListing["OpenHouse3Date"]));
                     return GetOpenHouseDateTime(date3, "");
-                }
+                //}
                 
             }
         }
@@ -443,14 +443,14 @@ namespace Gabriels.CRM.LeadManagement
         {
             get
             {
-                if (this._ListingInfo.OpenHouse == 1 )
-                {
-                    return this._ListingInfo.OpenHouse4Date;
-                }else
-                {
+                //if (this._ListingInfo.OpenHouse == 1 )
+                //{
+                //    return this._ListingInfo.OpenHouse4Date;
+                //}else
+                //{
                     double date4 = ((!_EneListing.ContainsKey("OpenHouse4Date")) ? 0 : Convert.ToDouble(_EneListing["OpenHouse4Date"]));
                     return GetOpenHouseDateTime(date4, "");
-                }
+                //}
                 
             }
         }
@@ -459,15 +459,15 @@ namespace Gabriels.CRM.LeadManagement
         {
             get
             {
-                if (this._ListingInfo.OpenHouse == 1)
-                {
-                    return this._ListingInfo.OpenHouse1Time;
-                }else
-                {
+                //if (this._ListingInfo.OpenHouse == 1)
+                //{
+                //    return this._ListingInfo.OpenHouse1Time;
+                //}else
+                //{
                     return ((!_EneListing.ContainsKey("OpenHouse1Time"))
                            ? ""
                            : Convert.ToString(_EneListing["OpenHouse1Time"]));
-                }
+                //}
                
             }
         }
@@ -475,16 +475,16 @@ namespace Gabriels.CRM.LeadManagement
         {
             get
             {
-                if (this._ListingInfo.OpenHouse == 1)
-                {
-                    return this._ListingInfo.OpenHouse2Time;
-                }
-                else
-                {
+                //if (this._ListingInfo.OpenHouse == 1)
+                //{
+                //    return this._ListingInfo.OpenHouse2Time;
+                //}
+                //else
+                //{
                     return ((!_EneListing.ContainsKey("OpenHouse2Time"))
                                 ? ""
                                 : Convert.ToString(_EneListing["OpenHouse2Time"]));
-                }
+                //}
             }
         }
 
@@ -492,32 +492,32 @@ namespace Gabriels.CRM.LeadManagement
         {
             get
             {
-                if (this._ListingInfo.OpenHouse == 1)
-                {
-                    return this._ListingInfo.OpenHouse3Time;
-                }
-                else
-                {
+                //if (this._ListingInfo.OpenHouse == 1)
+                //{
+                //    return this._ListingInfo.OpenHouse3Time;
+                //}
+                //else
+                //{
                     return ((!_EneListing.ContainsKey("OpenHouse3Time"))
                                 ? ""
                                 : Convert.ToString(_EneListing["OpenHouse3Time"]));
-                }
+                //}
             }
         }
         public string OpenHouseTime4
         {
             get
             {
-                if (this._ListingInfo.OpenHouse == 1)
-                {
-                    return this._ListingInfo.OpenHouse4Time;
-                }
-                else
-                {
+                //if (this._ListingInfo.OpenHouse == 1)
+                //{
+                //    return this._ListingInfo.OpenHouse4Time;
+                //}
+                //else
+                //{
                     return ((!_EneListing.ContainsKey("OpenHouse4Time"))
                                 ? ""
                                 : Convert.ToString(_EneListing["OpenHouse4Time"]));
-                }
+                //}
             }
         }
 
@@ -526,15 +526,15 @@ namespace Gabriels.CRM.LeadManagement
             get
             {
                 List<string> datestimes = new List<string>();
-                if(this._ListingInfo.OpenHouse==1)
-                {
-                    datestimes.Add(string.Format("{0} {1}", this._ListingInfo.OpenHouse1Date, this._ListingInfo.OpenHouse1Time));
-                    datestimes.Add(string.Format("{0} {1}", this._ListingInfo.OpenHouse2Date, this._ListingInfo.OpenHouse2Time));
-                    datestimes.Add(string.Format("{0} {1}", this._ListingInfo.OpenHouse3Date, this._ListingInfo.OpenHouse3Time));
-                    datestimes.Add(string.Format("{0} {1}", this._ListingInfo.OpenHouse4Date, this._ListingInfo.OpenHouse4Time));
-                }
-                else
-                {
+                //if(this._ListingInfo.OpenHouse==1)
+                //{
+                //    datestimes.Add(string.Format("{0} {1}", this._ListingInfo.OpenHouse1Date, this._ListingInfo.OpenHouse1Time));
+                //    datestimes.Add(string.Format("{0} {1}", this._ListingInfo.OpenHouse2Date, this._ListingInfo.OpenHouse2Time));
+                //    datestimes.Add(string.Format("{0} {1}", this._ListingInfo.OpenHouse3Date, this._ListingInfo.OpenHouse3Time));
+                //    datestimes.Add(string.Format("{0} {1}", this._ListingInfo.OpenHouse4Date, this._ListingInfo.OpenHouse4Time));
+                //}
+                //else
+                //{
                     double date1 = ((!_EneListing.ContainsKey("OpenHouse1Date")) ? 0 : Convert.ToDouble(_EneListing["OpenHouse1Date"]));
                     string time1 = ((!_EneListing.ContainsKey("OpenHouse1Time")) ? "" : " " + Convert.ToString(_EneListing["OpenHouse1Time"]));
                     string dt1 = GetOpenHouseDateTime(date1, time1);
@@ -559,7 +559,7 @@ namespace Gabriels.CRM.LeadManagement
                     string dt4 = GetOpenHouseDateTime(date4, time4);
 
                     datestimes.Add(dt4);
-                }
+                //}
 
                 return datestimes.Where(S => !string.IsNullOrWhiteSpace(S)).Distinct().ToArray();
             }

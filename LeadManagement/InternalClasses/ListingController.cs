@@ -78,15 +78,15 @@ namespace Gabriels.CRM.LeadManagement
          public DateTime SearchLastUpdate { get; set; }
          public string CommentsLong { get; set; }
          public string CommentsShort { get; set; }
-         public int? OpenHouse { get; set; }
-         public string OpenHouse1Date { get; set; }
-         public string OpenHouse2Date { get; set; }
-         public string OpenHouse3Date { get; set; }
-         public string OpenHouse4Date { get; set; }
-         public string OpenHouse1Time { get; set; }
-         public string OpenHouse2Time { get; set; }
-         public string OpenHouse3Time { get; set; }
-         public string OpenHouse4Time { get; set; }
+         //public int? OpenHouse { get; set; }
+         //public string OpenHouse1Date { get; set; }
+         //public string OpenHouse2Date { get; set; }
+         //public string OpenHouse3Date { get; set; }
+         //public string OpenHouse4Date { get; set; }
+         //public string OpenHouse1Time { get; set; }
+         //public string OpenHouse2Time { get; set; }
+         //public string OpenHouse3Time { get; set; }
+         //public string OpenHouse4Time { get; set; }
          public bool Defined { get; set; }
 
         public TypeListingInfo()
@@ -102,15 +102,15 @@ namespace Gabriels.CRM.LeadManagement
             SearchLastUpdate = Convert.ToDateTime(Record["SearchLastUpdate"]);
             CommentsLong = Record["CommentsLong"] is DBNull ? null:Convert.ToString(Record["CommentsLong"]) ;
             CommentsShort = Record["CommentsShort"] is DBNull ?null: Convert.ToString(Record["CommentsShort"]);
-            OpenHouse = Record["OpenHouse"] is DBNull ? (int?)null: Convert.ToInt32(Record["OpenHouse"]);
-            OpenHouse1Date = Record["OpenHouse1Date"] is DBNull ? null : Convert.ToDateTime(Record["OpenHouse1Date"]).ToShortDateString();
-            OpenHouse2Date = Record["OpenHouse2Date"] is DBNull ? null : Convert.ToDateTime(Record["OpenHouse2Date"]).ToShortDateString();
-            OpenHouse3Date = Record["OpenHouse3Date"] is DBNull ? null : Convert.ToDateTime(Record["OpenHouse3Date"]).ToShortDateString();
-            OpenHouse4Date = Record["OpenHouse4Date"] is DBNull ? null : Convert.ToDateTime(Record["OpenHouse4Date"]).ToShortDateString();
-            OpenHouse1Time = Record["OpenHouse1Time"] is DBNull ? null : Convert.ToString(Record["OpenHouse1Time"]);
-            OpenHouse2Time = Record["OpenHouse2Time"] is DBNull ? null : Convert.ToString(Record["OpenHouse2Time"]);
-            OpenHouse3Time = Record["OpenHouse3Time"] is DBNull ? null : Convert.ToString(Record["OpenHouse3Time"]);
-            OpenHouse4Time = Record["OpenHouse4Time"] is DBNull ? null : Convert.ToString(Record["OpenHouse4Time"]);
+            //OpenHouse = Record["OpenHouse"] is DBNull ? (int?)null: Convert.ToInt32(Record["OpenHouse"]);
+            //OpenHouse1Date = Record["OpenHouse1Date"] is DBNull ? null : Convert.ToDateTime(Record["OpenHouse1Date"]).ToShortDateString();
+            //OpenHouse2Date = Record["OpenHouse2Date"] is DBNull ? null : Convert.ToDateTime(Record["OpenHouse2Date"]).ToShortDateString();
+            //OpenHouse3Date = Record["OpenHouse3Date"] is DBNull ? null : Convert.ToDateTime(Record["OpenHouse3Date"]).ToShortDateString();
+            //OpenHouse4Date = Record["OpenHouse4Date"] is DBNull ? null : Convert.ToDateTime(Record["OpenHouse4Date"]).ToShortDateString();
+            //OpenHouse1Time = Record["OpenHouse1Time"] is DBNull ? null : Convert.ToString(Record["OpenHouse1Time"]);
+            //OpenHouse2Time = Record["OpenHouse2Time"] is DBNull ? null : Convert.ToString(Record["OpenHouse2Time"]);
+            //OpenHouse3Time = Record["OpenHouse3Time"] is DBNull ? null : Convert.ToString(Record["OpenHouse3Time"]);
+            //OpenHouse4Time = Record["OpenHouse4Time"] is DBNull ? null : Convert.ToString(Record["OpenHouse4Time"]);
             Defined = true;
         }
        
@@ -205,16 +205,16 @@ namespace Gabriels.CRM.LeadManagement
                                                     new SqlParameter("@IdAccountgroup", IdAccountGroup),
                                                     new SqlParameter("@IdAccount", idAccountListing),
                                                     new SqlParameter("@IdListing", IdListing),
-                                                    new SqlParameter("@CommentsLong", Parameters.GetString("CommentsLong")),
-                                                    new SqlParameter("@OpenHouse", Parameters.GetIntOrNull("OpenHouse")),
-                                                    new SqlParameter("@OpenHouse1Date", Parameters.GetShortDateStringOrNull("OpenHouseDate")),
-                                                    new SqlParameter("@OpenHouse2Date", Parameters.GetShortDateStringOrNull("OpenHouseDate2")),
-                                                    new SqlParameter("@OpenHouse3Date", Parameters.GetShortDateStringOrNull("OpenHouseDate3")),
-                                                    new SqlParameter("@OpenHouse4Date", Parameters.GetShortDateStringOrNull("OpenHouseDate4")),
-                                                    new SqlParameter("@OpenHouse1Time", Parameters.GetString("OpenHouse1Time")),
-                                                    new SqlParameter("@OpenHouse2Time", Parameters.GetString("OpenHouse2Time")),
-                                                    new SqlParameter("@OpenHouse3Time", Parameters.GetString("OpenHouse3Time")),
-                                                    new SqlParameter("@OpenHouse4Time", Parameters.GetString("OpenHouse4Time"))
+                                                    new SqlParameter("@CommentsLong", Parameters.GetString("CommentsLong"))//,
+                                                    //new SqlParameter("@OpenHouse", Parameters.GetIntOrNull("OpenHouse")),
+                                                    //new SqlParameter("@OpenHouse1Date", Parameters.GetShortDateStringOrNull("OpenHouseDate")),
+                                                    //new SqlParameter("@OpenHouse2Date", Parameters.GetShortDateStringOrNull("OpenHouseDate2")),
+                                                    //new SqlParameter("@OpenHouse3Date", Parameters.GetShortDateStringOrNull("OpenHouseDate3")),
+                                                    //new SqlParameter("@OpenHouse4Date", Parameters.GetShortDateStringOrNull("OpenHouseDate4")),
+                                                    //new SqlParameter("@OpenHouse1Time", Parameters.GetString("OpenHouse1Time")),
+                                                    //new SqlParameter("@OpenHouse2Time", Parameters.GetString("OpenHouse2Time")),
+                                                    //new SqlParameter("@OpenHouse3Time", Parameters.GetString("OpenHouse3Time")),
+                                                    //new SqlParameter("@OpenHouse4Time", Parameters.GetString("OpenHouse4Time"))
                                                    
                                                 };
                 //string parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
