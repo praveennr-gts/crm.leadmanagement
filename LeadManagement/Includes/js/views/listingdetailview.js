@@ -678,9 +678,10 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             var data = api.getViewCache("listingExpenseData");
             var listingExpense = data.listingExpense;
             
-            $.each(listingExpense, function (ind, ele) {
+           /* $.each(listingExpense, function (ind, ele) {
                 var temp = [];
                 var attachments = [];
+                console.log(ele);
                 if (ele.Attachments && ele.Attachments != "") {
                     temp = ele.Attachments.split(",");
                     $.each(temp, function (ind, o) {
@@ -694,7 +695,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 }
                 ele.Attachments = attachments;
                
-            });
+            });*/
            
             console.log(listingExpense);
 
@@ -878,6 +879,27 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
 
                     api.setViewCache("listingExpenseData", response.Data);
                     var result = response.Data.listingExpense;
+
+                    $.each(result, function (ind, ele) {
+                        var temp = [];
+                        var attachments = [];
+                        console.log(ele);
+                        if (ele.Attachments && ele.Attachments != "") {
+                            temp = ele.Attachments.split(",");
+                            $.each(temp, function (ind, o) {
+                                var name = o.split("|")[1] || o.split("|")[0];
+                                var displayname = name;
+                                if (name.split(".")[0].length > 14) {
+                                    displayname = name.split(".")[0].substring(0, 13) + "..." + name.split(".")[1];
+                                }
+                                attachments.push({ Url: o.split("|")[0], FileName: name, DisplayFileName: displayname });
+                            });
+                        }
+                        ele.Attachments = attachments;
+
+                    });
+
+                    
                     var categories = response.Data.categories;
 
                     if (result != null) {
