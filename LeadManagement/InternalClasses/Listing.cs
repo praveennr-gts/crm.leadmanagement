@@ -664,6 +664,12 @@ namespace Gabriels.CRM.LeadManagement
             set { }
         }
 
+        public string Subdivision
+        {
+            get { return !_EneListing.ContainsKey("Subdivision") ? "" : Convert.ToString(_EneListing["Subdivision"]).Split(':')[0]; }
+            set { }
+        }
+
         public string VideoTour
         {
             get

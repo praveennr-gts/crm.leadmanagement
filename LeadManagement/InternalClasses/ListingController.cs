@@ -335,6 +335,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "OpenHouse2Time",
                                                                      "OpenHouse3Time",
                                                                      "PropertyWebsiteURL",
+                                                                     "Subdivision",
                                                                      "VideoTour",
                                                                      "VirtualTour",
                                                                      "RealEstateTaxAnnual",
@@ -395,6 +396,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "OpenHouse2Time",
                                                                      "OpenHouse3Time",
                                                                      "PropertyWebsiteURL",
+                                                                     "Subdivision",
                                                                      "VideoTour",
                                                                      "VirtualTour",
                                                                      "RealEstateTaxAnnual",
@@ -753,6 +755,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "OpenHouse2Time",
                                                                      "OpenHouse3Time",
                                                                      "PropertyWebsiteURL",
+                                                                     "Subdivision",
                                                                      "RealEstateTaxAnnual",
                                                                      "MonthlyCCMaintainence",
                                                                     "DateNewGTS","DateNewSource"
@@ -845,6 +848,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "OpenHouse2Time",
                                                                      "OpenHouse3Time",
                                                                      "PropertyWebsiteURL",
+                                                                     "Subdivision",
                                                                      "RealEstateTaxAnnual",
                                                                      "MonthlyCCMaintainence",
                                                                     "DateNewGTS","DateNewSource"
