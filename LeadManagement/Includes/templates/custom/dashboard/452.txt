@@ -39,8 +39,8 @@
 
 <div class="container">
 
-    <div class="row" data-source="leadmanager">
-        <div class="col-md-6">
+    <div class="row" >
+        <div class="col-md-6" data-source="leadmanager">
             <div class="box">
                 <div class="box-header">
                     <ul class="nav nav-tabs nav-tabs-left" id="dashboardTabs">
@@ -56,31 +56,33 @@
                         </li>
                     </ul>
                 </div>
-                <div class="box-content padded">
+                <div class="box-content padded"  style="height: 417px; overflow-y: auto">
                     <div class="tab-content">
                         <div class="tab-pane active" id="leadsummary">
                             <div class="row">
-                                <div style="margin-top: 5px;" class="col-md-5 separate-sections">
+                                <div style="margin-top: 5px;" class="col-md-12 separate-sections">
                                     <h6 style="margin-top:0;" data-step="2" data-intro="Lead Status">Lead Status Subtotal</h6>
                                     <div class="row" id="leadStatusCount">
                                     </div>
                                 </div>
-                                <div class="col-md-7">
-                                    <label>Recent Lead Count By </label>
-                                    <div class="btn-group chart-mode clearfix" data-toggle="crm-buttons">
-                                        <div class="btn btn-default active" style="width:30%">
-                                            <input type="radio" name="mode" value="0" checked="checked"> <div>DAY</div>
-                                        </div>
-                                        <div class="btn btn-default" style="width:30%">
-                                            <input type="radio" name="mode" value="1"> <div>WEEK</div>
-                                        </div>
-                                        <div class="btn btn-default" style="width:30%">
-                                            <input type="radio" name="mode" value="2"> <div>MONTH</div>
-                                        </div>
-                                    </div>
-                                    <div id="xchart-sine" class="sine-chart" style="margin-top:10px;"></div>
-                                </div>
                             </div>
+                            <div class="row">
+                                    <div class="col-md-12">
+                                        <label>Recent Lead Count By </label>
+                                        <div class="btn-group chart-mode clearfix" data-toggle="crm-buttons">
+                                            <div class="btn btn-default active" style="width:30%">
+                                                <input type="radio" name="mode" value="0" checked="checked"> <div>DAY</div>
+                                            </div>
+                                            <div class="btn btn-default" style="width:30%">
+                                                <input type="radio" name="mode" value="1"> <div>WEEK</div>
+                                            </div>
+                                            <div class="btn btn-default" style="width:30%">
+                                                <input type="radio" name="mode" value="2"> <div>MONTH</div>
+                                            </div>
+                                        </div>
+                                        <div id="xchart-sine" class="sine-chart" style="margin-top:10px;"></div>
+                                    </div>
+                                </div>
                         </div>
                         <div class="tab-pane" id="links">
                             <div class="row">
@@ -113,7 +115,7 @@
                 {{/isMobile}}
 
                 {{^isMobile}}
-                    <div id="rssFeed" class="box-content scrollable" style="height: 400px; overflow-y: auto">
+                    <div id="rssFeed" class="box-content scrollable" style="height: 417px; overflow-y: auto">
                 {{/isMobile}}
 
 
@@ -122,7 +124,7 @@
             </div>
 
         </div>
-        </div>
+  
 
     <div class="row">
         <div class="col-md-6">
@@ -257,22 +259,9 @@
                 </div>
             </div>
             {{/enableRSVP}}
-            <!--div class="col-md-6">
-                <div id="toolBar" class="col-md-12 action-nav-normal action-nav-line" style="width:100%">
-                    <div class="row action-nav-row">
-
-                        <div class="col-sm-6 action-nav-button">
-                            <a href="javascript:void(0);" id="btn_test">
-                                <span>Test Custom Function</span>
-                            </a>
-                            <span class="triangle-button orange"><i class="icon-plus"></i></span>
-                        </div>
-                    </div>
-                </div>
-
-            </div-->
+      
 
         </div>
     </div>
-
+</div>
 
