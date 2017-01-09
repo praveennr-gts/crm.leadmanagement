@@ -35,16 +35,19 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
             var loadTab = $.proxy(this.loadTab, this);
             var getNewListings = $.proxy(this.getNewListings, this);
             var getRsvpEvents = $.proxy(this.getRsvpEvents, this);
+            var getRssFeed = $.proxy(this.getRssFeed, this);
             var $el = this.$el;
 
+           
 
+            
             require(["goog!visualization,1,packages:[corechart]"], function () {
                 options = $.extend({}, config, options, { AdminMode: adminMode });
                 //
                 //options["test"] = true;
                 console.log(options);
                 $el.html(UIManager.getTemplate({ template: "dashboard", data: options }));
-
+                getRssFeed();
                 getUpcomingEvents();
                 getLeadMessage();               
                 api.getViewCache("addon").getFollowUps(); //gts users
@@ -152,6 +155,53 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
             "click .btn-rsvp": "acknowledgeRsvpEvent",
             "click #btn_test": "testZillowConnect"//"testCustomSqlType"
 
+        },
+        getRssFeed: function () {
+            var feedData = [];
+            var urls = api.getViewCache("addon").getRssFeedUrls();
+            var feedCount = urls.length;
+            if (feedCount > 0) {
+                $.each(urls, function (i, url) {
+                    api.getRssFeed(url, function (result) {
+                        if (result.Status) {
+                            $.each(result.Data, function (ind,feed) {
+                                feedData.push(feed);
+                            });
+                            if (i == feedCount-1) {
+                                
+                                feedData.sort(function (a, b) {
+                                    var x = new Date(a.publishedDate);
+                                    var y = new Date(b.publishedDate);
+                                    return (x <= y) ? 1 : -1;
+                                });
+                                
+                                var rssData = UIManager.getTemplate({
+                                    path: "misc/", template: "rss", data: {
+                                        feed: feedData,
+                                        wrapped: function () {
+                                            return function (text, render) {
+                                                var date = new Date(render(text));
+                                                var day = date.getDate();
+                                                var mo = date.getMonth();
+                                                var month = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+                                                var day = (day<10) ? "0" + day : day;
+                                                month = month[mo];
+                                                return "<span>" + day + "</span>" + month;
+
+                                            };
+                                        }
+                                    }
+                                });
+                                $("#rssFeed").html(rssData)
+                                $("#rssCount").html(feedData.length);
+
+                            }
+                        }
+                    });
+                    
+                });
+                
+            }
         },
         testZillowConnect: function () {
 

@@ -87,6 +87,11 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             filterShowings: function (showings) {
                 //no custom filter
                 return showings;
+            },
+            getRssFeedUrls: function () {
+                //return empty array...
+                //or we can generate company news json..
+                return [];
             }
         },
         calendarmanagerview: {

@@ -2,6 +2,13 @@
     var listingdetailview = {};
     var leaddetailview = {};
     var dealdetailview = {};
+    var dashboardview = {};
+    dashboardview.getRssFeedUrls = function () {
+        var urls = [];
+        urls.push({ "iconclass":"dark", "icon": "includes/icon/inman.png", url: "http://feeds.feedburner.com/inmannews" });
+        urls.push({ "iconclass": "", "icon": "includes/icon/sothebys.png", url: "http://www.sothebysrealty.com/extraordinary-living-blog/feed/" });
+        return urls;
+    };
     dealdetailview.showSendTestimonialsButton = function () {
         return true;
     };
@@ -19,6 +26,7 @@
     return {
         listingdetailview: listingdetailview,
         leaddetailview: leaddetailview,
-        dealdetailview: dealdetailview
+        dealdetailview: dealdetailview,
+        dashboardview:dashboardview
     };
 });

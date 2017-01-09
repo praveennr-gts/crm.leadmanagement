@@ -1831,6 +1831,41 @@ define(['config'], function (config) {
             console.log(err);
         });
     };
+    api.getRssFeed = function (data, callback) {
+        var url = data.url;
+        var icon = data.icon;
+        var iconclass = data.iconclass;
+        $.ajax({
+            type: "GET",
+            url: document.location.protocol + '//ajax.googleapis.com/ajax/services/feed/load?v=1.0&num=1000&callback=?&q=' + encodeURIComponent(url),
+            dataType: 'json',
+            error: function (err) {
+                console.log('api.getRssFeed: Unable to load feed, Incorrect path or invalid feed');
+                console.log(err);
+                callback({ Status: false, Data: null });
+            },
+            success: function (xml) {
+                
+                console.log(xml.responseData.feed.entries);
+                //map values to include only what we need on the widget...
+                var values = $.map(xml.responseData.feed.entries, function (item) {
+                    return {
+                        iconclass:iconclass,
+                        icon:icon,
+                        author: item.author,
+                        contentSnippet: item.contentSnippet,
+                        link: item.link,
+                        publishedDate: item.publishedDate,
+                        title: item.title,
+                        mediaGroups: item.mediaGroups
+
+                    };
+                });
+                callback({ Status: true, Data: values });
+            }
+        });
+
+    };
 
     function apiDeserialize(result) {
         var start = new Date().getTime();
@@ -1905,6 +1940,6 @@ define(['config'], function (config) {
         });
     }
 
-
+    
     return api;
 });
