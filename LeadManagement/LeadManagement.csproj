@@ -207,6 +207,8 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="Includes\icon\72x72.png" />
+    <Content Include="Includes\icon\inman.png" />
+    <Content Include="Includes\icon\sothebys.png" />
     <Content Include="Includes\images\32px.png" />
     <Content Include="Includes\images\40px.png" />
     <Content Include="Includes\images\charts\c1.png" />
@@ -966,6 +968,7 @@
     <Content Include="Includes\templates\misc\printimpressions.txt" />
     <Content Include="Includes\templates\misc\printshowings.txt" />
     <Content Include="Includes\templates\misc\recommendedlistings.txt" />
+    <Content Include="Includes\templates\misc\rss.txt" />
     <Content Include="Includes\templates\misc\serviceprovider.txt" />
     <Content Include="Includes\templates\misc\templatelisting.txt" />
     <Content Include="Includes\templates\modals\modal-activity.txt" />
