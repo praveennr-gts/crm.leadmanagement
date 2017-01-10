@@ -160,21 +160,28 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
             var feedData = [];
             var urls = api.getViewCache("addon").getRssFeedUrls();
             var feedCount = urls.length;
+            
+            console.log(feedCount);
             if (feedCount > 0) {
                 $.each(urls, function (i, url) {
+                    
+                    console.log(feedCount);
                     api.getRssFeed(url, function (result) {
+                        console.log(result.Status);
                         if (result.Status) {
+                            
                             $.each(result.Data, function (ind,feed) {
                                 feedData.push(feed);
                             });
-                            if (i == feedCount-1) {
-                                
+                            feedCount = feedCount - 1;
+                            if (feedCount == 0) {
+
                                 feedData.sort(function (a, b) {
                                     var x = new Date(a.publishedDate);
                                     var y = new Date(b.publishedDate);
                                     return (x <= y) ? 1 : -1;
                                 });
-                                
+
                                 var rssData = UIManager.getTemplate({
                                     path: "misc/", template: "rss", data: {
                                         feed: feedData,
@@ -184,7 +191,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                                                 var day = date.getDate();
                                                 var mo = date.getMonth();
                                                 var month = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-                                                var day = (day<10) ? "0" + day : day;
+                                                var day = (day < 10) ? "0" + day : day;
                                                 month = month[mo];
                                                 return "<span>" + day + "</span>" + month;
 
@@ -200,6 +207,8 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                     });
                     
                 });
+                
+                
                 
             }
         },
