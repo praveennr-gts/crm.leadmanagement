@@ -197,41 +197,12 @@
          </a>
      </li>
      {{/enableListingDocumentPrintOrder}}
-     <li class="dark-nav">
-            <span class="glow"></span>
-            <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Marketing">
-                <i class="icon-bullhorn icon-2x"></i>
-                <span>Marketing<i class="icon-caret-down"></i></span>
-            </a>
-            <ul id="Marketing" class="collapse">
-               
-                <!--li>
-                    <a data-ref="">
-                        Print Templates- (coming soon!)
-                    </a>
-                </li-->
-                <!--li>
-                    <a data-ref="">
-                        Social Media - (coming soon!)
-                    </a>
-                </li-->
-                <!--li>
-                    <a data-ref="">
-                        Advertising - (coming soon!)
-                    </a>
-                </li-->
-                 <li>
-                     <a data-ref="massemailmanager">
-                        Email History
-                     </a>
-                 </li>               
-            </ul>
-        </li>
+   
      <li class="dark-nav">
          <span class="glow"></span>
          <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Templates">
              <i class="icon-file-alt icon-2x"></i>
-             <span>Templates<i class="icon-caret-down"></i></span>
+             <span>Email Mktg<i class="icon-caret-down"></i></span>
          </a>
          <ul id="Templates" class="collapse">
              <li>
@@ -260,7 +231,11 @@
                      SIR Branding
                  </a>
              </li>
-
+             <li>
+                 <a data-ref="massemailmanager">
+                     Email History
+                 </a>
+             </li>
 
          </ul>
      </li>
