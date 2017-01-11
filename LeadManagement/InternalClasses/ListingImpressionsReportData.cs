@@ -25,6 +25,11 @@ namespace Gabriels.CRM.LeadManagement
             
             try
             {
+               
+                //ImpressionsData.AsEnumerable().Where(R => !String.IsNullOrEmpty(Convert.ToString(R["WebsiteURL"]))).AsEnumerable();
+                ImpressionsData = ImpressionsData.AsEnumerable()
+                  .Where(r => (Convert.ToDateTime(r.Field<string>("ReportDate"))) > DateTime.Now.AddYears(-1))
+                  .CopyToDataTable();
                 LeadData = new List<ListingLead>();
                 Sites = new List<string>();
                 reportDates = new List<string>();
@@ -36,7 +41,9 @@ namespace Gabriels.CRM.LeadManagement
                      Distinct().
                      OrderBy(R => R.date).
                      Select(R => R.formatted).
-                     ToList();                  
+                     ToList();
+
+                   
 
                 Sites = ImpressionsData.AsEnumerable().
                     Select(R => Convert.ToString(R["WebsiteName"])).
