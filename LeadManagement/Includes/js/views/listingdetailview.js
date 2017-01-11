@@ -231,7 +231,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                             $("#btn_propertyDomain").parent().show();
 
 
-                        if (listingResult.IsBrokerListing && adminOrListingAgents)
+                        if (listingResult.IsBrokerListing && adminOrListingAgent)
                             $("#btn_editListing").parent().show();
 
                         if (api.getViewCache("addon").enablePropertyMarketing(adminOrListingAgent)) {
