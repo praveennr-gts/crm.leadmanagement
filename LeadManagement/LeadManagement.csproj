@@ -1319,8 +1319,8 @@
     </Compile>
     <Compile Include="Billing\InternalClasses\BillingController.cs" />
     <Compile Include="InternalClasses\AEProject.cs" />
+    <Compile Include="InternalClasses\SamlRequestHandler.cs" />
     <Compile Include="InternalClasses\TestimonialController.cs" />
-    <Compile Include="SamlRequestHandler.cs" />
     <Compile Include="Impersonate.aspx.cs">
       <DependentUpon>Impersonate.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
