@@ -189,12 +189,19 @@ namespace Gabriels.CRM.LeadManagement
         {
             get
             {
-               string priceField =_UsePriceLocal? "PriceLocal": "Price";
-               return _EneListing.ContainsKey("PriceDisplay")
-                           ? Convert.ToString(_EneListing["PriceDisplay"])
-                           : (!_EneListing.ContainsKey(priceField) || String.IsNullOrEmpty(Convert.ToString(_EneListing[priceField]))) 
-                               ? "" : FormatCurrency((!_EneListing.ContainsKey("PriceLocalCurrency") 
-                                 ? "USD" : Convert.ToString(_EneListing["PriceLocalCurrency"])), Convert.ToDouble(_EneListing[priceField]));
+                try
+                {
+                    string priceField = _UsePriceLocal ? "PriceLocal" : "Price";
+                    return _EneListing.ContainsKey("PriceDisplay")
+                                ? Convert.ToString(_EneListing["PriceDisplay"])
+                                : (!_EneListing.ContainsKey(priceField) || String.IsNullOrEmpty(Convert.ToString(_EneListing[priceField])))
+                                    ? "" : FormatCurrency((!_EneListing.ContainsKey("PriceLocalCurrency")
+                                      ? "USD" : Convert.ToString(_EneListing["PriceLocalCurrency"])), Convert.ToDouble(_EneListing[priceField]));
+                }catch(Exception ex)
+                {
+                    return "";
+                }
+             
             }
             set { }
         }
@@ -203,8 +210,16 @@ namespace Gabriels.CRM.LeadManagement
         {
          get
             {
-                string priceField = _UsePriceLocal ? "PriceLocal" : "Price";
-                return (!_EneListing.ContainsKey(priceField) || String.IsNullOrEmpty(Convert.ToString(_EneListing[priceField]))) ? 0 : Convert.ToDouble(_EneListing[priceField]);
+                try
+                {
+                    string priceField = _UsePriceLocal ? "PriceLocal" : "Price";
+                    return (!_EneListing.ContainsKey(priceField) || String.IsNullOrEmpty(Convert.ToString(_EneListing[priceField]))) ? 0 : Convert.ToDouble(_EneListing[priceField]);
+                }
+                catch (Exception ex)
+                {
+                    return 0;
+                }
+
             }
             set { }
         }
