@@ -264,6 +264,8 @@
     <Content Include="Includes\images\themes\027.jpg" />
     <Content Include="Includes\images\themes\028.jpg" />
     <Content Include="Includes\images\themes\029.jpg" />
+    <Content Include="Includes\images\themes\030.jpg" />
+    <Content Include="Includes\images\themes\031.jpg" />
     <Content Include="Includes\images\themes\032.jpg" />
     <Content Include="Includes\images\themes\033.jpg" />
     <Content Include="Includes\images\themes\034.jpg" />
@@ -274,6 +276,11 @@
     <Content Include="Includes\images\themes\040.jpg" />
     <Content Include="Includes\images\themes\041.jpg" />
     <Content Include="Includes\images\themes\042.jpg" />
+    <Content Include="Includes\images\themes\044.jpg" />
+    <Content Include="Includes\images\themes\047.jpg" />
+    <Content Include="Includes\images\themes\048.jpg" />
+    <Content Include="Includes\images\themes\049.jpg" />
+    <Content Include="Includes\images\themes\050.jpg" />
     <Content Include="Includes\images\throbber.gif" />
     <Content Include="Includes\images\xcellerate.png" />
     <Content Include="Includes\index.html" />
@@ -687,6 +694,7 @@
     <Content Include="Includes\js\templates\027.js" />
     <Content Include="Includes\js\templates\028.js" />
     <Content Include="Includes\js\templates\029.js" />
+    <Content Include="Includes\js\templates\031.js" />
     <Content Include="Includes\js\templates\032.js" />
     <Content Include="Includes\js\templates\039.js" />
     <Content Include="Includes\js\templates\040.js" />
@@ -697,6 +705,7 @@
     <Content Include="Includes\js\templates\234.js" />
     <Content Include="Includes\js\templates\235.js" />
     <Content Include="Includes\js\templates\236.js" />
+    <Content Include="Includes\js\templates\237.js" />
     <Content Include="Includes\js\templates\components\001.txt" />
     <Content Include="Includes\js\templates\components\002.txt" />
     <Content Include="Includes\js\templates\components\003.txt" />
@@ -713,6 +722,7 @@
     <Content Include="Includes\js\templates\components\027.txt" />
     <Content Include="Includes\js\templates\components\028.txt" />
     <Content Include="Includes\js\templates\components\029.txt" />
+    <Content Include="Includes\js\templates\components\031.txt" />
     <Content Include="Includes\js\templates\components\032.txt" />
     <Content Include="Includes\js\templates\components\039.txt" />
     <Content Include="Includes\js\templates\components\040.txt" />
@@ -739,6 +749,7 @@
     <Content Include="Includes\js\templates\components\234.txt" />
     <Content Include="Includes\js\templates\components\235.txt" />
     <Content Include="Includes\js\templates\components\236.txt" />
+    <Content Include="Includes\js\templates\components\237.txt" />
     <Content Include="Includes\js\views\chartmanagerview.js" />
     <Content Include="Includes\js\views\rsvpdetailview.js" />
     <Content Include="Includes\js\views\rsvpmanagerview.js" />
@@ -1154,6 +1165,8 @@
     <Content Include="Includes\templates\themes\027.txt" />
     <Content Include="Includes\templates\themes\028.txt" />
     <Content Include="Includes\templates\themes\029.txt" />
+    <Content Include="Includes\templates\themes\030.txt" />
+    <Content Include="Includes\templates\themes\031.txt" />
     <Content Include="Includes\templates\themes\032.txt" />
     <Content Include="Includes\templates\themes\033.txt" />
     <Content Include="Includes\templates\themes\034.txt" />
@@ -1164,15 +1177,29 @@
     <Content Include="Includes\templates\themes\040.txt" />
     <Content Include="Includes\templates\themes\041.txt" />
     <Content Include="Includes\templates\themes\042.txt" />
+    <Content Include="Includes\templates\themes\044.txt" />
+    <Content Include="Includes\templates\themes\047.txt" />
+    <Content Include="Includes\templates\themes\048.txt" />
+    <Content Include="Includes\templates\themes\049.txt" />
+    <Content Include="Includes\templates\themes\050.txt" />
     <Content Include="Includes\templates\themes\components\js\section-006.js">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="Includes\templates\themes\components\js\section-007.js" />
+    <Content Include="Includes\templates\themes\components\js\section-008.js" />
+    <Content Include="Includes\templates\themes\components\js\section-009.js" />
     <Content Include="Includes\templates\themes\components\js\section-010.js" />
+    <Content Include="Includes\templates\themes\components\js\section-011.js" />
     <Content Include="Includes\templates\themes\components\js\section-012.js">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="Includes\templates\themes\components\js\section-014.js" />
     <Content Include="Includes\templates\themes\components\js\section-016.js" />
     <Content Include="Includes\templates\themes\components\js\section-017.js" />
+    <Content Include="Includes\templates\themes\components\js\section-030.js" />
+    <Content Include="Includes\templates\themes\components\js\section-031.js" />
+    <Content Include="Includes\templates\themes\components\js\section-032.js" />
+    <Content Include="Includes\templates\themes\components\js\section-033.js" />
     <Content Include="Includes\templates\themes\components\js\section-035.js" />
     <Content Include="Includes\templates\themes\components\js\section-037.js" />
     <Content Include="Includes\templates\themes\components\js\section-038.js" />
@@ -1185,10 +1212,15 @@
     <Content Include="Includes\templates\themes\components\sections-006.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="Includes\templates\themes\components\sections-007.txt" />
+    <Content Include="Includes\templates\themes\components\sections-008.txt" />
+    <Content Include="Includes\templates\themes\components\sections-009.txt" />
     <Content Include="Includes\templates\themes\components\sections-010.txt" />
+    <Content Include="Includes\templates\themes\components\sections-011.txt" />
     <Content Include="Includes\templates\themes\components\sections-012.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="Includes\templates\themes\components\sections-014.txt" />
     <Content Include="Includes\templates\themes\components\sections-016.txt" />
     <Content Include="Includes\templates\themes\components\sections-017.txt" />
     <Content Include="Includes\templates\themes\components\sections-018.txt" />
@@ -1198,7 +1230,10 @@
     <Content Include="Includes\templates\themes\components\sections-023.txt" />
     <Content Include="Includes\templates\themes\components\sections-026.txt" />
     <Content Include="Includes\templates\themes\components\sections-029.txt" />
+    <Content Include="Includes\templates\themes\components\sections-030.txt" />
+    <Content Include="Includes\templates\themes\components\sections-031.txt" />
     <Content Include="Includes\templates\themes\components\sections-032.txt" />
+    <Content Include="Includes\templates\themes\components\sections-033.txt" />
     <Content Include="Includes\templates\themes\components\sections-034.txt" />
     <Content Include="Includes\templates\themes\components\sections-035.txt" />
     <Content Include="Includes\templates\themes\components\sections-037.txt" />
@@ -1206,6 +1241,11 @@
     <Content Include="Includes\templates\themes\components\sections-039.txt" />
     <Content Include="Includes\templates\themes\components\sections-040.txt" />
     <Content Include="Includes\templates\themes\components\sections-041.txt" />
+    <Content Include="Includes\templates\themes\components\sections-044.txt" />
+    <Content Include="Includes\templates\themes\components\sections-047.txt" />
+    <Content Include="Includes\templates\themes\components\sections-048.txt" />
+    <Content Include="Includes\templates\themes\components\sections-049.txt" />
+    <Content Include="Includes\templates\themes\components\sections-050.txt" />
     <Content Include="Includes\templates\themes\components\sections-common.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
