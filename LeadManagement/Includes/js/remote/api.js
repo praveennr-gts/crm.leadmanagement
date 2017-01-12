@@ -1832,35 +1832,47 @@ define(['config'], function (config) {
         });
     };
     api.getRssFeed = function (data, callback) {
+        //this will be changed - for now hardcoding service url 
         var url = data.url;
         var icon = data.icon;
         var iconclass = data.iconclass;
+        
         $.ajax({
-            type: "GET",
-            url: document.location.protocol + '//ajax.googleapis.com/ajax/services/feed/load?v=1.0&num=1000&callback=?&q=' + encodeURIComponent(url),
+            type: "GET",            
+            url: "http://fileservice.crm.gabriels.net/rssfeed?url=" + encodeURIComponent(url),
+            //url: "http://localhost:9411/rssfeed?url=" + encodeURIComponent(url),
             dataType: 'json',
             error: function (err) {
                 console.log('api.getRssFeed: Unable to load feed, Incorrect path or invalid feed');
                 console.log(err);
                 callback({ Status: false, Data: null });
             },
-            success: function (xml) {
-                
-                console.log(xml.responseData.feed.entries);
-                //map values to include only what we need on the widget...
-                var values = $.map(xml.responseData.feed.entries, function (item) {
-                    return {
-                        iconclass:iconclass,
-                        icon:icon,
-                        author: item.author,
-                        contentSnippet: item.contentSnippet,
-                        link: item.link,
-                        publishedDate: item.publishedDate,
-                        title: item.title,
-                        mediaGroups: item.mediaGroups
+            success: function (response) {
+                //console.log(response.Data);
+                if (response.Status) {
+                    var values = $.map(response.Data, function (item) {
 
-                    };
-                });
+                        var thumbnail = {};
+                        if (item["media:content"]) {                            
+                            thumbnail["title"] = item["media:content"][0]["media:title"][0];
+                            thumbnail["url"] = item["media:thumbnail"][0]["$"]["url"];
+                        } else {
+                            thumbnail = null;
+                        }
+
+                        return {
+                            iconclass: iconclass,
+                            icon: icon,
+                            author: item["dc:creator"],
+                            description: item.description,
+                            link: item.link,
+                            publishedDate: item.pubDate,
+                            title: item.title,
+                            thumbnail: thumbnail
+                        };
+                    });
+                }
+                console.log(values);
                 callback({ Status: true, Data: values });
             }
         });

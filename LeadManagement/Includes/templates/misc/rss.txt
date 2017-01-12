@@ -8,19 +8,17 @@
     <div class="news-content">
         <div class="news-title"><a href="{{link}}" target="_blank">{{title}}</a></div>
         <div class="news-text">
-            {{{contentSnippet}}}
+            {{{description}}}
         </div>
-        <div class="row">
-            {{#mediaGroups}}
-                {{#contents}}
-                    {{#thumbnails}}
-                        <div class="col-md-6">
-                            <img class="thumbnail" src="{{{url}}}" title="{{title}}">
-                        </div>
-                    {{/thumbnails}} 
-                {{/contents}}          
-            {{/mediaGroups}}
-        </div>
+           
+        {{#thumbnail}}
+            <div class="row padded">
+                <div class="col-md-6">
+                    <img class="thumbnail" src="{{{url}}}" title="{{title}}">
+                </div>
+            </div>
+        {{/thumbnail}}
+     
     </div>
 </div>
 {{/feed}}
