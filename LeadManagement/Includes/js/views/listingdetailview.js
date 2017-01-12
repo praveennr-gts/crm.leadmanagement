@@ -204,7 +204,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             api.getListing({ "idlisting": api.getViewCache("idListing"), type: api.getViewCache("listingType") }, function (response) {
                 if (response.Status) {
                     var listingResult = response.Data.listing;
-
+                     
                     api.setViewCache("ServiceUrl", response.Data.ServiceUrl);
                     api.getListingRawDataById({ "idlisting": api.getViewCache("idListing").indexOf("-expired") > 0 ? api.getViewCache("idListing").split("-expired")[0] : api.getViewCache("idListing") }, function (rawDataResponse) {
                         api.setViewCache("rawData", rawDataResponse.Data);
@@ -234,10 +234,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                         if (listingResult.IsBrokerListing && adminOrListingAgent)
                             $("#btn_editListing").parent().show();
 
-                        if (api.getViewCache("addon").enablePropertyMarketing(adminOrListingAgent)) {
-                            $("#btn_generateBrochure").parent().show();
-                        }
-                        console.log(options.enableShowings && (adminOrListingAgent || options.allowAgentAccessBrokerListings));
+                        
                         if (options.enableShowings && (adminOrListingAgent || options.allowAgentAccessBrokerListings)) {
                             showingPermissions = PermissionsEnum.FULL;
                         } else {
@@ -265,6 +262,17 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                              api.getViewCache("listingType") == ListingTypeEnum.OFFLINE) {
                             showingPermissions = PermissionsEnum.NONE;
                         }
+                        // admin could print brochure for all properties
+                        // agents could print brochure for broker listings
+                        // for Warren Lewis etc, MLS listings might not be categorized as Broker Listings, so use IdAgents as backup
+                        console.log(listingResult);
+                        console.log(showingPermissions);
+
+
+                        /*if (api.getViewCache("addon").enablePropertyMarketing(showingPermissions, listingResult)) {
+                            $("#btn_generateBrochure").parent().show();
+                        }*/
+
                         if (listingResult.AgentDirectoryNames) {
                             listingResult.AgentDirectoryNames = listingResult.AgentDirectoryNames.join(", ");
                         }
@@ -317,15 +325,6 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                         if (showingPermissions == PermissionsEnum.NONE) {
                             $("#btn_printShowing").parent().hide();
                         }
-
-                        // admin could print brochure for all properties
-                        // agents could print brochure for broker listings
-                        // for Warren Lewis etc, MLS listings might not be categorized as Broker Listings, so use IdAgents as backup
-
-                        if (showingPermissions == PermissionsEnum.FULL || listingResult.IsBrokerListing || (listingResult.IdAgents && listingResult.IdAgents != '')) {
-                            $("#btn_generateBrochure").parent().show();
-                        }
-
 
                         //special case for BHHS Results
                         api.getViewCache("addon").overridePrintBrochureSettings((api.getUserType() == "Broker"));

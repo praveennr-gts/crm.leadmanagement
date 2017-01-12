@@ -60,7 +60,14 @@
         initWidgets($("#widgets"), callback);
 
     };
-    listingdetailview.enablePropertyMarketing = function (adminOrListingAgent) {
+    listingdetailview.enablePropertyMarketing = function (showing_permission, listingResult) {
+        var listingAgent = false;
+        var adminOrListingAgent = false;      
+
+        if (listingResult.IdAgents && listingResult.IdAgents != '') {
+            listingAgent = listingResult.IdAgents.indexOf(api.getIdUser()) > -1;
+            adminOrListingAgent = (api.getUserType() == "Broker" || listingAgent);
+        }
         return adminOrListingAgent;
     };
     listingdetailview.showUserNameAndPassword = function () {
