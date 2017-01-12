@@ -190,7 +190,12 @@
                 $("#selChannel").validationEngine('showPrompt', 'Channel is required!', 'load');
                 return false;
             }
-
+           
+            if ( $("#Price").val() !="" && isNaN(parseFloat($("#Price").val())) ){
+                $("#selPrice").validationEngine('showPrompt', 'Price must be valid number!', 'load');
+                return false;
+            }
+            
 
             if (form.validationEngine("validate")) {
                 var formData = form.serializeObject();
