@@ -714,6 +714,8 @@
                         if (response.Data.count > 5) {
                             $("#campaign .icheck").prop('checked', true);
                             $("#campaign .icheck").iCheck('update');
+                            $("#campaign .icheck").trigger("ifChanged");
+
                         }
                         confirmation.recipientConfirmation = function () {
                             return function (val, render) {
