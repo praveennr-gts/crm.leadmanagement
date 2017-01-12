@@ -259,7 +259,7 @@ namespace Gabriels.CRM.LeadManagement
 
                 DataSet listingImpressionsRecordsets = DbHelperSQL.RunProcedure("usp_Report_GetListingInquiryImpressions", parameters, "listingImpressions");
 
-                if (listingImpressionsRecordsets != null && listingImpressionsRecordsets.Tables.Count > 1)
+                if (listingImpressionsRecordsets != null && listingImpressionsRecordsets.Tables.Count > 1 && listingImpressionsRecordsets.Tables[0].Rows.Count > 0 )
                 {
                     //return new ListingImpressionsReportData(listingImpressionsRecordsets.Tables[0].Rows,
                     //                              listingImpressionsRecordsets.Tables[1].Rows, Mode);
