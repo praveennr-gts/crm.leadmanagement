@@ -57,6 +57,7 @@
                 "core": {
                     "animation": 0,
                     "check_callback": function (operation, node, parent, position, more) {
+                       
                         if (operation === "move_node" || operation === "copy_node") {
 
                             if (parent.type !== "folder") {
@@ -76,7 +77,7 @@
                             if (!(parent.id == level || $.inArray(level, parent.parents) != -1)) return false;
                         }
                         if (operation === "move_node" || operation === "copy_node") {
-
+                            
                             if (!more.dnd) {
                                 var params = { IdParentFile: parent.original.IdFile, IdFile: node.id, FileName: node.text };
                                 console.log(params);
@@ -131,6 +132,7 @@
 
             //related UI change on #fileDetail
             $("#fileBrowser").on("changed.jstree", function (e, data) {
+                console.log("here");
                 if (data.selected.length == 0 || data.selected == "fileroot") {
                     $("#fileDetail").html("");
                 } else {
@@ -144,29 +146,62 @@
                     $("#fileDetail").html(html);
                 }
             }).on("rename_node.jstree", function (e, data) {
-
+                console.log(e);
+                console.log(data);
+               
                 if (data.text == "") {
                     return;
                 }
 
                 var IdParentFile = data.instance.get_node(data.node.parents[0]).original.IdFile;
-                api.createFolder({ IdFileType: FileTypeEnum.DOCUMENT, FileName: data.text, IdParentFile: IdParentFile }, function (response) {
-                    if (response.Status) {
-                        var result = response.Data.idFile;
-                        Growl.success({
-                            title: "New Folder",
-                            text: "Success Create New Folder"
-                        });
-                        data.node.original.IdFile = result;
-                        data.node.original.FileName = data.text;
-                        data.node.original.Url = "";
-                    } else {
-                        Growl.error({
-                            title: "New Folder",
-                            text: "Create new folder failed. Please retry."
-                        });
-                    }
-                });
+                console.log(data.node.original.IdFile);
+                if (data.node.original.IdFile=="") {
+                    
+                    api.createFolder({ IdFileType: FileTypeEnum.DOCUMENT, FileName: data.text, IdParentFile: IdParentFile }, function (response) {
+                        if (response.Status) {
+                            var result = response.Data.idFile;
+                            Growl.success({
+                                title: "New Folder",
+                                text: "Success Create New Folder"
+                            });
+                            data.node.original.IdFile = result;
+                            data.node.original.FileName = data.text;
+                            data.node.original.Url = "";
+                        } else {
+                            Growl.error({
+                                title: "New Folder",
+                                text: "Create new folder failed. Please retry."
+                            });
+                        }
+                    });
+                }
+                else {
+
+                    var params = { IdParentFile: IdParentFile, IdFile: data.node.id, FileName: data.text };
+                    console.log(params);
+                    api.updateFile(params, function (result) {
+                        if (result.Status) {
+                            data.node.original.FileName = data.text;
+                            var ele = {};
+                            ele.FileName = data.node.original.FileName;
+                            if (ele.Url !== "") ele.Url = data.node.original.Url;
+                            ele.DateCreated = data.node.original.DateCreated;
+                            var html = Mustache.render($("#file_detail").text(), ele);
+                            $("#fileDetail").html(html);
+                            Growl.success({
+                                title: "Rename " + (data.node.type == "folder" ? "Folder":"File"),
+                                text: "Success Rename " + (data.node.type == "folder" ? "Folder" : "File")
+                            });
+                        } else{
+                            Growl.error({
+                                title: "Rename " + data.node.type == "folder" ? "Folder" : "File",
+                                text: ("Rename " + data.node.type == "folder" ? "Folder" : "File") + " failed.Please retry."
+                            });
+                        }
+                        
+                    });
+                }
+                
             });
 
             $("body").on("refresh.publicUpload", function (e) {
@@ -252,6 +287,16 @@
                             if (result.Status) inst.delete_node(obj);
                         });
                     }
+                },
+                "rename": {
+                    "separator_before": false,
+                    "separator_after": false,
+                    "label": "Rename",
+                    "action": function (data) {
+                        var inst = $.jstree.reference(data.reference)
+                        inst.edit(node);                      
+                    }
+                
                 }
             };
 
@@ -277,12 +322,14 @@
                 delete items.paste;
                 delete items.cut;
                 delete items.remove;
+                delete items.rename;
             }
 
 
             if (node.id == level || (node.id == "15" && level == "10")) {
                 items = { "create": items.create,
-                    "paste": items.paste
+                    "paste": items.paste,
+                    "rename":items.rename
                 };
             }
 
