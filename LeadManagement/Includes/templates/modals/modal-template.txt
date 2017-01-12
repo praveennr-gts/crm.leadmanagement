@@ -265,6 +265,18 @@
                                         </div>
                                         <div class="drag-add__text">Video</div>
                                     </li>
+                                    <!--li class="js-drag-add drag-add__container" draggable="true" type="bgimagetext-new">
+                                        <div class="drag-add">
+                                            <div>
+                                                <div class="fig-col fig-col-1">
+                                                    <div class="image" style="height:40px; text-align:center; padding: 18px;">
+                                                    <div class="text"></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="drag-add__text">Background Image Text</div>
+                                    </li-->
                                     <li class="js-drag-add drag-add__container" draggable="true" type="divider-new">
                                         <div class="drag-add">
                                             <div>

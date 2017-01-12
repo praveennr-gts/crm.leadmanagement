@@ -8,15 +8,24 @@ var template = {                   //Warburg Listing Announcement
   "imageasbackground": false,
   "multipleagents": true, 
   "hasLayoutsInComponentsFolder": true,
-  // "supportForAgentCustomization": false,
+  "headerOptionsContent" : 0,
+  "headerOptionsLayout" : 0,
   "fonts": [{name: 'FreigTexProBook', file: 'FreigTexProBook.otf'},{name: 'FreigSanMedSC', file: 'FreigSanMedSC.otf'}],
   "menu": {
     "header":{
       "active":true,
-      "layouts":[
-        {"id":0, "active":true , "name":"New Listing Eblast"},
-        {"id":1, "active":false, "name":"Open House"}
-      ]
+      "content":{
+        "options":[
+            {"id":0, "active":false , "name":"New Listing Eblast"},
+            {"id":1, "active":true, "name":"Open House"}
+          ]
+      },
+      "layout":{
+        "options":[
+          {"id":0, "active":true , "name":"Light"},
+          {"id":1, "active":false, "name":"Dark"}
+        ]
+      }
     },
     "image":false,
     "text":false,
@@ -39,7 +48,7 @@ var template = {                   //Warburg Listing Announcement
     "header": 'content1',
     "agent":  'content2',
     "text":   'content3',
-    "footer":  'content4' 
+    "footer": 'content4' 
   },
   //-------------render--------------
   render : function (me) {
@@ -60,6 +69,7 @@ var template = {                   //Warburg Listing Announcement
       'Agent3': A3
     }; 
 
+    //console.log("me.."+ JSON.stringify(me.listingData));
     var date1="", date2="", time1="", p = me.currentTemplateParams, OpenHouse;
        
     if(p.Listing.OpenHouseTime != '' && p.Listing.OpenHouseTime != null)
@@ -96,46 +106,78 @@ var template = {                   //Warburg Listing Announcement
       'tax': me.listingData.RealEstateTaxAnnual,
       'cc': (me.listingData.MonthlyCCMaintainence != '') ? me.listingData.MonthlyCCMaintainence : ' - ',
       'type':    me.listingData.DecodePropertyType,
-      'surface': me.listingData.SqFeetInteriorDisplay,
+      'surface': me.listingData.SqFeetInteriorDisplay.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","),
       'amenities': me.listingData.Inclusions.split(",").join(";<br>") ,
       'mls':     me.listingData.IdMLS,
       'chargesText': ((me.listingData.DecodePropertyType == "Condominium" || me.listingData.DecodePropertyType == "Condo") ? 'Common Charge' : ((me.listingData.DecodePropertyType == "Coop" || me.listingData.DecodePropertyType == "Cooperative" || me.listingData.DecodePropertyType == "Co-op") ? 'Maintenance' : false)),
-      'bedroomText': ((me.listingData.Bedroom)>1) ? 'Bedrooms' : 'Bedroom',
+      'bedroomText': ((me.listingData.Bedroom)>1) ? 'Beds' : 'Bed',
       'bathText': ((me.listingData.BathsFull)>1) ? 'Baths' : 'Bath'
     }, {
       'id': 3,
       'text': me.textRemoveHTMLTags(me.listingData.CommentsLong, "property-description"),
       'type': "property-description",
       'width': 400,
-      'SeoURL': "www.warburgrealty.com",
+      'SeoURL': me.listingData.SeoURL,
       'AddrDisplay': me.listingData.AddrDisplay
      }];
+
+     me.template.headerOptionsLayout = 0;
+     me.template.headerOptionsContent = 0;
     //load each section
-    me.template.changeHeaderLayout("0", me, true); 
+    me.template.changeHeaderLayout("0", me, true, "content"); 
     me.template.changeAgentLayout("0", me, true, "layout"); 
     me.template.changeTextLayout("0", me, true);
     me.template.changeFooterLayout("0", me, true);
-    // me.template.textTwoPage(me);
+
   },
-  changeHeaderLayout : function(layout, me, add) {    
+  changeHeaderLayout : function(layout, me, add, action) {    
     var section = (add == true) ? true : me.modal.find(".js-header:visible");
-    // layout = parseInt(layout);
-    switch (layout) {
-      case "0":
-        var options = {
-          title: "New Listing.",
-          text0: me.textEditorCollection[0]
-        };
-        me.renderSection(section, "#headerlayout1", options, "header");
-      break;
-      case "1":
-        var options = {
-          title: "Open House.",
-          text0: me.textEditorCollection[1]
-        };
-        me.renderSection(section, "#headerlayout1", options, "header");
+
+     switch (action){
+      //LAYOUT
+      case "layout":
+        switch (layout) {
+          case "0":
+            me.template.headerOptionsLayout = 0;
+            me.template.updateHeaderMenu(me,section);
+          break;
+          case "1":
+            me.template.headerOptionsLayout = 1;
+            me.template.updateHeaderMenu(me,section);
+          break;
+        }
+        break;
+      //CONTENT
+      case "content":
+        switch (layout) {
+          case "0":
+                me.template.headerOptionsContent = 0;
+                me.template.updateHeaderMenu(me,section);
+          break;
+          case "1":
+                me.template.headerOptionsContent = 1;
+                me.template.updateHeaderMenu(me,section);
+          break;
+        }
       break;
     }
+  },
+  updateHeaderMenu : function(me, section){
+
+    var optionsLayout = {
+      title: (me.template.headerOptionsContent == 0)? "New Listing." : "Open House.",
+      text0: (me.template.headerOptionsContent == 0)? me.textEditorCollection[0] : me.textEditorCollection[1]
+    };
+
+    var optionsContent = {
+        bgColor: (me.template.headerOptionsLayout == 0)? "#fcf8f5" : "#7B716F",
+        txtColor1: (me.template.headerOptionsLayout == 0)? "#7B716F": "#FFF",
+        txtColor2: "#bebcb3"
+    };
+
+    var options = $.extend(optionsContent, optionsLayout);
+
+    me.renderSection(section, "#headerlayout1", options, "header");
   },
   changeTextLayout : function(layout, me, add) {
     var section = (add == true) ? true : me.modal.find(".js-text:visible");
@@ -148,7 +190,7 @@ var template = {                   //Warburg Listing Announcement
   changeFooterLayout : function(layout, me, add) {
     var section = add;
     var options = {
-        logo: "https://xcelerate-us.s3.amazonaws.com/logos/custom/warburg/warburg-logo-gray.png",
+        logo: "https://xcelerate-us.s3.amazonaws.com/logos/custom/warburg/warburg-logo-red.png",
      };
     me.renderSection(section, "#footerlayout1", options, "footer");
   },
@@ -178,15 +220,15 @@ var template = {                   //Warburg Listing Announcement
     switch (parseInt(me.selectedAgentLayout)) {
         case 0:
           options = { 
-            "Agent1": me.template.agentOptions(me, agentData[0], showImage, 130, 145, 0, 400) 
+            "Agent1": me.template.agentOptions(me, agentData[0], showImage, 115, 135, 0, 400) 
           };
-          //console.log("options1.."+JSON.stringify(options));
+
           me.renderSection(section, "#agentlayout1", options, "agent");
         break;
         case 1:
           options = {
-                "Agent1": me.template.agentOptions(me, agentData[0], showImage, 130, 145, 0, 537), 
-                "Agent2": me.template.agentOptions(me, agentData[1], showImage, 130, 145, 1, 537) 
+                "Agent1": me.template.agentOptions(me, agentData[0], showImage, 115, 135, 0, 537), 
+                "Agent2": me.template.agentOptions(me, agentData[1], showImage, 115, 135, 1, 537) 
           }; 
           //console.log("options2.."+JSON.stringify(options));
           me.renderSection(section, "#agentlayout1", options, "agent");
@@ -197,8 +239,8 @@ var template = {                   //Warburg Listing Announcement
               "Agent2": me.template.agentOptions(me, agentData[1], showImage, 115, 135, 1, 354),
               "Agent3": me.template.agentOptions(me, agentData[2], showImage, 115, 135, 2, 355)
           }; 
-          //console.log("options3.."+JSON.stringify(options));
-          me.renderSection(section, "#agentlayout3", options, "agent");
+
+          me.renderSection(section, "#agentlayout2", options, "agent");
         break;
     }
     me.addAgentEditButtons();
@@ -207,7 +249,7 @@ var template = {                   //Warburg Listing Announcement
     modifier = function(agent){
       return (agent == false) ? false : {
         'AgentName' : agent.AgentName, 
-        'AgentPhonePrimary': (((agent.AgentPhonePrimary.replace(/\+1/g,"").toString()).length) > 0) ? 'o:'+ agent.AgentPhonePrimary.replace(/\+1/g,"") : '', 
+        'AgentPhonePrimary': (((agent.AgentPhonePrimary.replace(/\+1/g,"").toString()).length) > 0) ? 'O: '+ agent.AgentPhonePrimary.replace(/\+1/g,"") + ((((agent.AgentPhoneOffice.replace(/\+1/g,"").toString()).length) > 0) ? ' | M: '+(agent.AgentPhoneOffice.replace(/\+1/g,"").toString()) : '' ): '', 
         'AgentTitle': agent.AgentTitle, 
         'AgentEmail': agent.AgentEmail, 
         'AgentPhoto': (agent.AgentPhoto == undefined || agent.AgentPhoto == '' || image == false) ? false : me.generateImage(imageWidth, imageHeight, agent.AgentPhoto, true, true),

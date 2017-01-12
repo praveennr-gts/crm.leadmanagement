@@ -1,0 +1,787 @@
+﻿<html>
+  <head>
+    <meta charset="utf-8">
+    <title>048
+    </title>
+    <link rel="stylesheet" type="text/css" href="../includes/templates/themes/style.css">
+  </head>
+  <body style="padding:0; margin:0;">
+    <div class="js-main">
+      <table align="center" width="600" cellpadding="0" cellspacing="0" style="font-family: {{{font}}};background-color:#FFFFFF">
+        <tr>
+          <td valign="top" width="600">
+            <table theme="048" class="js-drop-zone" width="100%" cellpadding="0" cellspacing="0" style="font-family: {{{font}}};color:#7B716F">
+              <tr class="js-drop-item" draggable="true">
+                <td valign="top" width="600">
+                  <div class="js-editable-section editable-section" type="bgtext">
+                    <table width="100%" cellpadding="0" cellspacing="0">
+                      <tr class="js-image-section">
+                        <td style="text-align: center; background-color: #FFF;">
+                        <div style="color:#000; position: relative;  width: 100%;"><img data-original="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/480.jpg" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/480.jpg" width="600" />
+                        <h2 data-text="Agent Name" style="color:#EBEBEF; font-size:26px; font-weight:normal; position: absolute; top: 20px; left: 0; width: 100%;">Agent Name</h2>
+                        </div>
+                        </td>
+                      </tr>
+                    </table>
+                  </div>
+                </td>
+              </tr>
+              <tr class="js-drop-item" draggable="true">
+                <td valign="top" style="padding-top:50px;">
+                  <table width="600" cellpadding="0" cellspacing="0">
+                    <tr>
+                      <td width="100%" align="center" valign="top">
+                        <table cellspacing="0" cellpadding="0" width="600">
+                          <tr>
+                            <td align="center" valign="top" width="600" style="padding-top:8px">
+                              <div class="js-editable-section editable-section" type="image-text">
+                                <table width="600" cellpadding="0" cellspacing="0">
+                                  <tr>
+                                    <td align="center" valign="top">
+                                      <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
+                                        <tr class="js-image-section">
+                                          <td align="center" valign="top" width="100%">
+                                            <a href="http://www.warburgrealty.com/nabes/harlems-best-eateries-morning-noon-and-night/" target="_blank"style="text-decoration:none">
+                                              <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/481.jpg" width="500" /></a>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                  <tr>
+                                    <td align="center" width="100%" style="padding-left:20px;">
+                                      <table width="70%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family: {{{font}}};line-height:1.5;">
+                                        <tr class="js-text-section">
+                                          <td width="90%" align="center" style="color:#7B716F;font-size:14px; padding-top:20px; padding-bottom:20px;line-height:18px">
+                                            <table cellpadding="0" cellspacing="0">
+                                              <tr>
+                                                <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;">
+                                                 Harlem’s Best Eateries
+                                                </td>
+                                              </tr>
+                                              <tr>
+                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;">
+                                                  For a fresh look at the Harlem dining scene, we’ve taken a day-long tour — from morning coffee to latenight bites — providing delectable destinations and recommendations along the way. Bon appétit!
+                                                </td>
+                                              </tr>
+                                              <tr>
+                                                <td width="100%" align="center" valign="top" style="padding-top:10px;">
+                                                  <table width="200" cellpadding="0" cellspacing="0">
+                                                    <tr>
+                                                      <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                      </td>
+                                                    </tr>
+                                                  </table>
+                                                </td>
+                                              </tr>
+                                              <tr>
+                                                <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
+                                                 <a href="http://www.warburgrealty.com/nabes/harlems-best-eateries-morning-noon-and-night/" target="_blank" style="text-decoration:none;color:#766C6A"> READ MORE</a>
+                                                </td>
+                                              </tr>
+                                            </table>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                </table>
+                              </div>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="2" valign="top">
+                  <table cellpadding="0" cellspacing="0">
+                    <tr>
+                      <td valign="top" width="300">
+                        <table cellpadding="0" cellspacing="0" width="100%">
+                          <tr class="js-drop-item" draggable="true">
+                            <td valign="top" width="100%" style="padding-top:50px;">
+                              <table cellpadding="0" cellspacing="0" width="300">
+                                <tr>
+                                  <td valign="top">
+                                    <div class="js-editable-section editable-section" type="image">
+                                      <table width="100%" cellpadding="0" cellspacing="0" style="background-color:background-color:#F9F8F6">
+                                        <tr class="js-image-section">
+                                          <td valign="top" width="35%" style="padding-left:0px;padding-right:20px">
+                                            <a href="http://www.warburgrealty.com/nabes/five-fabulous-harlem-music-hotspots/" target="_blank" style="text-decoration:none;">
+                                              <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/482.jpg" width="300" /></a>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </div>
+                                  </td>
+                                </tr>
+                              </table>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                      <td valign="top">
+                        <table width="250" cellpadding="0" cellspacing="0">
+                          <tr class="js-drop-item" draggable="true">
+                            <td valign="top" width="100%" style="padding-top:50px;">
+                              <div class="js-editable-section editable-section" type="text">
+                                <table width="100%" cellpadding="0" cellspacing="0">
+                                  <tr class="js-text-section">
+                                    <td width="65%" align="center" style="color:#7B716F;font-size:14px; padding-top:30px; padding-bottom:20px;line-height:18px">
+                                      <table cellpadding="0" cellspacing="0" width="100%">
+                                        <tr>
+                                          <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;">
+                                            Five Fabulous Harlem Music Hotspots
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;">
+                                            With a rich musical history, it’s no surprise that Harlem continues to be a center for live music to this day. Here are the top Harlem music venues to check out in the new year.  
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td width="100%" align="center" valign="top" style="padding-top:10px;">
+                                            <table width="200" cellpadding="0" cellspacing="0">
+                                              <tr>
+                                                <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                </td>
+                                              </tr>
+                                            </table>
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
+                                             <a href="http://www.warburgrealty.com/nabes/five-fabulous-harlem-music-hotspots/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                </table>
+                              </div>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <tr class="js-drop-item" draggable="true">
+                <td valign="top" style="padding-top:20px;">
+                  <table width="600" cellpadding="0" cellspacing="0" style="margin-top:30px;">
+                    <tr>
+                      <td width="100%" align="center" valign="top">
+                        <table cellspacing="0" cellpadding="0" width="600">
+                          <tr>
+                            <td align="center" valign="top" width="600" style="padding-top:8px">
+                              <div class="js-editable-section editable-section" type="image-text">
+                                <table width="600" cellpadding="0" cellspacing="0">
+                                  <tr>
+                                    <td align="center" valign="top">
+                                      <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
+                                        <tr class="js-image-section">
+                                          <td align="center" valign="top" width="100%">
+                                            <a href="http://www.warburgrealty.com/nabes/the-best-harlem-boutiques/" target="_blank" style="text-decoration:none;">
+                                              <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/483.jpg" width="500" /></a>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                  <tr>
+                                    <td align="center" width="100%" style="padding-left:20px;">
+                                      <table width="70%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family: {{{font}}};line-height:1.5;">
+                                        <tr class="js-text-section">
+                                          <td width="90%" align="center" style="color:#7B716F;font-size:14px; padding-top:20px; padding-bottom:20px;line-height:18px">
+                                            <table cellpadding="0" cellspacing="0">
+                                              <tr>
+                                                <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;">
+                                                 The Best Harlem Boutiques
+                                                </td>
+                                              </tr>
+                                              <tr>
+                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;">
+                                                  While 125th Street has been making headlines for the proliferation of large chain retailers opening up along the boulevard, Harlem — a mecca of street style — is also home to a number of coveted fashion boutiques for both men and women.
+                                                </td>
+                                              </tr>
+                                              <tr>
+                                                <td width="100%" align="center" valign="top" style="padding-top:10px;">
+                                                  <table width="200" cellpadding="0" cellspacing="0">
+                                                    <tr>
+                                                      <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                      </td>
+                                                    </tr>
+                                                  </table>
+                                                </td>
+                                              </tr>
+                                              <tr>
+                                                <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
+                                                  <a href="http://www.warburgrealty.com/nabes/the-best-harlem-boutiques/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                                </td>
+                                              </tr>
+                                            </table>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                </table>
+                              </div>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <tr>
+                <td valign="top">
+                  <table cellpadding="0" cellspacing="0" width="250">
+                    <tr>
+                      <td width="100%" valign="top">
+                        <table width="100%" cellpadding="0" cellspacing="0">
+                          <tr class="js-drop-item" draggable="true">
+                            <td valign="top" width="100%" style="padding-top:50px;padding-right:20px;padding-left:10px">
+                              <div class="js-editable-section editable-section" type="text">
+                                <table width="250" cellpadding="0" cellspacing="0">
+                                  <tr class="js-text-section">
+                                    <td width="90%" align="center" style="color:#7B716F;font-size:14px; padding-top:20px; padding-bottom:20px;line-height:18px">
+                                      <table cellpadding="0" cellspacing="0" width="100%">
+                                        <tr>
+                                          <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;line-height:27px">
+                                            Harlem’s Best Development Failure
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;">
+                                            New York real estate can be a notoriously tricky endeavor, and many efforts do, in fact, fail. But perhaps none more spectacularly than a development originally dubbed the King Model Houses, now known as Striver’s Row.
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td width="100%" align="center" valign="top" style="padding-top:10px;">
+                                            <table width="200" cellpadding="0" cellspacing="0">
+                                              <tr>
+                                                <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                </td>
+                                              </tr>
+                                            </table>
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
+                                            <a href="http://www.warburgrealty.com/nabes/strivers-row-harlems-best-development-failure/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                </table>
+                              </div>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                      <td valign="top" width="300" style="padding-left:20px">
+                        <table cellpadding="0" cellspacing="0" width="100%">
+                          <tr class="js-drop-item" draggable="true">
+                            <td valign="top" width="100%" style="padding-top:50px;">
+                              <table cellpadding="0" cellspacing="0" width="300">
+                                <tr>
+                                  <td valign="top">
+                                    <div class="js-editable-section editable-section" type="image">
+                                      <table width="100%" cellpadding="0" cellspacing="0" style="background-color:background-color:#F9F8F6">
+                                        <tr class="js-image-section">
+                                          <td valign="top" width="65%">
+                                            <a href="http://www.warburgrealty.com/nabes/strivers-row-harlems-best-development-failure/" target="_blank" style="text-decoration:none;">
+                                              <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/484.jpg" width="300" /></a>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </div>
+                                  </td>
+                                </tr>
+                              </table>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <tr class="js-drop-item" draggable="true">
+                <td valign="top" style="padding-top:20px;">
+                  <table width="600" cellpadding="0" cellspacing="0" style="margin-top:30px;">
+                    <tr>
+                      <td width="100%" align="center" valign="top">
+                        <table cellspacing="0" cellpadding="0" width="600">
+                          <tr>
+                            <td align="center" valign="top" width="600" style="padding-top:8px">
+                              <div class="js-editable-section editable-section" type="image-text">
+                                <table width="600" cellpadding="0" cellspacing="0">
+                                  <tr>
+                                    <td align="center" valign="top">
+                                      <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
+                                        <tr class="js-image-section">
+                                          <td align="center" valign="top" width="100%">
+                                            <a href="http://www.warburgrealty.com/nabes/the-harlem-art-scene/" target="_blank" style="text-decoration:none;">
+                                              <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/485.jpg" width="500" />
+                                            </a>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                  <tr>
+                                    <td align="center" width="100%" style="padding-left:20px;">
+                                      <table width="70%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family: {{{font}}};line-height:1.5;">
+                                        <tr class="js-text-section">
+                                          <td width="90%" align="center" style="color:#7B716F;font-size:14px; padding-top:20px; padding-bottom:20px;line-height:18px">
+                                            <table cellpadding="0" cellspacing="0">
+                                              <tr>
+                                                <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;">
+                                                  The Harlem Art Scene
+                                                </td>
+                                              </tr>
+                                              <tr>
+                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;">
+                                                  The Upper West Side is known for its museums, and with chilly weather ushering us indoors and the relaxed schedules of the holiday season upon us, now is the perfect time to pay a visit to these fine cultural institutions. Here’s a look at the best exhibits and activities on tap through the holidays and into the New Year.
+                                                </td>
+                                              </tr>
+                                              <tr>
+                                                <td width="100%" align="center" valign="top" style="padding-top:10px;">
+                                                  <table width="200" cellpadding="0" cellspacing="0">
+                                                    <tr>
+                                                      <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                      </td>
+                                                    </tr>
+                                                  </table>
+                                                </td>
+                                              </tr>
+                                              <tr>
+                                                <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
+                                                  <a href="http://www.warburgrealty.com/nabes/the-harlem-art-scene/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                                </td>
+                                              </tr>
+                                            </table>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                </table>
+                              </div>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="2" valign="top">
+                  <table cellpadding="0" cellspacing="0">
+                    <tr>
+                      <td valign="top" width="300">
+                        <table cellpadding="0" cellspacing="0" width="100%">
+                          <tr class="js-drop-item" draggable="true">
+                            <td valign="top" width="100%" style="padding-top:50px;">
+                              <table cellpadding="0" cellspacing="0" width="300">
+                                <tr>
+                                  <td valign="top">
+                                    <div class="js-editable-section editable-section" type="image">
+                                      <table width="100%" cellpadding="0" cellspacing="0" style="background-color:background-color:#F9F8F6">
+                                        <tr class="js-image-section">
+                                          <td valign="top" width="35%" style="padding-left:0px;padding-right:20px">
+                                            <a href="http://www.warburgrealty.com/nabes/running-through-harlem/" target="_blank" style="text-decoration:none">
+                                              <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/486.jpg" width="300" />
+                                            </a>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </div>
+                                  </td>
+                                </tr>
+                              </table>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                      <td valign="top">
+                        <table width="250" cellpadding="0" cellspacing="0">
+                          <tr class="js-drop-item" draggable="true">
+                            <td valign="top" width="100%" style="padding-top:50px;">
+                              <div class="js-editable-section editable-section" type="text">
+                                <table width="100%" cellpadding="0" cellspacing="0">
+                                  <tr class="js-text-section">
+                                    <td width="65%" align="center" style="color:#7B716F;font-size:14px; padding-top:30px; padding-bottom:20px;line-height:18px">
+                                      <table cellpadding="0" cellspacing="0" width="100%">
+                                        <tr>
+                                          <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;">
+                                           Running Through Harlem
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;">
+                                            Harlem provides great running destinations for New York athletes. Here we’ve highlighted some great routes for long and short runs that will get your blood pumping while you take in the sites of Upper Manhattan, and beyond.
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td width="100%" align="center" valign="top" style="padding-top:10px;">
+                                            <table width="200" cellpadding="0" cellspacing="0">
+                                              <tr>
+                                                <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                </td>
+                                              </tr>
+                                            </table>
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
+                                            <a href="http://www.warburgrealty.com/nabes/running-through-harlem/" target="_blank" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                </table>
+                              </div>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <tr class="js-drop-item" draggable="true">
+                <td valign="top" style="padding-top:20px;">
+                  <table width="600" cellpadding="0" cellspacing="0" style="margin-top:30px;">
+                    <tr>
+                      <td width="100%" align="center" valign="top">
+                        <table cellspacing="0" cellpadding="0" width="600">
+                          <tr>
+                            <td align="center" valign="top" width="600" style="padding-top:8px">
+                              <div class="js-editable-section editable-section" type="image-text">
+                                <table width="600" cellpadding="0" cellspacing="0">
+                                  <tr>
+                                    <td align="center" valign="top">
+                                      <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
+                                        <tr class="js-image-section">
+                                          <td align="center" valign="top" width="100%">
+                                            <a href="http://www.warburgrealty.com/nabes/a-brief-history-of-harlem-the-harlem-renaissance-parts-i-and-ii/" target="_blank" style="text-decoration:none">
+                                              <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/487.jpg" width="500" />
+                                            </a>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                  <tr>
+                                    <td align="center" width="100%" style="padding-left:20px;">
+                                      <table width="70%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family: {{{font}}};line-height:1.5;">
+                                        <tr class="js-text-section">
+                                          <td width="90%" align="center" style="color:#7B716F;font-size:14px; padding-top:20px; padding-bottom:20px;line-height:18px">
+                                            <table cellpadding="0" cellspacing="0">
+                                              <tr>
+                                                <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;line-height:28px">
+                                                  The Harlem Renaissance: Parts I and II
+                                                </td>
+                                              </tr>
+                                              <tr>
+                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;">
+                                                  Beginning in the early 1900s, oppressive Jim Crow Laws in the south and growing industrial employment opportunities in the north culminated in The Great Migration—the flight of millions of black men and women from southern states to northern cities.
+                                                </td>
+                                              </tr>
+                                              <tr>
+                                                <td width="100%" align="center" valign="top" style="padding-top:10px;">
+                                                  <table width="200" cellpadding="0" cellspacing="0">
+                                                    <tr>
+                                                      <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                      </td>
+                                                    </tr>
+                                                  </table>
+                                                </td>
+                                              </tr>
+                                              <tr>
+                                                <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
+                                                  <a href="http://www.warburgrealty.com/nabes/a-brief-history-of-harlem-the-harlem-renaissance-parts-i-and-ii/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                                </td>
+                                              </tr>
+                                            </table>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                </table>
+                              </div>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <tr class="js-drop-item" draggable="true">
+                <td valign="top" style="padding-top:20px;">
+                  <table width="600" cellpadding="0" cellspacing="0" style="margin-top:30px;">
+                    <tr>
+                      <td width="100%" align="center" valign="top">
+                        <table cellspacing="0" cellpadding="0" width="600">
+                          <tr>
+                            <td align="center" valign="top" width="600" style="padding-top:8px">
+                              <div class="js-editable-section editable-section" type="image-text">
+                                <table width="600" cellpadding="0" cellspacing="0">
+                                  <tr>
+                                    <td align="center" valign="top">
+                                      <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
+                                        <tr class="js-image-section">
+                                          <td align="center" valign="top" width="100%">
+                                            <a href="http://www.warburgrealty.com/marketreport/" target="_blank" style="text-decoration:none">
+                                              <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/488.jpg" width="500" />
+                                            </a>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                  <tr>
+                                    <td align="center" width="100%" style="padding-left:20px;">
+                                      <table width="70%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family: {{{font}}};line-height:1.5;">
+                                        <tr class="js-text-section">
+                                          <td width="90%" align="center" style="color:#7B716F;font-size:14px; padding-top:20px; padding-bottom:20px;line-height:18px">
+                                            <table cellpadding="0" cellspacing="0">
+                                              <tr>
+                                                <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;line-height:28px">
+                                                 Fourth Quarter Market Report by Frederick W. Peters, CEO
+                                                </td>
+                                              </tr>
+                                              <!-- <tr>
+                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;">
+                                                  Less expensive units citywide are still in demand, but an inverse graph exists between demand and price: the former shrinks as the latter increases. 
+                                                </td>
+                                              </tr> -->
+                                              <tr>
+                                                <td width="100%" align="center" valign="top" style="padding-top:10px;">
+                                                  <table width="200" cellpadding="0" cellspacing="0">
+                                                    <tr>
+                                                      <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                      </td>
+                                                    </tr>
+                                                  </table>
+                                                </td>
+                                              </tr>
+                                              <tr>
+                                                <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
+                                                  <a href="http://www.warburgrealty.com/marketreport/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                                </td>
+                                              </tr>
+                                            </table>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                </table>
+                              </div>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>     
+              <tr>
+                <td colspan="2" valign="top" width="600">
+                  <table width="100%" cellpadding="0" cellspacing="0">
+                    <tr>
+                      <td valign="top" style="padding-right:20px">
+                        <table width="250" cellpadding="0" cellspacing="0">
+                          <tr class="js-drop-item" draggable="true">
+                            <td valign="top" width="100%" style="padding-top:50px;padding-left:10px">
+                              <div class="js-editable-section editable-section" type="text">
+                                <table width="100%" cellpadding="0" cellspacing="0">
+                                  <tr class="js-text-section">
+                                    <td width="90%" style="padding-top:20px">
+                                      <table cellpadding="0" cellspacing="0" width="100%">
+                                        <tr>
+                                          <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;">
+                                            Harlem Market Snapshot  
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;">
+                                            Warburg’s Harlem Market Snapshot offers a quick snapshot of the active listing metrics as well as a review of the performance of the market. 
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td width="100%" align="center" valign="top" style="padding-top:10px;">
+                                            <table width="200" cellpadding="0" cellspacing="0">
+                                              <tr>
+                                                <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                </td>
+                                              </tr>
+                                            </table>
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
+                                            <a href="http://www.warburgrealty.com/nabes/monthly-market-update-harlem/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                </table>
+                              </div>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                      <td valign="top" width="300">
+                        <table cellpadding="0" cellspacing="0" width="100%">
+                          <tr class="js-drop-item" draggable="true">
+                            <td valign="top" width="100%" style="padding-top:50px;">
+                              <table cellpadding="0" cellspacing="0" width="300">
+                                <tr>
+                                  <td valign="top">
+                                    <div class="js-editable-section editable-section" type="image">
+                                      <table width="100%" cellpadding="0" cellspacing="0" style="background-color:background-color:#F9F8F6">
+                                        <tr class="js-image-section">
+                                          <td valign="top" width="65%" style="padding-left:10px;padding-right:10px">
+                                            <a href="http://www.warburgrealty.com/nabes/monthly-market-update-harlem/" target="_blank" style="text-decoration:none">
+                                              <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/489.jpg" width="300" />
+                                            </a>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </div>
+                                  </td>
+                                </tr>
+                              </table>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+               <tr>
+                 <td valign="top" width="600">
+                    <table align="left" border="0" cellpadding="0" cellspacing="0" width="100%">
+                       <tbody>
+                          <tr>
+                             <td valign="top">
+                                <table align="left" border="0" cellpadding="0" cellspacing="0" width="100%">
+                                   <tbody>
+                                      <tr>
+                                         <td style="padding:25px 0;" valign="top" width="460px">
+                                            <table cellpadding="0" cellspacing="0" width="460px">
+                                               <tbody>
+                                                  <tr class="js-drop-item" draggable="true">
+                                                     <td valign="top" width="460px">
+                                                        <div class="js-editable-section editable-section" type="agent">
+                                                           <table border="0" cellpadding="0" cellspacing="0" width="460px">
+                                                              <tbody>
+                                                                 <tr class="js-agent-section">
+                                                                    <td align="left" style=" padding-right: 20px;" valign="top" width="360">
+                                                                       <table align="left" cellpadding="0" cellspacing="0" width="100%">
+                                                                          <tbody>
+                                                                             <tr>
+                                                                                <td align="center" style="padding-bottom:10px;color: #6E6F71; font-family: helvetica,arial,sans-serif; font-size: 16px; padding-bottom: 5px;padding-right:10px;background-color: #D8D8D8; width:120px; height: 130px;">
+                                                                                   <table cellpadding="0" cellspacing="0" style="background-color: #D8D8D8; width:120px; height: 130px;">
+                                                                                      <tbody>
+                                                                                         <tr>
+                                                                                            <td style="background-color: #D8D8D8; width:120px; height: 130px;"></td>
+                                                                                            <td style="background-color: #D8D8D8; width:120px; height: 130px;"></td>
+                                                                                         </tr>
+                                                                                      </tbody>
+                                                                                   </table>
+                                                                                </td>
+                                                                                <td align="left" style="padding-bottom: 30px; font-family: helvetica,arial,sans-serif; font-size: 14px; color:#766C6A;padding-left:10px;line-height:1.5" valign="top" width="100%">
+                                                                                   <table cellpadding="0" cellspacing="0" style="" width="300">
+                                                                                      <tbody>
+                                                                                         <tr>
+                                                                                            <td style="color:#E26C6A;font-family: helvetica,arial,sans-serif; font-size: 14px; padding-bottom:7px"><span>Agent Name </span></td>
+                                                                                         </tr>
+                                                                                         <tr>
+                                                                                            <td style="font-family: helvetica,arial,sans-serif; font-size: 14px; color:#766C6A; padding-bottom:7px">Agent Title</td>
+                                                                                         </tr>
+                                                                                         <tr>
+                                                                                            <td style="font-family: helvetica,arial,sans-serif; font-size: 14px; color:#766C6A;padding-bottom:7px">O: 000.000.0000 | M: 000.000.0000</td>
+                                                                                         </tr>
+                                                                                         <tr>
+                                                                                            <td style="font-family: helvetica,arial,sans-serif; font-size: 14px; color:#766C6A;">aname@ <span style="color:#E26C6A">warburgrealty </span></td>
+                                                                                         </tr>
+                                                                                      </tbody>
+                                                                                   </table>
+                                                                                </td>
+                                                                             </tr>
+                                                                          </tbody>
+                                                                       </table>
+                                                                    </td>
+                                                                 </tr>
+                                                              </tbody>
+                                                           </table>
+                                                        </div>
+                                                     </td>
+                                                  </tr>
+                                               </tbody>
+                                            </table>
+                                         </td>
+                                         <td valign="right">
+                                            <table cellpadding="0" cellspacing="0" width="140">
+                                               <tbody>
+                                                  <tr>
+                                                     <td style="padding-left:0px;padding-top:10px" valign="middle">
+                                                        <div class="js-editable-section editable-section" type="image">
+                                                           <table cellpadding="0" cellsapcing="0" width="105">
+                                                              <tbody>
+                                                                 <tr class="js-image-section">
+                                                                    <td valign="middle" width="100%"><a href="javascript:void(0);" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/logos/dark/Warburg.png" width="130" /> </a></td>
+                                                                 </tr>
+                                                              </tbody>
+                                                           </table>
+                                                        </div>
+                                                     </td>
+                                                  </tr>
+                                               </tbody>
+                                            </table>
+                                         </td>
+                                      </tr>
+                                   </tbody>
+                                </table>
+                             </td>
+                          </tr>
+                       </tbody>
+                    </table>
+                 </td>
+              </tr>
+              <tr class="js-drop-item" draggable="true">
+                <td>
+                  <div class="js-editable-section editable-section" type="image">
+                    <table cellpadding="0" cellspacing="0">
+                      <tr class="js-image-section">
+                        <td>&nbsp;</td>
+                        </tr>
+                      </table>
+                    </div>
+                  </td>
+                </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </body>
+</html>

@@ -14,6 +14,8 @@ var template = {
   },
   "hasLayoutsInComponentsFolder": true,
   "supportForAgentCustomization": true,
+   "fonts": [{name: 'MinionProRegular', file: 'MinionProRegular.otf'},
+            ],
   "menu": false
   ,
   "config": { //each section is inserted inside the base html at a specific position
@@ -40,7 +42,7 @@ var template = {
     }; 
     me.textEditorCollection = [{
       'id': 0,
-      'text':me.listingData.AddressDisplay,
+      'text':me.listingData.AddrDisplay+" "+me.listingData.AddrZip,
       'type': "single-row"
      },      {
       'id': 1,
@@ -53,16 +55,17 @@ var template = {
       'Bathroom': me.listingData.BathsCombined,
       'AddrZip': me.listingData.AddrZip,
       'Channel': me.listingData.Channel,
-      'AdvertiserName': me.listingData.AdvertiserName
+      'AdvertiserName': me.listingData.AdvertiserName,
+      'text': "• "+me.listingData.Bedroom+" Bedrooms <br>• "+me.listingData.BathsCombined+" Bathrooms",
+      'type': "bulleted-list",
      }, {
       'id': 3,   
       'AdvertiserName': me.listingData.AdvertiserName,
-      'Address': me.listingData.Address,
-      'AddrCity': me.listingData.AddrCity,
-      'AddrZip': me.listingData.AddrZip,
+      'Address': AD.AgentAddressHTML.replace(/,/g, ''),
       'AgentPhonePrimary': AD.AgentPhonePrimary,
       'AgentEmail': AD.AgentEmail
      }];
+     console.log(AD.AgentAddressHTML)
 
    //load each section
     me.template.changeHeaderLayout("0", me, true); 

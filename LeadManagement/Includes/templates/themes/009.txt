@@ -202,32 +202,62 @@
                     <table align="center" width="600" cellspacing="0" cellpadding="0" border="0" style="color:#7B716F; font-family: {{{font}}};">
                       <tr class="js-text-section">
                         <td valign="top" style="font-size:12px;padding-top:12px;width:400px">
-                         <table align="center" width="600" cellspacing="0" cellpadding="0" border="0" style="color:#7B716F;font-size:12px;width:400px; font-family: {{{font}}};line-height:1.5">
-                          <tr>
-                            <td style="padding-top:12px;">
-                          <span>Warburg Realty Partnership LTD, as the Exclusive Agent, represents the seller of this property. All information in this document is from sources deemed reliable but is subject to errors, omissions, or changes without prior notice. No representation is made as to the accuracy of any information, including, without limitation, any description, amenities, floor plans, measurements or square footage. All information should be independently confirmed and any reliance is solely at buyer's own risk. Real estate brokers and salespeople affiliated with Warburg Realty are independent contractors and are not employees of Warburg Realty. Equal Housing Opportunity.</span>
-                           </td>
-                         </tr>
-                       </table>
+                          <table align="center" width="600" cellspacing="0" cellpadding="0" border="0" style="color:#7B716F;font-size:12px;width:400px; font-family: {{{font}}};line-height:1.5">
+                            <tr>
+                              <td style="padding-top:12px;">
+                                <span>Warburg Realty Partnership LTD, as the Exclusive Agent, represents the seller of this property. All information in this document is from sources deemed reliable but is subject to errors, omissions, or changes without prior notice. No representation is made as to the accuracy of any information, including, without limitation, any description, amenities, floor plans, measurements or square footage. All information should be independently confirmed and any reliance is solely at buyer's own risk. Real estate brokers and salespeople affiliated with Warburg Realty are independent contractors and are not employees of Warburg Realty. Equal Housing Opportunity.</span>
+                              </td>
+                            </tr>
+                          </table>
                         </td>
                         <td valign="top">
                           <div class="js-editable-section editable-section" type="text">
-                          <table cellspacing="0" cellpadding="0" border="0" style="color:#7B716F; font-family: {{{font}}};line-height:1.5">
-                            <tr class="js-text-section">
-                        <td valign="top" style="padding-top:20px;line-height:17px;padding-left:10px">
-                          <div style="color:#D8515C;">Leslie Hutchings</div>
-                          <div style="font-size:10px">LIC. REAL ESTATE SALESPERSON</div>
-                          <div style="font-size:10px">212.327.9606</div>
-                          <div style="font-size:10px"><span style="color:#2200FE;text-decoration: underline;">lhutchings@warburgrealty.com</span></div>
+                            <table cellspacing="0" cellpadding="0" border="0" style="color:#7B716F; font-family: {{{font}}};line-height:1.5">
+                              <tr class="js-text-section">
+                                <td valign="top" style="padding-top:20px;line-height:17px;padding-left:10px">
+                                  <div style="color:#D8515C;">Leslie Hutchings</div>
+                                  <div style="font-size:10px">LIC. REAL ESTATE SALESPERSON</div>
+                                  <div style="font-size:10px">212.327.9606</div>
+                                  <div style="font-size:10px"><span style="color:#2200FE;text-decoration: underline;">lhutchings@warburgrealty.com</span></div>
+                                </td>
+                              </tr>
+                            </table>
+                          </div>
                         </td>
-                      </tr>
-                    </table>
-                      </div>
-                  </td>
-                </tr>
-            </table>        
+                    </tr>
+                  </table>        
+                </td>
+              </tr>
+              <tr class="js-drop-item" draggable="true">
+                 <td valign="top" align="center">
+                     <div class="js-editable-section editable-section" type="custom" data-id="custom-1">
+                         <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                             <tr>
+                                 <td>
+                                     <table border="0" cellpadding="10" cellspacing="0" width="100%" style="color: rgb(100, 100, 100); line-height: 19.2px; font-family: Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 600; background-color: rgb(223, 223, 223);">
+                                         <tr>
+                                             <td align="left" width="130"><img alt="profile" src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?W=120&amp;H=0&amp;IDListing=CRM&amp;Option=N&amp;ImageUrl={{AgentPhoto}}" width="120" /></td>
+                                             <td valign="top" style="padding:10px 0;">
+                                             <span style="color: rgb(192,51,49); font-family: serif; font-size: 12pt;"><b>{{#AgentName}}{{AgentName}}<br />{{/AgentName}}{{^AgentName}}{{AgentNameFirst}} {{AgentNameLast}}<br />{{/AgentName}}</b></span>
+                                             <span style="color: #796F6E; font-family: serif; font-size: 9pt;">
+                                                 {{#AgentTitle}}{{{AgentTitle}}}<br />{{/AgentTitle}}
+                                                 {{#AgentPhoneOffice}}O: {{AgentPhoneOffice}} | {{/AgentPhoneOffice}} {{#AgentPhonePrimary}}M: {{AgentPhonePrimary}}<br />{{/AgentPhonePrimary}}
+                                                 {{#AgentEmail}}{{AgentEmail}}{{/AgentEmail}}
+                                             </span>
+                                             </td>
+                                             <td style="padding:10px; text-align:right; background-color: rgb(223, 223, 223);">
+                                                 <a href="javascript:void(0);">
+                                                     <img border="0" src="https://xcelerate-us.s3.amazonaws.com/logos/custom/warburg/warburg-logo-red.png" height="62">
+                                                 </a>
+                                             </td>
+                                         </tr>
+                                     </table>
+                                 </td>  
+                             </tr>
+                         </table>
+                     </div>
                  </td>
-                </tr>
+             </tr>
             </table>
   </div>
   </body>

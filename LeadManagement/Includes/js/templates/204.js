@@ -315,11 +315,11 @@ var template = {
           '</tr>' +
 
           '<tr>'+
-              '<td>'+
+              '<td valign="top">'+
                   '<div align="center">'+
-                       '<table border="0" cellspacing="0" cellspacing="0" width="600" bgcolor="#FFF" style="background-color:#FFF"> ' +
+                       '<table border="0" cellspacing="0" cellspacing="0" width="600" style="background-color:#FFF">' +
                               '<tr>'+
-                                  '<td class="js-drop-zone js-big-image" height="400" width="100%" bgcolor="#DDD" align="center" style="color:#FFF; font-size:12px; padding:0">Drop image here'+
+                                  '<td class="js-drop-zone js-big-image" height="400" width="100%" bgcolor="#DDD" align="center" style="color:#FFF; font-size:12px; padding:0;display:block">Drop image here'+
                                   '</td>'+
                               '</tr>' +
                       '</table>'+
@@ -328,20 +328,20 @@ var template = {
           '</tr>' +
 
     '<tr>'+
-        '<td> <div align="center"> <table class="js-theme-modifier" modifier-type="background" border="0" cellspacing="0" cellspacing="0" width="600" style="background:#002349;">' +
+        '<td valign="top"> <div align="center"> <table class="js-theme-modifier" modifier-type="background" border="0" cellspacing="0" cellspacing="0" width="600">' +
             '<tr>' +
-                '<td style="border:none; padding:10px 15px">' +
+                '<td style="border:none;">' +
                     '<div style="font-size:18px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:13px; color:#FFF;">' +
-                        '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
+                        '<table border="0" cellspacing="0" cellspacing="0" width="100%"  style="background:#002349;">' +
                             '<tr>' +   
-                              '<td style="text-align:left; padding-right:5px;" width="290">'+
+                              '<td style="text-align:left;" width="290">'+
                                 '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
                                   '<tr>' +
-                                   '<td align="left" class="js-property-addrdisplay" valign="middle" style="color: #FFF; padding: 5px 0;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></td>' +                                                 
+                                   '<td align="left" class="js-property-addrdisplay" valign="middle" style="color: #FFF;padding:10px 10px 10px 10px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></td>' +                                                 
                                    '</tr>' +
                                  '</table>' + 
                                '</td>' +
-                              '<td width="40%" valign="middle" class="js-theme-modifier" modifier-type="text" style="color: #002B5E; text-align:right">'+
+                              '<td width="40%" valign="middle" class="js-theme-modifier" modifier-type="text" style="color: #002B5E; text-align:right;padding:10px 10px 10px 10px" valign="middle" width="40%">'+
                                     '<div class="js-address-price" style="color: #FFFFFF; font-size: 18px; font-weight: 600; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>'+
                                 '</td>' +
                             '</tr>' +
@@ -369,7 +369,7 @@ var template = {
         '<td style="border:0;margin: 0 0 5px;">' +
             '<table border="0" cellpadding="0" cellspacing="0"  width="100%" bgcolor="#FFFFFF" style="background-color:#FFF">' +
                 '<tr>' +
-                    '<td class="js-small-image" width="50" style="padding: 4px 2px 0 2px;">' +
+                    '<td class="js-small-image" width="50" style="padding: 4px 2px 0 0;">' +
                          '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="150" width="100%">' +
                             '<tr>' +
                                 '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here'+
@@ -377,7 +377,7 @@ var template = {
                             '</tr>' +
                           '</table>' +
                     '</td>' +
-                   '<td class="js-small-image" width="50%" style="border:0;padding: 4px 3px 0 2px;">' +
+                   '<td class="js-small-image" width="50%" style="border:0;padding: 4px 0 0 2px;">' +
                         '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="150" width="100%">' +
                             '<tr>' +
                                  '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here'+
@@ -394,7 +394,7 @@ var template = {
         '<td style="border:0;margin: 0 0 5px;">' +
             '<table border="0" cellpadding="0" cellspacing="0"  width="100%" bgcolor="#FFF" style="background-color:#FFF">' +
                 '<tr>' +
-                    '<td class="js-small-image" width="50%" style="padding: 4px 2px 0 2px;">' +
+                    '<td class="js-small-image" width="50%" style="padding: 4px 2px 0 0;">' +
                          '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="150" width="100%">' +
                             '<tr>' +
                                 '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here'+
@@ -402,7 +402,7 @@ var template = {
                             '</tr>' +
                          '</table>' +
                     '</td>' +
-                     '<td class="js-small-image" width="50%" style="border:0;padding: 4px 3px 0 2px;">' +
+                     '<td class="js-small-image" width="50%" style="border:0;padding: 4px 0 0 2px;">' +
                         '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="150" width="100%">' +
                             '<tr>' +
                                 '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>' +
@@ -418,7 +418,7 @@ var template = {
         '<td style="border:0;margin: 0 0 5px;">' +
              '<table border="0" cellpadding="0" cellspacing="0"  width="100%" bgcolor="#FFF" style="background-color:#FFF">' +
                 '<tr>' +
-                    '<td class="js-small-image" width="50%" style="padding: 4px 2px 0 2px;">' +
+                    '<td class="js-small-image" width="50%" style="padding: 4px 2px 0 0;">' +
                         '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="150" width="100%">' +
                             '<tr>' +
                                  '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here'+
@@ -426,7 +426,7 @@ var template = {
                             '</tr>' +
                         '</table>' +
                     '</td>' +
-                    '<td class="js-small-image" width="50%" style="border:0;padding: 4px 3px 0 2px;">' +
+                    '<td class="js-small-image" width="50%" style="border:0;padding: 4px 0 0 2px;">' +
                         '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="150" width="100%">' +
                             '<tr>' +
                                  '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here'+
@@ -439,14 +439,14 @@ var template = {
          '</td>' +
     '</tr>' +
 
-    '<tr style="padding-top: 2px;">'+
-        '<td style="padding: 10px 0 0"> <div align="center"> <table class="js-theme-modifier" modifier-type="background" border="0" cellspacing="0" cellspacing="0" width="600" style="background-color:#002349;">' +
+    '<tr>'+
+        '<td style="padding: 0 0 0 0"> <div align="center"> <table class="js-theme-modifier" modifier-type="background" border="0" cellspacing="0" cellspacing="0" width="600" style="background-color:#002349;">' +
             '<tr>' +
-                '<td style="border:none; padding:10px 20px">' +
+                '<td style="border:none; padding:10px 0px">' +
                     '<div style="font-size:15px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:13px; color:#FFF;">' +
                         '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
                             '<tr>' +   
-                              '<td class="js-left-agent" style="text-align:left; padding-right:5px" width="290">'+
+                              '<td class="js-left-agent" style="text-align:left" width="290">'+
                                 '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
                                     '<tr class="js-agent"><td>&#nbsp;</td></tr>'+
                                  '</table>' + 

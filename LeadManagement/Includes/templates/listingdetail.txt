@@ -258,14 +258,26 @@
     <div class="document-suboptions">
     {{#header}}
       <div class="document-suboption js-document-suboption" active="{{active}}">
-        <div class="title">Layout</div>
-        <ul>
-        {{#layouts}}
-        <li>
-            <a class="js-activate-suboption" layout="{{id}}" element="header" active="{{active}}">{{name}}</a>
-        </li>
-        {{/layouts}}
-        </ul>
+        {{#layout}}
+            <div class="title">Layout</div>
+            <ul>
+                {{#options}}
+                <li>
+                    <a class="js-activate-suboption" layout="{{id}}" element="header" active="{{active}}" action="layout" page="{{availableOnPage}}">{{name}}</a>
+                </li>
+                {{/options}}
+            </ul>
+        {{/layout}}
+        {{#content}}
+            <div class="title">Content</div>
+            <ul>
+                {{#options}}
+                <li>
+                    <a class="js-activate-suboption" layout="{{id}}" element="header" active="{{active}}" action="content" page="{{availableOnPage}}">{{name}}</a>
+                </li>
+                {{/options}}
+            </ul>
+        {{/content}}
       </div>
     {{/header}}
     {{#image}}
@@ -274,7 +286,7 @@
         <ul>
         {{#layouts}}
         <li>
-            <a class="js-activate-suboption" layout="{{id}}" element="image" active="{{active}}">{{name}}</a>
+            <a class="js-activate-suboption" layout="{{id}}" element="image" active="{{active}}" page="{{availableOnPage}}">{{name}}</a>
         </li>
         {{/layouts}}
         </ul>
@@ -286,7 +298,7 @@
         <ul>
         {{#layouts}}
         <li>
-            <a class="js-activate-suboption" layout="{{id}}" element="text" active="{{active}}">{{name}}</a>
+            <a class="js-activate-suboption" layout="{{id}}" element="text" active="{{active}}" page="{{availableOnPage}}">{{name}}</a>
         </li>
         {{/layouts}}
         </ul>
@@ -299,7 +311,7 @@
             <ul>
                 {{#options}}
                 <li>
-                    <a class="js-activate-suboption" layout="{{id}}" element="agent" active="{{active}}" action="layout">{{name}}</a>
+                    <a class="js-activate-suboption" layout="{{id}}" element="agent" active="{{active}}" action="layout" page="{{availableOnPage}}">{{name}}</a>
                 </li>
                 {{/options}}
             </ul>
@@ -309,7 +321,7 @@
             <ul>
                 {{#options}}
                 <li>
-                    <a class="js-activate-suboption" layout="{{id}}" element="agent" active="{{active}}" action="content">{{name}}</a>
+                    <a class="js-activate-suboption" layout="{{id}}" element="agent" active="{{active}}" action="content" page="{{availableOnPage}}">{{name}}</a>
                 </li>
                 {{/options}}
             </ul>
@@ -319,7 +331,7 @@
             <ul>
                 {{#options}}
                 <li>
-                    <a class="js-activate-suboption" layout="{{id}}" element="agent" active="{{active}}" action="source">{{name}}</a>
+                    <a class="js-activate-suboption" layout="{{id}}" element="agent" active="{{active}}" action="source" page="{{availableOnPage}}">{{name}}</a>
                 </li>
                 {{/options}}
             </ul>
@@ -332,7 +344,7 @@
         <ul>
         {{#layouts}}
         <li>
-            <a class="js-activate-suboption" layout="{{id}}" element="footer" active="{{active}}">{{name}}</a>
+            <a class="js-activate-suboption" layout="{{id}}" element="footer" active="{{active}}" page="{{availableOnPage}}">{{name}}</a>
         </li>
         {{/layouts}}
         </ul>
@@ -344,7 +356,7 @@
         <ul>
         {{#layouts}}
         <li>
-            <a class="js-activate-suboption" layout="{{id}}" element="theme" active="{{active}}">{{name}}</a>
+            <a class="js-activate-suboption" layout="{{id}}" element="theme" active="{{active}}" page="{{availableOnPage}}">{{name}}</a>
         </li>
         {{/layouts}}
         </ul>
@@ -356,7 +368,7 @@
         <ul>
         {{#layouts}}
         <li>
-            <a class="js-activate-suboption" layout="{{id}}" element="page" active="{{active}}">{{name}}</a>
+            <a class="js-activate-suboption" layout="{{id}}" element="page" active="{{active}}" page="{{availableOnPage}}">{{name}}</a>
         </li>
         {{/layouts}}
         </ul>

@@ -105,9 +105,7 @@ var template = {
       }
       el.append(html);
 
-      el = main.find(".address");
-      (listingData.Address != '' && listingData.Address != null) ? el.text(listingData.Address): el.remove();
-
+      
       el = main.find(".Neighborhood");
       (listingData.Neighborhood != '' && listingData.Neighborhood != null) ? el.text(listingData.Neighborhood): el.remove();
 
@@ -115,7 +113,12 @@ var template = {
       (listingData.AddrCity != '' && listingData.AddrCity != null) ? el.text(listingData.AddrCity): el.remove();
 
       el = main.find(".state");
-      (listingData.AddrState != '' && listingData.AddrState != null) ? el.text(listingData.AddrState): el.text(listingData.AddrStateAbbr);
+      (listingData.AddrState != '' && listingData.AddrState != null) ? el.html('&nbsp;&nbsp;' + listingData.AddrState ).css('border-left','1px solid #A2ABB2'): el.html('&nbsp;&nbsp;' +listingData.AddrStateAbbr).css('border-left','1px solid #A2ABB2');
+
+      el = main.find(".address");
+      (listingData.Address != '' && listingData.Address != null) ? el.html(listingData.Address).css('border-right','0px solid #A2ABB2'): el.remove();
+
+      // el.text(listingData.AddrState): el.text(listingData.AddrStateAbbr);
 
       el = main.find(".js-property-price");
       if (listingData.Price != '' && listingData.Price != null) el.text(listingData.Price).css('font-size', '24px');
@@ -130,16 +133,24 @@ var template = {
       if (listingData.Bedroom != '' && listingData.Bedroom != null) el.html(listingData.Bedroom + '<br><span style="font-size:13px"> BEDS</span>');
 
       el = main.find(".sqft");
-      (listingData.SqFeetInteriorDisplay != '' && listingData.SqFeetInteriorDisplay != null) ? el.html(listingData.SqFeetInteriorDisplay + ' <br><span style="font-size:13px"> LIVING SQ FT</span>'): el.remove();
+      var sqftvalue1 = listingData.SqFeetInteriorDisplay.split('.');
+      var sqftvalue = sqftvalue1[0];
+      sqftvalue = parseInt(sqftvalue).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      (sqftvalue != '' && sqftvalue != null) ? el.html(sqftvalue + ' <br><span style="font-size:13px"> LIVING SQ FT</span>'): el.remove();
+      
 
       el = main.find(".js-land-sqft");
-      if (listingData.LotSizeDisplay < 1) {
+      var LotSizeDisp = listingData.LotSizeDisplay;
+      var lotSize = parseInt(LotSizeDisp).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      var lotSize1 = parseInt(LotSizeDisp * 43560).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 
-          el.html(listingData.LotSizeDisplay * 43560 + '<br><span style="font-size:13px">  LAND SQ FT</span>');
+      if (lotSize < 1) {
+
+          (LotSizeDisp != '' && LotSizeDisp != null) ? el.html(lotSize1 + '<br><span style="font-size:13px">  LAND SQ FT</span>'): el.remove();
 
       } else {
 
-          (listingData.LotSizeDisplay != '' && listingData.LotSizeDisplay != null) ? el.html(listingData.LotSizeDisplay + '<br><span style="font-size:13px">  LAND SQ FT</span>'): el.remove();
+          (LotSizeDisp != '' && LotSizeDisp != null) ? el.html(lotSize + '<br><span style="font-size:13px">  LAND SQ FT</span>'): el.remove();
       }
 
       //add property description
@@ -333,17 +344,18 @@ var template = {
                       '<table  width="100%" border="0" cellpadding="0" cellspacing="0" style="font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;">'+
                          '<tr>'+
                             '<td>'+
-                               '<table width="100%" border="0" cellpadding="12" cellspacing="0" style="color:#A2ABB2;font-size:16px;font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;">'+
+                               '<table width="100%" border="0" cellpadding="0" cellspacing="6" style="color:#A2ABB2;font-size:16px;font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;">'+
                                   '<tr>'+
                                      '<td width="10%">&nbsp;</td>'+
                                      '<td>'+
-                                        '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="color:#A2ABB2;font-size:15px;font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;">'+
-                                           '<tr>'+
-                                              '<td width="25%" align="center" class="address" style="border-right:2px solid #A2ABB2;color:#A2ABB2;padding:15px 0px"></td>'+
-                                              '<td width="25%" align="center" class="state" style="color:#A2ABB2;padding:15px 0px"></td>'+
-                                           '</tr>'+
+                                        '<table border="0" cellpadding="0" cellspacing="0" style="color:#A2ABB2;font-size:15px;font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;" width="100%">'+
+                                          '<tbody>'+
+                                            '<tr>'+
+                                              '<td style="text-align: center;font-size:18px;line-height:22px;padding:8px 0;"><span class="address"></span>&nbsp;|&nbsp;<span class="city"></span></td>'+
+                                            '</tr>'+
+                                          '</tbody>'+
                                         '</table>'+
-                                     '</td>'+
+                                      '</td>'+
                                      '<td width="10%">&nbsp;</td>'+
                                   '</tr>'+
                                '</table>'+
@@ -363,7 +375,7 @@ var template = {
                                '<table width="100%" border="0" cellpadding="0" cellspacing="0" >'+
                                   '<tr>'+
                                      '<td width="15%">&nbsp;</td>'+
-                                     '<td>'+
+                                     '<td width="70%">'+
                                         '<table  width="100%" border="0" cellpadding="0" cellspacing="0" style="text-align:center;font-size:18px">'+
                                            '<tr>'+
                                               '<td align="center" class="js-property-bed" style="border-right:2px solid #A2ABB2;padding:0px 20px;color:#A2ABB2;"></td>'+
@@ -422,11 +434,11 @@ var template = {
                             '</td>'+
                          '</tr>'+
                           '<tr>'+
-                          '<td>'+
-                              '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+                          
-                                '<tr class="js-agent"></tr>'+
-                          '</table>'+
-                          '</td>'+
+                            '<td style="padding:2px 0px">'+
+                                '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+                          
+                                  '<tr class="js-agent"></tr>'+
+                            '</table>'+
+                            '</td>'+
                         '</tr>'+
                       '</table>'+
                     '</td>'+
@@ -450,8 +462,8 @@ var template = {
                             '</td>'+
                           '</tr>'+                          
                           '<tr>'+
-                            '<td align="center" style="font-size: 9px;color: #ffffff; padding:5px 4px 10px 4px;word-break: break-word;">'+
-                              '<div>Each Office is independently Owned and Operated.the above information was gathered from sources deemed releable but is not guaranted by LIST Sotheby&#39;s International Realty ot its agents. All square footage is approximate and may not match tax office records.</div>'+
+                            '<td align="center" style="font-size: 9px;color: #ffffff; padding:10px 4px 10px 4px;word-break: break-word;">'+
+                              '<br/><div>Each Office is independently Owned and Operated.the above information was gathered from sources deemed releable but is not guaranted by LIST Sotheby&#39;s International Realty ot its agents. All square footage is approximate and may not match tax office records.</div>'+
                            '</td>'+
                           '</tr>'+
                         '</table>'+

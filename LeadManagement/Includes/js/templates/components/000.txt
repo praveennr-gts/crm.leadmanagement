@@ -38,14 +38,14 @@
                     {{#text1}}
                       <tr>
                         <td valign="middle" width="100%" align="left" style="font-size:28px;border:none;color:#FFFFFF;">
-                          <div class="js-new-edit" edit-align="left" data-id="{{id}}" type="single-row" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{text}}</div>
+                          <div class="js-new-edit" edit-align="left" data-id="{{id}}" type="single-row" style="{{#width}}width:{{width}}px;{{/width}} overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{text}}</div>
                         </td>
                       </tr>
                     {{/text1}}
                     {{#text2}}
                       <tr>
                         <td valign="middle" width="100%" align="left" style="font-size:28px;border:none;color:#FFFFFF;">
-                          <div class="js-new-edit" edit-align="left" data-id="{{id}}" type="single-row" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{text}}</div>
+                          <div class="js-new-edit" edit-align="left" data-id="{{id}}" type="single-row" style="{{#width}}width:{{width}}px;{{/width}} overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{text}}</div>
                         </td>
                       </tr>
                     {{/text2}}
@@ -54,10 +54,10 @@
                 <td valign="middle" width="40%" height="100" align="right" style="border:none;color:#FFFFFF;">
                   {{#agent}}
                     {{#width}}
-                      <img style="max-height:100px;width:{{width}}px" src="{{{LogoURL}}}"/>
+                      <img style="height:90px;width:{{width}}px" src="{{{LogoURL}}}"/>
                     {{/width}}
                     {{^width}}
-                      <img style="max-height:100px;" src="{{{LogoURL}}}"/>
+                      <img style="height:95px;" src="{{{LogoURL}}}"/>
                     {{/width}}  
                   {{/agent}}
                 </td>

@@ -142,7 +142,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
                      lineBreakToBr: /\r\n|\r|\n/g,
                      htmlTagExceptBr: /<(?!br\s*\/?)[^>]+>/g },   // used to replace line brakes with br tags when the text is added back the html template
             rotation: 0,
-            steps: [{ value: "Select document type" }, { value: "Customize document" }, { value: "Print/Email document"}],
+            steps: [{ value: "Select Document Type" }, { value: "Customize Document" }, { value: "Print/Email document"}],
             selectedAgentLayout: 0,
             selectedAgentContent: 0,
             Step: { currentStep: 0 }, //set first step to 0 as default  
@@ -248,6 +248,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
         });
 
         me.modal.find(".js-next-step").on('click', function () {
+            console.log("");
             me.StepOne.enableNext == true && me.Step.currentStep == 0 && me.loadTemplate(),
             me.StepTwo.enableNext == true && me.Step.currentStep == 1 && me.triggerMenuClick(2);
         });
@@ -580,7 +581,8 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
                     var layout  = $(this).attr('layout'),
                         element = $(this).attr('element'),
                         action  = $(this).attr('action'),
-                        suboptionActive = $(".js-document-suboption[active='true']");
+                        suboptionActive = $(".js-document-suboption[active='true']"),
+                        page = $(this).attr('page');
                     if (action != undefined) {
                         me.modifySource($(this), suboptionActive.find($('.js-activate-suboption[action="'+action+'"]')), "active");
                     } else {
@@ -592,7 +594,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
                     if (Math.floor(me.template.version) == 2) { 
                         switch (element) {
                             case "header": 
-                                me.template.changeHeaderLayout(layout, me);
+                                me.template.changeHeaderLayout(layout, me, false, action);
                             break;
                             case "image":  
                                 me.template.changeImageLayout(layout, me);
@@ -637,8 +639,11 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
                                 me.removeFloorplan(layout);
                             break;
                         } 
-                    }
+                    };
 
+                    if (page != undefined){
+                        $($(".js-arrow-navigation li")[page]).find('.js-nav').trigger('click');
+                    };
                     me.calculateScale();
                     me.updateMenuSettings(element, layout, action);
                     //wrap template
@@ -794,6 +799,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
                     },
                     failure: function() {
                         Growl.error({ title: "Error", text: "Failed to load font files." });
+                        me.addEllipsis();
                     }
                 });
             }
@@ -824,7 +830,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
     generateBrochure.updateMenuSettings = function(element, layout, action){//e.g agent 1 content
         var me = this, el;
 
-        if (element == "agent"){
+        if (element == "agent" || element == "header"){
             el = (me.template.menu[element][action]!=undefined) ? me.template.menu[element][action].options : undefined;
             if (el != undefined){
                 for (i=0; i<el.length; i++){
@@ -2108,6 +2114,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
             default:
                 me.bindDropEvents();
                 me.bindEditButtonEvent();
+                me.addEllipsis();
         }
     };
 

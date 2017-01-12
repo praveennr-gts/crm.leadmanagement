@@ -219,13 +219,13 @@
 
              </ul>
          </li>
-         <li>
+         <!--li>
              <span class="glow"></span>
              <a data-ref="static/1/marketing_guide">
                  <i class="icon-book icon-2x"></i>
                  <span>Marketing Guide</span>
              </a>
-         </li>
+         </li-->
         {{#enableContactManager}}
         <li>
             <span class="glow"></span>

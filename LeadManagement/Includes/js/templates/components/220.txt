@@ -6,14 +6,14 @@
         <table border="0" cellspacing="0" cellspacing="0" width="100%">
             <tr>
                 {{#AgentPhoto}}
-                <td align="left" valign="top" width="80" height="102" style="padding-right:10px;">                  
-                  <img width="80" height="102" src="{{{AgentPhoto}}}"></img>
+                <td align="left" valign="top" width="135" height="172" style="padding-right:10px;">                  
+                  <img width="135" height="172" src="{{{AgentPhoto}}}"></img>
                 </td>
                 {{/AgentPhoto}}
                 <td align="left" valign="bottom" width="auto" style="padding-left:6px">
                     <div style="color:#002B5E; font-weight:bold; font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentName}}}</div>
                     {{#AgentTitle}}
-                      <div style="color: #333; font-size: 12px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentTitle}}}</div>
+                      <div style="color: #333; font-size: 12px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"><strong>{{{AgentTitle}}}</strong></div>
                     {{/AgentTitle}}
                     <div style="color: #333; font-size: 12px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentPhonePrimary}}}</div>
                     <div style="color: #333; font-size: 12px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentEmail}}}</div>
@@ -31,14 +31,14 @@
         <table border="0" cellspacing="0" cellspacing="0" width="100%" >
             <tr>
                 {{#AgentPhoto}}
-                <td align="left" valign="top" width="80" height="102" style="padding-right:10px;">                  
-                  <img width="80" height="102" src="{{{AgentPhoto}}}"></img>
+                <td align="left" valign="top" width="135" height="172" style="padding-right:10px;">                  
+                  <img  width="135" height="172" src="{{{AgentPhoto}}}"></img>
                 </td>
                 {{/AgentPhoto}}
                 <td align="left" valign="bottom" width="auto" style="padding-left:6px">
                     <div style="color:#002B5E; font-weight:bold; font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentName}}}</div>
                     {{#AgentTitle}}
-                      <div style="color: #333; font-size: 12px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentTitle}}}</div>
+                      <div style="color: #333; font-size: 12px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"><strong>{{{AgentTitle}}}</strong></div>
                     {{/AgentTitle}}
                     <div style="color: #333; font-size: 12px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentPhonePrimary}}}</div>
                     <div style="color: #333; font-size: 12px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentEmail}}}</div>
@@ -54,14 +54,14 @@
                 <td align="right" valign="top" width="auto" style="padding-right:7px">
                     <div style="color:#002B5E; font-weight:bold; font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentName}}}</div>
                     {{#AgentTitle}}
-                      <div style="color: #333; font-size: 12px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentTitle}}}</div>
+                      <div style="color: #333; font-size: 12px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"><strong>{{{AgentTitle}}}</strong></div>
                     {{/AgentTitle}}
                     <div style="color: #333; font-size: 12px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentPhonePrimary}}}</div>
                     <div style="color: #333; font-size: 12px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentEmail}}}</div>
                 </td>
                 {{#AgentPhoto}}
-                <td align="right" valign="top" width="80" height="102">
-                  <img width="80" height="102" src="{{{AgentPhoto}}}"></img>
+                <td align="right" valign="top" width="135" height="172">
+                  <img width="135" height="172" src="{{{AgentPhoto}}}"></img>
                 </td>
                 {{/AgentPhoto}}
             </tr>

@@ -20,6 +20,7 @@ var template = {
       "text":false,
       "agent": {
         "active":false,
+        "availableOnPage": 2,
         "layout":{
           "options":[
             {"id":0, "active":true , "name":"one agent"},
@@ -36,6 +37,7 @@ var template = {
       "footer":false,
       "theme": {
         "active":true,
+        "availableOnPage": 1,
         "layouts":[
           {"id":0, "active":true , "name":"marine blue"},
           {"id":1, "active":false, "name":"burgundy"},

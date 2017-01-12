@@ -588,6 +588,152 @@
         </tr>
     </script>
 
+<!-- bgimagetext start-->
+    
+    <script type="text/mustache-template" id="bgimagetext-edit" class="js-template-section">
+        <div class="image-section text-section edit__section-container">
+            <div class="edit__section--title">Background Text Section</div>
+                <div class="clearfix">
+                    
+                    <!--Text-->
+                     <div class="edit__section-subtitle"><span class="edit__section-icon text"></span>Text</div>
+                     <input class="js-bgimagetext-text" style="width: 100%" type="text" value="{{text}}" placeholder="Text"/>
+
+                      <div class="image-container__advanced clearfix" style="display:block;">
+                            <button class="btn btn-default js-bgimagetext">Options...</button>
+                      </div>
+
+                    <div class="js-bgimagetext-panel" style="display:none;">
+                        <!--Position-->
+                        <div class="edit__section--subsection clearfix">
+                            <div class="edit__section--column">
+                                <div class="edit__section-subtitle"></span>Top</div>
+                                <input class="js-bgimagetext-top" type="text" name="top" value="{{top}}"/>
+                            </div>
+                            <div class="edit__section--column">
+                                <div class="edit__section-subtitle"></span>Left</div>
+                                <input class="js-bgimagetext-left" type="text" name="left" value="{{left}}"/>
+                            </div>
+                        </div>
+
+                        <!--Font color-->
+                        <div class="edit__section--subsection clearfix">
+                            <div class="edit__section--column">
+                                <div class="edit__section-subtitle"><span class="edit__section-icon background"></span>Font color</div>
+                                <input type="text" class="js-fontcolor-picker color-picker" name="fontcolor" value="{{color}}"/>
+                            </div>
+                             <div class="edit__section--column">
+                                <div class="edit__section-subtitle"></span>FontSize</div>
+                                <input class="js-bgimagetext-font" type="text" name="fontsize" value="{{fontSize}}"/>
+                            </div>
+                        </div>
+                    </div>
+
+                </div> 
+                <div class="clearfix"> Note:Press save button to update text.. </div>  
+        </div>
+    </script>
+
+    <script type="text/mustache-template" id="bgimagetext-new" class="js-template-section">
+        <tr class="js-drop-item js-new-dropped" draggable="true">
+            <td style="padding: 30px;">
+                <div class="js-editable-section editable-section" type="bgimagetext" >
+                    <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center">
+                        <tr class="js-image-section">
+                            <td style="text-align: center; background-color: #FFF;">
+                                <div style="color:#000; position: relative;  width: 100%;">
+
+                                     <img data-original = "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg" height="405" width="540"/>
+                                      
+                                      <h2 data-text = "Sample Text" style="color:#000; font-size:20px; position: absolute; top: 200px; left: 0; width: 100%;">Sample Text</h2>
+
+                                </div>
+                            </td>
+                        </tr>
+                    </table> 
+                </div>
+            </td>
+        </tr>
+    </script>
+
+    <script type="text/mustache-template" id="bgimagetext-temp" class="js-template-section">
+        <body style="margin:0; padding:0;">
+
+            <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center">
+                <tr>
+                    <td valign="top" style="text-align: center; background-color: #FFF;">
+                        <div style="color:black; position: relative;  width: 100%;">
+
+                             <img src="{{url}}" height="{{imgHeight}}" width="{{imgWidth}}"/>
+                              
+                              <h2 style="color:{{color}}; font-size:{{fontSize}}; position: absolute; top: {{top}}; left: {{left}}; width: 100%;">{{text}}</h2>
+
+                        </div>
+                    </td>
+                </tr>
+            </table> 
+
+        </body>
+    </script>
+<!-- bgimagetext end -->
+
+<!-- bgtext custom start-->
+    <script type="text/mustache-template" id="bgtext-edit" class="js-template-section">
+        <div class="image-section text-section edit__section-container">
+            <div class="edit__section--title">Background Text Section</div>
+                <div class="clearfix">
+ 
+                    <!--Text-->
+                     <div class="edit__section-subtitle"><span class="edit__section-icon text"></span>Text</div>
+                     <input class="js-bgtext-text" style="width: 100%" type="text" value="{{text}}" placeholder="Text"/>
+
+                </div> 
+                <div class="clearfix"> Note:Press save button to update text.. </div>  
+        </div>
+    </script>
+
+    <script type="text/mustache-template" id="bgtext-new" class="js-template-section">
+        <tr class="js-drop-item js-new-dropped" draggable="true">
+            <td style="padding: 30px;">
+                <div class="js-editable-section editable-section" type="bgtext" >
+                    <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center">
+                        <tr class="js-image-section">
+                            <td style="text-align: center; background-color: #FFF;">
+                                <div style="color:#000; position: relative;  width: 100%;">
+
+                                     <img data-original = "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg" height="405" width="540"/>
+                                      
+                                      <h2 data-text = "Sample Text" style="color:#000; font-size:20px; position: absolute; top: 200px; left: 0; width: 100%;">Sample Text</h2>
+
+                                </div>
+                            </td>
+                        </tr>
+                    </table> 
+                </div>
+            </td>
+        </tr>
+    </script>
+
+    <script type="text/mustache-template" id="bgtext-temp" class="js-template-section">
+        <body style="margin:0; padding:0;">
+
+            <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center">
+                <tr>
+                    <td valign="top" style="text-align: center; background-color: #FFF;">
+                        <div style="color:black; position: relative;  width: 100%;">
+
+                             <img src="{{url}}" height="{{imgHeight}}" width="{{imgWidth}}"/>
+                              
+                              <h2 style="color:{{color}}; font-size:{{fontSize}}; position: absolute; top: {{top}}; left: {{left}}; width: 100%;">{{text}}</h2>
+
+                        </div>
+                    </td>
+                </tr>
+            </table> 
+
+        </body>
+    </script>
+
     <script type="text/mustache-template" id="video-edit" class="js-template-section">
         <div class="text-section edit__section-container">
             <div class="edit__section--title">Video Section</div>

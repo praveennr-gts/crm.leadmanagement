@@ -103,7 +103,7 @@
         <div class="col-md-6">
             <div class="box">
                 <div class="box-header">
-                    <span class="title">Industrial News</span>
+                    <span class="title">News</span>
 
                     <ul class="box-toolbar">
                         <li><span class="label label-green" id="rssCount"></span></li>

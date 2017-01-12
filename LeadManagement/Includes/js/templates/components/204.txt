@@ -3,7 +3,7 @@
 {{#Agent1}}
     <tr class="js-agent" style="color:#FFF;">
          {{#AgentPhoto}}
-          <td height="102" valign="top" style="padding-right:10px;color:#FFF;">
+          <td height="102" valign="top" style="padding-right:5px;padding-left:5px;color:#FFF;">
              <img width="80" height="102" src="{{{AgentPhoto}}}"></img>
            </td>
          {{/AgentPhoto}}

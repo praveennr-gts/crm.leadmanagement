@@ -143,7 +143,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 "pagingType": "full_numbers",
                 "dom": "t<\"table-footer\"p>",
                 "ajax": function (data, callback) {
-                    $.getJSON("/includes/templates/quickmessages/components/quick-messages.json", function(data){
+                    $.getJSON("/includes/templates/quickmessages/components/quick-messages.json?v=" + APP_VERSION, function(data){
                         api.setViewCache("quickmessages", data);
                         callback({ "data": data });
                         bindButtonEvents();
@@ -588,6 +588,8 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 me.showEditSection(true);
                 //add class active to the element we are currently editing
                 el.addClass("active");
+                //reset image aspect ratio
+                templateStudio.config.imageAspectRatio = '';
                 switch (type){
                     case "image": 
                         me.editImage(el, add);
@@ -649,9 +651,9 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             iframe = api.getViewCache("iframe");
 
         var img = el.find("img");
-        me.currentImage.currentWidth = img.width();
-        me.currentImage.currentHeight = img.height();
-        me.currentImage.currentPadding = img.closest('td').css("padding");
+        templateStudio.config.currentImage.currentWidth = img.width();
+        templateStudio.config.currentImage.currentHeight = img.height();
+        templateStudio.config.currentImage.currentPadding = img.closest('td').css("padding");
 
         //default attributes before editing
         me.imageSection = {
@@ -739,22 +741,25 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 newImg = $(this).closest('li').find('img'),
                 table = el.find('img').closest('table'),
                 oldImg = table.find("img"),
-                imageWidth = me.getImageNaturalWidth(newImg);
+                imageWidth = templateStudio.imageGetNaturalWidth(newImg);
+
+            //reset image aspect ratio
+            templateStudio.config.imageAspectRatio = '';
 
             //set new attributes to the image
-            var actualAvailableWidth = table.width() - me.paddingProcessor(me.currentImage.currentPadding);
-            var actualAvailableHeight = table.height() - me.paddingProcessor(me.currentImage.currentPadding);
+            var actualAvailableWidth = table.width() - templateStudio.paddingProcessor(templateStudio.config.currentImage.currentPadding);
+            var actualAvailableHeight = table.height() - templateStudio.paddingProcessor(templateStudio.config.currentImage.currentPadding);
             var width = (imageWidth < actualAvailableHeight) ? imageWidth : actualAvailableWidth;
             oldImg.attr({ 'src': newImg.attr("src"), 'name': newImg.attr("name"), 'width': width, 'height': '' });
 
-            //update panel values
-            var properties = { 
-                src: newImg.attr("src"), 
-                width: width, 
-                height: oldImg.height(), 
-                padding: (me.currentImage.currentPadding != undefined) ? me.currentImage.currentPadding : "0px"
+            //update width and height size on the right panel
+            var padding = (templateStudio.config.currentImage.currentPadding != undefined) ? templateStudio.config.currentImage.currentPadding : "0px"
+            templateStudio.imageUpdatePanelValues(width, oldImg.height(), modal);
+            templateStudio.config.currentImage = {
+                currentHeight: oldImg.height(),
+                currentWidth: width,
+                currentPadding: padding
             };
-            me.updatePanelValues('image', properties);
         });
 
         modal.find('.js-delete-photo').off('click').on('click', function(event){
@@ -1301,186 +1306,8 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         el.children('table').replaceWith(html);
     };
 
-    generateTemplate.paddingProcessor = function(padding){
-        var paddingArray = (padding != undefined) ? padding.split(' ') : ["0px"];
-        switch (paddingArray.length) {
-            case 1: //e.g. padding: 20px; ==> 20*2
-                padding = parseInt(paddingArray[0]) * 2;
-                break;
-            case 2: //e.g. padding: 20px 10px; ==> 10*2
-                padding = parseInt(paddingArray[1]) * 2;
-                break;
-            case 3: //e.g. padding: 20px 10px 15px; ==> 10*2
-                padding = parseInt(paddingArray[1]) * 2;
-                break;
-            case 4: //e.g. padding: 20px 10px 15px 18px; ==> 10+18
-                padding = parseInt(paddingArray[1]) + parseInt(paddingArray[3]);
-                break;
-        }
-        return padding; //total padding size we should take in consideration
-    };
-
     generateTemplate.imageResizeInputEvents = function (event) {
-        var me = this,
-            modal = api.getViewCache("generateTemplate"),
-            iframe = api.getViewCache("iframe"),
-            el = event.currentTarget, sum,
-            x = (el.name === "width") ? true : false,  //when x === true we handle the width change; when x === false the height
-            c = me.currentImage, //we take parent width as reference in order to know how far to go
-            error = modal.find(".js-edit-error"),
-            maxWidth = iframe.find(".js-editable-section.active img").closest('table').width();
-
-        switch (event.type) {
-
-            /*CASE 1 when this event occurs we need to store the default image size and padding 
-            in order to be able to calculate aspect ratio or to restore the defaults*/ 
-            case 'focus':
-                c.oldWidth = c.currentWidth;
-                c.oldHeight = c.currentHeight;
-                c.oldPadding = c.currentPadding;
-                break;
-
-            /*CASE 2 when this event occurs we calculate the aspect ratio and we find out the 
-            new height or width */ 
-            case 'keyup':
-                if (el.name == "padding") {
-                    c.currentPadding = el.value;
-                    var aspR = c.oldWidth / c.oldHeight;
-                    var maxImageWidth = maxWidth - me.paddingProcessor(c.currentPadding);
-                    if (c.currentWidth > maxImageWidth) {
-                        error.show().text("Padding is too big!");
-                    } else {
-                        error.hide();
-                        iframe.find(".js-editable-section.active img").closest('td')[0].style.padding = c.currentPadding;
-                    }
-                } else {
-                    var maxImageWidth = maxWidth - me.paddingProcessor(c.currentPadding);
-                    var measure = x ? "Width" : "Height"
-                    if (el.value > maxImageWidth) {
-                        error.show().text(measure + " is too big!");
-                    } else {
-                        error.hide();
-
-                        //calculate aspect ratio
-                        var aspR = c.oldWidth / c.oldHeight;
-                        var s = el.value;
-                        var size = Math.ceil(x ? s / aspR : s * aspR);
-                        size = (isNaN(size)) ? 0 : size;
-
-                        modal.find(x ? '.js-image-size[name="height"]' : '.js-image-size[name="width"]').val(size);
-
-                        //add values to our main object
-                        c.currentWidth = x ? s : size;
-                        c.currentHeight = x ? size : s;
-
-                        //change the size of the image
-                        me.changeImageSize('values');
-                    }
-                }
-                break;
-
-            /*CASE 3 when this event occurs we set back the old values if the value of inputs
-            are '' or equal to 0*/ 
-            case 'blur':
-                var current = x ? c.currentWidth : c.currentHeight;
-                if (current == 0 || current == "") {
-                    c.currentWidth = c.oldWidth;
-                    c.currentHeight = c.oldHeight;
-
-                    //change the size of the image
-                    me.changeImageSize('values');
-                }
-                //update width and height size on the right panel
-                me.updateImageSize(c.currentWidth, c.currentHeight);
-                break;
-        }
-    };
-
-    generateTemplate.updateImageSize = function (width, height){
-        var modal = api.getViewCache("generateTemplate");
-
-        modal.find('.js-image-size[name="width"]').val(width);
-        modal.find('.js-image-size[name="height"]').val(height);
-    };
-
-    generateTemplate.updatePanelValues = function (type, properties){
-        var me = this;
-        var modal = api.getViewCache("generateTemplate");
-
-        switch (type){
-            case 'image':
-                //var fit = modal.find(".js-fit-width");
-
-                //update width and height size on the right panel
-                me.updateImageSize(properties.width, properties.height);
-
-                //(properties.fit) ? fit.prop('checked', true) : fit.prop('checked', false);
-                //update name and src
-                /*modal.find('.js-image-name').text(properties.name);
-                modal.find('.js-upload-preview img').attr("src", properties.src);*/
-
-                me.currentImage = { 
-                    currentHeight: properties.height, 
-                    currentWidth: properties.width, 
-                    currentPadding: properties.padding };
-                //me.imageFitWidth = properties.fit;
-            break;
-        }
-    };
-
-    generateTemplate.changeImageSize = function(action){
-        var me = this,
-            modal = api.getViewCache("generateTemplate"),
-            el = api.getViewCache("iframe").find(".js-editable-section.active"),
-            img = el.find("img"),
-            table = img.closest("table"), //we use parent table width as max width
-            c = me.currentImage;
-
-        switch (action){
-            //when user uses "Fit Width" input
-            /*case 'fit':
-                var imageWidth = me.getImageNaturalWidth(img);       
-
-                //get the available width of the container where the image will be placed
-                var maxWidth = (me.imageFitWidth === true) ? table.width() : table.width() - parseInt(c.padding) * 2;
-
-                if (me.imageFitWidth === true){
-                    img.removeAttr("height");
-                    var width = (imageWidth < maxWidth) ? imageWidth : maxWidth;
-                    img.attr("width", width);
-                    c.currentWidth = width;
-                    //reset padding
-                    table.find("td").css("padding", 0);
-                    //disable inputs
-                    modal.find(".js-image-size").attr("disabled", true);
-                } else {
-                    if (c.currentWidth + c.padding * 2 > table.width()) c.currentWidth = c.currentWidth - c.padding * 2;
-                    img.attr("width", c.currentWidth);
-                    table.find("td").css("padding", c.padding);
-                    //disable inputs
-                    modal.find(".js-image-size").attr("disabled", false);
-                }
-                //update the panel information
-                var properties = { src: img.attr("src"), name: img.attr("name"), width: img.width(), height: img.height(), fit: me.imageFitWidth };
-                me.updatePanelValues ('image', properties);
-            break;*/
-            //when user inputs new values for width and height
-            case 'values':
-                img.attr({
-                    "width": c.currentWidth,
-                    "height": c.currentHeight,
-                    "padding": c.currentPadding
-                });
-            break;
-        }
-    };
-
-    generateTemplate.getImageNaturalWidth = function(image){
-        var Img = new Image();
-        Img.src = image.attr("src");
-        var imageWidth = Img.width;
-
-        return imageWidth;
+        templateStudio.imageResizeInputEvents(event, api.getViewCache("generateTemplate"), api.getViewCache("iframe"));
     };
 
     generateTemplate.generateImageURL = function(u, w, h){

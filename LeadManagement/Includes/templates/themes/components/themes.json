@@ -27,13 +27,45 @@
       "templateManager":false
    },
    {
-     "id": "033",
+     "id": "030",
      "privateID": "533",
-     "img": "../includes/images/themes/033.jpg",
-     "title": "OpenHouse - Sushi",
+     "img": "../includes/images/themes/030.jpg",
+     "title": "Letterhead",
      "description": "<b>Section:</b> header with logo, text and agent details",
      "lead": true
    },
+   {
+     "id": "031",
+     "privateID": "533",
+     "img": "../includes/images/themes/031.jpg",
+     "title": "Holiday Greetings",
+     "description": "<b>Section:</b> header with logo, text and agent details",
+     "lead": true
+   },
+   {
+      "id":"048",
+      "privateID":"533",
+      "img":"../includes/images/themes/048.jpg",
+      "title":"January Harlem Newsletter",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "font":"Georgia, serif"
+   },
+   {
+      "id":"026",
+      "privateID":"533",
+      "img":"../includes/images/themes/026.jpg",
+      "title":"November Flatiron Newsletter",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "font":"Georgia, serif"
+   },      
+   /*{
+      "id":"023",
+      "privateID":"533",
+      "img":"../includes/images/themes/023.jpg",
+      "title":"Monthly Newsletter",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "font":"Georgia, serif"
+   },*/   
    {
      "id": "037",
      "privateGroup": "sir",
@@ -68,6 +100,14 @@
      "img": "../includes/images/themes/041.jpg",
      "title": "MERRY CHRISTMAS",
      "description": "<b>Section:</b> header with logo, text and agent details"
+   },
+   {
+      "id":"044",
+      "privateID":"546",
+      "img":"../includes/images/themes/044.jpg",
+      "title":"Rodeo Realty - Newsletter",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "font":"Georgia, serif"
    },
    {
       "id":"019",
@@ -120,6 +160,21 @@
       "description":"<b>Issue:</b> Summer, 2016 <br><b>Section:</b> header, main section with photo and description, two sub-sections and footer"
    },
    {
+     "id": "047",
+     "privateID":"533",
+     "img": "../includes/images/themes/047.jpg",
+     "title": "Yom Kippur",
+     "description": "<b>Section:</b>  header with logo, text and agent details"
+   },   
+   {
+      "id":"029",
+      "privateID":"533",
+      "img":"../includes/images/themes/029.jpg",
+      "title":"Thanksgiving",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "font":"Georgia, serif"
+   },   
+   {
       "id":"034",
       "privateID":"533",
       "img":"../includes/images/themes/034.jpg",
@@ -128,10 +183,18 @@
       "font":"Georgia, serif"
    },   
    {
+     "id": "033",
+     "privateID": "533",
+     "img": "../includes/images/themes/033.jpg",
+     "title": "Open House - Sushi",
+     "description": "<b>Section:</b> header with logo, text and agent details",
+     "lead": true
+   },   
+   {
       "id":"032",
       "privateID":"533",
       "img":"../includes/images/themes/032.jpg",
-      "title":"Open House BreakfastBrunch",
+      "title":"Open House - Brunch",
       "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
       "font":"Georgia, serif"
    },
@@ -139,7 +202,7 @@
       "id":"035",
       "privateID":"533",
       "img":"../includes/images/themes/035.jpg",
-      "title":"Open House Generic",
+      "title":"Open House - General",
       "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
       "font":"Georgia, serif"
    },
@@ -154,7 +217,7 @@
       "id":"007",
       "privateID":"533",
       "img":"../includes/images/themes/007.jpg",
-      "title":"Warburg Newsletter",
+      "title":"Warburg Newsletter #A",
       "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
       "font":"Georgia, serif"
    },
@@ -162,7 +225,7 @@
       "id":"008",
       "privateID":"533",
       "img":"../includes/images/themes/008.jpg",
-      "title":"Warburg Newsletter",
+      "title":"Warburg Newsletter #B",
       "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
       "font":"&#39;Segoe UI&#39;, sans-serif"
    },
@@ -170,15 +233,7 @@
       "id":"009",
       "privateID":"533",
       "img":"../includes/images/themes/009.jpg",
-      "title":"Warburg Newsletter 2",
-      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-      "font":"Georgia, serif"
-   },
-   {
-      "id":"010",
-      "privateID":"533",
-      "img":"../includes/images/themes/010.jpg",
-      "title":"Warburg Agent Announcement",
+      "title":"Warburg Newsletter #C",
       "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
       "font":"Georgia, serif"
    },
@@ -186,7 +241,15 @@
       "id":"011",
       "privateID":"533",
       "img":"../includes/images/themes/008.jpg",
-      "title":"Sample Newsletter Layout 1",
+      "title":"Warburg Newsletter #D",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "font":"Georgia, serif"
+   },   
+   {
+      "id":"010",
+      "privateID":"533",
+      "img":"../includes/images/themes/010.jpg",
+      "title":"Warburg Agent Announcement",
       "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
       "font":"Georgia, serif"
    },
@@ -264,26 +327,20 @@
       "description":"<b>Issue:</b> November 2015<br><b>Section:</b> header, main section with photo and description, two sub-sections and footer"
    },
    {
-      "id":"023",
-      "privateID":"533",
-      "img":"../includes/images/themes/023.jpg",
-      "title":"Monthly Newsletter",
+      "id":"049",
+      "privateGroup":"sir",
+      "privateID":"452",
+      "img":"../includes/images/themes/049.jpg",
+      "title":"Letterhead with Text and Picture",
       "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
       "font":"Georgia, serif"
    },
    {
-      "id":"026",
-      "privateID":"533",
-      "img":"../includes/images/themes/026.jpg",
-      "title":"November Flatiron Newsletter",
-      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-      "font":"Georgia, serif"
-   },
-   {
-      "id":"029",
-      "privateID":"533",
-      "img":"../includes/images/themes/029.jpg",
-      "title":"Thanksgiving",
+      "id":"050",
+      "privateGroup":"sir",
+      "privateID":"452",
+      "img":"../includes/images/themes/050.jpg",
+      "title":"Letterhead with Text",
       "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
       "font":"Georgia, serif"
    }

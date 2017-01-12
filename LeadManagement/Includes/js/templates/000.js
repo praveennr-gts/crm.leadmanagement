@@ -143,9 +143,9 @@ var template = {
         me.renderSection(section, "#headerlayout1", options, "header");
       } else {
         var options = {
-           text1: { 'id': 1, 'text': p.Listing.Address, 'width': 650},
-           text2: { 'id': 2, 'text': p.Listing.AddrCity+', '+p.Listing.AddrStateAbbr+','+p.Listing.AddrZip, 'width': 650},
-           agent: { 'WebsiteURL': p.DefaultAgent.WebsiteURL, 'LogoURL': p.LogoURL }
+           text1: { 'id': 1, 'text': p.Listing.Address, 'width': 450},
+           text2: { 'id': 2, 'text': p.Listing.AddrCity+', '+p.Listing.AddrStateAbbr+','+p.Listing.AddrZip, 'width': 450},
+           agent: { 'WebsiteURL': p.DefaultAgent.WebsiteURL, 'LogoURL': p.LogoURL}
         };
         me.renderSection(section, "#headerlayout1", options, "header");        
       break;

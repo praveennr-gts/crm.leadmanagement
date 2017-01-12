@@ -409,7 +409,7 @@ var template = {
     });
 
     $('.js-add-info').on('click', function () {
-      if ($(".js-editing-textarea input").length < 8){
+      if ($(".js-editing-textarea input").length < 7){
         $(".js-info-overlay").show();
       }
     });

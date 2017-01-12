@@ -25,6 +25,8 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             api.setViewCache("edit", (action == "edit"));
         };
 
+        api.setViewCache("imgfile","");
+
         me.IdWebsite = IdWebsite;
         me.agentData = api.getViewCache('agentData');
 
@@ -540,6 +542,8 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 me.showEditSection(true);
                 //add class active to the element we are currently editing
                 el.addClass("active");
+                //reset image aspect ratio
+                templateStudio.config.imageAspectRatio = '';
                 switch (type) {
                     case "image":
                     case "chart":
@@ -551,10 +555,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                     case "image-text":
                         me.editImageText(el, add);
                         break;
-                    case "image-text-bg":
-                        modal.find(".js-save-edit").text("Generate");
-                        me.editImageTextBg(el, add);
-                        break;
+
                     case "listing":
                         me.editListing(el, add);
                         break;
@@ -567,6 +568,12 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                     case "video":
                         me.editVideo(el, add);
                         break;
+                    case "bgtext":
+                        me.editBgText(el, add);
+                        break;
+                    case "bgimagetext":
+                        me.editBgImageText(el, add);
+                        break;    
                     case "divider":
                         me.editDivider(el, add);
                         break;
@@ -661,9 +668,9 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             iframe = modal.find(".js-edit-zone").contents();
 
         var img = el.find("img");
-        me.currentImage.currentWidth = img.width();
-        me.currentImage.currentHeight = img.height();
-        me.currentImage.currentPadding = img.closest('td').css("padding");
+        templateStudio.config.currentImage.currentWidth = img.width();
+        templateStudio.config.currentImage.currentHeight = img.height();
+        templateStudio.config.currentImage.currentPadding = img.closest('td').css("padding");
 
         //default attributes before editing
         me.imageSection = {
@@ -760,22 +767,25 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 newImg = $(this).closest('li').find('img'),
                 table = el.find('img').closest('table'),
                 oldImg = table.find("img"),
-                imageWidth = me.getImageNaturalWidth(newImg);
+                imageWidth = templateStudio.imageGetNaturalWidth(newImg);
+
+            //reset image aspect ratio
+            templateStudio.config.imageAspectRatio = '';
 
             //set new attributes to the image
-            var actualAvailableWidth = table.width() - me.paddingProcessor(me.currentImage.currentPadding);
-            var actualAvailableHeight = table.height() - me.paddingProcessor(me.currentImage.currentPadding);
+            var actualAvailableWidth = table.width() - templateStudio.paddingProcessor(templateStudio.config.currentImage.currentPadding);
+            var actualAvailableHeight = table.height() - templateStudio.paddingProcessor(templateStudio.config.currentImage.currentPadding);
             var width = (imageWidth < actualAvailableHeight) ? imageWidth : actualAvailableWidth;
             oldImg.attr({ 'src': newImg.attr("src"), 'name': newImg.attr("name"), 'width': width, 'height': '' });
 
-            //update panel values
-            var properties = { 
-                src: newImg.attr("src"), 
-                width: width, 
-                height: oldImg.height(), 
-                padding: (me.currentImage.currentPadding != undefined) ? me.currentImage.currentPadding : "0px"
+            //update width and height size on the right panel
+            var padding = (templateStudio.config.currentImage.currentPadding != undefined) ? templateStudio.config.currentImage.currentPadding : "0px"
+            templateStudio.imageUpdatePanelValues(width, oldImg.height(), modal);
+            templateStudio.config.currentImage = {
+                currentHeight: oldImg.height(),
+                currentWidth: width,
+                currentPadding: padding
             };
-            me.updatePanelValues('image', properties);
         });
 
         modal.find('.js-delete-photo').off('click').on('click', function (event) {
@@ -841,23 +851,6 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         });*/
 
         me.cancelSaveEvents('image-text', mainEl, originalHtml, add);
-    };
-
-    generateTemplate.editImageTextBg = function (mainEl, add) {
-        var me = this,
-            el = mainEl.find('td'),
-            modal = api.getViewCache("generateTemplate"),
-            originalHtml = mainEl.html(),
-            img = mainEl.find(".js-image-section"),
-            text = mainEl.find(".js-text-section");
-
-        me.editImage(img, null, true);
-        me.editText(text, null, true);
-        /*modal.find(".js-accordion").accordion({
-        heightStyle: "content"
-        });*/
-
-        me.cancelSaveEvents('image-text-bg', mainEl, originalHtml, add);
     };
 
     generateTemplate.editListing = function (mainEl, add) {
@@ -932,6 +925,87 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         }));
 
         me.cancelSaveEvents('media', iframe.find(".js-editable-section.active"), null, add);
+    };
+
+    generateTemplate.editBgText = function (mainEl, add) {
+        var me = this,
+            modal = api.getViewCache("generateTemplate"),
+            iframe = modal.find(".js-edit-zone").contents(),
+            textVal = mainEl.find('h2').data("text"),
+            fontSizeVal = parseInt(mainEl.find('h2').css("font-size")),
+            topVal =  parseInt(mainEl.find('h2').css("top")),
+            leftVal = parseInt(mainEl.find('h2').css("left"));
+
+        var template = "#bgtext-edit";
+        modal.find(".js-edit-placeholder").append(Mustache.render($(template).html(), {
+            text: textVal,
+            left:leftVal,
+            top:topVal,
+            fontSize: fontSizeVal
+        }));
+
+        modal.find(".js-bgtext-text").on('change', function () {
+            mainEl.find('h2').text($(this).val().toString());
+        });
+
+        me.cancelSaveEvents('bgtext', iframe.find(".js-editable-section.active"), null, add);
+    };
+
+    generateTemplate.editBgImageText = function (mainEl, add) {
+        var me = this,
+            modal = api.getViewCache("generateTemplate"),
+            iframe = modal.find(".js-edit-zone").contents(),
+            textVal = mainEl.find('h2').data("text"),
+            fontSizeVal = parseInt(mainEl.find('h2').css("font-size")),
+            topVal =  parseInt(mainEl.find('h2').css("top")),
+            leftVal = parseInt(mainEl.find('h2').css("left"));
+
+        var template = "#bgimagetext-edit";
+        modal.find(".js-edit-placeholder").append(Mustache.render($(template).html(), {
+            text: textVal,
+            left:leftVal,
+            top:topVal,
+            fontSize: fontSizeVal
+        }));
+
+        modal.find(".js-bgimagetext-text").on('change', function () {
+            mainEl.find('h2').text($(this).val().toString());
+        });
+
+       modal.find(".js-fontcolor-picker").minicolors({
+            control: 'hue',
+            format: 'rgb'
+        }).on('change', function () {
+            mainEl.find('h2').css("color",$(this).val());
+            mainEl.find('js-bgimagetext-text').text($(this).val().toString());
+        }); 
+
+        modal.find(".js-bgimagetext-left").on('change', function () {
+            var size = (!isNaN(parseInt($(this).val()))>0) ? mainEl.find('h2').css("left",parseInt($(this).val())+"px") : '';
+             mainEl.find('js-bgimagetext-text').text($(this).val().toString());
+        });
+
+        modal.find(".js-bgimagetext-top").on('change', function () {
+            var size = (!isNaN(parseInt($(this).val()))>0) ? mainEl.find('h2').css("top",parseInt($(this).val())+"px") : '';
+             mainEl.find('js-bgtext-text').text($(this).val().toString());
+        });
+
+        modal.find('.js-bgimagetext').off('click').on('click', function () {
+            modal.find(".js-bgimagetext-panel").slideToggle("fast");
+            $(this).hide();
+        });
+
+        modal.find(".js-bgimagetext-font").on('change', function () {
+            var size = (!isNaN(parseInt($(this).val()))>0) ? mainEl.find('h2').css("font-size",parseInt($(this).val())+"px") : '';
+            mainEl.find('js-bgimagetext-text').text($(this).val().toString());
+        });
+
+        var img = mainEl.find(".js-image-section");
+        me.editImage(img, null, true);
+         
+        //enable this to show image edit options in bgtext widget
+
+        me.cancelSaveEvents('bgimagetext', iframe.find(".js-editable-section.active"), null, add);
     };
 
     generateTemplate.editVideo = function (mainEl, add) {
@@ -1179,7 +1253,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
 
     generateTemplate.cancelSaveEvents = function (type, el, html, add) {
         //add==true  when we add section; add==false when we edit section
-        console.log(type);
+        console.log("cancelSaveEvents.."+type);
         var me = this,
             modal = api.getViewCache("generateTemplate"),
             cancel = modal.find(".js-cancel-edit"),
@@ -1252,22 +1326,6 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                     case "image-text":
                         table.find('a').attr("href", $(".js-href-image").val());
                     break;
-                    case "image-text-bg":
-                             Growl.success({ title: "", text: "Generating.." });
-                           var post = $.post('http://fileservice.crm.gabriels.net/htmlToImage', { width: "540", data: htmlCopy});
-                            post.done(function (data) {
-                                el.find('a').attr('href', JSON.parse(data).Data);
-                                el.find('img').attr('src', JSON.parse(data).Data);
-                                console.log( JSON.parse(data).Data);
-                                 Growl.success({ title: "", text: "Success.." });
-                            }).fail(function () {
-                                Growl.error({ title: 'Error', text: 'Failed to load video preview' });
-                                modal.find(".js-cancel-edit").trigger('click');
-                            });
-                        //console.log(".."+el.closest("table").html());
-                        ///console.log("save...image-text-bg");
-                        //table.find('a').attr("href", $(".js-href-image").val());
-                    break;
                     case "listing":
                         el.find(".js-listing:hidden").remove();
                         break;
@@ -1276,8 +1334,13 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                         break;
                     case "video":
                         me.generateVideoPreview(el);
+                        break; 
+                    case "bgtext":
+                        me.generateBgText(el);
                         break;                    
-
+                    case "bgimagetext":
+                        me.generateBgImageText(el);
+                        break; 
                 };
                 defuse();           
            
@@ -1299,6 +1362,123 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             modal.find(".js-edit-placeholder").empty();
         }
     };
+
+    generateTemplate.generateBgText = function (el) {
+        var me = this,
+            modal = api.getViewCache("generateTemplate"),
+            iframe = modal.find(".js-edit-zone").contents(),
+            imageDataOriginalSrc = el.find('img').data('original'),
+            textVal = modal.find(".js-bgtext-text").val(),
+            fontColor = el.find('h2').css('color'),
+            fontSize = el.find('h2').css('font-size'),
+            imgCurrentSrc = el.find('img').attr('src'),
+            imgWidth = (parseInt(el.find('img').attr("width")) == NaN ) ? 0 : parseInt(el.find('img').attr("width")),
+            imgHeight = (parseInt(el.find('img').attr("height")) == NaN ) ? 0 : parseInt(el.find('img').attr("height")),
+            topVal =  parseInt(el.find('h2').css('top')),
+            leftVal =  parseInt(el.find('h2').css('left'));
+
+            if(imgHeight != undefined && imgHeight != null && imgHeight >= 0){
+                topVal = (topVal >= 0 && topVal <= imgHeight) ? topVal+"px" : "0";
+            }
+            if(imgWidth != undefined && imgWidth != null && imgHeight >= 0){
+                leftVal = (leftVal >= 0 && leftVal <= imgWidth) ? leftVal+"px" : "0"; 
+            }
+
+            /*var imgNewSelectedPath = api.getViewCache("imgfile");
+            if((imgNewSelectedPath != null) && ((imgCurrentSrc != imgNewSelectedPath)||(imageDataOriginalSrc != imgNewSelectedPath))){
+              el.find('img').data("original", imgNewSelectedPath);
+              imageDataOriginalSrc = el.find('img').data('original');
+            }*/
+
+            html = Mustache.render($("#bgtext-temp").html(), {
+                url: imageDataOriginalSrc,
+                imgWidth : imgWidth,
+                imgHeight: imgHeight,
+                color: fontColor,
+                fontSize:fontSize,
+                text: textVal,
+                top: topVal,
+                left: leftVal
+            });
+
+            /*console.log("topVal.."+topVal+"..."+leftVal);
+            console.log("imgCurrentSrc.."+imgCurrentSrc+".."+imgWidth+".."+imgHeight);
+            console.log("imageDataOriginalSrc.."+imageDataOriginalSrc);
+            console.log(html);*/
+
+            var post = $.post('https://fileservice.crm.gabriels.net/htmlToImage', { width: imgWidth, data: html });
+            post.done(function (data) {
+                el.find('h2').data("text", textVal);
+                el.find('h2').css("top", topVal);
+                el.find('h2').css("left", leftVal);
+                el.find('h2').empty();
+                el.find('img').attr('src', JSON.parse(data).Data);
+            }).fail(function () {
+                Growl.error({ title: 'Error', text: 'Failed to load preview' });
+                modal.find(".js-cancel-edit").trigger('click');
+            });
+
+     };
+
+     generateTemplate.generateBgImageText = function (el) {
+        var me = this,
+            modal = api.getViewCache("generateTemplate"),
+            iframe = modal.find(".js-edit-zone").contents(),
+            imageDataOriginalSrc = el.find('img').data('original'),
+            textVal = modal.find(".js-bgimagetext-text").val(),
+            fontColor = el.find('h2').css('color'),
+            fontSize = el.find('h2').css('font-size'),
+            imgCurrentSrc = el.find('img').attr('src'),
+            imgWidth = (parseInt(el.find('img').attr("width")) == NaN ) ? 0 : parseInt(el.find('img').attr("width")),
+            imgHeight = (parseInt(el.find('img').attr("height")) == NaN ) ? 0 : parseInt(el.find('img').attr("height")),
+            topVal =  parseInt(el.find('h2').css('top')),
+            leftVal =  parseInt(el.find('h2').css('left'));
+
+            if(imgHeight != undefined && imgHeight != null && imgHeight >= 0){
+                topVal = (topVal >= 0 && topVal <= imgHeight) ? topVal+"px" : "0";
+            }
+            if(imgWidth != undefined && imgWidth != null && imgHeight >= 0){
+                leftVal = (leftVal >= 0 && leftVal <= imgWidth) ? leftVal+"px" : "0"; 
+            }
+            
+            var imgNewSelectedPath = api.getViewCache("imgfile");
+            if(imgNewSelectedPath != null){
+                if(imageDataOriginalSrc != imgNewSelectedPath){ 
+                  el.find('img').data("original", imgNewSelectedPath);
+                  imageDataOriginalSrc = el.find('img').data('original');
+                }
+            }
+
+            html = Mustache.render($("#bgimagetext-temp").html(), {
+                url: imageDataOriginalSrc,
+                imgWidth : imgWidth,
+                imgHeight: imgHeight,
+                color: fontColor,
+                fontSize:fontSize,
+                text: textVal,
+                top: topVal,
+                left: leftVal
+            });
+
+            /*console.log("bgimagetext..");
+            console.log("topVal.."+topVal+"..."+leftVal);
+            console.log("imgWidth.."+imgWidth+".."+imgHeight);
+            console.log("imageDataOriginalSrc.."+imageDataOriginalSrc);
+            console.log(html);*/
+
+            var post = $.post('https://fileservice.crm.gabriels.net/htmlToImage', { width: imgWidth, data: html });
+            post.done(function (data) {
+                el.find('h2').data("text", textVal);
+                el.find('h2').css("top", topVal);
+                el.find('h2').css("left", leftVal);
+                el.find('h2').empty();
+                el.find('img').attr('src', JSON.parse(data).Data);
+            }).fail(function () {
+                Growl.error({ title: 'Error', text: 'Failed to load preview' });
+                modal.find(".js-cancel-edit").trigger('click');
+            });
+
+     };
 
     generateTemplate.generateVideoPreview = function (el) {
         var me = this,
@@ -1384,187 +1564,10 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         el.children('table').replaceWith(html);
     };
 
-    generateTemplate.paddingProcessor = function(padding){
-        var paddingArray = (padding != undefined) ? padding.split(' ') : ["0px"];
-        switch (paddingArray.length) {
-            case 1: //e.g. padding: 20px; ==> 20*2
-                padding = parseInt(paddingArray[0]) * 2;
-                break;
-            case 2: //e.g. padding: 20px 10px; ==> 10*2
-                padding = parseInt(paddingArray[1]) * 2;
-                break;
-            case 3: //e.g. padding: 20px 10px 15px; ==> 10*2
-                padding = parseInt(paddingArray[1]) * 2;
-                break;
-            case 4: //e.g. padding: 20px 10px 15px 18px; ==> 10+18
-                padding = parseInt(paddingArray[1]) + parseInt(paddingArray[3]);
-                break;
-        }
-        return padding; //total padding size we should take in consideration
-    };
-
     generateTemplate.imageResizeInputEvents = function (event) {
-        var me = this,
-            modal = api.getViewCache("generateTemplate"),
-            iframe = api.getViewCache("iframe"),
-            el = event.currentTarget, sum,
-            x = (el.name === "width") ? true : false,  //when x === true we handle the width change; when x === false the height
-            c = me.currentImage, //we take parent width as reference in order to know how far to go
-            error = modal.find(".js-edit-error"),
-            maxWidth = iframe.find(".js-editable-section.active img").closest('table').width();
-
-        switch (event.type) {
-
-            /*CASE 1 when this event occurs we need to store the default image size and padding 
-            in order to be able to calculate aspect ratio or to restore the defaults*/ 
-            case 'focus':
-                c.oldWidth = c.currentWidth;
-                c.oldHeight = c.currentHeight;
-                c.oldPadding = c.currentPadding;
-                break;
-
-            /*CASE 2 when this event occurs we calculate the aspect ratio and we find out the 
-            new height or width */ 
-            case 'keyup':
-                if (el.name == "padding") {
-                    c.currentPadding = el.value;
-                    var aspR = c.oldWidth / c.oldHeight;
-                    var maxImageWidth = maxWidth - me.paddingProcessor(c.currentPadding);
-                    if (c.currentWidth > maxImageWidth) {
-                        error.show().text("Padding is too big!");
-                    } else {
-                        error.hide();
-                        iframe.find(".js-editable-section.active img").closest('td')[0].style.padding = c.currentPadding;
-                    }
-                } else {
-                    var maxImageWidth = maxWidth - me.paddingProcessor(c.currentPadding);
-                    var measure = x ? "Width" : "Height"
-                    if (el.value > maxImageWidth) {
-                        error.show().text(measure + " is too big!");
-                    } else {
-                        error.hide();
-
-                        //calculate aspect ratio
-                        var aspR = c.oldWidth / c.oldHeight;
-                        var s = el.value;
-                        var size = Math.ceil(x ? s / aspR : s * aspR);
-                        size = (isNaN(size)) ? 0 : size;
-
-                        modal.find(x ? '.js-image-size[name="height"]' : '.js-image-size[name="width"]').val(size);
-
-                        //add values to our main object
-                        c.currentWidth = x ? s : size;
-                        c.currentHeight = x ? size : s;
-
-                        //change the size of the image
-                        me.changeImageSize('values');
-                    }
-                }
-                break;
-
-            /*CASE 3 when this event occurs we set back the old values if the value of inputs
-            are '' or equal to 0*/ 
-            case 'blur':
-                var current = x ? c.currentWidth : c.currentHeight;
-                if (current == 0 || current == "") {
-                    c.currentWidth = c.oldWidth;
-                    c.currentHeight = c.oldHeight;
-
-                    //change the size of the image
-                    me.changeImageSize('values');
-                }
-                //update width and height size on the right panel
-                me.updateImageSize(c.currentWidth, c.currentHeight);
-                break;
-        }
-    };
-
-    generateTemplate.updateImageSize = function (width, height) {
-        var modal = api.getViewCache("generateTemplate");
-
-        modal.find('.js-image-size[name="width"]').val(width);
-        modal.find('.js-image-size[name="height"]').val(height);
-    };
-
-    generateTemplate.updatePanelValues = function (type, properties) {
         var me = this;
-        var modal = api.getViewCache("generateTemplate");
 
-        switch (type) {
-            case 'image':
-                //var fit = modal.find(".js-fit-width");
-
-                //update width and height size on the right panel
-                me.updateImageSize(properties.width, properties.height);
-
-                //(properties.fit) ? fit.prop('checked', true) : fit.prop('checked', false);
-                //update name and src
-                /*modal.find('.js-image-name').text(properties.name);
-                modal.find('.js-upload-preview img').attr("src", properties.src);*/
-
-                me.currentImage = {
-                    currentHeight: properties.height,
-                    currentWidth: properties.width,
-                    currentPadding: properties.padding
-                };
-                //me.imageFitWidth = properties.fit;
-                break;
-        }
-    };
-
-    generateTemplate.changeImageSize = function (action) {
-        var me = this,
-            modal = api.getViewCache("generateTemplate"),
-            el = modal.find(".js-edit-zone").contents().find(".js-editable-section.active"),
-            img = el.find("img"),
-            table = img.closest("table"), //we use parent table width as max width
-            c = me.currentImage;
-
-        switch (action) {
-            //when user uses "Fit Width" input     
-            /*case 'fit':
-            var imageWidth = me.getImageNaturalWidth(img);       
-
-            //get the available width of the container where the image will be placed
-            var maxWidth = (me.imageFitWidth === true) ? table.width() : table.width() - parseInt(c.padding) * 2;
-
-            if (me.imageFitWidth === true){
-            img.removeAttr("height");
-            var width = (imageWidth < maxWidth) ? imageWidth : maxWidth;
-            img.attr("width", width);
-            c.currentWidth = width;
-            //reset padding
-            table.find("td").css("padding", 0);
-            //disable inputs
-            modal.find(".js-image-size").attr("disabled", true);
-            } else {
-            if (c.currentWidth + c.padding * 2 > table.width()) c.currentWidth = c.currentWidth - c.padding * 2;
-            img.attr("width", c.currentWidth);
-            table.find("td").css("padding", c.padding);
-            //disable inputs
-            modal.find(".js-image-size").attr("disabled", false);
-            }
-            //update the panel information
-            var properties = { src: img.attr("src"), name: img.attr("name"), width: img.width(), height: img.height(), fit: me.imageFitWidth };
-            me.updatePanelValues ('image', properties);
-            break;*/ 
-            //when user inputs new values for width and height     
-            case 'values':
-                img.attr({
-                    "width": c.currentWidth,
-                    "height": c.currentHeight,
-                    "padding": c.currentPadding
-                });
-                break;
-        }
-    };
-
-    generateTemplate.getImageNaturalWidth = function (image) {
-        var Img = new Image();
-        Img.src = image.attr("src");
-        var imageWidth = Img.width;
-
-        return imageWidth;
+        templateStudio.imageResizeInputEvents(event, api.getViewCache("generateTemplate"), api.getViewCache("iframe"));
     };
 
     generateTemplate.generateImageURL = function (u, w, h) {
@@ -1591,6 +1594,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                         var message = JSON.parse(xmlHttpRequest.responseText);
                         console.log(message);
                         if (message.status) {
+                            api.setViewCache("imgfile",message.Url);
                             var eleImg = me.createEle(message, true);
                             imageContainer.find("li").last().after(eleImg);
                             imageContainer.find("li img").last().on("load", function () {

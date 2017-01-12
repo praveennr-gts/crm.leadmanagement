@@ -19,6 +19,7 @@ var template = {
       "header":false,
       "image":{
         "active":true,
+        "availableOnPage": 1,
         "layouts":[
           {"id":0, "active":true ,  "name":"4 images"},
           {"id":1, "active":false , "name":"5 images"},
@@ -28,6 +29,7 @@ var template = {
       },
       "text":{
         "active":false,
+        "availableOnPage": 1,
         "layouts":[
           {"id":0, "active":true ,  "name":"10pt with 13pt leading"},
           {"id":1, "active":false , "name":"8pt with 11pt leading (big)"},
@@ -38,6 +40,7 @@ var template = {
       },
       "agent": {
         "active":false,
+        "availableOnPage": 1,
         "layout":{
           "options":[
             {"id":0, "active":true , "name":"one agent"},

@@ -2491,6 +2491,26 @@ $brochure-width: 1200px;
                 }
             }
         }
+        &[website-id="346"]{
+            .flyer-type {
+                display:inline-block;
+                &[id="000"] {
+                    display: none;
+                }
+                &[id="001"] {
+                    display: none;
+                }
+                &[id="002"] {
+                    display: none;
+                }
+                &[id="006"] {
+                    display: none;
+                } 
+                &[id="008"] {
+                    display: none;
+                }                
+            }
+        }
         &[website-id="514"]{
             .flyer-type {
                 display:none;
