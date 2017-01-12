@@ -206,19 +206,12 @@
        
         if (restrictedViews && restrictedViews.length > 0) {
             $.each(restrictedViews, function (ind, ele) {
-                $(".primary-sidebar  a[data-ref^='" + ele + "']").parent().remove();
+                $(".primary-sidebar  a[data-ref^='" + ele + "']").parent().remove();                
             });
-
-            $.each($(".primary-sidebar li.dark-nav"), function (i, eleLI) {
-                var navlinks = $(eleLI).find("a");
-                var remove = true;
-                $.each(navlinks, function (j, link) {
-                    if ($(link).data("ref")) {
-                        remove = false;
-                        return false;
-                    }
-                });
-                if (remove) {
+            
+            $.each($(".primary-sidebar li.dark-nav"), function (i, eleLI) {               
+                var navlinks = $(eleLI).find("a").not(".accordion-toggle");                
+                if (navlinks.length == 0) {
                     eleLI.remove();
                 }
             });
@@ -1014,6 +1007,7 @@
     UIManager.setRestrictedViews = function(views)
     {
         restrictedViews = views;
+        console.log(views);
     }
 
     UIManager.navigateTo = function (view, params, newWindow) {
