@@ -429,6 +429,8 @@
                         api.createDripMarketingWorkflowTask(params, function (response) {
                             if (response.Status) {
                                 $("#workflowTasks table").DataTable().ajax.reload();
+                                //TODO: adding new task - recipients current scheduled tasks - should it affect the workflow for existing recipients? 
+                                $("#workflowRecipients table").DataTable().ajax.reload();
                                 getWorkflowById();
                             }
                             modalComplete(response);
@@ -494,7 +496,7 @@
                 });
                 var defaults = $.extend({},  task[0]);
                 var modal = UIManager.loadModal('modal-workflowtask',
-                    { title: "Workflow Task", updatemode: true  },
+                    { title: "Edit Workflow Task", updatemode: true  },
                     defaults,
                     function (formData, modalComplete) {
                         var params = $.extend({}, { "Email_Body": api.getViewCache("ckeditor").getData(),
@@ -503,7 +505,7 @@
                         }, formData);
                         api.updateDripMarketingWorkflowTask(params, function (response) {
                             if (response.Status) {
-                                $("#workflowTasks table").DataTable().ajax.reload();
+                                $("#workflowTasks table").DataTable().ajax.reload();                                
                                 getWorkflowById();
                             }
                             modalComplete(response);
