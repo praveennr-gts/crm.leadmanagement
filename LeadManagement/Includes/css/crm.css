@@ -3403,6 +3403,12 @@
   text-transform: uppercase;
 }
 
+/* line 532, ../sass/crm.scss */
+.label-broker {
+  background-color: #F0AD4E;
+  text-transform: uppercase;
+}
+
 /* line 533, ../sass/crm.scss */
 #showall i {
   position: relative;

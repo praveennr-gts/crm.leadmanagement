@@ -842,8 +842,24 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                                         };
                                     };
 
-                                    console.log(result);
-                                    var leadhtml = UIManager.getTemplate({ path: "misc/", template: "lead", data: $.extend(result, { isRegisteredUser: isRegisteredUser, enableGTS: config.enableGTS, enableDripCampaign: config.enableDripCampaign }) });
+                                   
+                                    
+                                    var leadhtml = UIManager.getTemplate({
+                                        path: "misc/", template: "lead", data: $.extend(result,
+                                            {
+                                                isRegisteredUser: isRegisteredUser,
+                                                enableGTS: config.enableGTS,
+                                                enableDripCampaign: config.enableDripCampaign,
+                                                wrapLabel: function () {
+                                                    return function (text, render) {
+                                                        var text = render(text);
+                                                        if (text.toLowerCase() === "broker or office") return "broker";
+                                                        else return text.toLowerCase();
+                                                       
+                                                    };
+                                                }
+                                            })
+                                    });
                                     $("#dataLead").html(leadhtml).find(".tip").tooltip();
                                     
                                     api.getViewCache("addon").addCustomLeadData(result);

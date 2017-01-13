@@ -265,13 +265,12 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                         // admin could print brochure for all properties
                         // agents could print brochure for broker listings
                         // for Warren Lewis etc, MLS listings might not be categorized as Broker Listings, so use IdAgents as backup
-                        console.log(listingResult);
-                        console.log(showingPermissions);
+                       
 
 
-                        /*if (api.getViewCache("addon").enablePropertyMarketing(showingPermissions, listingResult)) {
+                        if (api.getViewCache("addon").enablePropertyMarketing(showingPermissions, listingResult)) {
                             $("#btn_generateBrochure").parent().show();
-                        }*/
+                        }
 
                         if (listingResult.AgentDirectoryNames) {
                             listingResult.AgentDirectoryNames = listingResult.AgentDirectoryNames.join(", ");

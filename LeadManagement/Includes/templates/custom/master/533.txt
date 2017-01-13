@@ -128,14 +128,20 @@
                         My Listings
                     </a>
                 </li>
-                    <li>
-                    <a  data-ref="soldlistingmanager" data-id="SoldListings">
-                       Sold Listings
+                <li>
+                    <a data-ref="companylistingmanager" data-id="CompanyListings">
+                        Warburg Exclusive
                     </a>
                 </li>
                 <li>
+                    <a data-ref="soldlistingmanager" data-id="SoldListings">
+                        Closed Listings
+                    </a>
+                </li>
+                    
+                <li>
                     <a data-ref="listingmanager">
-                        Active Listings
+                        REBNY Listings
                     </a>
                 </li>
                 <li>
@@ -161,71 +167,55 @@
              </a>
          </li>
          {{/enableListingDocumentPrintOrder}}
-        <li class="dark-nav">
-            <span class="glow"></span>
-            <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Campaigns">
-                <i class="icon-bullhorn icon-2x"></i>
-                <span>Campaigns<i class="icon-caret-down"></i></span>
-            </a>
-            <ul id="Campaigns" class="collapse">
-                <li>
-                    <a data-ref="campaignmanager">
-                        Listing Alert
-                    </a>
-                </li>
-                <li>
-                    <a data-ref="massemailmanager">
-                        Mass Email
-                    </a>
-                </li>
 
-                {{#enableDripMarketing}}
-                <li>
-                    <a data-ref="workflowmanager">
-                        Workflow
-                    </a>
-                </li>
-                {{/enableDripMarketing}}
-              
-            </ul>
-        </li>
+         <li>
+             <span class="glow"></span>
+             <a data-ref="campaignmanager">
+                 <i class="icon-bullhorn icon-2x"></i>
+                 <span>Listing Alert</span>
+             </a>
+         </li>
+
+        
          <li class="dark-nav">
              <span class="glow"></span>
              <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Templates">
                  <i class="icon-file-alt icon-2x"></i>
-                 <span>Templates<i class="icon-caret-down"></i></span>
+                 <span>eBlasts<i class="icon-caret-down"></i></span>
              </a>
              <ul id="Templates" class="collapse">
-                 <li>
+                 <!--li>
                      <a data-ref="templatemanager/general" data-id="general">
                          General
                      </a>
-                 </li>
+                 </li-->
                  <li>
                      <a data-ref="templatemanager/company_themes" data-id="company_themes">
-                         Company
+                         Templates
                      </a>
                  </li>
                  <li>
-                     <a data-ref="templatemanager/listing_marketing" data-id="listing_marketing">
-                         Listing Marketing
+                     <a data-ref="massemailmanager">
+                         eBlast Statistics
                      </a>
                  </li>
-                 <!--li>
-                     <a data-ref="templatemanager/xcelerate_library" data-id="xcelerate_library">
-                         Xcelerate Library
+                 {{#enableDripMarketing}}
+                 <li>
+                     <a data-ref="workflowmanager">
+                         Drip Campaign
                      </a>
-                 </li-->
+                 </li>
+                 {{/enableDripMarketing}}
 
              </ul>
          </li>
-         <!--li>
+         <li>
              <span class="glow"></span>
-             <a data-ref="static/1/marketing_guide">
-                 <i class="icon-book icon-2x"></i>
-                 <span>Marketing Guide</span>
+             <a data-ref="documentmanager">
+                 <i class="icon-edit icon-2x"></i>
+                 <span>Forms</span>
              </a>
-         </li-->
+         </li>
         {{#enableContactManager}}
         <li>
             <span class="glow"></span>
@@ -235,41 +225,26 @@
             </a>
         </li>
         {{/enableContactManager}}
- 	    <li class="dark-nav">
- 	        <span class="glow"></span>
- 	        <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Business">
- 	            <i class="icon-briefcase icon-2x"></i>
- 	            <span>Business<i class="icon-caret-down"></i></span>
- 	        </a>
- 	        <ul id="Business" class="collapse">
- 	            {{#enableDeal}}
- 	            <li>
- 	                <a data-ref="dealmanager">
- 	                    <span>Deals</span>
- 	                </a>
- 	            </li>
- 	            {{/enableDeal}}
- 	            <li>
- 	                <a data-ref="documentmanager">
- 	                    <span>Documents</span>
- 	                </a>
- 	            </li>
- 	            {{#enableReporting}}
- 	            <li>
- 	                <a data-ref="reportmanager">
- 	                    <span>Reports</span>
- 	                </a>
- 	            </li>
- 	            {{/enableReporting}}
- 	            {{#enableServiceProvider}}
- 	            <li>
- 	                <a data-ref="serviceprovidermanager">
- 	                    <span>Service Providers</span>
- 	                </a>
- 	            </li>      
- 	            {{/enableServiceProvider}}  
- 	        </ul>
- 	    </li>
+
+        {{#enableReporting}}
+            <li>
+                <span class="glow"></span>
+                <a  data-ref="reportmanager">
+                    <i class="fa fa-table icon-2x" ></i>
+                    <span>Reports</span>
+                </a>
+            </li>
+        {{/enableReporting}}
+        {{#enableServiceProvider}}
+            <li>
+                <span class="glow"></span>
+                <a data-ref="serviceprovidermanager">
+                    <i class="icon-truck icon-2x"></i>
+                    <span>Service Providers</span>
+                </a>
+            </li>
+        {{/enableServiceProvider}}
+         
         <li>
             <span class="glow"></span>
             <a data-ref="leadmanager">

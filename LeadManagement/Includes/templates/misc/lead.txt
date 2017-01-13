@@ -341,9 +341,9 @@
                     <tbody>
                         {{#ContactListings}}
                             <tr>
-                                <td><div><span class="label label-{{Channel}}">{{Channel}}</span></div></td>
+                                <td><div><span class="label label-{{#wrapLabel}}{{Channel}}{{/wrapLabel}}">{{Channel}}</span></div></td>
                                 {{#SEOUrl}}
-                                <td><div><a href="{{SEOUrl}}">{{Title}}</a></div></td>
+                                <td><div><a href="{{SEOUrl}}" target="_blank">{{Title}}</a></div></td>
                                 {{/SEOUrl}}
                                 {{^SEOUrl}}
                                  <td><div>{{Title}}</div></td>
