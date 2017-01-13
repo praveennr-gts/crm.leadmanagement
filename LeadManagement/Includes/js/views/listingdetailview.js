@@ -935,10 +935,13 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                         //console.log(categoryGroups);
 
                         var tooltipLookup = {};
+                        categoryGroups = categoryGroups.filter(function (ele) {
+                            return ele.subtotal != 0;
+                        });
                         categoryGroups.forEach(function (ele) {
                             tooltipLookup[ele.subtotal] = ele.category + " - " + formatMoney(ele.subtotal, 0, '.', ',', '$');
                         });
-                        var categoryGroupsTotal = categoryGroups.map(function (ele) {
+                        var categoryGroupsTotal = categoryGroups.map(function (ele) {                            
                             return ele.subtotal;
                         });
 
@@ -954,7 +957,8 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                     } else {
 
                     }
-
+                    
+                   
                     $("#countDown").sparkline(categoryGroupsTotal, {
                         type: 'pie',
                         offset: -90,
