@@ -17,9 +17,9 @@
             <tbody>
                 <tr>
                     <td width="15%">Acitively Shown</td>
-                    <td width="35%">{{IfActive}}</td>
+                    <td width="35%">{{#IfActive}}{{IfActive}}{{/IfActive}}{{^IfActive}}&nbsp;{{/IfActive}}</td>
                     <td width="15%">Vacant</td>
-                    <td width="35%">{{IfVacant}}</td>
+                    <td width="35%">{{#IfVacant}}{{IfVacant}}{{/IfVacant}}{{^IfVacant}}&nbsp;{{/IfVacant}}</td>
                 </tr>
                 <tr>
                     <td>Showing Instructions</td>

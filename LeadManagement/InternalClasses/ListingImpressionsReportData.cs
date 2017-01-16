@@ -8,117 +8,148 @@ using MS.Internal.Xml.XPath;
 
 namespace Gabriels.CRM.LeadManagement
 {
-    public class ListingImpressionsReportData
+    public static class ListingImpressionsHelper
     {
-        #region Fields and Properties
-
-
-        public List<ListingLead> LeadData{get;set;}
-        public List<Impressions> Impressions { get; set; }
-        public List<string> Sites { get; set; }
-        public List<string> reportDates { get; set; }
-
-        #endregion
         
-        public ListingImpressionsReportData(DataTable ImpressionsData, DataTable Leads, int Mode)
+        public static List<string> GetReportDates(DataTable ImpressionsData)
         {
-            
+            List<string> reportDates = new List<string>();
             try
             {
-               
-                //ImpressionsData.AsEnumerable().Where(R => !String.IsNullOrEmpty(Convert.ToString(R["WebsiteURL"]))).AsEnumerable();
-                ImpressionsData = ImpressionsData.AsEnumerable()
-                  .Where(r => (Convert.ToDateTime(r.Field<string>("ReportDate"))) > DateTime.Now.AddYears(-1))
-                  .CopyToDataTable();
-                LeadData = new List<ListingLead>();
-                Sites = new List<string>();
-                reportDates = new List<string>();
-                LeadData.AddRange(from DataRow record in Leads.Rows select new ListingLead(record));
-                Impressions = new List<Impressions>();
-                
-                reportDates = ImpressionsData.AsEnumerable().
+               reportDates = ImpressionsData.AsEnumerable().
                      Select(R => new { formatted = Convert.ToString(R["ReportDate"]), date = Convert.ToDateTime(R["ReportDate"]) }).
                      Distinct().
                      OrderBy(R => R.date).
                      Select(R => R.formatted).
                      ToList();
 
-                   
-
-                Sites = ImpressionsData.AsEnumerable().
-                    Select(R => Convert.ToString(R["WebsiteName"])).
-                    Distinct().
-                    ToList();
-
-
-                if(Mode>1)
-                {
-                    for (int ind = 0; ind < reportDates.Count; ind++)
-                    {
-                        string lastPeriodDate = reportDates[ind];
-                        string periodToCompareDate = reportDates[(ind==0) ? ind : (ind - 1)];
-
-                        List<SiteReport> lastPeriodReports = ImpressionsData.AsEnumerable()
-                            .Where(R => Convert.ToString(R["ReportDate"]) == lastPeriodDate)
-                            .Select(W => new SiteReport(
-                                Convert.ToInt32(W["ResultPageViews"]),
-                                 Convert.ToInt32(W["DetailsPageViews"]),
-                                 Convert.ToInt32(W["ClickThroughs"]),
-                                 new Website(Convert.ToInt32(W["IdWebsite"]),
-                                             Convert.ToString(W["WebsiteURL"]),
-                                             Convert.ToString(W["WebsiteName"])),
-                                lastPeriodDate)).ToList();
-
-                        List<SiteReport> periodToCompareReports = ImpressionsData.AsEnumerable()
-                            .Where(R => Convert.ToString(R["ReportDate"]) == periodToCompareDate)
-                            .Select(W => new SiteReport(
-                                Convert.ToInt32(W["ResultPageViews"]),
-                                 Convert.ToInt32(W["DetailsPageViews"]),
-                                 Convert.ToInt32(W["ClickThroughs"]),
-                                 new Website(Convert.ToInt32(W["IdWebsite"]),
-                                             Convert.ToString(W["WebsiteURL"]),
-                                             Convert.ToString(W["WebsiteName"])),
-                                periodToCompareDate)).ToList();
-
-
-                        Impressions imp = new Impressions(lastPeriodReports, periodToCompareReports, lastPeriodDate);
-                        Impressions.Add(imp);
-
-                    }
-                }else
-                {
-                    foreach (string date in reportDates)
-                    {
-                        List<SiteReport> reports = ImpressionsData.AsEnumerable()
-                            .Where(R => Convert.ToString(R["ReportDate"]) == date)
-                            .Select(W => new SiteReport(
-                                Convert.ToInt32(W["ResultPageViews"]),
-                                 Convert.ToInt32(W["DetailsPageViews"]),
-                                 Convert.ToInt32(W["ClickThroughs"]),
-                                 new Website(Convert.ToInt32(W["IdWebsite"]),
-                                             Convert.ToString(W["WebsiteURL"]),
-                                             Convert.ToString(W["WebsiteName"])),
-                                date)).ToList();
-
-                        Impressions imp = new Impressions(reports, date);
-                        Impressions.Add(imp);
-
-                    }
-
-                }
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("ListingImpressions error [ {0} ]", "Error"), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("ListingImpressionsReportData:GetLeadData error [ {0} ]", "Error"), ex));
             }
-
-
+            return reportDates;
         }
+        public static List<string> GetSites(DataTable ImpressionsData)
+        {
+            List<string> Sites = new List<string>();
+            try
+            {
+                Sites = ImpressionsData.AsEnumerable().
+                         Select(R => Convert.ToString(R["WebsiteName"])).
+                         Distinct().
+                         ToList();
 
-        #region Private Methods
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("ListingImpressionsReportData:GetSites error [ {0} ]", "Error"), ex));
+            }
+            return Sites;
+        }
+        public static List<ListingLead> GetLeadData(DataTable Leads)
+        {
+            List<ListingLead>  LeadData = new List<ListingLead>();
+            try
+            {
+                LeadData = new List<ListingLead>();               
+                LeadData.AddRange(from DataRow record in Leads.Rows select new ListingLead(record));
+                
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("ListingImpressionsReportData:GetLeadData error [ {0} ]", "Error"), ex));
+            }
+            return LeadData;
+        }
+        public static List<Impressions> GetListingImpressions(DataTable ImpressionsData, int Mode)
+        {
+            List<Impressions>  Impressions = new List<Impressions>();
+            try
+                {
+
+                    //ImpressionsData.AsEnumerable().Where(R => !String.IsNullOrEmpty(Convert.ToString(R["WebsiteURL"]))).AsEnumerable();
+                    ImpressionsData = ImpressionsData.AsEnumerable()
+                      .Where(r => (Convert.ToDateTime(r.Field<string>("ReportDate"))) > DateTime.Now.AddYears(-1))
+                      .CopyToDataTable();
+                List<string> reportDates = new List<string>();
+                    
+                    reportDates = ImpressionsData.AsEnumerable().
+                         Select(R => new { formatted = Convert.ToString(R["ReportDate"]), date = Convert.ToDateTime(R["ReportDate"]) }).
+                         Distinct().
+                         OrderBy(R => R.date).
+                         Select(R => R.formatted).
+                         ToList();
+                    
+                    if (Mode > 1)
+                    {
+                        for (int ind = 0; ind < reportDates.Count; ind++)
+                        {
+                            string lastPeriodDate = reportDates[ind];
+                            string periodToCompareDate = reportDates[(ind == 0) ? ind : (ind - 1)];
+
+                            List<SiteReport> lastPeriodReports = ImpressionsData.AsEnumerable()
+                                .Where(R => Convert.ToString(R["ReportDate"]) == lastPeriodDate)
+                                .Select(W => new SiteReport(
+                                    Convert.ToInt32(W["ResultPageViews"]),
+                                     Convert.ToInt32(W["DetailsPageViews"]),
+                                     Convert.ToInt32(W["ClickThroughs"]),
+                                     new Website(Convert.ToInt32(W["IdWebsite"]),
+                                                 Convert.ToString(W["WebsiteURL"]),
+                                                 Convert.ToString(W["WebsiteName"])),
+                                    lastPeriodDate)).ToList();
+
+                            List<SiteReport> periodToCompareReports = ImpressionsData.AsEnumerable()
+                                .Where(R => Convert.ToString(R["ReportDate"]) == periodToCompareDate)
+                                .Select(W => new SiteReport(
+                                    Convert.ToInt32(W["ResultPageViews"]),
+                                     Convert.ToInt32(W["DetailsPageViews"]),
+                                     Convert.ToInt32(W["ClickThroughs"]),
+                                     new Website(Convert.ToInt32(W["IdWebsite"]),
+                                                 Convert.ToString(W["WebsiteURL"]),
+                                                 Convert.ToString(W["WebsiteName"])),
+                                    periodToCompareDate)).ToList();
+
+
+                            Impressions imp = new Impressions(lastPeriodReports, periodToCompareReports, lastPeriodDate);
+                            Impressions.Add(imp);
+
+                        }
+                    }
+                    else
+                    {
+                        foreach (string date in reportDates)
+                        {
+                            List<SiteReport> reports = ImpressionsData.AsEnumerable()
+                                .Where(R => Convert.ToString(R["ReportDate"]) == date)
+                                .Select(W => new SiteReport(
+                                    Convert.ToInt32(W["ResultPageViews"]),
+                                     Convert.ToInt32(W["DetailsPageViews"]),
+                                     Convert.ToInt32(W["ClickThroughs"]),
+                                     new Website(Convert.ToInt32(W["IdWebsite"]),
+                                                 Convert.ToString(W["WebsiteURL"]),
+                                                 Convert.ToString(W["WebsiteName"])),
+                                    date)).ToList();
+
+                            Impressions imp = new Impressions(reports, date);
+                            Impressions.Add(imp);
+
+                        }
+
+                    }
+                }
+                catch (Exception ex)
+                {
+                    ExceptionLogger.LogException(new CRMException(String.Format("ListingImpressions error [ {0} ]", "Error"), ex));
+                }
+             return Impressions;
+
+
+            }
         
-        #endregion
     }
+
+    
     public class SiteReport
     {
         public int ResultPageImpressions { get; set; }
@@ -258,9 +289,6 @@ namespace Gabriels.CRM.LeadManagement
         {
         }
     }
-
-    
-
     public class ListingLead
     {
         #region Fields and Properties
@@ -299,7 +327,20 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
     }
-    
-   
+
+
+    public class ListingImpressionsReportData {
+        public List<string> reportDates { get; set; }
+        public List<string> Sites { get; set; }
+        public List<ListingLead> LeadData { get; set; }
+        public List<Impressions> Impressions { get; set; }
+        public ListingImpressionsReportData() {
+            reportDates = new List<string>();
+            Sites = new List<string>();
+            LeadData = new List<ListingLead>();
+            Impressions = new List<Impressions>();
+        }
+        
+    }
 }
 

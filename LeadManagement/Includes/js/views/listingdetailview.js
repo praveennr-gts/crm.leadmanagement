@@ -1206,15 +1206,14 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             api.getlistingImpressionsReportData({ IdListing: idlisting, Mode: mode }, function (response) {
                 if (response.Status) {
                     var listingImpressionsData = response.Data.listingImpressionsReportData.Impressions;
-
                     var listingLeadData = response.Data.listingImpressionsReportData.LeadData;
                     var leadCount = listingLeadData.length;
+
                     $.each(listingLeadData, function (ind, ele) {
                         ele["LeadStatusName"] = getKeyByValue(api.getLeadStatus(), ele["LeadStatus"]);
                     });
 
                     var sites = response.Data.listingImpressionsReportData.Sites;
-
                     var dates = response.Data.listingImpressionsReportData.reportDates;
 
                     var monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -1330,18 +1329,21 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                             }
 
                         });
-
-                        date = new Date(impressions[0]["Date"]);
-                        impressions[0]["DisplayDate"] = monthNames[date.getMonth()] + ", " + date.getFullYear();
+                        if (impressions.length > 0) {
+                            date = new Date(impressions[0]["Date"]);
+                            impressions[0]["DisplayDate"] = monthNames[date.getMonth()] + ", " + date.getFullYear();
+                        }
+                        
                     }
 
                      /*sellers Report chart Agent data*/
                     var chartAgentDetail = api.getViewCache("agentContactInfoCustom");
-
+                    
                     var html = UIManager.getTemplate({
                         path: "misc/",
                         template: template,
                         data: {
+                            ShowLeads: listingLeadData.length > 0 ? true : false,
                             Leads: listingLeadData,
                             LeadCount: leadCount,
                             Impressions: impressions,
@@ -1477,10 +1479,13 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
         getListingImpressionsChart: function (container) {
             var type = $("#chartType").val();
             var chartData = api.getViewCache(type);
-            var google = api.getViewCache("google");
-            var chartDataFormatted = google.visualization.arrayToDataTable(chartData.data);
-            var chart = new google.charts.Bar(container);
-            chart.draw(chartDataFormatted, google.charts.Bar.convertOptions(chartData.options));
+            if (chartData) {
+                var google = api.getViewCache("google");
+                var chartDataFormatted = google.visualization.arrayToDataTable(chartData.data);
+                var chart = new google.charts.Bar(container);
+                chart.draw(chartDataFormatted, google.charts.Bar.convertOptions(chartData.options));
+            }
+           
         },
         printSellerReport: function () {
             var modal = UIManager.loadModal("modal-seller-report", {}, {});
