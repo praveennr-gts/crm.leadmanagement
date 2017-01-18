@@ -12,7 +12,10 @@ var s = {
             case 'custom-1':
                 //agent related modifiers
                 modal.find(".js-edit-placeholder").append(Mustache.render($("#agent-edit").html()));
-                modal.find(".js-agents-list > input").select2({ data: api.getViewCache("agents-data"), placeholder: "Select Agent" }).on('change', function(){
+                modal.find(".js-agents-list > input").select2({ 
+                    "data": api.getViewCache("agents-data"), 
+                    "placeholder": me.placeholderText 
+                }).on('change', function(){
                     var html = mainEl.find('.js-text');        //keep the changes done in the text editor
                     var id = this.value, i,
                         agents = api.getViewCache("agents");

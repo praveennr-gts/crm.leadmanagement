@@ -23,11 +23,29 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
 
         me.IdWebsite = IdWebsite;
 
+        //load agents data
+        var callback = function (result) {
+            var agents = $.extend(true, [], result);
+            var data = [];
+
+            for (var i = 0; i < agents.length; i++) {
+                data.push({ id: agents[i].IdAgent, text: agents[i].AgentNameFirst + ' ' + agents[i].AgentNameLast });
+            };
+            api.setViewCache("agents", agents);
+            me.agentData = api.getViewCache("agents")[0];
+            me.placeholderText = api.getViewCache("agents")[0].AgentNameFirst + ' ' + api.getViewCache("agents")[0].AgentNameLast;
+            api.setViewCache("agents-data", data);
+        };
+        api.getAgentsAllFields(callback);
+
         api.getAgentContactInfo({}, function (response) { 
             if (response.Status) { 
                 me.agentData = response.Data.agentContactInfo;
             }
         });
+
+        //remove any remaining sections from other templates
+        $(".js-template-section").remove();
 
         modal = UIManager.loadModal('modal-template-lead', { "title": "Send email", "idContact": leadDetails.idContact, /*"agentName": leadDetails.agentName,*/ "leadEmail": leadDetails.email, "leadName": leadDetails.name, "defaultCC": "", "defaultBCC": ""}, null,
             function (formData, modalComplete) {
@@ -349,18 +367,6 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         };
 
         modal.find(".js-subject").val(api.getViewCache("subject"));
-        //load agents data
-        var callback = function (result) {
-            var agents = $.extend(true, [], result);
-            var data = [];
-
-            for (var i = 0; i < agents.length; i++) {
-                data.push({ id: agents[i].IdAgent, text: agents[i].AgentNameFirst + ' ' + agents[i].AgentNameLast });
-            };
-            api.setViewCache("agents", agents);
-            api.setViewCache("agents-data", data);
-        };
-        api.getAgentsAllFields(callback);
 
         modal.find(".js-modal-content").attr("step", 2);
         backButton.on('click', function(){
@@ -840,14 +846,17 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
 
         var template = "#agent-edit";
         modal.find(".js-edit-placeholder").append(Mustache.render($(template).html()));
-        modal.find(".js-agents-list > input").select2({ data: api.getViewCache("agents-data"), placeholder: "Select Agent" }).on('change', function(){
+        modal.find(".js-agents-list > input").select2({ 
+            "data": api.getViewCache("agents-data"), 
+            "placeholder": me.placeholderText 
+        }).on('change', function(){
             var id = this.value, i,
                 agents = api.getViewCache("agents");
             var obj = agents.filter(function (obj) {
                 return obj.IdAgent == id;
             });
             var a = obj[0]; //selected agent
-            console.log(a);
+            me.placeholderText = a.AgentNameFirst + ' ' + a.AgentNameLast;
             iframe.find('.js-editable-section.active > table').replaceWith(me.agentDataGeneration(a, '#agent-new-section'));
         });
         me.cancelSaveEvents('agent', iframe.find(".js-editable-section.active"), null, add);
@@ -1406,7 +1415,9 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
 
             return { 
                 'color': color, 
-                'font': me.font
+                'font': me.font,
+                'TemplateHeaderLogo': api.getViewCache('agentData').TemplateHeaderLogo,
+                'TemplateHeaderLogoDark': api.getViewCache('agentData').TemplateHeaderLogoDark
             };
         };
 

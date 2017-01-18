@@ -211,19 +211,50 @@
                                         </div>
                                     </td>
                                 </tr>
+
                                 <tr class="js-drop-item" draggable="true">
-                                    <td valign="top" width="300" style="padding-bottom:10px">
-                                        <div class="js-editable-section editable-section" type="custom" data-id="custom-1">
+                                    <td>
+                                        <div class="js-editable-section editable-section" type="agent">
                                             <table border="0" cellpadding="0" cellspacing="0">
-                                                <tr class="js-agent-section">
-                                                    <td valign="top" align="left">
+                                                <tr>
+                                                    <td valign="top" align="left" valign="top" width="300" style="padding-bottom:10px">
                                                         <table cellpadding="0" cellspacing="0" width="100%" align="left">
                                                             <tr>
                                                                 <td align="left" style="padding-bottom:10px;color: #6E6F71; font-family: helvetica,arial,sans-serif; font-size: 16px; padding-bottom: 5px;">
-                                                                    <div style="background-color: #D8D8D8; width:120px; height: 130px;"></div>
+                                                                {{#AgentPhoto}}
+                                                                <a href="javascript:void(0);">
+                                                                    <img alt="logo" border="0" src="{{AgentPhoto}}" width="120"/>
+                                                                </a>
+                                                                {{/AgentPhoto}} 
+                                                                {{^AgentPhoto}}
+                                                                  <div style="background-color: #D8D8D8; width:120px; height: 130px;"></div>
+                                                                {{/AgentPhoto}}
                                                                 </td>
-                                                                <td width="100%" valign="bottom" align="left" style="padding-left:20px; font-family: helvetica,arial,sans-serif; font-size: 14px; color:#766C6A;line-height:1.5"><span style="color:#E26C6A;">Agent Name</span><br> Agent Title<br> O: 000.000.0000<br> dsutherland@
-                                                                    <span style="color:#E26C6A">warburgrealty</span></td>
+                                                                <td width="100%" valign="bottom" align="left" style="padding-left:20px; font-family: helvetica,arial,sans-serif; font-size: 14px; color:#766C6A;line-height:1.5">
+                                                                  <table cellpadding="0" cellspacing="0" width="100%">
+                                                                      <tr>
+                                                                          <td valign="top" width="360" align="left" style="color:#E26C6A; font-size: 16px; font-weight:normal; line-height: 23px;font-family: {{{font}}};">{{AgentNameFirst}} {{AgentNameLast}}
+                                                                          </td>
+                                                                      </tr>
+                                                                      {{#AgentTitle}}
+                                                                      <tr>
+                                                                          <td valign="top" style="font-family: {{{font}}}; font-size: 13px; padding-bottom:5px; line-height: 20px; color:#766C6A;">{{AgentTitle}}
+                                                                          </td>
+                                                                      </tr>
+                                                                      {{/AgentTitle}}
+                                                                      <tr>
+                                                                          <td valign="top" style="font-family: {{{font}}}; font-size: 13px; padding-bottom:5px; line-height: 20px; color:#766C6A;">{{#AgentPhonePrimary}} O: {{AgentPhonePrimary}} {{/AgentPhonePrimary}} {{#AgentPhoneOffice}} &nbsp;|&nbsp;M: {{AgentPhoneOffice}}{{/AgentPhoneOffice}}
+                                                                          </td>
+                                                                      </tr>
+                                                                      {{#AgentEmail}}
+                                                                      <tr>
+                                                                          <td valign="top" style="font-family: {{{font}}}; font-size: 13px; padding-bottom:5px; line-height: 20px; color:#766C6A;">
+                                                                              <a href="mailto:{{AgentEmail}}" style="text-decoration:none; color: #766C6A;">{{AgentEmail}}</a>
+                                                                          </td>
+                                                                      </tr>
+                                                                      {{/AgentEmail}}
+                                                                  </table>
+                                                                </td>
                                                             </tr>
                                                         </table>
                                                     </td>

@@ -58,14 +58,6 @@
       "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
       "font":"Georgia, serif"
    },      
-   /*{
-      "id":"023",
-      "privateID":"533",
-      "img":"../includes/images/themes/023.jpg",
-      "title":"Monthly Newsletter",
-      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-      "font":"Georgia, serif"
-   },*/   
    {
      "id": "037",
      "privateGroup": "sir",

@@ -20,7 +20,8 @@ var templateStudio = {
                             {width: 260, height: 152, containerWidth: 275, padding: 7.5},
                             {width: 520, height: 303, containerWidth: 550, padding: 15}],
         'listingsNumber': 3, //3 is the number of listings shown by default
-        'clientsFont': [{'id': 533, 'font':'Georgia, serif'}]
+        'clientsFont': [{'id': 533, 'font':'Georgia, serif'}],
+        'placeholderText': ''
     },
 
 	getThemeFont: function(fontsArray, currentFont){
@@ -36,7 +37,7 @@ var templateStudio = {
 			affiliates = [180, 288, 225, 401, 479, 286, 295, 395, 243, 453, 222, 467, 452, 397, 279, 242, 280, 469, 258, 223, 375, 499, 274, 198, 478, 328, 272, 310, 338, 391, 398, 352, 451, 436, 458, 470, 449, 487, 488, 346, 537, 556, 531, 553, 474, 204],
 			type = (affiliates.indexOf(IdWebsite) != -1) ? 'sir' : undefined; //check to see if we have a SIR affiliate 
 
-	    $.getJSON("/includes/templates/themes/components/themes.json", function (data) { 
+	    $.getJSON("/includes/templates/themes/components/themes.json?v=" + APP_VERSION, function (data) { 
 	        data.filter(function (object) { //filter themes based on privateGroup, privateID; we have themes that are available only for privateIDs
 	        	switch (page){
 	        		case 'leads':

@@ -28,150 +28,167 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         api.setViewCache("imgfile","");
 
         me.IdWebsite = IdWebsite;
-        me.agentData = api.getViewCache('agentData');
 
-        switch (action){
-            case "edit":
-                me.settings.name = params.Name;
-                modal = UIManager.loadModal('modal-template', params);
-                if (!modal.loaded) {
-                    var setIframeContent = function(){
-                        var iframe = modal.find('.js-edit-zone').contents();
-                        iframe.find('.js-no-content').remove();
-                        api.setViewCache("iframe", iframe.find('.js-main').html());
+        //load agents data
+        var callback = function (result) {
+            var agents = $.extend(true, [], result);
+            var data = [];
+
+            for (var i = 0; i < agents.length; i++) {
+                data.push({ id: agents[i].IdAgent, text: agents[i].AgentNameFirst + ' ' + agents[i].AgentNameLast });
+            };
+            api.setViewCache("agents", agents);
+            me.agentData = api.getViewCache("agents")[0];
+            me.placeholderText = api.getViewCache("agents")[0].AgentNameFirst + ' ' + api.getViewCache("agents")[0].AgentNameLast;
+            api.setViewCache("agents-data", data);
+
+            //remove any remaining sections from other templates
+            $(".js-template-section").remove();
+
+            switch (action){
+                case "edit":
+                    me.settings.name = params.Name;
+                    modal = UIManager.loadModal('modal-template', params);
+                    if (!modal.loaded) {
+                        var setIframeContent = function(){
+                            var iframe = modal.find('.js-edit-zone').contents();
+                            iframe.find('.js-no-content').remove();
+                            api.setViewCache("iframe", iframe.find('.js-main').html());
+                        };
+                        modal.on("hidden.bs.modal", function () {
+                            setIframeContent();
+                        });
+                        modal.find('.js-update-template').bind('click', function () {
+                            setIframeContent();
+                            //replace previous html
+                            $('.js-iframe').contents().find('html').html(api.getViewCache("iframe"));
+                            //update template
+                            $(".btn-update").trigger('click');
+                        })
                     };
-                    modal.on("hidden.bs.modal", function () {
-                        setIframeContent();
-                    });
-                    modal.find('.js-update-template').bind('click', function () {
-                        setIframeContent();
-                        //replace previous html
-                        $('.js-iframe').contents().find('html').html(api.getViewCache("iframe"));
-                        //update template
-                        $(".btn-update").trigger('click');
-                    })
-                };
-                setVariables();
-                me.customizeTemplate(true, html);
-                me.bindSectionEvents();
-            break;
-            case "create":
-                modal = UIManager.getModal('modal-template', {
-                    "title": "Add Template",
-                    "Name": "",
-                    "IdEmailTemplateGroup": 0,
-                    "DefaultCC": "",
-                    "DefaultBCC": "",
-                    "Subject": "",
-                    "IsShared": api.getUserType() == "Broker" ? "Y" : "N"
-                },function (formData, modalComplete) {
-                    var params = $.extend({ "Body": "", IsShared: $('.isShared').prop('checked') ? "Y" : "N", "IdEmailTemplateType": 20, 'useTemplateStudio': 'N' }, formData);
-                    params.Subject = nameInput.val();
-                    if (modal.find('.js-write').prop('checked')) {
-                        api.addTemplate(params, function (result) {
-                            modalComplete(result);
-                            if (result.Status) {
-                                setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: result.Data.IdEmailTemplate, referer: "templatemanager/general" }); }, 500);
-                            }
-                        });
-                    } else {
-                        var iframe = modal.find(".js-edit-zone").contents();
-                        iframe.find('.js-no-content').remove();
-                        $.extend(params, { 
-                            "Body": iframe.find('.js-main').html(), 
-                            'useTemplateStudio': 'Y' 
-                        }); //this is for template studio templates
-                        api.addTemplate(params, function (result) {
-                            modalComplete(result);
-                            if (result.Status) {
-                                setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: result.Data.IdEmailTemplate, referer: "templatemanager/general" }); }, 500);
-                            }
-                        });
-                    }
-                });
-
-                setVariables();
-                if (!modal.loaded) {
-                    modal.find('.icheck').prop('checked', (api.getUserType() == "Broker"));
-                    if (me.access)
-                        modal.find(".js-generate").prop('checked', true);
-                    else {
-                        modal.find(".js-write").prop('checked', true);
-                    }
-                    modal.find('.icheck').iCheck('update');
-
-                    var write = modal.find(".js-write"),    //selects write your own template
-                        generate = modal.find(".js-generate"), //selects generate template with Template Studio
-                        create = modal.find(".js-create"),   //based on the selected action from above takes you to details page(w) or to Template Studio(g)
-                        nameInput = modal.find('input[name="Name"]');
-
-                    write.on('ifChecked', function () {
-                        create.addClass("btn-submit");
-                    });
-                    generate.on('ifChecked', function () {
-                        create.removeClass("btn-submit");
-                    });
-                    create.on('click', function () {
-                        if (nameInput.val() == '') {
-                            nameInput.validationEngine("showPrompt", "Name is required!", "load")
-                        } else if (generate.prop("checked")) {
-                            templateStudio.getThemes(api.getViewCache("IdWebsite"), 'general', function(themes){
-                                me.themes = themes;
-                                $(".js-themes-placeholder").replaceWith(Mustache.render($('.js-theme-thumbnail').html(), { "themes": themes }));
-                                me.settings.name = nameInput.val();
-                                me.chooseTheme();
+                    setVariables();
+                    me.customizeTemplate(true, html);
+                    me.bindSectionEvents();
+                break;
+                case "create":
+                    modal = UIManager.getModal('modal-template', {
+                        "title": "Add Template",
+                        "Name": "",
+                        "IdEmailTemplateGroup": 0,
+                        "DefaultCC": "",
+                        "DefaultBCC": "",
+                        "Subject": "",
+                        "IsShared": api.getUserType() == "Broker" ? "Y" : "N"
+                    },function (formData, modalComplete) {
+                        var params = $.extend({ "Body": "", IsShared: $('.isShared').prop('checked') ? "Y" : "N", "IdEmailTemplateType": 20, 'useTemplateStudio': 'N' }, formData);
+                        params.Subject = nameInput.val();
+                        if (modal.find('.js-write').prop('checked')) {
+                            api.addTemplate(params, function (result) {
+                                modalComplete(result);
+                                if (result.Status) {
+                                    setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: result.Data.IdEmailTemplate, referer: "templatemanager/general" }); }, 500);
+                                }
+                            });
+                        } else {
+                            var iframe = modal.find(".js-edit-zone").contents();
+                            iframe.find('.js-no-content').remove();
+                            $.extend(params, { 
+                                "Body": iframe.find('.js-main').html(), 
+                                'useTemplateStudio': 'Y' 
+                            }); //this is for template studio templates
+                            api.addTemplate(params, function (result) {
+                                modalComplete(result);
+                                if (result.Status) {
+                                    setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: result.Data.IdEmailTemplate, referer: "templatemanager/general" }); }, 500);
+                                }
                             });
                         }
                     });
-                    //Irina - simply checking the button will not trigger ifChecked.
-                    if (me.access) {
-                        modal.find(".js-generate").trigger("ifChecked");
-                    }
-                }
-            break;
-            case "company": //created from template manager page "Company" subsection
-                me.settings.name = params.name;
-                me.themeId = params.id;
-                //we have two fonts: one from theme and one from the client - the one from the client has the priority
-                me.font = (me.themeId == "000") ?
-                    templateStudio.getThemeFont([getObjectById(me.clientsFont, api.getViewCache("IdWebsite")).font], me.font) : 
-                    templateStudio.getThemeFont([getObjectById(api.getViewCache('themes'), me.themeId).font, getObjectById(me.clientsFont, api.getViewCache("IdWebsite")).font], me.font);
 
-                modal = UIManager.loadModal('modal-template', params, {},
-                    function (formData, modalComplete) {
-                        var iframe = modal.find(".js-edit-zone").contents();
-                        iframe.find('.js-no-content').remove();
-                        var params = {
-                            "Body": iframe.find('.js-main').html(),
-                            "useTemplateStudio": 'Y',
-                            "IsShared": "N",
-                            "IdEmailTemplateGroup": "0",
-                            "IdEmailTemplateType": 20,
-                            "Subject": me.settings.name,
-                            "Name": me.settings.name
-                        };
-                        api.addTemplate(params, function (result) {
-                            modalComplete(result);
-                            if (result.Status) {
-                                setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: result.Data.IdEmailTemplate, referer: "templatemanager/general" }); }, 500);
+                    setVariables();
+                    if (!modal.loaded) {
+                        modal.find('.icheck').prop('checked', (api.getUserType() == "Broker"));
+                        if (me.access)
+                            modal.find(".js-generate").prop('checked', true);
+                        else {
+                            modal.find(".js-write").prop('checked', true);
+                        }
+                        modal.find('.icheck').iCheck('update');
+
+                        var write = modal.find(".js-write"),    //selects write your own template
+                            generate = modal.find(".js-generate"), //selects generate template with Template Studio
+                            create = modal.find(".js-create"),   //based on the selected action from above takes you to details page(w) or to Template Studio(g)
+                            nameInput = modal.find('input[name="Name"]');
+
+                        write.on('ifChecked', function () {
+                            create.addClass("btn-submit");
+                        });
+                        generate.on('ifChecked', function () {
+                            create.removeClass("btn-submit");
+                        });
+                        create.on('click', function () {
+                            if (nameInput.val() == '') {
+                                nameInput.validationEngine("showPrompt", "Name is required!", "load")
+                            } else if (generate.prop("checked")) {
+                                templateStudio.getThemes(api.getViewCache("IdWebsite"), 'general', function(themes){
+                                    me.themes = themes;
+                                    $(".js-themes-placeholder").replaceWith(Mustache.render($('.js-theme-thumbnail').html(), { "themes": themes }));
+                                    me.settings.name = nameInput.val();
+                                    me.chooseTheme();
+                                });
                             }
                         });
+                        //Irina - simply checking the button will not trigger ifChecked.
+                        if (me.access) {
+                            modal.find(".js-generate").trigger("ifChecked");
+                        }
                     }
-                );
-                modal.find(".js-back").hide();
-                setVariables();
-                //jump to step 3
-                me.customizeTemplate(false);
-                me.bindSectionEvents();
-            break;
-        };
+                break;
+                case "company": //created from template manager page "Company" subsection
+                    me.settings.name = params.name;
+                    me.themeId = params.id;
+                    //we have two fonts: one from theme and one from the client - the one from the client has the priority
+                    me.font = (me.themeId == "000") ?
+                        templateStudio.getThemeFont([getObjectById(me.clientsFont, api.getViewCache("IdWebsite")).font], me.font) : 
+                        templateStudio.getThemeFont([getObjectById(api.getViewCache('themes'), me.themeId).font, getObjectById(me.clientsFont, api.getViewCache("IdWebsite")).font], me.font);
 
-        //limit access to template studio
-        if (me.access) modal.find(".js-not-show").removeClass("hide");
-        
-        modal.modal("show");
-        //lets hide the sections from Content right panel that are custom to the different website
-        me.privateContentSections();
+                    modal = UIManager.loadModal('modal-template', params, {},
+                        function (formData, modalComplete) {
+                            var iframe = modal.find(".js-edit-zone").contents();
+                            iframe.find('.js-no-content').remove();
+                            var params = {
+                                "Body": iframe.find('.js-main').html(),
+                                "useTemplateStudio": 'Y',
+                                "IsShared": "N",
+                                "IdEmailTemplateGroup": "0",
+                                "IdEmailTemplateType": 20,
+                                "Subject": me.settings.name,
+                                "Name": me.settings.name
+                            };
+                            api.addTemplate(params, function (result) {
+                                modalComplete(result);
+                                if (result.Status) {
+                                    setTimeout(function () { UIManager.navigateTo("TemplateDetail", { id: result.Data.IdEmailTemplate, referer: "templatemanager/general" }); }, 500);
+                                }
+                            });
+                        }
+                    );
+                    modal.find(".js-back").hide();
+                    setVariables();
+                    //jump to step 3
+                    me.customizeTemplate(false);
+                    me.bindSectionEvents();
+                break;
+            };
+
+            //limit access to template studio
+            if (me.access) modal.find(".js-not-show").removeClass("hide");
+            
+            modal.modal("show");
+            //lets hide the sections from Content right panel that are custom to the different website
+            me.privateContentSections();
+        };
+        api.getAgentsAllFields(callback);
     };
     generateTemplate.privateContentSections = function () {
         var me = this,
@@ -482,19 +499,6 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         modal.find(".js-template-section[override='true']").each(function () {
             modal.find('[id="' + this.id + '"]:not([override])').remove();
         });
-
-        //load agents data
-        var callback = function (result) {
-            var agents = $.extend(true, [], result);
-            var data = [];
-
-            for (var i = 0; i < agents.length; i++) {
-                data.push({ id: agents[i].IdAgent, text: agents[i].AgentNameFirst + ' ' + agents[i].AgentNameLast });
-            };
-            api.setViewCache("agents", agents);
-            api.setViewCache("agents-data", data);
-        }
-        api.getAgentsAllFields(callback);
     };
 
     generateTemplate.previewTemplate = function (state) {
@@ -606,6 +610,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         var modal = api.getViewCache("generateTemplate");
         (open == true) ? modal.find(".js-section-container").addClass("visible") : modal.find(".js-section-container").removeClass("visible");
     };
+
     generateTemplate.backToTemplate = function (cancel) {
         var modal = api.getViewCache("generateTemplate");
         modal.find(".js-cancel-edit").data("type", "");
@@ -658,9 +663,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         
         modal.find(".js-template-wrapper").hide();
         modal.find(".js-edit-preview-wrapper").hide();      
-        
-    }
-
+    };
        
     generateTemplate.editImage = function (el, add, avoid) {
         var me = this,
@@ -874,13 +877,17 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
 
         var template = "#agent-edit";
         modal.find(".js-edit-placeholder").append(Mustache.render($(template).html()));
-        modal.find(".js-agents-list > input").select2({ data: api.getViewCache("agents-data"), placeholder: "Select Agent" }).on('change', function () {
+        modal.find(".js-agents-list > input").select2({ 
+            "data": api.getViewCache("agents-data"), 
+            "placeholder": me.placeholderText 
+        }).on('change', function () {
             var id = this.value, i,
                 agents = api.getViewCache("agents");
             var obj = agents.filter(function (obj) {
                 return obj.IdAgent == id;
             });
             var a = obj[0]; //selected agent
+            me.placeholderText = a.AgentNameFirst + ' ' + a.AgentNameLast;
             iframe.find('.js-editable-section.active > table').replaceWith(me.agentDataGeneration(a, '#agent-new-section'));
         });
         me.cancelSaveEvents('agent', iframe.find(".js-editable-section.active"), null, add);
@@ -1654,7 +1661,9 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
 
             return { 
                 'color': color, 
-                'font': me.font
+                'font': me.font,
+                'TemplateHeaderLogo': api.getViewCache('agentData').TemplateHeaderLogo,
+                'TemplateHeaderLogoDark': api.getViewCache('agentData').TemplateHeaderLogoDark
             };
         };
 

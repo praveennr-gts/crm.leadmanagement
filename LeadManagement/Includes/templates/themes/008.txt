@@ -246,36 +246,87 @@
                            </table>
                         </td>
                      </tr>
-                     <tr class="js-drop-item" draggable="true">
-                         <td valign="top" align="center">
-                             <div class="js-editable-section editable-section" type="custom" data-id="custom-1">
-                                 <table width="100%" cellspacing="0" cellpadding="0" border="0">
-                                     <tr>
-                                         <td>
-                                             <table border="0" cellpadding="10" cellspacing="0" width="100%" style="color: rgb(100, 100, 100); line-height: 19.2px; font-family: Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 600; background-color: rgb(223, 223, 223);">
-                                                 <tr>
-                                                     <td align="left" width="130"><img alt="profile" src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?W=120&amp;H=0&amp;IDListing=CRM&amp;Option=N&amp;ImageUrl={{AgentPhoto}}" width="120" /></td>
-                                                     <td valign="top" style="padding:10px 0;">
-                                                     <span style="color: rgb(192,51,49); font-family: serif; font-size: 12pt;"><b>{{#AgentName}}{{AgentName}}<br />{{/AgentName}}{{^AgentName}}{{AgentNameFirst}} {{AgentNameLast}}<br />{{/AgentName}}</b></span>
-                                                     <span style="color: #796F6E; font-family: serif; font-size: 9pt;">
-                                                         {{#AgentTitle}}{{{AgentTitle}}}<br />{{/AgentTitle}}
-                                                         {{#AgentPhoneOffice}}O: {{AgentPhoneOffice}} | {{/AgentPhoneOffice}} {{#AgentPhonePrimary}}M: {{AgentPhonePrimary}}<br />{{/AgentPhonePrimary}}
-                                                         {{#AgentEmail}}{{AgentEmail}}{{/AgentEmail}}
-                                                     </span>
-                                                     </td>
-                                                     <td style="padding:10px; text-align:right; background-color: rgb(223, 223, 223);">
-                                                         <a href="javascript:void(0);">
-                                                             <img border="0" src="https://xcelerate-us.s3.amazonaws.com/logos/custom/warburg/warburg-logo-red.png" height="62">
-                                                         </a>
-                                                     </td>
-                                                 </tr>
-                                             </table>
-                                         </td>  
-                                     </tr>
-                                 </table>
-                             </div>
-                         </td>
-                     </tr>
+                     
+                    <!--agent subsection-->
+                    <tr class="js-drop-item" draggable="true">
+                        <td>
+                            <div class="js-editable-section editable-section" type="agent">
+                                <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center">
+                                  <tr>
+                                      <td style="padding: 10px 0;"> 
+                                          <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                            <tr>
+                                              <td align="left" style="padding-left:20px;" width="420">
+                                                <table cellpadding="0" cellspacing="0" width="100%">
+                                                  <tr>
+                                                   <td width="100px" valign="top" align="center">
+                                                        {{#AgentPhoto}}
+                                                        <a href="javascript:void(0);">
+                                                            <img alt="logo" border="0" src="{{AgentPhoto}}" width="105" />
+                                                        </a>
+                                                        {{/AgentPhoto}} 
+                                                        {{^AgentPhoto}}
+                                                          <div style="background-color: #D8D8D8; width:105px; height: 120px;"></div>
+                                                        {{/AgentPhoto}}
+                                                    </td>
+                                                    <td valign="top" style="padding-left:10px">
+                                                        <table cellpadding="0" cellspacing="0" width="100%">
+                                                            <tr>
+                                                                <td valign="top" width="360" align="left" style="color:#E26C6A; font-size: 16px; font-weight:normal; line-height: 23px;font-family: {{{font}}};">{{AgentNameFirst}} {{AgentNameLast}}
+                                                                </td>
+                                                            </tr>
+                                                            {{#AgentTitle}}
+                                                            <tr>
+                                                                <td valign="top" style="font-family: {{{font}}}; font-size: 13px; padding-bottom:5px; line-height: 20px; color:#766C6A;">{{AgentTitle}}
+                                                                </td>
+                                                            </tr>
+                                                            {{/AgentTitle}}
+                                                            <tr>
+                                                                <td valign="top" style="font-family: {{{font}}}; font-size: 13px; padding-bottom:5px; line-height: 20px; color:#766C6A;">{{#AgentPhonePrimary}} O: {{AgentPhonePrimary}} {{/AgentPhonePrimary}} {{#AgentPhoneOffice}} &nbsp;|&nbsp;M: {{AgentPhoneOffice}}{{/AgentPhoneOffice}}
+                                                                </td>
+                                                            </tr>
+                                                            {{#AgentEmail}}
+                                                            <tr>
+                                                                <td valign="top" style="font-family: {{{font}}}; font-size: 13px; padding-bottom:5px; line-height: 20px; color:#766C6A;">
+                                                                    <a href="mailto:{{AgentEmail}}" style="text-decoration:none; color: #766C6A;">{{AgentEmail}}</a>
+                                                                </td>
+                                                            </tr>
+                                                            {{/AgentEmail}}
+                                                        </table>
+                                                    </td>
+                                                  </tr>
+                                                </table>
+                                              </td>
+                                              <td valign="right" style="padding-right:20px;" width="140">
+                                                <table cellpadding="0" cellspacing="0" width="100%">
+                                                    <tbody>
+                                                        <tr>
+                                                            <td style="padding-left:0px;padding-top:10px" valign="middle">
+                                                                <div>
+                                                                    <table cellpadding="0" cellsapcing="0" width="100%">
+                                                                        <tbody>
+                                                                            <tr>
+                                                                                <td valign="middle" width="100%">
+                                                                                    <a href="javascript:void(0);" target="_blank">
+                                                                                        <img src="https://xcelerate-us.s3.amazonaws.com/logos/dark/Warburg.png" width="130" /> </a>
+                                                                                </td>
+                                                                            </tr>
+                                                                        </tbody>
+                                                                    </table>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                              </td>
+                                            </tr>
+                                          </table>
+                                      </td>
+                                  </tr>
+                                </table>
+                            </div>
+                        </td>
+                    <tr>
                   </table>
                </td>
             </tr>

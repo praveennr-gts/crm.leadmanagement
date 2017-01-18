@@ -497,7 +497,7 @@
                                     <td valign="top" width="460px">
                                 <div class="js-editable-section editable-section" type="agent">  
                                  <table border="0" cellpadding="0" cellspacing="0" width="460px">
-                                     <tr class="js-agent-section">
+                                     <tr>
                                          <td valign="top" align="left" width="360" style="padding-left:20px; padding-right: 30px;">
                                              <table cellpadding="0" cellspacing="0" width="100%" align="left">
                                              <tr>

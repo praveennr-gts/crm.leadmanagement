@@ -7,7 +7,7 @@
                     <tr>
                         <td style="padding: 10px 0;">
                             <table width="100%" cellspacing="0" cellpadding="0" border="0">
-                                <tr class="js-agent-section">
+                                <tr>
                                     <td valign="top" align="right" style="padding:10px; 30px; 0px; 10px; color: #333; font-size: 13px; line-height: 1.5">
                                     <span style="color:#333">Contact</span><br>
                                     <span style="color:#333">{{AgentNameFirst}} {{AgentNameLast}}</span><br>
@@ -42,7 +42,7 @@
         <tr>
             <td style="padding: 10px 0;">
                 <table width="100%" cellspacing="0" cellpadding="0" border="0">
-                    <tr class="js-agent-section">
+                    <tr>
                         <td valign="top" align="right" style="padding:10px; 30px; 0px; 10px; color: #333; font-size: 13px; line-height: 1.5;">
                         <span style="color:#333">Contact</span><br>
                             <span style="color:#333">{{AgentNameFirst}} {{AgentNameLast}}<br>
@@ -88,7 +88,7 @@
 
                     <td valign="top" align="left" style="padding-left:20px; padding-right: 30px;">
                         <table width="100%" cellspacing="0" cellpadding="0" border="0">
-                            <tr class="js-agent-section">
+                            <tr>
                                 <td valign="bottom" align="right" style="padding:10px; 30px; 0px; 10px; color: #333; font-size: 13px; line-height: 1.5;">
                                 <span style="color:#333">Contact</span><br>
                                    <span style="color:#333">{{AgentNameFirst}} {{AgentNameLast}}</span><br>

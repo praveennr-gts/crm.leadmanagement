@@ -12,7 +12,7 @@
               </table>
               <table class="js-multiple-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;background-color:#FFF" page-number="1" active="false" align="center" bgcolor="#FFF" width="1124" height="733" border="0" cellpadding="0" cellspacing="0">
                   <tr>
-                     <td valign="top" style="padding:40px;">
+                     <td valign="top" style="padding:50px;">
                         <table border="0" cellpadding="0" cellspacing="0" width="100%">
                           <tr>
                             <td valign="top" width="50%" height="100%" style="border-right:2px dotted #000000; padding-right:15px;">
@@ -44,16 +44,16 @@
 
 <script type="text/mustache-template" id="headerlayout1" class="js-template-remove">
   <tr class="js-header js-theme-modifier" modifier-type="background">
-    <td valign="top">
-      <table width="100%" border="0" cellpadding="0" cellspacing="0" height="110">
+    <td valign="top"  height="120" style="padding:20px 50px 0;">
+      <table width="100%" border="0" cellpadding="0" cellspacing="0">
         <tr>
-          <td align="left" valign="middle" style="padding-left: 20px; color: #FFFFFF; font-family:sans-serif;">                                                
+          <td align="left" valign="middle" style="color: #FFFFFF; font-family:sans-serif;">                                                
             <table width="100%" border="0" cellpadding="0" cellspacing="0">
               {{#text0}}
               <tr>
                 <td valign="middle" width="100%" align="left">
                   <div class="js-text-container text-container">
-                    <div class="js-text-filtered" data-id="{{id}}" style="width:729px; color:#FFFFFF; font-size: 22pt;">
+                    <div class="js-text-filtered" data-id="{{id}}" style="height:35px; width:729px; color:#FFFFFF; font-size: 22pt;">
                       {{{text}}}
                     </div>
                   </div>
@@ -64,7 +64,7 @@
               <tr>
                 <td valign="middle" width="100%" align="left">
                   <div class="js-text-container text-container">
-                    <div class="js-text-filtered" data-id="{{id}}" style="width:729px; color:#FFFFFF; padding-top:5px; font-size: 18pt;">
+                    <div class="js-text-filtered" data-id="{{id}}" style="height:35px; width:729px; color:#FFFFFF; font-size: 20pt;">
                       {{{text}}}
                     </div>
                   </div>
@@ -73,9 +73,9 @@
               {{/text1}}
             </table>
           </td>
-          <td align="right" valign="middle" style="padding-right: 20px;">
+          <td align="right" valign="top">
             {{#logo}}
-            <img height="61" src="{{url}}"/>
+            <img height="70" src="{{url}}"/>
             {{/logo}}
           </td> 
         </tr>
@@ -109,7 +109,7 @@
 
 <script type="text/mustache-template" id="textlayout1" class="js-template-remove">
   <tr class="js-text">
-    <td height="380" valign="top">
+    <td height="360" valign="top">
       <table width="100%" border="0" cellspacing="0" cellpadding="0">
         {{#text2}}
         <tr>
@@ -118,7 +118,7 @@
                     <tr>
                         <td valign="top" width="100%" style="padding:5px 0 10px; font-family:sans-serif; font-weight:lighter 300; color: #002B5E; font-size: 17px; text-align:left; word-spacing: 0; text-align:justify;">
                             <div class="js-text-container text-container">
-                              <div class="js-text-filtered" data-id="{{id}}" style="height:370px;" type="{{type}}">
+                              <div class="js-text-filtered" data-id="{{id}}" style="height:350px;" type="{{type}}">
                                 {{{text}}}
                               </div>
                             </div>
