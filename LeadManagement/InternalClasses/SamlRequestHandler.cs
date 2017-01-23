@@ -46,9 +46,12 @@ namespace Gabriels.CRM.LeadManagement
                         {
                             context.Response.End();                            
                         }
-                        if (context.Request.Params["RelayState"] == null)
+
+                        //RelayState is not passed so, remove from the check
+                        string relayState = "";
+                        if (context.Request.Params["RelayState"] != null && !String.IsNullOrEmpty(context.Request.Params["RelayState"]))
                         {
-                            context.Response.End();
+                            relayState = context.Request.Params["RelayState"].ToString();
                         }
 
                         // pull Base 64 encoded XML saml assertion from Request and decode it
@@ -56,7 +59,7 @@ namespace Gabriels.CRM.LeadManagement
                         String SAMLRequestString = System.Text.Encoding.UTF8.GetString(
                             Convert.FromBase64String(context.Request.Params["SAMLRequest"].ToString()));
 
-                        ExceptionLogger.LogException(new CRMException(String.Format(" ASSERTION {0} -  RELAYSTATE {1}", SAMLRequestString, context.Request.Params["RelayState"].ToString())));
+                        ExceptionLogger.LogException(new CRMException(String.Format(" ASSERTION {0} -  RELAYSTATE {1}", SAMLRequestString, relayState)));
                         string issuer = "";
                         try
                         {
@@ -93,7 +96,7 @@ namespace Gabriels.CRM.LeadManagement
 
                         // At this point any specific work that needs to be done to establish user context with
                         // the SSOData should be executed before redirecting the user browser to the target
-                        context.Session["RelayState"] = context.Request.Params["RelayState"].ToString();
+                        context.Session["RelayState"] = relayState;
                         context.Session["SAMLRequest"] = SAMLRequestString;
 
                         context.Response.Redirect("/SSO");

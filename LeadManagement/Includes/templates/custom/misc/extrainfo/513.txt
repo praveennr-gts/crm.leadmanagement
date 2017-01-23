@@ -22,6 +22,15 @@
     </div>
 </script>
 
+<script type="text/mustache-template" id="tpl_birthday">
+    <div class="birthday extra clearfix">
+        <i class="icon-remove-sign"></i>
+        <div class="edit">
+            <input type="text" class="form_datetime validate[custom[date]]" placeholder="Birthday" data-prompt-position="topLeft" data-sid="birthday" value="{{birthday}}" />
+        </div>
+    </div>
+</script>
+
 <script type="text/mustache-template" id="tpl_address">
     <div class="address extra clearfix">
         <i class="icon-remove-sign"></i>

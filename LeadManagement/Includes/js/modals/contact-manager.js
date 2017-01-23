@@ -13,6 +13,7 @@
         var modalCallback = function (formData, modalComplete) {
             var newContact = $("#contactDetails");
             var info = getContactInfo(newContact);
+            console.log(info);
             if (typeof (formData["LeadFlag"]) == "object") {
                 formData["LeadFlag"] = formData["LeadFlag"].join(",");
             }
@@ -295,6 +296,15 @@
                     if (form.hasClass("deleting")) {
                         form.find(".icon-remove-sign").show().end().find(".edit").css("width", "90%");
                     }
+                    modal.find(".form_datetime").datetimepicker({
+                    format: "yyyy-mm-dd",
+                    autoclose: true,
+                    startView: "month",
+                    minView: "month",
+                    maxView: "month",
+                    todayBtn: true,
+                    pickerPosition: "bottom-left"
+                });
                     //e.preventDefault();
                     //e.stopPropagation();
                    
@@ -423,6 +433,7 @@
         modal.find(".deleting").removeClass("deleting").end().find(".btn-delete").hide();
         modal.find(".extra").remove();
 
+       
         //custom logic for mauritius idwebsite=487 countries 
         //$("#countries").val("MUS");
         //$.uniform.update();
@@ -479,10 +490,17 @@
             modal.find(".btn-add[data-field='address']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
         }
 
+        if (modal.find(".birthday").length === 0) {
+            modal.find(".btn-add[data-field='birthday']").trigger("click");
+            modal.find(".btn-add[data-field='birthday']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
+            
+        }
+
         if (modal.find(".other").length === 0) {
             modal.find(".btn-add[data-field='other']").trigger("click");
             modal.find(".btn-add[data-field='other']").closest(".form-group").find(".btn-delete").hide().end().find(".icon-remove-sign").hide().end().find(".edit").css("width", "100%");
         }
+
     };
 
     function getContactInfo(newContact) {
@@ -497,6 +515,12 @@
         newContact.find(".email").each(function () {
             var control = $.extend($(this).serializeObjectById(), { "control": "email" });
             if (control.email)
+                info.push(control);
+        });
+
+        newContact.find(".birthday").each(function () {
+            var control = $.extend($(this).serializeObjectById(), { "control": "birthday" });
+            if (control.birthday)
                 info.push(control);
         });
 

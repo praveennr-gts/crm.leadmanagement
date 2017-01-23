@@ -127,6 +127,14 @@
                             </div>
                             <div class="form-group">
                                 <div class="addfield clearfix">
+                                    <label>Birthday:</label>
+                                    <div class="btn btn-xs btn-blue btn-add" data-field="birthday" style="display:none;"><i class="icon-plus"></i></div>
+                                   
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="addfield clearfix">
                                     <label>Other (e.g. Spouse, Pets, etc):</label>
                                     <div class="btn btn-xs btn-blue btn-add" data-field="other"><i class="icon-plus"></i></div>
                                     <div class="btn btn-xs btn-red btn-delete"><i class="icon-pencil"></i></div>

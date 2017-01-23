@@ -20,7 +20,8 @@ namespace LeadManagement
 
         protected void Page_Load(object sender, EventArgs e)
         {
-
+            //relay state is not sent with dotloop
+            //remove from check
             if (Session["RelayState"] == null ||
                 Session["ConsumerServiceUrl"] == null ||
                 Session["Issuer"] == null)
