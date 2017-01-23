@@ -60,6 +60,15 @@
         initWidgets($("#widgets"), callback);
 
     };
+    listingdetailview.showCreatePropertyWebsitePrompt = function (ele) {
+        ele.show();
+        ele.html('Clicking the "Create" button will incur a <span style="font-weight:900">$25 charge</span> for the use of this website for 6 months starting today');
+    },
+    listingdetailview.customizePropertyWebsiteModal = function (modal) {
+        modal.find(".icheck").iCheck('check');
+        modal.find(".icheck").iCheck('update');
+        modal.find("#chkDedicatedDomain").hide();
+    };
     listingdetailview.enablePropertyMarketing = function (showing_permission, listingResult) {
         var listingAgent = false;
         var adminOrListingAgent = false;      
@@ -77,6 +86,7 @@
     dashboardview.enableShowings = function () {
         return config.enableShowings && api.getUserType() == "Agent";
     };
+
     dashboardview.filterShowings = function (showingsResult) {
         return showingsResult.filter(function (ele) {
             return ele.IdListingAgent == api.getIdUser();

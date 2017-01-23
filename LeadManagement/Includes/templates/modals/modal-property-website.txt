@@ -22,18 +22,21 @@
                             </div>
                         </div> 
                     {{/enableThemes}} 
-                    <div class="row" style="margin-top:10px;">
-                        <div class="col-lg-12">
+                    <div class="row" style="margin-top:10px;" >
+                        <div class="col-lg-12" id="chkDedicatedDomain">
                             <input type="checkbox" class="icheck"  />
                             <label class="text-info">Dedicated Domain</label>
                         </div>
                     </div>
                     <div class="row" id="checkDomainAvailability">
-                        <div class="col-lg-12" >
+                        <div class="col-lg-6">
                             <label class="text-info">Domain:</label>
-                            <input type="text" id="domainname" value="{{DomainName}}" />	
-							<span id="availabilityStatus" />						
-                            <button type="button" class="btn btn-default btn-check-availability" >Check Availability</button>
+                            <input type="text" id="domainname" value="{{DomainName}}" />
+                            <span id="availabilityStatus" />
+                            <button type="button" class="btn btn-default btn-check-availability">Check Availability</button>
+                        </div>
+                        <div class="col-lg-6" >
+                            <label class="text-info" style="font-size:1.2em;" id="createPropertyWebsitePrompt" />
                         </div>
                     </div>
                 </div>

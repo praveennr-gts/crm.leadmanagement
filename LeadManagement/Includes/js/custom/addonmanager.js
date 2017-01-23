@@ -283,6 +283,8 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                 api.setViewCache("enableListingSupport", false);
 
             },
+            showCreatePropertyWebsitePrompt: function (ele) { return;},
+            customizePropertyWebsiteModal: function (modal) { return;},
             enablePropertyMarketing: function (showing_permission, listingResult) {
                 return showing_permission == PermissionsEnum.FULL || listingResult.IsBrokerListing || (listingResult.IdAgents && listingResult.IdAgents != '');
             },

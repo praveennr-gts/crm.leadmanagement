@@ -1639,6 +1639,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 modal.find(".icheck").iCheck('update');
                 modal.find("#checkDomainAvailability").hide();
                 modal.find("#availabilityStatus").hide();
+                modal.find("#createPropertyWebsitePrompt").hide();
                 if (!modal.loaded) {
                     var buttonDisplayed = false;
                     modal.on("click", ".btn-check-availability", function () {
@@ -1653,17 +1654,20 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                                          var domainList = data.Data.domainAvailabilityStatus;
                                          if (domainList[domainName]) {
                                              modal.find(".btn-create").removeClass("disabled");
+                                             api.getViewCache("addon").showCreatePropertyWebsitePrompt(modal.find("#createPropertyWebsitePrompt"));
                                              modal.find(".btn-check-availability").hide();
                                              modal.find("#availabilityStatus").append("<i class='icon-ok green'></i>");
                                          } else {
+                                             modal.find("#createPropertyWebsitePrompt").hide();
                                              modal.find(".btn-check-availability").hide();
                                              modal.find(".btn-create").addClass("disabled");
                                              modal.find("#availabilityStatus").append("<i class='icon-remove red'></i>");
                                          }
                                      } else {
                                          modal.find(".btn-check-availability").hide();
+                                         modal.find("#createPropertyWebsitePrompt").hide();
                                          modal.find(".btn-create").addClass("disabled");
-
+                                         modal.find("#createPropertyWebsitePrompt").hide();
                                          if (data.Message == "TLDError") {
                                              modal.find("#availabilityStatus").append("<i class='icon-remove red'></i> <span style='font-size:0.8em'> *Limit top level domain to .com, .us or .info!</span>");
                                          } else {
@@ -1676,6 +1680,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                     modal.on("click", "#domainname", function (e) {
                         modal.find("#availabilityStatus").html("");
                         modal.find(".btn-check-availability").hide();
+                        modal.find("#createPropertyWebsitePrompt").hide();
                         modal.find(".btn-create").addClass("disabled");
                         modal.find(".btn-check-availability").show();
                         buttonDisplayed = false;
@@ -1683,11 +1688,13 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
 
                     modal.on('ifChecked', '.icheck', function (e) {
                         modal.find(".btn-create").addClass("disabled");
+                       
                         modal.find("#checkDomainAvailability").show();
                         modal.find(".btn-check-availability").show();
                     });
                     modal.on('ifUnchecked', '.icheck', function (e) {
                         modal.find(".btn-create").removeClass("disabled");
+                        
                         modal.find("#checkDomainAvailability").hide();
                     });
 
@@ -1702,6 +1709,8 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                    
                 }
                 modal.modal("show");
+                api.getViewCache("addon").customizePropertyWebsiteModal(modal);              
+                
             });
         },
         processShowing: function () {
