@@ -184,16 +184,16 @@
                  <span>eBlasts<i class="icon-caret-down"></i></span>
              </a>
              <ul id="Templates" class="collapse">
-                 <!--li>
-                     <a data-ref="templatemanager/general" data-id="general">
-                         General
-                     </a>
-                 </li-->
                  <li>
                      <a data-ref="templatemanager/company_themes" data-id="company_themes">
-                         Templates
+                         Warburg Templates
                      </a>
                  </li>
+                 <li>
+                     <a data-ref="templatemanager/general" data-id="general">
+                         My Templates
+                     </a>
+                 </li>                
                  <li>
                      <a data-ref="massemailmanager">
                          eBlast Statistics
