@@ -111,6 +111,7 @@
             "teammanagerview": "Team Manager",
             "templatedetailview": "Template Detail",
             "templatemanagerview": "Template Manager",
+            "thememanagerview": "Template Manager",
             "widgetmanagerview": "Widget Manager",
             "usermanagerview": "User Manager",
             "printmanagerview": "Print Manager",
