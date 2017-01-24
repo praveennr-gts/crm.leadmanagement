@@ -1,0 +1,383 @@
+{{=<% %>=}}  
+<script type="text/mustache-template" id="html-base" class="js-template-remove">
+  <table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">
+    <tr>
+      <td>
+        <table bgcolor="#FFF" class="js-main-container" align="center" width="1122" border="0" cellpadding="0" cellspacing="0">
+          <tr>
+            <td>
+              <table style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFFFFF;" height="1447" bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0"> 
+                 <tr>
+                  <td valign="top" style="padding:60px">
+                    <table width="100%" cellpadding="0" cellspacing="0">
+                      <tr>
+                        <td>
+                          <table width="100%" cellpadding="0" cellspacing="0">
+                            {{{content2}}}
+                            <tr>
+                              <td style="border-top:8px solid #00295C;padding-top:9px"></td>
+                            </tr>
+                            <tr>
+                              <td>
+                                <div style="border-top:1px solid #00295C;">&nbsp;</div>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+                      <tr height="550">
+                        <td>
+                          <table width="100%" cellpadding="0" cellspacing="0">
+                            <tr>
+                              <td valign="top" class="js-big-image js-drop-zone" align="center" bgcolor="#DDD" height="550" width="100%" style="color:#999; font-size:12px;display:block">Drop image here</td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+                      <tr height="440">
+                        <td valign="top">
+                          <table width="100%" cellpadding="0" cellspacing="0">
+                            {{{content1}}}
+                          </table>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding-top:20px;">
+                          <table width="100%" cellpadding="0" cellspacing="0">
+                            <tr>
+                              <td style="border-top:1px solid #00295C;"></td>
+                            </tr>
+                            <tr>
+                              <td style="padding-top:9px">
+                                <div style="border-top:8px solid #00295C;"></div>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td valign="top" style="padding-top:10px;">
+                          <table width="100%" cellpadding="0" cellspacing="0">
+                            <tr>
+                              <td valign="top" width="40%" style="font-size:11px; text-align:justify; font-family: GillSansLight; color: #adadad;line-height:12px;word-spacing:1px">
+                                <div>© MMXI Sotheby`s International Realty Affiliates LLC. A Realogy Complany. Al Rights Reserved. Sotheby`s International Realty® is a registered trademark licensed to Sotheby`s International Realt Affiliates LLC. An Equal Opportunity Company. Equal Housing Oppotunity. If your property is listed with a real estated broker, please disregard. It is not our intention to solicit the oferings of other real estate brokers. we are happy to work with them and cooperate fully.</div>
+                              </td>
+                              <td width="60%" valign="top">
+                                <table width="100%" cellpadding="0" cellspacing="0">
+                                  <tr>
+                                     <td valign="top" width="60%" align="right" style="font-size:24px; font-family: GillSansLight;">
+                                        <span><a href="http://www.artisansothebysrealty.com/" style="text-decoration:none; color:#000;" target="_blank"><b>www.ArtisanSothebysRealty.com</b></a></span><br>
+                                        <span><a href="https://www.facebook.com/ArtisanSothebysInternationalRealty" target = "_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/Artisan/fb_artisan.png" width="25"></a></span>
+                                        <span><a href="http://pinterest.com/artisansir/" target = "_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/Artisan/print_artisan.png" width="25"></a></span>
+                                        <span><a href="http://www.linkedin.com/company/artisan-sotheby's-international-realty" target = "_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/Artisan/linked_artisan.png" width="25"></a></span>
+                                      </td>
+                                  </tr>
+                                </table>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</script>
+
+<script type="text/mustache-template" id="headerlayout1" class="js-template-remove">
+  <tr height="120">
+    <td>
+      {{#logo}}
+      <img width="350" src="{{url}}"/>
+      {{/logo}}
+    </td>
+</tr>
+</script>
+
+
+<script type="text/mustache-template" id="textpageonetwolayout1" class="js-template-remove">
+  <tr class="js-one">
+    <td>
+      <table width="100%" cellpadding="0" cellspacing="0">
+        <tr>
+          <td>
+            <table width="100%" cellpadding="0" cellspacing="0">
+              <tr>
+                <td valign="top" width="60%" style="padding-right:40px">
+                  <table width="100%" cellpadding="0" cellspacing="0">
+                    {{#text1}}<tr>
+                      <td style="padding-top:10px;font-size:28px;color:#000;font-family:GillSansLight;text-decoration: underline;">
+                        <div class="js-text-container text-container">
+                        <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}">{{text}}</div>
+                        </div>
+                      </td>
+                    </tr>{{/text1}}
+                    {{#text2}}<tr>
+                      <td style="padding:10px 0px;font-size:23px;color:#868883;font-family:GillSansLight;">
+                        <div class="js-text-container text-container">
+                        <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}">{{text}}</div>
+                        </div>                        
+                      </td>
+                    </tr>{{/text2}}
+                      {{#text3}}<tr height="130">
+                      <td valign="top" style="font-size:20px;color:#000;font-family:GillSansLight;">
+                        <div class="js-text-container text-container">
+                        <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}">{{text}}</div>
+                        </div>                        
+                      </td>
+                    </tr>{{/text3}}
+                    <tr>
+                      <td valign="top">
+                        <table width="100%" cellpadding="0" cellspacing="0">
+                          <tr>
+                              <td style="padding:10px 0px;">                            
+                                  <table width="100%" cellpadding="0" cellspacing="0">
+                                    {{#text4}}<tr>
+                                      <td style="font-size:20px;color:#000;font-family:GillSansLight;font-weight:bold;">
+                                        <div class="js-text-container text-container">
+                                          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}"><b>{{text}}</b></div>
+                                          </div>
+                                        </td>
+                                      </tr>
+                                      {{/text4}}
+                                    </table>                              
+                                </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+                <td valign="top" width="40%" style="padding-top:20px">
+                  <table width="100%" cellpadding="0" cellspacing="0">
+                    
+                    {{#bottom}}
+                    <tr>
+                      <td valign="top">
+                        <table width="100%" cellpadding="0" cellspacing="0">
+                       {{#images}}
+                        <tr>
+                          <td>
+                            <table width="100%" cellpadding="0" cellspacing="0">
+                            {{#url}}
+                              <tr>
+                                <td class="js-drop-zone" height="{{height}}" width="{{width}}">
+                                  <table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">
+                                    <tr>
+                                    <td class="js-drop-zone js-big-image" height="{{height}}" width="{{container}}" bgcolor="transparent" align="center" style="color:#FFFFFF; font-size:12px;">
+                                    <img class="js-dropped-image" height="{{height}}" width="{{width}}" originalImage="{{urlO}}" src="{{url}}"/>
+                                    </tr>  
+                                  </table>
+                                </td>
+                              </tr>
+                              {{/url}}
+                              {{^url}}
+                                <tr>
+                                  <td class="js-drop-zone" originalImage="{{urlO}}" height="{{height}}" width="{{width}}">
+                                  <table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">
+                                    <tr>
+                                     <td class="js-small-image" originalImage="{{urlO}}" height="100%" width="100%" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px; ">
+                                       Drop image here
+                                      </td>
+                                    </tr>  
+                                  </table>
+                                </td>
+                                </tr>
+                              {{/url}}
+                            </table>
+                          </td>
+                        </tr>
+                          {{/images}}
+                        </table>
+                      </td>
+                    </tr>
+                    {{/bottom}}
+                  </table>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>        
+        <tr>
+          <td valign="top"  style="padding-top:30px">
+              <table width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td width="60%" valign="top">
+                    <table width="100%" cellpadding="0" cellspacing="0">
+                      {{#agent}}
+                        <tr>
+                        {{#Agent1}}
+                          <td valign="top" width="60%">
+                            <div style="color:#000;font-size:18px;font-family:GillSansLight;">{{#name}}<b>{{name}}</b>{{/name}}&nbsp;&nbsp;{{#title}}<span style="color:#868883;"><b>{{title}}</b></span>{{/title}}</div>
+                            <div style="color:#000;font-size:18px;font-family:GillSansLight;">{{#phone}}{{phone}}{{/phone}}&nbsp;&nbsp;{{#email}}{{email}}{{/email}}</div>
+                          </td>               
+                          {{/Agent1}}
+                        </tr>
+                      {{/agent}}
+                    </table>
+                  </td>  
+                  {{#text5}}                
+                  <td width="40%" style="color:#000;font-size:21px;word-break:break-all;text-align:center;font-family:GillSansLight;">
+                    <div class="js-text-container text-container">
+                    <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}"><b>{{text}}</b></div>
+                    </div>
+                  </td> 
+                  {{/text5}}
+                </tr>
+              </table>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</script>
+
+<script type="text/mustache-template" id="textpageoneonelayout1" class="js-template-remove">
+  <tr class="js-one">
+    <td>
+      <table width="100%" cellpadding="0" cellspacing="0">
+        <tr>
+          <td>
+            <table width="100%" cellpadding="0" cellspacing="0">
+              <tr>
+                <td valign="top" width="60%" style="padding-right:40px">
+                  <table width="100%" cellpadding="0" cellspacing="0">
+                    {{#text1}}<tr>
+                      <td style="padding-top:10px;font-size:28px;color:#000;font-family:GillSansLight;    text-decoration: underline;">
+                        <div class="js-text-container text-container">
+                        <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}">{{text}}</div>
+                        </div>
+                      </td>
+                    </tr>{{/text1}}
+                    {{#text2}}<tr>
+                      <td style="padding:10px 0px;font-size:23px;color:#868883;font-family:GillSansLight;">
+                        <div class="js-text-container text-container">
+                        <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}">{{text}}</div>
+                        </div>                        
+                      </td>
+                    </tr>{{/text2}}
+                      {{#text3}}<tr height="130">
+                      <td valign="top" style="font-size:20px;color:#000;font-family:GillSansLight;">
+                        <div class="js-text-container text-container">
+                        <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}">{{text}}</div>
+                        </div>                        
+                      </td>
+                    </tr>{{/text3}}
+                    <tr>
+                      <td valign="top">
+                        <table width="100%" cellpadding="0" cellspacing="0">
+                          <tr>
+                              <td width="25%" style="padding:10px 0px;">                            
+                                  <table width="100%" cellpadding="0" cellspacing="0">
+                                    {{#text4}}<tr>
+                                      <td style="font-size:20px;color:#000;font-family:GillSansLight;">
+                                        <div class="js-text-container text-container">
+                                          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}"><b>{{text}}</b></div>
+                                          </div>
+                                        </td>
+                                      </tr>
+                                      {{/text4}}
+                                    </table>                              
+                                </td>
+                                <td align="right" width="75%" style="padding:10px 0px;">                            
+                                  <table width="100%" cellpadding="0" cellspacing="0">
+                                    {{#text5}}<tr>
+                                      <td style="padding:10px 0px;font-size:21px;color:#000;word-break:break-all;font-family:GillSansLight;">
+                                        <div class="js-text-container text-container">
+                                          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}"><b>{{text}}</b></div>
+                                          </div>
+                                        </td>
+                                      </tr>
+                                      {{/text5}}
+                                    </table>                              
+                                </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+                <td valign="top" width="40%" style="padding-top:20px">
+                  <table width="100%" cellpadding="0" cellspacing="0">
+                    
+                    {{#bottom}}
+                    <tr>
+                      <td valign="top">
+                        <table width="100%" cellpadding="0" cellspacing="0">
+                       {{#images}}
+                        <tr>
+                          <td>
+                            <table width="100%" cellpadding="0" cellspacing="0">
+                            {{#url}}
+                              <tr>
+                                <td class="js-drop-zone" height="{{height}}" width="{{width}}">
+                                  <table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">
+                                    <tr>
+                                    <td class="js-drop-zone js-big-image" height="{{height}}" width="{{container}}" bgcolor="transparent" align="center" style="color:#FFFFFF; font-size:12px;">
+                                    <img class="js-dropped-image" height="{{height}}" width="{{width}}" originalImage="{{urlO}}" src="{{url}}"/>
+                                    </tr>  
+                                  </table>
+                                </td>
+                              </tr>
+                              {{/url}}
+                              {{^url}}
+                                <tr>
+                                  <td class="js-drop-zone" originalImage="{{urlO}}" height="{{height}}" width="{{width}}">
+                                  <table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">
+                                    <tr>
+                                     <td class="js-small-image" originalImage="{{urlO}}" height="100%" width="100%" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px; ">
+                                       Drop image here
+                                      </td>
+                                    </tr>  
+                                  </table>
+                                </td>
+                                </tr>
+                              {{/url}}
+                            </table>
+                          </td>
+                        </tr>
+                          {{/images}}
+                        </table>
+                      </td>
+                    </tr>
+                    {{/bottom}}
+                  </table>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        {{#agent}}
+        <tr>
+          <td valign="top" style="top:30px;">
+            <table width="100%" cellpadding="0" cellspacing="0">            
+              <tr>
+              {{#Agent1}}
+                <td width="63%">
+                  <div style="color:#000;font-size:18px">{{#name}}<b>{{name}}</b>{{/name}}&nbsp;&nbsp;{{#title}}<span style="color:#868883;font-family:GillSansLight;"><b>{{title}}</b></span>{{/title}}</div>
+                  <div style="color:#000;font-size:18px;font-family:GillSansLight;">{{#phone}}{{phone}}{{/phone}}&nbsp;&nbsp;{{#email}}{{email}}{{/email}}</div>
+                </td>
+                {{/Agent1}}
+                {{#Agent2}}
+                <td width="37%">
+                  <div style="color:#000;font-size:18px;">{{#name}}<b>{{name}}</b>{{/name}}&nbsp;&nbsp;{{#title}}<span style="color:#868883;font-family:GillSansLight;"><b>{{title}}</b></span>{{/title}}</div>
+                  <div style="color:#000;font-size:18px;font-family:GillSansLight;">{{#phone}}{{phone}}{{/phone}}&nbsp;&nbsp;{{#email}}{{email}}{{/email}}</div>
+                </td>
+              {{/Agent2}}
+              </tr>
+            </table>
+          </td>
+        </tr>
+        {{/agent}}
+      </table>
+    </td>
+  </tr>
+</script>
+
+<%={{ }}=%>

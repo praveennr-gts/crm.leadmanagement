@@ -197,6 +197,14 @@
 {{=<% %>=}}
 <script type="text/mustache-template" id="brochure-menu">
     <ul class="document-options">
+    {{#cover}}
+        <li>
+            <a class="js-document-option">
+                <span class="document-option option-cover"></span>
+                <div>Cover</div>
+            </a>
+        </li>
+    {{/cover}}
     {{#header}}
         <li>
             <a class="js-document-option">
@@ -256,6 +264,18 @@
     </ul>
 
     <div class="document-suboptions">
+    {{#cover}}
+      <div class="document-suboption js-document-suboption" active="{{active}}">
+        <div class="title">Layout</div>
+        <ul>
+        {{#layouts}}
+        <li>
+            <a class="js-activate-suboption" layout="{{id}}" element="cover" active="{{active}}" page="{{availableOnPage}}">{{name}}</a>
+        </li>
+        {{/layouts}}
+        </ul>
+      </div>
+    {{/cover}}
     {{#header}}
       <div class="document-suboption js-document-suboption" active="{{active}}">
         {{#layout}}

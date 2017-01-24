@@ -48,7 +48,8 @@
       "img":"../includes/images/themes/048.jpg",
       "title":"January Harlem Newsletter",
       "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-      "font":"Georgia, serif"
+      "font":"Georgia, serif",
+      "themeGroup": "Culturally Inclined"
    },
    {
       "id":"026",
@@ -56,42 +57,48 @@
       "img":"../includes/images/themes/026.jpg",
       "title":"November Flatiron Newsletter",
       "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-      "font":"Georgia, serif"
+      "font":"Georgia, serif",
+      "themeGroup": "Culturally Inclined" 
    },      
    {
      "id": "037",
      "privateGroup": "sir",
      "img": "../includes/images/themes/037.jpg",
      "title": "HAPPY HOLIDAYS",
-     "description": "<b>Section:</b> header with logo, text and agent details"
+     "description": "<b>Section:</b> header with logo, text and agent details",
+     "themeGroup": "Seasonal Greetings" 
    }, 
    {
      "id": "038",
      "privateGroup": "sir",
      "img": "../includes/images/themes/038.jpg",
      "title": "HAPPY CHANUKAH",
-     "description": "<b>Section:</b> header with logo, text and agent details"
+     "description": "<b>Section:</b> header with logo, text and agent details",
+     "themeGroup": "Seasonal Greetings"
    }, 
    {
      "id": "039",
      "privateGroup": "sir",
      "img": "../includes/images/themes/039.jpg",
      "title": "HAPPY NEW YEAR",
-     "description": "<b>Section:</b> header with logo, text and agent details"
+     "description": "<b>Section:</b> header with logo, text and agent details",
+     "themeGroup": "Seasonal Greetings"
    }, 
    {
      "id": "040",
      "privateGroup": "sir",
      "img": "../includes/images/themes/040.jpg",
      "title": "WINTER WONDERLAND",
-     "description": "<b>Section:</b> header with logo, text and agent details"
+     "description": "<b>Section:</b> header with logo, text and agent details",
+     "themeGroup": "Seasonal Greetings"
    }, 
    {
      "id": "041",
      "privateGroup": "sir",
      "img": "../includes/images/themes/041.jpg",
      "title": "MERRY CHRISTMAS",
-     "description": "<b>Section:</b> header with logo, text and agent details"
+     "description": "<b>Section:</b> header with logo, text and agent details",
+     "themeGroup": "Seasonal Greetings"
    },
    {
       "id":"044",
@@ -99,7 +106,7 @@
       "img":"../includes/images/themes/044.jpg",
       "title":"Rodeo Realty - Newsletter",
       "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-      "font":"Georgia, serif"
+      "font":"Georgia, serif",
    },
    {
       "id":"019",
@@ -114,49 +121,95 @@
       "privateGroup":"sir",
       "img":"../includes/images/themes/042.jpg",
       "title":"Art & Home",
-      "description":"<b>Issue:</b>December, 2016 <br><b>Section:</b> header, main section with photo and description, two sub-sections and footer"
+      "description":"<b>Issue:</b>December, 2016 <br><b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "themeGroup": "Art & Home"
    },
    {
       "id":"028",
       "privateGroup":"sir",
       "img":"../includes/images/themes/028.jpg",
       "title":"Art & Home",
-      "description":"<b>Issue:</b>November, 2016 <br><b>Section:</b> header, main section with photo and description, two sub-sections and footer"
-   },
-   {
-      "id":"027",
-      "privateGroup":"sir",
-      "img":"../includes/images/themes/027.jpg",
-      "title":"Sotheby’s International Realty Now on Apple TV",
-      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer"
+      "description":"<b>Issue:</b>November, 2016 <br><b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "themeGroup": "Art & Home"
    },
    {
       "id":"025",
       "privateGroup":"sir",
       "img":"../includes/images/themes/025.jpg",
       "title":"Art & Home",
-      "description":"<b>Issue:</b> October, 2016 <br><b>Section:</b> header, main section with photo and description, two sub-sections and footer"
+      "description":"<b>Issue:</b> October, 2016 <br><b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "themeGroup": "Art & Home"      
    },
    {
       "id":"024",
       "privateGroup":"sir",
       "img":"../includes/images/themes/024.jpg",
       "title":"Art & Home",
-      "description":"<b>Issue:</b> September, 2016 <br><b>Section:</b> header, main section with photo and description, two sub-sections and footer"
+      "description":"<b>Issue:</b> September, 2016 <br><b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "themeGroup": "Art & Home"   
    },
    {
       "id":"022",
       "privateGroup":"sir",
       "img":"../includes/images/themes/022.jpg",
       "title":"Art & Home",
-      "description":"<b>Issue:</b> Summer, 2016 <br><b>Section:</b> header, main section with photo and description, two sub-sections and footer"
+      "description":"<b>Issue:</b> Summer, 2016 <br><b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "themeGroup": "Art & Home"   
    },
+   {
+      "id":"005",
+      "privateGroup":"sir",
+      "img":"../includes/images/themes/005.jpg",
+      "title":"Art & Home",
+      "description":"<b>Issue:</b> May, 2016 <br><b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "themeGroup": "Art & Home"  
+   },
+   {
+      "id":"004",
+      "privateGroup":"sir",
+      "img":"../includes/images/themes/004.jpg",
+      "title":"Art & Home",
+      "description":"<b>Issue:</b> April 2016<br><b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "themeGroup": "Art & Home"  
+   },
+   {
+      "id":"003",
+      "privateGroup":"sir",
+      "img":"../includes/images/themes/003.jpg",
+      "title":"Art & Home",
+      "description":"<b>Issue:</b> February 2016 - March 2016<br><b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "themeGroup": "Art & Home"  
+   },
+   {
+      "id":"002",
+      "privateGroup":"sir",
+      "img":"../includes/images/themes/002.jpg",
+      "title":"Art & Home",
+      "description":"<b>Issue:</b> December 2015 - January 2016<br> <b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "themeGroup": "Art & Home"  
+   },   
+   {
+      "id":"001",
+      "privateGroup":"sir",
+      "img":"../includes/images/themes/001.jpg",
+      "title":"Art & Home",
+      "description":"<b>Issue:</b> November 2015<br><b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "themeGroup": "Art & Home"  
+   },   
+   {
+      "id":"027",
+      "privateGroup":"sir",
+      "img":"../includes/images/themes/027.jpg",
+      "title":"Sotheby’s International Realty Now on Apple TV",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer"
+   },   
    {
      "id": "047",
      "privateID":"533",
      "img": "../includes/images/themes/047.jpg",
      "title": "Yom Kippur",
-     "description": "<b>Section:</b>  header with logo, text and agent details"
+     "description": "<b>Section:</b>  header with logo, text and agent details",
+     "themeGroup": "Seasonal Happenings"        
    },   
    {
       "id":"029",
@@ -164,7 +217,8 @@
       "img":"../includes/images/themes/029.jpg",
       "title":"Thanksgiving",
       "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-      "font":"Georgia, serif"
+      "font":"Georgia, serif",
+      "themeGroup": "Seasonal Happenings"
    },   
    {
       "id":"034",
@@ -172,7 +226,8 @@
       "img":"../includes/images/themes/034.jpg",
       "title":"Merry Christmas",
       "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-      "font":"Georgia, serif"
+      "font":"Georgia, serif",
+      "themeGroup": "Seasonal Happenings"
    },   
    {
      "id": "033",
@@ -180,7 +235,7 @@
      "img": "../includes/images/themes/033.jpg",
      "title": "Open House - Sushi",
      "description": "<b>Section:</b> header with logo, text and agent details",
-     "lead": true
+     "themeGroup": "Open House"
    },   
    {
       "id":"032",
@@ -188,7 +243,8 @@
       "img":"../includes/images/themes/032.jpg",
       "title":"Open House - Brunch",
       "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-      "font":"Georgia, serif"
+      "font":"Georgia, serif",
+      "themeGroup": "Open House"
    },
    {
       "id":"035",
@@ -196,14 +252,8 @@
       "img":"../includes/images/themes/035.jpg",
       "title":"Open House - General",
       "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-      "font":"Georgia, serif"
-   },
-   {
-      "id":"006",
-      "privateID":"510",
-      "img":"../includes/images/themes/006.jpg",
-      "title":"New Agent Announcement",
-      "description":"<b>Section:</b> header, agent photo, agent details and footer"
+      "font":"Georgia, serif",
+      "themeGroup": "Open House"
    },
    {
       "id":"007",
@@ -211,7 +261,8 @@
       "img":"../includes/images/themes/007.jpg",
       "title":"Warburg Newsletter #A",
       "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-      "font":"Georgia, serif"
+      "font":"Georgia, serif",
+      "themeGroup": "Newsletter"
    },
    {
       "id":"008",
@@ -219,7 +270,8 @@
       "img":"../includes/images/themes/008.jpg",
       "title":"Warburg Newsletter #B",
       "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-      "font":"&#39;Segoe UI&#39;, sans-serif"
+      "font":"Georgia, serif",
+      "themeGroup": "Newsletter"
    },
    {
       "id":"009",
@@ -227,15 +279,17 @@
       "img":"../includes/images/themes/009.jpg",
       "title":"Warburg Newsletter #C",
       "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-      "font":"Georgia, serif"
+      "font":"Georgia, serif",
+      "themeGroup": "Newsletter"
    },
    {
       "id":"011",
       "privateID":"533",
-      "img":"../includes/images/themes/008.jpg",
+      "img":"../includes/images/themes/011.jpg",
       "title":"Warburg Newsletter #D",
       "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-      "font":"Georgia, serif"
+      "font":"Georgia, serif",
+      "themeGroup": "Newsletter"
    },   
    {
       "id":"010",
@@ -243,14 +297,8 @@
       "img":"../includes/images/themes/010.jpg",
       "title":"Warburg Agent Announcement",
       "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-      "font":"Georgia, serif"
-   },
-   {
-      "id":"012",
-      "privateID":"514",
-      "img":"../includes/images/themes/012.jpg",
-      "title":"Sunshine Kids",
-      "description":"<b>Description:</b>Sunshine Kids Campaign Template<b>Section:</b> header, main section with photo and description, two sub-sections and footer"
+      "font":"Georgia, serif",
+      "themeGroup": "Newsletter"
    },
    {
       "id":"013",
@@ -258,15 +306,17 @@
       "img":"../includes/images/themes/013.jpg",
       "title":"Fred's Quaterly Report",
       "description":"<b>Description:</b>Fred's Quaterly Report<br><b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-      "font":"Georgia, serif"
-   },
+      "font":"Georgia, serif",
+      "themeGroup": "Quarterly Reports"
+   },   
    {
       "id":"014",
       "privateID":"533",
       "img":"../includes/images/themes/014.jpg",
       "title":"Fred's Blog",
       "description":"<b>Description:</b>Fred's Blog<br><b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-      "font":"Georgia, serif"
+      "font":"Georgia, serif",
+      "themeGroup": "Fred's Weekly Blogs"      
    },
    {
       "id":"015",
@@ -276,64 +326,152 @@
       "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer"
    },
    {
-      "id":"005",
-      "privateGroup":"sir",
-      "img":"../includes/images/themes/005.jpg",
-      "title":"Art & Home",
-      "description":"<b>Issue:</b> May, 2016 <br><b>Section:</b> header, main section with photo and description, two sub-sections and footer"
-   },
-   {
-      "id":"004",
-      "privateGroup":"sir",
-      "img":"../includes/images/themes/004.jpg",
-      "title":"Art & Home",
-      "description":"<b>Issue:</b> April 2016<br><b>Section:</b> header, main section with photo and description, two sub-sections and footer"
-   },
-   {
-      "id":"003",
-      "privateGroup":"sir",
-      "img":"../includes/images/themes/003.jpg",
-      "title":"Art & Home",
-      "description":"<b>Issue:</b> February 2016 - March 2016<br><b>Section:</b> header, main section with photo and description, two sub-sections and footer"
-   },
-   {
-      "id":"002",
-      "privateGroup":"sir",
-      "img":"../includes/images/themes/002.jpg",
-      "title":"Art & Home",
-      "description":"<b>Issue:</b> December 2015 - January 2016<br> <b>Section:</b> header, main section with photo and description, two sub-sections and footer"
-   },
-   {
       "id":"021",
       "privateID":"487",
       "img":"../includes/images/themes/021.jpg",
       "title":"Redefining Urban Living",
       "description":"<b>Decription:</b> header with logo, text and agent details",
-      "lead":true
-   },
-   {
-      "id":"001",
-      "privateGroup":"sir",
-      "img":"../includes/images/themes/001.jpg",
-      "title":"Art & Home",
-      "description":"<b>Issue:</b> November 2015<br><b>Section:</b> header, main section with photo and description, two sub-sections and footer"
    },
    {
       "id":"049",
-      "privateGroup":"sir",
       "privateID":"452",
       "img":"../includes/images/themes/049.jpg",
       "title":"Letterhead with Text and Picture",
       "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-      "font":"Georgia, serif"
+      "lead":true
    },
    {
       "id":"050",
-      "privateGroup":"sir",
       "privateID":"452",
       "img":"../includes/images/themes/050.jpg",
       "title":"Letterhead with Text",
       "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-      "font":"Georgia, serif"
+      "lead":true
+   },      
+   {
+      "id":"060",
+      "img":"../includes/images/themes/060.jpg",
+      "title":"Martin Luther King Jr Day",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "themeGroup": "Xcelerate Library"
+   },   
+   {
+      "id":"054",
+      "img":"../includes/images/themes/054.jpg",
+      "title":"Black History Month",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "themeGroup": "Xcelerate Library"
+   },   
+   {
+      "id":"057",
+      "img":"../includes/images/themes/057.jpg",
+      "title":"Ground Hog Day",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "themeGroup": "Xcelerate Library"
+   },   
+   {
+      "id":"066",
+      "img":"../includes/images/themes/066.jpg",
+      "title":"Valentines Day",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "themeGroup": "Xcelerate Library"
+   },
+   {
+      "id":"059",
+      "img":"../includes/images/themes/059.jpg",
+      "title":"Mardi Gras",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "themeGroup": "Xcelerate Library"
+   },   
+   {
+      "id":"058",
+      "img":"../includes/images/themes/058.jpg",
+      "title":"Leap Day",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "themeGroup": "Xcelerate Library"
+   },   
+   {
+      "id":"067",
+      "img":"../includes/images/themes/067.jpg",
+      "title":"Womens History Month #A",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "themeGroup": "Xcelerate Library"
+   },   
+   {
+      "id":"068",
+      "img":"../includes/images/themes/068.jpg",
+      "title":"Womens History Month #B",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "themeGroup": "Xcelerate Library"
+   },
+   {
+      "id":"065",
+      "img":"../includes/images/themes/065.jpg",
+      "title":"St. Patricks Day",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "themeGroup": "Xcelerate Library"
+   },   
+   {
+      "id":"053",
+      "img":"../includes/images/themes/053.jpg",
+      "title":"April Fools Day",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "themeGroup": "Xcelerate Library"
+   },   
+   {
+      "id":"055",
+      "img":"../includes/images/themes/055.jpg",
+      "title":"Easter Day",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "themeGroup": "Xcelerate Library"
+   },   
+   {
+      "id":"056",
+      "img":"../includes/images/themes/056.jpg",
+      "title":"Fathers Day",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "themeGroup": "Xcelerate Library"
+   },   
+   {
+      "id":"061",
+      "img":"../includes/images/themes/061.jpg",
+      "title":"Mothers Day #A",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "themeGroup": "Xcelerate Library"
+   },   
+   {
+      "id":"062",
+      "img":"../includes/images/themes/062.jpg",
+      "title":"Mothers Day #B",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "themeGroup": "Xcelerate Library"
+   },
+   {
+      "id":"063",
+      "img":"../includes/images/themes/063.jpg",
+      "title":"Mothers Day #C",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "themeGroup": "Xcelerate Library"
+   },
+   {
+      "id":"064",
+      "img":"../includes/images/themes/064.jpg",
+      "title":"Mothers Day #D",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "themeGroup": "Xcelerate Library"
+   },
+   {
+      "id":"006",
+      "privateID":"510",
+      "img":"../includes/images/themes/006.jpg",
+      "title":"New Agent Announcement",
+      "description":"<b>Section:</b> header, agent photo, agent details and footer",
+   },   
+   {
+      "id":"012",
+      "privateID":"493",
+      "img":"../includes/images/themes/012.jpg",
+      "title":"Sunshine Kids",
+      "description":"<b>Description:</b>Sunshine Kids Campaign Template<b>Section:</b> header, main section with photo and description, two sub-sections and footer"
    }
 ]

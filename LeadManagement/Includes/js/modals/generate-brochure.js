@@ -593,6 +593,9 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
                     var documentType = me.StepOne.selectedDocumentType;
                     if (Math.floor(me.template.version) == 2) { 
                         switch (element) {
+                            case "cover": 
+                                me.template.changeCoverLayout(layout, me, false);
+                            break;
                             case "header": 
                                 me.template.changeHeaderLayout(layout, me, false, action);
                             break;

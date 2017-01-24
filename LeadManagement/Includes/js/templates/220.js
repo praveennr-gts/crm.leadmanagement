@@ -23,7 +23,13 @@ var template = {
               "name": "logo left"
           }]
       },
-      "image": false,
+      "image": {
+        "active":false,
+        "layouts":[
+          {"id":0, "active":true , "name":"2 images"},
+          {"id":1, "active":false, "name":"4 images"}
+        ]
+      },
       "text": false,
       "agent": {
           "active": false,
@@ -176,12 +182,49 @@ var template = {
           'Agent2': A2
       };
 
-
       var section = me.modal.find(".js-agent:visible");
       // var options = me.template.agentOptions(me, me.currentTemplateParams.Agent1, false, false); 
       var options = me.template.agentOptions(me, A1, A2, true);
 
       me.renderSection(section, "#agentlayout2", options, "agent");
+
+      me.template.changeImageLayout("0",me.template.documentType,me);
+  },
+  changeImageLayout : function (layout, documentType, me) {
+    var section = me.modal.find(".js-images:visible");
+
+    me.storeImages();
+    me.storeSectionToKeep();
+    switch (layout) { 
+        case "0":
+            //          H  , W   , h  , w 
+            var size = [180, 323, 280, 372]; 
+            var images = me.renderImage(size);
+            var options = {
+              small: { 'images': [{height: size[0], width: size[1], url: images[1], urlO: me.cachedImages[1],padding:'0px 2px 0px 0px'},
+                                {height: size[0], width: size[1], url: images[2], urlO: me.cachedImages[2],padding:'0px 0px 0px 2px'}] 
+                      }
+            };
+
+           console.log("layout 0"+ JSON.stringify(options));
+           me.renderSection(section, "#imagelayout1", options, "image");
+        break;
+        case "1":
+            var size = [180, 323, 280, 560]; 
+            var images = me.renderImage(size);
+            var options = {
+              top: { 'images': [{height: size[0], width: size[1], url: images[1], urlO: me.cachedImages[1],padding:'0px 2px 2px 0px'},
+                                {height: size[0], width: size[1], url: images[2], urlO: me.cachedImages[2],padding:'0px 0px 2px 2px'}] 
+                      },
+              bottom: { 'images': [{height: size[0], width: size[1], url: images[3], urlO: me.cachedImages[3],padding:'2px 2px 0px 0px'},
+                                {height: size[0], width: size[1], url: images[4], urlO: me.cachedImages[4],padding:'2px 0px 0px 2px'}] 
+                      },
+            };
+
+            console.log("layout 1");
+            me.renderSection(section, "#imagelayout2", options, "image");
+        break;
+    }
   },
   changeAgentLayout: function(layout, documentType, me, add, action) { //selectedAgentData comes from the 'modal' used to edit agent data
       var section = (add == true) ? true : me.modal.find(".js-agent:visible");
@@ -411,28 +454,8 @@ var template = {
                                '</table>'+
                             '</td>'+
                          '</tr>'+
-                         '<tr>'+
-                            '<td>'+
-                               '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="background:#ffffff;">'+
-                                  '<tr>'+
-                                    '<td height="180" width="50%" style="padding-right:2px">'+
-                                      '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
-                                        '<tr>'+
-                                          '<td align="center" class="js-drop-zone js-small-image" height="180" width="323" style="background:#DDD;font-size:13px;color:#ffffff;display:block">Drop image here</td>'+
-                                        '</tr>'+
-                                      '</table>'+
-                                      '</td>'+                                
-                                    '<td height="180" width="50%" style="padding-left:2px">'+
-                                      '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
-                                        '<tr>'+
-                                          '<td align="center" class="js-drop-zone js-small-image" height="180" width="323" style="background:#DDD;font-size:13px;color:#ffffff;display:block">Drop image here</td>'+
-                                        '</tr>'+
-                                      '</table>'+
-                                      '</td>'+
-                                  '</tr>'+
-                               '</table>'+
-                            '</td>'+
-                         '</tr>'+
+                         '<tr class="js-images">'+
+                        '</tr>'+
                           '<tr>'+
                             '<td style="padding:2px 0px">'+
                                 '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+                          
@@ -463,7 +486,7 @@ var template = {
                           '</tr>'+                          
                           '<tr>'+
                             '<td align="center" style="font-size: 9px;color: #ffffff; padding:10px 4px 10px 4px;word-break: break-word;">'+
-                              '<br/><div>Each Office is independently Owned and Operated.the above information was gathered from sources deemed releable but is not guaranted by LIST Sotheby&#39;s International Realty ot its agents. All square footage is approximate and may not match tax office records.</div>'+
+                              '<br/><div>Each Office is independently Owned and Operated. The above information was gathered from sources deemed reliable but is not guaranteed by LIST Sotheby&#39;s International Realty or its agents. All square footage is approximate and may not match tax office records.</div>'+
                            '</td>'+
                           '</tr>'+
                         '</table>'+

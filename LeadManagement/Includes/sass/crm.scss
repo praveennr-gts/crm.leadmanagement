@@ -2511,6 +2511,26 @@ $brochure-width: 1200px;
                 }                
             }
         }
+        &[website-id="479"]{
+            .newsletter-type {
+                display:inline-block;
+                &[id="200"] {
+                    display: none;
+                }
+                &[id="201"] {
+                    display: none;
+                }
+                &[id="202"] {
+                    display: none;
+                }
+                &[id="203"] {
+                    display: none;
+                } 
+                &[id="205"] {
+                    display: none;
+                }                
+            }
+        }
         &[website-id="514"]{
             .flyer-type {
                 display:none;
@@ -2729,13 +2749,14 @@ $brochure-width: 1200px;
         }
     }
 
-    .option-header { background-position: 0      0; }
-    .option-images { background-position: -32px  0; }
-    .option-text   { background-position: -64px  0; }
-    .option-footer { background-position: -96px  0; }
-    .option-agent  { background-position: -128px 0; }  
-    .option-theme  { background-position: -160px 0; }  
-    .option-page   { background-position: -192px 0; }
+    .option-cover  { background-position: 0      0; }
+    .option-header { background-position: -32px  0; }
+    .option-images { background-position: -64px  0; }
+    .option-text   { background-position: -96px  0; }
+    .option-footer { background-position: -128px 0; }
+    .option-agent  { background-position: -160px 0; }  
+    .option-theme  { background-position: -192px 0; }  
+    .option-page   { background-position: -224px 0; }
 
 .step-two__center { 
     .rotate {

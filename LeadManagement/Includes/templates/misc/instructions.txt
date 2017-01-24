@@ -16,7 +16,7 @@
         <table class="table table-normal">
             <tbody>
                 <tr>
-                    <td width="15%">Acitively Shown</td>
+                    <td width="15%">Actively Shown</td>
                     <td width="35%">{{#IfActive}}{{IfActive}}{{/IfActive}}{{^IfActive}}&nbsp;{{/IfActive}}</td>
                     <td width="15%">Vacant</td>
                     <td width="35%">{{#IfVacant}}{{IfVacant}}{{/IfVacant}}{{^IfVacant}}&nbsp;{{/IfVacant}}</td>

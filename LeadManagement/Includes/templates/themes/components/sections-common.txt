@@ -719,12 +719,12 @@
 
             <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center">
                 <tr>
-                    <td valign="top" style="text-align: center; background-color: #FFF;">
+                    <td valign="top" style="text-align: center; background-color: #FFF; font-family: {{{font}}};">
                         <div style="color:black; position: relative;  width: 100%;">
 
                              <img src="{{url}}" height="{{imgHeight}}" width="{{imgWidth}}"/>
                               
-                              <h2 style="color:{{color}}; font-size:{{fontSize}}; position: absolute; top: {{top}}; left: {{left}}; width: 100%;">{{text}}</h2>
+                              <h2 style="color:{{color}}; font-size:{{fontSize}}; font-family: {{{font}}}; position: absolute; top: {{top}}; left: {{left}}; width: 100%;">{{text}}</h2>
 
                         </div>
                     </td>

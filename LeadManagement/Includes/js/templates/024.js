@@ -61,7 +61,13 @@ var template = {
     "text":   'content3',
     "image":  'content4',
     "textonepagetwo": 'content5',
-    "texttwopagetwo": 'content6'
+    "texttwopagetwo": 'content6',
+    "textonepageone":'content7',
+    "texttwopageone":'content8',
+    "textonepagefour":'content9',
+    "textonepagesix":'content10',
+    "texttwopagesix":'content11',
+    "textthreepagesix":'content12'
   },
   //-------------render--------------
   render : function (me) {
@@ -91,6 +97,36 @@ var template = {
       'id': 1,
       'text': me.textRemoveHTMLTags(me.listingData.CommentsLong, "property-description"),
       'type': "property-description"
+     },{
+      'id': 2,
+      'height':'35px',
+      'text': "Optional text here. Please update or delete.<br/><br/>  ",
+      'type': "property-description"
+     },{
+      'id': 3,
+      'height':'35px',
+      'text': "Optional text here. Please update or delete.<br/><br/>  ",
+      'type': "property-description"
+     },{
+      'id': 4,
+      'height':'35px',
+      'text': "Optional text here. Please update or delete.<br/><br/>  ",
+      'type': "property-description"
+     },{
+      'id': 5,
+      'height':'35px',
+      'text': "Optional text here. Please update or delete.<br/><br/>  ",
+      'type': "property-description"
+     },{
+      'id': 6,
+      'height':'35px',
+      'text': "Optional text here. Please update or delete.<br/><br/>  ",
+      'type': "property-description"
+     },{
+      'id': 7,
+      'height':'35px',
+      'text': "Optional text here. Please update or delete.<br/><br/>  ",
+      'type': "property-description"
      }];
 
     //load each section
@@ -100,7 +136,51 @@ var template = {
     me.template.changeImageLayout("0", me, true);
     me.template.textOnePageTwo(me);
     me.template.textTwoPageTwo(me);
+
+    me.template.textOnePageOne(me);
+    me.template.textTwoPageOne(me);
+    me.template.textOnePageFour(me);
+    me.template.textOnePageSix(me);
+    me.template.textTwoPageSix(me);
+    me.template.textThreePageSix(me);
   },
+  textOnePageOne : function(me){
+    var options = {
+      "text1": me.textEditorCollection[2]
+    };
+    me.renderSection(true, null, options, "textonepageone");
+  },
+  textTwoPageOne : function(me){
+    var options = {
+      "text1": me.textEditorCollection[3]
+    };
+    me.renderSection(true, null, options, "texttwopageone");
+  },
+  textOnePageFour : function(me){
+    var options = {
+      "text1": me.textEditorCollection[4]
+    };
+    me.renderSection(true, null, options, "textonepagefour");
+  },
+  textOnePageSix : function(me){
+    var options = {
+      "text1": me.textEditorCollection[5]
+    };
+    me.renderSection(true, null, options, "textonepagesix");
+  },
+  textTwoPageSix : function(me){
+    var options = {
+      "text1": me.textEditorCollection[6]
+    };
+    me.renderSection(true, null, options, "texttwopagesix");
+  },
+  textThreePageSix : function(me){
+    var options = {
+      "text1": me.textEditorCollection[7]
+    };
+    me.renderSection(true, null, options, "textthreepagesix");
+  },
+  
   //-------------sections--------------
   changeHeaderLayout : function(layout, me, add){
     layout = parseInt(layout);

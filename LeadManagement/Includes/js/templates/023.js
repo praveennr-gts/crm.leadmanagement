@@ -20,17 +20,41 @@ var template = {
   "fonts": [{name: 'FreigTexProBook', file: 'FreigTexProBook.otf'},
             {name: 'FreigSanMedSC',   file: 'FreigSanMedSC.otf'}],
   "menu": {
-      "header":{
+    "cover":{
         "active":true,
+        "availableOnPage": 2,
         "layouts":[
-          {"id":0, "active":true , "name":"gray logo"},
-          {"id":1, "active":false, "name":"white logo"}
+             {"id":0, "active":true , "name":"Cream Header"},
+             {"id":1, "active":false, "name":"White Header"},
+             {"id":2, "active":false, "name":"Grey Header"},
+             {"id":3, "active":false, "name":"Full Bleed"}
         ]
+       },
+      "header":{
+        "active":false,
+        "availableOnPage": 2,
+        "layout":{
+          "options":[
+          {"id":0, "active":true , "name":"Gray Logo"},
+          {"id":1, "active":false, "name":"White Logo"},
+          {"id":2, "active":false, "name":"Red Logo"}
+        ]
+       }
       },
-      "image":false,
+      "image":{
+         "active":false,
+         "availableOnPage": 4,
+          "layouts":[
+             {"id":0, "active":true , "name":"3 Horizontal Images"},
+             {"id":1, "active":false, "name":"2 Horizontal + 2 Square Images"},
+             {"id":2, "active":false, "name":"2 Square + 1 Horizontal + 2 Square"},
+             {"id":3, "active":false, "name":"1 Horizontal + 3 Square Images + 1 Square Text"}
+          ]
+      },
       "text":false,
       "agent": {
         "active":false,
+        "availableOnPage": 1,
         "layout":{
           "options":[
             {"id":0, "active":true , "name":"one agent"},
@@ -41,7 +65,7 @@ var template = {
         "content":{
           "options":[
              {"id":0, "active":true , "name":"Headshot"},
-            {"id":1, "active":false, "name":"Text-Only"}
+             {"id":1, "active":false, "name":"Text-Only"}
           ]
         },
         "source":{
@@ -57,15 +81,12 @@ var template = {
   },
   "config": { //each section is inserted inside the base html at a specific position, in this case 'content'
     "header": 'content1',
+    "cover": 'content1',
     "agent":  'content2',
     "text":   'content3',
-    "image":  'content4',
+    "textpageoneone":  'content6',
     "textonepagetwo": 'content5',
-    "texttwopagetwo": 'content6',
-    "textonepagethree": 'content7',
-    "textonepagefour": 'content8',
-    "texttwopagefour": 'content9',
-    "textthreepagefour": 'content10'
+    "textonepagethree": 'content7'
   },
   //-------------render--------------
   render : function (me) {
@@ -125,45 +146,261 @@ var template = {
       'height':'35px',
       'width':914,
       'text': me.buildString([me.listingData.Neighborhood, me.listingData.AddrCity, me.listingData.AddrStateAbbr]),
-      'type': "single-row"
+      'type': "single-row",
+      'color':"#FFF"
      },{
       'id': 8,
       'height':'35px',
       'width':914,
       'text':  me.listingData.Address,
-      'type': "single-row"
+      'type': "single-row",
+      'color':"#FFF"
+     },{
+      'id': 9,
+      'height':'35px',
+      'text': "Optional text here. Please update or delete.<br/><br/>  ",
+      'type': "property-description"
+     },{
+      'id': 10,
+      'height':'35px',
+      'text': "Optional text here. Please update or delete.<br/><br/>  ",
+      'type': "property-description"
+     },{
+      'id': 11,
+      'height':'35px',
+      'text': "Optional text here. Please update or delete.<br/><br/>  ",
+      'type': "property-description"
+     },{
+      'id': 12,
+      'height':'35px',
+      'text': "Optional text here. Please update or delete.<br/><br/>  ",
+      'type': "property-description"
+     },{
+      'id': 13,
+      'height':'35px',
+      'text': "Optional text here. Please update or delete.<br/><br/>  ",
+      'type': "property-description"
+     },{
+      'id': 14,
+      'height':'35px',
+      'text': "Optional text here. Please update or delete.<br/><br/>  ",
+      'type': "property-description"
+     },{
+      'id': 15,
+      'height':'35px',
+      'text': "Optional text here. Please update or delete.<br/><br/>  ",
+      'type': "property-description"
+     },{
+      'id': 16,
+      'height':'35px',
+      'text': "Optional text here. Please update or delete.<br/><br/>  ",
+      'type': "property-description"
+     },{
+      'id': 17,
+      'height':'35px',
+      'text': "Optional text here. Please update or delete.<br/><br/>  ",
+      'type': "property-description"
+     },{
+      'id': 18,
+      'height':'35px',
+      'text': "Optional text here. Please update or delete.<br/><br/>  ",
+      'type': "property-description"
+     },{
+      'id': 19,
+      'height':'35px',
+      'text': "Optional text here. Please update or delete.<br/><br/>  ",
+      'type': "property-description"
+     },{
+      'id': 20,
+      'height':'35px',
+      'text': "Optional text here. Please update or delete.<br/><br/>  ",
+      'type': "property-description"
+     },{
+      'id': 21,
+      'height':'35px',
+      'text': "Optional text here. Please update or delete.<br/><br/>  ",
+      'type': "property-description"
      }]; 
     //load each section
-    me.template.changeHeaderLayout("0", me, true); 
+    me.template.changeCoverLayout("0", me, true); 
     me.template.changeAgentLayout("0", me, true, "layout"); 
     me.template.changeTextLayout("0", me, true);
     me.template.changeImageLayout("0", me, true);
     me.template.textOnePageTwo(me);
-    me.template.textTwoPageTwo(me);
     me.template.textOnePageThree(me);
-    me.template.textOnePageFour(me);
-    me.template.textTwoPageFour(me);
-    me.template.textThreePageFour(me);
   },
-  //-------------sections--------------
-  changeHeaderLayout : function(layout, me, add){
-    layout = parseInt(layout);
-    var section = (add == true) ? true : me.modal.find(".js-header:visible"),
+
+  changeImageLayout : function(layout, me, add) {
+    var section = (add == true) ? true : me.modal.find(".js-one:visible");
         p = me.currentTemplateParams;
-    // console.log(layout,add);
-    //for this type of layout we don't have any options available so we only need to load the default content
+
+        switch (layout) {
+         case "0":
+            var options = {
+              "text0": me.textEditorCollection[4],
+              "text1": me.textEditorCollection[5],
+              "text2": me.textEditorCollection[6]
+            }; 
+          me.renderSection(section, "#textpageoneonelayout1", options, "textpageoneone");
+          break;
+          case "1":
+            var options = {
+              "text0": me.textEditorCollection[9],
+              "text1": me.textEditorCollection[10],
+              "text2": me.textEditorCollection[11],
+              "text3": me.textEditorCollection[12]
+            }; 
+          me.renderSection(section, "#textpageonetwolayout1", options, "textpageoneone");
+          break;
+          case "2":
+            var options = {
+              "text0": me.textEditorCollection[13],
+              "text1": me.textEditorCollection[14],
+              "text2": me.textEditorCollection[15],
+              "text3": me.textEditorCollection[16],
+              "text4": me.textEditorCollection[17]
+            }; 
+          me.renderSection(section, "#textpageonethreelayout1", options, "imagepagefour");
+          break;
+          case "3":
+            var options = {
+              "text0": me.textEditorCollection[18],
+              "text1": me.textEditorCollection[19],
+              "text2": me.textEditorCollection[20],
+              "text3": me.textEditorCollection[21],
+              "text4": me.textEditorCollection[1]
+            }; 
+          me.renderSection(section, "#textpageonefourlayout1", options, "textpageoneone");
+          break;
+       }   
+  },
+
+  modifier :function(me, action, layout, attribute, state){
+     me.modal.find('.js-activate-suboption[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)
+   },
+
+  changeCoverLayout : function(layout, me, add){
+    var section = (add == true) ? true : me.modal.find(".js-cover:visible"),
+        p = me.currentTemplateParams;
+
+    me.storeImages();
     switch (layout) {
-      case 0:
+      case "0":
+        var size = [1140, 635]; 
+        var images = me.renderImage(size);
         var options = {
-           logo: "https://xcelerate-us.s3.amazonaws.com/logos/custom/warburg/warburg-logo-gray.png",
-           color: "#FFFFFF"
+          text1: me.textEditorCollection[7],
+          text2: me.textEditorCollection[8],
+          logo : "https://xcelerate-us.s3.amazonaws.com/logos/custom/warburg/warburg-logo-gray.png",
+          pos :"absolute",
+          bgcol: "#796F6E",
+          headerbg : "#FCFBF0",
+          IMAGE: { height : size[0]}
+        };
+
+        me.template.modifier(me, 'layout',  0, 'active', true );
+        me.template.modifier(me, 'layout',  1, 'active', false );
+        me.template.modifier(me, 'layout',  2, 'active', false );
+
+        //, url: images[0], urlO: me.cachedImages[0] 
+
+        me.textEditorCollection[7].color = "#FFF";
+        me.textEditorCollection[8].color = "#FFF";
+
+        me.renderSection(section, "#coverlayout1", options, "cover");
+      break;
+      case "1":
+        var size = [930, 635]; 
+        var images = me.renderImage(size);
+        var options = {
+           text1: me.textEditorCollection[7],
+           text2: me.textEditorCollection[8],
+           logo : "https://xcelerate-us.s3.amazonaws.com/logos/custom/warburg/warburg-logo-gray.png",
+           pos :"static",
+           bgcol: "#FFF",
+           headerbg : "#FFF",
+           IMAGE: { height : size[0]}
+        };
+
+        me.template.modifier(me, 'layout',  0, 'active', true );
+        me.template.modifier(me, 'layout',  1, 'active', false );
+        me.template.modifier(me, 'layout',  2, 'active', false );
+
+        //, url: images[0], urlO: me.cachedImages[0] 
+
+        me.textEditorCollection[7].color = "#796F6E";
+        me.textEditorCollection[8].color = "#796F6E";
+
+        me.renderSection(section, "#coverlayout1", options, "cover");        
+      break;
+      case "2":
+        var size = [1140, 635]; 
+        var images = me.renderImage(size);
+        var options = {
+           text1: me.textEditorCollection[7],
+           text2: me.textEditorCollection[8],
+           logo : "https://xcelerate-us.s3.amazonaws.com/logos/custom/warburg/warburg-logo-white.png",
+           pos :"absolute",
+           bgcol: "#796F6E",
+           headerbg : "#796F6E",
+           IMAGE: { height : size[0]}
+        };
+
+        me.template.modifier(me, 'layout',  0, 'active', false );
+        me.template.modifier(me, 'layout',  1, 'active', true );
+        me.template.modifier(me, 'layout',  2, 'active', false );
+
+        //, url: images[0], urlO: me.cachedImages[0] 
+
+        me.textEditorCollection[7].color = "#FFF";
+        me.textEditorCollection[8].color = "#FFF";
+
+        me.renderSection(section, "#coverlayout1", options, "cover");        
+      break;
+      case "3":
+        var size = [1450, 635]; 
+        var images = me.renderImage(size);
+        var options = {
+           text1: me.textEditorCollection[7],
+           text2: me.textEditorCollection[8],
+           logo : "https://xcelerate-us.s3.amazonaws.com/logos/custom/warburg/warburg-logo-white.png",
+           pos :"absolute",
+           bgcol: "#796F6E",
+           IMAGE: { height : size[0]}
+        };
+
+        me.template.modifier(me, 'layout',  0, 'active', false );
+        me.template.modifier(me, 'layout',  1, 'active', true );
+        me.template.modifier(me, 'layout',  2, 'active', false );
+
+        //, url: images[0], urlO: me.cachedImages[0] 
+
+        me.textEditorCollection[7].color = "#FFF";
+        me.textEditorCollection[8].color = "#FFF";
+
+        me.renderSection(section, "#coverlayout1", options, "cover");        
+      break;
+    }
+  },
+  changeHeaderLayout : function(layout, me, add){
+    var section = (add == true) ? true : me.modal.find(".js-header:visible");
+
+    switch (layout) {
+      case "0":
+        var options = {
+           "header": {"logo": "https://xcelerate-us.s3.amazonaws.com/logos/custom/warburg/warburg-logo-gray.png"}
+        };
+         me.renderSection(section, "#headerlayout1", options, "header");
+      break;
+      case "1":
+        var options = {
+           "header": {"logo": "https://xcelerate-us.s3.amazonaws.com/logos/custom/warburg/warburg-logo-white.png"}
         };
         me.renderSection(section, "#headerlayout1", options, "header");
       break;
-      case 1:
+      case "2":
         var options = {
-           logo: "https://xcelerate-us.s3.amazonaws.com/logos/custom/warburg/warburg-logo-white.png",
-           color: "#796F6E"
+           "header": {"logo": "https://xcelerate-us.s3.amazonaws.com/logos/custom/warburg/warburg-logo-red.png"}
         };
         me.renderSection(section, "#headerlayout1", options, "header");
       break;
@@ -218,45 +455,11 @@ var template = {
     };
     me.renderSection(true, null, options, "textonepagetwo");
   },
-  textTwoPageTwo : function(me){ 
-    var options = {
-      "text2": me.textEditorCollection[1]
-    }; 
-    me.renderSection(true, null, options, "texttwopagetwo");
-  },
   textOnePageThree : function(me){
     var options = {
       "text1": me.textEditorCollection[3]
     };
     me.renderSection(true, null, options, "textonepagethree");
-  },
-  textOnePageFour : function(me){
-    var options = {
-      "text1": me.textEditorCollection[4]
-    };
-    me.renderSection(true, null, options, "textonepagefour");
-  },
-  textTwoPageFour : function(me){
-    var options = {
-      "text1": me.textEditorCollection[5]
-    };
-    me.renderSection(true, null, options, "texttwopagefour");
-  },
-  textThreePageFour : function(me){
-    var options = {
-      "text1": me.textEditorCollection[6]
-    };
-    me.renderSection(true, null, options, "textthreepagefour");
-  },
-  changeImageLayout : function(layout, me, add) {
-    layout = parseInt(layout);
-    var section = (add == true) ? true : me.modal.find(".js-image:visible");
-        p = me.currentTemplateParams;
-    var options = {
-       text1: me.textEditorCollection[7],
-       text2: me.textEditorCollection[8]
-    };
-    me.renderSection(section, "#imagelayout1", options, "image");
   },
   //-------------helpers--------------
   updateAgentMenu: function(me){
