@@ -223,7 +223,7 @@
                      </a>
                  </li>
                  <li>
-                     <a data-ref="templatemanager/company_themes" data-id="company_themes">
+                     <a data-ref="thememanager/company_themes" data-id="company_themes">
                          Company
                      </a>
                  </li>
@@ -233,7 +233,7 @@
                      </a>
                  </li>
                  <li>
-                     <a data-ref="templatemanager/xcelerate_library" data-id="xcelerate_library">
+                     <a data-ref="thememanager/xcelerate_library" data-id="xcelerate_library">
                          Xcelerate Library
                      </a>
                  </li>
@@ -291,6 +291,16 @@
                 {{/enableServiceProvider}}  
             </ul>
         </li>
+         
+         <li>
+             <span class="glow"></span>
+             <a href="https://www.stage-dotloop.com/my/saml/login/alias/dlSamlAlias?idp=http://crm-management-local.gabriels.net/metadata.xml" target="_blank">
+                 <i class="icon- icon-link icon-2x"></i>
+                 <span><img src="../../includes/images/dotloop_logo_200x56.png" width="82"></img></span>    
+             </a>
+         </li>
+            
+        
         {{#AdminMode}}
         <li class="dark-nav">
             <span class="glow"></span>

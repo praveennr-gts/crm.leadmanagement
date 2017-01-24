@@ -215,7 +215,7 @@
                      </a>
                  </li>
                  <li>
-                     <a data-ref="templatemanager/company_themes" data-id="company_themes">
+                     <a data-ref="thememanager/company_themes" data-id="company_themes">
                          Company
                      </a>
                  </li>
@@ -225,7 +225,7 @@
                      </a>
                  </li>
                  <li>
-                     <a data-ref="templatemanager/xcelerate_library" data-id="xcelerate_library">
+                     <a data-ref="thememanager/xcelerate_library" data-id="xcelerate_library">
                          Xcelerate Library
                      </a>
                  </li>

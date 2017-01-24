@@ -901,6 +901,7 @@
     <Content Include="Includes\js\views\masterview.js" />
     <Content Include="Includes\js\views\signupview.js" />
     <Content Include="Includes\js\views\templatemanagerview.js" />
+    <Content Include="Includes\js\views\thememanagerview.js" />
     <Content Include="Includes\js\views\usermanagerview.js" />
     <Content Include="Includes\js\views\widgetmanagerview.js" />
     <Content Include="Includes\js\views\workflowdetailview.js" />
@@ -1109,6 +1110,7 @@
     <Content Include="Includes\templates\teammanager.txt" />
     <Content Include="Includes\templates\templatedetail.txt" />
     <Content Include="Includes\templates\templatemanager.txt" />
+    <Content Include="Includes\templates\thememanager.txt" />
     <Content Include="Includes\templates\themes\000.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>

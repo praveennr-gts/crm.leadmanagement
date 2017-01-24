@@ -185,7 +185,7 @@
              </a>
              <ul id="Templates" class="collapse">
                  <li>
-                     <a data-ref="templatemanager/company_themes" data-id="company_themes">
+                     <a data-ref="thememanager/company_themes" data-id="company_themes">
                          Warburg Templates
                      </a>
                  </li>

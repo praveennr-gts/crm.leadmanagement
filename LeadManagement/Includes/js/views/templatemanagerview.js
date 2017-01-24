@@ -53,10 +53,7 @@
                         });
                     } 
                     api.setViewCache("tempatesLookup", result);
-                    var data = (api.getViewCache("referer") == "templatemanager/company_themes") ? {
-                        "company": true
-                    } : {
-                        "company": false,
+                    var data ={
                         "showAddButton": (api.getViewCache("idEmailTemplateType")==20) && api.getViewCache("addon").showAddTemplateButton(isAdminMode),
                         "templates": result,
                         "wrapped": function () {
@@ -94,11 +91,7 @@
                         "data": data
                     }));
 
-                    templateStudio.getThemes(api.getViewCache("IdWebsite"), 'company', function(themes){
-                        $(".js-themes-placeholder").replaceWith(Mustache.render($('.js-theme-thumbnail').html(), { "themes": themes }));
-                        api.setViewCache("themes", themes);
-                    });                   
-
+                   
                     if (api.getViewCache("idEmailTemplateType") > 20){
                         $(".js-filter-group").hide();
                         $(".js-filter-move").hide();

@@ -39,7 +39,7 @@
 </div>
 {{/isMobile}}
 
-{{^company}}
+
 <div class="container">
     <div class="row">
         <div id="toolBar" class="col-md-8 action-nav-normal action-nav-line">
@@ -68,31 +68,21 @@
         </div>
     </div>
 </div>
-{{/company}}
+
 
 <div class="container">
 	<div class="row">
 		<div class="col-md-12">
 			<div class="box">
 				<div class="box-header">
-                    {{#company}}
-                        <span class="title">Themes</span>
-                    {{/company}}
-                    {{^company}}
+                    
                         <span class="title">Templates</span>
-                    {{/company}}
+                   
 				</div>
 
 				<div class="box-content">
 					<form class="templates-options">
-                        <div class="table-header clearfix">
-                            {{#company}}
-                            <div class="templates-options__search templates-group">
-                                <label>Search:</label>
-                                <input type="text" class="js-search-themes">
-                            </div>
-                            {{/company}}
-                            {{^company}}
+                        <div class="table-header clearfix">                        
                             <div class="templates-options__search templates-group">
                                 <label>Search:</label>
                                 <input type="text" class="search-temp">
@@ -132,37 +122,11 @@
                                     <ul class="js-templates-move js-remove-groups dropdown-menu"></ul>
                                 </div>
                             </div>
-                            {{/company}}
+                            
                          </div>
 					</form>
 
-                    {{#company}}
-                        <div class="row margin-zero">
-                            <!--themes-->
-                            <div class="theme-thumbnail js-theme col-lg-4 col-md-6 col-sm-6" data-id="000">
-                                <div class="row wrap-theme">
-                                    <div class="col-lg-6">
-                                        <div class="theme-placeholder blank js-theme-image">
-                                            <div>
-                                                <span>blank</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-lg-6">
-                                        <div class="description-wrapper">
-                                            <h5 class="theme-title" data-id="000">Blank</h5>
-                                            <div class="description">Empty theme</div>
-                                        </div>
-                                        <button type="button" class="btn btn-gray js-select-theme" name="Blank" data-id="000">Select</button>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="js-themes-placeholder">
-                                <!-- themes go here - created from templatemanager.txt-->
-                            </div>
-                        </div>
-                    {{/company}}
-                    {{^company}}    
+                       
     					<div id="myTemplates" class="row templates-grouping">
     						<div class="col-md-12">
     						{{#templates}}
@@ -205,7 +169,7 @@
     						</div>
                             <div class="js-no-result no-results">No matching records found</div>
     					</div>
-                    {{/company}}
+                   
 				</div>
 			</div>
 		</div>
@@ -252,23 +216,4 @@
 </script>
 <%={{ }}=%>
 
-{{=<% %>=}}
-<script type="text/mustache-template" class="js-theme-thumbnail">
-    {{#themes}}
-        <div class="theme-thumbnail js-theme col-lg-4 col-md-6 col-sm-6" data-id="{{id}}">
-            <div class="row wrap-theme">
-                <div class="col-lg-6">
-                    <div class="theme-placeholder js-theme-image" style="background-image: url({{img}});"></div>
-                </div>
-                <div class="col-lg-6">
-                    <div class="description-wrapper">
-                        <h5 data-id="{{id}}">{{title}}</h5>
-                        <div class="description">{{{description}}}</div>
-                    </div>
-                    <button class="btn btn-gray js-select-theme" type="button" name="{{title}}" data-id="{{id}}" template-type="{{type}}">Select</button>
-                </div>
-            </div>
-        </div>
-    {{/themes}}
-</script>
-<%={{ }}=%>
+

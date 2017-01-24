@@ -47,7 +47,10 @@ var templateStudio = {
 	        		break;
 	        		case 'company':
 	        			(object.privateGroup == type && (object.privateID == IdWebsite || object.privateID == void 0) && object.unavailable != IdWebsite && object.templateManager != false) && themes.push(object) 
-	        		break;
+	        			break;
+	        	    case 'xcelerate':
+	        	        (object.themeGroup == "Xcelerate Library") && themes.push(object)
+	        	        break;
 	        		case 'general':
 	        			//sir
 		        		if (type == "sir" && object.unavailable != IdWebsite){
@@ -75,7 +78,8 @@ var templateStudio = {
 	             object.unavailable != IdWebsite && object.templateManager != false) && themes.push(object);*/
 	        });
 	        callback(themes);
-	    }).fail(function () { 
+	    }).fail(function (jqXHR, textStatus, errorThrown) {
+	        //console.log(errorThrown);
 	        Growl.error({ title: 'Error', text: 'Failed to load themes' });
 	    });
 	},
