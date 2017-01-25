@@ -1840,7 +1840,7 @@ define(['config'], function (config) {
         $.ajax({
             type: "GET",            
             //url: "https://bz17qgr269.execute-api.us-west-2.amazonaws.com/Production/rssfeed??url=" + encodeURIComponent(url),
-            url: "http://localhost:9411/rssfeed?url=" + encodeURIComponent(url),
+            url: "https://fileservice.crm.gabriels.net/rssfeed?url=" + encodeURIComponent(url),
             dataType: 'json',
             error: function (err) {
                 console.log('api.getRssFeed: Unable to load feed, Incorrect path or invalid feed');
