@@ -935,16 +935,41 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                         //console.log(categoryGroups);
 
                         var tooltipLookup = {};
+                        var temp = categoryGroups.filter(function (ele) {
+                            return ele.subtotal != 0;
+                        });
+                        //make sure we sort category groups...
+
+                        if (temp.length == 0) {
+                            categoryGroups.length = Math.min(6, categoryGroups.length);
+                        };
+
+                        
+                        /*
                         categoryGroups = categoryGroups.filter(function (ele) {
                             return ele.subtotal != 0;
                         });
+                        */
+
+
                         categoryGroups.forEach(function (ele) {
                             tooltipLookup[ele.subtotal] = ele.category + " - " + formatMoney(ele.subtotal, 0, '.', ',', '$');
+                        });
+
+                        categoryGroups.sort(
+                                   function (a, b) {
+                                       if (a.subtotal == b.subtotal) {
+                                           return (a.category < b.category) ? -1 : 1;
+                                       } else {
+                                           return (b.subtotal - a.subtotal);
+                                       }
+                                       
                         });
                         var categoryGroupsTotal = categoryGroups.map(function (ele) {                            
                             return ele.subtotal;
                         });
-
+                        
+                        
                         var colors = categoryGroups.map(function (ele) {
                             for (var i = 0; i < colorArr.length; i++) {
                                 if ($.trim(ele.category) == $.trim(colorArr[i].Key)) return colorArr[i].Value;
@@ -958,7 +983,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
 
                     }
                     
-                   
+                    
                     $("#countDown").sparkline(categoryGroupsTotal, {
                         type: 'pie',
                         offset: -90,
