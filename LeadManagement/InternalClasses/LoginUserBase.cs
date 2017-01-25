@@ -1720,7 +1720,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                            Parameters.GetInt("IdDripMarketingWorkflowTask"),
                                                                            Parameters.GetInt("TaskType"),
                                                                            Parameters.GetInt("DelayInDays"),
-                                                                           Parameters.GetString("Description"),
+                                                                           Parameters.GetString("WorkflowTaskDescription"),
                                                                            Parameters.GetString("Email_Subject"),
                                                                            Parameters.GetString("Email_Body"),
                                                                            Parameters.GetString("CalendarEvent_Title"),

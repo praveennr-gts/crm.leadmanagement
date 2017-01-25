@@ -240,7 +240,6 @@
     <Content Include="Includes\images\themes\003.jpg" />
     <Content Include="Includes\images\themes\004.jpg" />
     <Content Include="Includes\images\themes\005.jpg" />
-    <Content Include="Includes\images\themes\006.jpg" />
     <Content Include="Includes\images\themes\007.jpg" />
     <Content Include="Includes\images\themes\008.jpg" />
     <Content Include="Includes\images\themes\009.jpg" />
@@ -1184,25 +1183,13 @@
     <Content Include="Includes\templates\themes\048.txt" />
     <Content Include="Includes\templates\themes\049.txt" />
     <Content Include="Includes\templates\themes\050.txt" />
-    <Content Include="Includes\templates\themes\components\js\section-006.js">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-    <Content Include="Includes\templates\themes\components\js\section-007.js" />
-    <Content Include="Includes\templates\themes\components\js\section-008.js" />
-    <Content Include="Includes\templates\themes\components\js\section-009.js" />
     <Content Include="Includes\templates\themes\components\js\section-010.js" />
-    <Content Include="Includes\templates\themes\components\js\section-011.js" />
     <Content Include="Includes\templates\themes\components\js\section-012.js">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-    <Content Include="Includes\templates\themes\components\js\section-014.js" />
     <Content Include="Includes\templates\themes\components\js\section-016.js" />
     <Content Include="Includes\templates\themes\components\js\section-017.js" />
-    <Content Include="Includes\templates\themes\components\js\section-030.js" />
-    <Content Include="Includes\templates\themes\components\js\section-031.js" />
-    <Content Include="Includes\templates\themes\components\js\section-032.js" />
     <Content Include="Includes\templates\themes\components\js\section-033.js" />
-    <Content Include="Includes\templates\themes\components\js\section-035.js" />
     <Content Include="Includes\templates\themes\components\js\section-037.js" />
     <Content Include="Includes\templates\themes\components\js\section-038.js" />
     <Content Include="Includes\templates\themes\components\js\section-039.js" />
