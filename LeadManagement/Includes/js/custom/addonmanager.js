@@ -59,6 +59,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                                 
             }
         },
+
         dealdetailview: {
             init: function () {
             },
@@ -244,6 +245,11 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             },
             showAddTemplateButton: function (isAdminMode) {
                 return true;
+            }
+        },
+        thememanagerview: {
+            setDefaultThemeGroup: function () {
+                $(".js-filter-group  a[data-statusdisplay='All']").parent().trigger("click.filterGroup");
             }
         },
         reportmanagerview: {

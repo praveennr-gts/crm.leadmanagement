@@ -1,6 +1,13 @@
 ﻿define(["config", "api", "uimanager"], function (config, api, UIManager) {
+    //warburg
     var listingdetailview = {};
-
+    var thememanagerview = {};
+    thememanagerview.setDefaultThemeGroup = function (page) {
+        if (page == "company")
+            $(".js-filter-group  a[data-statusdisplay='Culturally Inclined']").parent().trigger("click.filterGroup");
+        else if (page=="xcelerate")
+            $(".js-filter-group  a[data-statusdisplay='All']").parent().trigger("click.filterGroup");
+    };
     listingdetailview.getColorArr = function () {
         return [{ Key: "Agent Marketing/Spending", Value: "#898CFF" },
                 { Key: "Broker Direct Mail", Value: "#FF89B5" },
@@ -23,6 +30,7 @@
         api.setViewCache("enableListingSupport", true);
     };
     return {
-        listingdetailview: listingdetailview
+        listingdetailview: listingdetailview,
+        thememanagerview:thememanagerview
     };
 });

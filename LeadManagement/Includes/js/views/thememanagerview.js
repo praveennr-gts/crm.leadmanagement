@@ -76,6 +76,8 @@
 
                 $(".js-themes-placeholder").replaceWith(Mustache.render($('.js-theme-thumbnail').html(), { "themes": themes }));
                 api.setViewCache("themes", themes);
+
+                api.getViewCache("addon").setDefaultThemeGroup(api.getViewCache("page"));
             });    
             
             api.getAgentContactInfo({}, function (response) {
@@ -104,7 +106,7 @@
         searchThemes: function (e) {
             var name = $(".js-search-themes").val().toLowerCase();           
             var group = $(".js-filter-group").find(".icon-check").parent().data("status");
-            
+            console.log(group);
                 $(".js-theme").each(function () {
                     var id = $(this).data("id");
                     var themeGroup = $(this).data("themegroup");
@@ -145,6 +147,7 @@
                 $(".js-templates-group").append(groupItems);
                 
                 $(".js-filter-group").on('click.filterGroup', 'li', function () {
+                    console.log("in the event");
                     var themeGroups = $(".js-filter-group");
                     var title = $.trim(themeGroups.find(".title").text());
                     var status = $(this).find("a").data("status");
@@ -162,9 +165,10 @@
                     };
 
                    searchThemes();
-                });
+                });            
                 
-                $(".js-filter-group li:last").click();
+
+                
                
 
             }
