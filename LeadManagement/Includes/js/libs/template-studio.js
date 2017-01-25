@@ -32,25 +32,28 @@ var templateStudio = {
 	},
 
 	//we are getting only the thumbnail image, description etc, not the theme body
-	getThemes: function(IdWebsite, page, callback){
+	getThemes: function (IdWebsite, page, callback) {
+	    console.log(page);
 		var themes = [],
 			affiliates = [180, 288, 225, 401, 479, 286, 295, 395, 243, 453, 222, 467, 452, 397, 279, 242, 280, 469, 258, 223, 375, 499, 274, 198, 478, 328, 272, 310, 338, 391, 398, 352, 451, 436, 458, 470, 449, 487, 488, 346, 537, 556, 531, 553, 474, 204],
 			type = (affiliates.indexOf(IdWebsite) != -1) ? 'sir' : undefined; //check to see if we have a SIR affiliate 
 
-	    $.getJSON("/includes/templates/themes/components/themes.json?v=" + APP_VERSION, function (data) { 
+	    $.getJSON("/includes/templates/themes/components/themes.json?v=" + APP_VERSION, function (data) {
+	        console.log(data.length);
 	        data.filter(function (object) { //filter themes based on privateGroup, privateID; we have themes that are available only for privateIDs
+	            
 	        	switch (page){
 	        		case 'leads':
 						if (object.lead == true && (object.privateID == void 0 || object.privateID == IdWebsite)) { 
 	        				themes.push(object); 
 	        			}; 
-	        		break;
-	        		case 'company':
-	        			(object.privateGroup == type && (object.privateID == IdWebsite || object.privateID == void 0) && object.unavailable != IdWebsite && object.templateManager != false) && themes.push(object) 
-	        			break;
+						break;
 	        	    case 'xcelerate':
 	        	        (object.themeGroup == "Xcelerate Library") && themes.push(object)
 	        	        break;
+	        	    case 'company':
+	        	        (object.themeGroup != "Xcelerate Library" && object.privateGroup == type && (object.privateID == IdWebsite || object.privateID == void 0) && object.unavailable != IdWebsite && object.templateManager != false) && themes.push(object) 
+	        			break;	        	    
 	        		case 'general':
 	        			//sir
 		        		if (type == "sir" && object.unavailable != IdWebsite){
@@ -77,6 +80,8 @@ var templateStudio = {
 	            /*(object.privateGroup == type || object.privateID == IdWebsite || void 0 == object.privateID && void 0 == object.privateGroup && 
 	             object.unavailable != IdWebsite && object.templateManager != false) && themes.push(object);*/
 	        });
+	        console.log(themes.filter(function (object) { return object.themeGroup == "Xcelerate Library" && object.privateGroup == type && (object.privateID == IdWebsite || object.privateID == void 0) && object.unavailable != IdWebsite && object.templateManager != false }));
+
 	        callback(themes);
 	    }).fail(function (jqXHR, textStatus, errorThrown) {
 	        //console.log(errorThrown);
