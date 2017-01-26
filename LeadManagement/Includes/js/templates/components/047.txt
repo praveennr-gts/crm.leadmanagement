@@ -222,12 +222,12 @@
               </td>
               {{/AgentPhoto}}
               <td align="left" valign="bottom" width="auto">
-                  <div style="word-break: break-word; color:#e35857; font-size: 21px; line-height: 33px; font-family: FreigTexProBook; &#39;sans-serif&#39;;">{{{AgentName}}}</div>
-                  {{#AgentTitle}}
-                  <div style="word-break: break-word; color:#796F6E; font-size: 13px; line-height: 13px; font-family: FreigSanMed, &#39;sans-serif&#39;; text-transform: uppercase;">{{{AgentTitle}}}</div>
-                  {{/AgentTitle}}
-                  <div style="word-break: break-word; color:#796F6E; font-size: 20px; line-height: 26px; font-family: FreigTexProBook, &#39;sans-serif&#39;;">{{{AgentPhonePrimary}}}{{#AgentPhoneOffice}} | {{AgentPhoneOffice}}{{/AgentPhoneOffice}}</div>
-                  <div style="word-break: break-word; color:#796F6E; font-size: 17px; line-height: 17px; font-family: FreigTexProBook; &#39;sans-serif&#39;;">{{{AgentEmail}}}</div>
+                  <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 33px; font-family: FreigTexProBook;">{{{AgentName}}}</div>
+                    {{#AgentTitle}}
+                    <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
+                    {{/AgentTitle}}
+                    <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
+                    <div style="word-break: break-word; color: #e35857; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
               </td>
           </tr>
       </table>
@@ -251,12 +251,12 @@
                 </tr>
                 <tr>
                   <td align="left" valign="top" width="auto" style="padding:0;">
-                    <div style="word-break: break-word; color:#e35857; font-size: 21px; line-height: 33px; font-family: FreigTexProBook; &#39;sans-serif&#39;;">{{{AgentName}}}</div>
+                    <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 33px; font-family: FreigTexProBook;">{{{AgentName}}}</div>
                     {{#AgentTitle}}
-                    <div style="word-break: break-word; color:#796F6E; font-size: 13px; line-height: 13px; font-family: FreigSanMed, &#39;sans-serif&#39;; text-transform: uppercase;">{{{AgentTitle}}}</div>
+                    <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
                     {{/AgentTitle}}
-                    <div style="word-break: break-word; color:#796F6E; font-size: 20px; line-height: 26px; font-family: FreigTexProBook, &#39;sans-serif&#39;;">{{{AgentPhonePrimary}}}{{#AgentPhoneOffice}} | {{AgentPhoneOffice}}{{/AgentPhoneOffice}}</div>
-                    <div style="word-break: break-word; color:#796F6E; font-size: 17px; line-height: 17px; font-family: FreigTexProBook; &#39;sans-serif&#39;;">{{{AgentEmail}}}</div>
+                    <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
+                    <div style="word-break: break-word; color: #e35857; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
                   </td>
                 </tr>
             </table>
@@ -274,12 +274,12 @@
                 </tr>
                 <tr>
                   <td align="left" valign="top" width="auto" style="padding:0;">
-                    <div style="word-break: break-word; color:#e35857; font-size: 21px; line-height: 33px; font-family: FreigTexProBook; &#39;sans-serif&#39;;">{{{AgentName}}}</div>
+                    <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 33px; font-family: FreigTexProBook;">{{{AgentName}}}</div>
                     {{#AgentTitle}}
-                    <div style="word-break: break-word; color:#796F6E; font-size: 13px; line-height: 13px; font-family: FreigSanMed, &#39;sans-serif&#39;; text-transform: uppercase;">{{{AgentTitle}}}</div>
+                    <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
                     {{/AgentTitle}}
-                    <div style="word-break: break-word; color:#796F6E; font-size: 20px; line-height: 26px; font-family: FreigTexProBook, &#39;sans-serif&#39;;">{{{AgentPhonePrimary}}}{{#AgentPhoneOffice}} | {{AgentPhoneOffice}}{{/AgentPhoneOffice}}</div>
-                    <div style="word-break: break-word; color:#796F6E; font-size: 17px; line-height: 17px; font-family: FreigTexProBook; &#39;sans-serif&#39;;">{{{AgentEmail}}}</div>
+                    <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
+                    <div style="word-break: break-word; color: #e35857; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
                   </td>
                 </tr>
             </table>
@@ -306,12 +306,12 @@
                 </tr>
                 <tr>
                     <td align="left" valign="top" width="auto" style="padding:0;">
-                    <div style="word-break: break-word; color:#e35857; font-size: 18px; line-height: 22px; font-family: FreigTexProBook; &#39;sans-serif&#39;;">{{{AgentName}}}</div>
-                    {{#AgentTitle}}
-                    <div style="word-break: break-word; color:#796F6E; font-size: 13px; line-height: 13px; font-family: FreigSanMed, &#39;sans-serif&#39;; text-transform: uppercase;">{{{AgentTitle}}}</div>
-                    {{/AgentTitle}}
-                    <div style="word-break: break-word; color:#796F6E; font-size: 20px; line-height: 17px; font-family: FreigTexProBook, &#39;sans-serif&#39;;">{{{AgentPhonePrimary}}}{{#AgentPhoneOffice}} | {{AgentPhoneOffice}}{{/AgentPhoneOffice}}</div>
-                    <div style="word-break: break-word; color:#796F6E; font-size: 17px; line-height: 17px; font-family: FreigTexProBook; &#39;sans-serif&#39;;">{{{AgentEmail}}}</div>
+                      <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 33px; font-family: FreigTexProBook;">{{{AgentName}}}</div>
+                      {{#AgentTitle}}
+                      <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 16px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
+                      {{/AgentTitle}}
+                      <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
+                      <div style="word-break: break-word; color: #e35857; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
                     </td>
                 </tr>
             </table>
@@ -329,12 +329,12 @@
                 </tr>
                 <tr>
                     <td align="left" valign="top" width="auto" style="padding:0;">
-                      <div style="word-break: break-word; color:#e35857; font-size: 18px; line-height: 22px; font-family: FreigTexProBook; &#39;sans-serif&#39;;">{{{AgentName}}}</div>
-                      {{#AgentTitle}}
-                      <div style="word-break: break-word; color:#796F6E; font-size: 13px; line-height: 13px; font-family: FreigSanMed, &#39;sans-serif&#39;; text-transform: uppercase;">{{{AgentTitle}}}</div>
-                      {{/AgentTitle}}
-                      <div style="word-break: break-word; color:#796F6E; font-size: 20px; line-height: 17px; font-family: FreigTexProBook, &#39;sans-serif&#39;;">{{{AgentPhonePrimary}}}{{#AgentPhoneOffice}} | {{AgentPhoneOffice}}{{/AgentPhoneOffice}}</div>
-                      <div style="word-break: break-word; color:#796F6E; font-size: 17px; line-height: 17px; font-family: FreigTexProBook; &#39;sans-serif&#39;;">{{{AgentEmail}}}</div>
+                      <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 33px; font-family: FreigTexProBook;">{{{AgentName}}}</div>
+                    {{#AgentTitle}}
+                    <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 16px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
+                    {{/AgentTitle}}
+                    <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
+                    <div style="word-break: break-word; color: #e35857; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
                     </td>
                 </tr>
             </table>
@@ -352,12 +352,12 @@
                 </tr>
                 <tr>
                     <td align="left" valign="top" width="auto" style="padding:0;">
-                      <div style="word-break: break-word; color:#e35857; font-size: 18px; line-height: 22px; font-family: FreigTexProBook; &#39;sans-serif&#39;;">{{{AgentName}}}</div>
-                      {{#AgentTitle}}
-                      <div style="word-break: break-word; color:#796F6E; font-size: 13px; line-height: 13px; font-family: FreigSanMed, &#39;sans-serif&#39;; text-transform: uppercase;">{{{AgentTitle}}}</div>
-                      {{/AgentTitle}}
-                      <div style="word-break: break-word; color:#796F6E; font-size: 20px; line-height: 17px; font-family: FreigTexProBook, &#39;sans-serif&#39;;">{{{AgentPhonePrimary}}}{{#AgentPhoneOffice}} | {{AgentPhoneOffice}}{{/AgentPhoneOffice}}</div>
-                      <div style="word-break: break-word; color:#796F6E; font-size: 17px; line-height: 17px; font-family: FreigTexProBook; &#39;sans-serif&#39;;">{{{AgentEmail}}}</div>
+                      <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 33px; font-family: FreigTexProBook;">{{{AgentName}}}</div>
+                    {{#AgentTitle}}
+                    <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 16px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
+                    {{/AgentTitle}}
+                    <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
+                    <div style="word-break: break-word; color: #e35857; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
                       </td>
                 </tr>
             </table>
@@ -377,12 +377,12 @@
               <table border="0" cellspacing="0" cellspacing="0" width="100%">
                   <tr>
                       <td align="left" valign="top" width="auto" style="padding:0px 0 0 0;">
-                        <div style="word-break: break-word; color:#e35857; font-size: 21px; line-height: 30px; font-family: FreigTexProBook; &#39;sans-serif&#39;;">{{{AgentName}}}</div>
+                        <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 33px; font-family: FreigTexProBook;">{{{AgentName}}}</div>
                         {{#AgentTitle}}
-                        <div style="word-break: break-word; color:#796F6E; font-size: 13px; line-height: 13px; font-family: FreigSanMed, &#39;sans-serif&#39;; text-transform: uppercase;">{{{AgentTitle}}}</div>
+                        <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
                         {{/AgentTitle}}
-                        <div style="word-break: break-word; color:#796F6E; font-size: 20px; line-height: 15px; font-family: FreigTexProBook, &#39;sans-serif&#39;;">{{{AgentPhonePrimary}}}{{#AgentPhoneOffice}} | {{AgentPhoneOffice}}{{/AgentPhoneOffice}}</div>
-                        <div style="word-break: break-word; color:#796F6E; font-size: 17px; line-height: 17px; font-family: FreigTexProBook; &#39;sans-serif&#39;;">{{{AgentEmail}}}</div>
+                        <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
+                        <div style="word-break: break-word; color: #e35857; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
                       </td>
                   </tr>
               </table>
@@ -395,12 +395,12 @@
               <table border="0" cellspacing="0" cellspacing="0" width="100%">
                   <tr>
                       <td align="left" valign="top" width="auto" style="padding:0px 0 0 0;">
-                        <div style="word-break: break-word; color:#e35857; font-size: 21px; line-height: 30px; font-family: FreigTexProBook; &#39;sans-serif&#39;;">{{{AgentName}}}</div>
+                        <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 33px; font-family: FreigTexProBook;">{{{AgentName}}}</div>
                         {{#AgentTitle}}
-                        <div style="word-break: break-word; color:#796F6E; font-size: 13px; line-height: 13px; font-family: FreigSanMed, &#39;sans-serif&#39;; text-transform: uppercase;">{{{AgentTitle}}}</div>
+                        <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
                         {{/AgentTitle}}
-                        <div style="word-break: break-word; color:#796F6E; font-size: 20px; line-height: 15px; font-family: FreigTexProBook, &#39;sans-serif&#39;;">{{{AgentPhonePrimary}}}{{#AgentPhoneOffice}} | {{AgentPhoneOffice}}{{/AgentPhoneOffice}}</div>
-                        <div style="word-break: break-word; color:#796F6E; font-size: 17px; line-height: 17px; font-family: FreigTexProBook; &#39;sans-serif&#39;;">{{{AgentEmail}}}</div>
+                        <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
+                        <div style="word-break: break-word; color: #e35857; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
                       </td>
                   </tr>
               </table>
@@ -411,12 +411,12 @@
               <table border="0" cellspacing="0" cellspacing="0" width="100%">
                   <tr>
                       <td align="left" valign="top" width="auto" style="padding:0px 0 0 0;">
-                        <div style="word-break: break-word; color:#e35857; font-size: 21px; line-height: 30px; font-family: FreigTexProBook; &#39;sans-serif&#39;;">{{{AgentName}}}</div>
-                        {{#AgentTitle}}
-                        <div style="word-break: break-word; color:#796F6E; font-size: 13px; line-height: 13px; font-family: FreigSanMed, &#39;sans-serif&#39;; text-transform: uppercase;">{{{AgentTitle}}}</div>
-                        {{/AgentTitle}}
-                        <div style="word-break: break-word; color:#796F6E; font-size: 20px; line-height: 15px; font-family: FreigTexProBook, &#39;sans-serif&#39;;">{{{AgentPhonePrimary}}}{{#AgentPhoneOffice}} | {{AgentPhoneOffice}}{{/AgentPhoneOffice}}</div>
-                        <div style="word-break: break-word; color:#796F6E; font-size: 17px; line-height: 17px; font-family: FreigTexProBook; &#39;sans-serif&#39;;">{{{AgentEmail}}}</div>
+                        <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 33px; font-family: FreigTexProBook;">{{{AgentName}}}</div>
+                          {{#AgentTitle}}
+                          <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
+                          {{/AgentTitle}}
+                          <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
+                          <div style="word-break: break-word; color: #e35857; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
                       </td>
                   </tr>
               </table>

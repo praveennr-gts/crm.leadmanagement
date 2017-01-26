@@ -299,7 +299,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
 
         dropZone.on('dragover', function (event) {
             event.preventDefault();
-            me.dragEvent(event);
+            me.dragEvent(event); 
         });
 
         dropZone.on('dragleave', function (event) {
@@ -588,6 +588,14 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             }
         });
 
+        mainEl.on("click", ".js-clone-section", function () {
+            var el = $(this).closest(".js-drop-item"),
+                newSection = el.clone();
+            modal.find(".js-save-edit").trigger('click');
+            el.after(newSection);
+            me.bindEditableEvents(newSection.find(".js-editable-section"));
+        });
+
         mainEl.on("click", ".js-delete-section", function () {
             var el = $(this).closest(".js-drop-item");
             el.remove();
@@ -839,6 +847,54 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         if (!avoid) me.cancelSaveEvents('text', mainEl, originalHtml, add);
     };
 
+    generateTemplate.editImageTextOption = function (mainEl, add) {
+        var me = this,
+            modal = api.getViewCache("generateTemplate"),
+            originalHtml = mainEl.html(),
+            iframe = modal.find(".js-edit-zone").contents(),
+            pos = iframe.find("#td1").data("pos");
+
+        var layoutOptions = [{ name: 'Image Left / Text Right', selected: "selected" }, { name: 'Image Right / Text Left', selected: false }, { name: 'Image Top / Text Bottom', selected: false}];
+            for (i = 0; i < layoutOptions.length; i++) {
+                layoutOptions[i].selected = false;
+                if ((pos == "left") && (layoutOptions[i].name = "Image Left / Text Right")){
+                    layoutOptions[i].selected = "selected";
+                }else if ((pos == "right") && (layoutOptions[i].name = "Image Right / Text Left")){
+                    layoutOptions[i].selected = "selected";
+                }else if ((pos == "top") && (layoutOptions[i].name = "Image Top / Text Bottom")){
+                    layoutOptions[i].selected = "selected";
+                }else{
+                    layoutOptions[0].selected = "selected";
+                }
+            }
+
+        modal.find(".js-edit-placeholder").append(Mustache.render($('#image-text-option-edit').html(), {
+            options: layoutOptions
+        }));
+
+        modal.find(".js-image-text-option").on('change', function () {
+            if($(this).val() == "Image Left / Text Right"){
+                iframe.find("#imgtxtsec").data("pos", "left");
+                iframe.find("#td1").attr("width", 260);
+                iframe.find("#td2").attr("width", 260);
+                iframe.find("#td1").after(iframe.find("#td2"));
+            }else if($(this).val() == "Image Right / Text Left"){
+                iframe.find("#td1").data("pos", "right");
+                iframe.find("#td1").attr("width", 260);
+                iframe.find("#td2").attr("width", 260);
+                iframe.find("#td2").after(iframe.find("#td1"));
+            }else if($(this).val() == "Image Top / Text Bottom"){
+                iframe.find("#imgtxtsec").data("pos", "top");
+                iframe.find("#imgtxtsec").html('<td><table><tr><td id="td1" align="left" width="540">' + iframe.find("#td1").html() +'</td></tr><tr> <td id="td2" valign="top" align="left" width="540" style="padding-left:15px; padding-right:5px;">' + iframe.find("#td2").html() + "</td></tr></table></td>" );
+
+                modal.find(".js-save-edit").trigger('click');
+                modal.find(".js-edit-section").trigger('click');
+            }
+        });
+
+        me.cancelSaveEvents('image-text-option', iframe.find(".js-editable-section.active"), originalHtml, add);
+    };
+
     generateTemplate.editImageText = function (mainEl, add) {
         var me = this,
             el = mainEl.find('td'),
@@ -846,9 +902,11 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             originalHtml = mainEl.html(),
             img = mainEl.find(".js-image-section"),
             text = mainEl.find(".js-text-section");
-
+            layoutOption = mainEl.find(".js-image-text-option-section");
+        
         me.editImage(img, null, true);
         me.editText(text, null, true);
+        me.editImageTextOption(layoutOption, null, true);
         /*modal.find(".js-accordion").accordion({
         heightStyle: "content"
         });*/

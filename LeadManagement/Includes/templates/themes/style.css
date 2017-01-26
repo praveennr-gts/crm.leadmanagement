@@ -38,6 +38,10 @@
     cursor: move;
 }
 
+.duplicate {
+    background-position: -72px 0;
+}
+
 .edit {
     background-position: -24px 0;
 }

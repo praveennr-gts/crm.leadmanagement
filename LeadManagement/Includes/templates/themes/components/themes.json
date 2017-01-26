@@ -319,7 +319,29 @@
   "title": "Martin Luther King Jr Day",
   "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
   "themeGroup": "Xcelerate Library"
-}, {
+},
+{
+  "id":"076",
+  "img":"../includes/images/themes/076.jpg",
+  "title":"Chinese New Year - Year of the Rooster #A",
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Xcelerate Library"     
+},
+{
+  "id":"077",
+  "img":"../includes/images/themes/077.jpg",
+  "title":"Chinese New Year - Year of the Rooster #B",
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Xcelerate Library"     
+},
+{
+  "id":"078",
+  "img":"../includes/images/themes/078.jpg",
+  "title":"Chinese New Year - Year of the Rooster #C",
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Xcelerate Library"     
+},
+{
   "id": "054",
   "img": "../includes/images/themes/054.jpg",
   "title": "Black History Month",
@@ -353,12 +375,6 @@
   "id": "067",
   "img": "../includes/images/themes/067.jpg",
   "title": "Womens History Month #A",
-  "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-  "themeGroup": "Xcelerate Library"
-}, {
-  "id": "068",
-  "img": "../includes/images/themes/068.jpg",
-  "title": "Womens History Month #B",
   "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
   "themeGroup": "Xcelerate Library"
 }, {
@@ -421,4 +437,54 @@
   "img": "../includes/images/themes/012.jpg",
   "title": "Sunshine Kids",
   "description": "<b>Description:</b>Sunshine Kids Campaign Template<b>Section:</b> header, main section with photo and description, two sub-sections and footer"
-}]
+},
+   {
+      "id":"069",
+      "img":"../includes/images/themes/069.jpg",
+      "title":"Happy Birthday #A",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "themeGroup": "Xcelerate Library"
+   },
+   {
+      "id":"070",
+      "img":"../includes/images/themes/070.jpg",
+      "title":"Happy Birthday #B",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "themeGroup": "Xcelerate Library"
+   },
+   {
+      "id":"071",
+      "img":"../includes/images/themes/071.jpg",
+      "title":"Happy Birthday #C",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "themeGroup": "Xcelerate Library"
+   },
+   {
+      "id":"072",
+      "img":"../includes/images/themes/072.jpg",
+      "title":"Happy Birthday #D",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "themeGroup": "Xcelerate Library"
+   },
+   {
+      "id":"073",
+      "img":"../includes/images/themes/073.jpg",
+      "title":"Happy Birthday #E",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "themeGroup": "Xcelerate Library"
+   },
+   {
+      "id":"074",
+      "img":"../includes/images/themes/074.jpg",
+      "title":"Happy Birthday #F",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "themeGroup": "Xcelerate Library"     
+   },
+   {
+      "id":"075",
+      "privateID":"533",
+      "img":"../includes/images/themes/075.jpg",
+      "title":"February Newsletter",
+      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+      "font":"Georgia, serif"
+   }]

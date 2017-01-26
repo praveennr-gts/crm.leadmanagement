@@ -331,6 +331,19 @@
         </tr>
     </script>
 
+    <script type="text/mustache-template" id="image-text-option-edit" class="js-template-section">
+        <div class="image-text-option-section edit__section-container" style="padding: 10px;">
+            <div class="edit__section--title">Layout Options</div>
+            
+            <select class="js-image-text-option" style="width: 100%; padding: 5px; border: 1px solid #000;">
+                {{#options}}
+                <option {{selected}}>{{name}}</option>
+                {{/options}}
+            </select>
+            
+        </div>
+    </script>
+
     <script type="text/mustache-template" id="image-text-new" class="js-template-section">
         <tr class="js-drop-item js-new-dropped" draggable="true">
             <td>
@@ -340,18 +353,18 @@
                         <tr>
                             <td style="padding-bottom: 25px;">
                                 <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                                    <tr>
-                                        <td align="left" width="260">
+                                    <tr id="imgtxtsec" data-pos="left">
+                                        <td id="td1" align="left" width="260">
                                             <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                                 <tr class="js-image-section">
-                                                    <td>
+                                                    <td align="center">
                                                         <a href=""><img alt="" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg" style="max-width:260px"> </a>
                                                     </td>
                                                 </tr>
                                             </table>
                                         </td>
 
-                                        <td valign="top" align="left" width="260" style="padding-left:20px;">
+                                        <td id="td2" valign="top" align="left" width="260" style="padding-left:15px; padding-right:5px;">
                                             <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                                 <tr class="js-text-section">
                                                     <td valign="top" style="color: #555555; font-family: {{{font}}}; font-size: 12px; line-height: 22px;">
@@ -777,9 +790,10 @@
     <script type="text/mustache-template" class="js-blue-wrapper">
         <div class="edit-container js-edit-container">
             <div class="icon-wrap">
-                <a class="drag icon js-drag-section"></a>
-                <a class="edit icon js-edit-section"></a>
-                <a class="delete icon js-delete-section"></a>
+                <a class="drag icon js-drag-section" title="Drag section"></a>
+                <a class="duplicate icon js-clone-section" title="Duplicate section"></a>
+                <a class="edit icon js-edit-section" title="Edit section"></a>
+                <a class="delete icon js-delete-section" title="Delete section"></a>
             </div>
         </div>
     </script>

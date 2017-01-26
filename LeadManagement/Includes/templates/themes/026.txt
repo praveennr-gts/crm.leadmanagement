@@ -51,23 +51,23 @@
                                   </tr>
                                   <tr>
                                     <td align="center" width="100%" style="padding-left:20px;">
-                                      <table width="70%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family: {{{font}}};line-height:1.5;">
+                                      <table align="center" width="70%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family: {{{font}}};line-height:1.5;">
                                         <tr class="js-text-section">
                                           <td width="90%" align="center" style="color:#7B716F;font-size:14px; padding-top:20px; padding-bottom:20px;line-height:18px">
-                                            <table cellpadding="0" cellspacing="0">
+                                            <table align="center" border="0" cellpadding="0" cellspacing="0">
                                               <tr>
                                                 <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;">
                                                   Eating Your Way Through Eataly
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;">
+                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;">
                                                   As soon as Eataly opened in the Flatiron District, the city buzzed about the vast, wide-open space filled with all the finest Italian foodstuffs a person could want, and much, much more.
                                                 </td>
                                               </tr>
                                               <tr>
                                                 <td width="100%" align="center" valign="top" style="padding-top:10px;">
-                                                  <table width="200" cellpadding="0" cellspacing="0">
+                                                  <table align="center" width="200" cellpadding="0" cellspacing="0">
                                                     <tr>
                                                       <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
                                                       </td>
@@ -126,27 +126,30 @@
                         </table>
                       </td>
                       <td valign="top">
-                        <table width="250" cellpadding="0" cellspacing="0">
+                        <table align="center" border="0" width="250" cellpadding="0" cellspacing="0">
                           <tr class="js-drop-item" draggable="true">
-                            <td valign="top" width="100%" style="padding-top:28px;">
+                            <td valign="top" width="100%" style="padding-top:58px;color:#7B716F;font-size:14px; line-height:18px">
                               <div class="js-editable-section editable-section" type="text">
-                                <table width="100%" cellpadding="0" cellspacing="0">
+                                <table align="center" border="0" width="100%" cellpadding="0" cellspacing="0" width="100%">
                                   <tr class="js-text-section">
-                                    <td width="65%" align="center" style="color:#7B716F;font-size:14px; padding-top:30px; padding-bottom:20px;line-height:18px">
-                                      <table cellpadding="0" cellspacing="0" width="100%">
+                                    <td width="65%" align="center" style="color:#7B716F;font-size:14px;line-height:18px">
+                                      <table align="center" cellpadding="0" cellspacing="0" border="0" width="100%">
+                                        <tr>
+                                          <td valign="top" style="color:#7B716F;font-size:14px;line-height:18px">
+                                      <table align="center" cellpadding="0" cellspacing="0" width="100%">
                                         <tr>
                                           <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;">
                                             The Flatiron Art Scene
                                           </td>
                                         </tr>
                                         <tr>
-                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;">
+                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;">
                                             Proving the adage that art is everywhere, pint-sized Flatiron District offers up some beautiful options for viewing art in unexpected forms and venues.  
                                           </td>
                                         </tr>
                                         <tr>
                                           <td width="100%" align="center" valign="top" style="padding-top:10px;">
-                                            <table width="200" cellpadding="0" cellspacing="0">
+                                            <table align="center" width="200" cellpadding="0" cellspacing="0">
                                               <tr>
                                                 <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
                                                 </td>
@@ -160,6 +163,9 @@
                                           </td>
                                         </tr>
                                       </table>
+                                    </td>
+                                  </tr>
+                                </table>
                                     </td>
                                   </tr>
                                 </table>
@@ -197,23 +203,23 @@
                                   </tr>
                                   <tr>
                                     <td align="center" width="100%" style="padding-left:20px;">
-                                      <table width="70%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family: {{{font}}};line-height:1.5;">
+                                      <table align="center" width="70%" border="0" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family: {{{font}}};line-height:1.5;">
                                         <tr class="js-text-section">
                                           <td width="90%" align="center" style="color:#7B716F;font-size:14px; padding-top:20px; padding-bottom:20px;line-height:18px">
-                                            <table cellpadding="0" cellspacing="0">
+                                            <table align="center" border="0" cellpadding="0" cellspacing="0">
                                               <tr>
                                                 <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;">
                                                   Tin Pan Alley Uncovered
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;">
+                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;">
                                                   In the first decades of the 20th century, a two block stretch of 28th Street, between Fifth and Sixth Avenues, dominated popular music and launched the Great American Songbook.
                                                 </td>
                                               </tr>
                                               <tr>
                                                 <td width="100%" align="center" valign="top" style="padding-top:10px;">
-                                                  <table width="200" cellpadding="0" cellspacing="0">
+                                                  <table align="center" width="200" cellpadding="0" cellspacing="0">
                                                     <tr>
                                                       <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
                                                       </td>
@@ -244,30 +250,33 @@
               </tr>
               <tr>
                 <td valign="top">
-                  <table cellpadding="0" cellspacing="0" width="250">
+                  <table align="center" border="0" cellpadding="0" cellspacing="0" width="600">
                     <tr>
                       <td width="100%" valign="top">
-                        <table width="100%" cellpadding="0" cellspacing="0">
+                        <table align="center" border="0" width="100%" cellpadding="0" cellspacing="0">
                           <tr class="js-drop-item" draggable="true">
-                            <td valign="top" width="100%" style="padding-top:28px;padding-right:20px;padding-left:10px">
+                            <td valign="top" width="100%" style="padding-top:48px;padding-right:20px;padding-left:10px">
                               <div class="js-editable-section editable-section" type="text">
-                                <table width="250" cellpadding="0" cellspacing="0">
+                                <table align="center" border="0" width="100%" cellpadding="0" cellspacing="0">
                                   <tr class="js-text-section">
-                                    <td width="90%" align="center" style="color:#7B716F;font-size:14px; padding-top:20px; padding-bottom:20px;line-height:18px">
-                                      <table cellpadding="0" cellspacing="0" width="100%">
+                                    <td width="65%" align="center" style="color:#7B716F;font-size:14px; padding-bottom:20px;line-height:18px">
+                                      <table align="center" cellpadding="0" cellspacing="0" border="0" width="250">
+                                        <tr>
+                                          <td valign="top" style="color:#7B716F;font-size:14px;line-height:18px">
+                                      <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
                                         <tr>
                                           <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;line-height:27px">
                                             Camille Duvall’s Lifelong Love Affair with Fitness 
                                           </td>
                                         </tr>
                                         <tr>
-                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;">
+                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;">
                                             Camille Duvall, Director of Sales at Warburg’s Flatiron office, is one of the most decorated water skiers in the world. We caught up with Camille to learn more about her fun and adventurous approach to staying fit. 
                                           </td>
                                         </tr>
                                         <tr>
                                           <td width="100%" align="center" valign="top" style="padding-top:10px;">
-                                            <table width="200" cellpadding="0" cellspacing="0">
+                                            <table align="center" width="200" cellpadding="0" cellspacing="0">
                                               <tr>
                                                 <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
                                                 </td>
@@ -281,6 +290,9 @@
                                           </td>
                                         </tr>
                                       </table>
+                                    </td>
+                                  </tr>
+                                </table>
                                     </td>
                                   </tr>
                                 </table>
@@ -299,7 +311,7 @@
                                     <div class="js-editable-section editable-section" type="image">
                                       <table width="100%" cellpadding="0" cellspacing="0" style="background-color:background-color:#F9F8F6">
                                         <tr class="js-image-section">
-                                          <td valign="top" width="65%">
+                                          <td valign="top">
                                             <a href="http://www.warburgrealty.com/nabes/the-best-indoor-cycling-on-the-upper-east-side/" target="_blank">
                                               <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/264.jpg" width="300" />
                                             </a>
@@ -343,23 +355,23 @@
                                   </tr>
                                   <tr>
                                     <td align="center" width="100%" style="padding-left:20px;">
-                                      <table width="70%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family: {{{font}}};line-height:1.5;">
+                                      <table align="center" border="0" width="70%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family: {{{font}}};line-height:1.5;">
                                         <tr class="js-text-section">
                                           <td width="90%" align="center" style="color:#7B716F;font-size:14px; padding-top:20px; padding-bottom:20px;line-height:18px">
-                                            <table cellpadding="0" cellspacing="0">
+                                            <table align="center" border="0" cellpadding="0" cellspacing="0">
                                               <tr>
                                                 <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;">
                                                   The Buildings of Madison Square Park
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;">
+                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;">
                                                   The buildings bordering Madison Square Park represent more than 100 years worth of architectural achievement and New York City icons.
                                                 </td>
                                               </tr>
                                               <tr>
                                                 <td width="100%" align="center" valign="top" style="padding-top:10px;">
-                                                  <table width="200" cellpadding="0" cellspacing="0">
+                                                  <table align="center" width="200" cellpadding="0" cellspacing="0">
                                                     <tr>
                                                       <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
                                                       </td>
@@ -418,27 +430,30 @@
                         </table>
                       </td>
                       <td valign="top">
-                        <table width="250" cellpadding="0" cellspacing="0">
+                        <table align="center" border="0" width="250" cellpadding="0" cellspacing="0">
                           <tr class="js-drop-item" draggable="true">
-                            <td valign="top" width="100%" style="padding-top:28px;">
+                            <td valign="top" width="100%" style="padding-top:58px;">
                               <div class="js-editable-section editable-section" type="text">
-                                <table width="100%" cellpadding="0" cellspacing="0">
+                                <table align="center" border="0" width="100%" cellpadding="0" cellspacing="0">
                                   <tr class="js-text-section">
-                                    <td width="65%" align="center" style="color:#7B716F;font-size:14px; padding-top:30px; padding-bottom:20px;line-height:18px">
-                                      <table cellpadding="0" cellspacing="0" width="100%">
+                                    <td width="65%" align="center" style="color:#7B716F;font-size:14px; padding-bottom:20px;line-height:18px">
+                                      <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+                                        <tr>
+                                          <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;">
+                                      <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
                                         <tr>
                                           <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;">
                                             Le Jazz Hot
                                           </td>
                                         </tr>
                                         <tr>
-                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;">
+                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;">
                                             If you’d wondered where live jazz in the city has gone, the answer may very well be the Flatiron District. 
                                           </td>
                                         </tr>
                                         <tr>
                                           <td width="100%" align="center" valign="top" style="padding-top:10px;">
-                                            <table width="200" cellpadding="0" cellspacing="0">
+                                            <table align="center" width="200" cellpadding="0" cellspacing="0">
                                               <tr>
                                                 <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
                                                 </td>
@@ -452,6 +467,9 @@
                                           </td>
                                         </tr>
                                       </table>
+                                    </td>
+                                  </tr>
+                                </table>
                                     </td>
                                   </tr>
                                 </table>
@@ -489,23 +507,23 @@
                                   </tr>
                                   <tr>
                                     <td align="center" width="100%" style="padding-left:20px;">
-                                      <table width="70%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family: {{{font}}};line-height:1.5;">
+                                      <table align="center" border="0" width="70%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family: {{{font}}};line-height:1.5;">
                                         <tr class="js-text-section">
                                           <td width="90%" align="center" style="color:#7B716F;font-size:14px; padding-top:20px; padding-bottom:20px;line-height:18px">
-                                            <table cellpadding="0" cellspacing="0">
+                                            <table align="center" border="0" cellpadding="0" cellspacing="0">
                                               <tr>
                                                 <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;line-height:28px">
                                                   Holiday Shopping in the Flatiron District
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;">
+                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;">
                                                   The holiday season will soon be upon us, and we can’t think of a better way to enjoy a fall day than strolling the chic boutiques and food purveyors of the Flatiron District. 
                                                 </td>
                                               </tr>
                                               <tr>
                                                 <td width="100%" align="center" valign="top" style="padding-top:10px;">
-                                                  <table width="200" cellpadding="0" cellspacing="0">
+                                                  <table align="center" width="200" cellpadding="0" cellspacing="0">
                                                     <tr>
                                                       <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
                                                       </td>
@@ -536,30 +554,33 @@
               </tr>
               <tr>
                 <td colspan="2" valign="top" width="600">
-                  <table width="100%" cellpadding="0" cellspacing="0">
+                  <table align="center" border="0" width="100%" cellpadding="0" cellspacing="0">
                     <tr>
                       <td valign="top" style="padding-right:20px">
-                        <table width="250" cellpadding="0" cellspacing="0">
+                        <table align="center" border="0" width="250" cellpadding="0" cellspacing="0">
                           <tr class="js-drop-item" draggable="true">
-                            <td valign="top" width="100%" style="padding-top:28px;padding-left:10px">
+                            <td valign="top" width="100%" style="padding-top:48px;padding-left:10px;">
                               <div class="js-editable-section editable-section" type="text">
-                                <table width="100%" cellpadding="0" cellspacing="0">
+                                <table align="center" border="0" width="100%" cellpadding="0" cellspacing="0">
                                   <tr class="js-text-section">
-                                    <td width="90%" style="padding-top:20px">
-                                      <table cellpadding="0" cellspacing="0" width="100%">
+                                    <td width="90%" style="text-align:center;color:#766C6A;">
+                                      <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+                                        <tr>
+                                          <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;">
+                                      <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
                                         <tr>
                                           <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;">
                                             Flatiron Market Snapshot  
                                           </td>
                                         </tr>
                                         <tr>
-                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;">
+                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;">
                                             Warburg’s Flatiron Market Snapshot offers a quick snapshot of the active listing metrics as well as a review of the performance of the market. 
                                           </td>
                                         </tr>
                                         <tr>
                                           <td width="100%" align="center" valign="top" style="padding-top:10px;">
-                                            <table width="200" cellpadding="0" cellspacing="0">
+                                            <table align="center" width="200" cellpadding="0" cellspacing="0">
                                               <tr>
                                                 <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
                                                 </td>
@@ -573,6 +594,9 @@
                                           </td>
                                         </tr>
                                       </table>
+                                    </td>
+                                  </tr>
+                                </table>
                                     </td>
                                   </tr>
                                 </table>
@@ -613,84 +637,84 @@
               
               <!--agent subsection-->
               <tr class="js-drop-item" draggable="true">
-                  <td>
-                      <div class="js-editable-section editable-section" type="agent">
-                          <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center">
-                            <tr>
-                                <td style="padding: 10px 0;"> 
-                                    <table width="100%" cellspacing="0" cellpadding="0" border="0">
-                                      <tr>
-                                        <td align="left" style="padding-left:20px;" width="420">
-                                          <table cellpadding="0" cellspacing="0" width="100%">
-                                            <tr>
-                                             <td width="100px" valign="top" align="center">
-                                                  {{#AgentPhoto}}
-                                                  <a href="javascript:void(0);">
-                                                      <img alt="logo" border="0" src="{{AgentPhoto}}" width="105" />
-                                                  </a>
-                                                  {{/AgentPhoto}} 
-                                                  {{^AgentPhoto}}
-                                                    <div style="background-color: #D8D8D8; width:105px; height: 120px;"></div>
-                                                  {{/AgentPhoto}}
-                                              </td>
-                                              <td valign="top" style="padding-left:10px">
-                                                  <table cellpadding="0" cellspacing="0" width="100%">
-                                                      <tr>
-                                                          <td valign="top" width="360" align="left" style="color:#E26C6A; font-size: 16px; font-weight:normal; line-height: 23px;font-family: {{{font}}};">{{AgentNameFirst}} {{AgentNameLast}}
-                                                          </td>
-                                                      </tr>
-                                                      {{#AgentTitle}}
-                                                      <tr>
-                                                          <td valign="top" style="font-family: {{{font}}}; font-size: 13px; padding-bottom:5px; line-height: 20px; color:#766C6A;">{{AgentTitle}}
-                                                          </td>
-                                                      </tr>
-                                                      {{/AgentTitle}}
-                                                      <tr>
-                                                          <td valign="top" style="font-family: {{{font}}}; font-size: 13px; padding-bottom:5px; line-height: 20px; color:#766C6A;">{{#AgentPhonePrimary}} O: {{AgentPhonePrimary}} {{/AgentPhonePrimary}} {{#AgentPhoneOffice}} &nbsp;|&nbsp;M: {{AgentPhoneOffice}}{{/AgentPhoneOffice}}
-                                                          </td>
-                                                      </tr>
-                                                      {{#AgentEmail}}
-                                                      <tr>
-                                                          <td valign="top" style="font-family: {{{font}}}; font-size: 13px; padding-bottom:5px; line-height: 20px; color:#766C6A;">
-                                                              <a href="mailto:{{AgentEmail}}" style="text-decoration:none; color: #766C6A;">{{AgentEmail}}</a>
-                                                          </td>
-                                                      </tr>
-                                                      {{/AgentEmail}}
-                                                  </table>
-                                              </td>
-                                            </tr>
-                                          </table>
-                                        </td>
-                                        <td valign="right" style="padding-right:20px;" width="140">
-                                          <table cellpadding="0" cellspacing="0" width="100%">
-                                              <tbody>
-                                                  <tr>
-                                                      <td style="padding-left:0px;padding-top:10px" valign="middle">
-                                                          <div>
-                                                              <table cellpadding="0" cellsapcing="0" width="100%">
-                                                                  <tbody>
-                                                                      <tr>
-                                                                          <td valign="middle" width="100%">
-                                                                              <a href="javascript:void(0);" target="_blank">
-                                                                                  <img src="https://xcelerate-us.s3.amazonaws.com/logos/dark/Warburg.png" width="130" /> </a>
-                                                                          </td>
-                                                                      </tr>
-                                                                  </tbody>
-                                                              </table>
-                                                          </div>
-                                                      </td>
-                                                  </tr>
-                                              </tbody>
-                                          </table>
-                                        </td>
-                                      </tr>
-                                    </table>
-                                </td>
-                            </tr>
-                          </table>
-                      </div>
-                  </td>
-              <tr>
+                <td>
+                    <div class="js-editable-section editable-section" type="agent">
+                        <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center">
+                          <tr>
+                              <td style="padding: 10px 0;"> 
+                                  <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                    <tr>
+                                      <td align="left" style="padding-left:20px;" width="420">
+                                        <table cellpadding="0" cellspacing="0" width="100%">
+                                          <tr>
+                                           <td width="100px" valign="top" align="center">
+                                                {{#AgentPhoto}}
+                                                <a href="javascript:void(0);">
+                                                    <img alt="logo" border="0" src="{{AgentPhoto}}" width="105" />
+                                                </a>
+                                                {{/AgentPhoto}} 
+                                                {{^AgentPhoto}}
+                                                  <div style="background-color: #D8D8D8; width:105px; height: 120px;"></div>
+                                                {{/AgentPhoto}}
+                                            </td>
+                                            <td valign="top" style="padding-left:10px">
+                                                <table cellpadding="0" cellspacing="0" width="100%">
+                                                    <tr>
+                                                        <td valign="top" width="360" align="left" style="color:#E26C6A; font-size: 16px; font-weight:normal; line-height: 23px;font-family: {{{font}}};">{{AgentNameFirst}} {{AgentNameLast}}
+                                                        </td>
+                                                    </tr>
+                                                    {{#AgentTitle}}
+                                                    <tr>
+                                                        <td valign="top" style="font-family: {{{font}}}; font-size: 13px; line-height: 20px; color:#766C6A;">{{AgentTitle}}
+                                                        </td>
+                                                    </tr>
+                                                    {{/AgentTitle}}
+                                                    <tr>
+                                                        <td valign="top" style="font-family: {{{font}}}; font-size: 13px; line-height: 20px; color:#766C6A;">{{#AgentPhoneOffice}} O: {{AgentPhoneOffice}} {{/AgentPhoneOffice}} {{#AgentPhoneMobile}} &nbsp;|&nbsp;M: {{AgentPhoneMobile}}{{/AgentPhoneMobile}}
+                                                        </td>
+                                                    </tr>
+                                                    {{#AgentEmail}}
+                                                    <tr>
+                                                        <td valign="top" style="font-family: {{{font}}}; font-size: 13px; line-height: 20px; color:#766C6A;">
+                                                            <a href="mailto:{{AgentEmail}}" style="text-decoration:none; color: #766C6A;">{{AgentEmail}}</a>
+                                                        </td>
+                                                    </tr>
+                                                    {{/AgentEmail}}
+                                                </table>
+                                            </td>
+                                          </tr>
+                                        </table>
+                                      </td>
+                                      <td valign="right" style="padding-right:20px;" width="140">
+                                        <table cellpadding="0" cellspacing="0" width="100%">
+                                            <tbody>
+                                                <tr>
+                                                    <td style="padding-left:0px;padding-top:10px" valign="middle">
+                                                        <div>
+                                                            <table cellpadding="0" cellsapcing="0" width="100%">
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td valign="middle" width="100%">
+                                                                            <a href="javascript:void(0);" target="_blank">
+                                                                                <img src="https://xcelerate-us.s3.amazonaws.com/logos/dark/Warburg.png" width="130" /> </a>
+                                                                        </td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                      </td>
+                                    </tr>
+                                  </table>
+                              </td>
+                          </tr>
+                        </table>
+                    </div>
+                </td>
+            <tr>
             </table>
           </td>
         </tr>

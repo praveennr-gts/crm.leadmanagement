@@ -1,0 +1,739 @@
+﻿<html>
+  <head>
+    <meta charset="utf-8">
+    <title>075
+    </title>
+    <link rel="stylesheet" type="text/css" href="../includes/templates/themes/style.css">
+  </head>
+  <body style="padding:0; margin:0;">
+    <div class="js-main">
+      <table align="center" width="600" cellpadding="0" cellspacing="0" style="font-family: {{{font}}};background-color:#FFFFFF">
+        <tr>
+          <td valign="top" width="600">
+            <table theme="075" class="js-drop-zone" width="100%" cellpadding="0" cellspacing="0" style="font-family: {{{font}}};color:#7B716F">
+              <tr class="js-drop-item" draggable="true">
+                <td valign="top" width="600">
+                  <div class="js-editable-section editable-section" type="bgtext">
+                    <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                      <tr class="js-image-section">
+                        <td style="text-align: center; background-color: #FFF;">
+                        <div style="color:#000; position: relative;  width: 100%;"><img data-original="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/750.jpg" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/750.jpg" width="600" />
+                          <table cellpadding="0" cellspacing="0" border="0" width="100%" height="10">
+                            <tr>
+                              <td valign="top">
+                               <h2 data-text="Agent Name" style="color:#EBEBEF; font-size:26px; font-weight:normal; position: absolute; top: 20px; width: 100%;height:1px;text-align:center">Agent Name</h2>
+                              </td>
+                            </tr>
+                          </table>
+                        </div>
+                        </td>
+                      </tr>
+                    </table>
+                  </div>
+                </td>
+              </tr>
+              <tr class="js-drop-item" draggable="true">
+                <td valign="top" style="padding-top:25px;">
+                  <table width="600" cellpadding="0" cellspacing="0" border="0">
+                    <tr>
+                      <td width="100%" align="center" valign="top">
+                        <table cellspacing="0" cellpadding="0" width="600">
+                          <tr>
+                            <td align="center" valign="top" width="600" style="padding-top:8px">
+                              <div class="js-editable-section editable-section" type="image-text">
+                                <table width="600" cellpadding="0" cellspacing="0" border="0">
+                                  <tr>
+                                    <td align="center" valign="top">
+                                      <table width="100%" cellpadding="0" cellspacing="0" border="0" style="color:#ffffff">
+                                        <tr class="js-image-section">
+                                          <td align="center" valign="top" width="100%">
+                                            <a href="http://www.warburgrealty.com/nabes/the-best-of-the-west-village-dining-scene/" target="_blank" style="text-decoration:none">
+                                              <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/751.jpg" width="500" /></a>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                  <tr>
+                                    <td align="center" width="100%" style="padding-left:20px;">
+                                      <table align="center" width="70%" cellpadding="0" cellspacing="0" border="0" style="color:#ffffff;font-family: {{{font}}};line-height:1.5;">
+                                        <tr class="js-text-section">
+                                          <td width="90%" align="center" style="color:#7B716F;font-size:14px; padding-top:20px; padding-bottom:20px;line-height:18px">
+                                            <table align="center" cellpadding="0" cellspacing="0" border="0">
+                                              <tr>
+                                                <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;font-family: {{{font}}};">
+                                                The Best of the West Village Dining Scene
+                                                </td>
+                                              </tr>
+                                              <tr>
+                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-family: {{{font}}};font-size:17px;line-height:1.2;padding-bottom:10px;">
+                                                 Both old and new, the West Village’s eateries span time and place with a selection of international fare presented against a historical backdrop. Here are seven of our favorites.
+                                                </td>
+                                              </tr>
+                                              <tr>
+                                                <td width="100%" align="center" valign="top">
+                                                  <table align="center" width="200" border="0" cellpadding="0" cellspacing="0">
+                                                    <tr>
+                                                      <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                      </td>
+                                                    </tr>
+                                                  </table>
+                                                </td>
+                                              </tr>
+                                              <tr>
+                                                <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
+                                                 <a href="http://www.warburgrealty.com/nabes/the-best-of-the-west-village-dining-scene/" target="_blank" style="text-decoration:none;color:#766C6A"> READ MORE</a>
+                                                </td>
+                                              </tr>
+                                            </table>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                </table>
+                              </div>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="2" valign="top">
+                  <table cellpadding="0" cellspacing="0" width="300" border="0">
+                    <tr>
+                      <td valign="top">
+                        <table border="0" cellpadding="0" cellspacing="0" width="300">
+                          <tr class="js-drop-item" draggable="true">
+                            <td valign="top" width="300" style="padding-top:58px;">
+                              <table cellpadding="0" cellspacing="0" width="300" border="0">
+                                <tr>
+                                  <td valign="top" style="padding-right:40px;">
+                                    <div class="js-editable-section editable-section" type="image">
+                                      <table border="0" width="300" cellpadding="0" cellspacing="0" style="background-color:background-color:#F9F8F6">
+                                        <tr class="js-image-section">
+                                          <td valign="top" width="35%" style="padding-left:0px;">
+                                            <a href="http://www.warburgrealty.com/nabes/west-village-jazz-tour/" target="_blank" style="text-decoration:none">
+                                              <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/752.jpg" width="300" /></a>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </div>
+                                  </td>
+                                </tr>
+                              </table>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                      <td valign="top">
+                        <table width="180" border="0" cellpadding="0" cellspacing="0">
+                          <tr class="js-drop-item" draggable="true">
+                            <td valign="top" width="100%" style="color:#7B716F;font-size:14px; padding-top:98px; padding-bottom:20px;line-height:18px;">
+                              
+                                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                  <tr>
+                                    <td style="color:#7B716F;font-size:14px; line-height:18px;">
+                              <div class="js-editable-section editable-section" type="text">
+                                <table width="100%" cellpadding="0" cellspacing="0">
+                                  <tr class="js-text-section">
+                                    <td width="65%" align="center">
+                                      <table align="center" cellpadding="0" cellspacing="0" width="100%">
+                                       <tr>
+                                         <td valign="top" width="100%" style="color:#7B716F;font-size:14px; line-height:18px;">
+                                      <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                        <tr>
+                                          <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;font-family: {{{font}}};line-height:1.2;">
+                                           West Village Jazz Tour
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;font-family: {{{font}}};line-height:1.2;padding-bottom:10px;">
+                                             Venues throughout the West Village have played host to the most well-known names in jazz history, and many clubs are still entertaining New Yorkers to this day.
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td width="100%" align="center" valign="top">
+                                            <table border="0" width="200" cellpadding="0" cellspacing="0">
+                                              <tr>
+                                                <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                </td>
+                                              </tr>
+                                            </table>
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
+                                             <a href="http://www.warburgrealty.com/nabes/west-village-jazz-tour/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                </table>
+                                    </td>
+                                  </tr>
+                                </table>
+                              </div>
+                            </td>
+                          </tr>
+                        </table>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <tr class="js-drop-item" draggable="true">
+                <td valign="top" style="padding-top:90px;">
+                  <table width="600" cellpadding="0" cellspacing="0" border="0">
+                    <tr>
+                      <td width="100%" align="center" valign="top">
+                        <table border="0" cellspacing="0" cellpadding="0" width="600">
+                          <tr>
+                            <td align="center" valign="top" width="600" style="padding-top:8px">
+                              <div class="js-editable-section editable-section" type="image-text">
+                                <table border="0" width="600" cellpadding="0" cellspacing="0">
+                                  <tr>
+                                    <td align="center" valign="top">
+                                      <table border="0" width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
+                                        <tr class="js-image-section">
+                                          <td align="center" valign="top" width="100%">
+                                            <a href="http://www.warburgrealty.com/nabes/the-sweet-smells-of-the-west-village/" target="_blank" style="text-decoration:none">
+                                              <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/753.jpg" width="500" /></a>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                  <tr>
+                                    <td align="center" width="100%" style="padding-left:20px;">
+                                      <table align="center" width="70%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family: {{{font}}};line-height:1.5;">
+                                        <tr class="js-text-section">
+                                          <td width="90%" align="center" style="color:#7B716F;font-size:14px; padding-top:20px; padding-bottom:20px;line-height:18px">
+                                            <table align="center" border="0" cellpadding="0" cellspacing="0">
+                                              <tr>
+                                                <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;font-family: {{{font}}};line-height:1.2;">
+                                                  The Sweet Smells of the West Village
+                                                </td>
+                                              </tr>
+                                              <tr>
+                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:10px;">
+                                                The West Village may be one of the best-smelling neighborhoods in New York, thanks in no small part to the vast number of perfumers and apothecaries. Here are a few of our favorites, just in time for Valentine’s Day.
+                                                </td>
+                                              </tr>
+                                              <tr>
+                                                <td width="100%" align="center" valign="top">
+                                                  <table align="center" width="200" cellpadding="0" cellspacing="0">
+                                                    <tr>
+                                                      <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                      </td>
+                                                    </tr>
+                                                  </table>
+                                                </td>
+                                              </tr>
+                                              <tr>
+                                                <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
+                                                  <a href="http://www.warburgrealty.com/nabes/the-sweet-smells-of-the-west-village/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                                </td>
+                                              </tr>
+                                            </table>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                </table>
+                              </div>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <tr>
+                <td valign="top">
+                  <table border="0" cellpadding="0" cellspacing="0" width="600">
+                    <tr>
+                      <td width="100%" valign="top">
+                        <table border="0" width="100%" cellpadding="0" cellspacing="0" width="100%">
+                          <tr class="js-drop-item" draggable="true">
+                            <td valign="top" width="100%" style="padding-top:130px;padding-right:10px;padding-left:20px">
+                              <table border="0" cellpadding="0" cellspacing="0" border="0" width="100%">
+                                <tr>
+                                  <td valign="top" style="color:#7B716F;font-size:14px; line-height:18px">
+                              <div class="js-editable-section editable-section" type="text">
+                                <table border="0" width="100%" cellpadding="0" cellspacing="0">
+                                  <tr class="js-text-section">
+                                    <td width="90%" align="center" style="color:#7B716F;font-size:14px; padding-bottom:20px;line-height:18px">
+                                      <table align="center" cellpadding="0" cellspacing="0" width="100%">
+                                       <tr>
+                                         <td valign="top" width="100%" style="color:#7B716F;font-size:14px; line-height:18px;">
+                                      <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+                                        <tr>
+                                          <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;line-height:27px;font-family: {{{font}}};line-height:1.2;">
+                                            The Historic Homes of the West Village
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:10px;">
+                                            Covered almost entirely by historic districts, some of the city’s most beautiful old homes are located in the West Village. Here we highlight some of the best, including a few that have recently been on the market.
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td width="100%" align="center" valign="top">
+                                            <table align="center" width="200" cellpadding="0" cellspacing="0">
+                                              <tr>
+                                                <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                </td>
+                                              </tr>
+                                            </table>
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
+                                            <a href="http://www.warburgrealty.com/nabes/the-historic-homes-of-the-west-village/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                </table>
+                                    </td>
+                                  </tr>
+                                </table>
+                              </div>
+                            </td>
+                          </tr>
+                        </table>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                      <td valign="top" width="300" style="padding-left:20px">
+                        <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                          <tr class="js-drop-item" draggable="true">
+                            <td valign="top" width="100%" style="padding-top:80px;">
+                              <table border="0" cellpadding="0" cellspacing="0" width="300">
+                                <tr>
+                                  <td valign="top">
+                                    <div class="js-editable-section editable-section" type="image">
+                                      <table border="0" width="100%" cellpadding="0" cellspacing="0" style="background-color:background-color:#F9F8F6">
+                                        <tr class="js-image-section">
+                                          <td valign="top" width="65%">
+                                            <a href="http://www.warburgrealty.com/nabes/the-historic-homes-of-the-west-village/" target="_blank" style="text-decoration:none;">
+                                              <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/754.jpg" width="300" /></a>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </div>
+                                  </td>
+                                </tr>
+                              </table>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <tr class="js-drop-item" draggable="true">
+                <td valign="top" style="padding-top:75px;">
+                  <table border="0" width="600" cellpadding="0" cellspacing="0" style="margin-top:30px;">
+                    <tr>
+                      <td width="100%" align="center" valign="top">
+                        <table border="0" cellspacing="0" cellpadding="0" width="600">
+                          <tr>
+                            <td align="center" valign="top" width="600" style="padding-top:8px">
+                              <div class="js-editable-section editable-section" type="image-text">
+                                <table border="0" width="600" cellpadding="0" cellspacing="0">
+                                  <tr>
+                                    <td align="center" valign="top">
+                                      <table border="0" width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
+                                        <tr class="js-image-section">
+                                          <td align="center" valign="top" width="100%">
+                                            <a href="http://www.warburgrealty.com/nabes/the-whitney-museum-of-art/" target="_blank" style="text-decoration:none;">
+                                              <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/755.jpg" width="500" />
+                                            </a>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                  <tr>
+                                    <td align="center" width="100%" style="padding-left:20px;">
+                                      <table align="center" width="70%" border="0" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family: {{{font}}};line-height:1.5;">
+                                        <tr class="js-text-section">
+                                          <td width="90%" align="center" style="color:#7B716F;font-size:14px; padding-top:20px; padding-bottom:20px;line-height:18px">
+                                            <table align="center" cellpadding="0" cellspacing="0" border="0">
+                                              <tr>
+                                                <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;font-family: {{{font}}};line-height:1.2;">
+                                                  The Whitney Museum of Art
+                                                </td>
+                                              </tr>
+                                              <tr>
+                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:10px;">
+                                                  Returning to the Greenwich Village area after 60 years uptown, The Whitney has become the West Village’s newest and most exciting neighbor.
+                                                </td>
+                                              </tr>
+                                              <tr>
+                                                <td width="100%" align="center" valign="top">
+                                                  <table align="center" width="200" border="0" cellpadding="0" cellspacing="0">
+                                                    <tr>
+                                                      <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                      </td>
+                                                    </tr>
+                                                  </table>
+                                                </td>
+                                              </tr>
+                                              <tr>
+                                                <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
+                                                  <a href="http://www.warburgrealty.com/nabes/the-whitney-museum-of-art/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                                </td>
+                                              </tr>
+                                            </table>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                </table>
+                              </div>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="2" valign="top">
+                  <table border="0" cellpadding="0" cellspacing="0">
+                    <tr>
+                      <td valign="top" width="300">
+                        <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                          <tr class="js-drop-item" draggable="true">
+                            <td valign="top" width="100%" style="padding-top:64px;">
+                              <table border="0" cellpadding="0" cellspacing="0" width="300">
+                                <tr>
+                                  <td valign="top">
+                                    <div class="js-editable-section editable-section" type="image">
+                                      <table width="100%" border="0" cellpadding="0" cellspacing="0" style="background-color:background-color:#F9F8F6">
+                                        <tr class="js-image-section">
+                                          <td valign="top" width="35%" style="padding-left:0px;padding-right:35px">
+                                            <a href="http://www.warburgrealty.com/nabes/healthy-on-the-hudson/" target="_blank" style="text-decoration:none">
+                                              <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/756.jpg" width="300" />
+                                            </a>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </div>
+                                  </td>
+                                </tr>
+                              </table>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                      <td valign="top" style="">
+                        <table width="250" cellpadding="0" cellspacing="0" border="0">
+                          <tr class="js-drop-item" draggable="true">
+                            <td valign="top" width="100%" style="padding-top:114px;">
+                              <div class="js-editable-section editable-section" type="text">
+                                <table align="center" width="100%" cellpadding="0" cellspacing="0" border="0" width="100%">
+                                  <tr class="js-text-section">
+                                    <td width="65%" align="center" style="color:#7B716F;font-size:14px; padding-bottom:20px;line-height:18px;">
+                                      <table align="center" cellpadding="0" cellspacing="0" width="100%">
+                                       <tr>
+                                         <td valign="top" width="100%" style="color:#7B716F;font-size:14px; line-height:18px;">
+                                      <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+                                        <tr>
+                                          <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;font-family: {{{font}}};line-height:1.2;">
+                                           Healthy on the Hudson
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:10px;">
+                                           In addition to providing a pristine path for running or strolling, the stretch of Hudson River Park between 14th Street and Houston is filled with a number of recreational pursuits for West Villagers of all ages.
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td width="100%" align="center" valign="top">
+                                            <table align="center" width="200" border="0" cellpadding="0" cellspacing="0">
+                                              <tr>
+                                                <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                </td>
+                                              </tr>
+                                            </table>
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
+                                            <a href="http://www.warburgrealty.com/nabes/healthy-on-the-hudson/" target="_blank" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                </table>
+                                    </td>
+                                  </tr>
+                                </table>
+                              </div>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <tr class="js-drop-item" draggable="true">
+                <td valign="top" style="padding-top:95px;">
+                  <table width="600" cellpadding="0" cellspacing="0" border="0">
+                    <tr>
+                      <td width="100%" align="center" valign="top">
+                        <table border="0" cellspacing="0" cellpadding="0" width="600">
+                          <tr>
+                            <td align="center" valign="top" width="600" style="padding-top:8px">
+                              <div class="js-editable-section editable-section" type="image-text">
+                                <table width="600" border="0" cellpadding="0" cellspacing="0">
+                                  <tr>
+                                    <td align="center" valign="top">
+                                      <table width="100%" border="0" cellpadding="0" cellspacing="0" style="color:#ffffff">
+                                        <tr class="js-image-section">
+                                          <td align="center" valign="top" width="100%">
+                                            <a href="http://www.warburgrealty.com/nabes/6196/" target="_blank" style="text-decoration:none">
+                                              <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/757.jpg" width="500" />
+                                            </a>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                  <tr>
+                                    <td align="center" width="100%" style="padding-left:20px;">
+                                      <table align="center" width="70%" border="0" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family: {{{font}}};line-height:1.5;">
+                                        <tr class="js-text-section">
+                                          <td width="90%" align="center" style="color:#7B716F;font-size:14px; padding-top:20px; padding-bottom:20px;line-height:18px">
+                                            <table align="center" cellpadding="0" cellspacing="0" border="0">
+                                              <tr>
+                                                <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;line-height:28px;font-family: {{{font}}};line-height:1.2;">
+                                                 The Historic Streets of the West Village Dodge Uniformity
+                                                </td>
+                                              </tr>
+                                              <tr>
+                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:10px;">
+                                                  Home to some of the city’s most confusing streets, the West Village escaped the 1811 Commissioners’ Plan which set into place the logical grid found throughout the bulk of Manhattan. But how?
+                                                </td>
+                                              </tr>
+                                              <tr>
+                                                <td width="100%" align="center" valign="top">
+                                                  <table align="center" width="200" border="0" cellpadding="0" cellspacing="0">
+                                                    <tr>
+                                                      <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                      </td>
+                                                    </tr>
+                                                  </table>
+                                                </td>
+                                              </tr>
+                                              <tr>
+                                                <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
+                                                  <a href="http://www.warburgrealty.com/nabes/6196/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                                </td>
+                                              </tr>
+                                            </table>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                </table>
+                              </div>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="2" valign="top" width="600">
+                  <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                    <tr>
+                      <td valign="top" style="padding-right:20px;">
+                        <table align="center" width="250" cellpadding="0" cellspacing="0">
+                          <tr class="js-drop-item" draggable="true">
+                            <td valign="top" width="100%" style="padding-top:115px;padding-left:10px">
+                              <div class="js-editable-section editable-section" type="text">
+                                <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                                  <tr class="js-text-section">
+                                    <td width="90%">
+                                      <table align="center" cellpadding="0" cellspacing="0" width="100%">
+                                       <tr>
+                                         <td valign="top" width="100%" style="color:#7B716F;font-size:14px; line-height:18px;">
+                                      <table align="center" cellpadding="0" cellspacing="0" border="0" width="100%">
+                                        <tr>
+                                          <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;font-family: {{{font}}};">
+                                           West Village Market Snapshot
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:10px;">
+                                            Warburg’s West Village Market Snapshot offers a quick snapshot of the active listing metrics as well as a review of the performance of the market.
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td width="100%" align="center" valign="top">
+                                            <table align="center" width="200" cellpadding="0" cellspacing="0" border="0">
+                                              <tr>
+                                                <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                </td>
+                                              </tr>
+                                            </table>
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
+                                            <a href="http://www.warburgrealty.com/nabes/monthly-market-update-west-village/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                </table>
+                                    </td>
+                                  </tr>
+                                </table>
+                              </div>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                      <td valign="top" width="300">
+                        <table cellpadding="0" cellspacing="0" width="100%">
+                          <tr class="js-drop-item" draggable="true">
+                            <td valign="top" width="100%" style="padding-top:82px;">
+                              <table cellpadding="0" cellspacing="0" border="0" width="300">
+                                <tr>
+                                  <td valign="top">
+                                    <div class="js-editable-section editable-section" type="image">
+                                      <table width="100%" border="0" cellpadding="0" cellspacing="0" style="background-color:background-color:#F9F8F6">
+                                        <tr class="js-image-section">
+                                          <td valign="top" width="65%" style="padding-left:10px;padding-right:10px">
+                                            <a href="http://www.warburgrealty.com/nabes/monthly-market-update-west-village/" target="_blank" style="text-decoration:none">
+                                              <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/489.jpg" width="300" />
+                                            </a>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </div>
+                                  </td>
+                                </tr>
+                              </table>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+
+              <!--agent subsection-->
+              <tr class="js-drop-item" draggable="true">
+                  <td valign="top" style="padding-top:70px">
+                      <div class="js-editable-section editable-section" type="agent">
+                          <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center">
+                            <tr>
+                                <td style="padding: 10px 0;"> 
+                                    <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                      <tr>
+                                        <td align="left" style="padding-left:20px;" width="420">
+                                          <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                            <tr>
+                                             <td width="100px" valign="top" align="center">
+                                                  {{#AgentPhoto}}
+                                                  <a href="javascript:void(0);">
+                                                      <img alt="logo" border="0" src="{{AgentPhoto}}" width="105" />
+                                                  </a>
+                                                  {{/AgentPhoto}} 
+                                                  {{^AgentPhoto}}
+                                                    <div style="background-color: #D8D8D8; width:105px; height: 120px;"></div>
+                                                  {{/AgentPhoto}}
+                                              </td>
+                                              <td valign="top" style="padding-left:10px">
+                                                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                    <tr>
+                                                        <td valign="top" width="360" align="left" style="color:#E26C6A; font-size: 16px; font-weight:normal; line-height: 23px;font-family: {{{font}}};">{{AgentNameFirst}} {{AgentNameLast}}
+                                                        </td>
+                                                    </tr>
+                                                    {{#AgentTitle}}
+                                                    <tr>
+                                                        <td valign="top" style="font-family: {{{font}}}; font-size: 13px; line-height: 20px; color:#766C6A;">{{AgentTitle}}
+                                                        </td>
+                                                    </tr>
+                                                    {{/AgentTitle}}
+                                                    <tr>
+                                                        <td valign="top" style="font-family: {{{font}}}; font-size: 13px; line-height: 20px; color:#766C6A;">{{#AgentPhoneOffice}} O: {{AgentPhoneOffice}} {{/AgentPhoneOffice}} {{#AgentPhoneMobile}} &nbsp;|&nbsp;M: {{AgentPhoneMobile}}{{/AgentPhoneMobile}}
+                                                        </td>
+                                                    </tr>
+                                                    {{#AgentEmail}}
+                                                    <tr>
+                                                        <td valign="top" style="font-family: {{{font}}}; font-size: 13px; line-height: 20px; color:#766C6A;">
+                                                            <a href="mailto:{{AgentEmail}}" style="text-decoration:none; color: #766C6A;">{{AgentEmail}}</a>
+                                                        </td>
+                                                    </tr>
+                                                    {{/AgentEmail}}
+                                                </table>
+                                              </td>
+                                            </tr>
+                                          </table>
+                                        </td>
+                                        <td valign="right" style="padding-right:20px;" width="140">
+                                          <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                              <tbody>
+                                                  <tr>
+                                                      <td style="padding-left:0px;padding-top:10px" valign="middle">
+                                                          <div>
+                                                              <table border="0" cellpadding="0" cellsapcing="0" width="100%">
+                                                                  <tbody>
+                                                                      <tr>
+                                                                          <td valign="middle" width="100%">
+                                                                              <a href="javascript:void(0);" target="_blank">
+                                                                                  <img src="https://xcelerate-us.s3.amazonaws.com/logos/dark/Warburg.png" width="130" /> </a>
+                                                                          </td>
+                                                                      </tr>
+                                                                  </tbody>
+                                                              </table>
+                                                          </div>
+                                                      </td>
+                                                  </tr>
+                                              </tbody>
+                                          </table>
+                                        </td>
+                                      </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                          </table>
+                      </div>
+                  </td>
+              <tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </body>
+</html>

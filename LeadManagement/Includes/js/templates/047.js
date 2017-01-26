@@ -192,7 +192,7 @@ var template = {
 
     me.textEditorCollection[2].fontSize = (layout == 0) ? 23 : 20;
     var options = {
-      text3: me.textEditorCollection[2] 
+      text2: me.textEditorCollection[2] 
     };
 
     me.renderSection(section, "#textlayout1", options, "text");

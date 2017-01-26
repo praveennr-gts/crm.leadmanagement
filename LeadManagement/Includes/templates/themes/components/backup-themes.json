@@ -6,3 +6,12 @@
       "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
       "font":"Georgia, serif"
    },  
+
+
+{
+  "id": "068",
+  "img": "../includes/images/themes/068.jpg",
+  "title": "Womens History Month #B",
+  "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Xcelerate Library"
+}, 
