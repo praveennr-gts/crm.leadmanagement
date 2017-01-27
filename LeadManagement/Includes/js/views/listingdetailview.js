@@ -266,8 +266,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                         // agents could print brochure for broker listings
                         // for Warren Lewis etc, MLS listings might not be categorized as Broker Listings, so use IdAgents as backup
                        
-
-
+                        
                         if (api.getViewCache("addon").enablePropertyMarketing(showingPermissions, listingResult)) {
                             $("#btn_generateBrochure").parent().show();
                         }
@@ -935,14 +934,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                         //console.log(categoryGroups);
 
                         var tooltipLookup = {};
-                        var temp = categoryGroups.filter(function (ele) {
-                            return ele.subtotal != 0;
-                        });
-                        //make sure we sort category groups...
-
-                        if (temp.length == 0) {
-                            categoryGroups.length = Math.min(6, categoryGroups.length);
-                        };
+                       
 
                         
                         /*
@@ -964,7 +956,16 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                                            return (b.subtotal - a.subtotal);
                                        }
                                        
+                                   });
+                        var temp = categoryGroups.filter(function (ele) {
+                            return ele.subtotal != 0;
                         });
+                        //make sure we sort category groups...
+
+                        
+                        categoryGroups.length = Math.max(6, temp.length);
+                        
+
                         var categoryGroupsTotal = categoryGroups.map(function (ele) {                            
                             return ele.subtotal;
                         });
