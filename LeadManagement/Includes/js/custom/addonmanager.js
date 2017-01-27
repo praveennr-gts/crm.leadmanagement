@@ -292,7 +292,28 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             showCreatePropertyWebsitePrompt: function (ele) { return;},
             customizePropertyWebsiteModal: function (modal) { return;},
             enablePropertyMarketing: function (showing_permission, listingResult) {
-                return showing_permission == PermissionsEnum.FULL || listingResult.IsBrokerListing || (listingResult.IdAgents && listingResult.IdAgents != '');
+                if (!listingResult.IsBrokerListing) return false;
+
+                var listingAgent = false;
+                var adminOrListingAgent = false;
+
+                if (listingResult.IdAgents && listingResult.IdAgents != '') {
+                    listingAgent = listingResult.IdAgents.indexOf(api.getIdUser()) > -1;
+                    adminOrListingAgent = (api.getUserType() == "Broker" || listingAgent);
+                }
+                return adminOrListingAgent;
+            },
+            enablePropertyTools: function (showing_permission, listingResult) {
+                if (!listingResult.IsBrokerListing) return false;
+
+                var listingAgent = false;
+                var adminOrListingAgent = false;
+
+                if (listingResult.IdAgents && listingResult.IdAgents != '') {
+                    listingAgent = listingResult.IdAgents.indexOf(api.getIdUser()) > -1;
+                    adminOrListingAgent = (api.getUserType() == "Broker" || listingAgent);
+                }
+                return adminOrListingAgent;
             },
             enablePropertySettings: function () {
                 return false;

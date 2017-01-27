@@ -69,7 +69,7 @@ namespace LeadManagement
                         assertionIssuer = "http://dashboard2.warburgrealty.com/SSO";
 
                     }else if(curLoginUser.Website.IdWebsite == 452){
-                        assertionIssuer = "http://crm-management-local.gabriels.net/SSO";
+                        assertionIssuer = "http://crm-management-local.gabriels.net/metadata.xml";
                     }
                     
                     //change to assertionIssuer ...

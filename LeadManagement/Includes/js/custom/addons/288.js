@@ -70,6 +70,7 @@
         modal.find("#chkDedicatedDomain").hide();
     };
     listingdetailview.enablePropertyMarketing = function (showing_permission, listingResult) {
+        if (!listingResult.IsBrokerListing) return false;
         var listingAgent = false;
         var adminOrListingAgent = false;      
 
