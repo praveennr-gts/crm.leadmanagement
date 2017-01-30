@@ -816,13 +816,40 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             img = mainEl.find(".js-image-section"),
             text = mainEl.find(".js-text-section");
 
+        //add coresponding setting for each section on the right panel
+        me.imageTextLayoutOptions();
         me.editImage(img, null, true);
         me.editText(text, null, true);
-        /*modal.find(".js-accordion").accordion({
-          heightStyle: "content"
-        });*/
 
         me.cancelSaveEvents('image-text', mainEl, originalHtml, add);
+    };
+
+    generateTemplate.imageTextLayoutOptions = function () {
+        var me = this,
+            modal = api.getViewCache("generateTemplate"),
+            iframe = modal.find(".js-edit-zone").contents();
+
+        //add layout options to the right panel
+        modal.find(".js-edit-placeholder").append(Mustache.render($('#imagetext-layoutoptions').html()));
+
+        //change event for options select & layouts handling
+        modal.find(".js-imagetext-layouts").on('change', function () {
+            var id = $(this).find("option:selected").data("id"),
+                activeSectionTable = iframe.find(".js-editable-section.active table"),
+
+                options = { //we keep image source and text in order to use them when other layout is selected
+                    "src": activeSectionTable.find(".js-image-section img").attr('src'),
+                    "text": activeSectionTable.find(".js-text-section td").html()
+                };
+
+            //load selected layout
+            activeSectionTable.replaceWith(Mustache.render($('#image-text-layout'+id).html(), options));
+
+            //live text preview of the newly added DOM element
+            me.CKEeditor.on('change', function (ev) {
+                iframe.find(".js-editable-section.active .js-text-section td").html(ev.editor.getData());
+            });
+        });
     };
 
     generateTemplate.editListing = function(mainEl, add){

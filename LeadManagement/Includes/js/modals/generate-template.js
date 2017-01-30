@@ -375,6 +375,12 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             case "reposition":
                 html = (movedEl !== undefined) ? movedEl : html;
                 break;
+            case "image-text-new":
+                html = Mustache.render($(template).html(), {
+                    'font': me.font,
+                    'src': 'https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg'
+                }); 
+                break;
             case "agent-new":
                 html = me.agentDataGeneration(api.getViewCache("agents")[0], '#agent-new');
                 break;
@@ -559,7 +565,6 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                     case "image-text":
                         me.editImageText(el, add);
                         break;
-
                     case "listing":
                         me.editListing(el, add);
                         break;
@@ -833,7 +838,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             'html': originalHtml
         }));
 
-        //preview text inside iframe
+        //text live preview, inside iframe
         CKEDITOR.once('instanceCreated', function (e) {
             me.CKEeditor = e.editor;
             e.editor.on('change', function (ev) {
@@ -902,16 +907,41 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             originalHtml = mainEl.html(),
             img = mainEl.find(".js-image-section"),
             text = mainEl.find(".js-text-section");
-            layoutOption = mainEl.find(".js-image-text-option-section");
-        
+
+        //add coresponding setting for each section on the right panel
+        me.imageTextLayoutOptions();
         me.editImage(img, null, true);
         me.editText(text, null, true);
-        me.editImageTextOption(layoutOption, null, true);
-        /*modal.find(".js-accordion").accordion({
-        heightStyle: "content"
-        });*/
 
         me.cancelSaveEvents('image-text', mainEl, originalHtml, add);
+    };
+
+    generateTemplate.imageTextLayoutOptions = function () {
+        var me = this,
+            modal = api.getViewCache("generateTemplate"),
+            iframe = modal.find(".js-edit-zone").contents();
+
+        //add layout options to the right panel
+        modal.find(".js-edit-placeholder").append(Mustache.render($('#imagetext-layoutoptions').html()));
+
+        //change event for options select & layouts handling
+        modal.find(".js-imagetext-layouts").on('change', function () {
+            var id = $(this).find("option:selected").data("id"),
+                activeSectionTable = iframe.find(".js-editable-section.active table"),
+
+                options = { //we keep image source and text in order to use them when other layout is selected
+                    "src": activeSectionTable.find(".js-image-section img").attr('src'),
+                    "text": activeSectionTable.find(".js-text-section td").html()
+                };
+
+            //load selected layout
+            activeSectionTable.replaceWith(Mustache.render($('#image-text-layout'+id).html(), options));
+
+            //live text preview of the newly added DOM element
+            me.CKEeditor.on('change', function (ev) {
+                iframe.find(".js-editable-section.active .js-text-section td").html(ev.editor.getData());
+            });
+        });
     };
 
     generateTemplate.editListing = function (mainEl, add) {
@@ -1375,11 +1405,9 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                         el.html(htmlCopy);
                         break;
                 };
-            }
-           
-                defuse();
-                me.fillEmpty();  
-            
+            };
+            defuse();
+            me.fillEmpty();  
         });
 
         //save edit
@@ -1436,6 +1464,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             textVal = modal.find(".js-bgtext-text").val(),
             fontColor = el.find('h2').css('color'),
             fontSize = el.find('h2').css('font-size'),
+            font = el.find('h2').css('font-family'),
             imgCurrentSrc = el.find('img').attr('src'),
             imgWidth = (parseInt(el.find('img').attr("width")) == NaN ) ? 0 : parseInt(el.find('img').attr("width")),
             imgHeight = (parseInt(el.find('img').attr("height")) == NaN ) ? 0 : parseInt(el.find('img').attr("height")),
@@ -1461,15 +1490,13 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 imgHeight: imgHeight,
                 color: fontColor,
                 fontSize:fontSize,
+                font:font,
                 text: textVal,
                 top: topVal,
                 left: leftVal
             });
 
-            /*console.log("topVal.."+topVal+"..."+leftVal);
-            console.log("imgCurrentSrc.."+imgCurrentSrc+".."+imgWidth+".."+imgHeight);
-            console.log("imageDataOriginalSrc.."+imageDataOriginalSrc);
-            console.log(html);*/
+            //console.log(html);
 
             var post = $.post('https://fileservice.crm.gabriels.net/htmlToImage', { width: imgWidth, data: html });
             post.done(function (data) {
@@ -1482,7 +1509,6 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 Growl.error({ title: 'Error', text: 'Failed to load preview' });
                 modal.find(".js-cancel-edit").trigger('click');
             });
-
      };
 
      generateTemplate.generateBgImageText = function (el) {
@@ -1493,6 +1519,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             textVal = modal.find(".js-bgimagetext-text").val(),
             fontColor = el.find('h2').css('color'),
             fontSize = el.find('h2').css('font-size'),
+            font = el.find('h2').css('font-family'),
             imgCurrentSrc = el.find('img').attr('src'),
             imgWidth = (parseInt(el.find('img').attr("width")) == NaN ) ? 0 : parseInt(el.find('img').attr("width")),
             imgHeight = (parseInt(el.find('img').attr("height")) == NaN ) ? 0 : parseInt(el.find('img').attr("height")),
@@ -1520,16 +1547,13 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 imgHeight: imgHeight,
                 color: fontColor,
                 fontSize:fontSize,
+                font:font,
                 text: textVal,
                 top: topVal,
                 left: leftVal
             });
 
-            /*console.log("bgimagetext..");
-            console.log("topVal.."+topVal+"..."+leftVal);
-            console.log("imgWidth.."+imgWidth+".."+imgHeight);
-            console.log("imageDataOriginalSrc.."+imageDataOriginalSrc);
-            console.log(html);*/
+            //console.log(html);
 
             var post = $.post('https://fileservice.crm.gabriels.net/htmlToImage', { width: imgWidth, data: html });
             post.done(function (data) {

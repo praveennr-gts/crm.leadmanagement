@@ -4,24 +4,21 @@
   "title": "Letterhead",
   "description": "<b>Section:</b> header with logo, text and agent details",
   "lead": true,
-  "unavailable": "533",
-  "templateManager": false
+  "unavailable": "533"
 }, {
   "id": "017",
   "img": "../includes/images/themes/017.jpg",
   "title": "Holiday Greetings",
   "description": "<b>Section:</b> header with logo, text and agent details",
   "lead": true,
-  "unavailable": "533",
-  "templateManager": false
+  "unavailable": "533"
 }, {
   "id": "018",
   "img": "../includes/images/themes/018.jpg",
   "title": "Newsletter",
   "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
   "lead": true,
-  "unavailable": "533",
-  "templateManager": false
+  "unavailable": "533"
 }, {
   "id": "030",
   "privateID": "533",
@@ -66,35 +63,35 @@
   "img": "../includes/images/themes/037.jpg",
   "title": "HAPPY HOLIDAYS",
   "description": "<b>Section:</b> header with logo, text and agent details",
-  "themeGroup": "Seasonal Greetings"
+  "themeGroup": "Special Occasions"
 }, {
   "id": "038",
   "privateGroup": "sir",
   "img": "../includes/images/themes/038.jpg",
   "title": "HAPPY CHANUKAH",
   "description": "<b>Section:</b> header with logo, text and agent details",
-  "themeGroup": "Seasonal Greetings"
+  "themeGroup": "Special Occasions"
 }, {
   "id": "039",
   "privateGroup": "sir",
   "img": "../includes/images/themes/039.jpg",
   "title": "HAPPY NEW YEAR",
   "description": "<b>Section:</b> header with logo, text and agent details",
-  "themeGroup": "Seasonal Greetings"
+  "themeGroup": "Special Occasions"
 }, {
   "id": "040",
   "privateGroup": "sir",
   "img": "../includes/images/themes/040.jpg",
   "title": "WINTER WONDERLAND",
   "description": "<b>Section:</b> header with logo, text and agent details",
-  "themeGroup": "Seasonal Greetings"
+  "themeGroup": "Special Occasions"
 }, {
   "id": "041",
   "privateGroup": "sir",
   "img": "../includes/images/themes/041.jpg",
   "title": "MERRY CHRISTMAS",
   "description": "<b>Section:</b> header with logo, text and agent details",
-  "themeGroup": "Seasonal Greetings"
+  "themeGroup": "Special Occasions"
 }, {
   "id": "044",
   "privateID": "546",
@@ -232,61 +229,13 @@
   "font": "Georgia, serif",
   "themeGroup": "Open House"
 }, {
-  "id": "007",
-  "privateID": "533",
-  "img": "../includes/images/themes/007.jpg",
-  "title": "Warburg Newsletter #A",
-  "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-  "font": "Georgia, serif",
-  "themeGroup": "Newsletter"
-}, {
-  "id": "008",
-  "privateID": "533",
-  "img": "../includes/images/themes/008.jpg",
-  "title": "Warburg Newsletter #B",
-  "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-  "font": "Georgia, serif",
-  "themeGroup": "Newsletter"
-}, {
-  "id": "009",
-  "privateID": "533",
-  "img": "../includes/images/themes/009.jpg",
-  "title": "Warburg Newsletter #C",
-  "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-  "font": "Georgia, serif",
-  "themeGroup": "Newsletter"
-}, {
-  "id": "011",
-  "privateID": "533",
-  "img": "../includes/images/themes/011.jpg",
-  "title": "Warburg Newsletter #D",
-  "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-  "font": "Georgia, serif",
-  "themeGroup": "Newsletter"
-}, {
   "id": "010",
   "privateID": "533",
   "img": "../includes/images/themes/010.jpg",
   "title": "Warburg Agent Announcement",
   "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
   "font": "Georgia, serif",
-  "themeGroup": "Newsletter"
-}, {
-  "id": "013",
-  "privateID": "533",
-  "img": "../includes/images/themes/013.jpg",
-  "title": "Fred's Quaterly Report",
-  "description": "<b>Description:</b>Fred's Quaterly Report<br><b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-  "font": "Georgia, serif",
-  "themeGroup": "Quarterly Reports"
-}, {
-  "id": "014",
-  "privateID": "533",
-  "img": "../includes/images/themes/014.jpg",
-  "title": "Fred's Blog",
-  "description": "<b>Description:</b>Fred's Blog<br><b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-  "font": "Georgia, serif",
-  "themeGroup": "Fred's Weekly Blogs"
+  "themeGroup": "New Agent Announcement"
 }, {
   "id": "015",
   "privateID": "279",

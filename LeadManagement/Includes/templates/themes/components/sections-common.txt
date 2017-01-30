@@ -331,16 +331,14 @@
         </tr>
     </script>
 
-    <script type="text/mustache-template" id="image-text-option-edit" class="js-template-section">
-        <div class="image-text-option-section edit__section-container" style="padding: 10px;">
+    <script type="text/mustache-template" id="imagetext-layoutoptions" class="js-template-section">
+        <div class="image-text-option-section edit__section-container">
             <div class="edit__section--title">Layout Options</div>
-            
-            <select class="js-image-text-option" style="width: 100%; padding: 5px; border: 1px solid #000;">
-                {{#options}}
-                <option {{selected}}>{{name}}</option>
-                {{/options}}
+            <select class="js-imagetext-layouts">
+                <option selected data-id="1">Image Left / Text Right</option>
+                <option data-id="2">Image Right / Text Left</option>
+                <option data-id="3">Image Top / Text Bottom</option>
             </select>
-            
         </div>
     </script>
 
@@ -349,22 +347,23 @@
             <td>
                 <div class="js-editable-section editable-section" type="image-text">
                     <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
-                        <!-- article -->
                         <tr>
                             <td style="padding-bottom: 25px;">
                                 <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                                    <tr id="imgtxtsec" data-pos="left">
-                                        <td id="td1" align="left" width="260">
+                                    <tr>
+                                        <td align="left" width="260">
                                             <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                                 <tr class="js-image-section">
-                                                    <td align="center">
-                                                        <a href=""><img alt="" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg" style="max-width:260px"> </a>
+                                                    <td>
+                                                        <a href="">
+                                                            <img alt="" border="0" src="{{{src}}}" style="max-width:260px">
+                                                        </a>
                                                     </td>
                                                 </tr>
                                             </table>
                                         </td>
 
-                                        <td id="td2" valign="top" align="left" width="260" style="padding-left:15px; padding-right:5px;">
+                                        <td valign="top" align="left" width="260" style="padding-left:20px;">
                                             <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                                 <tr class="js-text-section">
                                                     <td valign="top" style="color: #555555; font-family: {{{font}}}; font-size: 12px; line-height: 22px;">
@@ -385,6 +384,108 @@
                 </div>
             </td>
         </tr>
+    </script>
+
+    <script type="text/mustache-template" id="image-text-layout1" class="js-template-section">
+        <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
+            <tr>
+                <td style="padding-bottom: 25px;">
+                    <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                        <tr>
+                            <td align="left" width="260">
+                                <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                    <tr class="js-image-section">
+                                        <td>
+                                            <a href="">
+                                                <img alt="" border="0" src="{{{src}}}" style="max-width:260px">
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+
+                            <td valign="top" align="left" width="260" style="padding-left:20px;">
+                                <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                    <tr class="js-text-section">
+                                        <td valign="top" style="color: #555555; font-family: {{{font}}}; font-size: 12px; line-height: 22px;">
+                                            {{{text}}}
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </script>
+
+    <script type="text/mustache-template" id="image-text-layout2" class="js-template-section">
+        <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
+            <tr>
+                <td style="padding-bottom: 25px;">
+                    <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                        <tr>
+                            <td valign="top" align="left" width="260" style="padding-right:20px;">
+                                <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                    <tr class="js-text-section">
+                                        <td valign="top" style="color: #555555; font-family: {{{font}}}; font-size: 12px; line-height: 22px;">
+                                            {{{text}}}
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                            <td align="left" width="260">
+                                <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                    <tr class="js-image-section">
+                                        <td>
+                                            <a href="">
+                                                <img alt="" border="0" src="{{{src}}}" style="max-width:260px">
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </script>
+
+    <script type="text/mustache-template" id="image-text-layout3" class="js-template-section">
+        <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
+            <tr>
+                <td style="padding-bottom: 25px;">
+                    <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                        <tr>
+                            <td align="left" width="100%">
+                                <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                    <tr class="js-image-section">
+                                        <td width="100%">
+                                            <a href="">
+                                                <img alt="" border="0" src="{{{src}}}" style="max-width:540px;" width="540">
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td valign="top" align="left" width="100%" style="padding-top:10px;">
+                                <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                    <tr class="js-text-section">
+                                        <td valign="top" style="color: #555555; font-family: {{{font}}}; font-size: 12px; line-height: 22px;">
+                                            {{{text}}}
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
     </script>
 
     <script type="text/mustache-template" id="listing-edit" class="js-template-section">
@@ -658,7 +759,7 @@
 
                                      <img data-original = "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg" height="405" width="540"/>
                                       
-                                      <h2 data-text = "Sample Text" style="color:#000; font-size:20px; position: absolute; top: 200px; left: 0; width: 100%;">Sample Text</h2>
+                                      <h2 data-text = "Sample Text" style="color:#000; {{#font}}font-family: {{{font}}};{{/font}} font-size:20px; position: absolute; top: 200px; left: 0; width: 100%;">Sample Text</h2>
 
                                 </div>
                             </td>
@@ -679,7 +780,7 @@
 
                              <img src="{{url}}" height="{{imgHeight}}" width="{{imgWidth}}"/>
                               
-                              <h2 style="color:{{color}}; font-size:{{fontSize}}; position: absolute; top: {{top}}; left: {{left}}; width: 100%;">{{text}}</h2>
+                              <h2 style="color:{{color}}; font-size:{{fontSize}}; {{#font}}font-family: {{{font}}};{{/font}} position: absolute; top: {{top}}; left: {{left}}; width: 100%;">{{text}}</h2>
 
                         </div>
                     </td>
@@ -716,7 +817,7 @@
 
                                      <img data-original = "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg" height="405" width="540"/>
                                       
-                                      <h2 data-text = "Sample Text" style="color:#000; font-size:20px; position: absolute; top: 200px; left: 0; width: 100%;">Sample Text</h2>
+                                      <h2 data-text = "Sample Text" style="color:#000; {{#font}}font-family: {{{font}}};{{/font}} font-size:20px; position: absolute; top: 200px; left: 0; width: 100%;">Sample Text</h2>
 
                                 </div>
                             </td>
@@ -732,12 +833,12 @@
 
             <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center">
                 <tr>
-                    <td valign="top" style="text-align: center; background-color: #FFF; font-family: {{{font}}};">
+                    <td valign="top" style="text-align: center; background-color: #FFF;">
                         <div style="color:black; position: relative;  width: 100%;">
 
                              <img src="{{url}}" height="{{imgHeight}}" width="{{imgWidth}}"/>
                               
-                              <h2 style="color:{{color}}; font-size:{{fontSize}}; font-family: {{{font}}}; position: absolute; top: {{top}}; left: {{left}}; width: 100%;">{{text}}</h2>
+                              <h2 style="color:{{color}}; font-size:{{fontSize}}; {{#font}}font-family: {{{font}}};{{/font}} position: absolute; top: {{top}}; left: {{left}}; width: 100%;">{{text}}</h2>
 
                         </div>
                     </td>

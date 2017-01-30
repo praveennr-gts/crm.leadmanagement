@@ -216,4 +216,23 @@
 </script>
 <%={{ }}=%>
 
-
+{{=<% %>=}}
+<script type="text/mustache-template" class="js-theme-thumbnail">
+    {{#themes}}
+    <div class="theme-thumbnail js-theme col-lg-4 col-md-6 col-sm-6" data-id="{{id}}" data-themegroup="{{themeGroup}}" data-name="{{title}}">
+        <div class="row wrap-theme">
+            <div class="col-lg-6">
+                <div class="theme-placeholder js-theme-image" style="background-image: url({{img}});"></div>
+            </div>
+            <div class="col-lg-6">
+                <div class="description-wrapper">
+                    <h5 data-id="{{id}}">{{title}}</h5>
+                    <div class="description">{{{description}}}</div>
+                </div>
+                <button class="btn btn-gray js-select-theme" type="button" name="{{title}}" data-id="{{id}}" template-type="{{type}}">Select</button>
+            </div>
+        </div>
+    </div>
+    {{/themes}}
+</script>
+<%={{ }}=%>

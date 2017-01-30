@@ -22,17 +22,25 @@
 .fullscreen [overlay="false"] .modal-overlay {
   display: none;
 }
+/* line 26, ../sass/modules/templatestudio/_common.scss */
+.fullscreen .edit-section select {
+  width: 100%;
+  border: 1px solid #d7d7d7;
+  height: 26px;
+  margin: 4px 0;
+  color: #858585;
+}
 
-/* line 27, ../sass/modules/templatestudio/_common.scss */
+/* line 36, ../sass/modules/templatestudio/_common.scss */
 .margin-zero {
   margin: 0;
 }
 
-/* line 32, ../sass/modules/templatestudio/_common.scss */
+/* line 41, ../sass/modules/templatestudio/_common.scss */
 .theme-thumbnail {
   margin-bottom: 20px;
 }
-/* line 34, ../sass/modules/templatestudio/_common.scss */
+/* line 43, ../sass/modules/templatestudio/_common.scss */
 .theme-thumbnail .wrap-theme {
   background-color: #FFF;
   border: 1px solid #E0E0E0;
@@ -41,11 +49,11 @@
   border-radius: 3px;
   margin: 0;
 }
-/* line 39, ../sass/modules/templatestudio/_common.scss */
+/* line 48, ../sass/modules/templatestudio/_common.scss */
 .theme-thumbnail .wrap-theme h5 {
   border-bottom: 1px solid #999;
 }
-/* line 42, ../sass/modules/templatestudio/_common.scss */
+/* line 51, ../sass/modules/templatestudio/_common.scss */
 .theme-thumbnail .wrap-theme .theme-placeholder {
   background-color: #eee;
   background-size: 100%;
@@ -56,16 +64,16 @@
   display: table;
   margin: 10px 0;
 }
-/* line 51, ../sass/modules/templatestudio/_common.scss */
+/* line 60, ../sass/modules/templatestudio/_common.scss */
 .theme-thumbnail .wrap-theme .theme-placeholder.blank {
   text-align: center;
 }
-/* line 53, ../sass/modules/templatestudio/_common.scss */
+/* line 62, ../sass/modules/templatestudio/_common.scss */
 .theme-thumbnail .wrap-theme .theme-placeholder.blank > div {
   display: table-cell;
   vertical-align: middle;
 }
-/* line 57, ../sass/modules/templatestudio/_common.scss */
+/* line 66, ../sass/modules/templatestudio/_common.scss */
 .theme-thumbnail .wrap-theme .theme-placeholder.blank span {
   background-color: #FFF;
   -moz-border-radius: 70px;
@@ -78,15 +86,15 @@
   font-size: 12px;
   color: #858585;
 }
-/* line 69, ../sass/modules/templatestudio/_common.scss */
+/* line 78, ../sass/modules/templatestudio/_common.scss */
 .theme-thumbnail .wrap-theme .description-wrapper {
   height: 170px;
 }
-/* line 72, ../sass/modules/templatestudio/_common.scss */
+/* line 81, ../sass/modules/templatestudio/_common.scss */
 .theme-thumbnail .wrap-theme .button-wrapper {
   text-align: center;
 }
-/* line 75, ../sass/modules/templatestudio/_common.scss */
+/* line 84, ../sass/modules/templatestudio/_common.scss */
 .theme-thumbnail .wrap-theme button {
   width: 100%;
   margin-bottom: 10px;
@@ -872,19 +880,11 @@
   list-style: none;
 }
 /* line 597, ../sass/modules/templatestudio/_leaddetail.scss */
-.template-studio[page=leaddetail] .divider-section select {
-  width: 100%;
-  border: 1px solid #d7d7d7;
-  height: 26px;
-  margin: 4px 0;
-  color: #858585;
-}
-/* line 604, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .divider-section input.color-picker {
   width: 150px;
   height: 26px;
 }
-/* line 610, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 603, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .templates-list {
   background-color: #FFF;
   padding: 10px;
@@ -897,48 +897,48 @@
   -webkit-columns: 3;
   -moz-columns: 3;
 }
-/* line 619, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 612, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .templates-list .theme-title {
   background-color: #F5F6F7;
   margin: 0;
   padding: 8px;
 }
-/* line 624, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 617, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .templates-list .templates-list__list {
   padding: 5px 8px;
 }
-/* line 627, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 620, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .templates-list .templates-list__item {
   padding: 5px 0;
 }
-/* line 629, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 622, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .templates-list .templates-list__item:hover {
   cursor: pointer;
   color: #333333;
 }
-/* line 633, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 626, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .templates-list .templates-list__item[active='true'] {
   color: #002C61;
   text-decoration: underline;
 }
-/* line 639, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 632, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .step {
   display: none;
   height: 100%;
   position: relative;
 }
-/* line 645, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 638, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .template-type {
   display: none;
   height: 100%;
 }
-/* line 650, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 643, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .build-wrapper {
   height: calc(100% - 46px);
   position: relative;
   left: 0;
 }
-/* line 655, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 648, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .search-bar {
   -moz-box-shadow: -1px 0px 2px #DDD;
   -webkit-box-shadow: -1px 0px 2px #DDD;
@@ -951,14 +951,14 @@
   background-image: linear-gradient(#f5f5f5, #ebebeb);
   border-bottom: 1px solid #CDCDCD;
 }
-/* line 660, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 653, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .left-container {
   height: 100%;
   float: left;
   width: calc(100% - 420px);
 }
 @media (max-width: 1000px) {
-  /* line 660, ../sass/modules/templatestudio/_leaddetail.scss */
+  /* line 653, ../sass/modules/templatestudio/_leaddetail.scss */
   .template-studio[page=leaddetail] .left-container {
     width: 100%;
     -moz-transition: all 1s ease-out;
@@ -967,7 +967,7 @@
     transition: all 1s ease-out;
   }
 }
-/* line 669, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 662, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .right-container {
   -moz-box-shadow: -1px 0px 4px #999;
   -webkit-box-shadow: -1px 0px 4px #999;
@@ -978,11 +978,11 @@
   background-color: #FFFFFF;
   width: 420px;
 }
-/* line 670, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 663, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .right-container.open {
   right: 0;
 }
-/* line 672, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 665, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .right-container.open .collapse i {
   -moz-transform: rotate(180deg);
   -ms-transform: rotate(180deg);
@@ -990,7 +990,7 @@
   transform: rotate(180deg);
 }
 @media (max-width: 1000px) {
-  /* line 669, ../sass/modules/templatestudio/_leaddetail.scss */
+  /* line 662, ../sass/modules/templatestudio/_leaddetail.scss */
   .template-studio[page=leaddetail] .right-container {
     right: -420px;
     -moz-transition: all 1s ease-out;
@@ -999,24 +999,24 @@
     transition: all 1s ease-out;
   }
 }
-/* line 689, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 682, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .tabs {
   float: left;
   font-weight: 600;
   font-size: 13px;
 }
 @media (max-width: 1360px) {
-  /* line 689, ../sass/modules/templatestudio/_leaddetail.scss */
+  /* line 682, ../sass/modules/templatestudio/_leaddetail.scss */
   .template-studio[page=leaddetail] .tabs {
     border-bottom: 1px solid #CDCDCD;
     width: 100%;
   }
 }
-/* line 697, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 690, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .tabs span {
   color: #002C61;
 }
-/* line 701, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 694, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .tab {
   display: block;
   float: left;
@@ -1024,17 +1024,17 @@
   border-right: 1px solid #CDCDCD;
 }
 @media (max-width: 560px) {
-  /* line 701, ../sass/modules/templatestudio/_leaddetail.scss */
+  /* line 694, ../sass/modules/templatestudio/_leaddetail.scss */
   .template-studio[page=leaddetail] .tab {
     width: 100%;
   }
 }
-/* line 710, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 703, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .tab-content {
   display: none;
   height: 100%;
 }
-/* line 715, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 708, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .creation-method {
   height: calc(100% - 48px);
   /*@include respond-to(max-width, 1360px){
@@ -1042,54 +1042,54 @@
   }*/
 }
 @media (max-width: 560px) {
-  /* line 715, ../sass/modules/templatestudio/_leaddetail.scss */
+  /* line 708, ../sass/modules/templatestudio/_leaddetail.scss */
   .template-studio[page=leaddetail] .creation-method {
     height: calc(100% - 97px);
   }
 }
-/* line 725, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 718, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [active-tab="1"] [tab-number="1"] {
   cursor: default;
   color: #002C61;
   background-color: #F5F5F5;
 }
-/* line 729, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 722, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [active-tab="1"] [tab-number="1"] [tab-content="1"] {
   display: block;
 }
-/* line 725, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 718, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [active-tab="2"] [tab-number="2"] {
   cursor: default;
   color: #002C61;
   background-color: #F5F5F5;
 }
-/* line 729, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 722, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [active-tab="2"] [tab-number="2"] [tab-content="2"] {
   display: block;
 }
-/* line 725, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 718, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [active-tab="3"] [tab-number="3"] {
   cursor: default;
   color: #002C61;
   background-color: #F5F5F5;
 }
-/* line 729, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 722, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [active-tab="3"] [tab-number="3"] [tab-content="3"] {
   display: block;
 }
-/* line 736, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 729, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [active-tab="1"] [tab-content="1"] {
   display: block;
 }
-/* line 736, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 729, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [active-tab="2"] [tab-content="2"] {
   display: block;
 }
-/* line 736, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 729, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [active-tab="3"] [tab-content="3"] {
   display: block;
 }
-/* line 741, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 734, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .search-wrapper {
   float: right;
   width: 400px;
@@ -1097,23 +1097,23 @@
   padding: 10px 15px;
 }
 @media (max-width: 1360px) {
-  /* line 741, ../sass/modules/templatestudio/_leaddetail.scss */
+  /* line 734, ../sass/modules/templatestudio/_leaddetail.scss */
   .template-studio[page=leaddetail] .search-wrapper {
     width: 100%;
   }
 }
-/* line 749, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 742, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .search-wrapper .icon-wrapper {
   padding: 15px 23px;
   position: absolute;
   right: 0;
   top: 0;
 }
-/* line 755, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 748, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .search-wrapper .icon-search {
   color: #78808a;
 }
-/* line 758, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 751, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .search-wrapper .search-input {
   width: 100%;
   border: 1px solid #DDDDDD;
@@ -1121,24 +1121,24 @@
   -webkit-border-radius: 2px;
   border-radius: 2px;
 }
-/* line 766, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 759, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="1"] .tab-content {
   overflow: auto;
   height: calc(100% - 48px);
 }
 @media (max-width: 560px) {
-  /* line 766, ../sass/modules/templatestudio/_leaddetail.scss */
+  /* line 759, ../sass/modules/templatestudio/_leaddetail.scss */
   .template-studio[page=leaddetail] [step="1"] .tab-content {
     height: calc(100% - 190px);
   }
 }
 @media (max-width: 1360px) {
-  /* line 766, ../sass/modules/templatestudio/_leaddetail.scss */
+  /* line 759, ../sass/modules/templatestudio/_leaddetail.scss */
   .template-studio[page=leaddetail] [step="1"] .tab-content {
     height: calc(100% - 92px);
   }
 }
-/* line 776, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 769, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="1"] .theme-placeholder {
   background-color: #eee;
   background-size: 100%;
@@ -1149,16 +1149,16 @@
   display: table;
   margin: 10px 0;
 }
-/* line 785, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 778, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="1"] .theme-placeholder.blank {
   text-align: center;
 }
-/* line 787, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 780, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="1"] .theme-placeholder.blank > div {
   display: table-cell;
   vertical-align: middle;
 }
-/* line 791, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 784, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="1"] .theme-placeholder.blank span {
   background-color: #FFF;
   -moz-border-radius: 70px;
@@ -1171,11 +1171,11 @@
   font-size: 12px;
   color: #858585;
 }
-/* line 803, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 796, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="1"] .modal-title {
   text-align: left;
 }
-/* line 806, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 799, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="1"] .preview-container {
   margin: 15px;
   overflow: hidden;
@@ -1183,7 +1183,7 @@
   position: relative;
   border: 1px dashed #DEDEDE;
 }
-/* line 813, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 806, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="1"] .placeholder {
   /*background-size: 100%;
   background-repeat: no-repeat;*/
@@ -1196,190 +1196,190 @@
   left: 0;
   z-index: 2;
 }
-/* line 823, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 816, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="1"] .placeholder .message {
   vertical-align: middle;
   display: table-cell;
   text-align: center;
   font-size: 13px;
 }
-/* line 831, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 824, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="1"] .preview-area {
   z-index: 1;
   position: absolute;
 }
-/* line 835, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 828, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="1"] .image-preview {
   width: 100%;
 }
-/* line 838, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 831, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="1"] .html-preview {
   width: 100%;
   height: 100%;
 }
-/* line 843, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 836, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="1"] [active-tab="1"] .html-preview, .template-studio[page=leaddetail] [step="1"] [active-tab="2"] .html-preview {
   display: block;
 }
-/* line 846, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 839, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="1"] [active-tab="1"] .image-preview, .template-studio[page=leaddetail] [step="1"] [active-tab="2"] .image-preview {
   display: none;
 }
-/* line 851, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 844, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="1"] [active-tab="3"] .html-preview {
   display: none;
 }
-/* line 854, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 847, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="1"] [active-tab="3"] .image-preview {
   display: block;
 }
-/* line 858, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 851, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="1"] .step-one {
   display: block;
 }
-/* line 862, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 855, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="1"][bottom-bar="true"] .tab-content {
   height: calc(100% - 100px);
 }
-/* line 865, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 858, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="1"][bottom-bar="true"] .toolbar {
   opacity: 1;
 }
-/* line 869, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 862, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="1"] .back {
   display: none;
 }
-/* line 872, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 865, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="1"] .modal-body {
   overflow: hidden;
 }
-/* line 874, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 867, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="1"] .modal-body .preview-overflow {
   overflow-y: auto;
 }
-/* line 876, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 869, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="1"] .modal-body .preview-overflow .disclaimer {
   padding-bottom: 5px;
   margin-bottom: 5px;
   margin-left: 15px;
 }
-/* line 883, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 876, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="1"] .thumbnails-wrapper {
   padding-top: 15px;
   overflow: auto;
 }
-/* line 887, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 880, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="1"] .ellipsis {
   height: 35px;
   overflow: hidden;
 }
-/* line 893, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 886, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .step-one .next-step {
   background-position: 0 -30px;
 }
-/* line 899, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 892, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="2"] .step-two {
   display: block;
 }
-/* line 901, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 894, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="2"] .step-two .creation-method {
   display: none;
 }
-/* line 903, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 896, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="2"] .step-two .creation-method > div {
   border-top: none;
 }
-/* line 907, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 900, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="2"] .step-two .tab-content {
   display: none;
 }
-/* line 912, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 905, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="2"] .step-two[active-tab="1"] [tab-content="1"] {
   display: block;
 }
-/* line 912, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 905, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="2"] .step-two[active-tab="2"] [tab-content="2"] {
   display: block;
 }
-/* line 912, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 905, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="2"] .step-two[active-tab="3"] [tab-content="3"] {
   display: block;
 }
-/* line 918, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 911, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="2"] .back {
   display: block;
 }
-/* line 921, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 914, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="2"] .settings-container,
 .template-studio[page=leaddetail] [step="2"] .content-container {
   margin: 15px;
 }
-/* line 925, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 918, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="2"] .modal-body {
   overflow: hidden;
 }
-/* line 927, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 920, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="2"] .modal-body .preview-overflow {
   overflow-y: auto;
 }
-/* line 929, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 922, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="2"] .modal-body .preview-overflow .disclaimer {
   padding-bottom: 5px;
   margin-bottom: 5px;
   margin-left: 15px;
 }
-/* line 936, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 929, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="2"] .edit-preview-wrapper {
   padding: 20px;
 }
-/* line 939, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 932, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="2"] .toolbar {
   opacity: 1;
 }
-/* line 944, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 937, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="2"][creation-method="1"] [creation-method="1"] {
   display: block;
 }
-/* line 944, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 937, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="2"][creation-method="2"] [creation-method="2"] {
   display: block;
 }
-/* line 944, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 937, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="2"][creation-method="3"] [creation-method="3"] {
   display: block;
 }
-/* line 949, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 942, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="2"][creation-method="1"] .hide-content {
   display: none;
 }
-/* line 952, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 945, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="2"][creation-method="2"] .hide-content {
   display: none;
 }
-/* line 956, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 949, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="2"] [active-tab="2"] .hide-content {
   display: none;
 }
-/* line 960, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 953, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="2"] .footer-button {
   text-align: center;
   padding: 10px;
 }
-/* line 963, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 956, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] [step="2"] .footer-button i {
   margin-left: 4px;
 }
-/* line 968, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 961, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .theme-title {
   border-bottom: 1px solid #999;
 }
-/* line 971, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 964, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .template-title {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* line 977, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 970, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .step-one .wrap-theme, .template-studio[page=leaddetail] .step-two .wrap-theme {
   background-color: #FFF;
   border: 1px solid #E0E0E0;
@@ -1388,47 +1388,47 @@
   border-radius: 3px;
   margin: 0;
 }
-/* line 982, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 975, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .step-one .wrap-theme .description-wrapper, .template-studio[page=leaddetail] .step-two .wrap-theme .description-wrapper {
   height: 170px;
 }
-/* line 985, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 978, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .step-one .wrap-theme .button-wrapper, .template-studio[page=leaddetail] .step-two .wrap-theme .button-wrapper {
   text-align: center;
 }
-/* line 988, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 981, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .step-one .wrap-theme button, .template-studio[page=leaddetail] .step-two .wrap-theme button {
   width: 48%;
   margin-bottom: 10px;
 }
-/* line 991, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 984, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .step-one .wrap-theme button:first-child, .template-studio[page=leaddetail] .step-two .wrap-theme button:first-child {
   margin-right: 1%;
 }
-/* line 994, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 987, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .step-one .wrap-theme button:last-child, .template-studio[page=leaddetail] .step-two .wrap-theme button:last-child {
   margin-left: 1%;
 }
-/* line 999, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 992, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .step-one .panel, .template-studio[page=leaddetail] .step-two .panel {
   height: 100%;
   overflow: auto;
 }
 @media (max-width: 1540px) {
-  /* line 1005, ../sass/modules/templatestudio/_leaddetail.scss */
+  /* line 998, ../sass/modules/templatestudio/_leaddetail.scss */
   .template-studio[page=leaddetail] .step-one .theme-thumbnail .col-lg-6, .template-studio[page=leaddetail] .step-two .theme-thumbnail .col-lg-6 {
     width: 100%;
   }
 }
-/* line 1012, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 1005, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] table.dataTable thead tr th {
   border-top: none;
 }
-/* line 1015, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 1008, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] table.dataTable .btn {
   margin: 0 2px;
 }
-/* line 1018, ../sass/modules/templatestudio/_leaddetail.scss */
+/* line 1011, ../sass/modules/templatestudio/_leaddetail.scss */
 .template-studio[page=leaddetail] .preview-big {
   height: calc(100% - 48px);
 }
@@ -2483,14 +2483,6 @@
   list-style: none;
 }
 /* line 795, ../sass/modules/templatestudio/_templatemanager.scss */
-.template-studio[page=templatemanager] .divider-section select {
-  width: 100%;
-  border: 1px solid #d7d7d7;
-  height: 26px;
-  margin: 4px 0;
-  color: #858585;
-}
-/* line 802, ../sass/modules/templatestudio/_templatemanager.scss */
 .template-studio[page=templatemanager] .divider-section input.color-picker {
   width: 150px;
   height: 26px;
