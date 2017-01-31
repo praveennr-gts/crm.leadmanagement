@@ -80,7 +80,6 @@
                 "ajax": function (data, callback) {
                     api.getContacts({}, function (result) {
                         if (result.Status) {
-                            api.setViewCache("contactCount", result.Data.contacts.length);
                             api.getTags(function (tags) {
                                 var tags = $.grep(tags, function (s) { return $.trim(s.Key).length != 0 && s.Key.indexOf("STATE:") == -1; });
                                 tags.unshift({ Key: "", Value: result.Data.contacts.length });
