@@ -80,13 +80,13 @@
                 "ajax": function (data, callback) {
                     api.getContacts({}, function (result) {
                         if (result.Status) {
-                            var tags = $.grep(result.Data.tagswithcount, function (s) { return $.trim(s.Key).length != 0 &&s.Key.indexOf("STATE:") == -1; });                            
-                            tags.unshift({ Key: "", Value: result.Data.contacts.length});                            
-                            //var tags = $.grep(result.Data.tags, function (s) { return $.trim(s).length != 0 && s.indexOf("STATE:")==-1; });
-                            //tags.unshift(""); //one empty tag to make sure we have initial value
-                            
-                            api.setViewCache("tags", tags);
-                            populateTags();
+                            api.setViewCache("contactCount", result.Data.contacts.length);
+                            api.getTags(function (tags) {
+                                var tags = $.grep(tags, function (s) { return $.trim(s.Key).length != 0 && s.Key.indexOf("STATE:") == -1; });
+                                tags.unshift({ Key: "", Value: result.Data.contacts.length });
+                                api.setViewCache("tags", tags);
+                                populateTags();
+                            }, true);                            
                             var contacts = $.each(result.Data.contacts, function (ind, ele) {
                                 ele.IdContactGroup = paddingWithZeros(ele.IdContactGroup);
                             });
@@ -534,32 +534,34 @@
 
         },
         populateTags: function (title) {
+
             var tags = api.getViewCache("tags");
-            tags.sort(function (a, b) { return b.Value - a.Value });
+                tags.sort(function (a, b) { return b.Value - a.Value });
 
-            if ($("#removeTags")) $("#removeTags").find(".tags").empty();
-            var t = '';
-            $.each(tags, function (ind, ele) {
-                if(ele.Key=="") return;
-                var removeicon = "<i class='icon-trash'></i>";
-                t += '<tr data-tag="' + ele.Key + '">' +
-                    '<td>' + ele.Key + '</td>' +
-                    '<td>' + ele.Value + '</td>' +
-                    '<td><span class="btn label label-red btn-delete">' + removeicon + '</span></td>' +
-                '</tr>';
-            });
-            if ($("#removeTags")) $("#removeTags").find(".tags").append(t); //modal
+                if ($("#removeTags")) $("#removeTags").find(".tags").empty();
+                var t = '';
+                $.each(tags, function (ind, ele) {
+                    if (ele.Key == "") return;
+                    var removeicon = "<i class='icon-trash'></i>";
+                    t += '<tr data-tag="' + ele.Key + '">' +
+                        '<td>' + ele.Key + '</td>' +
+                        '<td>' + ele.Value + '</td>' +
+                        '<td><span class="btn label label-red btn-delete">' + removeicon + '</span></td>' +
+                    '</tr>';
+                });
+                if ($("#removeTags")) $("#removeTags").find(".tags").append(t); //modal
 
-            var data = [];
-            for (var i = 0; i < tags.length; i++) {
-                data.push({ id: tags[i].Key, text: tags[i].Key });
-            }
+                var data = [];
+                for (var i = 0; i < tags.length; i++) {
+                    data.push({ id: tags[i].Key, text: tags[i].Key });
+                }
+
+                $("#tableTagFilter > input").select2("destroy").select2({
+                    //multiple: true,
+                    data: data,
+                    placeholder: "Select Tag"
+                });          
             
-            $("#tableTagFilter > input").select2("destroy").select2({
-                //multiple: true,
-                data: data,
-                placeholder: "Select Tag"
-            });
 
         },
         loadAgentSelect: function (usertype) {
@@ -663,15 +665,16 @@
             var ajaxTagsSource = function (request, response) {
 
                 api.getTags(function (returndata) {
-                   
+                    console.log(returndata);
                     if (returndata.length > 0) {                       
 
                         var temp = returndata.filter(function (ele) {
-                            return ele.Key.indexOf("STATE:") < 0 &&
-                                   ele.Key != "" && 
-                                   ele.Key.indexOf(request.term.toUpperCase()) > -1;
+                            console.log(ele);
+                            return ele.Key.toUpperCase().indexOf("STATE:") < 0 &&
+                                   ele.Key.toUpperCase() != "" &&
+                                   ele.Key.toUpperCase().indexOf(request.term.toUpperCase()) > -1;
                         });                      
-                        console.log(temp);
+                        
                         response($.map(temp, function (item) {
                             return {
                                 label: item.Key,

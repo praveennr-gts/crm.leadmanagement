@@ -59,8 +59,8 @@ namespace LeadManagement.Includes.ajax{
                 #region GetTags
                 case PageAction.GetTags:
                         {
-                            
-                            List<string> allTags = curLoginUser.GetContactTags();
+
+                          List<KeyValuePair<string, int>> allTags = curLoginUser.GetContactTags();
                             actionResult = new ProcessActionResult
                             {
                                 Message = "",

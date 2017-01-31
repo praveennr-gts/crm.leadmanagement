@@ -396,8 +396,10 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/contacts.aspx", "RemoveContactsTag", params, callback);
     }
-    api.getTags = function (callback) {
-        if (api.getViewCache("tags")) {
+    api.getTags = function (callback, reload) {
+
+        var reload = (typeof reload === "undefined") ? false : reload;
+        if (api.getViewCache("tags") && !reload) {
             callback(api.getViewCache("tags"));
         }
         else {
@@ -406,10 +408,10 @@ define(['config'], function (config) {
                     var tags = response.Data.tags;
                     var data = [];
                     for (var i = 0; i < tags.length; i++) {
-                        data.push({ Value: i, Key: tags[i] });
+                        data.push({ Value: tags[i].Value, Key: tags[i].Key.toUpperCase() });
                     }
                     api.setViewCache("tags", data);
-                    console.log(data);
+                    //console.log(tags);
                     callback(data);
                 }
             });

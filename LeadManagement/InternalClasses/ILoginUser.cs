@@ -171,7 +171,7 @@ namespace Gabriels.CRM.LeadManagement
         ListingImpressionsReportData GetListingImpressions(string IdListing, int Mode);
 
 
-        List<string> GetContactTags();
+        List<KeyValuePair<string, int>> GetContactTags();
 
         List<CustomWidgetConfig> GetCustomWidgets();
 

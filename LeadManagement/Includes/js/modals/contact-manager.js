@@ -22,7 +22,16 @@
 
                 }
             }
-            
+            var tags = [];
+            if (formData["Tag"].length > 0) {
+                tags = formData["Tag"].split(",");
+            }
+            if (formData["LocationTag"]) {
+                tags.push(formData["LocationTag"]);
+            }
+            console.log("tags" + tags.join(","));
+            formData["Tag"] = tags.join(",");
+
             formData = $.extend(formData, { LeadMode: modalOptions.LeadMode, "extraInfo": JSON.stringify(info), "idparentcontact": modalOptions.idParentContact });
             api.addContact(formData, function (result) {
                 modalComplete(result);
@@ -93,15 +102,16 @@
                         var info = getContactInfo(contactDetails);
                         //icheck multiple values are arrays, single value is string
                         var tags = [];
+                        console.log(formData["Tag"]);
                         if (formData["Tag"].length > 0) {
                             tags = formData["Tag"].split(",");
-                        }
-                       
+                        }                       
                         if (formData["LocationTag"]) {
                             tags.push(formData["LocationTag"]);
                         }
+                        console.log("tags" + tags.join(","));
                         formData["Tag"] = tags.join(",") ;
-                       
+                        
                         if (typeof (formData["LeadFlag"]) == "object") {
                             formData["LeadFlag"] = formData["LeadFlag"].join(",");
                         }
@@ -173,7 +183,18 @@
                                         if (callback) callback(formData, event);
                                 });
                             } else {
+                                var tags = [];
+                                if (formData["Tag"].length > 0) {
+                                    tags = formData["Tag"].split(",");
+                                }
+                                if (formData["LocationTag"]) {
+                                    tags.push(formData["LocationTag"]);
+                                }
+                                console.log("tags" + tags.join(","));
+                                formData["Tag"] = tags.join(",");
+
                                 formData = $.extend(formData, { "idcontact": idContact, "extraInfo": JSON.stringify(info) });
+
                                 api.updateContact(formData, function (result) {
                                     if (result.Status) {
                                         if (callback) callback(formData, result);

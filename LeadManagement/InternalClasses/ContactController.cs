@@ -509,9 +509,9 @@ namespace Gabriels.CRM.LeadManagement
             return result;
         }
 
-        public static List<string> GetContactTags(int IdAccount, int IdAccountGroup, string IdAgent = null)
+        public static List<KeyValuePair<string, int>> GetContactTags(int IdAccount, int IdAccountGroup, string IdAgent = null)
         {
-            List<string> result = new List<string>();
+            List<KeyValuePair<string, int>> result = new List<KeyValuePair<string, int>>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
@@ -526,8 +526,8 @@ namespace Gabriels.CRM.LeadManagement
 
                 if (tags != null)
                 {
-                    result.AddRange(from DataRow record in tags.Tables[0].Rows select Convert.ToString(record["VALUE"]));
-                    result = result.Where(S => !string.IsNullOrWhiteSpace(S)).Distinct().ToList();
+                    result.AddRange(from DataRow record in tags.Tables[0].Rows select new KeyValuePair<string, int>(Convert.ToString(record["Tag"]), Convert.ToInt32(record["Count"])));
+                    result = result.Where(S => !string.IsNullOrWhiteSpace(S.Key)).Distinct().ToList();
                 }
 
             }

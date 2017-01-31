@@ -969,7 +969,7 @@ namespace Gabriels.CRM.LeadManagement
             return ListingController.GetListingImpressions(this.IdAccountGroup, this.IdAccount, IdListing, Mode);
         }
 
-        public List<string> GetContactTags()
+        public List<KeyValuePair<string, int>> GetContactTags()
         {
             return ContactController.GetContactTags(IdAccount, IdAccountGroup, UserType == UserType.Broker?null:IdUser);
         }
