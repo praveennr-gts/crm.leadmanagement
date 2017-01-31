@@ -2436,16 +2436,15 @@ namespace Gabriels.CRM.LeadManagement
                                                               autoConvertToLead);
 
 
-                        if (String.IsNullOrEmpty(kvpResult.Value))
-                        {
-                            status = true;
-                            errMessage = "";
-                            
-
-                        }else
+                        if (kvpResult.Key < 0)
                         {
                             status = false;
                             errMessage = kvpResult.Value;
+                        }
+                        else
+                        {                            
+                            status = true;
+                            errMessage = "";
                         }
                         ProcessActionResult actResult;
                         if(autoConvertToLead)
@@ -2990,7 +2989,7 @@ namespace Gabriels.CRM.LeadManagement
 
 
                         }
-                        if (errMsg == "" && idContct > -1)
+                        if (idContct > -1)
                         {
                             status = ListingController.UpdateShowing(Parameters.GetInt("IdShowing"),
                                                                      Parameters.GetString("startDate"),
