@@ -292,14 +292,13 @@
             </ul>
         </li>
          
-         <!--li>
+         <li>
              <span class="glow"></span>
              <a href="https://www.dotloop.com/my/saml/login/alias/dlSamlAlias?idp=http://connect.kuperrealty.com/SSO" target="_blank">
                  <i class="icon- icon-link icon-2x"></i>
-                 <span><img src="../../includes/images/dotloop_logo.png" width="82"></img></span>    
+                 <span><img src="../../includes/images/dotloop_logo.png" width="82"></img></span>
              </a>
-         </li-->
-            
+         </li>
         
         {{#AdminMode}}
         <li class="dark-nav">
