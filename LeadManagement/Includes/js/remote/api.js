@@ -410,6 +410,7 @@ define(['config'], function (config) {
                     for (var i = 0; i < tags.length; i++) {
                         data.push({ Value: tags[i].Value, Key: tags[i].Key.toUpperCase() });
                     }
+                    data.sort(function (a, b) { return b.Value - a.Value });
                     api.setViewCache("tags", data);
                     //console.log(tags);
                     callback(data);
