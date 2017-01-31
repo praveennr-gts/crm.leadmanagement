@@ -289,32 +289,11 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                 api.setViewCache("enableListingSupport", false);
 
             },
+            enablePropertyMarketing:function(isAdminOrListingAgent){
+                return isAdminOrListingAgent;
+            },
             showCreatePropertyWebsitePrompt: function (ele) { return;},
             customizePropertyWebsiteModal: function (modal) { return;},
-            enablePropertyMarketing: function (showing_permission, listingResult) {
-                if (!listingResult.IsBrokerListing) return false;
-
-                var listingAgent = false;
-                var adminOrListingAgent = false;
-
-                if (listingResult.IdAgents && listingResult.IdAgents != '') {
-                    listingAgent = listingResult.IdAgents.indexOf(api.getIdUser()) > -1;
-                    adminOrListingAgent = (api.getUserType() == "Broker" || listingAgent);
-                }
-                return adminOrListingAgent;
-            },
-            enablePropertyTools: function (showing_permission, listingResult) {
-                if (!listingResult.IsBrokerListing) return false;
-
-                var listingAgent = false;
-                var adminOrListingAgent = false;
-
-                if (listingResult.IdAgents && listingResult.IdAgents != '') {
-                    listingAgent = listingResult.IdAgents.indexOf(api.getIdUser()) > -1;
-                    adminOrListingAgent = (api.getUserType() == "Broker" || listingAgent);
-                }
-                return adminOrListingAgent;
-            },
             enablePropertySettings: function () {
                 return false;
             },
@@ -344,12 +323,11 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             getPropertyDomainSettings: function () {
                 return true;
             },
-            overridePrintBrochureSettings: function (isAdmin) {
-                return false;
-            },
-                        showUserNameAndPassword: function () {
+            showUserNameAndPassword: function () {
                 return true;
-            }
+            },
+            enableListingReport: function () { return false; },
+            getListingReportUrl: function (id) { return "";}
         },
         pocketlistingmanagerview: {
             enableMarketingButton: function () {

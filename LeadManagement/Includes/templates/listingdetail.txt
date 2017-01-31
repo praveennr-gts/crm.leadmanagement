@@ -105,6 +105,14 @@
                     <span class="triangle-button blue"><i class="icon-tasks"></i></span>
                 </div-->
 				{{/enableListingSupport}}
+                {{#enableListingReport}}
+                <div class="col-sm-2 action-nav-button">
+                    <a href="{{{listingReportUrl}}}" id="btn_listingReport" target="_blank">
+                        <span>Listing Report</span>
+                    </a>
+                    <span class="triangle-button green"><i class="icon-tasks"></i></span>
+                </div>
+                {{/enableListingReport}}
                 <div class="col-sm-2 action-nav-button">
                     <div class="dropdown-toggle" data-toggle="dropdown">
                         <a href="javascript:void(0);">

@@ -69,17 +69,7 @@
         modal.find(".icheck").iCheck('update');
         modal.find("#chkDedicatedDomain").hide();
     };
-    listingdetailview.enablePropertyMarketing = function (showing_permission, listingResult) {
-        if (!listingResult.IsBrokerListing) return false;
-        var listingAgent = false;
-        var adminOrListingAgent = false;      
-
-        if (listingResult.IdAgents && listingResult.IdAgents != '') {
-            listingAgent = listingResult.IdAgents.indexOf(api.getIdUser()) > -1;
-            adminOrListingAgent = (api.getUserType() == "Broker" || listingAgent);
-        }
-        return adminOrListingAgent;
-    };
+    
     listingdetailview.showUserNameAndPassword = function () {
         return (api.getPermissionGroup() == 800 || api.getPermissionGroup() == 1000);
     };

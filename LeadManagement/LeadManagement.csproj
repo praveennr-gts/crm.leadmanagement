@@ -228,6 +228,7 @@
     <Content Include="Includes\images\crm-logo.png" />
     <Content Include="Includes\images\default-placeholder.png" />
     <Content Include="Includes\images\docusign_logo.png" />
+    <Content Include="Includes\images\dotloop_logo.png" />
     <Content Include="Includes\images\edit-template-icons.png" />
     <Content Include="Includes\images\event-icons.png" />
     <Content Include="Includes\images\template-studio-edit-icons.png" />
@@ -326,6 +327,7 @@
     <Content Include="Includes\js\custom\addons\530.js" />
     <Content Include="Includes\js\custom\addons\533.js" />
     <Content Include="Includes\js\custom\addons\535.js" />
+    <Content Include="Includes\js\custom\addons\553.js" />
     <Content Include="Includes\js\custom\extension.js" />
     <Content Include="Includes\js\custom\uimanager.js" />
     <Content Include="Includes\js\libs\application-min.js" />

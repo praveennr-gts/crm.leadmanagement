@@ -76,7 +76,9 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                     enableListingEnhancement: options.enableListingEnhancement,
                     enableListingNotes: options.enableListingNotes,
                     enableListingSupport: api.getViewCache("enableListingSupport"),
-                    enableShowings: options.enableShowings,
+                    enableShowings: options.enableShowings && (api.getViewCache("listingType") == ListingTypeEnum.ACTIVE || api.getViewCache("listingType") == ListingTypeEnum.EXPIRED),
+                    enableListingReport: (api.getViewCache("addon").enableListingReport() && api.getViewCache("listingType") == ListingTypeEnum.ACTIVE),
+                    listingReportUrl : api.getViewCache("addon").getListingReportUrl(api.getViewCache("idListing")),
                     listingType: api.getViewCache("listingType"), wrappedTypeDisplay: function () {
                         return function (text, render) {
                             var type = render(text);
@@ -109,13 +111,17 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 },
                 options)
             }));
+
             $("#btn_propertyWebsite").parent().hide();
             $("#btn_propertyDomain").parent().hide();
             $("#btn_editListing").parent().hide();
             $("#btn_workflow").parent().hide();
+            $("#btn_addEvent").parent().hide();            
             $("#btn_listingSupport").parent().hide();
             $("#btn_generateBrochure").parent().hide();
-            
+            $("#btn_addShowing").parent().hide();
+            $("#btn_printShowing").parent().hide();
+            $("#btn_listingReport").parent().hide();
 
             UIManager.formatView(this);
 
@@ -202,162 +208,146 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             var showListingDocuments = $.proxy(this.showListingDocuments, this);
 
             api.getListing({ "idlisting": api.getViewCache("idListing"), type: api.getViewCache("listingType") }, function (response) {
-                if (response.Status) {
-                    var listingResult = response.Data.listing;
+                    if (response.Status) {
+                        var listingResult = response.Data.listing;
                      
-                    api.setViewCache("ServiceUrl", response.Data.ServiceUrl);
-                    api.getListingRawDataById({ "idlisting": api.getViewCache("idListing").indexOf("-expired") > 0 ? api.getViewCache("idListing").split("-expired")[0] : api.getViewCache("idListing") }, function (rawDataResponse) {
-                        api.setViewCache("rawData", rawDataResponse.Data);
-                        var showingPermissions;
-                        var enableListingWorkflow = false;
-                        var adminOrListingAgent = (api.getUserType() == "Broker");
-                        var enableListingNotes = false;
-                        var listingAgent = false;
+                        api.setViewCache("ServiceUrl", response.Data.ServiceUrl);
+                        var id = api.getViewCache("idListing").indexOf("-expired") > 0 ? api.getViewCache("idListing").split("-expired")[0] : api.getViewCache("idListing");
+                        api.getListingRawDataById({ "idlisting": id }, function (rawDataResponse) {
+                            api.setViewCache("rawData", rawDataResponse.Data);
 
-                        console.log(api.getUserType() == "Broker");
+                            //START ENABLE/DISABLE LISTING TOOLS
+                            var showingPermissions = PermissionsEnum.NONE;
+                            var listingAgent = false;
+                            var brokerListing = listingResult.IsBrokerListing || api.getViewCache("listingType") == ListingTypeEnum.OFFLINE || api.getViewCache("listingType") == ListingTypeEnum.POCKET;
+                            var enableShowings = options.enableShowings && (api.getViewCache("listingType") == ListingTypeEnum.ACTIVE || api.getViewCache("listingType") == ListingTypeEnum.EXPIRED);
+                            var adminOrListingAgent = (api.getUserType() == "Broker");
 
-                        if (listingResult.IdAgents && listingResult.IdAgents != '') {
-                            listingAgent = listingResult.IdAgents.indexOf(api.getIdUser()) > -1;
-                            adminOrListingAgent = (api.getUserType() == "Broker" || listingAgent);
-                        }
+                            if (listingResult.IdAgents && listingResult.IdAgents != '') {
+                                listingAgent = listingResult.IdAgents.indexOf(api.getIdUser()) > -1;
+                                adminOrListingAgent = (api.getUserType() == "Broker" || listingAgent );
+                            }
+                            adminOrListingAgent = adminOrListingAgent || options.allowAgentAccessBrokerListings;
 
-                        if (listingResult.IsBrokerListing && api.getViewCache("addon").getPropertyWebsiteSettings((api.getUserType() == "Broker"), listingAgent))
-                            $("#btn_propertyWebsite").parent().show();
+                            if (brokerListing && api.getViewCache("addon").getPropertyWebsiteSettings((api.getUserType() == "Broker"), listingAgent))
+                                $("#btn_propertyWebsite").parent().show();                      
 
-                        if (api.getViewCache("listingType") == ListingTypeEnum.POCKET && api.getViewCache("addon").getPropertyWebsiteSettings((api.getUserType() == "Broker"), listingAgent))
-                            $("#btn_propertyWebsite").parent().show();
+                            if (brokerListing && api.getViewCache("addon").getPropertyDomainSettings((api.getUserType() == "Broker"), listingAgent))
+                                $("#btn_propertyDomain").parent().show();
 
-                        if (listingResult.IsBrokerListing && api.getViewCache("addon").getPropertyDomainSettings((api.getUserType() == "Broker"), listingAgent))
-                            $("#btn_propertyDomain").parent().show();
+                            if (brokerListing && api.getViewCache("addon").enablePropertyMarketing(adminOrListingAgent)) {
+                                $("#btn_generateBrochure").parent().show();
+                            }
 
-
-                        if (listingResult.IsBrokerListing && adminOrListingAgent)
-                            $("#btn_editListing").parent().show();
-
+                            if (brokerListing && adminOrListingAgent) {                            
+                                $("#btn_editListing").parent().show();                            
+                            }
+                            var activeNotSoldListings = (api.getViewCache("listingType") == ListingTypeEnum.ACTIVE && listingResult.CodeMarketStatus != 4)
+                            if (brokerListing && activeNotSoldListings && api.getViewCache("enableListingSupport")) {
+                                $("#btn_listingSupport").parent().show();
+                            }
+                            if (adminOrListingAgent && listingResult.IsBrokerListing && api.getViewCache("listingType") == ListingTypeEnum.ACTIVE && api.getViewCache("addon").enableListingReport()) {
+                                $("#btn_listingReport").parent().show();
+                            }
                         
-                        if (options.enableShowings && (adminOrListingAgent || options.allowAgentAccessBrokerListings)) {
-                            showingPermissions = PermissionsEnum.FULL;
-                        } else {
-                            showingPermissions = PermissionsEnum.READONLY;
-                        }
+                            //ASK Brian if we need to add BrokerListing condition to Showings, Workflow, Listing event and Notes
+                            //Also adding deals 
 
-                        if (options.enableListingWorkflow && adminOrListingAgent) {
-                            enableListingWorkflow = true;
-                            $("#btn_workflow").parent().show();
-                        }
+                            if (enableShowings) {
+                                if (adminOrListingAgent) {
+                                    showingPermissions = PermissionsEnum.FULL;
+                                    $("#btn_addShowing").parent().show();
+                                    $("#btn_printShowing").parent().show();
+                                } else {
+                                    showingPermissions = PermissionsEnum.READONLY;
+                                    $("#btn_printShowing").parent().show();
+                                }
+                            }
 
-                        if (options.enableListingNotes && adminOrListingAgent) {
-                            enableListingNotes = true;
-                            $("#btn_notes").parent().show();
-                        }
+                            if (options.enableListingWorkflow && adminOrListingAgent) {
+                                $("#btn_workflow").parent().show();
+                                $("#btn_addEvent").parent().show();
+                            }
 
-                        //sold listings
-                        var showButtonListingSupport = !(api.getViewCache("listingType") != ListingTypeEnum.ACTIVE || listingResult.CodeMarketStatus == 4) && api.getViewCache("enableListingSupport");
+                            if (options.enableListingNotes && adminOrListingAgent) {
+                                $("#btn_notes").parent().show();
+                            }
+                            //END ENABLE/DISABLE LISTING TOOLS
 
-                        if (showButtonListingSupport) {
-                            $("#btn_listingSupport").parent().show();
-                        }
+                            if (listingResult.AgentDirectoryNames) {
+                                listingResult.AgentDirectoryNames = listingResult.AgentDirectoryNames.join(", ");
+                            }
 
-                        if (api.getViewCache("listingType") == ListingTypeEnum.POCKET ||
-                             api.getViewCache("listingType") == ListingTypeEnum.OFFLINE) {
-                            showingPermissions = PermissionsEnum.NONE;
-                        }
-                        // admin could print brochure for all properties
-                        // agents could print brochure for broker listings
-                        // for Warren Lewis etc, MLS listings might not be categorized as Broker Listings, so use IdAgents as backup
-                       
+                            var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: $.extend({}, {
+                                    enableShowings: enableShowings && adminOrListingAgent,
+                                    enableListingWorkflow: (options.enableListingWorkflow && adminOrListingAgent),
+                                    enableListingNotes: (options.enableListingNotes && adminOrListingAgent),
+                                    enablePropertyWebsite: (brokerListing && api.getViewCache("addon").getPropertyWebsiteSettings((api.getUserType() == "Broker"), listingAgent)),
+                                    enablePropertyMarketing: (brokerListing && api.getViewCache("addon").enablePropertyMarketing(adminOrListingAgent)),
+                                    sellers: api.getViewCache("addon").getListingSeller(),
+                                    dateavailable: api.getViewCache("addon").getListingRawDateAvailable
+                                }, listingResult)
+                            });
+
+                            $("#dataListing").html(listinghtml);
+
+                            if (config.enableListingImpression && adminOrListingAgent) {
+                                getListingImpressions(2); //initial mode...monthly impression data
+                            }
+
+                            if (options.enableListingExpense && adminOrListingAgent) {
+                                showListingExpenses();
+                            }
+
+                            api.getViewCache("addon").displayListingDetailCREST();
+
+                            var file = new protectedUpload({ IdSource: api.getViewCache("idListing"),
+                                IdFileType: FileTypeEnum.LISTING,
+                                "displayFilesEle": $("#dataListing").find("#Docs"),
+                                enableDelete: true
+                            });
+                            api.setViewCache("file", file);
+                            api.getViewCache("file").getFiles();
+
+                            var listingData = { Channel: listingResult.Channel,
+                                IdListing: api.getViewCache("idListing"),
+                                Thumbnail: listingResult.PropertyThumbnail,
+                                Title: listingResult.AddressDisplay,
+                                IdAgents: listingResult.IdAgents,
+                                ListingAgentEmail: listingResult.AgentDirectoryEmail
+                            };
+
+                            listingResult = $.extend({}, api.getViewCache("addon").parseRawData(), listingResult);
                         
-                        if (api.getViewCache("addon").enablePropertyMarketing(showingPermissions, listingResult)) {
-                            $("#btn_generateBrochure").parent().show();
-                        }
+                            showingManager.render($("#dataListing"), $.extend({}, { Permissions: showingPermissions }, listingData));
 
-                        if (listingResult.AgentDirectoryNames) {
-                            listingResult.AgentDirectoryNames = listingResult.AgentDirectoryNames.join(", ");
-                        }
+                            //same permissions as for showings
+                            notesManager.render($("#dataListing"), { permissions: showingPermissions, idListing: api.getViewCache("idListing") });
 
-                        var listinghtml = UIManager.getTemplate({ path: "misc/", template: "listing", data: $.extend({}, {
-                            enableShowings: (showingPermissions == PermissionsEnum.FULL),
-                            enableListingWorkflow: enableListingWorkflow,
-                            enableListingNotes: enableListingNotes,
-                            enablePropertyWebsite: api.getViewCache("addon").getPropertyWebsiteSettings((api.getUserType() == "Broker"), listingAgent),
-                            sellers: api.getViewCache("addon").getListingSeller(),
-                            dateavailable: api.getViewCache("addon").getListingRawDateAvailable
-                        }, listingResult)
-                        });
+                            var appendRecordLookupTitleParts = [];
+                            appendRecordLookupTitleParts.push(listingResult.AddressDisplay);
+                            appendRecordLookupTitleParts.push(listingResult.Price);
+                            appendRecordLookupTitleParts.push(listingResult.BathsFull + " ba" + " / " + listingResult.Bedroom + " bd");
 
-                        $("#dataListing").html(listinghtml);
+                            appendRecordLookupTitleParts = appendRecordLookupTitleParts.filter(function (ele) {
+                                return ele && ele != '';
+                            });
+                            api.setViewCache("channel", listingResult.Channel);
+                            api.setViewCache("addressDisplay", listingResult.AddressDisplay);
+                            api.setViewCache("propertyThumbnail", listingResult.PropertyThumbnail);
+                            api.setViewCache("IdMLS", listingResult.IdMLS);
+                            api.setViewCache("listingPrice", listingResult.PriceUnformatted);
+                            api.setViewCache("lookupTitle", appendRecordLookupTitleParts.join(", "));
 
-                        if (config.enableListingImpression && (adminOrListingAgent || options.allowAgentAccessBrokerListings)) {
-                            //console.log("getting listing impressions");
-                            getListingImpressions(2); //initial mode...monthly impression data
-                        }
+                            api.setViewCache("listingData", listingResult);
+                            api.setViewCache("agentContactInfoCustom", listingResult.ContactListingAgentInfo);
 
-                        if (options.enableListingExpense && (api.getUserType() == "Broker" ||
-                                (listingResult.IdAgents != "" && listingResult.IdAgents.indexOf(api.getIdUser()) > -1))) {
-                            showListingExpenses();
-                        }
-
-                        api.getViewCache("addon").displayListingDetailCREST();
-
-                        var file = new protectedUpload({ IdSource: api.getViewCache("idListing"),
-                            IdFileType: FileTypeEnum.LISTING,
-                            "displayFilesEle": $("#dataListing").find("#Docs"),
-                            enableDelete: true
-                        });
-                        api.setViewCache("file", file);
-                        api.getViewCache("file").getFiles();
-
-                        var listingData = { Channel: listingResult.Channel,
-                            IdListing: api.getViewCache("idListing"),
-                            Thumbnail: listingResult.PropertyThumbnail,
-                            Title: listingResult.AddressDisplay,
-                            IdAgents: listingResult.IdAgents,
-                            ListingAgentEmail: listingResult.AgentDirectoryEmail
-                        };
-
-                        listingResult = $.extend({}, api.getViewCache("addon").parseRawData(), listingResult);
-
-                        if (showingPermissions != PermissionsEnum.FULL) {
-                            $("#btn_addShowing").parent().hide();
-                        }
-                        if (showingPermissions == PermissionsEnum.NONE) {
-                            $("#btn_printShowing").parent().hide();
-                        }
-
-                        //special case for BHHS Results
-                        api.getViewCache("addon").overridePrintBrochureSettings((api.getUserType() == "Broker"));
-
-                        showingManager.render($("#dataListing"), $.extend({}, { Permissions: showingPermissions }, listingData));
-
-                        //same permissions as for showings
-                        notesManager.render($("#dataListing"), { permissions: showingPermissions, idListing: api.getViewCache("idListing") });
-
-                        var appendRecordLookupTitleParts = [];
-                        appendRecordLookupTitleParts.push(listingResult.AddressDisplay);
-                        appendRecordLookupTitleParts.push(listingResult.Price);
-                        appendRecordLookupTitleParts.push(listingResult.BathsFull + " ba" + " / " + listingResult.Bedroom + " bd");
-
-                        appendRecordLookupTitleParts = appendRecordLookupTitleParts.filter(function (ele) {
-                            return ele && ele != '';
-                        });
-                        api.setViewCache("channel", listingResult.Channel);
-                        api.setViewCache("addressDisplay", listingResult.AddressDisplay);
-                        api.setViewCache("propertyThumbnail", listingResult.PropertyThumbnail);
-                        api.setViewCache("IdMLS", listingResult.IdMLS);
-                        api.setViewCache("listingPrice", listingResult.PriceUnformatted);
-                        api.setViewCache("lookupTitle", appendRecordLookupTitleParts.join(", "));
-
-                        api.setViewCache("listingData", listingResult);
-                        api.setViewCache("agentContactInfoCustom", listingResult.ContactListingAgentInfo);
-
-                        getListingCalendarEvents();
-                        showListingDocuments();
+                            getListingCalendarEvents();
+                            showListingDocuments();
                     });
-
                 }
             });
-        },
-       
+        },       
         //VEIW EVENTS
         events: {
             "click #btn_addShowing": "processShowing",
@@ -384,7 +374,6 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             "click #btn_listingSupport": "showListingSupportManager"
 
         },
-
         showListingSupportManager: function () {
             //maybe we have full screen modal like UIManager.loadFullScreenModal or something ? 
             var modal = api.getViewCache("modal-listing-support");

@@ -18,7 +18,12 @@
         var html = "<label>Website URL (Unbranded):</label><a target='_blank' style='color:#3d94c0; text-decoration:underline' href='" + unbrandedUrl + "'>" + unbrandedUrl + "</a><br/> ";
         $("#unbranded").html(html);
     };
-
+    listingdetailview.getListingReportUrl = function (listingId) {
+        return "http://listingreport.kuperrealty.com/?IdListing=" + listingId;
+    };
+    listingdetailview.enableListingReport = function () {
+        return true;
+    };
     leaddetailview.getLeadListingAlertSettings = function (adminMode) {
         return config.enableLeadListingAlert; //CLM-2448
     };

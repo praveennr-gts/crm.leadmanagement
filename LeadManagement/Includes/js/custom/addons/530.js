@@ -60,14 +60,9 @@
 
     };
     
-    listingdetailview.overridePrintBrochureSettings = function (isAdmin) {
-        console.log(isAdmin + " from custom addon overridePrintBrochureSettings");
-        if (isAdmin) {
-            $("#btn_generateBrochure").parent().show();
-        } else {
-            $("#btn_generateBrochure").parent().hide();
-        }
-        return true;
+    listingdetailview.enablePropertyMarketing = function (brokerListing, isAdminOrListingAgent) {
+        //only brokers can print brochure
+        return api.getUserType() == "Broker";
     };
 
     return {

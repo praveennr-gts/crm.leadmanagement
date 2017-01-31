@@ -971,7 +971,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public List<string> GetContactTags()
         {
-            return ContactController.GetContactTags(IdAccount, IdAccountGroup);
+            return ContactController.GetContactTags(IdAccount, IdAccountGroup, UserType == UserType.Broker?null:IdUser);
         }
 
         public List<CustomWidgetConfig> GetCustomWidgets()
