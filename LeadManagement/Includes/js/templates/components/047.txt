@@ -227,7 +227,7 @@
                     <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
                     {{/AgentTitle}}
                     <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
-                    <div style="word-break: break-word; color: #e35857; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
+                    <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
               </td>
           </tr>
       </table>
