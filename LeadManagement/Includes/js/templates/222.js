@@ -10,7 +10,7 @@ var template = {                   //Warburg Listing Announcement
   "hasLayoutsInComponentsFolder": true,
   "headerOptionsContent" : 0,
   "headerOptionsLayout" : 0,
-  "fonts": [{name: 'FreigTexProBook', file: 'FreigTexProBook.otf'},{name: 'FreigSanMedSC', file: 'FreigSanMedSC.otf'}],
+  "fonts": [],
   "menu": {
     "header":{
       "active":true,
@@ -109,7 +109,11 @@ var template = {                   //Warburg Listing Announcement
       'surface': me.listingData.SqFeetInteriorDisplay.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","),
       'amenities': me.listingData.Inclusions.split(",").join(";<br>") ,
       'mls':     me.listingData.IdMLS,
-      'chargesText': ((me.listingData.DecodePropertyType == "Condominium" || me.listingData.DecodePropertyType == "Condo") ? 'Common Charge' : ((me.listingData.DecodePropertyType == "Coop" || me.listingData.DecodePropertyType == "Cooperative" || me.listingData.DecodePropertyType == "Co-op") ? 'Maintenance' : false)),
+      'chargesText': ((me.listingData.DecodePropertyType == "Condominium" || me.listingData.DecodePropertyType == "Condo") ? 
+        'Common Charge' : 
+        (((me.listingData.DecodePropertyType == "Coop" || me.listingData.DecodePropertyType == "Cooperative" || me.listingData.DecodePropertyType == "Co-op") && (me.listingData.MonthlyCCMaintainence != "")) ? 
+            'Maintenance' : 
+            false)),
       'bedroomText': ((me.listingData.Bedroom)>1) ? 'Beds' : 'Bed',
       'bathText': ((me.listingData.BathsFull)>1) ? 'Baths' : 'Bath'
     }, {
