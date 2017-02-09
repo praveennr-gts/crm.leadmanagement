@@ -16,7 +16,7 @@ namespace Gabriels.CRM.LeadManagement
         public int CountActiveRecipient { get; set; }
         public bool Active { get; set; }
         public bool AllowUpdate { get; set; }
-
+        public bool FixedDate { get; set; }
         #endregion
         #region Constructor
 
@@ -31,6 +31,7 @@ namespace Gabriels.CRM.LeadManagement
             Description = (Record.Table.Columns.Contains("Description")) ? Convert.ToString(Record["Description"]) : "";
             Active = Record.Table.Columns.Contains("Active") && Convert.ToString(Record["Active"])=="Y";
             AllowUpdate = Record.Table.Columns.Contains("AllowUpdate") && Convert.ToString(Record["AllowUpdate"]) == "Y";
+            FixedDate = Record.Table.Columns.Contains("FixedDate") && Convert.ToString(Record["FixedDate"]) == "Y";
         }
         
         #endregion

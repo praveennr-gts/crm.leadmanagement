@@ -943,7 +943,8 @@ namespace Gabriels.CRM.LeadManagement
             int IdAccount, 
             int IdAccountGroup, 
             string IdAgent, 
-            int IdCampaignType = 50)
+            int IdCampaignType = 50,
+            char FixedDate = 'N')
         {
            SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -953,7 +954,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdAccount", IdAccount),
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                 new SqlParameter("@IdAgent", IdAgent),
-                                                new SqlParameter("@IdCampaignType", IdCampaignType)
+                                                new SqlParameter("@IdCampaignType", IdCampaignType),
+                                                new SqlParameter("@FixedDate", FixedDate)
                                             };
 
             string parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}',", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
@@ -1126,14 +1128,16 @@ namespace Gabriels.CRM.LeadManagement
         public static bool UpdateDripMarketingWorkflow(int IdDripMarketingWorkflow, 
             string Name, 
             string Description,
-            string AuthenticationToken)
+            string AuthenticationToken,
+            char FixedDate = 'N')
         {
             SqlParameter[] parameters = new SqlParameter[]
                                              {
                                                new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow),
                                                new SqlParameter("@Name", Name),
                                                new SqlParameter("@Description", Description)  ,
-                                               new SqlParameter("@AuthenticationToken", AuthenticationToken)
+                                               new SqlParameter("@AuthenticationToken", AuthenticationToken),
+                                               new SqlParameter("@FixedDate", FixedDate)
                                              };
             try
             {

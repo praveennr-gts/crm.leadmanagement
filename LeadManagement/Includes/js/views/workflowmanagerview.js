@@ -122,7 +122,7 @@
                     actionhtml = "<button class='tip btn btn-green editworkflow' title='Detail' data-id='" + aData.IdDripMarketingWorkflow + "'><i class='icon-book'></i></button>&nbsp;" +
                                     "<button class='tip btn btn-gold copyworkflow' title='Copy' data-id='" + aData.IdDripMarketingWorkflow + "'><i class='icon-copy'></i></button>&nbsp;";
                 } else {
-                    actionhtml = "<button class='tip btn btn-blue updateworkflow' title='Update Workflow' data-id='" + aData.IdDripMarketingWorkflow + "' data-name='" + aData.Name + "' data-description='" + aData.Description + "'><i class='icon-edit'></i></button>&nbsp;" +
+                    actionhtml = "<button class='tip btn btn-blue updateworkflow' title='Update Workflow' data-id='" + aData.IdDripMarketingWorkflow + "' data-name='" + aData.Name + "' data-description='" + aData.Description + "' data-fixeddate='" + aData.FixedDate + "' ><i class='icon-edit'></i></button>&nbsp;" +
                                  "<button class='tip btn btn-green editworkflow' title='Detail' data-id='" + aData.IdDripMarketingWorkflow + "'><i class='icon-book'></i></button>&nbsp;" +
                                  "<button class='tip btn btn-gold copyworkflow' title='Copy' data-id='" + aData.IdDripMarketingWorkflow + "'><i class='icon-copy'></i></button>&nbsp;" +
                                  "<button class='tip btn btn-red deleteworkflow' data-recipients='" + aData.CountActiveRecipient + "' data-idworkflow='" + aData.IdDripMarketingWorkflow + "' title='Delete' "  + " data-id='" + aData.IdDripMarketingWorkflow + "'><i class='icon-trash'></i></button>";
@@ -136,36 +136,41 @@
             updateDripMarketingWorkflow: function (e) {
                 var name = $(e.currentTarget).data("name");
                 var description = $(e.currentTarget).data("description");
+                var fixeddate = $(e.currentTarget).data("fixeddate");
                 var id = $(e.currentTarget).data("id");
                 var modal = UIManager.loadModal('modal-create-workflow',
-                    { title: "Update Workflow", caption:"Update Workflow" },
+                    { title: "Update Workflow", caption:"Update Workflow", "edit":true },
                     {Name:name, Description:description},
                     function (formData, modalComplete) {
                         var params = $.extend({}, formData, { IdDripMarketingWorkflow: id });
                         api.updateDripMarketingWorkflow(params, function (response) {
+                            usp_CRM_CreateDripMarketingWorkflow
+
                             if (response.Status) {
                                 $("#myWorkflows table").DataTable().ajax.reload();
                             }
-                            modalComplete(response);
+                            usp_CRM_CreateDripMarketingWorkflow
                         });
                     }, true);
-
+                
                 modal.modal("show");
             },
             createDripMarketingWorkflow: function () {
                
                 var modal = UIManager.loadModal('modal-create-workflow',
-                    {title:"Create Workflow", caption:"Add Workflow"},
+                    { title: "Create Workflow", caption: "Add Workflow"},
                     {},
                     function (formData, modalComplete) {
                         var params = $.extend({}, formData);
+                        console.log(params);
                         api.createDripMarketingWorkflow(params, function (response) {
+                            modalComplete(response);
                             if (response.Status) {
                                 setTimeout(function () {
                                     UIManager.navigateTo("WorkflowDetail", { id: response.Data.id });
                                 }, 500);
                             }
-                            modalComplete(response);
+                            
                         });
                     }, true);
 

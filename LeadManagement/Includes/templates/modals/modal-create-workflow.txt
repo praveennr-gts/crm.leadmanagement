@@ -20,8 +20,22 @@
                                 <label>Description:</label>
                                 <input type="text" placeholder="Description" name="Description"  />
                             </div>
+                        </div>                        
+                    </div>
+                    {{^edit}}
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="form-group">
+                                <input type="checkbox" name="FixedDate" value="Y" class="icheck js-fixed-date">
+                                <label>Fixed-Date Workflow</label>
+                                <blockquote class="note" style="padding:5px">Tasks of a fixed-date workflow will only occur on fixed dates of the calendar year. All tasks scheduled before the workflow start date will be skipped. See "Holiday Greetings - Year 2017" for reference.</blockquote>
+                            </div>
                         </div>
                     </div>
+                    {{/edit}}
+                    {{#edit}}
+                        <input type="hidden" name="FixedDate" />
+                    {{/edit}}
                     <div class="divider"><span></span></div>
                 </form>
             </div>

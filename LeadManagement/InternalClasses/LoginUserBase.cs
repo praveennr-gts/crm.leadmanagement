@@ -1621,6 +1621,7 @@ namespace Gabriels.CRM.LeadManagement
                         };
 
                     #endregion
+
                     #region Case AddPocketListing
 
                     case PageAction.AddPocketListing:
@@ -1638,8 +1639,7 @@ namespace Gabriels.CRM.LeadManagement
                         };
 
                     #endregion
-
-                        #region Case UpdatePocketListing
+                    #region Case UpdatePocketListing
 
                     case PageAction.UpdatePocketListing:
                         status = ListingController.UpdatePocketListing(Parameters.GetInt("idlisting"), this.Token , Parameters.GetString("listinginfo"), Parameters.GetString("active"));;
@@ -1652,7 +1652,7 @@ namespace Gabriels.CRM.LeadManagement
 
                     #endregion
 
-                        #region Case UpdateCampaign - Name, Frequency, Status, Filters
+                    #region Case UpdateCampaign - Name, Frequency, Status, Filters
 
                     case PageAction.UpdateLeadCampaign:
                         status = CampaignController.UpdateLeadCampaign(Parameters.GetInt("idcampaign"),
@@ -1690,15 +1690,18 @@ namespace Gabriels.CRM.LeadManagement
                                                                            Parameters.GetIntOrNull(
                                                                                "IdDripMarketingWorkflow"), IdAccount,
                                                                            IdAccountGroup,
-                                                                           UserType == UserType.Agent ? IdUser : null);
+                                                                           UserType == UserType.Agent ? IdUser : null,
+                                                                           Parameters.Exists("FixedDate")?(Parameters.GetString("FixedDate")=="Y"?'Y':'N'):'N');
+                        bool success = (iddripmarketingworkflow > 0);
 
-                        return new ProcessActionResult { Status = (iddripmarketingworkflow > 0), Data = new { id = iddripmarketingworkflow }, Message = status ? "Success Creating Drip Workflow" : "Error Creating Drip Workflow" };
+                        return new ProcessActionResult { Status = success, Data = new { id = iddripmarketingworkflow }, Message = success ? "Success Creating Drip Workflow" : "Error Creating Drip Workflow" };
                     case PageAction.UpdateDripMarketingWorkflow:
                        bool updateDripWorkflowStatus = 
                             CampaignController.UpdateDripMarketingWorkflow(Parameters.GetInt("IdDripMarketingWorkflow"),
                                                                            Parameters.GetString("Name"),
                                                                            Parameters.GetString("Description"),                                                                           
-                                                                           Token);
+                                                                           Token,
+                                                                           Parameters.Exists("FixedDate")?(Parameters.GetString("FixedDate")=="Y"?'Y':'N'):'N');
 
                         return new ProcessActionResult { Status = updateDripWorkflowStatus, Message = updateDripWorkflowStatus ? "Success Updating Drip Workflow" : "Error Updating Drip Workflow" };
                     
@@ -1930,8 +1933,7 @@ namespace Gabriels.CRM.LeadManagement
                                    };
 
                         #endregion
-
-                        #region Case AddLeadCampaign
+                    #region Case AddLeadCampaign
 
                     case PageAction.AddLeadCampaign:
                         Dictionary<string, List<KeyValuePair<string, string>>> lookup =
@@ -2203,7 +2205,7 @@ namespace Gabriels.CRM.LeadManagement
 
                     #endregion
 
-                        #region Case UpdateProfile
+                    #region Case UpdateProfile
 
                         case PageAction.UpdateProfile:
                         DataRow appUser = AuthenticationManager.UpdateAppUser(Email, Parameters.GetString("password"),
@@ -2235,7 +2237,7 @@ namespace Gabriels.CRM.LeadManagement
 
                         #endregion
 
-                        #region Case CreateLead - No IdUser is passed for Broker
+                    #region Case CreateLead - No IdUser is passed for Broker
                         
                         case PageAction.CreateLead:
                         int idLead = LeadController.CreateLead(this.Token, IdAccount, IdAccountGroup, Parameters.GetString("name"),
@@ -2257,7 +2259,7 @@ namespace Gabriels.CRM.LeadManagement
 
                         #endregion
 
-                        #region Case CreateOpenHouse Lead
+                    #region Case CreateOpenHouse Lead
 
                     case PageAction.CreateOpenHouseLead:
                         {
@@ -2282,7 +2284,7 @@ namespace Gabriels.CRM.LeadManagement
 
                         #endregion
                     //TODO: Remove - the functionality of ImportLead will be moved to utility
-                        #region ImportLead
+                    #region ImportLead
                     
                     case PageAction.ImportLead:
                         int idImportedLead = LeadController.ImportLead(Parameters.GetString("name"),
@@ -2299,7 +2301,7 @@ namespace Gabriels.CRM.LeadManagement
                        
                          #endregion
                     //TODO: End
-                        #region Case Update
+                    #region Case Update
 
                     case PageAction.Update:
                         status = LeadController.UpdateLead(this.Token, Parameters.GetInt("idlead"), Parameters.GetString("name"),
@@ -2313,7 +2315,7 @@ namespace Gabriels.CRM.LeadManagement
                         
                         #endregion
 
-                        #region UpdateLeadStatus (Converts GTSLead To Customer, Converts GTSLead to Lost)
+                    #region UpdateLeadStatus (Converts GTSLead To Customer, Converts GTSLead to Lost)
                         case PageAction.UpdateLeadStatus:
 
                         status = LeadController.UpdateLeadStatus(this.Token, Parameters.GetInt("IdLead"),
@@ -2324,8 +2326,7 @@ namespace Gabriels.CRM.LeadManagement
                         return new ProcessActionResult { Status = status, Message = (status) ? "" : "Success converting the lead", Data = null };
 
                         #endregion
-
-                        #region Case ReassignLead - agent is not authorized
+                    #region Case ReassignLead - agent is not authorized
 
                     case PageAction.ReassignLead:
                         if (UserType == UserType.Agent && this.Teams.Count == 0 && !Configuration.GetBool("enableGTS"))
@@ -3278,6 +3279,7 @@ namespace Gabriels.CRM.LeadManagement
                         status = CampaignController.RemoveWorkflow(this.Token, Parameters.GetInt("idWorkflow"));
                         return new ProcessActionResult { Status = status, Message = (status) ? "" : "Error removing workflow", Data = null };
                     #endregion
+
                         #region SaveCustomerInfo
                     case PageAction.UpdateCustomerInfo:
 
