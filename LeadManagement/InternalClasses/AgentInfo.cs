@@ -62,7 +62,8 @@ namespace Gabriels.CRM.LeadManagement
         public string AddressState { get; set; }
         public string AddressCountry { get; set; }
         public string AddressZip { get; set; }
-
+        public string AgentFax { get; set; }
+        
         public ListingAgent()
         {
         }
@@ -75,6 +76,7 @@ namespace Gabriels.CRM.LeadManagement
              AgentPhonePrimary = (Record.Table.Columns.Contains("AgentPhonePrimary")) ? Convert.ToString(Record["AgentPhonePrimary"]) : "";
              AgentPhoneOffice = (Record.Table.Columns.Contains("AgentPhoneOffice")) ? Convert.ToString(Record["AgentPhoneOffice"]) : "";
              AgentPhoneMobile = (Record.Table.Columns.Contains("AgentPhoneMobile")) ? Convert.ToString(Record["AgentPhoneMobile"]) : "";
+             AgentFax = (Record.Table.Columns.Contains("AgentFax")) ? Convert.ToString(Record["AgentFax"]) : "";
              AgentUrl = (Record.Table.Columns.Contains("AgentUrl")) ? Convert.ToString(Record["AgentUrl"]) : "";
              AgentProfile = (Record.Table.Columns.Contains("AgentProfile")) ? Convert.ToString(Record["AgentProfile"]) : "";  
              AgentTitle = (Record.Table.Columns.Contains("AgentTitle")) ? Convert.ToString(Record["AgentTitle"]) : "";
