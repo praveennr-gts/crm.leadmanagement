@@ -309,8 +309,11 @@
                     var fileDropZone = modal.find(".js-dotted"),
                         selectFile = modal.find(".js-select-file");
                     var generateFileCallback = function (filename, url) {
+                      
                         var fileContainer = modal.find(".js-file-container");
-                        fileContainer.find("li").last().after('<li class="js-ae-file" data-url="' + url + '">' + '<div class="ae-file dotted" style="position:relative;">' + filename + '<a class="remove js-remove-file"></a></div></li>');
+                        fileContainer.find("li").last().after('<li class="js-ae-file" data-url="' + url + '">' + '<div class="ae-file dotted" style="position:relative;">' + filename + '<a class="remove js-remove-file"></a><img src="' + url + '"/></div></li>');
+                     
+                        
                     };
                     fileDropZone.on('drop dragdrop', function () {
                         fileDropZone.removeClass("is-hovered");
@@ -501,7 +504,7 @@
                         if (!isValid) return;
                         console.log(formData);
                         api.getUserDetail(function (user) {
-                            if (!formData["IdListing"] || formData["IdListing"] == "") {
+                            if ((!formData["IdListing"] || formData["IdListing"] == "")&&(formData["DisplayAddress"]!="" )) {
                                 var parts = [];
                                 parts.push(user.IdWebsite);
                                 parts.push("l");
@@ -676,9 +679,14 @@
                     
                         var fileDropZone = modal.find(".js-dotted"),
                         selectFile = modal.find(".js-select-file");
-                        var generateFileCallback = function (filename, url) {
+                        var generateFileCallback = function (filename, url, type) {
                             var fileContainer = modal.find(".js-file-container");
-                            fileContainer.find("li").last().after('<li class="js-ae-file" data-url="' + url + '">' + '<div class="ae-file dotted" style="position:relative;">' + filename + '<a class="remove js-remove-file"></a></div></li>');
+                           // fileContainer.find("li").last().after('<li class="js-ae-file" data-url="' + url + '">' + '<div class="ae-file dotted" style="position:relative;">' + filename + '<a class="remove js-remove-file"></a></div></li>');
+                            if (type && type.indexOf("image/") > -1) {
+                                fileContainer.find("li").last().after('<li class="js-ae-file image dotted" data-url="' + url + '"><a class="remove js-remove-file"></a><img src="' + url + '"/></li>');
+                            } else {
+                                fileContainer.find("li").last().after('<li class="js-ae-file" data-url="' + url + '">' + '<div class="ae-file dotted" style="position:relative;">' + filename + '<a class="remove js-remove-file"></a></div></li>');
+                            }
                         };
                         fileDropZone.on('drop dragdrop', function () {
                             fileDropZone.removeClass("is-hovered");
@@ -714,13 +722,15 @@
                         selectFile.on('change', function () {
                             for (var i = 0; i < this.files.length; i++) {
                                 var file = this.files[i];
+                                
+                                //if type is image lets pass parameter to generatefilecallback to include the image...
                                 generateFile(this, file, generateFileCallback);
                             }
                         });
 
                         modal.find(".drag-drop").on("click",  ".js-remove-file", function (e) {
                             console.log(e);
-                            $(e.currentTarget).parent().remove();
+                            $(e.currentTarget).closest("li.js-ae-file").remove();
                         });
 
                         /* Add & Delete Contact Fields */
@@ -1390,7 +1400,8 @@
                         var filename = message.FileName;
                         if (message.status) {
                             if (callback) {
-                                callback(filename, url);
+                                
+                                callback(filename, url, file.type);
                             }
                             Growl.success({ title: message.title, text: message.text });
                         }

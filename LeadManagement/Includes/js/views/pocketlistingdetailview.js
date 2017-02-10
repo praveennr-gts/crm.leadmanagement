@@ -110,14 +110,12 @@
                     //remove and drag & drop   
                     $(".drag-drop").on("click", ".js-remove-photo", function (e) {
                         //if data("url") is defined this file was uploaded and saved - lets remove it from final photos data arrray...
-                        if ($(e.currentTarget).data("url")) {
-                            var temp = $.grep(api.getViewCache("photos"), function (ele) {
-                                return ele != $(e.currentTarget).data("url");
-                            });
-                            api.setViewCache("photos", temp);
-                        }
+                        
+                        var temp = $.grep(api.getViewCache("photos"), function (ele) {
+                            return ele != $(e.currentTarget).data("url");
+                        });
+                        api.setViewCache("photos", temp);                        
                         $(e.currentTarget).parent().remove();
-
 
                     });
                     var imageDropZone = $(".js-dotted"),
@@ -275,6 +273,9 @@
                         if (message.status) {
                             Growl.success({ title: message.title, text: message.text });
                             api.getViewCache("photos").push(message.url);
+                            var sortable = $(".js-sortable");
+                            sortable.append('<li class="image">' + '<a class="remove js-remove-photo" data-url="' + message.url + '"></a>' + '<img src="' + message.url + '"/>' + '</li>');
+                            sortable.sortable({ items: ".image" });
                         }
                         else {
                             console.log(message.error);
@@ -312,14 +313,14 @@
                 xmlHttpRequest.send(formData);
             }
 
-            var reader = new FileReader();
+            /*var reader = new FileReader();
             reader.onload = function (val) {
                 var sortable = $(".js-sortable");
                 sortable.append('<li class="image">' + '<a class="remove js-remove-photo"></a>' + '<img src="' + val.target.result + '"/>' + '</li>');
                 sortable.sortable({ items: ".image" });
             };
 
-            reader.readAsDataURL(file);
+            reader.readAsDataURL(file);*/
             return false;
         },
         appendListingPhoto: function (url) {
