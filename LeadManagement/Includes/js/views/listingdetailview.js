@@ -219,15 +219,25 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                             //START ENABLE/DISABLE LISTING TOOLS
                             var showingPermissions = PermissionsEnum.NONE;
                             var listingAgent = false;
-                            var brokerListing = listingResult.IsBrokerListing || api.getViewCache("listingType") == ListingTypeEnum.OFFLINE || api.getViewCache("listingType") == ListingTypeEnum.POCKET;
+                            /*var brokerListing = listingResult.IsBrokerListing ||
+                                                api.getViewCache("listingType") == ListingTypeEnum.OFFLINE ||
+                                                api.getViewCache("listingType") == ListingTypeEnum.POCKET ;*/
+                           
+                            
                             var enableShowings = options.enableShowings && (api.getViewCache("listingType") == ListingTypeEnum.ACTIVE || api.getViewCache("listingType") == ListingTypeEnum.EXPIRED);
                             var adminOrListingAgent = (api.getUserType() == "Broker");
 
+                           
                             if (listingResult.IdAgents && listingResult.IdAgents != '') {
                                 listingAgent = listingResult.IdAgents.indexOf(api.getIdUser()) > -1;
+                               
                                 adminOrListingAgent = (api.getUserType() == "Broker" || listingAgent );
                             }
                             adminOrListingAgent = adminOrListingAgent || options.allowAgentAccessBrokerListings;
+                            //WARREN LEWIS QUICK FIX - IF MLS LISTING HAS IDAGENT defined consider it is broker listing
+                            var brokerListing = api.getViewCache("addon").isBrokerListing(listingResult.IsBrokerListing ||
+                                                                                          api.getViewCache("listingType") == ListingTypeEnum.OFFLINE ||
+                                                                                          api.getViewCache("listingType") == ListingTypeEnum.POCKET, listingAgent);
 
                             if (brokerListing && api.getViewCache("addon").getPropertyWebsiteSettings((api.getUserType() == "Broker"), listingAgent))
                                 $("#btn_propertyWebsite").parent().show();                      
@@ -341,6 +351,8 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
 
                             api.setViewCache("listingData", listingResult);
                             api.setViewCache("agentContactInfoCustom", listingResult.ContactListingAgentInfo);
+
+                            console.log(listingResult.ContactListingAgentInfo);
 
                             getListingCalendarEvents();
                             showListingDocuments();
@@ -1773,6 +1785,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             this.appendRecordLookup();
             var documentData = $.proxy(this.getDocumentData, this);
             var title = "Property Marketing";
+            
             generateBrochure.render(
                 title,
                 api.getViewCache("listingData"),

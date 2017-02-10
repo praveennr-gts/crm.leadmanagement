@@ -289,6 +289,9 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                 api.setViewCache("enableListingSupport", false);
 
             },
+            isBrokerListing : function (brokerlisting, agentlisting) {
+                return brokerlisting;
+            },
             enablePropertyMarketing:function(isAdminOrListingAgent){
                 return isAdminOrListingAgent;
             },

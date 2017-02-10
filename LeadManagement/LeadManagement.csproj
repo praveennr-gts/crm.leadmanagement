@@ -315,6 +315,7 @@
     <Content Include="Includes\js\custom\addons\242.js" />
     <Content Include="Includes\js\custom\addons\274.js" />
     <Content Include="Includes\js\custom\addons\288.js" />
+    <Content Include="Includes\js\custom\addons\328.js" />
     <Content Include="Includes\js\custom\addons\352.js" />
     <Content Include="Includes\js\custom\addons\434.js" />
     <Content Include="Includes\js\custom\addons\452.js" />
