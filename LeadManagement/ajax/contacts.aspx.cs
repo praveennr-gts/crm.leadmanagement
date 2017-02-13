@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net;
 using System.Text;
 using Gabriels.CRM.LeadManagement;
+using Gabriels.CRM.LeadCore.Exceptions;
 
 namespace LeadManagement.Includes.ajax{
    
@@ -26,26 +27,14 @@ namespace LeadManagement.Includes.ajax{
                     List<BaseContact> contacts = (List<BaseContact>)contactsResult.Data;
                     //remove extrainfo from results page
                                 
-                    string strAllTags = String.Join(",", contacts.Select(O => O.Tag).ToArray());
-                    string[] allTags = strAllTags.Split(',').Distinct().ToArray();
                     
-                    List<KeyValuePair<string, int>> tags = new List<KeyValuePair<string, int>>();
-
-                        foreach (string tag in allTags) {
-                            int count = contacts.Where(O => O.Tag.ToLower().Contains(tag.ToLower())).ToList().Count;
-                            tags.Add(new KeyValuePair<string, int>(tag, count));
-                        } 
-                       
-
-                    actionResult = new ProcessActionResult
+                        actionResult = new ProcessActionResult
                     {
                         Message = "",
                         Status = true,
                         Data = new
                             {
-                                contacts = contacts,
-                                tags = allTags,
-                                tagswithcount = tags.ToArray()
+                                contacts = contacts
                         }
                     };
                     returnValue = LeadManagementHelper.Serialize(actionResult);
