@@ -7,6 +7,8 @@ using System.Linq;
 using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
+using System.Security.Cryptography;
+using System.Text;
 using LeadManagement;
 using LeadManagement.Includes.ajax;
 
@@ -432,12 +434,16 @@ namespace Gabriels.CRM.LeadManagement
             throw new NotImplementedException();
         }
 
-        
-        
+        public virtual string GetAgentCMSWebsiteUrl()
+        {
+            throw new NotImplementedException();
+            
+        }
+
         #endregion
 
         #region HelperMethods
-      
+
         private Dictionary<string, object>  GetRenderContext()
         {
             Dictionary<string, object> renderContext = new Dictionary<string, object>();
@@ -636,7 +642,46 @@ namespace Gabriels.CRM.LeadManagement
         public List<KeyValuePair<int, string>> GetServiceProviderCategories()
          {
              return ServiceProviderController.GetServiceProviderCategories(IdAccount, IdAccountGroup);
-         } 
+         }
+        protected string GetCMSWebsiteUrl() {
+            SqlParameter[] parameters = new SqlParameter[] { new SqlParameter("@AuthenticationToken", this.Token) };
+            try
+            {
+                DataSet website = DbHelperSQL.RunProcedure("usp_CRM_Kuper_GetAgentWebsite", parameters, "agentwebsite");
+                if (website != null && website.Tables.Count > 0 && website.Tables[0].Rows.Count > 0)
+                {
+                    string websiteURL = Convert.ToString(website.Tables[0].Rows[0]["WebsiteURL"]);
+                    string _secretKey = "ILkaserHLzposyhelAAsTLSDTtreiSZxMUyr";
+                    string _urlFormat = "{0}/authenticate?idagent={1}-a-{2}&time={3}&passcode={4}";
+                    string timestamp = DateTime.Now.ToString("yyyy:MM:dd:HH:mm");
+                    string s = String.Format("{0}-a-{1}|{2}|{3}", this.Website.IdWebsite, IdUser, timestamp, _secretKey);
+
+                    MD5 md5Hasher = MD5.Create();
+                    // Convert the input string to a byte array and compute the hash.
+                    byte[] hashBytes = md5Hasher.ComputeHash(Encoding.Default.GetBytes(s));
+                    // Create a new Stringbuilder to collect the bytes
+                    // and create a string.
+                    StringBuilder sBuilder = new StringBuilder();
+                    // Loop through each byte of the hashed data 
+                    // and format each one as a hexadecimal string.
+                    foreach (byte b in hashBytes)
+                    {
+                        sBuilder.Append(b.ToString("x2"));
+                    }
+                    // Return the hexadecimal string.
+                    string hash = sBuilder.ToString();
+                    return String.Format(_urlFormat, websiteURL, this.Website.IdWebsite, IdUser, timestamp, hash);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("GetAgentCMSWebsiteUrl  {0} Error ", Token), ex));
+
+            }
+            return null;
+        }
         protected List<AgentInfo> GetDBAgents(string IdAgent = null, bool SetToken = false)
         {
             List<AgentInfo> agents = new List<AgentInfo>();
@@ -988,6 +1033,8 @@ namespace Gabriels.CRM.LeadManagement
         {
             return CampaignController.GetMassEmailReciepientGroups(IdCampaign);
         }
+
+        
 
         public SsoCredentials GetSSOLoginCredentials(SSOProvider SsoProvider)
         {

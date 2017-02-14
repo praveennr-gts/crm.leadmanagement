@@ -313,7 +313,8 @@
         ResendTestimonial,
         TagContacts,
         RemoveContactsTag,
-        GetStaticPage
+        GetStaticPage,
+        GetCMSWebsiteRedirect
     }
 
     public enum ListingFilterType

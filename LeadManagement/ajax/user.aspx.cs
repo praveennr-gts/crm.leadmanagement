@@ -149,6 +149,13 @@ namespace LeadManagement.Includes.ajax
                         break;
                 #endregion
                 #region User
+                case PageAction.GetCMSWebsiteRedirect:
+                    {
+                        string websiteUrl = curLoginUser.GetAgentCMSWebsiteUrl();
+                        actionResult = new ProcessActionResult { Status = !String.IsNullOrEmpty(websiteUrl), Data = new { websiteURL = websiteUrl } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
                 case PageAction.Detail:
                     {
                         var currUserDetailDataObject =

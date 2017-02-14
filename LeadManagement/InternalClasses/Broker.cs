@@ -127,7 +127,10 @@ namespace Gabriels.CRM.LeadManagement
             //return GetAgentsByBrokerEndecaId(this.LoginUserEndecaId);
         }
         
-
+        public override string GetAgentCMSWebsiteUrl()
+        {
+            return null;
+        }
 
         #endregion
     }

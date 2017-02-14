@@ -113,6 +113,11 @@ namespace Gabriels.CRM.LeadManagement
             //should agent be able to get his own agent blog?
             return GetAgentBlogById(this.IdAppUser);
         }
+
+        public override string GetAgentCMSWebsiteUrl()
+        {
+            return GetCMSWebsiteUrl();
+        }
         #endregion
 
     }
