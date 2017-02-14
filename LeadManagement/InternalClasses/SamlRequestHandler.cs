@@ -38,6 +38,8 @@ namespace Gabriels.CRM.LeadManagement
 
                 //SP-initiated sso process - docusign sends the assertion for processing, the assertion is processed and we redirect process to our sso/saml.aspx page
                 //to build saml response
+                ExceptionLogger.LogException(new CRMException(String.Format("{0}[METHOD]; -- {1}[Raw SAMLRequest]", context.Request.HttpMethod, (context.Request.Params["SAMLRequest"] ?? string.Empty).ToString())));
+
                 switch (context.Request.HttpMethod)
                 {
                     case "POST":

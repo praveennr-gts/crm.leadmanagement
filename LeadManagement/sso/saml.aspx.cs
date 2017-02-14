@@ -22,11 +22,17 @@ namespace LeadManagement
         {
             //relay state is not sent with dotloop
             //remove from check
+            
             if (Session["RelayState"] == null ||
                 Session["ConsumerServiceUrl"] == null ||
                 Session["Issuer"] == null)
             {
                 //error - what do we do here?
+                string temp = (Session["RelayState"] ?? "RelayState").ToString() + System.Environment.NewLine;
+                temp += (Session["ConsumerServiceUrl"] ?? "ConsumerServiceUrl").ToString() + System.Environment.NewLine;
+                temp += (Session["Issuer"] ?? "Issuer").ToString() + System.Environment.NewLine;
+
+                ExceptionLogger.LogException(new CRMException("One of Session Variables set to null or doesn't exists " + temp) );
                 Response.Redirect("/home");                
             }
             try
