@@ -1249,8 +1249,8 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/user.aspx", "UpdateProtectedFile", params, callback);
     };
-    api.getCMSWebsiteRedirect = function (callback) {        
-        apiRequest("/ajax/user.aspx", "GetCMSWebsiteRedirect", {}, callback);
+    api.getCMSWebsiteRedirect = function (callback, spinnerTarget, spinnerEl) {
+        apiRequest("/ajax/user.aspx", "GetCMSWebsiteRedirect", {}, callback,false, spinnerTarget, spinnerEl);
     }
     api.requestLeadUpdate = function (formData, callback) {
         var params = $.extend({}, formData);

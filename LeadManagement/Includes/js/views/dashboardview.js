@@ -214,10 +214,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
         },
         testZillowConnect: function () {
 
-            api.getCMSWebsiteRedirect(function (response) {
-                console.log(response);
-            });
-            return;
+            
 
             var contact = { "Message":
                 { "Source": "zillow",

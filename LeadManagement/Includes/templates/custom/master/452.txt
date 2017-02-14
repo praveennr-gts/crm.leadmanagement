@@ -316,7 +316,16 @@
             </ul>
         </li>
         {{/AdminMode}}
-		
+
+         {{^AdminMode}}
+         <li>
+             <span class="glow"></span>
+             <a href="javascript:void(0);" id="cmsWebsiteLogin">
+                 <i class="icon- icon-cogs icon-2x"></i>
+                 <span >Agent Website </span>
+             </a>
+         </li>
+         {{/AdminMode}}
     </ul>
 	<div class="xcelerate-title">
         <div class="first">powered by</div>

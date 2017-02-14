@@ -802,6 +802,15 @@
             
 
         });
+        $("#cmsWebsiteLogin").on('click', function (e) {
+            var ele = $(e.currentTarget);
+            api.getCMSWebsiteRedirect(function (response) {
+                if (response.Status) {
+                    //open new window
+                    window.open(response.Data.websiteURL, '_blank');
+                }
+            }, ele, $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
+       });
 
         $("#Messages").on('click', function () {
 
