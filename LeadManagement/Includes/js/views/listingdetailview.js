@@ -1545,6 +1545,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
 
                 modal.find(".btn-create").html(buttonLabel[0]);
                 modal.find(".btn-create").hide();
+                console.log(processStatus);
                 switch (processStatus) {
                     case -10:
                         {
@@ -1593,9 +1594,9 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                             }
 
                             modal.find("[data-status='SITE']").show();
-
+                            
                             if (buttonLabel[1]) {
-                                modal.find(".btn-create").show();
+                                modal.find(".btn-create").show();                                
                                 modal.find(".btn-create").html(buttonLabel[1]);
                             }
 
@@ -1660,16 +1661,21 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                              }
 
                          });
-                showSiteStatusSection(siteData);
+                
 
+                
+
+                showSiteStatusSection(siteData);                
                 modal.find(".icheck").prop('checked', false);
                 modal.find(".icheck").iCheck('update');
                 modal.find("#checkDomainAvailability").hide();
                 modal.find("#availabilityStatus").hide();
                 modal.find("#createPropertyWebsitePrompt").hide();
+
                 if (!modal.loaded) {
                     var buttonDisplayed = false;
                     modal.on("click", ".btn-check-availability", function () {
+                        console.log("btn-check-availability click")
                         var domainName = modal.find("#domainname").val();
 
                         modal.find("#availabilityStatus").show();
@@ -1693,7 +1699,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                                      } else {
                                          modal.find(".btn-check-availability").hide();
                                          modal.find("#createPropertyWebsitePrompt").hide();
-                                         modal.find(".btn-create").addClass("disabled");
+                                         Smodal.find(".btn-create").addClass("disabled");
                                          modal.find("#createPropertyWebsitePrompt").hide();
                                          if (data.Message == "TLDError") {
                                              modal.find("#availabilityStatus").append("<i class='icon-remove red'></i> <span style='font-size:0.8em'> *Limit top level domain to .com, .us or .info!</span>");
@@ -1720,8 +1726,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                         modal.find(".btn-check-availability").show();
                     });
                     modal.on('ifUnchecked', '.icheck', function (e) {
-                        modal.find(".btn-create").removeClass("disabled");
-                        
+                        modal.find(".btn-create").removeClass("disabled");                        
                         modal.find("#checkDomainAvailability").hide();
                     });
 
@@ -1736,7 +1741,8 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                    
                 }
                 modal.modal("show");
-                api.getViewCache("addon").customizePropertyWebsiteModal(modal);              
+                if (siteData.ProcessStatus==-10)
+                    api.getViewCache("addon").customizePropertyWebsiteModal(modal);
                 
             });
         },
