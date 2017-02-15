@@ -127,7 +127,7 @@
                                  "<button class='tip btn btn-gold copyworkflow' title='Copy' data-id='" + aData.IdDripMarketingWorkflow + "'><i class='icon-copy'></i></button>&nbsp;" +
                                  "<button class='tip btn btn-red deleteworkflow' data-recipients='" + aData.CountActiveRecipient + "' data-idworkflow='" + aData.IdDripMarketingWorkflow + "' title='Delete' "  + " data-id='" + aData.IdDripMarketingWorkflow + "'><i class='icon-trash'></i></button>";
                 }
-                $('td:eq(0)', nRow).html("<a href='javascript:void(0);' data-id='" + aData.IdDripMarketingWorkflow + "' class='editworkflow'>" + aData.Name + "</a>");
+                $('td:eq(0)', nRow).html("<a href='javascript:void(0);' data-id='" + aData.IdDripMarketingWorkflow + "' class='editworkflow'>" + aData.Name + (aData.FixedDate ? ' <span class="pull-right label label-blue">Fixed-Date</span>':"") + "</a>");
                 $('td:eq(2)', nRow).html(aData.Duration + ' days');
                 $('td:eq(3)', nRow).html("<i class='icon-envelope-alt'/> " + aData.CountEmail + "<i class='icon-calendar' style='padding-left:20px'/> " + aData.CountCalendarEvent);
                 $('td:eq(4)', nRow).html("<i class='icon-user'/> " + aData.CountActiveRecipient);
