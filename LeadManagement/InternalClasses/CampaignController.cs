@@ -944,7 +944,7 @@ namespace Gabriels.CRM.LeadManagement
             int IdAccountGroup, 
             string IdAgent, 
             int IdCampaignType = 50,
-            char FixedDate = 'N')
+            string FixedDate = "N")
         {
            SqlParameter[] parameters = new SqlParameter[]
                                             {

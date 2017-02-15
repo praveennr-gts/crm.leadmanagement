@@ -1738,7 +1738,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                                "IdDripMarketingWorkflow"), IdAccount,
                                                                            IdAccountGroup,
                                                                            UserType == UserType.Agent ? IdUser : null,
-                                                                           Parameters.Exists("FixedDate")?(Parameters.GetString("FixedDate")=="Y"?'Y':'N'):'N');
+                                                                           FixedDate:(Parameters.Exists("FixedDate")? Parameters.GetString("FixedDate") : "N"));
                         bool success = (iddripmarketingworkflow > 0);
 
                         return new ProcessActionResult { Status = success, Data = new { id = iddripmarketingworkflow }, Message = success ? "Success Creating Drip Workflow" : "Error Creating Drip Workflow" };
