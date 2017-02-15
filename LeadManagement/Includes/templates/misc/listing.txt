@@ -18,10 +18,10 @@
                             <img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=480&H=0&ImageUrl={{{PropertyThumbnail}}}&Option=P" />                        
                     </div>                    
                     <dl class="info">
-                        {{#Address}}
+                        {{#AddressDisplay}}
                             <dt>Address:</dt>
-                            <dd>{{Address}}</dd>
-                        {{/Address}}
+                            <dd>{{AddressDisplay}}</dd>
+                        {{/AddressDisplay}}
                         {{#Price}}
                             <dt>Price:</dt>
                             <dd>{{Price}}</dd>
