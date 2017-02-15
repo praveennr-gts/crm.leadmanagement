@@ -268,11 +268,6 @@
             </a>
             <ul id="Settings" class="collapse">
                 <li>
-                    <a data-ref="teammanager">
-                        Teams
-                    </a>
-                </li>
-				<li>
                     <a data-ref="usermanager">
                         Users
                     </a>
