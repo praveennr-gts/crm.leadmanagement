@@ -59,7 +59,12 @@
                     if (UIManager.getAction("sendemail")) {
                         this.sendemail();
                     }
-                    var templateStudio = result.UseTemplateStudio=='Y' ? true : false;
+                    var templateStudio = result.UseTemplateStudio == 'Y' ? true : false;
+                    console.log(templateStudio);
+                    if (UIManager.getAction("editsource")) {
+                        templateStudio = false;                        
+                    }
+                    console.log(templateStudio);
                     options = $.extend(options, { "update": (result.AllowUpdate != "N"), "studio": templateStudio });
 
                     this.$el.html(UIManager.getTemplate({ template: "templatedetail", data: options }));
@@ -69,7 +74,7 @@
                     $("#templateDetails").find(".btn-group .btn input[type='radio']:checked").closest('.btn').addClass("active");
                     $("#templateName").html(result.Name);
                     //500 is for templates created with template studio
-                    if (result.UseTemplateStudio !== 'Y') {
+                    if (!templateStudio) {
                         this.$el.find('.js-template-details').attr('studio', false);
                         api.setViewCache("ckeditor", CKEDITOR.replace("myEditor", {
                             customConfig: '../ckeditor/config_full.js'
@@ -211,9 +216,10 @@
             if (templateDetails.validationEngine("validate")) {
                 
                 var formData = templateDetails.serializeObject();
-                var body = (formData["UseTemplateStudio"] == 'Y') ? api.getViewCache("iframe") : api.getViewCache("ckeditor").getData();
+               
+                var body = (formData["UseTemplateStudio"] == 'N' || UIManager.getAction("editsource")) ?  api.getViewCache("ckeditor").getData():api.getViewCache("iframe") ;
                 var params = $.extend({}, formData, { IdEmailTemplate: this.id, Body: body });
-
+                
                 api.updateTemplate(params, function (response) {
                     if (response.Status) {
                         UIManager.promptResult({ Status: true }, "Success updating template");
