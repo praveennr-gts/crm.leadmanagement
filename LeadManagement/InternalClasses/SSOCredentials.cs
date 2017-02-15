@@ -121,6 +121,12 @@ namespace Gabriels.CRM.LeadManagement
                         loginData.AddRange(new List<string> {UserID});
                         break;
                     }
+                case SSOProvider.DotLoop:
+                    {
+                        loginData.AddRange(new List<string> { UserID, EmailAddress, FirstName, LastName });
+                        break;
+                    }
+                
             }
 
             if (loginData.Count == 0 || loginData.Where(String.IsNullOrEmpty).ToList().Any())

@@ -96,8 +96,7 @@ namespace Gabriels.CRM.LeadManagement
                                         facebookUrl, twitterUrl, linkedInUrl, 
                                         leadRoutingEnabled, website, featureConfiguration, googleSyncEnabled, templateHeaderLogo, idNotificationPreference,
                                         contactEmail, contactMobile, contactWebsite, instagramUrl);
-                                    break;
-                               
+                                    break;                              
 
 
                             }

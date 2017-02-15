@@ -27,7 +27,11 @@ namespace Gabriels.CRM.LeadManagement
                                             };
             try
             {
+               
+                string strSqlProcedureLog = "usp_CRM_GetContacts " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException("start getting contacts " + strSqlProcedureLog));
                 DataSet userContact = DbHelperSQL.RunProcedure("usp_CRM_GetContacts", parameters, "Contact");
+                ExceptionLogger.LogException(new CRMException("end running  usp_CRM_GetContacts"));
                 if (userContact != null)
                 {
                     if (userContact != null && userContact.Tables.Count > 0)
@@ -65,7 +69,11 @@ namespace Gabriels.CRM.LeadManagement
                                             };
             try
             {
+                string strSqlProcedureLog = "usp_CRM_GetContacts " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException("start getting contacts " + strSqlProcedureLog));
+
                 DataSet userContacts = DbHelperSQL.RunProcedure("usp_CRM_GetContacts", parameters, "Contacts");
+                ExceptionLogger.LogException(new CRMException("end getting contacts "));
                 if (userContacts != null)
                 {
                     contacts.AddRange(from DataRow record in userContacts.Tables[0].Rows select new BaseContact(record));
@@ -521,8 +529,12 @@ namespace Gabriels.CRM.LeadManagement
 
 
             try
-            {                                
+            {
+                string strSqlProcedureLog = "usp_CRM_GetContactTags " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException("start getting tags " + strSqlProcedureLog));
+
                 DataSet tags = DbHelperSQL.RunProcedure("usp_CRM_GetContactTags", parameters, "Tags");
+                ExceptionLogger.LogException(new CRMException("end getting tags "));
 
                 if (tags != null)
                 {

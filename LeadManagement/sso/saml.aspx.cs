@@ -46,13 +46,38 @@ namespace LeadManagement
                 {
                     // get the certificate
                     // user is not null
-                    Dictionary<string, string> SAMLAttributes = new Dictionary<string, string>();
-                    SAMLAttributes.Add("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress", curLoginUser.Email);
-                    //TODO: firstname lastname - just split by the first space from the end
-                    int idx = curLoginUser.Name.LastIndexOf(' ');
 
-                    string lastName = curLoginUser.Name.Substring(idx + 1);
-                    string firstName = curLoginUser.Name.Substring(0, idx);
+                    string name = "";
+                    string lastName = "";
+                    string firstName = "";
+                    string emailAddress = "";
+                    string userId = "";
+                    string assertionIssuer = "";
+                    if (curLoginUser.Website.IdWebsite == 533)
+                    {
+                        name = curLoginUser.Name;
+                        int idx = curLoginUser.Name.LastIndexOf(' ');
+                        lastName = curLoginUser.Name.Substring(idx + 1);
+                        firstName = curLoginUser.Name.Substring(0, idx);
+                        emailAddress = curLoginUser.Email;
+                        userId = curLoginUser.Email; //previously used curLoginUser.IdAppUser - make sure it works after change for warburg
+                        assertionIssuer = "http://dashboard2.warburgrealty.com/SSO";
+                    }
+                    else if (curLoginUser.Website.IdWebsite == 452)
+                    {
+                        
+                        SsoCredentials sso = curLoginUser.GetSSOLoginCredentials(SSOProvider.DotLoop);
+                        lastName = sso.LastName;
+                        firstName = sso.FirstName;
+                        emailAddress = sso.EmailAddress;
+                        userId = sso.UserID;
+                        assertionIssuer = "http://connect.kuperrealty.com/SSO";
+                    }
+                    Dictionary<string, string> SAMLAttributes = new Dictionary<string, string>();
+                    SAMLAttributes.Add("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress", emailAddress);
+                    //TODO: firstname lastname - just split by the first space from the end
+
+                    
 
                     SAMLAttributes.Add("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname", firstName);
                     SAMLAttributes.Add("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/surname", lastName);
@@ -64,19 +89,13 @@ namespace LeadManagement
 
                     X509Certificate2 SigningCert = new X509Certificate2(CertPath, "irina");
                     // Add base 64 encoded SAML Response to form for POST
-                    String NameID = Convert.ToString(curLoginUser.IdAppUser);
+                    String NameID = userId;
 
                     //should we load issuer data from db by curLoginUser - maybe later
                     string samlRelay = Session["RelayState"].ToString();
                     string consumerUrl = Session["ConsumerServiceUrl"].ToString();
-                    string audience = Session["Issuer"].ToString();
-                    string assertionIssuer = "";
-                    if (curLoginUser.Website.IdWebsite == 533){
-                        assertionIssuer = "http://dashboard2.warburgrealty.com/SSO";
-
-                    }else if(curLoginUser.Website.IdWebsite == 452){
-                        assertionIssuer = "http://connect.kuperrealty.com/SSO";
-                    }
+                    string audience = Session["Issuer"].ToString();                  
+                   
                     
                     //change to assertionIssuer ...
                     string samlResponse = SAML20Assertion.CreateSAML20Response(assertionIssuer,
