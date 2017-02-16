@@ -351,7 +351,12 @@ namespace Gabriels.CRM.LeadManagement
             set { }
         }
 
-        
+        public string DecodeMarketStatus
+        {
+            get { return !_EneListing.ContainsKey("DecodeMarketStatus") ? "" : Convert.ToString(_EneListing["DecodeMarketStatus"]); }
+            set { }
+        }
+
         public string AgentDirectoryName
         {
             get
