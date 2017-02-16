@@ -10,6 +10,7 @@ using System.Security.Cryptography.Xml;
 using Gabriels.CRM.LeadCore.Exceptions;
 using System.Web.UI.HtmlControls;
 
+
 namespace LeadManagement
 {
     public class SSOSaml : BasePage
@@ -22,7 +23,7 @@ namespace LeadManagement
         {
             //relay state is not sent with dotloop
             //remove from check
-            
+
             if (Session["RelayState"] == null ||
                 Session["ConsumerServiceUrl"] == null ||
                 Session["Issuer"] == null)
@@ -32,8 +33,8 @@ namespace LeadManagement
                 temp += (Session["ConsumerServiceUrl"] ?? "ConsumerServiceUrl").ToString() + System.Environment.NewLine;
                 temp += (Session["Issuer"] ?? "Issuer").ToString() + System.Environment.NewLine;
 
-                ExceptionLogger.LogException(new CRMException("One of Session Variables set to null or doesn't exists " + temp) );
-                Response.Redirect("/home");                
+                ExceptionLogger.LogException(new CRMException("One of Session Variables set to null or doesn't exists " + temp));
+                Response.Redirect("/home");
             }
             try
             {
@@ -46,31 +47,32 @@ namespace LeadManagement
                 {
                     // get the certificate
                     // user is not null
-
-                    string name = "";
-                    string lastName = "";
-                    string firstName = "";
-                    string emailAddress = "";
-                    string userId = "";
+                    //this is fallback logic - 
+                    string name = curLoginUser.Name;
+                    int idx = curLoginUser.Name.LastIndexOf(' ');
+                    string lastName = curLoginUser.Name.Substring(idx + 1);
+                    string firstName = curLoginUser.Name.Substring(0, idx);
+                    string emailAddress = curLoginUser.Email;
+                    string userId = curLoginUser.Email; //previously used curLoginUser.IdAppUser - make sure it works after change for warburg
                     string assertionIssuer = "";
+                    
+                   
                     if (curLoginUser.Website.IdWebsite == 533)
                     {
-                        name = curLoginUser.Name;
-                        int idx = curLoginUser.Name.LastIndexOf(' ');
-                        lastName = curLoginUser.Name.Substring(idx + 1);
-                        firstName = curLoginUser.Name.Substring(0, idx);
-                        emailAddress = curLoginUser.Email;
-                        userId = curLoginUser.Email; //previously used curLoginUser.IdAppUser - make sure it works after change for warburg
                         assertionIssuer = "http://dashboard2.warburgrealty.com/SSO";
                     }
                     else if (curLoginUser.Website.IdWebsite == 452)
                     {
                         
                         SsoCredentials sso = curLoginUser.GetSSOLoginCredentials(SSOProvider.DotLoop);
-                        lastName = sso.LastName;
-                        firstName = sso.FirstName;
-                        emailAddress = sso.EmailAddress;
-                        userId = sso.UserID;
+                        if (sso.IsValid)
+                        {
+                            lastName = sso.LastName;
+                            firstName = sso.FirstName;
+                            emailAddress = sso.EmailAddress;
+                            userId = sso.UserID;
+                        }
+                        
                         assertionIssuer = "http://connect.kuperrealty.com/SSO";
                     }
                     Dictionary<string, string> SAMLAttributes = new Dictionary<string, string>();
@@ -95,8 +97,8 @@ namespace LeadManagement
                     string samlRelay = Session["RelayState"].ToString();
                     string consumerUrl = Session["ConsumerServiceUrl"].ToString();
                     string audience = Session["Issuer"].ToString();                  
-                   
-                    
+
+
                     //change to assertionIssuer ...
                     string samlResponse = SAML20Assertion.CreateSAML20Response(assertionIssuer,
                         5,
