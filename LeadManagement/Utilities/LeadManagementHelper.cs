@@ -44,6 +44,33 @@ namespace Gabriels.CRM.LeadManagement
         public static GoogleSyncConfiguration GoogleSyncConfiguration { get; set; }
         public static Dictionary<int, Dictionary<string, string>> CustomTemplateCollection { get; set; }
 
+        private static readonly object locker = new object();
+        public static string GetRefreshVersion(System.Web.Caching.Cache appCache)
+        {
+            string version = appCache["Version"] as string;
+            if(String.IsNullOrEmpty (version))
+            {
+                lock (locker)
+                {
+                    version = appCache["Version"] as string;
+                    if(version == null)
+                    {
+                        version = GetEnvironmentVariable("ApplicationResourceVersion");
+                        appCache.Insert("Version", version, null, DateTime.Now.AddMinutes(5), TimeSpan.Zero);
+                    }
+                }
+            }
+            return version;
+        }
+        //not used - just in case...
+        public static void OnVersionRemove(string Key, object cacheItem, System.Web.Caching.CacheItemRemovedReason reason) {
+            ExceptionLogger.LogException(new CRMException("Cached VERSION REMOVED " + reason.ToString()));
+            if (Key == "Version")
+            {
+                //update or do something
+            }
+            
+        }
         #region GetCustomTemplates
         
         public static Dictionary<int, Dictionary<string, string>> GetCustomTemplates(string TemplatesPath){

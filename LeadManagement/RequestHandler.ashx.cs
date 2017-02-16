@@ -187,14 +187,20 @@ namespace LeadManagement
                         break;
                 }
 
+            System.Web.Caching.Cache cacheObject = System.Web.HttpContext.Current.Cache;
+            string version = LeadManagementHelper.GetRefreshVersion(cacheObject);
+            //queston to ask - fallback - should we use the key to turn off the caching? and then use baseconfig
+
             context.Response.Write(ProcessTemplate(template, new Dictionary<string, string>()
                                                                          {
                                                                              {"options", configuration},
-                                                                             {"version", BaseConfiguration.Version},
+                                                                             {"version", version},
                                                                              {"theme", theme},
                                                                              {"favicon", favicon}
                                                                          }, context));
+
             
+           
         }
 
         private string ProcessTemplate(string TemplatePath, Object Data, HttpContext Context)
