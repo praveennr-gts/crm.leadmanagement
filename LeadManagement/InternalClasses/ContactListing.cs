@@ -52,7 +52,7 @@ namespace Gabriels.CRM.LeadManagement
             }           
 
             DateCreated = Convert.ToString(Record["DateCreated"]);
-            IdLogMPSEmail = 5; // Convert.ToInt16(Record["IdLogMPSEmail"]);
+            IdLogMPSEmail = Convert.ToInt16(Record["IdLogMPSEmail"]);
             switch (RecordType)
             {
                 case RecordType.Listing:
