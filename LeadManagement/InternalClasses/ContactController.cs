@@ -531,10 +531,10 @@ namespace Gabriels.CRM.LeadManagement
             try
             {
                 string strSqlProcedureLog = "usp_CRM_GetContactTags " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogException(new CRMException("start getting tags " + strSqlProcedureLog));
+                //ExceptionLogger.LogException(new CRMException("start getting tags " + strSqlProcedureLog));
 
                 DataSet tags = DbHelperSQL.RunProcedure("usp_CRM_GetContactTags", parameters, "Tags");
-                ExceptionLogger.LogException(new CRMException("end getting tags "));
+                //ExceptionLogger.LogException(new CRMException("end getting tags "));
 
                 if (tags != null)
                 {

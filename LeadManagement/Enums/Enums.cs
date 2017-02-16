@@ -314,7 +314,9 @@
         TagContacts,
         RemoveContactsTag,
         GetStaticPage,
-        GetCMSWebsiteRedirect
+        GetCMSWebsiteRedirect,
+        DeleteListingNote,
+        GetMPSEmailById
     }
 
     public enum ListingFilterType

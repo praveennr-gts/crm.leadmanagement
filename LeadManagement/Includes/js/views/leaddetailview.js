@@ -120,6 +120,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                 "click .listing-picker": "showListingPicker",
                 "click #showall": "toggleShowAll",
                 "click .btn-campaign-detail": "navigateToCampaignDetail",
+                "click .btn-logEmail-detail": "getMPSEmailById",
                 "click .btn-campaignemail-detail": "getCampaignEmailById",
                 "click .js-send-email": "sendEmail",
                 "click #btn_drip": "dripEmailWizzard",
@@ -198,6 +199,29 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
 
                 }, true);
                 modal.find("#email").on("click", function () { $("#email").validationEngine('hide'); });
+                modal.modal("show");
+            },
+            getMPSEmailById: function (e) {
+
+                var idEmail = $(e.currentTarget).data("id");
+                var modal = UIManager.loadModal('modal-mpsemail', {}, {});
+                modal.find('#previewer').html(""); 
+                modal.find('#subject').html(""); 
+                modal.find('#datecreated').html("");
+                modal.find("#preview-loader").html("");
+                api.getMPSEmailById({ idEmail: idEmail },  
+                    function (response) {
+                        if (response.Status) {
+                            var mpsemail=response.Data.logMPSEmail
+                            modal.find('#subject').html(mpsemail.subject)
+                            modal.find('#previewer').html(mpsemail.Body);
+                            modal.find('#datecreated').html(mpsemail.DateCreated);
+                        } else {
+                            $("#preview-loader").html("<h3 style='color:red'>Error retrieving email details.</h3>");
+                        }
+
+                    }, $("#preview-loader"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
+
                 modal.modal("show");
             },
             getCampaignEmailById: function (e) {

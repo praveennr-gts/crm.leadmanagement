@@ -124,7 +124,10 @@ define(['config'], function (config) {
     //---------------------------END PAYMENTS---------------------------------------
 
     //---------------------------LEADS----------------------------------------------
-
+    api.getMPSEmailById = function (formData, callback, spinnerTarget, spinnerEle) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/leads.aspx", "GetMPSEmailById", params, callback, false, spinnerTarget, spinnerEle);
+    }
     api.addLeadListingAssociation = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "AddLeadListingAssociation", params, callback);
@@ -609,6 +612,10 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "GetListingNotes", params, callback);
     };
+    api.deleteListingNote = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listings.aspx", "DeleteListingNote", params, callback);
+    }
     api.updateListingNote = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "UpdateListingNote", params, callback);

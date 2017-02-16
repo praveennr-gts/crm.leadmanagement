@@ -4,6 +4,19 @@ using Gabriels.CRM.LeadCore;
 
 namespace Gabriels.CRM.LeadManagement
 {
+    public class LogMPSEmail
+    {
+        public string Subject { get; set; }
+        public string Body { get; set; }
+        public string DateCreated { get; set; }
+        public LogMPSEmail(DataRow Record)
+        {
+            Subject = Convert.ToString(Record["Subject"]);
+            Body = Convert.ToString(Record["Body"]); 
+            DateCreated = Convert.ToString(Record["DateCreated"]);
+        }
+
+}
     public class ContactListing
     {
         public string IdRecord { get; set; }
@@ -16,7 +29,7 @@ namespace Gabriels.CRM.LeadManagement
         public string Channel { get; set; }
         public string PropertyThumbnail { get; set; }
         public string DateCreated { get; set; }
-        
+        public int IdLogMPSEmail { get; set; }
         public ContactListing(DataRow Record, string WebsiteUrl )
         {
             IdRecord = Convert.ToString(Record["IdRecord"]);
@@ -39,6 +52,7 @@ namespace Gabriels.CRM.LeadManagement
             }           
 
             DateCreated = Convert.ToString(Record["DateCreated"]);
+            IdLogMPSEmail = 5; // Convert.ToInt16(Record["IdLogMPSEmail"]);
             switch (RecordType)
             {
                 case RecordType.Listing:

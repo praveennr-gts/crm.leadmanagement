@@ -422,6 +422,16 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+                #region GetMPSEmailById
+                case PageAction.GetMPSEmailById:
+                    {
+                        LogMPSEmail email = curLoginUser.GetMPSEmailById(ActionParameters.GetInt("idEmail"));
+                       
+                        actionResult = new ProcessActionResult { Status = (email != null), Data = new { logMPSEmail = email } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                #endregion
                 #region Reassign, Update, Delete, ConvertToCustomer,UpdateLeadStatus
                 case PageAction.ReassignLead:
                 case PageAction.Update:
@@ -648,7 +658,7 @@ namespace LeadManagement.Includes.ajax
                     returnValue = LeadManagementHelper.Serialize(curLoginUser.ProcessAction(Action, ActionParameters));
                     break;
                 #endregion
-
+        
             }
 
             if (!Response.IsClientConnected) return;

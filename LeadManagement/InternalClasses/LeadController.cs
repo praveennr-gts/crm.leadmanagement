@@ -1246,6 +1246,31 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
+
+        public static LogMPSEmail GetMPSEmailById(int idEmail)
+        {
+            
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdLogMPSEmail", idEmail)
+                                           };
+            try
+            {
+                DataSet logemail = DbHelperSQL.RunProcedure("usp_CRM_GetLogMPSEmailById", parameters, "emails");
+                if (logemail != null && logemail.Tables.Count >0 && logemail.Tables[0].Rows.Count>0)
+                {
+                    LogMPSEmail email = new LogMPSEmail(logemail.Tables[0].Rows[0]);
+                    return email;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM  Calling GetMPSEmailById for {0} Error ", idEmail), ex));
+            }
+
+            return null;
+        }
     }
 
 }

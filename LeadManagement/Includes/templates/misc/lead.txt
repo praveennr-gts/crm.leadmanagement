@@ -333,9 +333,10 @@
                     <thead>
                         <tr>
                             <th width="13%"><div>Listings</div></th>
-                            <th width="43%"><div>Listing Info</div></th>
-                            <th width="34%"><div>Message</div></th>
+                            <th width="38%"><div>Listing Info</div></th>
+                            <th width="29%"><div>Message</div></th>
                             <th width="15%"><div>Date Contacted</div></th>
+                            <th width="60px"><div>Action</div></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -349,7 +350,12 @@
                                  <td><div>{{Title}}</div></td>
                                 {{/SEOUrl}} 
                                 <td><div style="word-wrap:break-word;">{{{Message}}}</div></td>  
-                                <td><div>{{DateCreated}}</div></td>                             
+                                <td><div>{{DateCreated}}</div></td>
+                                <td style="width:60px;">
+                                    {{#IdLogMPSEmail}}
+                                        <button class="tip btn-logEmail-detail btn btn-blue" data-id="{{IdLogMPSEmail}}" title="" data-original-title="Email"><i class="icon-book"></i></button>
+                                    {{/IdLogMPSEmail}}
+                                </td>                                
                             </tr>
                       {{/ContactListings}}
                       {{^ContactListings}}

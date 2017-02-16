@@ -1437,6 +1437,10 @@ namespace Gabriels.CRM.LeadManagement
             {
                 return ContactController.GetContactGroups(this.UserType, this.IdUser, this.IdAccount, this.IdAccountGroup);
             }
+        public LogMPSEmail GetMPSEmailById(int IdEmail)
+        {
+            return LeadController.GetMPSEmailById(IdEmail);
+        }
         #endregion
 
         #region ProcessAction
