@@ -167,7 +167,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                     
                     console.log(feedCount);
                     api.getRssFeed(url, function (result) {
-                        console.log(result.Status);
+                        
                         if (result.Status) {
                             
                             $.each(result.Data, function (ind,feed) {
