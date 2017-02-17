@@ -213,7 +213,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                     function (response) {
                         if (response.Status) {
                             var mpsemail=response.Data.logMPSEmail
-                            modal.find('#subject').html(mpsemail.subject)
+                            modal.find('#subject').html(mpsemail.Subject)
                             modal.find('#previewer').html(mpsemail.Body);
                             modal.find('#datecreated').html(mpsemail.DateCreated);
                         } else {
