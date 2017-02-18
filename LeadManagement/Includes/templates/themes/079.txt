@@ -1,0 +1,273 @@
+<html>
+
+<head>
+	<meta charset="utf-8">
+	<title>079</title>
+	<link rel="stylesheet" type="text/css" href="../includes/templates/themes/style.css">
+</head>
+
+<body style="padding:0; margin:0;">
+	<div class="js-main">
+		<table style="padding:0; margin:0; min-height:100%;" align="center" bgcolor="#e3e3e3" border="0" cellpadding="0" cellspacing="0" width="100%">
+			<tr>
+				<td align="center">
+					<table theme="079" class="js-drop-zone" align="center" bgcolor="#ffffff" border="0" cellpadding="0" cellspacing="0" width="600">
+						<tr>
+							<td valign="top">
+								<table align="left" border="0" cellpadding="0" cellspacing="0" width="600">
+									<tr class="js-drop-item" draggable="true">
+										<td valign="top">
+											<table cellapdding="0" cellspacing="0" border="0" width="600">
+												<tr>
+													<td valign="top" style="padding:20px;">
+														<table cellapdding="0" cellspacing="0" border="0" width="100%">
+															<tr>
+																<td valign="top" width="210">
+																	<table cellpadding="0" cellspacing="0" border="0" width="180">
+																		<tr>
+																			<td valign="top">
+																				<table cellpadding="0" cellspacing="0" border="0" width="180">
+																					<tr>
+																						<td valign="top">
+																							<img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/Cire_smithRobert.png" width="180" />
+																						</td>
+																					</tr>
+																				</table>
+																			</td>
+																		</tr>
+																	</table>
+																</td>
+																<td width="180" valign="middle">
+																	<table cellpadding="0" cellspacing="0" border="0" width="180">
+																		<tr>
+																			<td valign="middle">
+																				<table cellpadding="0" cellspacing="0" border="0" width="180">
+																					<tr class="js-image-section">
+																						<td valign="middle">
+																							<img src="https://xcelerate-us.s3.amazonaws.com/logos/custom/hgchristie/hgchristie-logo_2.png" width="180" />
+																						</td>
+																					</tr>
+																				</table>
+																			</td>
+																		</tr>
+																	</table>
+																</td>
+																<td align="right">
+																	<a href="http://www.facebook.com/christiesinternationalrealestate" target="_blank" style="text-decoration:none">
+																		<img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/cire_fb.jpg" width="26" /></a>&nbsp;
+																	<a href="https://twitter.com/ChristiesHomes" target="_blank" style="text-decoration:none">
+																		<img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/cire_twitter.jpg" width="26" /></a>&nbsp;
+																	<a href="https://www.instagram.com/christiesrealestate/" target="_blank" style="text-decoration:none">
+																		<img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/cire_instagram.jpg" width="26" /></a>
+																</td>
+															</tr>
+														</table>
+													</td>
+												</tr>
+											</table>
+										</td>
+									</tr>
+									<tr class="js-drop-item" draggable="true">
+										<td>
+											<div class="js-editable-section editable-section" type="image">
+												<table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
+													<tr>
+														<td valign="top" style="padding-bottom:8px; border-bottom:1px solid #cdcdcd;" width="100%" >
+															<table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
+																<tr class="js-image-section">
+																	<td align="right">
+																		<img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/790.jpg" />
+																	</td>
+																</tr>
+															</table>
+														</td>
+													</tr>
+												</table>
+											</div>
+										</td>
+									</tr>
+									<tr class="js-drop-item" draggable="true">
+										<td valign="top">
+											<div class="js-editable-section editable-section" type="text">
+												<table width="100%" cellpadding="0" cellspacing="0">
+													<tr class="js-text-section">
+														<td style="padding:25px 45px 0 45px;">
+															<p style="font-family: Georgia, Times, serif; font-size: 28px; line-height: 1.1; margin-bottom: .2em; color: #000000; font-style: italic;">From The CEO:<br />Bubbles Are For Children</p>
+														</td>
+													</tr>
+												</table>
+											</div>
+										</td>
+									</tr>
+									<tr class="js-drop-item" draggable="true">
+										<td valign="top">
+											<div class="js-editable-section editable-section" type="text">
+												<table width="100%" cellpadding="0" cellspacing="0">
+													<tr class="js-text-section">
+														<td style="padding:10px 45px 20px 45px;">
+															<p style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.45; margin-bottom: 0 0 .45em 0 ; color: #666666;">Dan Conn, Chief Executive Officer of Christie’s International Real Estate, shares that in real estate, there is no such thing as a “bubble”. <br /><a href="http://luxurydefined.christiesrealestate.com/blog/market-insights/bubbles-are-for-children-letter-ceo" target="_blank">READ THE ARTICLE</a></p>
+														</td>
+													</tr>
+												</table>
+											</div>
+										</td>
+									</tr>
+									<tr class="js-drop-item" draggable="true">
+										<td valign="top">
+											<div class="js-editable-section editable-section" type="text">
+												<table width="100%" cellpadding="0" cellspacing="0">
+													<tr class="js-text-section">
+														<td style="padding: 0 45px 10px 45px;">
+															<p style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 1.1; margin-bottom: .1em ; color: #000000; text-align: center;"><span style="text-transform:uppercase;"><strong>Christie’s International Real Estate</strong></span><br>20 Rockefeller Plaza New York, NY 10020 | <a href="http://www.christiesrealestate.com" style="color: #000000;" target="_blank">http://www.christiesrealestate.com</a></p>
+														</td>
+													</tr>
+												</table>
+											</div>
+										</td>
+									</tr>
+									<tr class="js-drop-item" draggable="true">
+										<td valign="top" style="border-bottom: 1px solid #cdcdcd;">
+												<table width="100%" cellpadding="0" cellspacing="0">
+													<tr>
+														<td style="padding: 0 0 15px 45px;">
+															<table width="100%" cellpadding="0" cellspacing="0" border="0">
+																<tbody>
+																	<tr>
+																		<td valign="top" width="300" style="vertical-align:top; padding-right:15px;">
+																			<table width="100%" cellpadding="0" cellspacing="0" border="0">
+																				<tbody>
+																					<tr>
+																						<td>
+																						<div class="js-editable-section editable-section" type="agent">
+																							<table width="100%" cellpadding="0" cellspacing="0" border="0">
+																								<tbody>
+																									<tr>
+																										<td height="89" valign="top" align="center">
+											                                                                  {{#AgentPhoto}}
+											                                                                  	<a href="javascript:void(0);">
+											                                                                      <img alt="logo" border="0" src="{{AgentPhoto}}" width="auto" height="89" />
+											                                                                  	</a>
+											                                                                  {{/AgentPhoto}} 
+											                                                                  {{^AgentPhoto}}
+											                                                                    <div style="background-color: #D8D8D8; width:70px;"></div>
+											                                                                  {{/AgentPhoto}}
+											                                                            </td>
+																										<td width="100%" valign="top" style="vertical-align:top; padding-left:10px;">
+																											<p style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; margin-bottom: .15em; line-height: 1.3; color: #000;"><strong>{{AgentNameFirst}} {{AgentNameLast}}</strong><br> 
+																											{{#AgentTitle}}{{AgentTitle}}<br>
+																											{{/AgentTitle}}
+																											{{#AgentEmail}}
+																											<a href="mailto:{{AgentEmail}}" style="text-decoration: none;">
+																												<font color="#000000" style="color:#000000;">{{AgentEmail}}</font>
+																												</a><br>
+																											{{/AgentEmail}}
+																											{{#AgentPhonePrimary}}{{AgentPhonePrimary}}<br>{{/AgentPhonePrimary}}
+																												<a target="_blank" href="{{AgentURL}}">
+																												<font color="#000000" style="color:#000000;">{{AgentUrl}}</font>
+																												</a>
+																											</p>
+																										</td>
+																									</tr>
+																								</tbody>
+																							</table>
+																						</div>
+																						</td>
+																					</tr>
+																					<tr>
+																						<td style="padding-top:10px;">
+																						<div class="js-editable-section editable-section" type="agent">
+																							<table width="100%" cellpadding="0" cellspacing="0" border="0">
+																								<tbody>
+																									<tr>
+																										<td height="89" valign="top" style="vertical-align:top;">
+																											<img src="https://cdnmobile.rltools.com/media/e3aa999d4accd1830ee2c2560d2d3c3f/thumb/20161226144303/image.jpg" style="width:auto; height:89px;" height="89">
+																										</td>
+																										<td width="100%" valign="top" style="vertical-align:top; padding-left:10px;">
+																											<p style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; margin-bottom: .15em; line-height: 1.3; color: #000;"><strong>Agent Name</strong><br>Sales Professional<br>agent@independencerealestate.com<br>(123) 456-7890<br>www.independencerealestate.com/agent</p>
+																										</td>
+																									</tr>
+																								</tbody>
+																							</table>
+																							</div>
+																						</td>
+																					</tr>
+																				</tbody>
+																			</table>
+																		</td>
+																	</tr>
+																</tbody>
+															</table>
+														</td>
+													</tr>
+												</table>
+										</td>
+									</tr>
+									<tr class="js-drop-item" draggable="true">
+										<td valign="top" style="border-bottom: 1px solid #cdcdcd;">
+											<div class="js-editable-section editable-section" type="text">
+												<table width="600" cellpadding="0" cellspacing="0" border="0">
+													<tbody>
+														<tr>
+															<td style="padding-top:15px;">
+																<table width="100%" cellpadding="0" cellspacing="0" border="0">
+																	<tbody>
+																		<tr>
+																			<td class="js-text-section" style="color: #666666; font-family: Arial, Helvetica, sans-serif; font-size: 11px; text-align: center; margin-bottom: .2em; line-height: 1.2;">
+																				<p>Exclusive Affiliate of Christie’s International Real Estate</p>
+																				<p style="font-size: 9px; ">All information is from sources deemed reliable but is subject to errors, omissions, change of price, prior sale,<br>or withdrawal without notice. No representation or guaranty is made as to accuracy of any description.</p>
+																			</td>
+																		</tr>
+																	</tbody>
+																</table>
+															</td>
+														</tr>
+													</tbody>
+												</table>
+												<table width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="background:#FFFFFF;">
+													<tbody>
+														<tr>
+															<td width="100%" height="15" style="line-height:15px; font-size:15px;">&nbsp;</td>
+														</tr>
+														<tr>
+															<td>
+																<table width="100%" cellpadding="0" cellspacing="0" border="0">
+																	<tbody>
+																		<tr>
+																			<td width="108" height="25"><img style="display:block; width:108px; height:25px;" src="https://s3.amazonaws.com/xcelerate-us/assets/spacer.gif" border="0" width="108" height="25"></td>
+																			<td width="95" height="25" style="border-right:1px solid #cdcdcd;">
+																				<a style="color: #444444;" href="http://www.facebook.com/sharer.php?u={CampaignPublicAccessUrl}" target="_blank"><img style="display:block; width:95px; height:25px;" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/cire_fbshare.jpg" border="0" width="95" height="25" alt="Facebook Share"></a>
+																			</td>
+																			<td width="91" height="25" style="border-right:1px solid #cdcdcd;">
+																				<a style="color: #444444;" href="http://twitter.com/home?status{CampaignPublicAccessUrl}" target="_blank"><img style="display:block; width:91px; height:25px;" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/cire_twittershare.jpg" border="0" width="91" height="25" alt="Tweet"></a>
+																			</td>
+																			<td width="89" height="25" style="border-right:1px solid #cdcdcd;">
+																				<a style="color: #444444;" href="http://www.linkedin.com/shareArticle?mini=true&amp;url={CampaignPublicAccessUrl}" target="_blank"><img style="display:block; width:89px; height:25px;" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/cire_linkedin.jpg" border="0" width="89" height="25" alt="Linkedin Share"></a>
+																			</td>
+																			<td width="105" height="25">
+																				<a style="color: #444444;" href="mailto:?subject=From The CEO: Bubbles Are For Children&amp;body={CampaignPublicAccessUrl}"><img style="display:block; width:105px; height:25px;" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/cire_forward.jpg" border="0" width="105" height="25" alt="Forward"></a>
+																			</td>
+																			<td width="109" height="25"><img style="display:block; width:109px; height:25px;" src="https://s3.amazonaws.com/xcelerate-us/assets/spacer.gif" border="0" width="109" height="25"></td>
+																		</tr>
+																	</tbody>
+																</table>
+															</td>
+														</tr>
+														<tr>
+															<td width="100%" height="10" style="line-height:10px; font-size:10px;">&nbsp;</td>
+														</tr>
+													</tbody>
+												</table>
+											</div>
+										</td>
+									</tr>
+								</table>
+							</td>
+						</tr>
+					</table>
+				</td>
+			</tr>
+		</table>
+	</div>
+</body>
+
+</html>

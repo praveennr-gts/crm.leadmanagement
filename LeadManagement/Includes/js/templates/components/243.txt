@@ -1,0 +1,337 @@
+{{=<% %>=}}
+<script type="text/mustache-template" id="html-base" class="js-template-remove">
+  <table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">
+    <tr>
+      <td valign="top">
+         <table bgcolor="#FFF" class="js-main-container" width="650" align="center" border="0" cellpadding="0" cellspacing="0"  style="background-color:#FFF">
+          <tr>
+            <td valign="top">
+              <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+                 <tr class="header">
+                    <td valign="top">
+                       <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                          <tr>
+                             <td width="100%" valign="top">
+                                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                  <tr class="js-header">
+                                    <td valign="top" style="padding-bottom:20px;padding-left:30px">
+                                      <table cellpadding="0" cellspacing="0" width="100%">
+                                        <tr>
+                                          <td valign="top" align="left"><img src="https://xcelerate-us.s3.amazonaws.com/logos/dark/kuper.png" width="245" />
+                                          </td>
+                                          <td valign="top">
+                                            <table cellpadding="0" cellspacing="0"> 
+                                              <tr>
+                                                <td valign="top" align="right" style="font-size:15px;padding-right:0px;width:318px;font-family:Tahoma, Geneva;text-transform: uppercase;">
+                                                  <div class="js-text-container text-container">
+                                                    <div class="js-text-filtered" edit-align="left" data-id="10" type="{{type}}">
+                                                    <div style="font-family:Tahoma, Geneva;font-size:15px;width:318px;text-transform: uppercase;">SUBJECT SUBJECT SUBJECT SUBJECT SUBJECT SUBJECT SUBJECT</div>
+                                                    </div>
+                                                  </div>
+                                                </td>
+                                              </tr>
+                                          
+                                            </table>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td> 
+                                  </tr>
+                                  <tr>
+                                      <td valign="middle" align="center" style="padding:3px 5px 0px 5px">
+                                         <table align="center" border="0" cellpadding="0" cellspacing="0" width="600">
+                                            <tr>
+                                               <td valign="middle" class="js-drop-zone" align="center" bgcolor="#DDD" height="400" width="590" style="color:#999; font-size:12px;display:block;text-align:center">Drop image here</td>
+                                            </tr>
+                                         </table>
+                                      </td>
+                                   </tr>
+                                </table>
+                             </td>
+                          </tr>
+                       </table>
+                    </td>
+                 </tr> 
+                 {{{content1}}}
+                 {{{content2}}}
+                 {{{content3}}}
+                 <tr>
+                    <td valign="top" align="center" style="padding-bottom:20px;padding-top:30px">
+                     <table align="center" cellpadding="0" cellspacing="0" width="90%" style="border-top:1px solid #000000;">
+                      <tr>
+                       <td valign="top" align="center"></td>
+                      </tr>
+                     </table>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td valign="top">
+                      <table align="center" cellpadding="0" cellspacing="0" width="100%">
+                       <tr>
+                         <td valign="top" align="center" style="font-family: arial;padding:0 80px">
+                          KUPER SOTHEBY’S INTERNATIONAL REALTY HAS OVER 300 AGENTS IN 10 OFFICE LOC ATIONS THROUGHOUT AUSTIN, SAN ANTONIO, NEW BRAUNFELS, AND THE HILL COUNTRY. 
+                        </td>
+                       </tr>
+                       <tr>
+                         <td valign="top">
+                          <table align="center" cellpadding="0" cellspacing="0" width="100%">
+                           <tr>
+                            <td valign="top" align="center" style="padding-top:20px">
+                             <table align="center" cellpadding="0" cellspacing="0" border="0">
+                              <tr>
+                                <td valign="top"><a href="http://www.facebook.com/KuperSIR" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/KuperSir/facebook_social_media.png" width="50" /></a></td>
+                                <td valign="top" style="padding-left:20px"><a href="https://www.instagram.com/kupersir/" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/KuperSir/instagram_social_media.png" width="50" /></a></td>
+                                <td valign="top" style="padding-left:20px"><a href="http://www.youtube.com/user/KuperSothebysRealty" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/KuperSir/youtube_social_media.png" width="50" /></a></td>
+                                <td valign="top" style="padding-left:20px"><a href="http://pinterest.com/kupersir/" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/KuperSir/pinterest_social_media.png" width="50" /></a></td>
+                                <td valign="top" style="padding-left:20px"><a href="https://plus.google.com/u/0/b/105340444436133687831/105340444436133687831/posts" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/KuperSir/google_plus_social_media.png" width="50" /></a></td>
+                                <td valign="top" style="padding-left:20px"><a href="http://www.linkedin.com/company/kuper-sothebys-international-realty" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/KuperSir/linked_in_social_media.png" width="50" /></a>
+                                </td>
+                               </tr>
+                             </table>
+                            </td>
+                           </tr>
+                           <tr>
+                           <td valign="top" align="center" style="font-style:italic;padding-top:30px;font-size:15px;padding-bottom:20px">
+                             <a href="http://www.kuperrealty.com/eng" target="_blank" style="text-decoration:none;color:#000000">KUPERREALTY.COM</a> • <a href="http://www.onlywithkuper.com/" target="_blank" style="text-decoration:none;color:#000000">ONLYWITHKUPER.COM</a>
+                           </td>
+                           </tr> 
+                          </table>
+                         </td>
+                       </tr>
+                      </table>
+                    </td>
+                  </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</script>
+
+<!-- <script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
+    <tr class="js-agent">
+      <td height="178" >                                               
+        <table width="100%" border="0" cellpadding="0" cellspacing="0">
+          <tr>
+            <td>
+              <table cellpadding="0" cellspacing="0" border="0">
+                {{#agent}}
+                <tr>
+                  <td valign="top" align="left" width="55%" style="padding-top:30px">
+                    <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                      <tr>
+                      {{#image}}
+                       <td valign="top" style="padding-left:30px;padding-bottom:20px;width:100px"><div style="background-image: url({{image}});background-repeat:no-repeat;top:0px; background-size: 100%; width:{{imageWidth}}px; height: {{imageHeight}}px;"></div>
+
+                       </td>
+                      {{/image}}
+                        <td align="left" valign="top" style="font-size: 16px;font-family:Tahoma, Geneva;color:#000;width:300px;">
+                        {{#AgentName}}<div style="word-break: break-word;font-size:22px;color:#A8914B;margin-bottom:10px;font-family: 'Times New Roman', Times;text-transform: uppercase;">{{AgentName}}</div>{{/AgentName}}
+                         {{#AgentTitle}}<div style="word-break: break-word;">{{AgentTitle}}</div>{{/AgentTitle}}
+                         {{#AgentEmail}}<div style="word-break: break-word;text-decoration:none;color:#000;font-family:Tahoma, Geneva;">{{AgentEmail}}</div>{{/AgentEmail}}
+                        {{#AgentPhonePrimary}}<div style="word-break: break-word;font-family:Tahoma, Geneva;">{{AgentPhonePrimary}}</div>{{/AgentPhonePrimary}}<br/>
+                        {{#AgentAddressHTML}}<div style="word-break: break-word;font-family:Tahoma, Geneva;">{{{AgentAddressHTML}}}</div>{{/AgentAddressHTML}}
+                        </td>
+                        <td valign="top" style="padding-right:20px;padding-top:30px">
+                        <img src="https://xcelerate-us.s3.amazonaws.com/logos/dark/kuperlogo_black.png" width="100" />
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+                {{/agent}}
+              </table>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+</script> -->
+
+<script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
+  <tr class="js-agent">
+    {{#Agent1}}
+    <td valign="top" align="left" width="50%" style="padding-top:30px;">
+        <table border="0" cellspacing="0" cellspacing="0" width="100%">
+            <tr>
+               {{#AgentPhoto}}
+                 <td valign="top" width="111" height="140" style="padding-left:45px;"><img src="{{{AgentPhoto}}}" width="121" height="150"></td>
+                {{/AgentPhoto}}
+                  <td align="left" valign="top" style="font-size: 16px;font-family:Tahoma, Geneva;color:#000;width:300px;padding-left:15px;">
+                    {{#AgentName}}<div style="word-break: break-word;font-size:22px;color:#A8914B;margin-bottom:10px;font-family: 'Times New Roman', Times;text-transform: uppercase;">{{AgentName}}</div>{{/AgentName}}
+                     {{#AgentTitle}}<div style="word-break: break-word;">{{AgentTitle}}</div>{{/AgentTitle}}
+                     {{#AgentEmail}}<div style="word-break: break-word;text-decoration:none;color:#000;font-family:Tahoma, Geneva;">{{AgentEmail}}</div>{{/AgentEmail}}
+                    {{#AgentPhonePrimary}}<div style="word-break: break-word;font-family:Tahoma, Geneva;">{{AgentPhonePrimary}}</div>{{/AgentPhonePrimary}}<br/>
+                    {{#AgentAddressHTML}}<div style="word-break: break-word;font-family:Tahoma, Geneva;">{{{AgentAddressHTML}}}</div>{{/AgentAddressHTML}}
+                  </td>
+                  <td valign="middle" style="padding-right:40px;">
+                    <img src="https://xcelerate-us.s3.amazonaws.com/logos/dark/kuper_vert.png" width="120" />
+                  </td>
+            </tr>
+        </table>
+    </td>
+    {{/Agent1}} 
+    {{#Agent2}}
+    <td valign="top" align="left" width="50%" style="padding-top:30px">
+        <table border="0" cellspacing="0" cellspacing="0" width="100%">
+            <tr>
+                  <td align="left" valign="top" style="font-size: 16px;font-family:Tahoma, Geneva;color:#000;width:300px;">
+                    {{#AgentName}}<div style="word-break: break-word;font-size:22px;color:#A8914B;margin-bottom:10px;font-family: 'Times New Roman', Times;text-transform: uppercase;">{{AgentName}}</div>{{/AgentName}}
+                     {{#AgentTitle}}<div style="word-break: break-word;">{{AgentTitle}}</div>{{/AgentTitle}}
+                     {{#AgentEmail}}<div style="word-break: break-word;text-decoration:none;color:#000;font-family:Tahoma, Geneva;">{{AgentEmail}}</div>{{/AgentEmail}}
+                    {{#AgentPhonePrimary}}<div style="word-break: break-word;font-family:Tahoma, Geneva;">{{AgentPhonePrimary}}</div>{{/AgentPhonePrimary}}<br/>
+                    {{#AgentAddressHTML}}<div style="word-break: break-word;font-family:Tahoma, Geneva;">{{{AgentAddressHTML}}}</div>{{/AgentAddressHTML}}
+                  </td>
+                  <td valign="middle" style="padding-right:40px;">
+                  <img src="https://xcelerate-us.s3.amazonaws.com/logos/dark/kuper_vert.png" width="120" />
+                  </td>
+            </tr>
+        </table>
+    </td>
+    {{/Agent2}}
+  </tr>
+</script>
+
+<script type="text/mustache-template" id="textlayout1" class="js-template-remove">
+  <tr class="js-text">
+    <td  style="padding-top:20px;color:#000">
+       <table border="0" cellpadding="0" cellspacing="0" width="100%" style="font-family:Georgia">
+          <tr>
+             <td valign="top" width="450" align="center">
+                <table align="center" border="0" width="450" cellpadding="0" cellspacing="0" style="font-family: 'Times New Roman', Times">
+                   {{#text1}}
+                   <tr>
+                      <td align="center" style="padding-top:10px;color:#A8914B;font-family: 'Times New Roman', Times;text-transform: uppercase;font-style:italic;font-size:25px;font-weight:bold;width:450px">
+                      <div class="js-text-container text-container">
+                      <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}">
+                         <div style="font-size:25px;font-weight:bold">{{text}}</div>
+                         </div>
+                         </div>
+                      </td>
+                   </tr>
+                   {{/text1}}
+                </table>
+             </td>
+
+          </tr>
+          {{#text7}}
+          <tr>
+            <td valign="top" align="center">
+              <table align="center" cellpadding="0" cellspacing="0" width="450">
+               <tr>
+                <td align="center" style="padding-top:10px;color:#A8914B;font-family: 'Times New Roman', Times;font-size:18px;width:450px;text-transform: uppercase;">
+                <div class="js-text-container text-container">
+                <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}">
+                 <div style="font-family:serif;font-size:18px;text-align:center">{{text}}</div>
+                 </div>
+                 </div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          {{/text7}}
+            {{#text3}}
+           <tr>
+            <td valign="top" align="center" width="570">
+              <table align="center" cellpadding="0" cellspacing="0" width="570">
+               <tr>
+                <td align="center" style="padding-top:20px;font-family:Tahoma, Geneva;font-size:15px;width:570px">
+                <div class="js-text-container text-container">
+                <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}">
+                 <div style="font-family:Tahoma, Geneva;font-size:15px;text-align:center">{{text}}</div>
+                 </div>
+                 </div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          {{/text3}}
+          {{#text8}}
+           <tr>
+            <td align="center" valign="top" width="500">
+              <table align="center" cellpadding="0" cellspacing="0" width="500">
+               <tr>
+                 <td align="center" style="padding-top:10px;font-family:Tahoma, Geneva;font-size:16px;width:500px">
+                   <div class="js-text-container text-container">
+                   <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}">
+                   <div style="font-family:Tahoma, Geneva;font-size:16px;text-align:center"> {{text}}</div>
+                   </div>
+                   </div>
+                 </td>
+               </tr>
+              </table>
+            </td>
+           </tr>
+           {{/text8}}
+            <tr>
+            <td align="center" valign="top" style="padding:20px;">
+              <table cellpadding="0" cellspacing="0" border="0" width="100%">
+               {{#text4}}
+               <tr>
+                 <td width="33%" valign="top" style="padding:1px 25px;">
+                    <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                        <tr>
+                            <td valign="top" align="right">
+                              <img src="https://xcelerate-us.s3.amazonaws.com/assets/KuperSir/semi_rectangle_left.png" height="80" style="display:block">
+                            </td>
+                            <td valign="middle" style="font-family:Tahoma, Geneva; font-size:16px;text-align:center; text-transform: uppercase; color:#A8914B; padding:1px 10px;">
+                              <a href="{{text}}" target="_blank" style="font-family:Tahoma, Geneva;font-size:16px; text-align:center; text-transform: uppercase; color:#A8914B;">WATCH<br/>PROPERTY<br/>VIDEO</a>
+                            </td>
+                            <td valign="top" align="left" >
+                             <img src="https://xcelerate-us.s3.amazonaws.com/assets/KuperSir/semi_rectangle_right.png" height="80"  style="display:block">
+                            </td>
+                        </tr>
+                    </table>        
+                  </td>
+                   <td  width="33%" valign="top" style="padding:1px 25px;">
+                      <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                          <tr>
+                              <td valign="top" align="right" >
+                              <img src="https://xcelerate-us.s3.amazonaws.com/assets/KuperSir/semi_rectangle_left.png" height="80"  style="display:block">
+                              </td>
+                              <td valign="middle" style="font-family:Tahoma, Geneva; font-size:16px; text-align:center; text-transform: uppercase; color:#A8914B; padding:1px 10px;">
+                                <a href="{{text}}" target="_blank" style="font-family:Tahoma, Geneva;font-size:16px;text-align:center; text-transform: uppercase; color:#A8914B;">SEE<br/>PHOTO<br/>GALLERY</a>
+                              </td>
+                              <td valign="top" align="left" >
+                               <img src="https://xcelerate-us.s3.amazonaws.com/assets/KuperSir/semi_rectangle_right.png" height="80"  style="display:block">
+                              </td>
+                          </tr>
+                      </table>        
+                  </td>
+                   <td  width="33%" valign="top" style="padding:1px 25px;">
+                      <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                          <tr>
+                              <td valign="top" align="right" >
+
+                              <img src="https://xcelerate-us.s3.amazonaws.com/assets/KuperSir/semi_rectangle_left.png" height="80"  style="display:block">
+                              </td>
+                              <td valign="middle" style="font-family:Tahoma, Geneva; font-size:16px; text-align:center; text-transform: uppercase; color:#A8914B; padding:1px 10px;">
+                                <a href="{{text}}" target="_blank" style="font-family:Tahoma, Geneva; font-size:16px;  text-align:center; text-transform: uppercase; color:#A8914B;">EXPLORE<br/>FULL<br/>DETAILS</a>
+                              </td>
+                              <td valign="top" align="left" >
+                               <img src="https://xcelerate-us.s3.amazonaws.com/assets/KuperSir/semi_rectangle_right.png" height="80"  style="display:block">
+                              </td>
+                          </tr>
+                      </table>        
+                  </td>
+                </tr>
+                 {{/text4}}
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td align="center">
+              <table align="center" cellpadding="0" cellspacing="0" width="90%" style="border-bottom:0.2px solid #000000;">
+                <tr>
+                  <td align="center" style="padding-top:10px;text-align:center;">
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+</script>
+<%={{ }}=%>

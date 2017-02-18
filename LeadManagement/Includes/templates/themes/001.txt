@@ -63,7 +63,7 @@
                             <td valign="top" align="center">
                                 <div class="js-editable-section editable-section" type="text">
                                     <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
-                                        <tr>
+                                        <tr class="js-text-section">
                                             <td align="left" style="color: #555555; font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px; padding-top: 30px;">
                                                 <div><span style="color:#002349"><strong><span style="font-family:times new roman,times,serif; font-size:18px">Explore the November Issue</span> </strong> </span></div>
 

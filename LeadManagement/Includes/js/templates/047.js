@@ -110,14 +110,14 @@ var template = {
       'id': 4,
       'width': 480,
       'height': 200,
-      'fontSize': 76,
+      'fontSize': 70,
       'text': "We brought you new neighbors.",
       'type': "multiple-row"
     }, {
       'id': 5,
       'width': 480,
       'height': 200,
-      'fontSize': 76,
+      'fontSize': 70,
       'text': "We think you’ll like them.",
       'type': "multiple-row"
     }, {

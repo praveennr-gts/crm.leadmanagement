@@ -75,7 +75,7 @@ var template = {
       'type': "single-row"
     },{
       'id': 1,
-      'text': me.listingData.AddrDisplay+', '+me.listingData.AddrCity,
+      'text': me.listingData.Address+', '+me.listingData.AddrCity,
       'type': "single-row"
     },{
       'id': 2,
@@ -89,8 +89,9 @@ var template = {
       'type': "single-row"
     },{
       'id': 4,
-      'text': me.listingData.SeoURL,
-      'type': "single-row"
+      'text': 'PropertyURL',
+      'type': "single-row",
+      'mandatory': true
     }];
 
     //load each section

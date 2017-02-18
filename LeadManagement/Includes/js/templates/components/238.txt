@@ -18,16 +18,16 @@
                                     <td valign="top" style="padding-bottom:20px;padding-left:30px">
                                       <table cellpadding="0" cellspacing="0" width="100%">
                                         <tr>
-                                          <td valign="top" align="left"><img src="https://xcelerate-us.s3.amazonaws.com/logos/dark/kuper.png" width="250" />
+                                          <td valign="top" align="left"><img src="https://xcelerate-us.s3.amazonaws.com/logos/dark/kuper.png" width="245" />
                                           </td>
                                           <td valign="top">
                                             <table cellpadding="0" cellspacing="0">
                                             
                                               <tr>
-                                                <td valign="top" align="right" style="font-size:14px;padding-right:20px;width:318px;font-weight:bold">
+                                                <td valign="top" align="right" style="font-size:15px;padding-right:0px;width:318px;font-family:Tahoma, Geneva;text-transform: uppercase;">
                                                   <div class="js-text-container text-container">
                                                     <div class="js-text-filtered" edit-align="left" data-id="10" type="{{type}}">
-                                                    <div style="font-family:Georgia;font-size:14px;font-weight:bold;width:318px">SUBJECT SUBJECT SUBJECT SUBJECT SUBJECT SUBJECT SUBJECT</div>
+                                                    <div style="font-family:Tahoma, Geneva;font-size:15px;width:318px;text-transform: uppercase;">SUBJECT SUBJECT SUBJECT SUBJECT SUBJECT SUBJECT SUBJECT</div>
                                                     </div>
                                                   </div>
                                                 </td>
@@ -40,10 +40,10 @@
                                     </td> 
                                   </tr>
                                   <tr>
-                                      <td valign="middle" align="center" style="padding:3px 30px 0px 30px">
-                                         <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                      <td valign="middle" align="center" style="padding:3px 5px 0px 5px">
+                                         <table align="center" border="0" cellpadding="0" cellspacing="0" width="600">
                                             <tr>
-                                               <td valign="middle" class="js-drop-zone" align="center" bgcolor="#DDD" height="300" width="100%" style="color:#999; font-size:12px;display:block;text-align:center">Drop image here</td>
+                                               <td valign="middle" class="js-drop-zone" align="center" bgcolor="#DDD" height="400" width="590" style="color:#999; font-size:12px;display:block;text-align:center">Drop image here</td>
                                             </tr>
                                          </table>
                                       </td>
@@ -58,10 +58,10 @@
                  {{{content2}}}
                  {{{content3}}}
                  <tr>
-                    <td valign="top" align="center" style="padding-bottom:20px;padding-top:20px">
-                     <table align="center" cellpadding="0" cellspacing="0" width="90%">
+                    <td valign="top" align="center" style="padding-bottom:20px;padding-top:30px">
+                     <table align="center" cellpadding="0" cellspacing="0" width="90%" style="border-top:1px solid #6d6d6d;">
                       <tr>
-                       <td valign="top" style="border-top:1px solid #000000;text-align:center"></td>
+                       <td valign="top" align="center"></td>
                       </tr>
                      </table>
                     </td>
@@ -76,10 +76,10 @@
                        </tr>
                        <tr>
                          <td valign="top">
-                          <table cellpadding="0" cellspacing="0" width="100%">
+                          <table align="center" cellpadding="0" cellspacing="0" width="100%">
                            <tr>
                             <td valign="top" align="center" style="padding-top:20px">
-                             <table cellpadding="0" cellspacing="0">
+                             <table align="center" cellpadding="0" cellspacing="0" border="0">
                               <tr>
                                 <td valign="top"><a href="http://www.facebook.com/KuperSIR" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/KuperSir/facebook_social_media.png" width="50" /></a></td>
                                 <td valign="top" style="padding-left:20px"><a href="https://www.instagram.com/kupersir/" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/KuperSir/instagram_social_media.png" width="50" /></a></td>
@@ -112,89 +112,48 @@
   </table>
 </script>
 
-<!-- <script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
-    <tr class="js-agent">
-      <td height="178" >                                               
-        <table width="100%" border="0" cellpadding="0" cellspacing="0">
-          <tr>
-            <td>
-              <table cellpadding="0" cellspacing="0" border="0">
-                {{#agent}}
-                <tr>
-                  <td valign="top" align="left" width="55%" style="padding-top:30px">
-                    <table border="0" cellspacing="0" cellspacing="0" width="100%">
-                      <tr>
-                      {{#image}}
-                       <td valign="top" style="padding-left:30px;padding-bottom:20px;width:100px"><div style="background-image: url({{image}});background-repeat:no-repeat;top:0px; background-size: 100%; width:{{imageWidth}}px; height: {{imageHeight}}px;"></div>
 
-                       </td>
-                      {{/image}}
-                        <td align="left" valign="top" style="font-size: 12pt;font-family:Georgia;color:#000;">
-                          {{#name}}<div style="word-break: break-word;font-size:13pt;color:#A8914B;font-style:italic;margin-bottom:10px">{{name}}</div>{{/name}}
-                           {{#title}}<div style="word-break: break-word;">{{title}}</div>{{/title}}
-                           {{#email}}<div style="word-break: break-word;text-decoration:none;color:#000;">{{email}}</div>{{/email}}
-                          {{#phone}}<div style="word-break: break-word;">{{phone}}</div>{{/phone}}<br/>
-                          {{#AgentAddressHTML}}<div style="word-break: break-word;">{{{AgentAddressHTML}}}</div>{{/AgentAddressHTML}}
-                        </td>
-                        <td valign="top" style="padding-right:20px;padding-top:30px">
-                        <img src="https://xcelerate-us.s3.amazonaws.com/logos/dark/kuperlogo_black.png" width="100" />
-                        </td>
-                      </tr>
-                    </table>
-                  </td>
-                </tr>
-                {{/agent}}
-              </table>
-            </td>
-          </tr>
+
+  <script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
+    <tr class="js-agent">
+      <td valign="top" width="100%">
+        <table border="0" cellpadding="0" cellspacing="0" width="100%">
+          <tbody>
+            <tr>
+              <td align="center" valign="top" width="100%" style="padding: 0px 33px;">
+                <table border="0" cellspacing="0" cellpadding="0" width="100%">
+                    <tbody>
+                      {{#Agent1}}
+                        <tr>
+                          {{#AgentPhoto}}
+                            <td valign="top" width="111" height="{{imageHeight}}" style="padding:0 10px 0 0">
+                              <img width="111" height="{{imageHeight}}" src="{{{AgentPhoto}}}"/>
+                          </td>
+                          {{/AgentPhoto}}
+                            <td align="left" style="font-size: 16px; font-family: 'Tahoma', Geneva; color:#000; text-transform: none;" valign="top">
+                                <div style="word-break: break-word;font-size: 22px;color:#A8914B;font-style:italic;margin-bottom:10px;text-transform: uppercase;font-family: 'Times New Roman', Times; font-weight: bold;">{{AgentName}}</div>
+
+                                <div style="word-break: break-word;text-decoration:none;color:#000;">
+                                {{#AgentTitle}}{{AgentTitle}}<br>{{/AgentTitle}}
+                                {{AgentEmail}}</div>
+
+                                <div style="word-break: break-word;">{{AgentPhonePrimary}}</div>
+                                &nbsp;
+
+                                <div style="word-break: break-word;">{{{AgentAddressHTML}}}</div>
+                            </td>
+                            <td style="padding-top:15px" valign="top"><img src="https://xcelerate-us.s3.amazonaws.com/logos/dark/kuperlogo_black.png" width="120"></td>
+                        </tr>
+                        {{/Agent1}}
+                    </tbody>
+                </table>
+              </td>
+            </tr>
+          </tbody>
         </table>
       </td>
     </tr>
-</script> -->
-
-<script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
-  <tr class="js-agent">
-    {{#Agent1}}
-    <td valign="top" align="left" width="50%" style="padding-top:30px;">
-        <table border="0" cellspacing="0" cellspacing="0" width="100%">
-            <tr>
-               {{#AgentPhoto}}
-                 <td valign="top" style="padding-left:30px;width:160px"><img src="{{{AgentPhoto}}}" width="120" height="140"></td>
-                {{/AgentPhoto}}
-                  <td align="left" valign="top" style="font-size: 12pt;font-family:Georgia;color:#000;">
-                    {{#AgentName}}<div style="word-break: break-word;font-size:13pt;color:#A8914B;font-style:italic;margin-bottom:10px">{{AgentName}}</div>{{/AgentName}}
-                     {{#AgentTitle}}<div style="word-break: break-word;">{{AgentTitle}}</div>{{/AgentTitle}}
-                     {{#AgentEmail}}<div style="word-break: break-word;text-decoration:none;color:#000;">{{AgentEmail}}</div>{{/AgentEmail}}
-                    {{#AgentPhonePrimary}}<div style="word-break: break-word;">{{AgentPhonePrimary}}</div>{{/AgentPhonePrimary}}<br/>
-                    {{#AgentAddressHTML}}<div style="word-break: break-word;">{{{AgentAddressHTML}}}</div>{{/AgentAddressHTML}}
-                  </td>
-                  <td valign="top" style="padding-right:20px;padding-top:30px">
-                    <img src="https://xcelerate-us.s3.amazonaws.com/logos/dark/kuperlogo_black.png" width="100" />
-                  </td>
-            </tr>
-        </table>
-    </td>
-    {{/Agent1}} 
-    {{#Agent2}}
-    <td valign="top" align="left" width="50%" style="padding-top:30px">
-        <table border="0" cellspacing="0" cellspacing="0" width="100%">
-            <tr>
-                  <td align="left" valign="top" style="font-size: 12pt;font-family:Georgia;color:#000;">
-                    {{#name}}<div style="word-break: break-word;font-size:13pt;color:#A8914B;font-style:italic;margin-bottom:10px">{{name}}</div>{{/name}}
-                     {{#title}}<div style="word-break: break-word;">{{title}}</div>{{/title}}
-                     {{#email}}<div style="word-break: break-word;text-decoration:none;color:#000;">{{email}}</div>{{/email}}
-                    {{#phone}}<div style="word-break: break-word;">{{phone}}</div>{{/phone}}<br/>
-                    {{#AgentAddressHTML}}<div style="word-break: break-word;">{{{AgentAddressHTML}}}</div>{{/AgentAddressHTML}}
-                  </td>
-                  <td valign="top" style="padding-right:20px;padding-top:30px">
-                  <img src="https://xcelerate-us.s3.amazonaws.com/logos/dark/kuperlogo_black.png" width="100" />
-                  </td>
-            </tr>
-        </table>
-    </td>
-    {{/Agent2}}
-  </tr>
-</script>
+  </script>
 
 <script type="text/mustache-template" id="textlayout1" class="js-template-remove">
   <tr class="js-text">
@@ -202,13 +161,13 @@
        <table border="0" cellpadding="0" cellspacing="0" width="100%" style="font-family:Georgia">
           <tr>
              <td valign="top" width="450" align="center">
-                <table border="0" width="450" cellpadding="0" cellspacing="0" style="font-family:Georgia">
+                <table align="center" border="0" width="450" cellpadding="0" cellspacing="0" style="font-family: 'Times New Roman', Times">
                    {{#text1}}
                    <tr>
-                      <td align="center" style="padding-top:10px;color:#A8914B;font-family:Georgia;font-style:italic;font-size:20.5pt;font-weight:bold;width:450px">
+                      <td align="center" style="padding-top:10px;color:#A8914B;font-family: 'Times New Roman', Times;text-transform: uppercase;font-style:italic;font-size:25px;font-weight:bold;width:450px">
                       <div class="js-text-container text-container">
                       <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}">
-                         <div style="font-family:Georgia;font-size:20.5pt;font-weight:bold">{{text}}</div>
+                         <div style="font-size:25px;font-weight:bold">{{text}}</div>
                          </div>
                          </div>
                       </td>
@@ -223,10 +182,10 @@
             <td valign="top" align="center">
               <table align="center" cellpadding="0" cellspacing="0" width="450">
                <tr>
-                <td align="center" style="padding-top:10px;color:#A8914B;font-family:serif;font-size:14pt;width:450px">
+                <td align="center" style="padding-top:10px;color:#A8914B;font-family: 'Times New Roman', Times;font-size:18px;width:450px;text-transform: uppercase;">
                 <div class="js-text-container text-container">
                 <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}">
-                 <div style="font-family:serif;font-size:14pt;text-align:center">{{text}}</div>
+                 <div style="font-family:serif;font-size:18px;text-align:center">{{text}}</div>
                  </div>
                  </div>
                   </td>
@@ -240,10 +199,10 @@
             <td valign="top" align="center" width="570">
               <table align="center" cellpadding="0" cellspacing="0" width="570">
                <tr>
-                <td align="center" style="padding-top:20px;font-family:serif;font-size:11pt;width:570px">
+                <td align="center" style="padding-top:20px;font-family:Tahoma, Geneva;font-size:15px;width:570px">
                 <div class="js-text-container text-container">
                 <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}">
-                 <div style="font-family:serif;font-size:11pt;text-align:center">{{text}}</div>
+                 <div style="font-family:Tahoma, Geneva;font-size:15px;text-align:center">{{text}}</div>
                  </div>
                  </div>
                   </td>
@@ -257,10 +216,10 @@
             <td align="center" valign="top" width="500">
               <table align="center" cellpadding="0" cellspacing="0" width="500">
                <tr>
-                <td align="center" style="padding-top:10px;font-family:serif;font-size:12pt;width:500px">
+                <td align="center" style="padding-top:10px;font-family:Tahoma, Geneva;font-size:16px;width:500px">
                  <div class="js-text-container text-container">
                 <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}">
-                 <div style="font-family:serif;font-size:12pt;text-align:center"> {{text}}</div>
+                 <div style="font-family:Tahoma, Geneva;font-size:16px;text-align:center"> {{text}}</div>
                  </div>
                  </div>
                   </td>
@@ -274,8 +233,8 @@
             <td valign="top">
               <table cellpadding="0" cellspacing="0" width="100%">
                <tr>
-                <td align="center" style="padding-top:20px;font-family: Georgia">
-                 <div style="font-family:Georgia;font-size:12pt;text-align:center;color:#A8914B">NOW AVAILABLE FOR {{text}}</div>
+                <td align="center" style="padding-top:20px;font-family:Tahoma, Geneva;">
+                 <div style="font-family:Tahoma, Geneva;font-size:16px;text-align:center;color:#A8914B">NOW AVAILABLE FOR {{text}}</div>
                   </td>
                 </tr>
               </table>
@@ -283,18 +242,20 @@
           </tr>
            {{/text2}}
             <tr>
-            <td valign="top">
+            <td align="center" valign="top">
               <table cellpadding="0" cellspacing="0" width="100%">
+               {{#text4}}
                <tr>
                 <td align="center" style="padding-top:20px;padding-bottom:30px">
-                 <div style="font-family:serif;text-align:center;"><span style="font-size:25px">[&nbsp;</span><span style="color:#A8914B"><a href="{{SeoURL}}" style="font-size:13px; font-family:arial;color:#A8914B;font-weight:bold" target="_blank">EXPLORE FULL PROPERTY DETAILS</a></span><span style="font-size:25px">&nbsp;]</span></div>
+                 <div style="font-family:Tahoma, Geneva;text-align:center;"><span style="font-size:25px">[&nbsp;</span><span style="color:#A8914B"><a href="{{text}}" style="font-size:16px; font-family:Tahoma, Geneva;color:#A8914B;" target="_blank">EXPLORE FULL PROPERTY DETAILS</a></span><span style="font-size:25px">&nbsp;]</span></div>
                   </td>
                 </tr>
+                 {{/text4}}
                 <tr>
-                <td align="center">
-                <table cellpadding="0" cellspacing="0" width="90%">
+                <td align="center" style="padding-bottom:30px;">
+                <table align="center" cellpadding="0" cellspacing="0" width="90%" style="border-bottom:1px solid #6d6d6d;">
                 <tr>
-                <td valign="top" style="border-bottom:1px solid #000000;padding-top:10px"></td>
+                <td align="center" style="padding-top:10px;text-align:center;"></td>
                 </tr>
                 </table>
                 </td>

@@ -14,14 +14,14 @@
               <tr class="js-drop-item" draggable="true">
                 <td valign="top" width="600">
                   <div class="js-editable-section editable-section" type="bgtext">
-                    <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="font-family: {{{font}}};">
                       <tr class="js-image-section">
                         <td style="text-align: center; background-color: #FFF;">
                         <div style="color:#000; position: relative;  width: 100%;"><img data-original="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/750.jpg" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/750.jpg" width="600" />
                           <table cellpadding="0" cellspacing="0" border="0" width="100%" height="10">
                             <tr>
                               <td valign="top">
-                               <h2 data-text="Agent Name" style="color:#EBEBEF; font-size:26px; font-weight:normal; position: absolute; top: 20px; width: 100%;height:1px;text-align:center">Agent Name</h2>
+                               <h2 data-text="Agent Name" data-fontCustom="FreigDisProMed.otf" style="color:#EBEBEF; font-size:26px; font-family: FreigDisProMed; font-weight:normal; position: absolute; top: 20px; width: 100%;height:1px;text-align:center">Agent Name</h2>
                               </td>
                             </tr>
                           </table>

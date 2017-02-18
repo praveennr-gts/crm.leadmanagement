@@ -1,0 +1,55 @@
+{{=<% %>=}}
+
+<script type="text/mustache-template" id="agent-new-section" class="js-template-section" override="true">
+    <table width="100%" cellspacing="0" cellpadding="0" border="0">
+        <tr>
+            <td align="left">
+              <table cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                 <td width="150" valign="top" align="left">
+                      {{#AgentPhoto}}
+                      <a href="javascript:void(0);">
+                          <img alt="logo" border="0" src="{{AgentPhoto}}" width="150" height="150" />
+                      </a>
+                      {{/AgentPhoto}}
+                  </td>
+                </tr>
+                <tr>
+                  <td valign="top" style="padding-top:20px;">
+                    <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                        <tr>
+                            <td valign="top" width="280" style="text-align:left;"><span style="color:#333333; font-size: 16px; font-weight:bold; line-height: 23px;font-family:Georgia;">{{AgentNameFirst}} {{AgentNameLast}}</span>
+                            </td>
+                        </tr>
+                         {{#Agentdesignation}}
+                        <tr>
+                            <td valign="top"><span style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 20px; color:#333333;">{{Agentdesignation}}</span>
+                            </td>
+                        </tr>
+                        {{/Agentdesignation}}
+                        {{#AgentTitle}}
+                        <tr>
+                            <td valign="top"><span style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 20px; color:#333333;">{{AgentTitle}}</span>
+                            </td>
+                        </tr>
+                        {{/AgentTitle}}
+                        <tr>
+                            <td valign="top" style="padding-top:15px;"><span style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 20px; color:#333333;">{{#AgentPhoneOffice}} {{AgentPhoneOffice}} {{/AgentPhoneOffice}}</span>
+                            </td>
+                        </tr>
+                        {{#AgentEmail}}
+                        <tr>
+                            <td valign="top"><span style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 20px; color:#333333;">
+                                <a href="mailto:{{AgentEmail}}" style="text-decoration:none; color: #333333;">{{AgentEmail}}</a></span>
+                            </td>
+                        </tr>
+                        {{/AgentEmail}}
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+        </tr>
+    </table>
+</script>
+<%={{ }}=%>

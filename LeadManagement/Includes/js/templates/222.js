@@ -109,11 +109,7 @@ var template = {                   //Warburg Listing Announcement
       'surface': me.listingData.SqFeetInteriorDisplay.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","),
       'amenities': me.listingData.Inclusions.split(",").join(";<br>") ,
       'mls':     me.listingData.IdMLS,
-      'chargesText': ((me.listingData.DecodePropertyType == "Condominium" || me.listingData.DecodePropertyType == "Condo") ? 
-        'Common Charge' : 
-        (((me.listingData.DecodePropertyType == "Coop" || me.listingData.DecodePropertyType == "Cooperative" || me.listingData.DecodePropertyType == "Co-op") && (me.listingData.MonthlyCCMaintainence != "")) ? 
-            'Maintenance' : 
-            false)),
+      'chargesText': (me.listingData.MonthlyCCMaintainence != "") ? ((me.listingData.DecodePropertyType.indexOf("Condo") >= 0) ? 'Common Charge' : 'Maintenance') : false,
       'bedroomText': ((me.listingData.Bedroom)>1) ? 'Beds' : 'Bed',
       'bathText': ((me.listingData.BathsFull)>1) ? 'Baths' : 'Bath'
     }, {

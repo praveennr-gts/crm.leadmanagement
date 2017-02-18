@@ -2807,7 +2807,7 @@ $brochure-width: 1200px;
             z-index: 1;
         }
     }
-    .is-truncated { 
+    .is-truncated, [mandatory="true"] { 
         background-color: #ff7f50; 
     }
     .edit-text {
@@ -4520,4 +4520,8 @@ form.fill-up .cke_toolbar * {
             input {padding:5px;}
         }
 }
+}
+
+.unsubscribed {
+    float:left;
 }

@@ -133,7 +133,7 @@
                                   <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="{{width}}" align="right" valign="bottom" style="padding-left:10px;">
                                     <table border="0" cellpadding="0" cellspacing="0" width="100%">
                                       <tr>
-                                        <td align="right" valign="bottom" width="auto" style="padding-bottom:5px;font-size: 7pt;">
+                                        <td align="right" valign="bottom" width="auto" style="font-size: 7pt;">
                                           {{#showingAgent}}
                                           <div style="word-break: break-word; color:#000000; font-size: 16pt; line-height: 20pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Showing Agent:</div>
                                           {{/showingAgent}}
@@ -351,7 +351,7 @@
                   <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="{{width}}" align="right" valign="bottom" style="padding-left:10px;">
                     <table border="0" cellpadding="0" cellspacing="0" width="100%">
                       <tr>
-                        <td align="right" valign="bottom" width="auto" style="padding-bottom:5px;font-size: 7pt;">
+                        <td align="right" valign="bottom" width="auto" style="font-size: 7pt;">
                             {{#showingAgent}}
                             <div style="word-break: break-word; color:#000000; font-size: 16pt; line-height: 20pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Showing Agent:</div>
                             {{/showingAgent}}
@@ -396,7 +396,7 @@
                                 <img src="{{image}}" width="120" height="135">
                               </td>
                           {{/image}}
-                          <td align="left" valign="bottom" width="auto" style="padding-bottom:5px;font-size: 7pt;">
+                          <td align="left" valign="bottom" width="auto" style="font-size: 7pt;">
                           {{#showingAgent}}
                           <div style="word-break: break-word; color:#000000; font-size: 16pt; line-height: 20pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Showing Agent:</div>
                           {{/showingAgent}}
@@ -415,7 +415,7 @@
                     <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="{{width}}" align="right" valign="bottom" style="padding-left:10px;">
                       <table border="0" cellpadding="0" cellspacing="0" width="100%">
                         <tr>
-                          <td align="right" valign="bottom" width="auto" style="padding-bottom:5px;font-size: 7pt;">
+                          <td align="right" valign="bottom" width="auto" style="font-size: 7pt;">
                               {{#showingAgent}}
                               <div style="word-break: break-word; color:#000000; font-size: 16pt; line-height: 20pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Showing Agent:</div>
                               {{/showingAgent}}
@@ -463,7 +463,7 @@
                           </tr>
                           {{/image}}
                           <tr>
-                            <td align="left" valign="bottom" width="auto" style="padding-bottom:5px;font-size: 7pt;">
+                            <td align="left" valign="bottom" width="auto" style="font-size: 7pt;">
                                   {{#showingAgent}}
                                     <div style="word-break: break-word; color:#000000; font-size: 16pt; line-height: 20pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Showing Agent:</div>
                                     {{/showingAgent}}

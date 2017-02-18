@@ -16,7 +16,7 @@
                       <div style="color: #333; font-size: 12px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"><strong>{{{AgentTitle}}}</strong></div>
                     {{/AgentTitle}}
                     <div style="color: #333; font-size: 12px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentPhonePrimary}}}</div>
-                    <div style="color: #333; font-size: 12px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentEmail}}}</div>
+                    <div style="color: #333; font-size: 12px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"><a href="mailto:{{{AgentEmailmailto}}}" style="text-decoration:none;color: #333;">{{{AgentEmail}}}</a></div>
                 </td>
             </tr>
         </table>
@@ -41,7 +41,7 @@
                       <div style="color: #333; font-size: 12px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"><strong>{{{AgentTitle}}}</strong></div>
                     {{/AgentTitle}}
                     <div style="color: #333; font-size: 12px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentPhonePrimary}}}</div>
-                    <div style="color: #333; font-size: 12px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentEmail}}}</div>
+                    <div style="color: #333; font-size: 12px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"><a href="mailto:{{{AgentEmailmailto}}}" style="text-decoration:none;color: #333;">{{{AgentEmail}}}</a></div>
                 </td>
             </tr>
         </table>
@@ -56,8 +56,11 @@
                     {{#AgentTitle}}
                       <div style="color: #333; font-size: 12px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"><strong>{{{AgentTitle}}}</strong></div>
                     {{/AgentTitle}}
+                    {{#AgentDestination}}
+                      <div style="color: #333; font-size: 12px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentDestination}}}</div>
+                    {{/AgentDestination}}
                     <div style="color: #333; font-size: 12px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentPhonePrimary}}}</div>
-                    <div style="color: #333; font-size: 12px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentEmail}}}</div>
+                    <div style="color: #333; font-size: 12px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"><a href="mailto:{{{AgentEmailmailto}}}" style="text-decoration:none;color: #333;">{{{AgentEmail}}}</a></div>
                 </td>
                 {{#AgentPhoto}}
                 <td align="right" valign="top" width="135" height="172">
@@ -70,6 +73,53 @@
     {{/Agent2}}
   </tr>
 </script>
+
+<script type="text/mustache-template" id="headerimagelayout1" class="js-template-remove">
+    <tr class="js-headerimage">    
+      <td>
+         <table width="100%" border="0" cellpadding="0" cellspacing="0" style="background:#ffffff;">
+         {{#big}}
+            <tr>
+                {{#images}}
+                      {{#url}}
+                        <td class="js-big-image" width="100%">
+                          <table border="0" cellpadding="0" cellspacing="0" bgcolor="transparent" height="{{height}}" width="100%">
+                              <tr>
+                              <td align="center" bgcolor="transparent" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">
+                                <a href="{{SeoURL}}" TARGET="_blank" style="text-decoration:none;display:block;">
+                                  <div class="js-drop-zone" style="height:{{height}}px;width:651px">
+                                  <img class="js-dropped-image" width="651" height="350" style="height:{{height}}px;width:{{width}}px" originalImage="{{urlO}}" src="{{url}}"/>
+                                   </div>
+                                </a>
+                              </td>
+                              </tr>
+                          </table>
+                        </td>
+                      {{/url}}
+                      {{^url}}
+                        <td class="js-big-image" width="100%">
+                          <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="{{height}}" width="100%">
+                              <tr>
+                              <td align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFF; font-size:12px;">
+                               <a href="{{SeoURL}}" TARGET="_blank" style="text-decoration:none;display:block;">
+                                  <div class="js-drop-zone" style="height:{{height}}px;width:100%;">
+                                    <span style="position: relative; line-height: {{height}}px;">Drop image here</span>
+                                  </div>
+                                  </a>
+                              </td>
+                              </tr>
+                          </table>
+                        </td>
+                      {{/url}}
+                  {{/images}}
+            </tr>            
+        {{/big}}
+         </table>
+      </td>
+    </tr>
+</script>
+
+
 <script type="text/mustache-template" id="imagelayout1" class="js-template-remove">
     <tr class="js-images">
     
@@ -80,23 +130,33 @@
                 {{#images}}
                     {{#url}}
                       <td class="js-small-image" width="50%" style="padding: {{padding}};">
-                          <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="{{height}}" width="100%">
+                          <table border="0" cellpadding="0" cellspacing="0" bgcolor="transparent" height="{{height}}" width="100%">
                               <tr>
-                                  <td class="js-drop-zone" align="center" height="100%" width="100%" bgcolor="transparent">
-                                    <img class="js-dropped-image" height="{{height}}" width="{{width}}" originalImage="{{urlO}}" src="{{url}}"/>
-                                  </td>
+                              <td align="center" bgcolor="transparent" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">
+                                <a href="{{SeoURL}}" TARGET="_blank" style="text-decoration:none;display:block;">
+                                  <div class="js-drop-zone" style="height:{{height}}px;width:323px">
+                                  <img class="js-dropped-image" width="323" height="180" style="height:{{height}}px;width:{{width}}px" originalImage="{{urlO}}" src="{{url}}"/>
+                                   </div>
+                                </a>
+                              </td>
                               </tr>
                           </table>
-                      </td>
+                        </td>
                     {{/url}}
                     {{^url}}
                       <td class="js-small-image" width="50%" style="padding: {{padding}};">
                           <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="{{height}}" width="100%">
                               <tr>
-                                  <td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#fff; font-size:13px;">Drop image here</td>
+                              <td align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFF; font-size:12px;">
+                               <a href="{{SeoURL}}" TARGET="_blank" style="text-decoration:none;display:block;">
+                                  <div class="js-drop-zone" style="height:{{height}}px;width:323px;">
+                                    <span style="position: relative; line-height: {{height}}px;">Drop image here</span>
+                                  </div>
+                                  </a>
+                              </td>
                               </tr>
                           </table>
-                      </td>
+                        </td>
                     {{/url}}
                   {{/images}}
             </tr>            
@@ -113,24 +173,34 @@
             <tr>
                 {{#images}}
                     {{#url}}
-                      <td class="js-small-image" width="50%" style="padding: {{padding}};">
-                          <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="{{height}}" width="100%">
+                     <td class="js-small-image" width="50%" style="padding: {{padding}};">
+                          <table border="0" cellpadding="0" cellspacing="0" bgcolor="transparent" height="{{height}}" width="100%">
                               <tr>
-                                  <td class="js-drop-zone" align="center" height="100%" width="100%" bgcolor="transparent">
-                                    <img class="js-dropped-image" height="{{height}}" width="{{width}}" originalImage="{{urlO}}" src="{{url}}"/>
-                                  </td>
+                              <td align="center" bgcolor="transparent" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">
+                                <a href="{{SeoURL}}" TARGET="_blank" style="text-decoration:none;display:block;">
+                                  <div class="js-drop-zone" style="height:{{height}}px;width:323px">
+                                  <img class="js-dropped-image" width="323" height="180" style="height:{{height}}px;width:{{width}}px" originalImage="{{urlO}}" src="{{url}}"/>
+                                   </div>
+                                </a>
+                              </td>
                               </tr>
                           </table>
-                      </td>
+                        </td>
                     {{/url}}
                     {{^url}}
                       <td class="js-small-image" width="50%" style="padding: {{padding}};">
                           <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="{{height}}" width="100%">
                               <tr>
-                                  <td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#fff; font-size:13px;">Drop image here</td>
+                              <td align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFF; font-size:12px;">
+                               <a href="{{SeoURL}}" TARGET="_blank" style="text-decoration:none;display:block;">
+                                  <div class="js-drop-zone" style="height:{{height}}px;width:323px;">
+                                    <span style="position: relative; line-height: {{height}}px;">Drop image here</span>
+                                  </div>
+                                  </a>
+                              </td>
                               </tr>
                           </table>
-                      </td>
+                        </td>
                     {{/url}}
                   {{/images}}
             </tr>            
@@ -140,23 +210,33 @@
                 {{#images}}
                     {{#url}}
                       <td class="js-small-image" width="50%" style="padding: {{padding}};">
-                          <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="{{height}}" width="100%">
+                          <table border="0" cellpadding="0" cellspacing="0" bgcolor="transparent" height="{{height}}" width="100%">
                               <tr>
-                                  <td class="js-drop-zone" align="center" height="100%" width="100%" bgcolor="transparent">
-                                   <img class="js-dropped-image" height="{{height}}" width="{{width}}" originalImage="{{urlO}}" src="{{url}}"/>
-                                  </td>
+                              <td align="center" bgcolor="transparent" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">
+                                <a href="{{SeoURL}}" TARGET="_blank" style="text-decoration:none;display:block;">
+                                  <div class="js-drop-zone" style="height:{{height}}px;width:323px">
+                                  <img class="js-dropped-image" width="323" height="180" style="height:{{height}}px;width:{{width}}px" originalImage="{{urlO}}" src="{{url}}"/>
+                                   </div>
+                                </a>
+                              </td>
                               </tr>
                           </table>
-                      </td>
+                        </td>
                     {{/url}}
                     {{^url}}
                       <td class="js-small-image" width="50%" style="padding: {{padding}};">
                           <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="{{height}}" width="100%">
                               <tr>
-                                  <td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#fff; font-size:13px;">Drop image here</td>
+                              <td align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFF; font-size:12px;">
+                               <a href="{{SeoURL}}" TARGET="_blank" style="text-decoration:none;display:block;">
+                                  <div class="js-drop-zone" style="height:{{height}}px;width:323px;">
+                                    <span style="position: relative; line-height: {{height}}px;">Drop image here</span>
+                                  </div>
+                                  </a>
+                              </td>
                               </tr>
                           </table>
-                      </td>
+                        </td>
                     {{/url}}
                   {{/images}}
             </tr>            

@@ -307,7 +307,7 @@
                      </tr>
                      <tr class="js-drop-item" draggable="true">
                          <td valign="top" align="center">
-                             <div class="js-editable-section editable-section" type="custom" data-id="custom-1">
+                             <div class="js-editable-section editable-section" type="agent">
                                  <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                      <tr>
                                          <td>

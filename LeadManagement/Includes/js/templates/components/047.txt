@@ -30,9 +30,7 @@
                                         <tr>
                                           <td valign="top" width="300">
                                             <table border="0" cellpadding="0" cellspacing="0" height="100%" width="100%">
-                                              <tr>
-                                                <td valign="top">{{{content2}}}</td>
-                                              </tr>
+                                              {{{content2}}}
                                               <tr>
                                                 <td valign="bottom">
                                                   {{{content3}}}
@@ -49,7 +47,7 @@
                                       </table>
                                     </td>
                                     <td valign="top" width="50%">
-                                      <div style="width:220px; text-align:center;">
+                                      <div style="width:200px; text-align:center;">
                                         <img width="150" src="https://xcelerate-us.s3.amazonaws.com/logos/custom/warburg/warburg-logo-red.png"/>
                                         {{{content5}}}
                                       </div>
@@ -87,7 +85,7 @@
                   <td style="border-left:1px solid #FFF; padding-left: 30px;">
                     {{#text0}}
                     <div class="js-text-container text-container">
-                      <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#FFFFFF; font-size:120px; font-family:FreigDisProMed; line-height: 122px;">{{text}}</div>
+                      <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#FFFFFF; font-size:120px; font-family:FreigDisProMed; line-height: 122px; padding-left:10px;">{{text}}</div>
                     </div>      
                     {{/text0}}
                     {{#text1}}
@@ -184,23 +182,27 @@
 
 <!--page two: layouts-->
 <script type="text/mustache-template" id="textlayout1" class="js-template-remove">
-  <table border="0" cellpadding="0" cellspacing="0" width="100%"> 
-    <tr class="js-text">
-      <td valign="top" width="100%">
-        <table border="0" cellpadding="0" cellspacing="0" width="100%">
-          {{#text2}}
-            <tr>
-              <td valign="top" width="100%" style="font-size:{{fontSize}}px; font-family:FreigTexProBook; color: #796F6E; text-align:left;">
-                <div class="js-text-container text-container">
-                  <div class="js-text-filtered" edit-align="center" data-id="{{id}}" type="{{type}}" words="{{words}}" wpl="{{wordsPerLine}}" style="height:300px;">{{{text}}}</div>
-                </div>
-              </td>
-            </tr>
-          {{/text2}}
-        </table>
-      </td>
-    </tr>
-  </table>
+  <tr class="js-text">
+    <td valign="top">
+      <table border="0" cellpadding="0" cellspacing="0" width="100%"> 
+        <tr >
+          <td valign="top" width="100%">
+            <table border="0" cellpadding="0" cellspacing="0" width="100%">
+              {{#text2}}
+                <tr>
+                  <td valign="top" width="100%" style="font-size:{{fontSize}}px; font-family:FreigTexProBook; color: #796F6E; text-align:left;">
+                    <div class="js-text-container text-container">
+                      <div class="js-text-filtered" edit-align="center" data-id="{{id}}" type="{{type}}" words="{{words}}" wpl="{{wordsPerLine}}" style="height:300px;">{{{text}}}</div>
+                    </div>
+                  </td>
+                </tr>
+              {{/text2}}
+            </table>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
 </script>
 
 <script type="text/mustache-template" id="textAboveAgentlayout1" class="js-template-remove">
@@ -306,7 +308,7 @@
                 </tr>
                 <tr>
                     <td align="left" valign="top" width="auto" style="padding:0;">
-                      <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 33px; font-family: FreigTexProBook;">{{{AgentName}}}</div>
+                      <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 17px; font-family: FreigTexProBook; height:33px;">{{{AgentName}}}</div>
                       {{#AgentTitle}}
                       <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 16px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
                       {{/AgentTitle}}
@@ -329,7 +331,7 @@
                 </tr>
                 <tr>
                     <td align="left" valign="top" width="auto" style="padding:0;">
-                      <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 33px; font-family: FreigTexProBook;">{{{AgentName}}}</div>
+                      <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 17px; font-family: FreigTexProBook; height:33px;">{{{AgentName}}}</div>
                     {{#AgentTitle}}
                     <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 16px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
                     {{/AgentTitle}}
@@ -352,7 +354,7 @@
                 </tr>
                 <tr>
                     <td align="left" valign="top" width="auto" style="padding:0;">
-                      <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 33px; font-family: FreigTexProBook;">{{{AgentName}}}</div>
+                      <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 17px; font-family: FreigTexProBook; height:33px;">{{{AgentName}}}</div>
                     {{#AgentTitle}}
                     <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 16px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
                     {{/AgentTitle}}
@@ -431,7 +433,7 @@
 <script type="text/mustache-template" id="textUnderLogolayout1" class="js-template-remove">
   {{#text7}}
   <div class="js-text-container text-container">
-    <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="font-size: 17px; font-family: FreigDisProMed; color: #808285; height: 200px;">{{text}}</div>
+    <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="font-size: 17px; font-family: FreigDisProMed; color: #808285; height: 200px;">{{{text}}}</div>
   </div>      
   {{/text7}}
 </script>

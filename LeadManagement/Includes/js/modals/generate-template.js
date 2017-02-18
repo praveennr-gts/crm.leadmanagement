@@ -188,6 +188,11 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             //lets hide the sections from Content right panel that are custom to the different website
             me.privateContentSections();
         };
+        api.getAgentContactInfo({}, function (response) {
+            if (response.Status) {
+                api.setViewCache('agentData', response.Data.agentContactInfo);
+            }
+        });
         api.getAgentsAllFields(callback);
     };
     generateTemplate.privateContentSections = function () {
@@ -382,7 +387,10 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 }); 
                 break;
             case "agent-new":
-                html = me.agentDataGeneration(api.getViewCache("agents")[0], '#agent-new');
+                var agent = api.getViewCache("agents")[0];
+                var agentDefaultSection = Mustache.render($("#agent-default-section").html(), agent);
+                    $.extend(agent, {'agentDefaultSection': agentDefaultSection});
+                html = me.agentDataGeneration(agent, '#agent-new');
                 break;
             case "media-new":
                 html = Mustache.render($(template).html(), {
@@ -473,10 +481,9 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             d.close();
             //me.themeId is used in order to override default sections if files such as: e.g sections-003 are available
             me.themeId = iframe.find('.js-drop-zone').attr("theme");
-        } else {
-            iframe.find('html').html(me.getTemplate(me.themeId));
         };
 
+        me.loadSections(edit);
         me.fillEmpty();
 
         //bind events
@@ -492,18 +499,6 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             me.chooseTheme();
             //remove created template sections
             modal.find(".js-template-section").remove();
-        });
-
-        //get section templates from the components folder
-        var sectionTypes = ['common', me.themeId], i, html = '';
-        for (i = 0; i < sectionTypes.length; i++) {
-            var content = me.getSectionTemplates(sectionTypes[i]);
-            if (content != null) html += content;
-        };
-        modal.find(".js-modal-content").append(html);
-        //remove templates that have overrides
-        modal.find(".js-template-section[override='true']").each(function () {
-            modal.find('[id="' + this.id + '"]:not([override])').remove();
         });
     };
 
@@ -831,11 +826,11 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         var me = this,
             el = mainEl.find('td'),
             modal = api.getViewCache("generateTemplate"),
-            originalHtml = el.html(),
+            originalHtml = mainEl.html(),
             template = "#text-edit";
 
         modal.find(".js-edit-placeholder").append(Mustache.render($(template).html(), {
-            'html': originalHtml
+            'html': el.html()
         }));
 
         //text live preview, inside iframe
@@ -963,22 +958,34 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             modal = api.getViewCache("generateTemplate"),
             iframe = modal.find(".js-edit-zone").contents();
 
-        var template = "#agent-edit";
-        modal.find(".js-edit-placeholder").append(Mustache.render($(template).html()));
+        me.editAgentCommon('#agent-default-section', false);
+        me.cancelSaveEvents('agent', iframe.find(".js-editable-section.active"), null, add);
+    };
+
+    generateTemplate.editAgentCommon = function(id, text){
+        var me = this,
+            modal = api.getViewCache("generateTemplate"),
+            iframe = modal.find(".js-edit-zone").contents();
+
+        modal.find(".js-edit-placeholder").append(Mustache.render($("#agent-edit").html()));
         modal.find(".js-agents-list > input").select2({ 
             "data": api.getViewCache("agents-data"), 
             "placeholder": me.placeholderText 
-        }).on('change', function () {
-            var id = this.value, i,
+        }).on('change', function(){
+            var agentId = this.value, i,
                 agents = api.getViewCache("agents");
             var obj = agents.filter(function (obj) {
-                return obj.IdAgent == id;
+                return obj.IdAgent == agentId;
             });
-            var a = obj[0]; //selected agent
-            me.placeholderText = a.AgentNameFirst + ' ' + a.AgentNameLast;
-            iframe.find('.js-editable-section.active > table').replaceWith(me.agentDataGeneration(a, '#agent-new-section'));
+            var selectedAgent = obj[0];                              
+            me.placeholderText = selectedAgent.AgentNameFirst + ' ' + selectedAgent.AgentNameLast;
+            var agentDefaultSection = Mustache.render($("#agent-default-section").html(), selectedAgent);
+            $.extend(selectedAgent, {
+                'agentDefaultSection': agentDefaultSection
+            });
+            iframe.find('.js-editable-section.active > table').replaceWith(me.agentDataGeneration(selectedAgent, id));
+            if (text) mainEl.find('.js-text').parent().html(mainEl.find('.js-text')); //restore the text section
         });
-        me.cancelSaveEvents('agent', iframe.find(".js-editable-section.active"), null, add);
     };
 
     generateTemplate.agentDataGeneration = function (obj, template) {
@@ -1457,6 +1464,8 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
     };
 
     generateTemplate.generateBgText = function (el) {
+        el.find('h2').css("display", 'block');
+
         var me = this,
             modal = api.getViewCache("generateTemplate"),
             iframe = modal.find(".js-edit-zone").contents(),
@@ -1465,24 +1474,29 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             fontColor = el.find('h2').css('color'),
             fontSize = el.find('h2').css('font-size'),
             font = el.find('h2').css('font-family'),
+            fontCustom = el.find('h2').data('fontCustom'),
             imgCurrentSrc = el.find('img').attr('src'),
-            imgWidth = (parseInt(el.find('img').attr("width")) == NaN ) ? 0 : parseInt(el.find('img').attr("width")),
-            imgHeight = (parseInt(el.find('img').attr("height")) == NaN ) ? 0 : parseInt(el.find('img').attr("height")),
-            topVal =  parseInt(el.find('h2').css('top')),
-            leftVal =  parseInt(el.find('h2').css('left'));
+            imgWidth = isNaN(parseInt(el.find('img').attr("width"))) ? 0 : parseInt(el.find('img').attr("width")),
+            imgHeight = isNaN(parseInt(el.find('img').attr("height"))) ? 0 : parseInt(el.find('img').attr("height")),
+            topVal =  el.find('h2').css('top'),
+            leftVal =  el.find('h2').css('left'),
+            fontStyle = false;
 
-            if(imgHeight != undefined && imgHeight != null && imgHeight >= 0){
-                topVal = (topVal >= 0 && topVal <= imgHeight) ? topVal+"px" : "0";
+            if (fontCustom != undefined && isNaN(fontCustom)) {
+                fontStyle = '';
+                var fontCustomName = "", 
+                    fontsArray = (fontCustom.indexOf(",")) ? fontCustom.split(",") : fontsArray.push(fontCustom);
+                for (i = 0; i < fontsArray.length; i++) {
+                    if(fontsArray[i].indexOf(".")){
+                        fontCustomName = fontsArray[i].split(".");
+                        fontCustomName = fontCustomName[0];
+                    }
+                    var url = 'https://s3.amazonaws.com/xcelerate-us/assets/fonts/' + fontsArray[i];
+                    fontStyle += (fontsArray[i] != undefined) ? ('@font-face {font-family: "' + fontCustomName + '"; src: url("' + url + '");}') : '';
+                };
+                // if(font.indexOf('FreigDisProMed'))
+                //  fontStyle += ('@font-face {font-family:"FreigDisProMed"; src: url("https://s3.amazonaws.com/xcelerate-us/assets/fonts/FreigDisProMed.otf");}');
             }
-            if(imgWidth != undefined && imgWidth != null && imgHeight >= 0){
-                leftVal = (leftVal >= 0 && leftVal <= imgWidth) ? leftVal+"px" : "0"; 
-            }
-
-            /*var imgNewSelectedPath = api.getViewCache("imgfile");
-            if((imgNewSelectedPath != null) && ((imgCurrentSrc != imgNewSelectedPath)||(imageDataOriginalSrc != imgNewSelectedPath))){
-              el.find('img').data("original", imgNewSelectedPath);
-              imageDataOriginalSrc = el.find('img').data('original');
-            }*/
 
             html = Mustache.render($("#bgtext-temp").html(), {
                 url: imageDataOriginalSrc,
@@ -1490,13 +1504,14 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 imgHeight: imgHeight,
                 color: fontColor,
                 fontSize:fontSize,
+                fontStyle:fontStyle,
                 font:font,
                 text: textVal,
                 top: topVal,
                 left: leftVal
             });
 
-            //console.log(html);
+            console.log("generate-template:1512 >> "+html);
 
             var post = $.post('https://fileservice.crm.gabriels.net/htmlToImage', { width: imgWidth, data: html });
             post.done(function (data) {
@@ -1504,14 +1519,17 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 el.find('h2').css("top", topVal);
                 el.find('h2').css("left", leftVal);
                 el.find('h2').empty();
+                el.find('h2').css("display", 'none');
                 el.find('img').attr('src', JSON.parse(data).Data);
             }).fail(function () {
                 Growl.error({ title: 'Error', text: 'Failed to load preview' });
                 modal.find(".js-cancel-edit").trigger('click');
             });
-     };
+    };
 
-     generateTemplate.generateBgImageText = function (el) {
+    generateTemplate.generateBgImageText = function (el) {
+        el.find('h2').css("display", 'block');
+
         var me = this,
             modal = api.getViewCache("generateTemplate"),
             iframe = modal.find(".js-edit-zone").contents(),
@@ -1520,17 +1538,28 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             fontColor = el.find('h2').css('color'),
             fontSize = el.find('h2').css('font-size'),
             font = el.find('h2').css('font-family'),
+            fontCustom = el.find('h2').data('fontCustom'),
             imgCurrentSrc = el.find('img').attr('src'),
-            imgWidth = (parseInt(el.find('img').attr("width")) == NaN ) ? 0 : parseInt(el.find('img').attr("width")),
-            imgHeight = (parseInt(el.find('img').attr("height")) == NaN ) ? 0 : parseInt(el.find('img').attr("height")),
-            topVal =  parseInt(el.find('h2').css('top')),
-            leftVal =  parseInt(el.find('h2').css('left'));
+            imgWidth = isNaN(parseInt(el.find('img').attr("width"))) ? 0 : parseInt(el.find('img').attr("width")),
+            imgHeight = isNaN(parseInt(el.find('img').attr("height"))) ? 0 : parseInt(el.find('img').attr("height")),
+            topVal =  el.find('h2').css('top'),
+            leftVal =  el.find('h2').css('left'),
+            fontStyle = false;
 
-            if(imgHeight != undefined && imgHeight != null && imgHeight >= 0){
-                topVal = (topVal >= 0 && topVal <= imgHeight) ? topVal+"px" : "0";
-            }
-            if(imgWidth != undefined && imgWidth != null && imgHeight >= 0){
-                leftVal = (leftVal >= 0 && leftVal <= imgWidth) ? leftVal+"px" : "0"; 
+            if (fontCustom != undefined && isNaN(fontCustom)) {
+                fontStyle = '';
+                var fontCustomName = "", 
+                    fontsArray = (fontCustom.indexOf(",")) ? fontCustom.split(",") : fontsArray.push(fontCustom);
+                for (i = 0; i < fontsArray.length; i++) {
+                    if(fontsArray[i].indexOf(".")){
+                        fontCustomName = fontsArray[i].split(".");
+                        fontCustomName = fontCustomName[0];
+                    }
+                    var url = 'https://s3.amazonaws.com/xcelerate-us/assets/fonts/' + fontsArray[i];
+                    fontStyle += (fontsArray[i] != undefined) ? ('@font-face {font-family: "' + fontCustomName + '"; src: url("' + url + '");}') : '';
+                };
+                // if(font.indexOf('FreigDisProMed'))
+                //  fontStyle += ('@font-face {font-family:"FreigDisProMed"; src: url("https://s3.amazonaws.com/xcelerate-us/assets/fonts/FreigDisProMed.otf");}');
             }
             
             var imgNewSelectedPath = api.getViewCache("imgfile");
@@ -1548,12 +1577,13 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 color: fontColor,
                 fontSize:fontSize,
                 font:font,
+                fontStyle:fontStyle,
                 text: textVal,
                 top: topVal,
                 left: leftVal
             });
 
-            //console.log(html);
+           // console.log(html);
 
             var post = $.post('https://fileservice.crm.gabriels.net/htmlToImage', { width: imgWidth, data: html });
             post.done(function (data) {
@@ -1561,13 +1591,14 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 el.find('h2').css("top", topVal);
                 el.find('h2').css("left", leftVal);
                 el.find('h2').empty();
+                el.find('h2').css("display", 'none');
                 el.find('img').attr('src', JSON.parse(data).Data);
             }).fail(function () {
                 Growl.error({ title: 'Error', text: 'Failed to load preview' });
                 modal.find(".js-cancel-edit").trigger('click');
             });
 
-     };
+    };
 
     generateTemplate.generateVideoPreview = function (el) {
         var me = this,
@@ -1729,10 +1760,48 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         });
     };
 
-    generateTemplate.getTemplate = function (id) {
-        var me = this, x = {}, template, html = '';
+    generateTemplate.loadSections = function(edit){ //load sections to the dom 
+        var me = this, modal = api.getViewCache("generateTemplate"),
+            sectionTypes = ['common', me.themeId, 'website-' + me.IdWebsite],
+            i, sectionsHtmlString = '';
 
-        var additionalParameters = function(){
+        //we load common sections, then template overrides, then website overrides 
+        for (i = 0; i < sectionTypes.length; i++) {
+            var htmlString = templateStudio.getSections(sectionTypes[i]);
+            if (htmlString != null) {
+                sectionsHtmlString += htmlString; 
+            };
+            if (sectionTypes.length-1 == i){
+                modal.find(".js-modal-content").append(Mustache.render(sectionsHtmlString));
+                //remove unused templates with available overrides
+                modal.find(".js-template-section[override='true']").each(function () {
+                    var priority = undefined;
+                    //priority is undefined for templates from 'sections-common.txt'
+                    //priorities are set to 1 and 2, 1 is the biggest
+                    for (i=0; i<modal.find('[id="' + this.id + '"]').length; i++){
+                        var currentPriority = parseInt(modal.find('[id="' + this.id + '"]')[i].getAttribute('priority'));
+                        if (!isNaN(currentPriority)){
+                            if (currentPriority < priority || priority == undefined){
+                                priority = currentPriority;
+                            }   
+                        }
+                    };
+                    if (priority != undefined){
+                        modal.find('[id="' + this.id + '"]:not([priority="'+priority+'"])').remove();
+                    }
+                });
+                if (!edit) me.getTemplate(me.themeId);
+            }
+        };
+    };
+
+    generateTemplate.getTemplate = function (id) {
+        var me = this, html = '',
+            iframe = api.getViewCache("iframe");
+
+        var generateTemplateParameters = function(){
+            var params = me.agentData;
+
             var color = 'rgb(0,44,97)';                           //default color
             me.colors = [{'id': 533, 'color': 'rgb(192,51,49)' }, //mandy
                          {'id': 514, 'color': 'rgb(63,7,48)'}]    //cabernet
@@ -1741,12 +1810,16 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 if (obj.id == me.IdWebsite) color = obj.color
             });
 
-            return { 
+            var agentDefaultSection = Mustache.render($("#agent-default-section").html(), me.agentData);
+            $.extend(params, { 
                 'color': color, 
                 'font': me.font,
                 'TemplateHeaderLogo': api.getViewCache('agentData').TemplateHeaderLogo,
-                'TemplateHeaderLogoDark': api.getViewCache('agentData').TemplateHeaderLogoDark
-            };
+                'TemplateHeaderLogoDark': api.getViewCache('agentData').TemplateHeaderLogoDark,
+                'agentDefaultSection': agentDefaultSection
+            });
+
+            return params
         };
 
         $.ajax({
@@ -1754,31 +1827,10 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             dataType: "text",
             async: false,
             success: function (data) {
-                html = Mustache.render(data, $.extend(me.agentData, additionalParameters()));
+                html = Mustache.render(data, generateTemplateParameters());
+                iframe.find('html').html(html);
             }
         });
-
-        return html;
-    };
-
-    generateTemplate.getSectionTemplates = function (name) {
-        var template;
-        $.ajax({
-            url: "/includes/templates/themes/components/sections-" + name + ".txt?v=2.0.1",
-            dataType: "text",
-            async: false,
-            success: function (data) {
-                template = data;
-            },
-            statusCode: {
-                404: function () {
-                    console.log('No overrides available');
-                    template = null;
-                }
-            }
-        });
-
-        return Mustache.render(template);
     };
 
     return generateTemplate;

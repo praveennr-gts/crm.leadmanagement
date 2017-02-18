@@ -6,6 +6,20 @@
   "lead": true,
   "unavailable": "533"
 }, {
+  "id": "049",
+  "privateID": "452",
+  "img": "../includes/images/themes/049.jpg",
+  "title": "Letterhead with Text and Picture",
+  "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "lead": true
+}, {
+  "id": "050",
+  "privateID": "452",
+  "img": "../includes/images/themes/050.jpg",
+  "title": "Letterhead with Text",
+  "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "lead": true
+}, {
   "id": "017",
   "img": "../includes/images/themes/017.jpg",
   "title": "Holiday Greetings",
@@ -107,6 +121,13 @@
   "description": "<b>Section:</b> header with logo, text and agent details",
   "lead": true
 }, {
+  "id": "087",
+  "privateGroup": "sir",
+  "img": "../includes/images/themes/087.jpg",
+  "title": "Art & Home",
+  "description": "<b>Issue:</b>Feb / Mar, 2017 <br><b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Art & Home"
+}, {
   "id": "042",
   "privateGroup": "sir",
   "img": "../includes/images/themes/042.jpg",
@@ -188,7 +209,7 @@
   "img": "../includes/images/themes/047.jpg",
   "title": "Yom Kippur",
   "description": "<b>Section:</b>  header with logo, text and agent details",
-  "themeGroup": "Seasonal Happenings"
+  "themeGroup": "Special Occasions"
 }, {
   "id": "029",
   "privateID": "533",
@@ -196,7 +217,7 @@
   "title": "Thanksgiving",
   "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
   "font": "Georgia, serif",
-  "themeGroup": "Seasonal Happenings"
+  "themeGroup": "Special Occasions"
 }, {
   "id": "034",
   "privateID": "533",
@@ -204,29 +225,13 @@
   "title": "Merry Christmas",
   "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
   "font": "Georgia, serif",
-  "themeGroup": "Seasonal Happenings"
+  "themeGroup": "Special Occasions"
 }, {
   "id": "033",
   "privateID": "533",
   "img": "../includes/images/themes/033.jpg",
   "title": "Open House - Sushi",
   "description": "<b>Section:</b> header with logo, text and agent details",
-  "themeGroup": "Open House"
-}, {
-  "id": "032",
-  "privateID": "533",
-  "img": "../includes/images/themes/032.jpg",
-  "title": "Open House - Brunch",
-  "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-  "font": "Georgia, serif",
-  "themeGroup": "Open House"
-}, {
-  "id": "035",
-  "privateID": "533",
-  "img": "../includes/images/themes/035.jpg",
-  "title": "Open House - General",
-  "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-  "font": "Georgia, serif",
   "themeGroup": "Open House"
 }, {
   "id": "010",
@@ -248,20 +253,6 @@
   "img": "../includes/images/themes/021.jpg",
   "title": "Redefining Urban Living",
   "description": "<b>Decription:</b> header with logo, text and agent details"
-}, {
-  "id": "049",
-  "privateID": "452",
-  "img": "../includes/images/themes/049.jpg",
-  "title": "Letterhead with Text and Picture",
-  "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-  "lead": true
-}, {
-  "id": "050",
-  "privateID": "452",
-  "img": "../includes/images/themes/050.jpg",
-  "title": "Letterhead with Text",
-  "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-  "lead": true
 }, {
   "id": "060",
   "img": "../includes/images/themes/060.jpg",
@@ -387,53 +378,161 @@
   "title": "Sunshine Kids",
   "description": "<b>Description:</b>Sunshine Kids Campaign Template<b>Section:</b> header, main section with photo and description, two sub-sections and footer"
 },
-   {
-      "id":"069",
-      "img":"../includes/images/themes/069.jpg",
-      "title":"Happy Birthday #A",
-      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-      "themeGroup": "Xcelerate Library"
-   },
-   {
-      "id":"070",
-      "img":"../includes/images/themes/070.jpg",
-      "title":"Happy Birthday #B",
-      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-      "themeGroup": "Xcelerate Library"
-   },
-   {
-      "id":"071",
-      "img":"../includes/images/themes/071.jpg",
-      "title":"Happy Birthday #C",
-      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-      "themeGroup": "Xcelerate Library"
-   },
-   {
-      "id":"072",
-      "img":"../includes/images/themes/072.jpg",
-      "title":"Happy Birthday #D",
-      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-      "themeGroup": "Xcelerate Library"
-   },
-   {
-      "id":"073",
-      "img":"../includes/images/themes/073.jpg",
-      "title":"Happy Birthday #E",
-      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-      "themeGroup": "Xcelerate Library"
-   },
-   {
-      "id":"074",
-      "img":"../includes/images/themes/074.jpg",
-      "title":"Happy Birthday #F",
-      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-      "themeGroup": "Xcelerate Library"     
-   },
-   {
-      "id":"075",
-      "privateID":"533",
-      "img":"../includes/images/themes/075.jpg",
-      "title":"February Newsletter",
-      "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-      "font":"Georgia, serif"
-   }]
+{
+  "id":"069",
+  "img":"../includes/images/themes/069.jpg",
+  "title":"Happy Birthday #A",
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Xcelerate Library"
+},
+{
+  "id":"070",
+  "img":"../includes/images/themes/070.jpg",
+  "title":"Happy Birthday #B",
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Xcelerate Library"
+},
+{
+  "id":"071",
+  "img":"../includes/images/themes/071.jpg",
+  "title":"Happy Birthday #C",
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Xcelerate Library"
+},
+{
+  "id":"072",
+  "img":"../includes/images/themes/072.jpg",
+  "title":"Happy Birthday #D",
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Xcelerate Library"
+},
+{
+  "id":"073",
+  "img":"../includes/images/themes/073.jpg",
+  "title":"Happy Birthday #E",
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Xcelerate Library"
+},
+{
+  "id":"074",
+  "img":"../includes/images/themes/074.jpg",
+  "title":"Happy Birthday #F",
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Xcelerate Library"     
+},
+{
+  "id":"075",
+  "privateID":"533",
+  "img":"../includes/images/themes/075.jpg",
+  "title":"February Newsletter",
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "font":"Georgia, serif"
+},   
+{
+  "id":"052",
+  "privateID":"474",
+  "img":"../includes/images/themes/052.jpg",
+  "title":"This Week's Spotlight",
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Xcelerate Library" 
+},   
+{
+  "id":"051",
+  "privateID":"529",
+  "img":"../includes/images/themes/051.jpg",
+  "title":"CIRE Exclusive",
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Xcelerate Library"     
+},   
+{
+  "id":"079",
+  "privateID":"529",
+  "img":"../includes/images/themes/079.jpg",
+  "title":"From The CEO",
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Xcelerate Library"    
+},   
+{
+  "id":"080",
+  "privateID":"529",
+  "img":"../includes/images/themes/080.jpg",
+  "title":"The Luxury Edition",
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Xcelerate Library"    
+},   
+{
+  "id":"081",
+  "privateID":"529",
+  "img":"../includes/images/themes/081.jpg",
+  "title":"Christie’s Art Business News",
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Xcelerate Library"    
+}, {
+  "id": "082",
+  "privateID": "533",
+  "img": "../includes/images/themes/082.jpg",
+  "title": "Agent Newsletter 1",
+  "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "font": "Georgia, serif",
+  "themeGroup": "Xcelerate Library"
+}, {
+  "id": "083",
+  "privateID": "533",
+  "img": "../includes/images/themes/083.jpg",
+  "title": "Newsletter Template",
+  "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "font": "Georgia, serif",
+  "themeGroup": "Xcelerate Library"
+}, {
+  "id": "084",
+  "privateID": "533",
+  "img": "../includes/images/themes/084.jpg",
+  "title": "Agent Newsletter 2",
+  "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "font": "Georgia, serif",
+  "themeGroup": "Xcelerate Library"
+}, {
+  "id": "085",
+  "privateGroup": "sir",
+  "img": "../includes/images/themes/085.jpg",
+  "title": "SIR - Extraordinary Brand",
+  "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer"
+}, {
+  "id": "086",
+  "privateGroup": "sir",
+  "img": "../includes/images/themes/086.jpg",
+  "title": "SIR - Personalized Greetings",
+  "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer"
+}, {
+  "id": "088",
+  "img": "../includes/images/themes/088.jpg",
+  "title": "Happy Birthday #G",
+  "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Xcelerate Library"
+}, {
+  "id": "089",
+  "privateGroup": "sir",
+  "privateID": "479",
+  "img": "../includes/images/themes/089.jpg",
+  "title": "Oahu RealEstate Newsletter",
+  "description": "<b>Section:</b>  header with logo, text and agent details",
+  "lead": true
+
+}, {
+  "id": "090",
+  "privateGroup": "sir",
+  "privateID": "479",
+  "img": "../includes/images/themes/090.jpg",
+  "title": "Oahu RealEstate Newsletter1",
+  "description": "<b>Section:</b>  header with logo, text and agent details"
+ 
+}, {
+  "id": "091",
+  "privateGroup": "sir",
+  "privateID": "479",
+  "img": "../includes/images/themes/091.jpg",
+  "title": "Happy Birthday #H",
+  "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Xcelerate Library"
+}
+ ]

@@ -9,8 +9,8 @@ var template = {
   "imageasbackground": true,
   "multipleagents": true,
   "pdfsettings": {
-    "page-height" : "11.13in",    //1449px
-    "page-width" : "17.13in",     //2230px
+    "page-height" : "11.13in",    //1449px changed to 1336 and 120px/in resolution 
+    "page-width" : "17.13in",     //2230px changed to 2056 and 120px/in resolution (because of the "empty row issue")
     "page-count" : 2              
   },
   "hasLayoutsInComponentsFolder": true,
@@ -124,102 +124,119 @@ var template = {
      },{
       'id': 3,
       'height':'35px',
-      'text': "Optional text here. Please update or delete.<br/><br/>  ",
-      'type': "property-description"
+      'text': "Optional text here. Please update or delete.",
+      'type': "property-description",
+      'mandatory': true
      },{
       'id': 4,
       'height':'35px',
-      'text': "Optional text here. Please update or delete.<br/><br/>  ",
-      'type': "property-description"
+      'text': "Optional text here. Please update or delete.",
+      'type': "single-row",
+      'mandatory': true
      },{
       'id': 5,
       'height':'35px',
-      'text': "Optional text here. Please update or delete.<br/><br/>  ",
-      'type': "property-description"
+      'text': "Optional text here. Please update or delete.",
+      'type': "single-row",
+      'mandatory': true
      },{
       'id': 6,
       'height':'35px',
-      'text': "Optional text here. Please update or delete.<br/><br/>  ",
-      'type': "property-description"
+      'text': "Optional text here. Please update or delete.",
+      'type': "single-row",
+      'mandatory': true
      },{
       'id': 7,
       'height':'35px',
-      'width':914,
+      'width':948,
       'text': me.buildString([me.listingData.Neighborhood, me.listingData.AddrCity, me.listingData.AddrStateAbbr]),
       'type': "single-row",
       'color':"#FFF"
      },{
       'id': 8,
       'height':'35px',
-      'width':914,
+      'width':948,
       'text':  me.listingData.Address,
       'type': "single-row",
       'color':"#FFF"
      },{
       'id': 9,
       'height':'35px',
-      'text': "Optional text here. Please update or delete.<br/><br/>  ",
-      'type': "property-description"
+      'text': "Optional text here. Please update or delete.",
+      'type': "single-row",
+      'mandatory': true
      },{
       'id': 10,
       'height':'35px',
-      'text': "Optional text here. Please update or delete.<br/><br/>  ",
-      'type': "property-description"
+      'text': "Optional text here. Please update or delete.",
+      'type': "single-row",
+      'mandatory': true
      },{
       'id': 11,
       'height':'35px',
-      'text': "Optional text here. Please update or delete.<br/><br/>  ",
-      'type': "property-description"
+      'text': "Optional text here. Please update or delete.",
+      'type': "single-row",
+      'mandatory': true
      },{
       'id': 12,
       'height':'35px',
-      'text': "Optional text here. Please update or delete.<br/><br/>  ",
-      'type': "property-description"
+      'text': "Optional text here. Please update or delete.",
+      'type': "single-row",
+      'mandatory': true
      },{
       'id': 13,
       'height':'35px',
-      'text': "Optional text here. Please update or delete.<br/><br/>  ",
-      'type': "property-description"
+      'text': "Optional text here. Please update or delete.",
+      'type': "single-row",
+      'mandatory': true
      },{
       'id': 14,
       'height':'35px',
-      'text': "Optional text here. Please update or delete.<br/><br/>  ",
-      'type': "property-description"
+      'text': "Optional text here. Please update or delete.",
+      'type': "single-row",
+      'mandatory': true
      },{
       'id': 15,
       'height':'35px',
-      'text': "Optional text here. Please update or delete.<br/><br/>  ",
-      'type': "property-description"
+      'text': "Optional text here. Please update or delete.",
+      'type': "single-row",
+      'mandatory': true
      },{
       'id': 16,
       'height':'35px',
-      'text': "Optional text here. Please update or delete.<br/><br/>  ",
-      'type': "property-description"
+      'text': "Optional text here. Please update or delete.",
+      'type': "single-row",
+      'mandatory': true
      },{
       'id': 17,
       'height':'35px',
-      'text': "Optional text here. Please update or delete.<br/><br/>  ",
-      'type': "property-description"
+      'text': "Optional text here. Please update or delete.",
+      'type': "single-row",
+      'mandatory': true
      },{
       'id': 18,
       'height':'35px',
-      'text': "Optional text here. Please update or delete.<br/><br/>  ",
-      'type': "property-description"
+      'text': "Optional text here. Please update or delete.",
+      'type': "single-row",
+      'mandatory': true
      },{
       'id': 19,
       'height':'35px',
-      'text': "Optional text here. Please update or delete.<br/><br/>  ",
-      'type': "property-description"
+      'text': "Optional text here. Please update or delete.",
+      'type': "single-row",
+      'mandatory': true
      },{
       'id': 20,
       'height':'35px',
-      'text': "Optional text here. Please update or delete.<br/><br/>  ",
-      'type': "property-description"
+      'text': "Optional text here. Please update or delete.",
+      'type': "single-row",
+      'mandatory': true
      },{
       'id': 21,
       'height':'35px',
-      'text': "Optional text here. Please update or delete.<br/><br/>  ",
-      'type': "property-description"
+      'text': "Optional text here. Please update or delete.",
+      'type': "single-row",
+      'mandatory': true
      }]; 
     //load each section
     me.template.changeCoverLayout("0", me, true); 
@@ -286,7 +303,7 @@ var template = {
     me.storeImages();
     switch (layout) {
       case "0":
-        var size = [1140, 635]; 
+        var size = [1024, 635]; 
         var images = me.renderImage(size);
         var options = {
           text1: me.textEditorCollection[7],
@@ -310,7 +327,7 @@ var template = {
         me.renderSection(section, "#coverlayout1", options, "cover");
       break;
       case "1":
-        var size = [930, 635]; 
+        var size = [814, 635]; 
         var images = me.renderImage(size);
         var options = {
            text1: me.textEditorCollection[7],
@@ -331,10 +348,10 @@ var template = {
         me.textEditorCollection[7].color = "#796F6E";
         me.textEditorCollection[8].color = "#796F6E";
 
-        me.renderSection(section, "#coverlayout1", options, "cover");        
+        me.renderSection(section, "#coverlayout2", options, "cover");        
       break;
       case "2":
-        var size = [1140, 635]; 
+        var size = [1024, 635]; 
         var images = me.renderImage(size);
         var options = {
            text1: me.textEditorCollection[7],
@@ -358,7 +375,7 @@ var template = {
         me.renderSection(section, "#coverlayout1", options, "cover");        
       break;
       case "3":
-        var size = [1450, 635]; 
+        var size = [1336, 635]; 
         var images = me.renderImage(size);
         var options = {
            text1: me.textEditorCollection[7],
@@ -606,7 +623,7 @@ var template = {
            //if(y[i].toLowerCase().trim() == "amenities") 
             x[i] = x[i].split(";").join(";<br>");
           
-          content += (x[i] != '' && x[i] != null) ? '<tr align="left" bgcolor="'+color+'"><td height="20" width="49%" align="left" style="padding:12px 15px; letter-spacing: 1pt;">'+y[i]+'</td><td height="20" width="50%" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 18px;word-break: break-word;text-transform: capitalize;">'+ x[i]+'</td></tr>' : '';
+          content += (x[i] != '' && x[i] != null) ? '<tr align="left" bgcolor="'+color+'"><td height="20" width="130" align="left"><div style="padding:12px 15px; overflow: hidden;">'+y[i]+'</div></td><td height="20" width="130" align="left" style="border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 18px;"><div style="padding:12px 15px; overflow: hidden;">'+ x[i]+'</div></td></tr>' : '';
         };
         $(".js-property-details tbody").empty().html(content);
     });

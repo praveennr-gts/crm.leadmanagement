@@ -75,7 +75,7 @@ var template = {
       'type': "single-row"
     },{
       'id': 1,
-      'text': me.listingData.AddrDisplay+', '+me.listingData.AddrCity,
+      'text': me.listingData.Address+', '+me.listingData.AddrCity,
       'type': "single-row"
     },{
       'id': 2,
@@ -89,8 +89,9 @@ var template = {
       'type': "single-row"
     },{
       'id': 4,
-      'text': me.listingData.SeoURL,
-      'type': "single-row"
+      'text': 'Property URL',
+      'type': "single-row",
+      'mandatory': true
     }];
 
     //load each section
@@ -124,7 +125,7 @@ var template = {
           var size = ['', '', 220, 354];
                 var images = me.renderImage(size);
                  var options = {
-                          "agent": me.template.agentOptions(me, A1, A2, me.currentTemplateParams.LogoURL),
+                      "agent": me.template.agentOptions(me, A1, A2, me.currentTemplateParams.LogoURL),
                       "top":  { images: [{height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[1]}]
                                   },
                         "bottom": { images: [{height: size[2], width: size[3], url: images[2], url0: me.cachedImages[2]}]
@@ -161,7 +162,7 @@ var template = {
     }
   },
 
-   updateAgentMenu: function(me){
+  updateAgentMenu: function(me) {
     modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
     switch(JSON.stringify(me.agentScheme)){
       case '[0,0,0]':
@@ -219,7 +220,8 @@ var template = {
     };
     me.renderSection(true, null, options, "header");
   },
-   agentOptions: function(me, agent,listingdata, image, imageWidth, imageHeight, id, containerWidth){
+  
+  agentOptions: function(me, agent,listingdata, image, imageWidth, imageHeight, id, containerWidth){
     modifier = function(agent){
       return (agent == false) ? false : {
         'id': id,

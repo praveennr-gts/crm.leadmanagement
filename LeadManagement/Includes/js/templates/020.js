@@ -19,7 +19,15 @@ var template = {
             {name: 'FreigSanMedSC',   file: 'FreigSanMedSC.otf'},
             {name: 'FreigDisProMed',  file: 'FreigDisProMed.otf'}],
   "menu": {
-      "header":false,
+      "header": {
+        "active":true,
+        "layout":{
+          "options":[
+            {"id":0, "active":true , "name":"Copy Banner on Photo"},
+            {"id":1, "active":false, "name":"Copy under Photo"},
+          ]
+        }
+        },
       "image":false,
       "text":false,
       "agent": {
@@ -115,16 +123,36 @@ var template = {
   },
   //-------------sections--------------
   changeHeaderLayout : function(layout, me, add){
-    var section = add,
+    var section = (add == true) ? true : me.modal.find(".js-header:visible");
         p = me.currentTemplateParams;
+         me.storeImages();
     //for this type of layout we don't have any options available so we only need to load the default content
     switch (layout) {
       case "0":
+        var size = ['', '', 1040, 400];
+                var images = me.renderImage(size);
+                console.log(images);
         var options = {
+        "bottom": { images: [{height: size[2], width: size[3], url: images[0], url0: me.cachedImages[0]}]
+                         },
            text1: me.textEditorCollection[0],
            text2: me.textEditorCollection[1]
         };
+         console.log(options);
         me.renderSection(section, "#headerlayout1", options, "header");
+      break;
+       case "1":
+         var size = ['', '', 901, 400];
+                var images = me.renderImage(size);
+                console.log(images);
+        var options = {
+          "bottom": { images: [{height: size[2], width: size[3], url: images[0], url0: me.cachedImages[0]}]
+                         },
+           text1: me.textEditorCollection[0],
+           text2: me.textEditorCollection[1]
+        };
+         console.log(options);
+        me.renderSection(section, "#headerlayout2", options, "header");
       break;
     }
   },

@@ -3,74 +3,80 @@
   <table class="main-table js-main-table" style="background-color:#FFF" bgcolor="#FFFFFF" cellpadding="0" cellspacing="0" width="100%">
     <tr>
         <td>
-            <table bgcolor="#FFF" class="js-main-container" width="2230" border="0" cellpadding="0" cellspacing="0" style="font-family:FreigTexProBook;">
+            <table bgcolor="#FFF" class="js-main-container" width="2056" border="0" cellpadding="0" cellspacing="0" style="font-family:FreigTexProBook;">
                 <tr>
                     <td>
                       <!-- 1st page -->
-                      <table class="js-multiple-page multiple-page" style="font-family:FreigTexProBook; background-color:#FFF" active="true" align="center" bgcolor="#FFF" width="2230" height="1449" border="0" cellpadding="0" cellspacing="0">
+                      <table class="js-multiple-page multiple-page" style="font-family:FreigTexProBook; background-color:#FFF" active="true" align="center" bgcolor="#FFF" width="2056" height="1336" border="0" cellpadding="0" cellspacing="0">
                         <tr>
-                          <td valign="top" width="1115">
+                          <td valign="top" width="1028">
                             <table border="0" cellpadding="0" cellspacing="0" width="100%">  
                               <tr>
-                                <td valign="top" style="padding:65px"> 
+                                <td valign="top" style="padding:60px;"> 
                                   <table width="100%" border="0" cellspacing="0" cellpadding="0">
                                     <tr>
                                     <td valign="top" width="100%">
                                       <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                                          <tr>
-                                           
-                                              <td align="left" width="100%" valign="top">
-                                                <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                                                  <tr>
-                                                    <td valign="top" width="100%">
-                                                      <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                                                        <!-- top img -->
-                                                        <tr>
-                                                          <td valign="top" width="100%">
-                                                            <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                                                              <tr>
-                                                                <td class="js-big-image" width="100%" style="padding-bottom: 10px;">
-                                                                  <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="600" width="100%">
-                                                                    <tr>
-                                                                      <td valign="middle" class="js-drop-zone" align="center" bgcolor="#DDD" height="600" width="100%" style="color:#999; font-size:19px;">Drop image here</td>
-                                                                    </tr>
-                                                                  </table>
-                                                                </td>
-                                                              </tr>
-                                                            </table>
-                                                          </td>  
-                                                        </tr>
-                                                        <!-- text -->
-                                                        <tr style="height:670px;">
-                                                          <td valign="top" width="100%">
-                                                            <table border="0" cellpadding="0" cellspacing="0" width="100%" >   {{{content3}}}
-                                                              <!-- Agent info -->
-                                                              <tr style="height:275px">
-                                                                <!-- agent left -->
-                                                                <td width="67%" valign="bottom" style="font-family:FreigTexProBook; padding-top:10px;">
-                                                                  <table border="0" cellpadding="0" cellspacing="0" width="100%" >{{{content2}}}</table>
-                                                                </td>
-                                                                <td align="left" width="3%" valign="top"></td>
-                                                                <!-- agent right -->
-                                                                <td width="30%" valign="middle" style="font-family:FreigTexProBook; padding-top:10px;">
-                                                                  <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                                                                    <tr>
-                                                                      <td valign="top" align="center" width="100%" style="padding-top: 30px;">
-                                                                          <div style="height: 102px; width: 198px; overflow: hidden; background-size: 198px 102px; background-repeat: no-repeat; background-image: url('https://xcelerate-us.s3.amazonaws.com/logos/custom/warburg/warburg-logo-red.png');"></div>
-                                                                      </td>
-                                                                    </tr>
-                                                                  </table>
-                                                                </td>
-                                                              </tr>
-                                                            </table>
-                                                          </td>
-                                                        </tr>                                                              
-                                                      </table>
-                                                    </td>
-                                                  </tr>
-                                                </table>
-                                              </td>
-                                          </tr>
+                                        <tr>
+                                          <td align="left" width="100%" valign="top">
+                                            <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                              <tr>
+                                                <td valign="top" width="100%">
+                                                  <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                    <!-- top img -->
+                                                    <tr>
+                                                      <td valign="top" width="100%">
+                                                        <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                          <tr>
+                                                            <td class="js-big-image" width="100%" style="padding-bottom: 10px;">
+                                                              <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="550" width="100%">
+                                                                <tr>
+                                                                  <td valign="middle" class="js-drop-zone" align="center" bgcolor="#DDD" height="550" width="100%" style="color:#999; font-size:19px;">Drop image here</td>
+                                                                </tr>
+                                                              </table>
+                                                            </td>
+                                                          </tr>
+                                                        </table>
+                                                      </td>  
+                                                    </tr>
+                                                    <!-- text -->
+                                                    <tr style="height:616px;">
+                                                      <td valign="top" width="100%">
+                                                        <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                          {{{content3}}}
+                                                          <!-- Agent info -->
+                                                          <tr style="height:275px">
+                                                            <td>
+                                                              <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                                <tr>
+                                                                  <!-- agent left -->
+                                                                  <td width="650" valign="bottom" style="font-family:FreigTexProBook; padding-top:10px; padding-right:18px;">
+                                                                    <table border="0" cellpadding="0" cellspacing="0" width="100%" >{{{content2}}}</table>
+                                                                  </td>
+
+                                                                  <!-- agent right -->
+                                                                  <td width="240" valign="middle" style="font-family:FreigTexProBook; padding-top:10px;">
+                                                                    <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                                      <tr>
+                                                                        <td valign="top" align="center" width="100%" style="padding-top: 30px;">
+                                                                            <div style="height: 102px; width: 198px; overflow: hidden; background-size: 198px 102px; background-repeat: no-repeat; background-image: url('https://xcelerate-us.s3.amazonaws.com/logos/custom/warburg/warburg-logo-red.png');"></div>
+                                                                        </td>
+                                                                      </tr>
+                                                                    </table>
+                                                                  </td>
+                                                                </tr>
+                                                              </table>
+                                                            </td>
+                                                          </tr>
+                                                        </table>
+                                                      </td>
+                                                    </tr>                                                              
+                                                  </table>
+                                                </td>
+                                              </tr>
+                                            </table>
+                                            </td>
+                                        </tr>
                                       </table>
                                     </td>
                                     </tr>
@@ -83,12 +89,11 @@
                               </tr>
                             </table>
                           </td>
-                          <td valign="top" width="1115">
+                          <td valign="top" width="1028">
                             <table border="0" cellpadding="0" cellspacing="0" width="100%">
                               <tr>
                                 <td valign="top" style="padding:0px;">
                                   <table border="0" cellpadding="0" cellspacing="0" width="100%" style="font-family:FreigTexProBook;">
-                                      
                                     {{{content1}}}                                                                       
                                   </table>
                                 </td>
@@ -99,42 +104,40 @@
                       </table>
 
                       <!-- 2nd page -->
-                      <table class="js-multiple-page multiple-page" style="font-family:FreigTexProBook; background-color:#FFF"  active="false" align="center" bgcolor="#FFF" width="2230" height="1449" border="0" cellpadding="0" cellspacing="0">
+                      <table class="js-multiple-page multiple-page" style="font-family:FreigTexProBook; background-color:#FFF"  active="false" align="center" bgcolor="#FFF" width="2056" height="1336" border="0" cellpadding="0" cellspacing="0">
                         <tr>
-                          <td valign="top" width="1115">
+                          <td valign="top" width="1028">
                             <table border="0" cellpadding="0" cellspacing="0" width="100%">
                               <tr>
-                                <td valign="top" style="padding:65px">
-                                      <table width="100%" border="0" cellspacing="0" cellpadding="0">
-                                          <tr>
-                                              <td valign="top" width="100%">
-                                                  <table border="0" cellpadding="0" cellspacing="0" width="100%" style="font-family:FreigTexProBook;">
-                                                    <tr height="400">
-                                                     {{{content5}}} 
-                                                    </tr>      
-                                                    <tr>
-                                                        <td width="100%" valign="top" height="5"</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td valign="middle" class="js-drop-zone" align="center" bgcolor="#DDD" height="870" width="100%" style="color:#999; font-size:19px;">Drop image here</td>
-                                                    </tr> 
-                                                     <tr>
-                                                     {{{content7}}}                                       </tr>         
-                                                  </table>
+                                <td valign="top" style="padding:60px;">
+                                  <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                                      <tr>
+                                        <td valign="top" width="100%">
+                                          <table border="0" cellpadding="0" cellspacing="0" width="100%" style="font-family:FreigTexProBook;">
+                                            <tr>
+                                             {{{content5}}} 
+                                            </tr>   
+                                            <tr height="5"></tr>
+                                            <tr>
+                                              <td valign="middle" class="js-drop-zone" align="center" bgcolor="#DDD" height="780" width="100%" style="color:#999; font-size:19px;">Drop image here
                                               </td>
-                                          </tr>
-                                      </table>
-                                      </td>
+                                            </tr> 
+                                            <tr>
+                                             {{{content7}}}
+                                            </tr>         
+                                          </table>
+                                        </td>
+                                      </tr>
+                                  </table>
+                                </td>
                               </tr>
                             </table>
                           </td>
-                         
-                          <td valign="top" width="1115">
+                          <td valign="top" width="1028" style="font-size: 18px;">
                             <table border="0" cellpadding="0" cellspacing="0" width="100%">
                               {{{content6}}}
                             </table>
                           </td>
-
                         </tr>
                       </table>
                     </td>
@@ -159,14 +162,13 @@
   <tr class="js-cover">
     <td>
       <table border="0" cellpadding="0" cellspacing="0" width="100%">
-
          {{#headerbg}}
           <tr>
-            <td style="font-family:FreigTexProBook; background-color:{{headerbg}}; padding:75px 0; width:100%;" valign="middle" align="middle">
+            <td style="font-family:FreigTexProBook; background-color:{{headerbg}};" height="312" width="100%" valign="middle" align="middle">
           {{/headerbg}} 
           {{^headerbg}}
-            <tr align="center" style="position:absolute; width:50%;">
-              <td style="font-family:FreigTexProBook; padding:75px 0; width:100%;" valign="middle" align="center">
+          <tr align="center" style="position:absolute; width:50%;">
+            <td style="font-family:FreigTexProBook;" height="312" width="100%" valign="middle" align="center">
           {{/headerbg}}   
               <table cellpadding="0" cellspacing="0" width="100%">
                 <tr class="js-header">
@@ -200,21 +202,20 @@
                   </td>
                 </tr>
                 <tr>
-                  <td valign="top" width="100%">
-                    <div style="background-color: {{bgcol}}; position: {{pos}}; top: 1140px; width: 1115px;">
+                  <td valign="top" width="100%" style="position:relative;">
+                    <div style="background-color: {{bgcol}}; position: {{pos}}; top: -300px; width: 100%;">
                       <div style="padding: 40px; color:#FFFFFF;">
-
                         {{#text1}}
-                          <div class="js-text-container text-container" style="padding: 5px;">
-                            <div class="js-text-filtered" edit-align="left" data-id="{{id}}"  type="{{type}}"  style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:{{color}}; font-size:28px; font-family:FreigTexProBook; line-height:20pt;">
+                          <div class="js-text-container text-container">
+                            <div class="js-text-filtered" edit-align="left" data-id="{{id}}"  type="{{type}}"  style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:{{color}}; font-size:28px; font-family:FreigTexProBook; line-height:28px;">
                               {{{text}}}
                             </div>
                           </div>
                         {{/text1}}
                         {{#text2}}
-                          <div style="padding-top: 5px;">
-                            <div class="js-text-container text-container" style="padding: 5px;">
-                              <div class="js-text-filtered" edit-align="left" data-id="{{id}}"  type="{{type}}"  style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:{{color}}; font-size:55px; font-family:FreigTexProBook; line-height: 55pt;">
+                          <div>
+                            <div class="js-text-container text-container">
+                              <div class="js-text-filtered" edit-align="left" data-id="{{id}}"  type="{{type}}" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:{{color}}; font-size:55px; font-family:FreigTexProBook; line-height: 60px;">
                                 {{{text}}}
                               </div>
                             </div>
@@ -232,11 +233,82 @@
     </td>
   </tr>  
 </script>
+
+<script type="text/mustache-template" id="coverlayout2" class="js-template-remove">
+  <tr class="js-cover">
+    <td>
+      <table border="0" cellpadding="0" cellspacing="0" width="100%">
+          <tr>
+            <td style="font-family:FreigTexProBook; background-color: #FFFFFF;" height="312" width="100%" valign="middle" align="middle">
+              <table cellpadding="0" cellspacing="0" width="100%">
+                <tr class="js-header">
+                  <td style="text-align:center;">
+                      <img height="159" src="{{logo}}"/>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <tr>
+            <td>
+              <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                <tr>
+                  <td align="center" valign="top">
+                    <table bgcolor="#fff" valign="top" align="center" border="0" cellpadding="0" cellspacing="0" style=" background-color:#FFF;" width="100%">
+                        <tr>
+                        {{#IMAGE}}
+                        {{#url}}
+                        <td valign="middle" class="js-drop-zone js-big-image" align="center" bgcolor="#DDD" height="{{height}}" width="100%" style="width: 100%; color:#999; font-size:19px; top:0px">
+                          <img class="js-dropped-image" height="{{height}}" width="100%" originalImage="{{urlO}}" src="{{url}}"/>
+                        </td>
+                        {{/url}}
+                        {{^url}}
+                          <td valign="middle" class="js-drop-zone js-big-image" align="center" bgcolor="#DDD" height="{{height}}" width="100%" style="color:#999; font-size:22px; top:0px">Drop image here</td>
+                        {{/url}}
+                        {{/IMAGE}}
+                        </tr>
+                    </table>
+                  </td>
+                </tr>
+                <tr>
+                  <td valign="top" width="100%">
+                    <div style="background-color: #FFFFFF; width: 100%;">
+                      <div style="padding: 40px; color:#FFFFFF;">
+                        {{#text1}}
+                          <div class="js-text-container text-container">
+                            <div class="js-text-filtered" edit-align="left" data-id="{{id}}"  type="{{type}}" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:{{color}}; font-size:28px; font-family:FreigTexProBook; line-height:28px;">
+                              {{{text}}}
+                            </div>
+                          </div>
+                        {{/text1}}
+                        {{#text2}}
+                          <div>
+                            <div class="js-text-container text-container">
+                              <div class="js-text-filtered" edit-align="left" data-id="{{id}}"  type="{{type}}" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:{{color}}; font-size:55px; font-family:FreigTexProBook; line-height: 60px;">
+                                {{{text}}}
+                              </div>
+                            </div>
+                          </div>
+                        {{/text2}}
+                      </div>
+                    </div>
+                  </td>
+                </tr>  
+              </table>
+            </td>
+          </tr> 
+
+      </table>
+    </td>
+  </tr>  
+</script>
+
 <script type="text/mustache-template" id="textonepagethreelayout1" class="js-template-remove">
   {{#text1}}
       <td width="100%" valign="top" style="font-family:FreigTexProBook; line-height:20pt; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#796F6E; font-size:20px; padding:10px;">       
        <div class="js-text-container text-container">
-          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height:{{height}};">
+          <div class="js-text-filtered"  edit-align="left" data-id="{{id}}" type="{{type}}" mandatory="{{mandatory}}" style="height:{{height}};">
             {{{text}}}
           </div>
         </div>
@@ -246,9 +318,9 @@
 
 <script type="text/mustache-template" id="textonepagetwolayout1" class="js-template-remove">
   {{#text1}}
-      <td valign="top" width="100%" style="font-family:FreigTexProBook; color: #796F6E; text-align:left; font-size:35px; background-color:#E1DAD2; padding: 20px">
+      <td valign="top" width="100%" style="font-family:FreigTexProBook; color: #796F6E; text-align:left; font-size:35px; background-color:#E1DAD2; padding: 20px;">
         <div class="js-text-container text-container">
-          <div class="js-text-filtered" data-id="{{id}}" type="{{type}}"  style="height:355px;">
+          <div class="js-text-filtered" data-id="{{id}}" type="{{type}}" style="height:355px;">
             {{{text}}}
           </div>
         </div>
@@ -264,13 +336,13 @@
               <td valign="top" width="100%">
                  <table border="0" cellpadding="0" cellspacing="0" width="100%">
                     <tr>
-                       <td valign="middle" class="js-drop-zone" align="center" bgcolor="#DDD" height="395" width="100%" style="color:#999; font-size:19px;">Drop image here</td>
+                       <td valign="middle" class="js-drop-zone" align="center" bgcolor="#DDD" height="355" width="100%" style="color:#999; font-size:19px;">Drop image here</td>
                     </tr>
                     <tr>
                        {{#text0}}
                           <td width="100%" valign="top" style="font-family:FreigTexProBook; line-height:20pt; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#796F6E; font-size:20px; padding:10px;">       
                            <div class="js-text-container text-container">
-                              <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height:{{height}};">
+                              <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" mandatory="{{mandatory}}" style="height:{{height}};">
                                 {{{text}}}
                               </div>
                             </div>
@@ -279,13 +351,13 @@
                     </tr>
                     
                     <tr>
-                       <td valign="middle" class="js-drop-zone" align="center" bgcolor="#DDD" height="395" width="100%" style="color:#999; font-size:19px;">Drop image here</td>
+                       <td valign="middle" class="js-drop-zone" align="center" bgcolor="#DDD" height="355" width="100%" style="color:#999; font-size:19px;">Drop image here</td>
                     </tr>
                     <tr>
                        {{#text1}}
                           <td width="100%" valign="top" style="font-family:FreigTexProBook; line-height:20pt; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#796F6E; font-size:20px; padding:10px;">       
                            <div class="js-text-container text-container">
-                              <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height:{{height}};">
+                              <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" mandatory="{{mandatory}}" style="height:{{height}};">
                                 {{{text}}}
                               </div>
                             </div>
@@ -294,13 +366,13 @@
                     </tr>
 
                     <tr>
-                       <td valign="middle" class="js-drop-zone" align="center" bgcolor="#DDD" height="395" width="100%" style="color:#999; font-size:19px;">Drop image here</td>
+                       <td valign="middle" class="js-drop-zone" align="center" bgcolor="#DDD" height="355" width="100%" style="color:#999; font-size:19px;">Drop image here</td>
                     </tr>
                     <tr>
                        {{#text2}}
                           <td width="100%" valign="top" style="font-family:FreigTexProBook; line-height:20pt; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#796F6E; font-size:20px; padding:10px;">       
                            <div class="js-text-container text-container">
-                              <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height:{{height}};">
+                              <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" mandatory="{{mandatory}}" style="height:{{height}};">
                                 {{{text}}}
                               </div>
                             </div>
@@ -323,13 +395,13 @@
               <td valign="top" width="100%">
                  <table border="0" cellpadding="0" cellspacing="0" width="100%">
                     <tr>
-                       <td valign="middle" class="js-drop-zone" align="center" bgcolor="#DDD" height="395" width="100%" style="color:#999; font-size:19px;">Drop image here</td>
+                       <td valign="middle" class="js-drop-zone" align="center" bgcolor="#DDD" height="355" width="100%" style="color:#999; font-size:19px;">Drop image here</td>
                     </tr>
                     <tr>
                        {{#text0}}
                           <td width="100%" valign="top" style="font-family:FreigTexProBook; line-height:20pt; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#796F6E; font-size:20px; padding:10px;">       
                            <div class="js-text-container text-container">
-                              <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height:{{height}};">
+                              <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" mandatory="{{mandatory}}" style="height:{{height}};">
                                 {{{text}}}
                               </div>
                             </div>
@@ -338,13 +410,13 @@
                     </tr>
                     
                     <tr>
-                       <td valign="middle" class="js-drop-zone" align="center" bgcolor="#DDD" height="395" width="100%" style="color:#999; font-size:19px;">Drop image here</td>
+                       <td valign="middle" class="js-drop-zone" align="center" bgcolor="#DDD" height="355" width="100%" style="color:#999; font-size:19px;">Drop image here</td>
                     </tr>
                     <tr>
                        {{#text1}}
                           <td width="100%" valign="top" style="font-family:FreigTexProBook; line-height:20pt; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#796F6E; font-size:20px; padding:10px;">       
                            <div class="js-text-container text-container">
-                              <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height:{{height}};">
+                              <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" mandatory="{{mandatory}}" style="height:{{height}};">
                                 {{{text}}}
                               </div>
                             </div>
@@ -356,10 +428,10 @@
                        <td valign="top" width="100%">
                           <table border="0" cellpadding="0" cellspacing="0" width="100%">
                              <tr>
-                                <td valign="top" width="488">
+                                <td valign="top" width="445">
                                    <table width="100%" border="0" cellpadding="0" cellspacing="0">
                                       <tr>
-                                         <td height="390">
+                                         <td height="355">
                                             <!-- main image container-->
                                             <table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">
                                                <tr>
@@ -371,10 +443,10 @@
                                    </table>
                                 </td>
                                 <td width="8"></td>
-                                <td valign="top" width="488">
+                                <td valign="top" width="445">
                                    <table width="100%" border="0" cellpadding="0" cellspacing="0">
                                       <tr>
-                                         <td height="390">
+                                         <td height="355">
                                             <!-- main image container-->
                                             <table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">
                                                <tr>
@@ -399,7 +471,7 @@
                                   <tr>
                                     <td valign="top" style="font-family:FreigTexProBook; line-height:20pt; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#796F6E; font-size:20px; padding:10px;">   
                                      <div class="js-text-container text-container">
-                                        <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height:{{height}};">
+                                        <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" mandatory="{{mandatory}}" style="height:{{height}};">
                                           {{{text}}}
                                         </div>
                                       </div>
@@ -414,7 +486,7 @@
                                   <tr>
                                     <td valign="top" style="font-family:FreigTexProBook; line-height:20pt; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#796F6E; font-size:20px; padding:10px;">   
                                      <div class="js-text-container text-container">
-                                        <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height:{{height}};">
+                                        <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" mandatory="{{mandatory}}" style="height:{{height}};">
                                           {{{text}}}
                                         </div>
                                       </div>
@@ -446,10 +518,10 @@
                        <td valign="top" width="100%">
                           <table border="0" cellpadding="0" cellspacing="0" width="100%">
                              <tr>
-                                <td valign="top" width="488">
+                                <td valign="top" width="445">
                                    <table width="100%" border="0" cellpadding="0" cellspacing="0">
                                       <tr>
-                                         <td height="390">
+                                         <td height="355">
                                             <!-- main image container-->
                                             <table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">
                                                <tr>
@@ -461,10 +533,10 @@
                                    </table>
                                 </td>
                                 <td width="8"></td>
-                                <td valign="top" width="488">
+                                <td valign="top" width="445">
                                    <table width="100%" border="0" cellpadding="0" cellspacing="0">
                                       <tr>
-                                         <td height="390">
+                                         <td height="355">
                                             <!-- main image container-->
                                             <table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">
                                                <tr>
@@ -489,7 +561,7 @@
                                   <tr>
                                     <td valign="top" style="font-family:FreigTexProBook; line-height:20pt; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#796F6E; font-size:20px; padding:10px;">   
                                      <div class="js-text-container text-container">
-                                        <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height:{{height}};">
+                                        <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" mandatory="{{mandatory}}" style="height:{{height}};">
                                           {{{text}}}
                                         </div>
                                       </div>
@@ -504,7 +576,7 @@
                                   <tr>
                                     <td valign="top" style="font-family:FreigTexProBook; line-height:20pt; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#796F6E; font-size:20px; padding:10px;">   
                                      <div class="js-text-container text-container">
-                                        <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height:{{height}};">
+                                        <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" mandatory="{{mandatory}}" style="height:{{height}};">
                                           {{{text}}}
                                         </div>
                                       </div>
@@ -519,13 +591,13 @@
                     </tr>
                     
                     <tr>
-                       <td valign="middle" class="js-drop-zone" align="center" bgcolor="#DDD" height="395" width="100%" style="color:#999; font-size:19px;">Drop image here</td>
+                       <td valign="middle" class="js-drop-zone" align="center" bgcolor="#DDD" height="355" width="100%" style="color:#999; font-size:19px;">Drop image here</td>
                     </tr>
                     <tr>
                        {{#text2}}
                           <td width="100%" valign="top" style="font-family:FreigTexProBook; line-height:20pt; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#796F6E; font-size:20px; padding:10px;">       
                            <div class="js-text-container text-container">
-                              <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height:{{height}};">
+                              <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" mandatory="{{mandatory}}" style="height:{{height}};">
                                 {{{text}}}
                               </div>
                             </div>
@@ -537,10 +609,10 @@
                        <td valign="top" width="100%">
                           <table border="0" cellpadding="0" cellspacing="0" width="100%">
                              <tr>
-                                <td valign="top" width="488">
+                                <td valign="top" width="445">
                                    <table width="100%" border="0" cellpadding="0" cellspacing="0">
                                       <tr>
-                                         <td height="390">
+                                         <td height="355">
                                             <!-- main image container-->
                                             <table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">
                                                <tr>
@@ -552,10 +624,10 @@
                                    </table>
                                 </td>
                                 <td width="8"></td>
-                                <td valign="top" width="488">
+                                <td valign="top" width="445">
                                    <table width="100%" border="0" cellpadding="0" cellspacing="0">
                                       <tr>
-                                         <td height="390">
+                                         <td height="355">
                                             <!-- main image container-->
                                             <table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">
                                                <tr>
@@ -580,7 +652,7 @@
                                   <tr>
                                     <td valign="top" style="font-family:FreigTexProBook; line-height:20pt; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#796F6E; font-size:20px; padding:10px;">   
                                      <div class="js-text-container text-container">
-                                        <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height:{{height}};">
+                                        <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" mandatory="{{mandatory}}" style="height:{{height}};">
                                           {{{text}}}
                                         </div>
                                       </div>
@@ -595,7 +667,7 @@
                                   <tr>
                                     <td valign="top" style="font-family:FreigTexProBook; line-height:20pt; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#796F6E; font-size:20px; padding:10px;">   
                                      <div class="js-text-container text-container">
-                                        <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height:{{height}};">
+                                        <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" mandatory="{{mandatory}}" style="height:{{height}};">
                                           {{{text}}}
                                         </div>
                                       </div>
@@ -624,13 +696,13 @@
               <td valign="top" width="100%">
                  <table border="0" cellpadding="0" cellspacing="0" width="100%">
                     <tr>
-                       <td valign="middle" class="js-drop-zone" align="center" bgcolor="#DDD" height="395" width="100%" style="color:#999; font-size:19px;">Drop image here</td>
+                       <td valign="middle" class="js-drop-zone" align="center" bgcolor="#DDD" height="355" width="100%" style="color:#999; font-size:19px;">Drop image here</td>
                     </tr>
                     <tr>
                        {{#text0}}
                           <td width="100%" valign="top" style="font-family:FreigTexProBook; line-height:20pt; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#796F6E; font-size:20px; padding:10px;">       
                            <div class="js-text-container text-container">
-                              <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height:{{height}};">
+                              <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" mandatory="{{mandatory}}" style="height:{{height}};">
                                 {{{text}}}
                               </div>
                             </div>
@@ -641,10 +713,10 @@
                        <td valign="top" width="100%">
                           <table border="0" cellpadding="0" cellspacing="0" width="100%">
                              <tr>
-                                <td valign="top" width="488">
+                                <td valign="top" width="445">
                                    <table width="100%" border="0" cellpadding="0" cellspacing="0">
                                       <tr>
-                                         <td height="390">
+                                         <td height="355">
                                             <!-- main image container-->
                                             <table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">
                                                <tr>
@@ -656,10 +728,10 @@
                                    </table>
                                 </td>
                                 <td width="8"></td>
-                                <td valign="top" width="488">
+                                <td valign="top" width="445">
                                    <table width="100%" border="0" cellpadding="0" cellspacing="0">
                                       <tr>
-                                         <td height="390">
+                                         <td height="355">
                                             <!-- main image container-->
                                             <table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">
                                                <tr>
@@ -684,7 +756,7 @@
                                   <tr>
                                     <td valign="top" style="font-family:FreigTexProBook; line-height:20pt; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#796F6E; font-size:20px; padding:10px;">   
                                      <div class="js-text-container text-container">
-                                        <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height:{{height}};">
+                                        <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" mandatory="{{mandatory}}" style="height:{{height}};">
                                           {{{text}}}
                                         </div>
                                       </div>
@@ -699,7 +771,7 @@
                                   <tr>
                                     <td valign="top" style="font-family:FreigTexProBook; line-height:20pt; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#796F6E; font-size:20px; padding:10px;">   
                                      <div class="js-text-container text-container">
-                                        <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height:{{height}};">
+                                        <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" mandatory="{{mandatory}}" style="height:{{height}};">
                                           {{{text}}}
                                         </div>
                                       </div>
@@ -716,10 +788,10 @@
                        <td valign="top" width="100%">
                           <table border="0" cellpadding="0" cellspacing="0" width="100%">
                              <tr>
-                                <td valign="top" width="488">
+                                <td valign="top" width="445">
                                    <table width="100%" border="0" cellpadding="0" cellspacing="0">
                                       <tr>
-                                         <td height="395">
+                                         <td height="355">
                                             <!-- main image container-->
                                             <table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">
                                                <tr>
@@ -731,16 +803,16 @@
                                    </table>
                                 </td>
                                 <td width="8"></td>
-                                <td valign="top" width="488">
+                                <td valign="top" width="445">
                                    <table width="100%" border="0" cellpadding="0" cellspacing="0">
                                       <tr>
-                                         <td height="395">
+                                         <td height="355">
                                             <table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">
-                                               <tr height="355">
+                                               <tr height="300">
                                                   {{#text4}}
-                                                      <td valign="top" align="center" height="100%" width="100%" style="font-family:FreigTexProBook; color: #796F6E; text-align:left; font-size:35px;background-color:#E1DAD2;padding: 20px">
+                                                      <td valign="top" align="center" height="100%" width="100%" style="font-family:FreigTexProBook; color: #796F6E; text-align:left; font-size:35px; background-color:#E1DAD2;padding: 20px">
                                                         <div class="js-text-container text-container">
-                                                          <div class="js-text-filtered" data-id="{{id}}"  type="{{type}}"  style="height:355px;">
+                                                          <div class="js-text-filtered" data-id="{{id}}" type="{{type}}" style="height:300px;">
                                                             {{{text}}}
                                                           </div>
                                                         </div>
@@ -759,11 +831,11 @@
                     <tr>
                        {{#text3}}
                           <td valign="top"> 
-                            <table width="488" border="0" cellpadding="0" cellspacing="0"> 
+                            <table width="445" border="0" cellpadding="0" cellspacing="0"> 
                               <tr>
                                 <td valign="top" style="font-family:FreigTexProBook; line-height:20pt; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#796F6E; font-size:20px; padding:10px;">   
                                  <div class="js-text-container text-container">
-                                    <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height:{{height}};">
+                                    <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" mandatory="{{mandatory}}" style="height:{{height}};">
                                       {{{text}}}
                                     </div>
                                   </div>
@@ -784,87 +856,115 @@
 <script type="text/mustache-template" id="textlayout1" class="js-template-remove">
    {{#text4}}
     <tr>
-        <!-- left -->
-        <td width="67%" valign="top">
-            <table width="100%" border="0" cellpadding="0" cellspacing="0">
+      <td width="100%">
+        <table border="0" cellspacing="0" cellspacing="0" width="100%">
+          <tr>
+            <!-- left -->
+            <td width="648" valign="top" style="padding-right:18px;">
+                <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                    <tbody>
+                        <tr>
+                            <td>
+                                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                    <tr>
+                                        <td valign="top" width="100%">
+                                            <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                                                <tr bgcolor="#796F6E" style="color:#fff; letter-spacing: 1px; font-family: FreigTexProBook; font-size: 16px; line-height: 22px; text-align: center;">
+                                                  <td valign="middle" width="105" style="border-right:2px solid #FFFFFF;">
+                                                    <div style="padding:10px;">{{roomText}}</div>
+                                                  </td>
+                                                  <td valign="middle" width="105" style="border-right:2px solid #FFFFFF;">
+                                                    <div style="padding:10px;">{{bedroomText}}</div>
+                                                  </td>
+                                                  <td valign="middle" width="105" style="border-right:2px solid #FFFFFF;">
+                                                    <div style="padding:10px;">{{bathText}}</div>
+                                                  </td>
+                                                  <td valign="middle" width="315">
+                                                    <div style="padding:10px;">TYPE</div>
+                                                  </td>
+                                                </tr>
+                                                <tr bgcolor="#958A88" style="color:#fff; letter-spacing: 1px; font-family:FreigTexProBook; font-size:55px; line-height: 60px; text-align:center;">
+                                                  <td valign="bottom" width="105" style="border-right:2px solid #FFFFFF;">
+                                                    <div style="padding:5px 10px 25px;">{{#rooms}}{{rooms}}{{/rooms}}{{^rooms}}-{{/rooms}}</div>
+                                                  </td>
+                                                  <td valign="bottom" width="105" style="border-right:2px solid #FFFFFF;">
+                                                    <div style="padding:5px 10px 25px;">{{#bedroom}}{{bedroom}}{{/bedroom}}{{^bedroom}}-{{/bedroom}}</div>
+                                                  </td>
+                                                  <td valign="bottom" width="105" style="border-right:2px solid #FFFFFF;">
+                                                    <div style="padding:5px 10px 25px;">{{#baths}}{{baths}}{{/baths}}{{^baths}}-{{/baths}}</div>
+                                                  </td>
+                                                  <td valign="bottom" width="315">
+                                                    <div style="overflow: hidden; text-align:center; padding:10px 10px 25px; letter-spacing:0px; font-size:45px;">{{#type}}{{type}}{{/type}}{{^type}}-{{/type}}</div>
+                                                  </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </td>
+            <!-- right -->
+            <td width="260" valign="top">
+              <div style="height:340px; overflow:hidden;">
+              <table width="100%" border="0" cellpadding="0" cellspacing="0">
                 <tbody>
-                  <tr>
-                      <td>
-                        <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                          
-                          <tr>      
-                              <td valign="top" width="100%">
-                                  <table width="100%" border="0" cellpadding="0" cellspacing="0">
-                                      <tr bgcolor="#796F6E" style="letter-spacing: 1pt; border-right: 2px solid #fff; font-size: 17px; line-height: 22px;  text-align: center; color: #fff; font-family:FreigTexProBook;">
-                                          <td valign="middle" style="border-right: 1px solid #fff;  padding:10px;  text-align: center; color: #fff; font-family: FreigTexProBook;" width="25%">
-                                          <div>{{roomText}}</div></td>
-                                          <td valign="middle" style="border-left: 2px solid #fff;  border-right: 0px solid #fff; padding:10px; text-align: center; color: #fff; font-family: FreigTexProBook;" width="25%"> <div>{{bedroomText}}</div></td>
-                                          <td valign="middle" style="border-left: 2px solid #fff; padding:10px;  text-align: center; color: #fff; font-family: FreigTexProBook;" width="25%"> <div>{{bathText}}</div></td>
-                                          <td valign="middle" style="border-left: 2px solid #fff; border-right: 2px solid #fff; padding:10px; text-align: center; color: #fff; font-family: FreigTexProBook;" width="25%"><div>TYPE</div></td>
-                                      </tr>
-                                      <tr bgcolor="#958A88" style="letter-spacing: 1pt; font-size:45px; line-height: 52px; ">
-                                          <td valign="middle" style="font-size:55px; line-height: 60px; border-right: 2px solid #fff; font-family:Georgia, serif; color:#fff;padding: 16px 10px;text-align:center;"><div>{{#rooms}}{{rooms}}{{/rooms}}{{^rooms}}-{{/rooms}}</div></td>
-                                          <td valign="middle" style="font-size:55px; line-height: 60px; border-right: 0px solid #fff;font-family: Georgia, serif; color:#fff;padding: 16px 10px;text-align:center;" ><div>{{#bedroom}}{{bedroom}}{{/bedroom}}{{^bedroom}}-{{/bedroom}}</div></td>
-                                          <td valign="middle" style="font-size:55px; line-height: 60px;  border-left: 2px solid #fff; border-right: 0px solid #fff; font-family: Georgia, serif; color:#fff;padding: 16px 10px;text-align:center;"><div>{{#baths}}{{baths}}{{/baths}}{{^baths}}-{{/baths}}</div></td>
-                                          <td valign="middle" style=" border-left: 2px solid #fff; border-right: 2px solid #fff;font-family:FreigTexProBook;color:#fff;padding: 16px 10px;text-align:center;"><div>{{#type}}{{type}}{{/type}}{{^type}}-{{/type}}</div></td>
-                                      </tr>
-                                  </table>
-                              </td>
-                          </tr>
-                          
+                   <tr>
+                    
+                    <td valign="top">
+                        <!--TODO:rdumitrescu replace with js-new-edit-->
+                        <table class="js-property-details js-edit-text edit-text" type="custom" width="100%" border="0" cellpadding="0" cellspacing="0" style="color:#FFF; line-height:18px; font-size:14px; font-family:FreigTexProBook; word-wrap: break-word; text-transform:uppercase;">
+                            <tr align="left" bgcolor="#796F6E">
+                                <td height="20" width="130" align="left">
+                                  <div style="padding:12px 15px; overflow: hidden;">PRICE</div>
+                                </td>
+                                <td height="20" width="130" align="left" style="border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 18px;"><div style="padding:12px 15px; overflow: hidden;">{{#price}}{{price}}{{/price}}{{^price}}-{{/price}}</div></td>
+                            </tr>
+                            {{#chargesText}}
+                              <tr align="left" bgcolor="#958A88">
+                                  <td height="20" width="130" align="left">
+                                    <div style="padding:12px 15px; overflow: hidden;">{{chargesText}}</div>
+                                  </td>
+                                  <td height="20" width="130" align="left" style="border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 18px;"><div style="padding:12px 15px; overflow: hidden;">{{#charges}}{{charges}}{{/charges}}{{^charges}}-{{/charges}}</div></td>
+                              </tr>
+                            {{/chargesText}}
+                            <tr align="left" bgcolor="#796F6E">
+                                <td height="20" width="130" align="left">
+                                  <div style="padding:12px 15px; overflow: hidden;">TAX</div>
+                                </td>
+                                <td height="20" width="130" align="left" style="border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 18px;"><div style="padding:12px 15px; overflow: hidden;">{{#tax}}{{tax}}{{/tax}}{{^tax}}-{{/tax}}</div></td>
+                            </tr>
+                            <tr align="left" bgcolor="#958A88">
+                                <td height="20" width="130" align="left">
+                                  <div style="padding:12px 15px; overflow: hidden;">PET FRIENDLY</div>
+                                </td>
+                                <td height="20" width="130" align="left" style="border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 18px;"><div style="padding:12px 15px; overflow: hidden;">{{#pet}}{{pet}}{{/pet}}{{^pet}}-{{/pet}}</div></td>
+                            </tr>
+                            <tr align="left" bgcolor="#796F6E">
+                                <td height="20" width="130" align="left">
+                                  <div style="padding:12px 15px; overflow: hidden;">SQ. FEET</div>
+                                </td>
+                                <td height="20" width="130" align="left" style="border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 18px;"><div style="padding:12px 15px; overflow: hidden;">{{#surface}}{{surface}}{{/surface}}{{^surface}}-{{/surface}}</div></td>
+                            </tr>
+                            <tr align="left" bgcolor="#958A88">
+                                <td height="20" width="130" align="left">
+                                  <div style="padding:12px 15px;">AMENITIES</div>
+                                </td>
+                                <td height="20" width="130" align="left" style="border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 18px;word-break: break-word;text-transform: capitalize;"><div style="padding:12px 15px;">{{#amenities}}{{&amenities}}{{/amenities}}{{^amenities}}-{{/amenities}}</div></td>
+                            </tr>
                         </table>
-                      </td>
+                    
+                    </td>
                   </tr>
-                 
-                  
-              </tbody>
-            </table>
-        </td>
-        <td align="left" width="3%" valign="top"></td>
-        <!-- right -->
-        <td width="30%" valign="top">
-        <div style="min-height:400px; max-height:400px; overflow:hidden;">
-          <table width="100%" border="0" cellpadding="0" cellspacing="0">
-            <tbody>
-               <tr>
-                
-                <td valign="top">
-                    <!--TODO:rdumitrescu replace with js-new-edit-->
-                    <table class="js-property-details js-edit-text edit-text" type="custom" width="100%" border="0" cellpadding="0" cellspacing="0" style="color:#FFF; line-height:18px; font-size:15px; font-family:FreigTexProBook; word-wrap: break-word; text-transform:uppercase;">
-                        <tr align="left" bgcolor="#796F6E">
-                            <td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;"><div>PRICE</div></td>
-                            <td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 18px;"><div>{{#price}}{{price}}{{/price}}{{^price}}-{{/price}}</div></td>
-                        </tr>
-                        {{#chargesText}}
-                          <tr align="left" bgcolor="#958A88">
-                              <td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;"><div>{{chargesText}}</div></td>
-                              <td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 18px;"><div>{{#charges}}{{charges}}{{/charges}}{{^charges}}-{{/charges}}</div></td>
-                          </tr>
-                        {{/chargesText}}
-                        <tr align="left" bgcolor="#796F6E">
-                            <td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;"><div>TAX</div></td>
-                            <td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 18px;"><div>{{#tax}}{{tax}}{{/tax}}{{^tax}}-{{/tax}}</div></td>
-                        </tr>
-                        <tr align="left" bgcolor="#958A88">
-                            <td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;"><div>PET FRIENDLY</div></td>
-                            <td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 18px;"><div>{{#pet}}{{pet}}{{/pet}}{{^pet}}-{{/pet}}</div></td>
-                        </tr>
-                        <tr align="left" bgcolor="#796F6E">
-                            <td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;"><div>SQ. FEET</div></td>
-                            <td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 18px;"><div>{{#surface}}{{surface}}{{/surface}}{{^surface}}-{{/surface}}</div></td>
-                        </tr>
-                        <tr align="left" bgcolor="#958A88">
-                            <td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;"><div>AMENITIES</div></td>
-                            <td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 18px;word-break: break-word;text-transform: capitalize;"><div>{{#amenities}}{{&amenities}}{{/amenities}}{{^amenities}}-{{/amenities}}</div></td>
-                        </tr>
-                    </table>
-                
-                </td>
-              </tr>
-            </tbody>
-          </table>
-          </div>
-        </td>
+                </tbody>
+              </table>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </td>
     </tr>
     {{/text4}} 
 </script>
@@ -986,7 +1086,7 @@
                 <td align="left" valign="top" width="auto" style="padding:5px 0 0 0;">
                     <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 33px; font-family: FreigTexProBook;">{{{AgentName}}}</div>
                     {{#AgentTitle}}
-                    <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 16px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
+                    <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 16px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
                     {{/AgentTitle}}
                     <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
                     <div style="word-break: break-word; color: #e35857; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>

@@ -20,7 +20,7 @@ var templateStudio = {
                             {width: 260, height: 152, containerWidth: 275, padding: 7.5},
                             {width: 520, height: 303, containerWidth: 550, padding: 15}],
         'listingsNumber': 3, //3 is the number of listings shown by default
-        'clientsFont': [{'id': 533, 'font':'Georgia, serif'}],
+        'clientsFont': [{'id': 533, 'font':'Georgia, serif, FreigDisProMed'}],
         'placeholderText': ''
     },
 
@@ -206,5 +206,24 @@ var templateStudio = {
         var imageWidth = img.width;
 
         return imageWidth;
+    },
+
+    getSections: function(id){
+        var sections;
+        $.ajax({
+            url: "/includes/templates/themes/components/sections-" + id + ".txt?v=2.0.1",
+            dataType: "text",
+            async: false,
+            success: function (data) {
+                sections = data;
+            },
+            statusCode: {
+                404: function () {
+                    console.log('No template sections available.');
+                    sections = null;
+                }
+            }
+        });
+        return sections;
     }
 }

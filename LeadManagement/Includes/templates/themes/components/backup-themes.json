@@ -67,3 +67,21 @@
   "font": "Georgia, serif",
   "themeGroup": "Fred's Weekly Blogs"
 }, 
+
+ {
+  "id": "032",
+  "privateID": "533",
+  "img": "../includes/images/themes/032.jpg",
+  "title": "Open House - Brunch",
+  "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "font": "Georgia, serif",
+  "themeGroup": "Open House"
+}, {
+  "id": "035",
+  "privateID": "533",
+  "img": "../includes/images/themes/035.jpg",
+  "title": "Open House - General",
+  "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "font": "Georgia, serif",
+  "themeGroup": "Open House"
+},

@@ -771,23 +771,30 @@
     </script>
 
     <script type="text/mustache-template" id="bgimagetext-temp" class="js-template-section">
-        <body style="margin:0; padding:0;">
+        <html>
+            <head>
+                {{#fontStyle}}
+                    <style>
+                        {{{fontStyle}}}
+                    </style>
+                {{/fontStyle}}
+            </head> 
+            <body style="margin:0; padding:0;">
+                <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center">
+                    <tr>
+                        <td valign="top" style="text-align: center; background-color: #FFF;">
+                            <div style="color:black; position: relative;  width: 100%;">
 
-            <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center">
-                <tr>
-                    <td valign="top" style="text-align: center; background-color: #FFF;">
-                        <div style="color:black; position: relative;  width: 100%;">
+                                <img src="{{{url}}}" {{#imgHeight}}height="{{imgHeight}}"{{/imgHeight}} {{#imgWidth}}width="{{imgWidth}}"{{/imgWidth}}{{^imgWidth}}width="600"{{/imgWidth}} />
+                                  
+                                <h2 style="{{#color}}color:{{color}};{{/color}} {{#fontSize}}font-size:{{fontSize}};{{/fontSize}} {{#font}}font-family: {{{font}}};{{/font}} position: absolute; {{#top}}top: {{top}};{{/top}} {{#left}}left: {{left}};{{/left}} width: 100%;">{{{text}}}</h2>
 
-                             <img src="{{url}}" height="{{imgHeight}}" width="{{imgWidth}}"/>
-                              
-                              <h2 style="color:{{color}}; font-size:{{fontSize}}; {{#font}}font-family: {{{font}}};{{/font}} position: absolute; top: {{top}}; left: {{left}}; width: 100%;">{{text}}</h2>
-
-                        </div>
-                    </td>
-                </tr>
-            </table> 
-
-        </body>
+                            </div>
+                        </td>
+                    </tr>
+                </table> 
+            </body>
+        </html> 
     </script>
 <!-- bgimagetext end -->
 
@@ -817,7 +824,7 @@
 
                                      <img data-original = "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg" height="405" width="540"/>
                                       
-                                      <h2 data-text = "Sample Text" style="color:#000; {{#font}}font-family: {{{font}}};{{/font}} font-size:20px; position: absolute; top: 200px; left: 0; width: 100%;">Sample Text</h2>
+                                      <h2 data-text = "Sample Text" data-fontCustom="" style="color:#000; {{#font}}font-family: {{{font}}};{{/font}} font-size:20px; position: absolute; top: 200px; left: 0; width: 100%;">Sample Text</h2>
 
                                 </div>
                             </td>
@@ -829,24 +836,32 @@
     </script>
 
     <script type="text/mustache-template" id="bgtext-temp" class="js-template-section">
-        <body style="margin:0; padding:0;">
+        <html>
+            <head>
+                {{#fontStyle}}
+                    <style>
+                        {{{fontStyle}}}
+                    </style>
+                {{/fontStyle}}
+            </head> 
+            <body style="margin:0; padding:0;">
+                <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center">
+                    <tr>
+                        <td valign="top" style="text-align: center; background-color: #FFF; font-family: {{#font}}{{{font}}},{{/font}} Georgia, serif;">
+                            <div style="color:black; position: relative;  width: 100%;">
 
-            <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center">
-                <tr>
-                    <td valign="top" style="text-align: center; background-color: #FFF;">
-                        <div style="color:black; position: relative;  width: 100%;">
+                                <img src="{{{url}}}" {{#imgHeight}}height="{{imgHeight}}"{{/imgHeight}} {{#imgWidth}}width="{{imgWidth}}"{{/imgWidth}}{{^imgWidth}}width="600"{{/imgWidth}} />
+                                  
+                                <h2 style="{{#color}}color:{{color}};{{/color}} {{#fontSize}}font-size:{{fontSize}};{{/fontSize}} {{#font}}font-family: {{{font}}};{{/font}} position: absolute; {{#top}}top: {{top}};{{/top}} {{#left}}left: {{left}};{{/left}} width: 100%;">{{{text}}}</h2>
 
-                             <img src="{{url}}" height="{{imgHeight}}" width="{{imgWidth}}"/>
-                              
-                              <h2 style="color:{{color}}; font-size:{{fontSize}}; {{#font}}font-family: {{{font}}};{{/font}} position: absolute; top: {{top}}; left: {{left}}; width: 100%;">{{text}}</h2>
-
-                        </div>
-                    </td>
-                </tr>
-            </table> 
-
-        </body>
+                            </div>
+                        </td>
+                    </tr>
+                </table> 
+            </body>
+        </html>   
     </script>
+<!-- bgtext custom end-->
 
     <script type="text/mustache-template" id="video-edit" class="js-template-section">
         <div class="text-section edit__section-container">

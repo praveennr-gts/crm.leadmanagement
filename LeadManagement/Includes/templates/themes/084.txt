@@ -1,0 +1,385 @@
+﻿<html>
+  <head>
+    <meta charset="utf-8">
+    <title>084
+    </title>
+    <link rel="stylesheet" type="text/css" href="../includes/templates/themes/style.css">
+  </head>
+  <body style="padding:0; margin:0;">
+    <div class="js-main">
+      <table align="center" width="650" cellpadding="0" cellspacing="0" style="font-family: {{{font}}};background-color:#FFFFFF">
+        <tr>
+          <td valign="top" width="650">
+            <table theme="082" class="js-drop-zone" width="100%" cellpadding="0" cellspacing="0" style="font-family: {{{font}}};color:#7B716F">
+              
+              <tr>
+                <td valign="top" style="padding-bottom:30px;padding-top:30px">
+                  <table align="center" cellpadding="0" cellspacing="0" border="0" width="100">
+                    <tr>
+                      <td align="center" valign="top">
+                        <img src="https://xcelerate-us.s3.amazonaws.com/logos/custom/warburg/warburg-logo-red1.png" width="100" />
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+
+              <tr class="js-drop-item" draggable="true">
+                <td valign="top" width="650" style="background-color:#FFFFFF;">
+                  <div class="js-editable-section editable-section" type="bgtext">
+                    <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                      <tr class="js-image-section">
+                        <td style="text-align: center; background-color: #FFFFFF;">
+                        <div style="color:#000; position: relative; width: 100%;"><img data-original="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/820.jpg" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/820.jpg" width="570" height="360" />
+                          <table cellpadding="0" cellspacing="0" border="0" width="100%" height="10">
+                            <tr>
+                              <td valign="top" style="color:#FFFFFF">
+                               <h2 data-text="NEWSLETTER" style="color:#FFFFFF; font-size:30px; font-weight:normal; position: absolute; top: 120px; width: 100%; height:1px; text-align:center"><u>NEWSLETTER</u></h2>
+                              </td>
+                            </tr>
+                          </table>
+                        </div>
+                        </td>
+                      </tr>
+                    </table>
+                  </div>
+                </td>
+              </tr>
+
+              <tr class="js-drop-item" draggable="true">
+                <td valign="top" style="padding-top:35px;padding-left:40px;">
+                  <table width="570" cellpadding="0" cellspacing="0" border="0">
+                    <tr>
+                      <td width="100%" align="left" valign="top">
+                        <table cellspacing="0" cellpadding="0" width="570">
+                          <tr>
+                            <td align="left" valign="top" width="570" style="color:#7B716F;font-size:14px;line-height:18px">
+                              <div class="js-editable-section editable-section" type="text">
+                                <table width="570" cellpadding="0" cellspacing="0" border="0">
+                                  <tr>
+                                    <td width="100%" style="color:#7B716F;font-size:14px; line-height:18px">
+                                      <table width="100%" cellpadding="0" cellspacing="0" border="0" style="color:#ffffff;font-family: {{{font}}};line-height:1.5;">
+                                        <tr class="js-text-section">
+                                          <td width="570" align="left" style="color:#7B716F;font-size:15px; line-height:18px">
+                                            <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                              <tr>
+                                                <td valign="top" style="text-align:left;color:#766C6A;font-size:15px;font-family: {{{font}}};">
+                                                  <table cellpadding="0" cellspacing="0" border="0" width="570">
+                                                    <tr>
+                                                <td valign="top" style="text-align:left;color:#766C6A;font-size:15px;font-family: {{{font}}};padding-bottom:20px;">
+                                                Dear customer,
+                                                </td>
+                                              </tr>
+                                              <tr>
+                                                <td align="left" valign="top" style="color:#766C6A;font-family: {{{font}}};font-size:15px;line-height:1.2;padding-bottom:10px;">
+                                                 Pienda vitatquae et aliquatur? Ad quodit is destintem nonsequ ossime re minia nusam re quam autaecatiur, sam et ventibus ex exceperum esed est faccum res et, aliquae. Adi num experum am, ut ratem hillicae voluptatiae id ea volor atur atatur, volo dolut volore voluptas sum qui doloria coremped moluptur, intem si core, veligen diatus repeditiat occum es de sitas vellorp orrorisci cusam etur, ulluptae minveliquo tem quist, omnim faccument velecab oreptures reic tectem que offi cium sendit pero erspelenia dolore iliquae seditatqui consed quae pro excerit es intiist, conserf eribusam, teceaqui conectore, consectempor aut odi con poriossuntia ius.
+                                                </td>
+                                              </tr>
+                                                <tr>
+                                                <td align="left" valign="top" style="color:#766C6A;font-family: {{{font}}};font-size:15px;line-height:1.2;padding-bottom:10px;">
+                                                 Sed que aut utectis as simi, conecte mporero consequi quidunt orrorum ut int, volupta doluptae reptam et, sint plis et aut as magnis dolut parum nestis et aceaquia pratior ehendae am, sum inum ulpa vellautecat volorrum, quidis ilictae veliatem. Itatius et latinus, con re ma velenis verit esequam fugiame nia volo est utatur, sus velesequo tem nam sumenimperis ute et omniae cusamet re nonsequo modis explignis issit, tet essunda qui consequam doloreperiam vit ut volupta verorup taquam nos iducipsum fugitatur ad modis exero odio et acepernatur, omnihil lacilla simus.
+                                                </td>
+                                              </tr>
+                                              <tr>
+                                                <td valign="top" style="text-align:left;color:#766C6A;font-size:15px;font-family: {{{font}}};padding-bottom:10px;padding-top:30px;">
+                                               Sincerely,<br/>Camille Duvalle
+                                                </td>
+                                              </tr>
+                                            </table>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                </table>
+                              </div>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              
+              <tr>
+                <td valign="top" style="padding-top:10px;background-color:#FFFFFF">
+                  <table align="center" cellpadding="0" cellspacing="0" border="0" width="570" >
+                    <tr>
+                      <td valign="top">
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+
+              <tr class="js-drop-item" draggable="true">
+                <td valign="top" style="padding-top:30px;background-color:#FFFFFF;">
+                 <div class="js-editable-section editable-section" type="image-text">
+                  <table cellpadding="0" cellspacing="0" border="0" width="650">
+                  <tr>
+                    <td valign="top">  
+                      <table cellpadding="0" cellspacing="0" border="0" width="650">
+                        <tr class="js-image-section">
+                          <td align="center" valign="top">
+                            <table align="center" cellpadding="0" cellspacing="0" border="0" width="100%">
+                              <tr>
+                                <td align="center" valign="top">
+                                  <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/841.jpg" width="570" />
+                                </td>
+                              </tr>
+                            </table>
+                          </td>
+                        </tr>
+                        <tr class="js-text-section">
+                          <td valign="top" style="color:#766C6A;font-size:15px;font-family: {{{font}}};padding-top:10px;padding-left:40px;">
+                            <table cellpadding="0" cellspacing="0" border="0" width="570">
+                              <tr>
+                                <td valign="top" style="color:#766C6A;font-size:15px;font-family: {{{font}}};font-weight:bold;">
+                                  SUBHEADING
+                                </td>
+                              </tr>
+                              <tr>
+                                <td valign="top" style="color:#766C6A;font-size:15px;font-family: {{{font}}};padding-top:10px;">
+                                  Aximi, offi cati illant auta quis quide eosae. Aperum ulpa sequisque volupis vel magnis volupictio ommolec tatius prati blant aliquia sintibustia dit fugit, est in pa dende volupta spienda etur? As necus eument laborem que dita cor asit as expliqui ut optatio. Nequatios es doloratis nos is ea doluptiur serferi orempor erorest aciunt percipi cipsant ium as in estiae ditat.
+                                </td>
+                              </tr>
+                              <tr>
+                                <td valign="top" style="color:#766C6A;font-size:15px;font-family: {{{font}}};padding-top:10px;">
+                                 Aximi, offi cati illant auta quis quide eosae. Aperum ulpa sequisque volupis vel magnis volupictio ommolec tatius prati blant aliquia sintibustia dit fugit, est in pa dende volupta spienda etur? As necus eument laborem que dita cor asit as expliqui ut optatio. Nequatios es doloratis nos is ea doluptiur serferi orempor erorest aciunt <span style="color:#E76463"><u>percipi cipsant ium as in estiae ditat.</u></span>
+                                </td>
+                              </tr>
+                            </table>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                 </table>
+               </div>
+               </td>
+              </tr>
+
+               <tr>
+                <td valign="top" style="padding-top:20px;background-color:#FFFFFF">
+                  <table align="center" cellpadding="0" cellspacing="0" border="0" width="570" >
+                    <tr>
+                      <td valign="top">
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+
+              <tr class="js-drop-item" draggable="true">
+                <td valign="top" style="padding-top:30px;background-color:#FFFFFF;">
+                 <div class="js-editable-section editable-section" type="image-text">
+                  <table cellpadding="0" cellspacing="0" border="0" width="650">
+                  <tr>
+                    <td valign="top">  
+                      <table cellpadding="0" cellspacing="0" border="0" width="650">
+                        <tr class="js-image-section">
+                          <td align="center" valign="top">
+                            <table align="center" cellpadding="0" cellspacing="0" border="0" width="100%">
+                              <tr>
+                                <td align="center" valign="top">
+                                  <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/840.jpg" width="570" />
+                                </td>
+                              </tr>
+                            </table>
+                          </td>
+                        </tr>
+                        <tr class="js-text-section">
+                          <td valign="top" style="color:#766C6A;font-size:15px;font-family: {{{font}}};padding-top:10px;padding-left:40px;">
+                            <table cellpadding="0" cellspacing="0" border="0" width="570">
+                              <tr>
+                                <td valign="top" style="color:#766C6A;font-size:15px;font-family: {{{font}}};font-weight:bold;">
+                                  SUBHEADING
+                                </td>
+                              </tr>
+                              <tr>
+                                <td valign="top" style="color:#766C6A;font-size:15px;font-family: {{{font}}};padding-top:10px;">
+                                  Aximi, offi cati illant auta quis quide eosae. Aperum ulpa sequisque volupis vel magnis volupictio ommolec tatius prati blant aliquia sintibustia dit fugit, est in pa dende volupta spienda etur? As necus eument laborem que dita cor asit as expliqui ut optatio. Nequatios es doloratis nos is ea doluptiur serferi orempor erorest aciunt percipi cipsant ium as in estiae ditat.
+                                </td>
+                              </tr>
+                              <tr>
+                                <td valign="top" style="color:#766C6A;font-size:15px;font-family: {{{font}}};padding-top:10px;">
+                                 Aximi, offi cati illant auta quis quide eosae. Aperum ulpa sequisque volupis vel magnis volupictio ommolec tatius prati blant aliquia sintibustia dit fugit, est in pa dende volupta spienda etur? As necus eument laborem que dita cor asit as expliqui ut optatio. Nequatios es doloratis nos is ea doluptiur serferi orempor erorest aciunt <span style="color:#E76463"><u>percipi cipsant ium as in estiae ditat.</u></span>
+                                </td>
+                              </tr>
+                            </table>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                 </table>
+               </div>
+               </td>
+              </tr>
+
+               <tr>
+                <td valign="top" style="padding-top:20px;background-color:#FFFFFF">
+                  <table align="center" cellpadding="0" cellspacing="0" border="0" width="570" >
+                    <tr>
+                      <td valign="top">
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+
+              <tr class="js-drop-item" draggable="true">
+                <td valign="top" style="padding-top:30px;background-color:#FFFFFF;">
+                 <div class="js-editable-section editable-section" type="image-text">
+                  <table cellpadding="0" cellspacing="0" border="0" width="650">
+                  <tr>
+                    <td valign="top">  
+                      <table cellpadding="0" cellspacing="0" border="0" width="650">
+                        <tr class="js-image-section">
+                          <td align="center" valign="top">
+                            <table align="center" cellpadding="0" cellspacing="0" border="0" width="100%">
+                              <tr>
+                                <td align="center" valign="top">
+                                  <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/842.jpg" width="570" />
+                                </td>
+                              </tr>
+                            </table>
+                          </td>
+                        </tr>
+                        <tr class="js-text-section">
+                          <td valign="top" style="color:#766C6A;font-size:15px;font-family: {{{font}}};padding-top:10px;padding-left:40px;">
+                            <table cellpadding="0" cellspacing="0" border="0" width="570">
+                              <tr>
+                                <td valign="top" style="color:#766C6A;font-size:15px;font-family: {{{font}}};font-weight:bold;">
+                                  SUBHEADING
+                                </td>
+                              </tr>
+                              <tr>
+                                <td valign="top" style="color:#766C6A;font-size:15px;font-family: {{{font}}};padding-top:10px;">
+                                  Aximi, offi cati illant auta quis quide eosae. Aperum ulpa sequisque volupis vel magnis volupictio ommolec tatius prati blant aliquia sintibustia dit fugit, est in pa dende volupta spienda etur? As necus eument laborem que dita cor asit as expliqui ut optatio. Nequatios es doloratis nos is ea doluptiur serferi orempor erorest aciunt percipi cipsant ium as in estiae ditat.
+                                </td>
+                              </tr>
+                              <tr>
+                                <td valign="top" style="color:#766C6A;font-size:15px;font-family: {{{font}}};padding-top:10px;">
+                                 Aximi, offi cati illant auta quis quide eosae. Aperum ulpa sequisque volupis vel magnis volupictio ommolec tatius prati blant aliquia sintibustia dit fugit, est in pa dende volupta spienda etur? As necus eument laborem que dita cor asit as expliqui ut optatio. Nequatios es doloratis nos is ea doluptiur serferi orempor erorest aciunt <span style="color:#E76463"><u>percipi cipsant ium as in estiae ditat.</u></span>
+                                </td>
+                              </tr>
+                            </table>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                 </table>
+               </div>
+               </td>
+              </tr>
+              
+              <tr>
+                <td valign="top" style="padding-top:20px;background-color:#FFFFFF">
+                  <table align="center" cellpadding="0" cellspacing="0" border="0" width="570" style="border-top:1px solid #333">
+                    <tr>
+                      <td valign="top">
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+
+              <!--agent subsection-->
+              <tr class="js-drop-item" draggable="true">
+                  <td valign="top" style="padding-top:40px;padding-left:20px;background-color:#FFFFFF;">
+                      <div class="js-editable-section editable-section" type="agent">
+                          <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center">
+                            <tr>
+                                <td style="padding: 10px 0;"> 
+                                    <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                      <tr>
+                                        <td align="left" style="padding-left:20px;" width="420">
+                                          <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                            <tr>
+                                             <td width="100px" valign="top" align="center">
+                                                  {{#AgentPhoto}}
+                                                  <a href="javascript:void(0);">
+                                                      <img alt="logo" border="0" src="{{AgentPhoto}}" width="105" />
+                                                  </a>
+                                                  {{/AgentPhoto}}
+                                                  {{^AgentPhoto}}
+                                                    <div style="background-color: #D8D8D8; width:105px; height: 120px;"></div>
+                                                  {{/AgentPhoto}}
+                                              </td>
+                                              <td valign="top" style="padding-left:10px">
+                                                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                    <tr>
+                                                        <td valign="top" width="360" style="text-align:left"><span style="color:#E26C6A; font-size: 16px; font-weight:normal; line-height: 23px;font-family: {{{font}}};">{{AgentNameFirst}} {{AgentNameLast}}</span>
+                                                        </td>
+                                                    </tr>
+                                                     {{#Agentdesignation}}
+                                                    <tr>
+                                                        <td valign="top"><span style="font-family: {{{font}}}; font-size: 13px; line-height: 20px; color:#766C6A;">{{Agentdesignation}}</span>
+                                                        </td>
+                                                    </tr>
+                                                    {{/Agentdesignation}}
+                                                    {{#AgentTitle}}
+                                                    <tr>
+                                                        <td valign="top"><span style="font-family: {{{font}}}; font-size: 13px; line-height: 20px; color:#766C6A;">{{AgentTitle}}</span>
+                                                        </td>
+                                                    </tr>
+                                                    {{/AgentTitle}}
+                                                    <tr>
+                                                        <td valign="top"><span style="font-family: {{{font}}}; font-size: 13px; line-height: 20px; color:#766C6A;">{{#AgentPhoneOffice}} O: {{AgentPhoneOffice}} {{/AgentPhoneOffice}} {{#AgentPhoneMobile}} &nbsp;|&nbsp;C: {{AgentPhoneMobile}}{{/AgentPhoneMobile}}</span>
+                                                        </td>
+                                                    </tr>
+                                                    {{#AgentEmail}}
+                                                    <tr>
+                                                        <td valign="top"><span style="font-family: {{{font}}}; font-size: 13px; line-height: 20px; color:#766C6A;">
+                                                            <a href="mailto:{{AgentEmail}}" style="text-decoration:none; color: #766C6A;">{{AgentEmail}}</a></span>
+                                                        </td>
+                                                    </tr>
+                                                    {{/AgentEmail}}
+                                                </table>
+                                              </td>
+                                            </tr>
+                                          </table>
+                                        </td>
+                                        <td valign="right" style="padding-right:20px;" width="140">
+                                          <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                              <tbody>
+                                                  <tr>
+                                                      <td style="padding-left:0px;padding-top:10px" valign="middle">
+                                                          <div>
+                                                              <table border="0" cellpadding="0" cellsapcing="0" width="100%">
+                                                                  <tbody>
+                                                                      <tr>
+                                                                          <td valign="middle" width="100%">
+                                                                              <a href="javascript:void(0);" target="_blank">
+                                                                                  <img src="https://xcelerate-us.s3.amazonaws.com/logos/dark/Warburg.png" width="130" /> </a>
+                                                                          </td>
+                                                                      </tr>
+                                                                  </tbody>
+                                                              </table>
+                                                          </div>
+                                                      </td>
+                                                  </tr>
+                                              </tbody>
+                                          </table>
+                                        </td>
+                                      </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                          </table>
+                      </div>
+                  </td>
+              <tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </body>
+</html>

@@ -18,8 +18,8 @@
                               <td style="border-top:8px solid #00295C;padding-top:9px"></td>
                             </tr>
                             <tr>
-                              <td>
-                                <div style="border-top:1px solid #00295C;">&nbsp;</div>
+                              <td style="padding-bottom:10px">
+                                <div style="border-top:1px solid #00295C;"></div>
                               </td>
                             </tr>
                           </table>
@@ -29,12 +29,12 @@
                         <td>
                           <table width="100%" cellpadding="0" cellspacing="0">
                             <tr>
-                              <td valign="top" class="js-big-image js-drop-zone" align="center" bgcolor="#DDD" height="550" width="100%" style="color:#999; font-size:12px;display:block">Drop image here</td>
+                              <td valign="top" class="js-big-image js-drop-zone" align="center" bgcolor="#DDD" height="550" width="100%" style="color:#999; font-size:24px;display:block; line-height: 550px;">Drop image here</td>
                             </tr>
                           </table>
                         </td>
                       </tr>
-                      <tr height="440">
+                      <tr height="420">
                         <td valign="top">
                           <table width="100%" cellpadding="0" cellspacing="0">
                             {{{content1}}}
@@ -42,7 +42,7 @@
                         </td>
                       </tr>
                       <tr>
-                        <td>
+                        <td valign="top" style="padding-top: 20px;">
                           <table width="100%" cellpadding="0" cellspacing="0">
                             <tr>
                               <td style="border-top:1px solid #00295C;"></td>
@@ -65,13 +65,11 @@
                               <td width="55%" valign="top">
                                 <table width="100%" cellpadding="0" cellspacing="0">
                                   <tr>
-                                    <td valign="top" align="right" style="font-size:24px; font-family: GillSansLight;">
-                                      <div><a href="http://www.artisansothebysrealty.com/" style="text-decoration:none; color:#000;" target="_blank"><b>www.ArtisanSothebysRealty.com</b></a></div>
-                                      <div>
-                                        <span><img src="https://xcelerate-us.s3.amazonaws.com/assets/Artisan/fb_artisan.png" width="25"></span>
-                                        <span><img src="https://xcelerate-us.s3.amazonaws.com/assets/Artisan/print_artisan.png" width="25"></span>
-                                        <span><img src="https://xcelerate-us.s3.amazonaws.com/assets/Artisan/linked_artisan.png" width="25"></span>
-                                      </div>
+                                    <td valign="top" width="60%" align="right" style="font-size:24px; font-family: GillSansLight;">
+                                      <span><a href="http://www.artisansothebysrealty.com/" style="text-decoration:none; color:#000;" target="_blank"><b>www.ArtisanSothebysRealty.com</b></a></span><br>
+                                      <span><a href="https://www.facebook.com/ArtisanSothebysInternationalRealty"><img src="https://xcelerate-us.s3.amazonaws.com/assets/Artisan/fb_artisan.png" width="25"></a></span>
+                                      <span><a href="http://pinterest.com/artisansir/"><img src="https://xcelerate-us.s3.amazonaws.com/assets/Artisan/print_artisan.png" width="25"></a></span>
+                                      <span><a href="http://www.linkedin.com/company/artisan-sotheby's-international-realty"><img src="https://xcelerate-us.s3.amazonaws.com/assets/Artisan/linked_artisan.png" width="25"></a></span>
                                     </td>
                                   </tr>
                                 </table>
@@ -114,14 +112,14 @@
                 <td valign="top" width="60%" style="padding-right:40px">
                   <table width="100%" cellpadding="0" cellspacing="0">
                     {{#text1}}<tr>
-                      <td style="padding-top:10px;font-size:28px;color:#000;font-family:GillSansLight;text-decoration: underline;">
+                      <td style="padding-top:10px;font-size:22px;color:#000;font-family:GillSansLight;text-decoration: underline; text-transform: uppercase;">
                         <div class="js-text-container text-container">
                         <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}">{{text}}</div>
                         </div>
                       </td>
                     </tr>{{/text1}}
                     {{#text2}}<tr>
-                      <td style="padding:10px 0px;font-size:23px;color:#868883;font-family:GillSansLight;">
+                      <td style="padding:10px 0px;font-size:22px;color:#868883;font-family:GillSansLight; text-transform: uppercase;">
                         <div class="js-text-container text-container">
                         <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}">{{text}}</div>
                         </div>                        
@@ -134,16 +132,16 @@
                         </div>                        
                       </td>
                     </tr>{{/text3}}
-                    <tr>
+                    <tr >
                       <td valign="top">
                         <table width="100%" cellpadding="0" cellspacing="0">
                           <tr>
-                              <td style="padding:10px 0px;">                            
+                              <td style="padding:20px 0px;" valign="top">                            
                                   <table width="100%" cellpadding="0" cellspacing="0">
                                     {{#text4}}<tr>
                                       <td style="font-size:20px;color:#000;font-family:GillSansLight;">
                                         <div class="js-text-container text-container">
-                                          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}"><b>{{text}}</b></div>
+                                          <div class="js-text-filtered" edit-align="left"  data-id="{{id}}" type="{{type}}"><b>{{text}}</b></div>
                                           </div>
                                         </td>
                                       </tr>
@@ -184,7 +182,7 @@
                                   <td class="js-small-image" height="{{height}}" width="{{width}}" style="position:relative;top:-70px">
                                     <table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">
                                       <tr>
-                                       <td class="js-drop-zone" height="100%" width="100%" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px; ">
+                                       <td class="js-drop-zone" height="100%" width="100%" bgcolor="#DDD" align="center" style="color:#999; font-size:24px; ">
                                          Drop image here
                                         </td>
                                       </tr>  
@@ -226,7 +224,7 @@
                                   <td class="js-small-image" height="{{height}}" width="{{width}}" style="position:relative;top:-45px">
                                     <table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">
                                       <tr>
-                                        <td class="js-drop-zone" height="100%" width="100%" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px; ">
+                                        <td class="js-drop-zone" height="100%" width="100%" bgcolor="#DDD" align="center" style="color:#999; font-size:24px; ">
                                            Drop image here
                                         </td>
                                     </tr>  
@@ -249,7 +247,7 @@
           </td>
         </tr>        
         <tr>
-          <td valign="top"  style="position:relative;top:-15px">
+          <td valign="top">
               <table width="100%" cellpadding="0" cellspacing="0">
                 <tr>
                   <td width="60%" valign="top">
@@ -267,9 +265,10 @@
                     </table>
                   </td>  
                   {{#text5}}                
-                  <td width="40%" style="padding-right:43px;color:#000;font-size:21px;word-break:break-all;text-align:center;font-family:GillSansLight;">
+                  <td width="40%" style="padding-right:43px;color:#000;font-size:21px;word-break:break-all;text-align:right;font-family:GillSansLight;">
                     <div class="js-text-container text-container">
-                    <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}"><b>{{text}}</b></div>
+                      <div class="js-text-filtered" edit-align="left" mandatory="{{mandatory}}" data-id="{{id}}" type="{{type}}" style="height: 28px;"><b>{{text}}</b>
+                      </div>
                     </div>
                   </td> 
                   {{/text5}}
@@ -293,14 +292,14 @@
                 <td valign="top" width="60%" style="padding-right:40px">
                   <table width="100%" cellpadding="0" cellspacing="0">
                     {{#text1}}<tr>
-                      <td style="padding-top:10px;font-size:28px;color:#000;font-family:GillSansLight;    text-decoration: underline;">
+                      <td style="padding-top:10px;font-size:22px;color:#000;font-family:GillSansLight;text-decoration: underline; text-transform: uppercase;">
                         <div class="js-text-container text-container">
                         <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}">{{text}}</div>
                         </div>
                       </td>
                     </tr>{{/text1}}
                     {{#text2}}<tr>
-                      <td style="padding:10px 0px;font-size:23px;color:#868883;font-family:GillSansLight;">
+                      <td style="padding:10px 0px;font-size:22px;color:#868883;font-family:GillSansLight; text-transform: uppercase;">
                         <div class="js-text-container text-container">
                         <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}">{{text}}</div>
                         </div>                        
@@ -313,28 +312,28 @@
                         </div>                        
                       </td>
                     </tr>{{/text3}}
-                    <tr>
+                    <tr height="50">
                       <td valign="top">
                         <table width="100%" cellpadding="0" cellspacing="0">
                           <tr>
-                              <td width="25%" style="padding:10px 0px;">                            
+                              <td width="25%" style="padding:20px 0px;" valign="top">                            
                                   <table width="100%" cellpadding="0" cellspacing="0">
                                     {{#text4}}<tr>
                                       <td style="font-size:20px;color:#000;font-family:GillSansLight;">
                                         <div class="js-text-container text-container">
-                                          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}"><b>{{text}}</b></div>
+                                          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height: 28px;"><b>{{text}}</b></div>
                                           </div>
                                         </td>
                                       </tr>
                                       {{/text4}}
                                     </table>                              
                                 </td>
-                                <td  align="right" width="75%" style="padding:10px 0px;">                            
+                                <td  align="right" width="75%" style="padding:20px 0px;text-align: right;" valign="top">                            
                                   <table width="100%" cellpadding="0" cellspacing="0">
                                     {{#text5}}<tr>
-                                      <td style="padding:10px 0px;font-size:21px;color:#000;word-break:break-all;font-family:GillSansLight;">
+                                      <td style="font-size:20px;color:#000;word-break:break-all;font-family:GillSansLight;">
                                         <div class="js-text-container text-container">
-                                          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}"><b>{{text}}</b></div>
+                                          <div class="js-text-filtered" edit-align="left" mandatory="{{mandatory}}" data-id="{{id}}" type="{{type}}" style="height: 28px;"><b>{{text}}</b></div>
                                           </div>
                                         </td>
                                       </tr>
@@ -375,7 +374,7 @@
                                   <td class="js-small-image" height="{{height}}" width="{{width}}" style="position:relative;top:-70px">
                                     <table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">
                                       <tr>
-                                       <td class="js-drop-zone" height="100%" width="100%" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px; ">
+                                       <td class="js-drop-zone" height="100%" width="100%" bgcolor="#DDD" align="center" style="color:#999; font-size:24px; ">
                                          Drop image here
                                         </td>
                                       </tr>  
@@ -417,7 +416,7 @@
                                   <td class="js-small-image" height="{{height}}" width="{{width}}" style="position:relative;top:-45px">
                                     <table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">
                                       <tr>
-                                        <td class="js-drop-zone" height="100%" width="100%" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px; ">
+                                        <td class="js-drop-zone" height="100%" width="100%" bgcolor="#DDD" align="center" style="color:#999; font-size:24px; ">
                                            Drop image here
                                         </td>
                                     </tr>  
@@ -441,7 +440,7 @@
         </tr>
         {{#agent}}
         <tr>
-          <td valign="top" style="position:relative;top:-15px">
+          <td valign="top">
             <table width="100%" cellpadding="0" cellspacing="0">            
               <tr>
               {{#Agent1}}

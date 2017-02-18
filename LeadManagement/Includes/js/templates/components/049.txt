@@ -1,0 +1,190 @@
+{{=<% %>=}}
+  <script type="text/mustache-template" id="html-base" class="js-template-remove">
+    <table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">
+      <tr>
+        <td>
+          <table bgcolor="#FFF" class="js-main-container" width="797"  align="center" border="0" cellpadding="0" cellspacing="0">
+            <tr>
+              <td valign="top">
+                <table class="js-multiple-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFF" page-number="0" active="true" align="center" bgcolor="#FFF" width="797" height="537" border="0" cellpadding="0" cellspacing="0">
+                <tr>
+                    <td valign="top" style="padding:40px">
+                      <table width="100%" cellspacing="0" cellpadding="0">
+                        {{{content1}}}
+                        <tr>
+                          <td valign="top" style="border-top:1px solid #707070">
+                            <table width="100%" cellspacing="0" cellpadding="0">
+                              <tr>
+                                <td valign="top" align="center" style="padding-top:5px">
+                                  <img src="https://xcelerate-us.s3.amazonaws.com/logos/custom/warburg/warburg-logo-gray.png" width="80">
+                                </td>
+                              </tr>
+                            </table>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                </table>
+                <table class="js-multiple-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFFFFF;" active="false" align="center" width="797" height="537" bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0" page-number="1">
+                <tr>
+                    <td valign="top" style="padding:40px">
+                      <table width="100%" cellspacing="0" cellpadding="0">
+                        <tr>
+                          <td>
+                            <table width="100%" cellspacing="0" cellpadding="0">
+                              <tr>
+                                <td align="center" valign="top">
+                                  <img src="https://xcelerate-us.s3.amazonaws.com/logos/custom/warburg/warburg-logo-gray.png" width="150">
+                                </td>
+                              </tr>
+                            </table>
+                          </td>
+                        </tr>
+                        {{{content2}}}
+                        {{{content3}}}
+                      </table>
+                    </td>
+                  </tr>                  
+                </table>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </script>
+
+  <script type="text/mustache-template" id="imagelayout1" class="js-template-remove">
+    <tr class="js-images" height="400">
+      <td valign="top" style="padding-bottom:8px;">
+        <table width="100%" cellspacing="0" cellpadding="0">
+        <tr>
+          {{#big}}
+            <td valign="top" width="55%">
+              <table width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  {{#images}}
+                  {{#url}}
+                    <td class="js-small-image" width="{{width}}" style="padding:{{padding}}">
+                      <table width="100%"  height="{{height}}"border="0" cellpadding="0" cellspacing="0">
+                        <tr>
+                         <td class="js-drop-zone" align="center" height="100%" width="100%" bgcolor="transparent">
+                            <div class="js-dropped-image" originalImage="{{urlO}}" style="height: {{height}}px; width:{{width}}px; overflow:hidden; background-size: {{width}}px {{height}}px; background-repeat: no-repeat; background-image: url('{{url}}');"/>
+                        </td>
+                        </tr>  
+                      </table>
+                    </td>
+                    {{/url}}
+                    {{^url}}
+                    <td class="js-small-image" width="{{width}}" style="padding:{{padding}}">
+                      <table width="100%" height="{{height}}" border="0" cellpadding="0" cellspacing="0">
+                        <tr>
+                         <td class="js-drop-zone" height="100%" width="100%" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px; ">
+                           Drop image here
+                          </td>
+                        </tr>  
+                      </table>
+                    </td>
+                    {{/url}}
+                  {{/images}}
+                </tr>
+              </table>
+            </td>
+            {{/big}}
+            {{#small}}
+            <td valign="top" style="padding-left:5px">
+              <table width="100%" cellspacing="0" cellpadding="0">
+                {{#images}}
+                {{#url}}
+                  <tr>
+                      <td class="js-small-image" width="{{width}}" style="padding:{{padding}}">
+                        <table width="100%" height="{{height}}" border="0" cellpadding="0" cellspacing="0">
+                          <tr>
+                           <td class="js-drop-zone" align="center" height="100%" width="100%" bgcolor="transparent">
+                              <div class="js-dropped-image" originalImage="{{urlO}}" style="height: {{height}}px; width:{{width}}px; overflow:hidden; background-size: {{width}}px {{height}}px; background-repeat: no-repeat; background-image: url('{{url}}');"/>
+                          </td>
+                          </tr>  
+                        </table>
+                      </td>
+                  </tr>
+                  {{/url}}
+                  {{^url}}
+                  <tr>
+                      <td class="js-small-image" width="{{width}}" style="padding:{{padding}}">
+                        <table width="100%" height="{{height}}"  border="0" cellpadding="0" cellspacing="0">
+                          <tr>
+                           <td class="js-drop-zone" height="100%" width="100%" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px; ">
+                             Drop image here
+                            </td>
+                          </tr>  
+                        </table>
+                      </td>
+                  </tr>
+                  {{/url}}
+                {{/images}}
+              </table>
+            </td>
+            {{/small}}
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </script>
+
+<script type="text/mustache-template" id="textlayout1" class="js-template-remove">
+  <tr class="js-text">
+    <td>
+      <table width="100%" cellspacing="0" cellpadding="0" style="font-family:FreigTexProBook;">
+      {{#text0}}
+        <tr>
+          <td align="center" style="padding-top:10px;font-size: 35px;color:#707070">
+            <div class="js-text-container text-container">
+            <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height:48px;color:#707070">{{text}}</div>
+            </div>
+          </td>
+        </tr>
+      {{/text0}}
+      {{#text1}}
+        <tr>
+          <td align="center" style="font-size: 15px;padding-bottom:5px;color:#707070">
+            <div class="js-text-container text-container" style="border-bottom:1px solid #707070;width:250px">
+            <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height:25px;color:#707070">{{text}}</div>
+            </div>
+          </td>
+        </tr>
+      {{/text1}}
+      {{#text2}}
+        <tr>
+          <td align="center" style="padding:10px 0px;font-size: 15px;">
+            <div class="js-text-container text-container">
+            <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height:140px;color:#707070">{{text}}</div>
+            </div>
+          </td>
+        </tr>
+      {{/text2}}
+      </table>
+    </td>
+  </tr>
+</script>
+<script type="text/mustache-template" id="footerlayout1" class="js-template-remove">
+  <tr class="js-agent">
+    <td>
+      <table width="100%" cellspacing="0" cellpadding="0" style="font-family:FreigTexProBook;font-size:15px">
+        <tr>
+        {{#agent}}
+          <td align="center" style="padding-top:10px;">
+            <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 33px; font-family: FreigTexProBook;">{{{AgentName}}}</div>
+            {{#AgentTitle}}
+            <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
+            {{/AgentTitle}}
+            <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
+            <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
+          </td>
+          {{/agent}}
+        </tr>
+      </table>
+    </td>
+  </tr>
+</script>
+  <%={{ }}=%>

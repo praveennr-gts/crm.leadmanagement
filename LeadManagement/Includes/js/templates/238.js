@@ -64,7 +64,7 @@ var template = {
       'lineHeight': ''
     },{
       'id': 4,
-      'text':me.agentData.BrokerName,
+      'text':me.listingData.SeoURL,
       'type': "single-row"
     },{
       'id': 7,
@@ -110,7 +110,7 @@ var template = {
       "text1": me.textEditorCollection[0],
       "text2": me.textEditorCollection[1],
       "text3": me.textEditorCollection[2],
-      "text4": me.textEditorCollection[3],
+      "text4": me.textEditorCollection[4],
       "text7": me.textEditorCollection[5],
       "text8": me.textEditorCollection[6],
       "text9": me.textEditorCollection[7],
@@ -118,7 +118,7 @@ var template = {
       
        "agent": me.template.agentOptions(me, A1, A2, me.agentScheme[0]==1)
     };
-    me.renderSection(section,"#footerlayout1", options, "text");
+    me.renderSection(section,"#textlayout1", options, "text");
   },
   changeAgentLayout : function(layout, me, add, action) {
     var section = (add == true) ? true : me.modal.find(".js-agent:visible"), conditions; 
@@ -169,8 +169,8 @@ var template = {
     console.log(me.agentScheme);
   },
   agentOptions: function(me, A1, A2, image){
-    var imageWidth = 130,
-        imageHeight = 145;
+    var imageWidth = 111,
+        imageHeight = 140;
 
     modifier = function(a){
       return (a == false) ? false : {

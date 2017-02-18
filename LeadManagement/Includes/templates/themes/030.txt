@@ -39,7 +39,7 @@
                                                         <td style="border-collapse: collapse;">
                                                             <div style="padding: 15px; border: 1px solid rgb(205, 205, 205); text-align: left; color: #796F6E; font-family: Georgia, serif;">
                                                                 <div>
-                                                                    <div class="js-text" style="">
+                                                                    <div class="js-text">
                                                                     Hi John Doe
                                                                     <br/>
                                                                     <br/>
@@ -90,17 +90,17 @@
                                                                 </tr>
                                                                 {{#AgentTitle}}
                                                                 <tr>
-                                                                    <td valign="top" style="font-family: {{{font}}}; font-size: 13px; padding-bottom:5px; line-height: 20px; color:#766C6A;">{{AgentTitle}}
+                                                                    <td valign="top" style="font-family: {{{font}}}; font-size: 13px; line-height: 20px; color:#766C6A;">{{AgentTitle}}
                                                                     </td>
                                                                 </tr>
                                                                 {{/AgentTitle}}
                                                                 <tr>
-                                                                    <td valign="top" style="font-family: {{{font}}}; font-size: 13px; padding-bottom:5px; line-height: 20px; color:#766C6A;">{{#AgentPhonePrimary}} O: {{AgentPhonePrimary}} {{/AgentPhonePrimary}} {{#AgentPhoneOffice}} &nbsp;|&nbsp;M: {{AgentPhoneOffice}}{{/AgentPhoneOffice}}
+                                                                    <td valign="top" style="font-family: {{{font}}}; font-size: 13px; line-height: 20px; color:#766C6A;">{{#AgentPhoneOffice}} O: {{AgentPhoneOffice}} {{/AgentPhoneOffice}} {{#AgentPhoneMobile}} &nbsp;|&nbsp;M: {{AgentPhoneMobile}}{{/AgentPhoneMobile}}
                                                                     </td>
                                                                 </tr>
                                                                 {{#AgentEmail}}
                                                                 <tr>
-                                                                    <td valign="top" style="font-family: {{{font}}}; font-size: 13px; padding-bottom:5px; line-height: 20px; color:#766C6A;">
+                                                                    <td valign="top" style="font-family: {{{font}}}; font-size: 13px; line-height: 20px; color:#766C6A;">
                                                                         <a href="mailto:{{AgentEmail}}" style="text-decoration:none; color: #766C6A;">{{AgentEmail}}</a>
                                                                     </td>
                                                                 </tr>

@@ -1,0 +1,210 @@
+﻿<html>
+  <head>
+    <meta charset="utf-8">
+    <title>086
+    </title>
+    <link rel="stylesheet" type="text/css" href="../includes/templates/themes/style.css">
+  </head>
+  <body style="padding:0; margin:0;">
+    <div class="js-main">
+      <table align="center" width="650" cellpadding="0" cellspacing="0" style="font-family: {{{font}}};background-color:#FFFFFF">
+        <tr>
+          <td valign="top" width="650">
+            <table theme="085" class="js-drop-zone" width="100%" cellpadding="0" cellspacing="0" style="font-family: {{{font}}};color:#7B716F;background-color:#FFFFFF">
+              <tr>
+              <td>
+                  <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tr>
+                      <td style="padding:40px 0 70px 0; text-align:center;">
+                        <a href="javascript:void(0);" target="_blank">
+                          <img border="0" src="{{TemplateHeaderLogoDark}}" width="250" />
+                        </a>
+                      </td>
+                    </tr>
+                  </table>
+              </td>
+            </tr>
+              
+              <tr class="js-drop-item" draggable="true">
+                <td align="center" valign="middle" style="font-family:Georgia;font-weight:bold;color:#333333;padding-bottom:30px;font-size:26px;">
+                  <div class="js-editable-section editable-section" type="text">
+                    <table align="center" cellpadding="0" cellspacing="0" border="0" width="100%">
+                      <tr class="js-text-section">
+                        <td align="center" valign="middle" style="font-family:Georgia;font-weight:bold;color:#333333;font-size:26px;font-weight:bold;">
+                          <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/860_line.jpg" width="163" valign="middle" />&nbsp;An Introduction&nbsp;<img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/860_line.jpg" width="163" valign="middle" />
+                        </td>
+                      </tr>
+                    </table>
+                  </div>
+                </td>
+              </tr>
+
+              <!--agent subsection-->
+              <tr>
+                  <td valign="top" style="padding-top:60px;padding-bottom:50px;">
+                      <table align="left" cellspacing="0" cellpadding="0" border="0" width="100%">
+                          <tr>
+                              <td valign="top">
+                                <table align="left" width="100%" cellspacing="0" cellpadding="0" border="0">
+                                  <tr>
+                                    <td valign="top">
+                                      <table align="left" cellpadding="0" cellspacing="0" border="0" width="100%">
+                                        <tr class="js-drop-item" draggable="true">
+                                          <td valign="top" width="240" style="padding-left:75px;padding-top:8px;">
+                                            <div class="js-editable-section editable-section" type="agent">
+                                            <table cellpadding="0" cellspacing="0" border="0">
+                                              <tr>
+                                               <td width="150" valign="top" align="left">
+                                                    {{#AgentPhoto}}
+                                                    <a href="javascript:void(0);">
+                                                        <img alt="logo" border="0" src="{{AgentPhoto}}" width="150" height="150" />
+                                                    </a>
+                                                    {{/AgentPhoto}}
+                                                </td>
+                                              </tr>
+                                              <tr>
+                                                <td valign="top" style="padding-top:20px;">
+                                                  <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                      <tr>
+                                                          <td valign="top" width="280" style="text-align:left;"><span style="color:#333333; font-size: 16px; font-weight:bold; line-height: 23px;font-family:Georgia;">{{AgentNameFirst}} {{AgentNameLast}}</span>
+                                                          </td>
+                                                      </tr>
+                                                       {{#Agentdesignation}}
+                                                      <tr>
+                                                          <td valign="top"><span style="font-family:Arial, Helvetica, sans-serif; font-size: 13px; line-height: 20px; color:#333333;">{{Agentdesignation}}</span>
+                                                          </td>
+                                                      </tr>
+                                                      {{/Agentdesignation}}
+                                                      {{#AgentTitle}}
+                                                      <tr>
+                                                          <td valign="top"><span style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 20px; color:#333333;">{{AgentTitle}}</span>
+                                                          </td>
+                                                      </tr>
+                                                      {{/AgentTitle}}
+                                                      <tr>
+                                                          <td valign="top" style="padding-top:15px;"><span style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 20px; color:#333333;">{{#AgentPhoneOffice}} {{AgentPhoneOffice}} {{/AgentPhoneOffice}}</span>
+                                                          </td>
+                                                      </tr>
+                                                      {{#AgentEmail}}
+                                                      <tr>
+                                                          <td valign="top"><span style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 20px; color:#333333;">
+                                                              <a href="mailto:{{AgentEmail}}" style="text-decoration:none; color: #333333;">{{AgentEmail}}</a></span>
+                                                          </td>
+                                                      </tr>
+                                                      {{/AgentEmail}}
+                                                  </table>
+                                                </td>
+                                              </tr>
+                                            </table>
+                                          </div>
+                                        </td>
+                                       </tr>
+                                       <tr>
+                                        <td valign="top" align="left" style="padding-left:70px;padding-top:10px;">
+                                          <table align="left" cellpadding="0" cellspacing="0" border="0" width="110">
+                                            <tr>
+                                              <td valign="top">
+                                                <a href="https://www.facebook.com/sothebysrealty" style="text-decoration:none" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_fb_blackround.png" width="25" /></a>
+                                              </td>
+                                              <td valign="top">
+                                                <a href="https://twitter.com/sothebysrealty" style="text-decoration:none" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_twitter_blackround.png" width="25" /></a>
+                                              </td>
+                                              <td valign="top">
+                                                <a href="https://www.pinterest.com/sothebysrealty/" style="text-decoration:none" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_pinterest_blackround.jpg" width="25" /></a>
+                                              </td>
+                                              <td valign="top">
+                                               <a href="https://www.linkedin.com/start/join?session_redirect=https%3A%2F%2Fwww.linkedin.com%2Fcompany%2Fsothebys-international-realty&source=sentinel_org_block&trk=login_reg_redirect" style="text-decoration:none" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_linkedin_blackround.png" width="25" /></a>
+                                              </td>
+                                            </tr>
+                                          </table>
+                                        </td>
+                                      </tr>
+                                      </table>
+                                    </td>
+                                    <td valign="top" style="padding:0 60px 0 0">
+                                      <table border="0" cellpadding="0" cellspacing="0" width="220">
+                                          <tbody>
+                                              <tr class="js-drop-item" draggable="true">
+                                                  <td valign="top">
+                                                    <div class="js-editable-section editable-section" type="text">
+                                                      <table border="0" cellpadding="0" cellsapcing="0" width="100%">
+                                                        <tr class="js-text-section">
+                                                          <td valign="top">
+                                                            <table border="0" cellpadding="0" cellsapcing="0" width="100%">
+                                                              <tr>
+                                                                  <td valign="top" width="100%" style="font-family:Georgia;font-weight:bold;color:#333333;font-size:17px;">
+                                                                    Personalized Greeting 
+                                                                  </td>
+                                                                </tr>
+                                                                <tr>
+                                                                  <td valign="top" style="font-family: Arial, Helvetica, sans-serif;color:#333333;font-size:13px;padding-top:10px;line-height:20px;">
+                                                                    Here is an introduction to the information we will review during our meeting. This document shows how we promote your home to qualified homebuyers through an unmatched collection of marketing and advertising campaigns.
+                                                                  </td>
+                                                                </tr>
+                                                                <tr>
+                                                                  <td valign="top" style="color:#FFFFFF;padding-top:30px;">
+                                                                    <table cellpadding="0" cellspacing="0" border="0" width="160" style="background-color:#0A4C6E;">
+                                                                      <tr>
+                                                                        <td valign="middle" style="color:#FFFFFF;padding:10px;font-size:12px;padding-left:15px;font-family: Arial, Helvetica, sans-serif;">
+                                                                          <a href="#" style="text-decoration:none;color:#ffffff" target = "_blank">LEARN MORE</a>
+                                                                       </td>
+                                                                       <td valign:middle style="color:#FFFFFF;font-size:22px;padding-right:10px;">></td>
+                                                                      </tr>
+                                                                    </table>
+                                                                  </td>
+                                                              </tr>
+                                                            </table>
+                                                            </td>
+                                                        </tr>      
+                                                      </table>
+                                                    </div>
+                                                  </td>
+                                                </tr>
+                                              </tbody>
+                                            </table>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                </table>
+                              </td>
+                          </tr>
+
+                          <tr>
+                            <td valign="top" align="center">
+                              <table align="center" cellpadding="0" cellspacing="0" border="0" width="86%" style="border-top:4px solid #333333;">
+                                <tr>
+                                  <td valign="top">
+                                  </td>
+                                </tr>
+                              </table>
+                            </td>
+                          </tr>
+
+                          <tr>
+                            <td valign="top" style="padding-top:20px;padding-left:45px;padding-bottom:30px;font-family:Arial, Helvetica, sans-serif;color:#333333;font-size:15px;line-height:20px;">
+                              <table align="left" cellpadding="0" cellspacing="0" border="0" width="455">
+                                <tr class="js-drop-item" draggable="true">
+                                  <td valign="top" style="font-family:Arial, Helvetica, sans-serif;color:#333333;font-size:15px;line-height:20px;">
+                                   <div class="js-editable-section editable-section" type="text">
+                                    <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                      <tr class="js-text-section">
+                                         <td valign="top" style="font-family: Arial, Helvetica, sans-serif;color:#333333;font-size:15px;line-height:20px;">
+                                           {{BrokerName}} <br/> {{{AgentAddressHTML}}}
+                                        </td>
+                                      </tr>
+                                    </table>
+                                </div>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </body>
+</html>

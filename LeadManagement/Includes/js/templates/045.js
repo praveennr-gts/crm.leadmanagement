@@ -89,8 +89,9 @@ var template = {
       'type': "single-row"
     },{
       'id': 4,
-      'text': me.listingData.SeoURL,
-      'type': "single-row"
+      'text': 'PropertyURL',
+      'type': "single-row",
+      'mandatory': true
     }];
 
     //load each section

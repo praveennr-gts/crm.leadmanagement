@@ -294,15 +294,13 @@
 											</tr>
 											<tr><td></td></tr>
 											<tr>
-												<td align="center" valign="middle"  style="font-size:20px; font-family:MinionProRegular;border:none;color:#FFFFFF;">
+												<td align="center" valign="middle"  style="font-size:20px; font-family:MinionProRegular;border:none;color:#FFFFFF;line-height:20px">
 													{{{Address}}}<br/>
 													{{#ContactPhone}}T:{{ContactPhone}}{{/ContactPhone}}<br/>
-													{{#ContactEmail}}E:{{ContactEmail}}{{/ContactEmail}}<br/><br/>
-												</td>
+													{{#ContactEmail}}E:{{ContactEmail}}{{/ContactEmail}}</td>
 											</tr>
-											<tr><td></td></tr>
 											<tr>
-												<td align="center" valign="middle">
+												<td align="center" valign="middle" style="padding-top:50px">
 													<img height="60" src="https://xcelerate-us.s3.amazonaws.com/logos/bright/uksir.png">
 												</td>
 											</tr>

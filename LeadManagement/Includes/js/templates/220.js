@@ -188,7 +188,28 @@ var template = {
 
       me.renderSection(section, "#agentlayout2", options, "agent");
 
+      me.template.headerImageLayout("0",me.template.documentType,me);
+
       me.template.changeImageLayout("0",me.template.documentType,me);
+  },
+   headerImageLayout : function (layout, documentType, me) {
+    var section = me.modal.find(".js-headerimage:visible");
+
+    me.storeImages();
+    me.storeSectionToKeep();
+    switch (layout) { 
+        case "0":
+            //          H  , W   , h  , w 
+            var size = [350, 651, "", ""]; 
+            var images = me.renderImage(size);
+            var options = {
+            big: { 'images': [{height: size[0], width: size[1], url: images[1], urlO: me.cachedImages[0]}] 
+                      },
+              SeoURL: me.listingData.SeoURL
+            };
+           me.renderSection(section, "#headerimagelayout1", options, "headerimage");
+        break;
+    }
   },
   changeImageLayout : function (layout, documentType, me) {
     var section = me.modal.find(".js-images:visible");
@@ -203,7 +224,8 @@ var template = {
             var options = {
               small: { 'images': [{height: size[0], width: size[1], url: images[1], urlO: me.cachedImages[1],padding:'0px 2px 0px 0px'},
                                 {height: size[0], width: size[1], url: images[2], urlO: me.cachedImages[2],padding:'0px 0px 0px 2px'}] 
-                      }
+                      },
+              SeoURL: me.listingData.SeoURL
             };
 
            console.log("layout 0"+ JSON.stringify(options));
@@ -219,6 +241,7 @@ var template = {
               bottom: { 'images': [{height: size[0], width: size[1], url: images[3], urlO: me.cachedImages[3],padding:'2px 2px 0px 0px'},
                                 {height: size[0], width: size[1], url: images[4], urlO: me.cachedImages[4],padding:'2px 0px 0px 2px'}] 
                       },
+              SeoURL: me.listingData.SeoURL
             };
 
             console.log("layout 1");
@@ -276,6 +299,7 @@ var template = {
                               'AgentName': A1.AgentName,
                               'AgentTitle': A1.AgentTitle,
                               'AgentEmail': A1.AgentEmail,
+                              'AgentEmailmailto':A1.AgentEmail+'?subject=Inquiry on '+me.listingData.Address,
                               'AgentPhonePrimary': A1.AgentPhonePrimary,
                               'AgentPhoto': (me.agentScheme[1] == 0) ? me.generateImage(100, 130, A1.AgentPhoto, true) : false
                           },
@@ -283,10 +307,12 @@ var template = {
                               'AgentName': A2.AgentName,
                               'AgentTitle': A2.AgentTitle,
                               'AgentEmail': A2.AgentEmail,
+                              'AgentEmailmailto': A2.AgentEmail+'?subject=Inquiry on '+me.listingData.Address,
                               'AgentPhonePrimary': A2.AgentPhonePrimary,
                               'AgentPhoto': (me.agentScheme[1] == 0) ? me.generateImage(100, 130, A1.AgentPhoto, true) : false
                           },
                       };
+                          console.log(options);
                       me.renderSection(section, name, options, "agent");
                       break;
                   case "1":
@@ -352,8 +378,10 @@ var template = {
       modifier = function(A) {
           return (A == false) ? false : {
               'AgentName': A.AgentName,
-              'AgentTitle': A.AgentTitle,
+              'AgentTitle': A.AgentTitle.replace('HI License',''),
+              'AgentDestination': A.AgentDestination,
               'AgentEmail': A.AgentEmail,
+              'AgentEmailmailto': A.AgentEmail+'?subject=Inquiry on '+me.listingData.Address,
               'AgentPhonePrimary': A.AgentPhonePrimary,
               'AgentPhoto': image ? me.generateImage(100, 140, A.AgentPhoto, true) : false
           }
@@ -407,8 +435,7 @@ var template = {
                          '<tr>'+
                             '<td>'+
                                '<table width="100%" border="0" cellpadding="0" cellspacing="0" >'+
-                                  '<tr>'+
-                                     '<td align="center" class="js-drop-zone js-big-image" height="350" width="651" style="background:#DDD;font-size:13px;color:#ffffff;display:block">Drop image here</td>'+
+                                  '<tr class="js-headerimage">'+
                                   '</tr>'+
                                '</table>'+
                             '</td>'+

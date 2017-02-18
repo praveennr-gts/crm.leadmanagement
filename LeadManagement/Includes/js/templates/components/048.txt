@@ -1,0 +1,479 @@
+﻿{{=<% %>=}}
+<script type="text/mustache-template" id="html-base" class="js-template-remove">
+  <table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">
+      <tr>
+          <td>
+              <table bgcolor="#FFF" class="js-main-container" width="1124" border="0" cellpadding="0" cellspacing="0">
+                  <tr>
+                      <td>
+                          <table class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="0" active="true" align="center" bgcolor="#FFF" width="1121" height="1446" border="0" cellpadding="0" cellspacing="0">
+                              <tr>
+                                <td valign="top" style="padding:65px;">
+                                  <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                    <tr>
+                                      <td valign="middle" height="159" align="middle" style="padding-top:45px;">
+                                        <img height="159" src="https://xcelerate-us.s3.amazonaws.com/logos/custom/warburg/warburg-logo-gray.png"/>
+                                      </td>
+                                    </tr>
+                                    <tr>
+                                      <td align="center" valign="top" style="padding-top:70px;">
+                                        <table bgcolor="#fff" valign="top" align="center" border="0" cellpadding="0" cellspacing="0" style="background-color:#FFF;" width="100%">
+                                            <tr>
+                                              <td valign="top" class="js-drop-zone" align="center" bgcolor="#DDD" height="901" width="100%" style="color:#999; font-size:19px;display:block;">Drop image here</td>
+                                            </tr>
+                                            <tr>
+                                              <td valign="top" width="994">
+                                                {{{content1}}}
+                                              </td>
+                                            </tr>
+                                        </table>
+                                      </td>
+                                    </tr>
+                                  </table>
+                                </td>
+                              </tr>
+                          </table>
+                          <table class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="1" active="false" align="center" bgcolor="#FFF" width="1121" height="1446" border="0" cellpadding="0" cellspacing="0">
+                              <tr>
+                                  <td valign="top" style="padding:65px"> 
+                                    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                                      <tr>
+                                        <td valign="top" width="100%">
+                                          <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                            <tr>
+                                              <!-- left -->
+                                              <td align="left" width="600" valign="top">
+                                                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                  <tr>
+                                                    <td valign="top" width="100%">
+                                                      <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                        <tr>
+                                                          <td valign="top" width="100%">
+                                                            <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                              <tr>
+                                                                <td class="js-small-image" width="600" style="padding-bottom: 10px;">
+                                                                  <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="550" width="600">
+                                                                    <tr>
+                                                                      <td class="js-drop-zone" align="center" bgcolor="#DDD" height="550" width="600" style="color:#999; font-size:19px; display:block;">Drop image here</td>
+                                                                    </tr>
+                                                                  </table>
+                                                                </td>
+                                                              </tr>
+                                                            </td>
+                                                          </table>
+                                                        </tr>
+                                                        <tr>
+                                                          <td valign="top" width="100%">
+                                                            <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                              <tr>
+                                                                <td class="js-small-image" width="600" style="padding-bottom: 20px;">
+                                                                  <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="375" width="600">
+                                                                    <tr>
+                                                                      <td class="js-drop-zone" align="center" bgcolor="#DDD" height="375" width="600" style="color:#999; font-size:19px; display:block;">Drop image here</td>
+                                                                    </tr>
+                                                                  </table>
+                                                                </td>
+                                                              </tr> 
+                                                            </td>
+                                                          </table>
+                                                        </tr>
+                                                        <!--border-->
+                                                        <tr bgcolor="#796F6E">
+                                                          <td valign="top" width="100%" height="1"></td>
+                                                        </tr>
+                                                        <tr><td valign="middle" height="20"></td></tr>
+                                                      </table>
+                                                      <table border="0" cellpadding="0" cellspacing="0" width="100%" height="160">{{{content2}}}</table>
+                                                    </td>
+                                                  </tr>
+                                                  <tr>
+                                                    <td>
+                                                      <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                        {{{content4}}}
+                                                      </table>
+                                                    </td>
+                                                  </tr>
+                                                </table>
+                                              </td>
+                                              <!-- center -->
+                                              <td align="left" width="45" valign="top"></td>
+                                              <!-- right -->
+                                              <td align="left" width="349" valign="top">
+                                                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                  <tr>
+                                                    <td width="100%" valign="top">
+                                                      {{{content3}}}
+                                                    </td>
+                                                  </tr>
+                                                  <tr>
+                                                    <td valign="top">
+                                                      <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                        <tr>
+                                                          <td valign="top" align="center" width="100%" style="padding-top:40px;">
+                                                            <div style="height: 102px; width: 198px; overflow: hidden; background-size: 198px 102px; background-repeat: no-repeat; background-image: url('https://xcelerate-us.s3.amazonaws.com/logos/custom/warburg/warburg-logo-red.png');"></div>
+                                                          </td>
+                                                        </tr>
+                                                      </table>
+                                                    </td>
+                                                  </tr>
+                                                </table>
+                                              </td>
+                                            </tr>
+                                          </table>
+                                        </td>
+                                      </tr>
+
+                                      <tr>
+                                        <td width="100%" valign="top" style="font-family:FreigTexProBook; font-size:10px; color:#796F6E; padding-top:10px;">Warburg Realty Partnership LTD, as the Exclusive Agent, represents the seller of this property. All information in this document is from sources deemed reliable but is subject to errors, omissions, or changes without prior notice. No representation is made as to the accuracy of any information, including, without limitation, any description, amenities, floor plans, measurements or square footage. All information should be independently confirmed and any reliance is solely at buyer’s own risk. Real estate brokers and salespeople affiliated with Warburg Realty are independent contractors and are not employees of Warburg Realty. Equal Housing Opportunity.</td>
+                                      </tr>
+
+                                    </table>
+                                  </td>
+                              </tr>
+                          </table>
+                      </td>
+                  </tr>
+              </table>
+          </td>
+      </tr>
+  </table>
+</script>
+
+<script type="text/mustache-template" id="headerlayout1" class="js-template-remove">
+  <div style="bottom: 10%; width: 994px;">
+    <div style="padding: 0 40px 0 40px; color:#FFFFFF;">
+      {{#text1}}
+        <div class="js-text-container text-container">
+          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="width:{{width}}px; color:#796F6E; font-size:28px;padding-top:40px; font-family:FreigTexProBook;">{{text}}</div>
+        </div>      
+      {{/text1}}
+      {{#text2}}
+        <div class="js-text-container text-container">
+          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="width:{{width}}px; color:#796F6E; font-size:55px; font-family:FreigTexProBook;">{{text}}</div>
+        </div>
+      {{/text2}}
+    </div>
+  </div>
+</script>
+
+<!--<script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
+  <tr class="js-agent">
+    {{#Agent1}}
+    <td valign="top" width="100%">
+        <table border="0" cellspacing="0" cellspacing="0" width="100%">
+            <tr>
+                {{#AgentPhoto}}
+                <td align="left" valign="top" width="{{imageWidth}}" height="{{imageHeight}}" style="padding-right:10px;">
+                  <div width="{{imageWidth}}px" height="{{imageHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{imageHeight}}px; width: {{imageWidth}}px; background-size: {{imageWidth}}px {{imageHeight}}px;"></div>
+                </td>
+                {{/AgentPhoto}}
+                </tr>
+                <tr>
+                <td align="left" valign="top" width="auto" style="padding-left:6px">
+                    <div style="word-break: break-word; color:#e35857; font-size: 19pt; line-height: 17pt; font-family: FreigTexProBook;">{{{AgentName}}}</div>
+                    {{#AgentTitle}}
+                    <div style="word-break: break-word; color:#796F6E; font-size: 12pt; line-height: 17pt; font-family: FreigTexProBook, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; text-transform: uppercase;">{{{AgentTitle}}}</div>
+                    {{/AgentTitle}}
+                    <div style="word-break: break-word; color:#796F6E; font-size: 15pt; line-height: 17pt; font-family: FreigTexProBook;">{{{AgentEmail}}}</div>
+                    <div style="word-break: break-word; color: #e35857; font-size: 12pt; line-height: 17pt; font-family: FreigTexProBook, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentPhonePrimary}}}</div>
+                </td>
+            </tr>
+        </table>
+    </td>
+    {{/Agent1}} 
+  </tr>
+</script>-->
+
+<!--<script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
+  <tr class="js-agent">
+    {{#Agent1}}
+    <td valign="top" width="50%">
+        <table border="0" cellspacing="0" cellspacing="0" width="100%">
+            <tr>
+                {{#AgentPhoto}}
+                <td align="left" valign="top" width="{{imageWidth}}" height="{{imageHeight}}" style="padding-right:10px;">
+                  <div width="{{imageWidth}}px" height="{{imageHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{imageHeight}}px; width: {{imageWidth}}px; background-size: {{imageWidth}}px {{imageHeight}}px;"></div>
+                </td>
+                {{/AgentPhoto}}
+                </tr>
+                <tr>
+                <td align="left" valign="top" width="auto" style="padding-left:6px">
+                    <div style="word-break: break-word; color:#e35857; font-size: 19pt; line-height: 17pt; font-family: FreigTexProBook;">{{{AgentName}}}</div>
+                    {{#AgentTitle}}
+                    <div style="word-break: break-word; color:#796F6E; font-size: 12pt; line-height: 17pt; font-family: FreigTexProBook, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; text-transform: uppercase;">{{{AgentTitle}}}</div>
+                    {{/AgentTitle}}
+                    <div style="word-break: break-word; color:#796F6E; font-size: 15pt; line-height: 17pt; font-family: FreigTexProBook;">{{{AgentEmail}}}</div>
+                    <div style="word-break: break-word; color: #e35857; font-size: 12pt; line-height: 17pt; font-family: FreigTexProBook, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{AgentPhonePrimary}}}</div>
+                </td>
+            </tr>
+        </table>
+    </td>
+    {{/Agent1}} 
+  
+  </tr>
+</script>-->
+
+<script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
+  <tr class="js-agent">
+    {{#Agent1}}
+    <td valign="top" width="100%">
+        <table border="0" cellspacing="0" cellspacing="0" width="100%">
+            <tr>
+                {{#AgentPhoto}}
+                <td align="left" valign="top" width="{{imageWidth}}" height="{{imageHeight}}" style="padding-right:10px;">
+                  <div width="{{imageWidth}}px" height="{{imageHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{imageHeight}}px; width: {{imageWidth}}px; background-size: {{imageWidth}}px {{imageHeight}}px;"></div>
+                </td>
+                {{/AgentPhoto}}
+                <td align="left" valign="top" width="auto" style="padding-left:6px">
+                    <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 33px; font-family: FreigTexProBook;">{{{AgentName}}}</div>
+                    {{#AgentTitle}}
+                    <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
+                    {{/AgentTitle}}
+                    <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
+                    <div style="word-break: break-word; color: #e35857; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
+                </td>
+            </tr>
+        </table>
+    </td>
+    {{/Agent1}} 
+  </tr>
+</script>
+
+<script type="text/mustache-template" id="agentlayout2" class="js-template-remove">
+  <tr class="js-agent">
+    {{#Agent1}}
+    <td valign="top" width="50%">
+        <table border="0" cellspacing="0" cellspacing="0" width="100%">
+            <tr>
+                {{#AgentPhoto}}
+                <td align="left" valign="top" width="{{imageWidth}}" height="{{imageHeight}}" style="padding-right:10px;">
+                  <div width="{{imageWidth}}px" height="{{imageHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{imageHeight}}px; width: {{imageWidth}}px; background-size: {{imageWidth}}px {{imageHeight}}px;"></div>
+                </td>
+                {{/AgentPhoto}}
+                </tr>
+                <tr>
+                <td align="left" valign="top" width="auto" style="padding:0px 0 0 0;">
+                    <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 33px; font-family: FreigTexProBook;">{{{AgentName}}}</div>
+                    {{#AgentTitle}}
+                    <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
+                    {{/AgentTitle}}
+                    <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
+                    <div style="word-break: break-word; color: #e35857; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
+                </td>
+            </tr>
+        </table>
+    </td>
+    {{/Agent1}} 
+    {{#Agent2}}
+    <td valign="top" width="50%">
+        <table border="0" cellspacing="0" cellspacing="0" width="100%">
+            <tr>
+                {{#AgentPhoto}}
+                <td align="right" valign="top" width="{{imageWidth}}" height="{{imageHeight}}" style="padding-right:0px;">
+                  <div width="{{imageWidth}}px" height="{{imageHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{imageHeight}}px; width: {{imageWidth}}px; background-size: {{imageWidth}}px {{imageHeight}}px;"></div>
+                </td>
+                {{/AgentPhoto}}
+                </tr>
+                <tr>
+                <td align="right" valign="top" width="auto" style="padding:0px 0 0 0;">
+                    <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 33px; font-family: FreigTexProBook;">{{{AgentName}}}</div>
+                    {{#AgentTitle}}
+                    <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
+                    {{/AgentTitle}}
+                    <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
+                    <div style="word-break: break-word; color: #e35857; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
+                </td>
+            </tr>
+        </table>
+    </td>
+    {{/Agent2}} 
+  </tr>
+</script>
+
+<script type="text/mustache-template" id="agentlayout3" class="js-template-remove">
+  <tr class="js-agent">
+    {{#Agent1}}
+    <td valign="top" width="33%">
+        <table border="0" cellspacing="0" cellspacing="0" width="100%">
+            <tr>
+                {{#AgentPhoto}}
+                <td align="left" valign="top" width="{{imageWidth}}" height="{{imageHeight}}" style="padding-right:10px;">
+                  <div width="{{imageWidth}}px" height="{{imageHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{imageHeight}}px; width: {{imageWidth}}px; background-size: {{imageWidth}}px {{imageHeight}}px;"></div>
+                </td>
+                {{/AgentPhoto}}
+                </tr>
+                <tr>
+                <td align="left" valign="top" width="auto" style="padding:0px 0 0 0;">
+                    <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 33px; font-family: FreigTexProBook;">{{{AgentName}}}</div>
+                    {{#AgentTitle}}
+                    <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 16px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
+                    {{/AgentTitle}}
+                    <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
+                    <div style="word-break: break-word; color: #e35857; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
+                </td>
+            </tr>
+        </table>
+    </td>
+    {{/Agent1}} 
+    {{#Agent2}}
+    <td valign="top" width="33%">
+        <table border="0" cellspacing="0" cellspacing="0" width="100%">
+            <tr>
+                {{#AgentPhoto}}
+                <td align="left" valign="top" width="{{imageWidth}}" height="{{imageHeight}}" style="padding-right:10px;">
+                  <div width="{{imageWidth}}px" height="{{imageHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{imageHeight}}px; width: {{imageWidth}}px; background-size: {{imageWidth}}px {{imageHeight}}px;"></div>
+                </td>
+                {{/AgentPhoto}}
+                </tr>
+                <tr>
+                <td align="left" valign="top" width="auto" style="padding:0px 0 0 0;">
+                    <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 33px; font-family: FreigTexProBook;">{{{AgentName}}}</div>
+                    {{#AgentTitle}}
+                    <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 16px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
+                    {{/AgentTitle}}
+                    <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
+                    <div style="word-break: break-word; color: #e35857; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
+                </td>
+            </tr>
+        </table>
+    </td>
+    {{/Agent2}}
+    {{#Agent3}}
+    <td valign="top" width="33%">
+        <table border="0" cellspacing="0" cellspacing="0" width="100%">
+            <tr>
+                {{#AgentPhoto}}
+                <td align="left" valign="top" width="{{imageWidth}}" height="{{imageHeight}}" style="padding-right:10px;">
+                  <div width="{{imageWidth}}px" height="{{imageHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{imageHeight}}px; width: {{imageWidth}}px; background-size: {{imageWidth}}px {{imageHeight}}px;"></div>
+                </td>
+                {{/AgentPhoto}}
+                </tr>
+                <tr>
+                <td align="left" valign="top" width="auto" style="padding:0px 0 0 0;">
+                    <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 33px; font-family: FreigTexProBook;">{{{AgentName}}}</div>
+                    {{#AgentTitle}}
+                    <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 16px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
+                    {{/AgentTitle}}
+                    <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
+                    <div style="word-break: break-word; color: #e35857; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
+                </td>
+            </tr>
+        </table>
+    </td>
+    {{/Agent3}} 
+  </tr>
+</script>
+
+<script type="text/mustache-template" id="agent-window" class="js-template-remove">
+  <div class="js-editing-overlay editing-overlay">
+    <div class="edit-box" style="left:calc(50% - {{leftDistance}}px); width: {{windowWidth}}px;">
+      <div class="header">Edit agent</div>
+      <div>
+        <div class="editbox__header">"Showing Agent" text:</div>
+        <div class="editbox__radio">
+          <input type="radio" name="icheck" class="icheck js-hide-showingagent"/>
+          <label>Hide</label>
+          <input type="radio" name="icheck" class="icheck js-show-showingagent"/>
+          <label>Show</label>
+        </div>
+        <div class="editbox__header">Change Agent</div>
+        <div class="editbox__select js-agents-list">
+          <input type="hidden"/>
+        </div>
+      </div>
+      <div class="wrap-btn">
+        <button type="button" class="js-cancel-editing btn btn-default">Cancel</button>
+        <button type="button" class="js-done-editing btn btn-blue">Save</button>
+      </div>
+    </div>
+  </div>
+</script>
+
+<script type="text/mustache-template" id="textlayout1" class="js-template-remove">
+  <table border="0" cellpadding="0" cellspacing="0" width="100%" height="1080"> <!-- 1080px: we need to keep the logo at the same level with the text on the left -->
+    <tr>
+      <td valign="top" width="100%">
+        <table border="0" cellpadding="0" cellspacing="0" width="100%">
+          {{#text3}}
+            <tr>
+              <td valign="top" width="100%" style="font-size:16px; font-family:FreigTexProBook; color: #796F6E; text-align:left;">
+                <div class="js-text-container text-container">
+                  <div class="js-text-filtered" edit-align="center" data-id="{{id}}" type="{{type}}" words="{{words}}" wpl="{{wordsPerLine}}" style="height:480px;">{{{text}}}</div>
+                </div>
+              </td>
+            </tr>
+          {{/text3}}
+           {{#text5}}
+          <tr>
+          <td valign="top" style="padding:60px 0 0 0">
+            <table width="100%" border="0" cellpadding="0" cellspacing="0" style="color:#FFF; font-size:14px; font-family:FreigSanMedSC; word-break: break-all;">
+            <tr bgcolor="#796F6E">
+                <td height="20" width="173" align="center" style="padding:12px 15px; letter-spacing: 1pt;border-right:2px solid #FFF;">{{bedroomText}}</td>
+                <td height="20" width="173" align="center" style="padding:12px 15px; letter-spacing: 1pt;">{{bathText}}</td>
+                </tr>
+              <tr bgcolor="#958A88">
+                 <td valign="middle" width="175" style="padding:0 0 15px; 0; border-right:2px solid #FFF; font-family:FreigTexProBook; font-size: 81px;text-align:center;">{{#bedroom}}{{bedroom}}{{/bedroom}}{{^bedroom}}-{{/bedroom}}</td>
+                <td valign="middle" width="175" style="padding:0 0 15px; 0; font-family:FreigTexProBook; font-size: 81px;text-align:center;">{{#baths}}{{baths}}{{/baths}}{{^baths}}-{{/baths}}</td>
+            </tr>
+              </table>
+              </td>
+            </tr>
+             {{/text5}}
+           {{#text4}}
+            <tr>
+              <td valign="top" style="padding:10px 0 6px;">
+                <!--TODO:rdumitrescu replace with js-new-edit-->
+                <table class="js-property-details js-edit-text edit-text" type="custom" width="100%" border="0" cellpadding="0" cellspacing="0" style="color:#FFF; font-size:14px; font-family:FreigSanMedSC; word-break: break-all;">
+                
+                  <tr align="left" bgcolor="#796F6E">
+                    <td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;">PRICE</td>
+                    <td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 21px;">{{#price}}{{price}}{{/price}}{{^price}}-{{/price}}</td>
+                  </tr>
+                  
+                    <tr align="left" bgcolor="#958A88">
+                      <td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;">MAINTANENCE</td>
+                      <td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 21px;">{{#MonthlyCCMaintainence}}{{MonthlyCCMaintainence}}{{/MonthlyCCMaintainence}}{{^MonthlyCCMaintainence}}-{{/MonthlyCCMaintainence}}</td>
+                    </tr>
+
+                    <tr align="left" bgcolor="#796F6E">
+                      <td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;">R.E.TAXES</td>
+                      <td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 21px;">{{#RealEstateTaxMonthly}}{{RealEstateTaxMonthly}}{{/RealEstateTaxMonthly}}{{^RealEstateTaxMonthly}}-{{/RealEstateTaxMonthly}}</td>
+                    </tr>
+                    <tr align="left" bgcolor="#958A88">
+                      <td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;">SQ. FEET</td>
+                       <td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 21px;">{{#surface}}{{surface}}{{/surface}}{{^surface}}-{{/surface}}</td>
+                   </tr>
+                   <tr align="left" bgcolor="#796F6E">
+                   <td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;">TYPE</td>
+                   <td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 21px;" class="js-property-sqft">{{#type}}{{type}}{{/type}}{{^type}}-{{/type}}</td>
+                   </tr>
+                   <tr align="left" bgcolor="#958A88">
+                   <td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;">PETS</td>
+                   <td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 21px;">{{#pet}}{{pet}}{{/pet}}{{^pet}}-{{/pet}}</td>
+                   </tr>
+                  <tr align="left" bgcolor="#796F6E">
+                    <td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;">AMENITIES</td>
+                    <td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 21px;">{{#amenities}}{{&amenities}}{{/amenities}}{{^amenities}}-{{/amenities}}</td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          {{/text4}}
+        </table>
+      </td>
+    </tr>
+  </table>
+</script>
+
+<script type="text/mustache-template" id="textonepagelayout1" class="js-template-remove">
+  {{#text5}}
+  <tr>
+    <td valign="bottom" style="font-family:FreigTexProBook;font-size:45px;color:#796F6E">
+      <div class="js-text-container text-container">
+        <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="width:600px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{text}}</div>
+      </div>
+    </td>
+  </tr>
+  {{/text5}}
+</script>
+<%={{ }}=%>

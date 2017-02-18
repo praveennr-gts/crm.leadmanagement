@@ -1,0 +1,513 @@
+﻿<html>
+  <head>
+    <meta charset="utf-8">
+    <title>083
+    </title>
+    <link rel="stylesheet" type="text/css" href="../includes/templates/themes/style.css">
+  </head>
+  <body style="padding:0; margin:0;">
+    <div class="js-main">
+      <table align="center" width="600" cellpadding="0" cellspacing="0" style="font-family: {{{font}}};">
+        <tr>
+          <td valign="top" width="600">
+            <table theme="083" class="js-drop-zone" width="100%" cellpadding="0" cellspacing="0" style="font-family: {{{font}}};color:#7B716F">
+              <tr>
+                <td valign="top" width="600">
+              <table cellpadding="0" cellspacing="0" border="0" style="border:1px solid #333;background-color:#FFFFFF" width="100%">
+              <tr class="js-drop-item" draggable="true">
+                <td valign="top" style="padding-bottom:70px;padding-top:10px;">
+                  <table align="center" cellpadding="0" cellspacing="0" border="0" width="200">
+                    <tr>
+                      <td align="center" valign="top">
+                        <img src="https://xcelerate-us.s3.amazonaws.com/logos/custom/warburg/warburg-logo-red.png" width="100">
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+
+               <tr class="js-drop-item" draggable="true">
+                <td valign="top" style="padding-bottom:60px">
+                <div class="js-editable-section editable-section" type="image">
+                  <table align="center" border="0" width="590" cellpadding="0" cellspacing="0">
+                    <tr class="js-image-section">
+                      <td align="center" valign="top" width="590" style="padding-left:0px;">
+                          <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/830.jpg" width="630" />
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+                </td>
+               </tr>
+              
+              <tr class="js-drop-item" draggable="true">
+                <td align="center" valign="top" style="padding-bottom:20px;height:30px;">
+                  <table align="center" cellpadding="0" cellspacing="0" border="0" height="30" width="90%" style="border:1px solid #36495F;background-color:#36495F">
+                    <tr>
+                      <td align="center" valign="top" style="border:1px solid #36495F;background-color:#36495F;height:30px">  
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+
+                <tr class="js-drop-item" draggable="true">
+                <td valign="top" style="color:#36495F;font-size:22px;font-family: {{{font}}};padding-top:40px;padding-bottom:30px;">
+                  <table align="center" cellpadding="0" cellspacing="0" border="0" width="100%">
+                    <tr>
+                      <td valign="top" style="color:#36495F;font-size:22px;font-family: {{{font}}};">
+                        <div class="js-editable-section editable-section" type="text">
+                          <table align="center" border="0" width="100%" cellpadding="0" cellspacing="0">
+                            <tr class="js-text-section">
+                              <td valign="top" style="color:#36495F;font-size:22px;font-family: {{{font}}};">
+                                <table align="center" cellpadding="0" cellspacing="0" border="0" width="100%">
+                                  <tr>
+                                    <td align="center" valign="top" style="color:#36495F;font-size:22px;font-family: {{{font}}};">
+                                      <table align="center" cellpadding="0" cellsp[acing="0" border="0" width="100%">
+                                        <tr>
+                                         <td align="center" valign="top" style="color:#36495F;font-size:22px;font-family: {{{font}}};">
+                                          JBB'S INSIDE EDGE TO NYC REAL ESTATE
+                                         </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                 </tr>
+                               </table>
+                              </td>
+                            </tr>
+                          </table>
+                        </div>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+               </tr>
+               
+               <tr class="js-drop-item" draggable="true">
+                <td align="center" valign="top" style="padding-bottom:20px;height:30px;">
+                  <table align="center" cellpadding="0" cellspacing="0" border="0" height="30" width="90%" style="border:1px solid #36495F;background-color:#36495F">
+                    <tr>
+                      <td align="center" valign="top" style="border:1px solid #36495F;background-color:#36495F;height:30px">  
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+
+             <tr class="js-drop-item" draggable="true">
+                <td align="center" valign="top" style="color:#36495F;font-size:16px;font-family: {{{font}}};padding-bottom:20px;padding-top:70px;">
+                  <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                    <tr>
+                      <td align="center" valign="top">
+                        <div class="js-editable-section editable-section" type="text">
+                          <table border="0" width="100%" cellpadding="0" cellspacing="0">
+                            <tr class="js-text-section">
+                              <td align="center" valign="top">
+                                <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                  <tr>
+                                    <td align="center" valign="top">
+                                      <table align="center" cellpadding="0" cellsp[acing="0" border="0" width="100%">
+                                        <tr>
+                                         <td align="center" valign="top" style="color:#36495F;font-size:14px;font-family: {{{font}}};">
+                                          Exciting Personal statement here foretelling the content of this newsletter issue
+                                         </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                 </tr>
+                               </table>
+                              </td>
+                            </tr>
+                          </table>
+                        </div>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+            </table>
+                </td>
+               </tr>
+
+              <tr class="js-drop-item" draggable="true">
+                <td align="center" valign="top" style="color:#DE4E3A;font-size:15px;font-weight:bold;padding-top:20px;padding-bottom:20px;font-family: {{{font}}};">
+                  <table align="center" cellpadding="0" cellspacing="0" border="0" width="100%">
+                    <tr>
+                      <td align="center" valign="top" style="color:#DE4E3A;font-size:15px;font-weight:bold;font-family: {{{font}}};">
+                        <div class="js-editable-section editable-section" type="text">
+                          <table align="center" border="0" width="260" cellpadding="0" cellspacing="0">
+                            <tr class="js-text-section">
+                              <td align="center" valign="top" style="color:#DE4E3A;font-size:15px;font-weight:bold;font-family: {{{font}}};">
+                                <table align="center" cellpadding="0" cellspacing="0" border="0" width="100%">
+                                  <tr>
+                                    <td align="center" valign="top" style="color:#DE4E3A;font-size:15px;font-weight:bold;font-family: {{{font}}};">
+                                      <table align="center" cellpadding="0" cellsp[acing="0" border="0" width="100%">
+                                        <tr>
+                                         <td align="center" valign="top" style="color:#DE4E3A;font-size:14px;font-weight:bold;font-family: {{{font}}};">
+                                          Feature Heading
+                                         </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                 </tr>
+                               </table>
+                              </td>
+                            </tr>
+                          </table>
+                        </div>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+               </tr>
+
+                <tr class="js-drop-item" draggable="true">
+                <td align="center" valign="top" style="padding-bottom:20px;height:30px;padding-bottom:60px;">
+                  <table align="center" cellpadding="0" cellspacing="0" border="0" height="30" width="90%" style="border:1px solid #36495F;background-color:#36495F">
+                    <tr>
+                      <td align="center" valign="top" style="border:1px solid #36495F;background-color:#36495F;height:30px">  
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+ 
+              <tr class="js-drop-item" draggable="true">
+                <td valign="top">
+                  <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                    <tr>
+                      <td valign="top">
+                        <div class="js-editable-section editable-section" type="image-text">
+                          <table border="0" width="100%" cellpadding="0" cellspacing="0">
+                            <tr>
+                              <td align="center" valign="top">
+                                <table align="center" border="0" width="100%" cellpadding="0" cellspacing="0">
+                                  <tr class="js-image-section">
+                                    <td align="center" valign="top" style="padding-left:0px;">
+                                        <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/sampleimagep.jpg" width="300" />
+                                    </td>
+                                  </tr>
+                                </table>
+                              </td>
+                             </tr>
+                            <tr class="js-text-section">
+                              <td valign="top" style="font-size:14px;font-size:14px;font-family: {{{font}}};padding-top:20px;padding-bottom:30px;padding-left:30px;padding-right:25px;">
+                                <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                  <tr>
+                                    <td valign="top" style="font-size:14px;font-size:14px;font-family: {{{font}}};">
+                                      <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                        <tr>
+                                         <td valign="top" style="color:#36495F;font-size:14px;font-family: {{{font}}};">
+                                         Place article copy here. Be sure to make the articles short and concise as people tend not to read much more than a couple of paragraphs. Place article copy here.
+                                         </td>
+                                        </tr>
+                                        <tr>
+                                          <td align="center" valign="top" style="color:#DE4E3A;font-size:14px;font-weight:bold;font-family: {{{font}}};padding-top:10px;">
+                                            Text Link 
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                 </tr>
+                               </table>
+                              </td>
+                            </tr>
+                          </table>
+                        </div>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+               </tr>
+
+              <tr class="js-drop-item" draggable="true">
+                <td align="center" valign="top" style="padding-bottom:20px;height:30px;">
+                  <table align="center" cellpadding="0" cellspacing="0" border="0" height="30" width="90%" style="border:1px solid #36495F;background-color:#36495F">
+                    <tr>
+                      <td align="center" valign="top" style="border:1px solid #36495F;background-color:#36495F;height:30px">  
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              
+              <tr class="js-drop-item" draggable="true">
+                <td valign="top" style="padding-top:50px;">
+                  <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                    <tr>
+                      <td valign="top">
+                        <div class="js-editable-section editable-section" type="image-text">
+                          <table border="0" width="100%" cellpadding="0" cellspacing="0">
+                             <tr class="js-text-section">
+                              <td align="center" valign="top" style="color:#36495F;font-size:14px;font-family: {{{font}}};">
+                                <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                  <tr>
+                                    <td align="center" valign="top" style="color:#36495F;font-size:14px;font-family: {{{font}}};">
+                                      <table align="center"  cellpadding="0" cellsp[acing="0" border="0" width="100%">
+                                        <tr>
+                                         <td align="center" valign="top" style="color:#36495F;font-size:14px;font-family: {{{font}}};">
+                                            Feature Heading
+                                         </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                 </tr>
+                               </table>
+                              </td>
+                            </tr>
+                            <tr>
+                              <td align="center" valign="top" style="padding-top:20px;padding-bottom:60px;">
+                                <table align="center"  border="0" width="100%" cellpadding="0" cellspacing="0">
+                                  <tr class="js-image-section">
+                                    <td align="center" valign="top" style="padding-left:0px;">
+                                        <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/sampleimagep.jpg" width="250" />
+                                    </td>
+                                  </tr>
+                                </table>
+                              </td>
+                             </tr>
+                          </table>
+                        </div>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+               </tr> 
+
+              <tr class="js-drop-item" draggable="true">
+                <td align="center" valign="top" style="padding-bottom:90px;height:30px;">
+                  <table align="center" cellpadding="0" cellspacing="0" border="0" height="30" width="90%" style="border:1px solid #36495F;background-color:#36495F">
+                    <tr>
+                      <td align="center" valign="top" style="border:1px solid #36495F;background-color:#36495F;height:30px">  
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+
+             <tr class="js-drop-item" draggable="true">
+                <td align="center" valign="top" style="padding-bottom:20px;height:30px;">
+                  <table align="center" cellpadding="0" cellspacing="0" border="0" height="30" width="90%" style="border:1px solid #36495F;background-color:#36495F">
+                    <tr>
+                      <td align="center" valign="top" style="border:1px solid #36495F;background-color:#36495F;height:30px">  
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+
+              <tr class="js-drop-item" draggable="true">
+                <td valign="top" style="color:#36495F;font-size:14px;font-family: {{{font}}};padding-top:60px;padding-bottom:20px;padding-left:30px;padding-right:25px;">
+                  <table cellpadding="0" cellspacing="0" border="0" width="600">
+                    <tr>
+                      <td valign="top" style="color:#36495F;font-size:14px;font-family: {{{font}}};">
+                        <div class="js-editable-section editable-section" type="text">
+                          <table border="0" width="100%" cellpadding="0" cellspacing="0">
+                            <tr class="js-text-section">
+                              <td valign="top" style="color:#36495F;font-size:14px;font-family: {{{font}}};">
+                                <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                  <tr>
+                                    <td valign="top" style="color:#36495F;font-size:14px;font-family: {{{font}}};">
+                                      <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                        <tr>
+                                         <td valign="top" style="color:#36495F;font-size:14px;font-family: {{{font}}};">
+                                          Your copy should address 3 key questions: Who am I writing for? (Audience) Why should they care? (Benefit) What do I want them to do here? (Call-to-Action).
+                                         </td>
+                                        </tr>
+                                        <tr>
+                                         <td valign="top" style="color:#36495F;font-size:14px;font-family: {{{font}}};">
+                                          Create a great offer by adding words like "free" "personalized" "complimentary" or "customized." A sense of urgency often helps readers take an action, so think about inserting phrases like "for a limited time only" or "only 7 remaining!" 
+                                         </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                 </tr>
+                               </table>
+                              </td>
+                            </tr>
+                          </table>
+                        </div>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+               </tr>
+               
+              <tr class="js-drop-item" draggable="true">
+                <td align="center" valign="top" style="padding-bottom:20px;height:30px;">
+                  <table align="center" cellpadding="0" cellspacing="0" border="0" height="30" width="90%" style="border:1px solid #36495F;background-color:#36495F">
+                    <tr>
+                      <td align="center" valign="top" style="border:1px solid #36495F;background-color:#36495F;height:30px">  
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+
+              <tr>
+                <td colspan="2" valign="top">
+                  <table cellpadding="0" cellspacing="0" width="300" border="0">
+                    <tr>
+                      <td valign="top">
+                        <table border="0" cellpadding="0" cellspacing="0" width="300">
+                          <tr class="js-drop-item" draggable="true">
+                            <td valign="top" width="300" style="padding-top:58px;">
+                              <table cellpadding="0" cellspacing="0" width="300" border="0">
+                                <tr>
+                                  <td valign="top" style="padding-right:40px;padding-left:40px;">
+                                    <div class="js-editable-section editable-section" type="image-text">
+                                      <table border="0" width="260" cellpadding="0" cellspacing="0">
+                                        <tr class="js-image-section">
+                                          <td valign="top" width="35%" style="padding-left:0px;">
+                                              <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/sampleimagep.jpg" width="260" />
+                                          </td>
+                                        </tr>
+                                        <tr class="js-text-section">
+                                          <td valign="top" style="color:#36495F;font-size:14px;font-family: {{{font}}};padding-top:40px;">
+                                            <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                              <tr>
+                                                <td valign="top" style="color:#36495F;font-size:14px;font-family: {{{font}}};">
+                                                  Consider highlighting products or services, sales or promotions, personal bios, and more. Use images that complement your message, and link your images to supporting resources.
+                                                </td>
+                                              </tr>
+                                            </table>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </div>
+                                  </td>
+                                </tr>
+                              </table>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                      <td valign="top">
+                        <table border="0" cellpadding="0" cellspacing="0" width="300">
+                          <tr class="js-drop-item" draggable="true">
+                            <td valign="top" width="300" style="padding-top:58px;">
+                              <table cellpadding="0" cellspacing="0" width="300" border="0">
+                                <tr>
+                                  <td valign="top" style="padding-right:40px;">
+                                    <div class="js-editable-section editable-section" type="image-text">
+                                      <table border="0" width="260" cellpadding="0" cellspacing="0">
+                                        <tr class="js-image-section">
+                                          <td valign="top" width="35%" style="padding-left:0px;">
+                                              <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/sampleimagep.jpg" width="260" />
+                                          </td>
+                                        </tr>
+                                        <tr class="js-text-section">
+                                          <td valign="top" style="color:#36495F;font-size:14px;font-family: {{{font}}};">
+                                            <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                              <tr>
+                                                <td valign="top" style="color:#36495F;font-size:14px;font-family: {{{font}}};padding-top:40px;">
+                                                  Consider highlighting products or services, sales or promotions, personal bios, and more. Use images that complement your message, and link your images to supporting resources.
+                                                </td>
+                                              </tr>
+                                            </table>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </div>
+                                  </td>
+                                </tr>
+                              </table>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+
+              <!--agent subsection-->
+              <tr class="js-drop-item" draggable="true">
+                  <td valign="top" style="padding-top:70px">
+                       <div class="js-editable-section editable-section" type="agent">
+                <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center">
+                    <tr>
+                        <td style="padding: 10px 0;">
+                                    <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                      <tr>
+                                        <td align="left" style="padding-left:20px;" width="420">
+                                          <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                            <tr>
+                                             <td width="100px" valign="top" align="center">
+                                                  {{#AgentPhoto}}
+                                                  <a href="javascript:void(0);">
+                                                      <img alt="logo" border="0" src="{{AgentPhoto}}" width="105" />
+                                                  </a>
+                                                  {{/AgentPhoto}}
+                                              </td>
+                                              <td valign="top" style="padding-left:10px">
+                                                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                    <tr>
+                                                        <td valign="top" width="360" style="text-align:left"><span style="color:#E26C6A; font-size: 16px; font-weight:normal; line-height: 23px;font-family: {{{font}}};">{{AgentNameFirst}} {{AgentNameLast}}</span>
+                                                        </td>
+                                                    </tr>
+                                                     {{#Agentdesignation}}
+                                                    <tr>
+                                                        <td valign="top"><span style="font-family: {{{font}}}; font-size: 13px; line-height: 20px; color:#766C6A;">{{Agentdesignation}}</span>
+                                                        </td>
+                                                    </tr>
+                                                    {{/Agentdesignation}}
+                                                    {{#AgentTitle}}
+                                                    <tr>
+                                                        <td valign="top"><span style="font-family: {{{font}}}; font-size: 13px; line-height: 20px; color:#766C6A;">{{AgentTitle}}</span>
+                                                        </td>
+                                                    </tr>
+                                                    {{/AgentTitle}}
+                                                    <tr>
+                                                        <td valign="top"><span style="font-family: {{{font}}}; font-size: 13px; line-height: 20px; color:#766C6A;">{{#AgentPhoneOffice}} O: {{AgentPhoneOffice}} {{/AgentPhoneOffice}} {{#AgentPhoneMobile}} &nbsp;|&nbsp;C: {{AgentPhoneMobile}}{{/AgentPhoneMobile}}</span>
+                                                        </td>
+                                                    </tr>
+                                                    {{#AgentEmail}}
+                                                    <tr>
+                                                        <td valign="top"><span style="font-family: {{{font}}}; font-size: 13px; line-height: 20px; color:#766C6A;">
+                                                            <a href="mailto:{{AgentEmail}}" style="text-decoration:none; color: #766C6A;">{{AgentEmail}}</a></span>
+                                                        </td>
+                                                    </tr>
+                                                    {{/AgentEmail}}
+                                                </table>
+                                              </td>
+                                            </tr>
+                                          </table>
+                                        </td>
+                                        <td valign="right" style="padding-right:20px;" width="140">
+                                          <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                              <tbody>
+                                                  <tr>
+                                                      <td style="padding-left:0px;padding-top:10px" valign="middle">
+                                                          <div>
+                                                              <table border="0" cellpadding="0" cellsapcing="0" width="100%">
+                                                                  <tbody>
+                                                                      <tr>
+                                                                          <td valign="middle" width="100%">
+                                                                              <a href="javascript:void(0);" target="_blank">
+                                                                                  <img src="https://xcelerate-us.s3.amazonaws.com/logos/dark/Warburg.png" width="130" /> </a>
+                                                                          </td>
+                                                                      </tr>
+                                                                  </tbody>
+                                                              </table>
+                                                          </div>
+                                                      </td>
+                                                  </tr>
+                                              </tbody>
+                                          </table>
+                                        </td>
+                                      </tr>
+                                    </table>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+                  </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </body>
+</html>

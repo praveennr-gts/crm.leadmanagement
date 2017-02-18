@@ -19,9 +19,6 @@
                                       <td align="center" valign="top" style="padding-top:95px;">
                                         <table bgcolor="#fff" valign="top" align="center" border="0" cellpadding="0" cellspacing="0" style="position:relative; background-color:#FFF;" width="100%">
                                             <tr>
-                                              <td valign="top" class="js-drop-zone" align="center" bgcolor="#DDD" height="1015" width="100%" style="color:#999; font-size:19px;display:block;">Drop image here</td>
-                                            </tr>
-                                            <tr>
                                               <td valign="top" width="994">
                                                 {{{content1}}}
                                               </td>
@@ -140,20 +137,112 @@
 </script>
 
 <script type="text/mustache-template" id="headerlayout1" class="js-template-remove">
-  <div style="background: rgba(0, 0, 0, 0.5); position: absolute; bottom: 10%; width: 994px;">
-    <div style="padding: 40px; color:#FFFFFF;">
-      {{#text1}}
-        <div class="js-text-container text-container">
-          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#FFFFFF; font-size:28px; font-family:FreigTexProBook; line-height:20pt;">{{text}}</div>
-        </div>      
-      {{/text1}}
-      {{#text2}}
-        <div class="js-text-container text-container">
-          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#FFFFFF; font-size:55px; font-family:FreigTexProBook; line-height: 55pt;">{{text}}</div>
+<tr class="js-header">
+  <td valign="top">
+   <table bgcolor="#fff" valign="top" align="center" border="0" cellpadding="0" cellspacing="0" style="position:relative; background-color:#FFF;" width="100%">
+      <tr>
+        <td valign="top" class="js-drop-zone" align="center" bgcolor="#DDD" height="1015" width="100%" style="color:#999; font-size:19px;display:block;">Drop image here</td>
+      </tr>
+      <tr>
+      <td>
+        <div style="background: rgba(0, 0, 0, 0.5); position: absolute; bottom: 10%; width: 994px;">
+          <div style="padding: 40px; color:#FFFFFF;">
+            {{#text1}}
+              <div class="js-text-container text-container">
+                <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#FFFFFF; font-size:28px; font-family:FreigTexProBook; line-height:20pt;">{{text}}</div>
+              </div>      
+            {{/text1}}
+            {{#text2}}
+              <div class="js-text-container text-container">
+                <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#FFFFFF; font-size:55px; font-family:FreigTexProBook; line-height: 55pt;">{{text}}</div>
+              </div>
+            {{/text2}}
+          </div>
         </div>
-      {{/text2}}
-    </div>
-  </div>
+      </td>
+    </tr>
+   </table>
+  </td>
+</tr>
+</script>
+<script type="text/mustache-template" id="headerlayout2" class="js-template-remove">
+<tr class="js-header">
+  <td valign="top">
+    <table bgcolor="#fff" valign="top" align="center" border="0" cellpadding="0" cellspacing="0" style="background-color:#FFF;" width="100%"> 
+      <tr>
+      <td valign="top">
+      <table cellpadding="0" cellspacing="0" width="100%"> 
+         {{#bottom}}
+            <tr>
+              <td valign="top">
+                <table width="100%" cellpadding="0" cellspacing="0">
+               {{#images}}
+                <tr>
+                  <td>
+                    <table width="100%" cellpadding="0" cellspacing="0">
+                    {{#url}}
+                      <tr>
+                        <td class="js-drop-zone" height="{{height}}" width="{{width}}">
+                          <table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">
+                            <tr>
+                            <td class="js-drop-zone js-big-image" height="{{height}}" width="{{container}}" bgcolor="transparent" align="center" style="color:#FFFFFF; font-size:19px;">
+                            <img class="js-dropped-image" height="{{height}}" width="{{width}}" originalImage="{{urlO}}" src="{{url}}"/>
+                            </tr>  
+                          </table>
+                        </td>
+                      </tr>
+                      {{/url}}
+                      {{^url}}
+                        <tr>
+                          <td class="js-drop-zone" originalImage="{{urlO}}" height="{{height}}" width="{{width}}">
+                          <table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">
+                            <tr>
+                             <td class="js-small-image" originalImage="{{urlO}}" height="100%" width="100%" bgcolor="#DDD" align="center" style="color:#999; font-size:12px; ">
+                               Drop image here
+                              </td>
+                            </tr>  
+                          </table>
+                        </td>
+                        </tr>
+                      {{/url}}
+                    </table>
+                  </td>
+                </tr>
+                  {{/images}}
+                </table>
+              </td>
+            </tr>
+          {{/bottom}}
+        </table>
+        </td>
+      </tr> 
+      <tr>
+      <td valign="top">
+      <table cellpadding="0" cellspacing="0" border="0" width="100%">
+      <tr style="position:absolute;">
+      <td valign="top">
+         <div style="width: 994px;">
+          <div style="padding: 30px 40px 0 40px; color:#FFFFFF;">
+            {{#text1}}
+              <div class="js-text-container text-container">
+                <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="width:{{width}}px; color:#796F6E; font-size:28px; font-family:FreigTexProBook;">{{text}}</div>
+              </div>      
+            {{/text1}}
+            {{#text2}}
+              <div class="js-text-container text-container">
+                <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="width:{{width}}px; color:#796F6E; font-size:55px; font-family:FreigTexProBook;">{{text}}</div>
+              </div>
+            {{/text2}}
+          </div>
+        </div>
+        </td>
+        </tr>
+        </table>
+      </td>
+    </tr>
+   </table>
+  </td>
+</tr>
 </script>
 
 <script type="text/mustache-template" id="agentlayout1" class="js-template-remove">

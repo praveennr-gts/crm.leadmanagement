@@ -1376,7 +1376,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
                 }
             });
 
-            me.modal.find(".js-text-filtered[data-id='"+id+"']").html(html);
+            me.modal.find(".js-text-filtered[data-id='"+id+"']").attr("mandatory", false).html(html);
             removeOverlay();
         });
     };
@@ -2090,6 +2090,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
         var me = this;
         if (el == true) {
             if (me.contentBuildLast!='' && me.template.config[type]==me.contentBuildLast){
+                if (me.contentBuiltSections[me.template.config[type]] == undefined) me.contentBuiltSections[me.template.config[type]] = '';
                 me.contentBuiltSections[me.template.config[type]] += Mustache.render($('#'+type+'layout1').html(), options);
             } else {
                 me.contentBuiltSections[me.template.config[type]] = Mustache.render($('#'+type+'layout1').html(), options);

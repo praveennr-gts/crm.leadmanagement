@@ -86,6 +86,7 @@ var template = {
    // var sectionTwo = (add == true) ? true : me.modal.find(".js-two:visible");
     var p = me.currentTemplateParams, 
     A = (p.Agent1 != false) ? p.Agent1 : p.DefaultAgent;
+    console.log(p.DefaultAgent);
   switch (layout) {
     case "0":
      console.log("layout>>"+layout);
@@ -110,7 +111,7 @@ var template = {
             'AdvertiserName':p.Listing.AdvertiserName,
             'Address':p.DefaultAgent.AgentAddressHTML.replace(/,/g, ''),
             'ContactPhone':p.DefaultAgent.AgentPhonePrimary,
-            'ContactEmail':p.DefaultAgent.AgentPhonePrimary
+            'ContactEmail':p.DefaultAgent.AgentEmail
         };
         me.renderSection(sectionOne, "#textpageonetwolayout1", options, "textpageoneone");          
     break; 

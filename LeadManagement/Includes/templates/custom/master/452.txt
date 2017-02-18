@@ -229,7 +229,7 @@
          <li class="dark-nav">
              <span class="glow"></span>
              <a class="accordion-toggle collapsed" data-toggle="collapse" href="#companyinfo">
-                 <i class="icon-file-alt icon-2x"></i>
+                 <i class="icon-info-sign icon-2x"></i>
                  <span>Company Info<i class="icon-caret-down"></i></span>
              </a>
              <ul id="companyinfo" class="collapse">

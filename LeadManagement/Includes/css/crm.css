@@ -7197,7 +7197,7 @@ div[data-toggle=crm-buttons] .btn input[type=radio] {
   box-shadow: 0px 0px 7px #4297c2;
 }
 /* line 2810, ../sass/crm.scss */
-.step-two__center .is-truncated {
+.step-two__center .is-truncated, .step-two__center [mandatory="true"] {
   background-color: #ff7f50;
 }
 /* line 2813, ../sass/crm.scss */
@@ -9311,4 +9311,9 @@ form.fill-up .cke_toolbar * {
 /* line 4520, ../sass/crm.scss */
 #content-listingsupport .wrapper-multiselect-detail .advertising input {
   padding: 5px;
+}
+
+/* line 4525, ../sass/crm.scss */
+.unsubscribed {
+  float: left;
 }

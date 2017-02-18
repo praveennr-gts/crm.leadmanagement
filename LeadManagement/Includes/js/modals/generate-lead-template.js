@@ -273,6 +273,12 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 };
             };
         });
+
+        api.getAgentContactInfo({}, function (response) {
+            if (response.Status) {
+                api.setViewCache('agentData', response.Data.agentContactInfo);
+            }
+        });
     };
 
     // 2nd Step
@@ -289,18 +295,6 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             api.setViewCache("iframe", el.contents());
         };
 
-        var iframeCallback = function(){
-            var iframe = api.getViewCache("iframe");
-            //bind events
-            me.bindEditableEvents(api.getViewCache("iframe").find(".js-editable-section"), iframe);
-            //get common sections
-            var content = me.getSectionTemplates('common');
-            if (content != null) html += content;
-            //append common sections
-            modal.find(".js-modal-content").append(html);
-            me.bindSectionEvents();
-        };
-
         switch(type){
             case 1:
                 //quick message
@@ -312,7 +306,9 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                         var renderedMessage = Mustache.render(api.getViewCache("currentMessage").description, api.getViewCache("leadContext"));
                         var html = me.getQuickMessageHtml("000", renderedMessage);
                         insertIframeHtml(modal.find(".js-messages-edit iframe"), html);
-                        iframeCallback();
+                        me.loadSections(false);
+                        me.bindEditableEvents(api.getViewCache("iframe").find(".js-editable-section"), iframe);
+                        me.bindSectionEvents();
                     }
                 }
             break;
@@ -339,25 +335,17 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             case 3:
             //choose theme
                 me.themeId = id;
-                html = me.getTemplate(id);
-
+                //html = me.getTemplate(id);
                 //we have two fonts: one from theme and one from the client - the one from the client has the priority
                  me.font = (me.themeId == "000") ?
                     templateStudio.getThemeFont([getObjectById(me.clientsFont, api.getViewCache("IdWebsite")).font], me.font) :
                     templateStudio.getThemeFont([getObjectById(me.themes, id).font, getObjectById(me.clientsFont, api.getViewCache("IdWebsite")).font], me.font);
 
-                insertIframeHtml(modal.find(".js-themes-edit iframe"), html);
-                //get section templates from the components folder
-                var sectionTypes = ['common', id], i, html = '';
-                for (i=0; i<sectionTypes.length; i++){
-                    var content = me.getSectionTemplates(sectionTypes[i]);
-                    if (content != null) html += content;
-                };
-                modal.find(".js-modal-content").append(html);
-                //remove templates that have overrides
-                modal.find(".js-template-section[override='true']").each(function(){
-                    modal.find('[id="'+this.id+'"]:not([override])').remove(); 
-                });
+                var iframe = modal.find('.js-themes-edit iframe').contents();
+                api.setViewCache("iframe", iframe);
+
+                //modal.find(".js-themes-edit iframe");
+                me.loadSections(false);
                 var iframe = api.getViewCache("iframe");
                 //bind events
                 me.bindEditableEvents(api.getViewCache("iframe").find(".js-editable-section"), iframe);
@@ -374,7 +362,6 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             //step 1 actions
             me.chooseTheme();
         });
-        //modal.find(".js-modal-title").text(me.settings.name);
     };
 
     generateTemplate.insertIframeContent = function(targetIframe, html){
@@ -482,7 +469,10 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 html = (movedEl !== undefined) ? movedEl : html;
                 break;
             case "agent-new":
-                html = me.agentDataGeneration(api.getViewCache("agents")[0], '#agent-new');
+                var agent = api.getViewCache("agents")[0];
+                var agentDefaultSection = Mustache.render($("#agent-default-section").html(), agent);
+                    $.extend(agent, {'agentDefaultSection': agentDefaultSection});
+                html = me.agentDataGeneration(agent, '#agent-new');
                 break;
             case "media-new":
                 html = Mustache.render($(template).html(), {
@@ -787,11 +777,11 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         var me = this,
             el = mainEl.find('td'),
             modal = api.getViewCache("generateTemplate"),
-            originalHtml = el.html(),
+            originalHtml = mainEl.html(),
             template = "#text-edit";
 
         modal.find(".js-edit-placeholder").append(Mustache.render($(template).html(), {
-            'html' : originalHtml
+            'html' : el.html()
         }));
 
         //preview text inside iframe
@@ -865,28 +855,40 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         me.cancelSaveEvents('listing', iframe.find(".js-editable-section.active"), null, add);
     };
 
-    generateTemplate.editAgent = function(mainEl, add){
-    //add/edit listing section
+    generateTemplate.editAgent = function (mainEl, add) {
+        //add/edit listing section
         var me = this,
             modal = api.getViewCache("generateTemplate"),
-            iframe = api.getViewCache("iframe");
+            iframe = modal.find(".js-edit-zone").contents();
 
-        var template = "#agent-edit";
-        modal.find(".js-edit-placeholder").append(Mustache.render($(template).html()));
+        me.editAgentCommon('#agent-default-section', false);
+        me.cancelSaveEvents('agent', iframe.find(".js-editable-section.active"), null, add);
+    };
+
+    generateTemplate.editAgentCommon = function(id, text){
+        var me = this,
+            modal = api.getViewCache("generateTemplate"),
+            iframe = modal.find(".js-edit-zone").contents();
+
+        modal.find(".js-edit-placeholder").append(Mustache.render($("#agent-edit").html()));
         modal.find(".js-agents-list > input").select2({ 
             "data": api.getViewCache("agents-data"), 
             "placeholder": me.placeholderText 
         }).on('change', function(){
-            var id = this.value, i,
+            var agentId = this.value, i,
                 agents = api.getViewCache("agents");
             var obj = agents.filter(function (obj) {
-                return obj.IdAgent == id;
+                return obj.IdAgent == agentId;
             });
-            var a = obj[0]; //selected agent
-            me.placeholderText = a.AgentNameFirst + ' ' + a.AgentNameLast;
-            iframe.find('.js-editable-section.active > table').replaceWith(me.agentDataGeneration(a, '#agent-new-section'));
+            var selectedAgent = obj[0];                              
+            me.placeholderText = selectedAgent.AgentNameFirst + ' ' + selectedAgent.AgentNameLast;
+            var agentDefaultSection = Mustache.render($("#agent-default-section").html(), selectedAgent);
+            $.extend(selectedAgent, {
+                'agentDefaultSection': agentDefaultSection
+            });
+            iframe.find('.js-editable-section.active > table').replaceWith(me.agentDataGeneration(selectedAgent, id));
+            if (text) mainEl.find('.js-text').parent().html(mainEl.find('.js-text')); //restore the text section
         });
-        me.cancelSaveEvents('agent', iframe.find(".js-editable-section.active"), null, add);
     };
 
     generateTemplate.agentDataGeneration = function(obj, template){
@@ -1428,10 +1430,48 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         return html;
     };
 
-    generateTemplate.getTemplate = function (id) {
-        var me = this, x = {}, template, html = '';
+    generateTemplate.loadSections = function(edit){ //load sections to the dom 
+        var me = this, modal = api.getViewCache("generateTemplate"),
+            sectionTypes = ['common', me.themeId, 'website-' + me.IdWebsite],
+            i, sectionsHtmlString = '';
 
-        var additionalParameters = function(){
+        //we load common sections, then template overrides, then website overrides 
+        for (i = 0; i < sectionTypes.length; i++) {
+            var htmlString = templateStudio.getSections(sectionTypes[i]);
+            if (htmlString != null) {
+                sectionsHtmlString += htmlString; 
+            };
+            if (sectionTypes.length-1 == i){
+                modal.find(".js-modal-content").append(Mustache.render(sectionsHtmlString));
+                //remove unused templates with available overrides
+                modal.find(".js-template-section[override='true']").each(function () {
+                    var priority = undefined;
+                    //priority is undefined for templates from 'sections-common.txt'
+                    //priorities are set to 1 and 2, 1 is the biggest
+                    for (i=0; i<modal.find('[id="' + this.id + '"]').length; i++){
+                        var currentPriority = parseInt(modal.find('[id="' + this.id + '"]')[i].getAttribute('priority'));
+                        if (!isNaN(currentPriority)){
+                            if (currentPriority < priority || priority == undefined){
+                                priority = currentPriority;
+                            }   
+                        }
+                    };
+                    if (priority != undefined){
+                        modal.find('[id="' + this.id + '"]:not([priority="'+priority+'"])').remove();
+                    }
+                });
+                if (!edit) me.getTemplate(me.themeId);
+            }
+        };
+    };
+
+    generateTemplate.getTemplate = function (id) {
+        var me = this, html = '',
+            iframe = api.getViewCache("iframe");
+
+        var generateTemplateParameters = function(){
+            var params = me.agentData;
+
             var color = 'rgb(0,44,97)';                           //default color
             me.colors = [{'id': 533, 'color': 'rgb(192,51,49)' }, //mandy
                          {'id': 514, 'color': 'rgb(63,7,48)'}]    //cabernet
@@ -1440,12 +1480,16 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 if (obj.id == me.IdWebsite) color = obj.color
             });
 
-            return { 
+            var agentDefaultSection = Mustache.render($("#agent-default-section").html(), me.agentData);
+            $.extend(params, { 
                 'color': color, 
                 'font': me.font,
                 'TemplateHeaderLogo': api.getViewCache('agentData').TemplateHeaderLogo,
-                'TemplateHeaderLogoDark': api.getViewCache('agentData').TemplateHeaderLogoDark
-            };
+                'TemplateHeaderLogoDark': api.getViewCache('agentData').TemplateHeaderLogoDark,
+                'agentDefaultSection': agentDefaultSection
+            });
+
+            return params
         };
 
         $.ajax({
@@ -1453,31 +1497,10 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             dataType: "text",
             async: false,
             success: function (data) {
-                html = Mustache.render(data, $.extend(me.agentData, additionalParameters()));
+                html = Mustache.render(data, generateTemplateParameters());
+                iframe.find('html').html(html);
             }
         });
-
-        return html;
-    };
-
-    generateTemplate.getSectionTemplates =  function (name){
-        var template;
-            $.ajax({
-                url: "/includes/templates/themes/components/sections-"+ name +".txt?v=2.0.1",
-                dataType: "text",
-                async: false,
-                success: function (data) {
-                    template = data;
-                },
-                statusCode: {
-                    404: function() {
-                        console.log('No overrides available');
-                        template = null;
-                    }
-                }
-            });
-
-        return Mustache.render(template);
     };
 
     return generateTemplate;
