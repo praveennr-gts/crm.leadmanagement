@@ -1178,7 +1178,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
 
                                                     }
                                                 }
-                                                myTable.row(rowind).data(aData).draw();
+                                                myTable.row(rowind).data(aData).draw(false);
 
                                             }
 
@@ -1244,7 +1244,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                                             }
                                         }
 
-                                        myTable.row(nRow).data(aData).draw();
+                                        myTable.row(nRow).data(aData).draw(false);
                                     }
 
                                 });
@@ -1313,7 +1313,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
 
                                             }
                                         }
-                                        myTable.row(nRow).data(aData).draw();
+                                        myTable.row(nRow).data(aData).draw(false);
                                     }
 
                                 });
@@ -1361,11 +1361,11 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     });
 
                     api.getViewCache("addon").loadContactTags($("#myLeads .table-header").find("#contactTags > input"));
-
                     aData["LeadType"] = paddingWithZeros(aData["LeadType"]);
                     api.getViewCache("addon").preProcessLeadEle(aData);
-
-                    $("#myLeads table").DataTable().row(nRow).data(aData).draw();
+                    $("#myLeads table").DataTable().row(nRow).data(aData).draw(false);
+                    
+                   
                 };
                 var adminMode = (api.getUserType() == "Broker");
                 contactManager.showEditLeadEditor({ idlead: lead["IdLead"], adminMode: adminMode, enableGTS: config.enableGTS }, callback);

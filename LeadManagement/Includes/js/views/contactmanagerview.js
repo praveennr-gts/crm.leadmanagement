@@ -944,7 +944,7 @@
                 populateTags();
                 aData.IdContactGroup = paddingWithZeros(aData.IdContactGroup);
 
-                $("#myContacts table").DataTable().row(nRow).data(aData).draw();
+                $("#myContacts table").DataTable().row(nRow).data(aData).draw(false);
             };
             contactManager.showEditContactEditor({ enableGTS: config.enableGTS, idContact: $(e.currentTarget).data("id") }, callback);
 
