@@ -73,6 +73,25 @@
     listingdetailview.enableListingReport = function () {
         return true;
     };
+    leaddetailview.addCustomLeadData = function (result) {
+        var boolDisplayFlag = (result.DisplayFlag.length > 0);
+        var referralPercentage = 0;
+
+        try {
+            result.ReferralPercentage = result.ExtraInfoOther.filter(function (ele) {
+                return ele.othername == "referralpercentage";
+            });
+
+            if (result.ReferralPercentage.length > 0) {
+                referralPercentage = result.ReferralPercentage[0].othervalue;
+            }
+        } catch (ex) {
+            console.log(ex);
+        }
+        if (!boolDisplayFlag || referralPercentage == "" || referralPercentage == 0) return;
+        $("#DisplayFlag").append(" <label class='label label-red'>" + referralPercentage + "% </label>");
+
+    };
     leaddetailview.getLeadListingAlertSettings = function (adminMode) {
         return config.enableLeadListingAlert; //CLM-2448
     };

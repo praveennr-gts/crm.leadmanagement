@@ -255,7 +255,7 @@
         }
         modalOptions["LocationTag"] = locationTag;
         modalOptions["Tag"] = showTags;
-
+       
         modalOptions = $.extend({
             "Name": "",
             "Email": "",
@@ -296,11 +296,23 @@
                     "enableAgentContactGroup":enableAgentContactGroup
                 }, modalOptions, modalCallback, true);
 
+            modal.find(".otherpercentage").hide();
             modal.find(".unsubscribed").show();
             $("#unsubscribe").iCheck("uncheck");
+
             //console.log(api.getViewCache("tags"));
             if (!modal.loaded) {
                 
+                modal.on("ifChanged",".leadflag", function () {
+                    if ($(this).prop("value") == "Company Lead" || $(this).prop("value") == "DBSIR") {
+                        if($(this).prop("checked"))
+                            $(".otherpercentage").show();
+                        else 
+                            $(".otherpercentage").hide();
+                            $(".otherpercentage").find("[data-sid='othervalue']").val("");
+                    } 
+                });
+
                 modal.on("ifChanged", "#Unsubscribe", function () {
                     if ($(this).prop("checked")) {
                         $("[name='IdEmailPreference']").val("-1");
@@ -426,7 +438,15 @@
                     });
                     if (foundflag.length > 0) {
                         if (adminMode) {
+
                             modal.find("[value='" + foundflag[0].Value + "']").iCheck("check");
+                            
+                            if (foundflag[0].Value == "Company Lead") {
+                                
+                                if ($(".otherpercentage").length > 0) {
+                                    $(".otherpercentage").show();                                    
+                                }
+                            }
                             
                         } else {
                             //var matches = foundflag[0].Value.match(/\b(\w)/g);

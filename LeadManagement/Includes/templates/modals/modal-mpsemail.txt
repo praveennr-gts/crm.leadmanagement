@@ -6,16 +6,13 @@
                 <h6 id="modal-formLabel">Email Details</h6>
             </div>
             <div class="modal-body">
-
                 <div id="preview-loader" style="position: absolute; top: 20px; left: 20px; text-align: center;"></div>
                 <label>Subject:</label><p id="subject"></p>
                 <label>Date Created:</label><p id="datecreated"></p>
-                <label>Message:</label><p id="previewer"></p>
-
+                <label>Message:</label><p id="previewer"></p>                
             </div>
             <div class="modal-footer">
                 <button class="btn btn-default" data-dismiss="modal">Close</button>
-
             </div>
         </div>
     </div>
