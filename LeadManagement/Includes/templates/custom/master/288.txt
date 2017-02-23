@@ -160,12 +160,12 @@
              </li>
                 <li>
                  <a data-ref="dbofflinelistingmanager" data-id="DBPrivate" >
-                     DB Private
+                     GG Private
                  </a>
              </li>
              <li>
                  <a data-ref="companylistingmanager" data-id="CompanyListings">
-                     DB Public
+                     GG Public
                  </a>
              </li>
              <li>
