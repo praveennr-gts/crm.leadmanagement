@@ -1637,38 +1637,6 @@
     <None Include="Includes\js\libs\ckeditor\plugins\wsc\README.md" />
     <None Include="Includes\js\libs\ckeditor\skins\minimalist\readme.md" />
     <None Include="Includes\js\libs\ckeditor\skins\moono\readme.md" />
-    <Content Include="Includes\js\templates\fonts\BentonSans-Book.otf">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-    <Content Include="Includes\js\templates\fonts\FreigSanMed.otf">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-    <Content Include="Includes\js\templates\fonts\FreigSanMedSC.otf">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-    <Content Include="Includes\js\templates\fonts\FreigTexProBook.otf">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-    <Content Include="Includes\js\templates\fonts\MinionProRegular.otf">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-    <Content Include="Includes\js\templates\fonts\PalatinoItalic.ttf">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-    <Content Include="Includes\js\templates\fonts\BentonSans-Book.ttf" />
-    <Content Include="Includes\js\templates\fonts\BentonSans-Book.woff" />
-    <Content Include="Includes\js\templates\fonts\BentonSans-Medium.ttf" />
-    <Content Include="Includes\js\templates\fonts\BentonSans-Medium.woff" />
-    <Content Include="Includes\js\templates\fonts\FreigDisProMed.otf" />
-    <Content Include="Includes\js\templates\fonts\FreigTexProBookIt.otf" />
-    <Content Include="Includes\js\templates\fonts\century-gothic.ttf" />
-    <Content Include="Includes\js\templates\fonts\GillSans.ttc" />
-    <Content Include="Includes\js\templates\fonts\MyriadPro-Cond.otf" />
-    <Content Include="Includes\js\templates\fonts\MyriadPro-Light.otf" />
-    <Content Include="Includes\js\templates\fonts\MyriadPro-Regular.otf" />
-    <Content Include="Includes\js\templates\fonts\TrajanBold.ttf" />
-    <Content Include="Includes\js\templates\fonts\GillsansBold.otf" />
-    <Content Include="Includes\js\templates\fonts\GillSansLight.ttf" />
     <None Include="Includes\sass\crm.scss" />
     <None Include="Includes\sass\ie.scss" />
     <None Include="Includes\sass\print.scss" />
