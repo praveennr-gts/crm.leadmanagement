@@ -21,6 +21,7 @@ namespace LeadManagement.Includes.ajax{
             {
                 #region ViewAll, ToCSV
                 case PageAction.ViewAll:
+
                 {
                 ProcessActionResult contactsResult = curLoginUser.GetContacts();
                             
@@ -45,6 +46,27 @@ namespace LeadManagement.Includes.ajax{
                 break;
                         }
                 #endregion
+
+                #region GetQuickSearchResults
+                case PageAction.GetQuickSearchResults:
+                    {
+                        string term = ActionParameters.GetString("keyword");
+                        
+                        List<QuickSearchResult> qsSearchResults = curLoginUser.GetQuickSearchResult(term);
+                        actionResult = new ProcessActionResult
+                        {
+                            Message = "",
+                            Status = true,
+                            Data = new
+                            {
+                                quicksearch = qsSearchResults.ToArray()
+                            }
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                    #endregion
+                    
                 #region GetTags
                 case PageAction.GetTags:
                         {

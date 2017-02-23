@@ -11,7 +11,41 @@ namespace Gabriels.CRM.LeadManagement
     public static class ContactController
     {
         #region Get Contacts/ Contact Groups/ Get Contacts Context
+        public static List<QuickSearchResult>  GetQuickSearchResult(String AuthenticationToken, String Term)
+        {
+            
+            List<QuickSearchResult> qsresult = new List<QuickSearchResult>();
 
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@AuthenticationToken", AuthenticationToken),
+                                                new SqlParameter("@Term", Term)
+                                            };
+            try
+            {
+
+                string strSqlProcedureLog = "usp_CRM_GetQuickSearchResult " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+
+                DataSet quicksearch = DbHelperSQL.RunProcedure("usp_CRM_GetQuickSearchResult", parameters, "QuickSearchResult");
+               
+                if (quicksearch != null)
+                {
+                    if (quicksearch != null && quicksearch.Tables.Count > 0)
+                    {
+                        qsresult.AddRange(from DataRow record in quicksearch.Tables[0].Rows select new QuickSearchResult(record));
+                    }
+
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM QuickSearch Result error"), ex));
+
+            }
+            return qsresult;
+        }
         public static Dictionary<string, object> GetContactContext(string IdAgent, int IdAccount, int IdAccountGroup, string IdContact)
         {
             Dictionary<string, object> contactContext = new Dictionary<string, object>();

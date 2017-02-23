@@ -748,19 +748,25 @@ $linkcolor: #C8C8C8;
     }
 } 
 
-#tagContactsSuggest , #tagSuggest, #suggestBox  { 
+#tagContactsSuggest , #tagSuggest, #suggestBox, #quickSearchSuggest  { 
+
     position: absolute; z-index: 10; 
     ul { 
         border: 1px solid #68a6ce; background-color: #fff; list-style: none inside none; max-height: 215px; overflow-y: auto; left: 0px !important;
         li {
+        border-bottom: solid 1px #d7d7d7;
             font-size: 11px; padding: 3px 6px;
             a { color: #333333; }
             &:hover {
                 background-color: #2997C2;
                 a { color: #fff; }
             }
+           
+            
         }
+        
     }
+
 }
 
 #agentSuggest { 

@@ -201,4 +201,64 @@ namespace Gabriels.CRM.LeadManagement
             Map(M => M.Tag).Name("Tag").Default("");
         }
     }
+
+    public class QuickSearchResult {
+        #region Fields And Properties
+        /// <summary>
+        /// ResultId
+        /// </summary>
+        public int ResultId { get; set; }
+        /// <summary>
+        /// ResultType
+        /// </summary>
+        public string ResultType { get; set; }
+
+        /// <summary>
+        /// DisplayHTML
+        /// </summary>
+        public string DisplayHTML { get; set; }
+
+        /// <summary>
+        /// DisplayName
+        /// </summary>
+        public string DisplayName { get; set; }
+        /// <summary>
+        /// Link
+        /// </summary>
+        public string Link { get; set; }
+
+        /// <summary>
+        /// LinkTarget
+        /// </summary>
+        public string LinkTarget { get; set; }
+
+        #endregion
+
+        /// <summary>
+        /// used to instantiate 
+        /// </summary>
+        /// <param name="Record"></param>
+        public QuickSearchResult(DataRow Record)
+        {
+            try
+            {
+                ResultId = (Record.Table.Columns.Contains("ResultId")) ? Convert.ToInt32(Record["ResultId"]) : 0;
+                ResultType = (Record.Table.Columns.Contains("ResultType")) ? Convert.ToString(Record["ResultType"]) : "";
+                DisplayHTML = (Record.Table.Columns.Contains("DisplayHTML")) ? Convert.ToString(Record["DisplayHTML"]) : "";
+                DisplayName = (Record.Table.Columns.Contains("DisplayName")) ? Convert.ToString(Record["DisplayName"]) : "";
+                Link = (Record.Table.Columns.Contains("Link")) ? Convert.ToString(Record["Link"]) : "";
+                LinkTarget= (Record.Table.Columns.Contains("LinkTarget")) ? Convert.ToString(Record["LinkTarget"]) : "";
+                
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("QuickSearchResult Constructor - DbRecord" + LeadManagementHelper.Serialize(Record.ItemArray)), ex));
+            }
+        }
+
+        public QuickSearchResult()
+        {
+        }
+
+    }
 }

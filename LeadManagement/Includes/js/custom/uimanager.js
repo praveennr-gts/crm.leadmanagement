@@ -441,6 +441,7 @@
             });
         });
 
+
         $("#Accountability").on('click', function () {
             var  getReviewInfo = function getReviewInfo(project) {
                 var review = project.serializeObjectById();
@@ -1016,6 +1017,7 @@
             if (name == ($(this).data("ref") + "view")) $(this).addClass("active");
         });
 
+        setupQuickSearch();
         UIManager.subview = view;
     };
 
@@ -1433,5 +1435,74 @@
             xmlHttpRequest.send(formData);
         });
     };
+
+    function setupQuickSearch() {
+        var autocompletefield = $(".search-query");
+        var ajaxQuickSearchSource = function (request, response) {
+
+            api.getQuickSearchResults({ keyword: request.term, maxRecords: 10 }, function (returndata) {
+                if (returndata.Status) {
+                    api.setViewCache("quickSearchLookup", returndata.Data.quicksearch);
+                    response($.map(returndata.Data.quicksearch, function (item) {
+                        var temp = [];
+                        var re = new RegExp(request.term, 'gi');
+                        temp.push(item.DisplayHTML.toUpperCase().replace(re, "<b>" + request.term.toUpperCase() + "</b>"));                        
+                        return {
+                            label: temp.join("<br/>"),
+                            value: item.DisplayName,
+                            id: item.ResultId
+                        };
+                    }));
+                }
+
+            }, $("#quicksearchLoader"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
+        };
+
+
+
+        autocompletefield.one("keydown", function () {
+
+            autocompletefield.autocomplete({
+                source: ajaxQuickSearchSource,
+                minLength: 3,
+                select: function (e, ui) {
+                    $(this).val(ui.item.value);
+                    var item = api.getViewCache("quickSearchLookup").filter(function (ele) {
+                        return ele.ResultId == ui.item.id;
+                    })[0];
+                    //create a link and simulate the click event 
+                    var qsnavigatelink = $(".quicksearchnavigate");
+                   
+                    qsnavigatelink.attr("href", item.Link);
+                    qsnavigatelink.attr("target", item.LinkTarget);
+                    qsnavigatelink[0].click();
+                    
+                    //UIManager.navigateTo("ContactDetail", { id: item.Id });
+                },
+                appendTo: "#quickSearchSuggest",
+                response: function (event, ui) {
+                    // ui.content is the array that's about to be sent to the response callback.
+                    if (ui.content.length === 0) {
+                        
+                        $("#quicksearch-empty-message").text("No results found");
+                    } else {
+                        
+                        $("#quicksearch-empty-message").empty();
+                    }
+                }
+            }).data("ui-autocomplete")._renderItem = function (ul, item) {
+                 return $("<li></li>")
+                    .data("item.autocomplete", item)
+                    .append("<a>" + item.label + "</a>")
+                    .appendTo(ul);
+            };
+
+            autocompletefield.one("autocompletesearch", function () {
+                autocompletefield.autocomplete("option", "source", ajaxQuickSearchSource);
+            });
+
+
+        });
+    }
     return UIManager;
 });

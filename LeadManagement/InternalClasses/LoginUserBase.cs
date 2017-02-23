@@ -505,6 +505,10 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Methods
+        public List<QuickSearchResult> GetQuickSearchResult(string Term)
+        {
+            return ContactController.GetQuickSearchResult(Token, Term);
+        }
         public string GetPageContent(int idPage)
         {
             /*SqlParameter[] parameters = new SqlParameter[]

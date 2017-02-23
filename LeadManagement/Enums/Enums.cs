@@ -316,7 +316,8 @@
         GetStaticPage,
         GetCMSWebsiteRedirect,
         DeleteListingNote,
-        GetMPSEmailById
+        GetMPSEmailById,
+        GetQuickSearchResults
     }
 
     public enum ListingFilterType

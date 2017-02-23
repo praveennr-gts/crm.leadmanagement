@@ -222,6 +222,7 @@ namespace Gabriels.CRM.LeadManagement
         bool AcknowledgeRsvpEvent(int IdRsvpEvent);
         RsvpEvent GetRsvpEventById(int IdRsvpEvent);
         LogMPSEmail GetMPSEmailById(int IdEmail);
+        List<QuickSearchResult> GetQuickSearchResult(string term);
     }
 
     
