@@ -177,7 +177,7 @@ var template = {
     var p = me.currentTemplateParams;
   
     var options = {
-      "logo": { 'url': 'https://xcelerate-us.s3.amazonaws.com/logos/dark/deckerbullock-bluelogo.png' },
+      "logo": { "url": p.LogoURLDark},
       "text3": me.textEditorCollection[3]
     };
     me.renderSection(true, "#customlayout1", options, "custom");

@@ -87,7 +87,7 @@ var template = {
 
      me.textEditorCollection = [{
       'id': 0,
-      'width': 650,
+      'width': 600,
       'text': me.listingData.Address+', '+me.listingData.AddrCity+', '+me.listingData.AddrStateAbbr+', '+me.listingData.AddrZip,
       'type': "single-row"
     },{

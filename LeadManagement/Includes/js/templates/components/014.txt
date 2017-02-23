@@ -251,12 +251,12 @@
     <td valign="top">
       <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
         <tr class="js-theme-modifier" modifier-type="background" bgcolor="#002B5E">
-          <td valign="top" height="140" style="padding: 0 54px 0;">
+          <td valign="middle" style="padding: 0 54px;" height="140">
             <table width="100%" border="0" cellpadding="0" cellspacing="0">
               <tr style="font-size:16px;">
-                <td valign="top" width="60%" align="left" style="border:none; color: #B6C0CB; font-size:8pt; line-height: 10pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; padding: 25px 0 30px;"><span>This material is based upon information which we consider reliable, but because it has been supplied by third parties, we cannot represent that it is accurate or complete, and it should not be relied upon as such. This offering is subject to errors, omissions andchanges including price or withdrawal without notice. ©MMXVI Sotheby's International Realty Affiliates LLC. All Rights Reserved.Sotheby's International Realty is a licensed trademark to Sotheby's International Realty Affiliates LLC. An Equal Opportunity Company.Equal Housing Opportunity. Each Office is Independently Owned and Operated. If your property is listed with a real estate broker, please disregard. It is not our intention to solicit the offerings of other real estate brokers. We are happy to work with them and cooperate fully.</span>
+                <td valign="middle" width="60%" align="left" style="border:none; color: #B6C0CB; font-size:8pt; line-height: 10pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">This material is based upon information which we consider reliable, but because it has been supplied by third parties, we cannot represent that it is accurate or complete, and it should not be relied upon as such. This offering is subject to errors, omissions andchanges including price or withdrawal without notice. ©MMXVI Sotheby's International Realty Affiliates LLC. All Rights Reserved.Sotheby's International Realty is a licensed trademark to Sotheby's International Realty Affiliates LLC. An Equal Opportunity Company.Equal Housing Opportunity. Each Office is Independently Owned and Operated. If your property is listed with a real estate broker, please disregard. It is not our intention to solicit the offerings of other real estate brokers. We are happy to work with them and cooperate fully.
                 </td>
-                <td valign="top" width="40%" align="right" style="padding: 20px 0 30px;"">
+                <td valign="middle" width="40%" align="right">
                   {{#logo}}
                   <img height="80" src="{{url}}"/>
                   {{/logo}}
@@ -524,10 +524,10 @@
 
 <script type="text/mustache-template" id="headerlayout1" class="js-template-remove">
   <tr class="js-header js-theme-modifier" modifier-type="background">
-    <td valign="top" height="140" style="padding: 20px 54px 0;">
+    <td valign="middle" style="padding: 0 54px;" height="140">
       <table width="100%" border="0" cellpadding="0" cellspacing="0">
         <tr>
-          <td align="left" valign="top" style="color: #FFFFFF; font-family: sans-serif;">                                                
+          <td align="left" valign="middle" style="color: #FFFFFF; font-family:sans-serif;" width="900">                                                
             <table width="100%" border="0" cellpadding="0" cellspacing="0">
               {{#text4}}
               <tr>
@@ -553,9 +553,9 @@
               {{/text5}}
             </table>
           </td>
-          <td align="right" valign="top">
+          <td align="right" valign="middle">
             {{#logo}}
-            <img height="80" src="{{url}}"/>
+            <img height="65" src="{{url}}"/>
             {{/logo}}
           </td> 
         </tr>

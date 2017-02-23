@@ -111,7 +111,7 @@ var template = {
       'type': "single-row"
     }, {
       'id': 4, 
-      'price':   l.Price,
+      'price':   l.Price.replace(" ", ""),
       'ListingDescriptionType': l.DecodeListingDescriptionType,
       'charges': l.MonthlyCCMaintainence,
       'type':    l.DecodePropertyType,
@@ -130,18 +130,18 @@ var template = {
     }, {
       'id': 5,
       'mls': 'WEB #' + l.IdMLS,
-      'mapAddress': l.AddressFormatted + ',+' + l.AddrCity
+      'mapAddress': l.AddressFormatted + ', ' + l.AddrCity
     }, {
       'id': 6,
       'text': date1 + time1,
       'type': 'single-row'
     }, {
       'id': 7,
-      'text': '164 Bull Path, East Hampton',
+      'text': l.AddressFormatted + ', ' + l.AddrCity,
       'type': 'single-row'
     }, {
       'id': 8,
-      'text': 'Lunch Served From Pierres Restaurant',
+      'text': 'Additional Text Goes Here',
       'type': 'single-row'
     }];
 

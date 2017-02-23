@@ -44,16 +44,16 @@
 
 <script type="text/mustache-template" id="headerlayout1" class="js-template-remove">
   <tr class="js-header js-theme-modifier" modifier-type="background">
-    <td valign="top"  height="120" style="padding:20px 50px 0;">
+    <td valign="middle" height="120" style="padding:0 50px;">
       <table width="100%" border="0" cellpadding="0" cellspacing="0">
         <tr>
-          <td align="left" valign="middle" style="color: #FFFFFF; font-family:sans-serif;">                                                
+          <td align="left" valign="middle" style="color: #FFFFFF; font-family:sans-serif;" width="730">                                                
             <table width="100%" border="0" cellpadding="0" cellspacing="0">
               {{#text0}}
               <tr>
                 <td valign="middle" width="100%" align="left">
                   <div class="js-text-container text-container">
-                    <div class="js-text-filtered" data-id="{{id}}" style="height:35px; width:729px; color:#FFFFFF; font-size: 22pt;">
+                    <div class="js-text-filtered" data-id="{{id}}" style="height:35px; width:730px; color:#FFFFFF; font-size: 22pt;">
                       {{{text}}}
                     </div>
                   </div>
@@ -64,7 +64,7 @@
               <tr>
                 <td valign="middle" width="100%" align="left">
                   <div class="js-text-container text-container">
-                    <div class="js-text-filtered" data-id="{{id}}" style="height:35px; width:729px; color:#FFFFFF; font-size: 20pt;">
+                    <div class="js-text-filtered" data-id="{{id}}" style="height:35px; width:730px; color:#FFFFFF; font-size: 20pt;">
                       {{{text}}}
                     </div>
                   </div>
@@ -73,9 +73,9 @@
               {{/text1}}
             </table>
           </td>
-          <td align="right" valign="top">
+          <td align="right" valign="middle">
             {{#logo}}
-            <img height="70" src="{{url}}"/>
+            <img height="58" src="{{url}}"/>
             {{/logo}}
           </td> 
         </tr>
@@ -250,7 +250,7 @@
         {{#logo}}
         <tr valign="top">
           <td valign="top">
-            <span style="display:inline-block; padding:15px 15px 15px; background-color: #fff;">
+            <span style="display:inline-block; padding:15px 15px 15px 0; background-color: #fff;">
               <img height="53" src="{{url}}"/>
             </span>
           </td>

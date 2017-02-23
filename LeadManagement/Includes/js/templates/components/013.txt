@@ -21,7 +21,7 @@
 
 <script type="text/mustache-template" id="headerlayout1" class="js-template-remove">
   <tr class="js-header js-theme-modifier" modifier-type="background">
-    <td valign="top" style="padding: 15px 15px;">
+    <td valign="middle" style="padding: 0 50px;" height="120">
       <table width="100%" border="0" cellpadding="0" cellspacing="0">
         <tr>
           <td align="left" valign="middle"  color: #FFFFFF; font-family:sans-serif;">                                                
@@ -37,9 +37,9 @@
               {{/text0}}
             </table>
           </td>
-          <td align="right" valign="middle" style="padding-right: 0px;">
+          <td align="right" valign="middle">
             {{#logo}}
-            <img height="76" src="{{url}}"/>
+            <img height="70" src="{{url}}"/>
             {{/logo}}
           </td> 
         </tr>

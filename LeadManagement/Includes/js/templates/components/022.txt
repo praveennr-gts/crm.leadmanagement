@@ -55,4 +55,75 @@
         </td>
       </tr>
     </script>
+    <script type="text/mustache-template" id="agentlayout2" class="js-template-remove">
+       <tr class="js-agents">
+        <td width="100%" height="243" valign="bottom">
+          <table border="0" cellpadding="0" cellspacing="0" width="100%">
+            <tr>
+              <td valign="top" style="padding:10px 0;">
+                <table border="0" cellspacing="0" cellspacing="0" width="100%"> 
+                  <tr>
+                    {{#sections}}
+                        {{#left}}
+                            <td width="{{width}}" valign="bottom" style="padding-right:10px;">
+                              <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                                <tr>
+                                  {{#image}}
+                                      <td align="left" valign="top" class="photo" valign="top" style="padding-right:15px">
+                                        <div style="background-image: url({{image}}); background-size: 100%; width:120px; height: 145px; overflow:hidden;"></div>
+                                      </td>
+                                  {{/image}}
+                                  <td align="left" valign="bottom" width="auto">
+                                    <div style="word-break: break-word; color:#002B5E; font-size: 15pt; line-height: 21pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;font-weight:bold">{{name}}</div>
+                                    {{#phone}}
+                                    <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 15pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">C {{phone}}</div>
+                                    {{/phone}}
+                                    {{#offc}}
+                                    <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 15pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">O {{offc}}</div>
+                                    {{/offc}}
+                                    <div style="word-break: break-word; color: #333; font-size: 7pt; line-height: 11pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
+                                     {{#url}}
+                                    <div style="word-break: break-word; color: #333; font-size: 7pt; line-height: 11pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;"><a href="www.bvisir.com" style="text-decoration:none;color:#333;" target="_blank">{{url}}</a></div>
+                                    {{/url}}
+                                  </td>
+                               </tr>
+                              </table>
+                            </td>
+                        {{/left}}
+                        {{#right}}
+                            <td width="{{width}}" valign="bottom" style="padding-left:10px;">
+                              <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                                <tr>
+                                  <td align="right" valign="bottom" width="auto">
+                                    <div style="word-break: break-word; color:#002B5E; font-size: 15pt; line-height: 21pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;font-weight:bold">{{name}}</div>
+                                     {{#phone}}
+                                    <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 15pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">C {{phone}}</div>
+                                    {{/phone}}
+                                    {{#offc}}
+                                    <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 15pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">O {{offc}}</div>
+                                    {{/offc}}
+                                    <div style="word-break: break-word; color: #333; font-size: 7pt; line-height: 11pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
+                                    {{#url}}
+                                    <div style="word-break: break-word; color: #333; font-size: 7pt; line-height: 11pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;"><a href="www.bvisir.com" style="text-decoration:none;color:#333;" target="_blank">{{url}}</a></div>
+                                    {{/url}}
+                                  </td>
+                                  {{#image}}
+                                      <td align="right" valign="top" class="photo" valign="top" style="padding-left:15px">
+                                        <div style="background-image: url({{image}}); background-size: 100%; width:120px; height: 145px; overflow:hidden;"></div>
+                                      </td>
+                                  {{/image}}
+                                </tr>
+                              </table>
+                            </td>
+                        {{/right}}
+                    {{/sections}}
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </script>
+    
 <%={{ }}=%>
