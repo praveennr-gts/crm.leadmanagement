@@ -496,20 +496,7 @@
                                  <tr class="js-drop-item" draggable="true">
                                     <td valign="top" width="460px">
                                 <div class="js-editable-section editable-section" type="agent">  
-                                 <table border="0" cellpadding="0" cellspacing="0" width="460px">
-                                     <tr>
-                                         <td valign="top" align="left" width="360" style="padding-left:20px; padding-right: 30px;">
-                                             <table cellpadding="0" cellspacing="0" width="100%" align="left">
-                                             <tr>
-                                                <td align="center" style="padding-bottom:10px; color: #6E6F71; font-family: helvetica,arial,sans-serif; font-size: 16px; padding-bottom: 5px;"><div style="background-color: #D8D8D8; width:120px; height: 130px;"></div></td>
-                                                 <td width="100%" valign="top" align="left" style="padding-bottom: 30px; padding-left:20px; font-size: 14px; font-family: helvetica,arial,sans-serif; color:#766C6A;line-height:1.5"><span style="color:#E26C6A;">Agent Name</span><br>
-                                                 Agent Title<br>
-                                                 O: 000.000.0000 | f: 000.000.0000<br>
-                                                bzahler@<span style="color:#E26C6A">warburgrealty</span></td></tr>
-                                          </table>
-                                       </td>
-                                    </tr>
-                                 </table>
+                                 {{{agentDefaultSection}}}
                                 </div>
                              </td>
                            </tr>

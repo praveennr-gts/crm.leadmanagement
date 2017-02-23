@@ -1,5 +1,5 @@
 {{=<% %>=}}
-<script type="text/mustache-template" id="agent-new-section" class="js-template-section" override="true">
+<script type="text/mustache-template" id="agent-default-section" class="js-template-section" override="true" priority="2">
     <table width="430" cellspacing="0" cellpadding="0" border="0">
         <tr>
             <td style="padding: 0 0">

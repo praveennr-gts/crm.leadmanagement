@@ -1,45 +1,5 @@
 ﻿{{=<% %>=}}
-<script type="text/mustache-template" id="agent-new" class="js-template-section" override="true">
-    <tr class="js-drop-item js-new-dropped" draggable="true">
-        <td>
-            <div class="js-editable-section editable-section" type="agent">
-                <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
-                    <tr>
-                        <td>
-                            <table width="100%" cellspacing="0" cellpadding="0" border="0">
-                                <tr>
-                                    <td align="center" style="padding-bottom: 30px; color: #46BCDA; font-family: {{{font}}}; font-size: 40px; font-weight:bold; text-transform: uppercase;">{{AgentNameFirst}} {{AgentNameLast}}</td>
-                                </tr>
-                                {{#AgentPhoto}}
-                                <tr>
-                                    <td align="center" style="padding-bottom:10px;"><img alt="" border="0" src="{{AgentPhoto}}" title="agent" width="120"></td>
-                                </tr>
-                                {{/AgentPhoto}}
-                                {{#AgentPhoneOffice}}
-                                <tr>
-                                    <td align="center" style="color: #6E6F71; font-family: {{{font}}}; font-size: 16px; padding-bottom: 5px;">Office: {{AgentPhoneOffice}}</td>
-                                </tr>
-                                {{/AgentPhoneOffice}}
-                                {{#AgentPhoneMobile}}
-                                <tr>
-                                    <td align="center" style="color: #6E6F71; font-family: {{{font}}}; font-size: 16px; padding-bottom: 5px;">Cell: {{AgentPhoneMobile}}</td>
-                                </tr>
-                                {{/AgentPhoneMobile}}
-                                {{#AgentEmail}}
-                                <tr>
-                                    <td align="center" style="color: #6E6F71; font-family: {{{font}}}; font-size: 16px; padding-bottom: 5px;"><a href="mailto:{{AgentEmail}}" style="text-decoration:none; color:#555;">{{AgentEmail}}</a></td>
-                                </tr>
-                                {{/AgentEmail}}
-                            </table>
-                        </td>
-                    </tr>
-                </table>
-            </div>
-        </td>
-    <tr>
-</script>
-
-<script type="text/mustache-template" id="agent-new-section" class="js-template-section" override="true">
+<script type="text/mustache-template" id="agent-default-section" class="js-template-section" override="true" priority="2">
     <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
         <tr>
             <td>

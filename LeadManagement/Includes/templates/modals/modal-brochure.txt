@@ -559,6 +559,14 @@
 				  				<div class="js-name">Postcard - Listing Info</div>
 				  				<div class="dimensions">6" × 4</div>
 				  			</a-->
+				  			<a class="flyer-type common-type js-select-type" id="054" type="0" private="346">
+			  					<figure style="height: 120px;">
+				  					<span class="inside-object text" style="width: 87%; height:14%;"></span>
+				  					<span class="inside-object image" style="height: 70%; margin-top: 1%; width: 87%;"></span>
+				  				</figure>
+				  				<div class="js-name">Artisan - Postcard</div>
+				  				<div class="dimensions">8.5" × 5.5"</div>
+				  			</a>
 				  		</div>
 
 				  		<!-- HTML Newsletter Section-->

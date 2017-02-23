@@ -1,58 +1,19 @@
 {{=<% %>=}}
-<script type="text/mustache-template" id="agent-new" class="js-template-section" override="true">
-    <tr class="js-drop-item js-new-dropped" draggable="true">
-        <td>
-            <div class="js-editable-section editable-section" type="agent">
-                <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
-                    <tr>
-                        <td style="padding: 10px 0;">
-                            <table width="100%" cellspacing="0" cellpadding="0" border="0">
-                                <tr>
-                                    <td valign="top" align="left">
-                                        {{#AgentPhoto}}
-                                        <a href="javascript:void(0);">
-                                            <img alt="logo" border="0" src="{{AgentPhoto}}" width="105"/>
-                                        </a>
-                                        {{/AgentPhoto}}
-                                        {{^AgentPhoto}}
-                                            <div style="background-color: #D8D8D8; width:105px; height: 120px;"></div>
-                                        {{/AgentPhoto}}
-                                    </td>
-                                    <td valign="top" align="left" style="padding:0 20px 0 10px; color: #231F20; font-size: 11px; font-weight:600; line-height: 15px;">
-                                        <div style="font-family: {{{font}}}; font-size: 23px; font-weight: normal; padding-bottom:5px; line-height: 20px;">{{AgentNameFirst}} {{AgentNameLast}}</div>
-                                        {{#AgentTitle}}{{AgentTitle}}<br>{{/AgentTitle}}
-                                        {{#AgentPhoneMobile}}Cell: <span style="font-weight:bolder;">{{AgentPhoneMobile}}</span><br>{{/AgentPhoneMobile}}
-                                        {{#AgentPhoneOffice}}Office: <span style="font-weight:bolder;">{{AgentPhoneOffice}}</span><br>{{/AgentPhoneOffice}}
-                                        {{#BrokerName}}{{BrokerName}}<br>{{/BrokerName}}
-                                        {{#AgentAddressHTML}}{{{AgentAddressHTML}}}<br>{{/AgentAddressHTML}}
-                                        {{#AgentEmail}}<a href="mailto:{{AgentEmail}}" style="text-decoration:none; color: #231F20;">Email: {{AgentEmail}}</a><br>{{/AgentEmail}}
-                                        {{#AgentUrl}}<a href="{{AgentUrl}}" style="text-decoration:none; color: #231F20; word-break: break-word;"><span style="font-weight:bolder;">{{AgentUrl}}</span></a>{{/AgentUrl}}
-                                    </td>
-                                </tr>
-                            </table>
-                        </td>
-                    </tr>
-                </table>
-            </div>
-        </td>
-    <tr>
-</script>
-
-<script type="text/mustache-template" id="agent-new-section" class="js-template-section" override="true">
+<script type="text/mustache-template" id="agent-default-section" class="js-template-section" override="true" priority="2">
     <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
         <tr>
             <td style="padding: 10px 0;">
                 <table width="100%" cellspacing="0" cellpadding="0" border="0">
                     <tr>
                         <td valign="top" align="left">
-                        {{#AgentPhoto}}
-                        <a href="javascript:void(0);">
-                            <img alt="logo" border="0" src="{{AgentPhoto}}" width="105"/>
-                        </a>
-                        {{/AgentPhoto}}
-                        {{^AgentPhoto}}
-                            <div style="background-color: #D8D8D8; width:105px; height: 120px;"></div>
-                        {{/AgentPhoto}}
+                            {{#AgentPhoto}}
+                            <a href="javascript:void(0);">
+                                <img alt="logo" border="0" src="{{AgentPhoto}}" width="105"/>
+                            </a>
+                            {{/AgentPhoto}}
+                            {{^AgentPhoto}}
+                                <div style="background-color: #D8D8D8; width:105px; height: 120px;"></div>
+                            {{/AgentPhoto}}
                         </td>
                         <td valign="top" align="left" style="padding:0 20px 0 10px; color: #231F20; font-size: 11px; font-weight:600; line-height: 15px;">
                             <div style="font-family: {{{font}}}; font-size: 23px; font-weight: normal; padding-bottom:5px; line-height: 20px;">{{AgentNameFirst}} {{AgentNameLast}}</div>
@@ -71,7 +32,7 @@
     </table>
 </script>
 
-<script type="text/mustache-template" id="custom-agent-section" class="js-template-section" override="true">
+<script type="text/mustache-template" id="custom-agent-section" class="js-template-section">
     <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center">
         <tr>
         <td style="padding:25px 0;">

@@ -6,21 +6,21 @@
    </head>
    <body style="padding:0; margin:0;">
       <div class="js-main">
-         <table align="center" width="600" cellpadding="0" cellspacing="0" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;background-color:#FFF;">
+         <table bgcolor="#FFF" align="center" cellpadding="0" cellspacing="0" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;background-color:#FFF;">
             <tr>
-               <td valign="top" width="600">
+               <td valign="top" width="100%" style="background-color:#FFF;">
                   <table bgcolor="#FFF" align="center" width="100%" border="0" cellpadding="0" cellspacing="0" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;background-color:#FFF;">
                      <tr>
-                        <td width="100%" valign="top" style="padding:15px;">
+                        <td width="100%" valign="top">
                            <table width="100%" border="0" cellpadding="0" cellspacing="0" >
                               <tr class="js-image-section">
-                                 <td valign="top" width="100%" align="center" style="padding-top: 70px;">
+                                 <td valign="top" width="100%" align="center" style="padding-top: 70px;padding:15px;">
                                  	<div class="js-editable-section editable-section" type="image">
 									            <table border="0" cellpadding="0" cellspacing="0">
 									               <tr>
 										               <td class="js-image-section" valign="top">
 											               <a href="javascript:void(0);" target="_blank">
-		                                    			<img height="350" src="https://s3.amazonaws.com/gtsmedia/[ef37bdb4-5306-4ace-a9ac-ea2af98446d2]sushi.png"/>
+		                                    			<img style="border:0;" height="350" src="https://s3.amazonaws.com/gtsmedia/[ef37bdb4-5306-4ace-a9ac-ea2af98446d2]sushi.png"/>
 		                                    		</a>
 		                                    	</td>
 	                                        </tr>
@@ -29,7 +29,7 @@
                                  </td>
                               </tr>
                               <tr>
-                                 <td valign="top">
+                                 <td valign="top" width="100%">
                                     <table width="100%" border="0" cellpadding="0" cellspacing="0" style="color:#796F6E; font-size:14pt; font-family:FreigTexProBook; font-weight:normal; text-align: center; word-spacing: 5px; ">
                                        <tr class="js-text-section">
                                           <td valign="top" width="100%" align="center" style="padding-top:70px;">
@@ -88,87 +88,15 @@
                               </tr>
                               <tr>
                                  <td valign="top" width="100%" align="center" style="padding-top:45px; padding-bottom:15px;">
-                                    <img height="100" src="https://xcelerate-us.s3.amazonaws.com/logos/custom/warburg/warburg-logo-gray.png"/>
+                                    <img style="border:0;" height="100" src="https://xcelerate-us.s3.amazonaws.com/logos/custom/warburg/warburg-logo-gray.png"/>
                                  </td>
                               </tr>
                               
                               <!--agent subsection-->
                               <tr class="js-drop-item" draggable="true">
-                                  <td>
+                                  <td width="420">
                                       <div class="js-editable-section editable-section" type="agent">
-                                          <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center">
-                                            <tr>
-                                                <td style="padding: 10px 0;"> 
-                                                    <table width="100%" cellspacing="0" cellpadding="0" border="0">
-                                                      <tr>
-                                                        <td align="left" style="padding-left:20px;" width="420">
-                                                          <table cellpadding="0" cellspacing="0" width="100%">
-                                                            <tr>
-                                                             <td width="100px" valign="top" align="center">
-                                                                  {{#AgentPhoto}}
-                                                                  <a href="javascript:void(0);">
-                                                                      <img alt="logo" border="0" src="{{AgentPhoto}}" width="105" />
-                                                                  </a>
-                                                                  {{/AgentPhoto}} 
-                                                                  {{^AgentPhoto}}
-                                                                    <div style="background-color: #D8D8D8; width:105px; height: 120px;"></div>
-                                                                  {{/AgentPhoto}}
-                                                              </td>
-                                                              <td valign="top" style="padding-left:10px">
-                                                                  <table cellpadding="0" cellspacing="0" width="100%">
-                                                                      <tr>
-                                                                          <td valign="top" width="360" align="left" style="color:#E26C6A; font-size: 16px; font-weight:normal; line-height: 23px;font-family: {{{font}}};">{{AgentNameFirst}} {{AgentNameLast}}
-                                                                          </td>
-                                                                      </tr>
-                                                                      {{#AgentTitle}}
-                                                                      <tr>
-                                                                          <td valign="top" style="font-family: {{{font}}}; font-size: 13px; padding-bottom:5px; line-height: 20px; color:#766C6A;">{{AgentTitle}}
-                                                                          </td>
-                                                                      </tr>
-                                                                      {{/AgentTitle}}
-                                                                      <tr>
-                                                                          <td valign="top" style="font-family: {{{font}}}; font-size: 13px; padding-bottom:5px; line-height: 20px; color:#766C6A;">{{#AgentPhonePrimary}} O: {{AgentPhonePrimary}} {{/AgentPhonePrimary}} {{#AgentPhoneOffice}} &nbsp;|&nbsp;M: {{AgentPhoneOffice}}{{/AgentPhoneOffice}}
-                                                                          </td>
-                                                                      </tr>
-                                                                      {{#AgentEmail}}
-                                                                      <tr>
-                                                                          <td valign="top" style="font-family: {{{font}}}; font-size: 13px; padding-bottom:5px; line-height: 20px; color:#766C6A;">
-                                                                              <a href="mailto:{{AgentEmail}}" style="text-decoration:none; color: #766C6A;">{{AgentEmail}}</a>
-                                                                          </td>
-                                                                      </tr>
-                                                                      {{/AgentEmail}}
-                                                                  </table>
-                                                              </td>
-                                                            </tr>
-                                                          </table>
-                                                        </td>
-                                                        <td valign="right" style="padding-right:20px;" width="140">
-                                                          <table cellpadding="0" cellspacing="0" width="100%">
-                                                              <tbody>
-                                                                  <tr>
-                                                                      <td style="padding-left:0px;padding-top:10px" valign="middle">
-                                                                          <div>
-                                                                              <table cellpadding="0" cellsapcing="0" width="100%">
-                                                                                  <tbody>
-                                                                                      <tr>
-                                                                                          <td valign="middle" width="100%">
-                                                                                              <a href="javascript:void(0);" target="_blank">
-                                                                                                  <img src="https://xcelerate-us.s3.amazonaws.com/logos/dark/Warburg.png" width="130" /> </a>
-                                                                                          </td>
-                                                                                      </tr>
-                                                                                  </tbody>
-                                                                              </table>
-                                                                          </div>
-                                                                      </td>
-                                                                  </tr>
-                                                              </tbody>
-                                                          </table>
-                                                        </td>
-                                                      </tr>
-                                                    </table>
-                                                </td>
-                                            </tr>
-                                          </table>
+                                        {{{agentDefaultSection}}}
                                       </div>
                                   </td>
                               <tr>

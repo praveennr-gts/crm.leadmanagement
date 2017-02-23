@@ -115,25 +115,7 @@
                                  <tr class="js-drop-item" draggable="true">
                                     <td valign="top">
                                        <div class="js-editable-section editable-section" type="agent">
-                                          <table width="100%" cellpadding="0" cellspacing="0" style="font-family:Arial,Helvetica Neue,Helvetica,sans-serif;">
-                                             <tr>
-                                                <td valign="top">
-                                                   <table width="100%" cellpadding="0" cellspacing="0">
-                                                     <tr>
-                                                          <td valign="top" align="right" style="padding-right:5px;padding-top:10px;font-size:14px;color:#333">
-                                                         <span>Contact</span><br>
-                                                         <span>Demo Agent</span><br>
-                                                         <span>HG Christie</span><br>
-                                                         <span>111 111 1111 . demo@HGChristie.rezora.com</span><br>
-                                                         <span>. www.rezora.com</span></td>
-                                                        <td valign="top" align="right" style="padding:10px">
-                                                          <div style="background-color: #D8D8D8; width:105px; height: 120px;"></div>
-                                                        </td>
-                                                    </tr>
-                                                   </table>
-                                                </td>
-                                             </tr>
-                                          </table>
+                                          {{{agentDefaultSection}}}
                                        </div>
                                     </td>
                                  </tr>

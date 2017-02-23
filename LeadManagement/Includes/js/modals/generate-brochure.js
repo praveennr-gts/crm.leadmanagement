@@ -2022,13 +2022,14 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
         if (font != undefined) {
             var html = '';
             for (i = 0; i < font.length; i++) {
-                var url = document.location.origin + '/includes/js/templates/fonts/' + font[i].file;
+                //var url = document.location.origin + '/includes/js/templates/fonts/' + font[i].file;
+                var url = 'https://xcelerate-us.s3.amazonaws.com/assets/fonts/' + font[i].file;
                 html += ('@font-face {font-family: "' + font[i].name + '"; src: url("' + url + '");}');
             };
             return html;
         }
     };
-
+ 
     //helper functions
     generateBrochure.getBrochureContent = function () {
         var me = this;
