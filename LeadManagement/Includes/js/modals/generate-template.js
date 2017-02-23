@@ -17,6 +17,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
     $.extend(generateTemplate, templateStudio.config);
 
     generateTemplate.render = function (IdWebsite, action, params, html) {
+        console.log("in render");
         var me = this, modal,
 
         setVariables = function () {
@@ -29,18 +30,23 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
 
         me.IdWebsite = IdWebsite;
 
-        //load agents data
+       
         var callback = function (result) {
             var agents = $.extend(true, [], result);
             var data = [];
-
+            me.agentData = {};
+            me.placeholderText = "";
+            api.setViewCache("agents-data", data);
+            api.setViewCache("agents", agents);
             for (var i = 0; i < agents.length; i++) {
                 data.push({ id: agents[i].IdAgent, text: agents[i].AgentNameFirst + ' ' + agents[i].AgentNameLast });
             };
-            api.setViewCache("agents", agents);
-            me.agentData = api.getViewCache("agents")[0];
-            me.placeholderText = api.getViewCache("agents")[0].AgentNameFirst + ' ' + api.getViewCache("agents")[0].AgentNameLast;
-            api.setViewCache("agents-data", data);
+            if (result.length > 0)
+            {
+                me.agentData = api.getViewCache("agents")[0];
+                me.placeholderText = api.getViewCache("agents")[0].AgentNameFirst + ' ' + api.getViewCache("agents")[0].AgentNameLast;
+
+            }
 
             //remove any remaining sections from other templates
             $(".js-template-section").remove();

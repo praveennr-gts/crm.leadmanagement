@@ -26,6 +26,14 @@ define(['config'], function (config) {
         return "https://deckerbullock-charting.crm.gabriels.net/" + id + "?IdAppUser=" + appuser + "&action=" + action;
         //return "http://localhost:8080/" + id + "?IdAppUser=" + appuser + "&action=" + action + "&env=dev";
     }
+    //---------------------------QUICKSEARCH-------------------------------------------
+
+    api.getQuickSearchResults = function (formData, callback, spinnerTarget, spinnerEl) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/contacts.aspx", "GetQuickSearchResults", params, callback, false, spinnerTarget, spinnerEl);
+    }
+
+    //---------------------------END QUICKSEARCH---------------------------------------
     //---------------------------TESTIMONIAL-------------------------------------------
 
     api.requestTestimonial = function (formData, callback) {
@@ -959,12 +967,13 @@ define(['config'], function (config) {
         }
     };
     api.getAgentsAllFields = function (callback) {
+        
         if (!cache.BrokerAgentsAllFields) {
             apiRequest("/ajax/templates.aspx", "GetAgentsAllFields", {}, function (result) {
-                if (result && result.length > 0) {
+                if (result ) {
                     cache.BrokerAgentsAllFields = result;
                     callback(result);
-                }
+                } 
             });
         } else {
             callback(cache.BrokerAgentsAllFields);
