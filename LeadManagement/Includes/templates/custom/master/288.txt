@@ -277,13 +277,33 @@
              <span>Documents</span>
          </a>
      </li>
-	  <li>
+	  <!--li>
          <span class="glow"></span>
 	      <a data-ref="serviceprovidermanager">
 	          <i class="icon-truck icon-2x"></i>
 	          <span>Service Providers</span>
 	      </a>
-	  </li>
+	  </li-->
+
+     <li class="dark-nav">
+         <span class="glow"></span>
+         <a class="accordion-toggle collapsed" data-toggle="collapse" href="#ServiceProviders">
+             <i class="icon-truck icon-2x"></i>
+             <span>Service Providers<i class="icon-caret-down"></i></span>
+         </a>
+         <ul id="ServiceProviders" class="collapse">
+             <li>
+                 <a data-ref="serviceprovidermanager/northbay" data-id="northbay">
+                     North Bay
+                 </a>
+             </li>
+             <li>
+                 <a data-ref="serviceprovidermanager/siliconvalley"  data-id="siliconvalley">
+                     Silicon Valley
+                 </a>
+             </li>             
+         </ul>
+     </li>
      <li>
          <span class="glow"></span>
          <a data-ref="reportmanager">
