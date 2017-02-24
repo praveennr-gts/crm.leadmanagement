@@ -195,7 +195,7 @@
                             "subject": $("#templateDetails").find("input[name='Subject']").val(),
                             "to": modal.find('input[name="Name"]').val(),
                             "defaultFrom": api.getViewCache("defaultFrom"),
-                            "body": ($("#templateDetails").find("input[name='UseTemplateStudio']").val() == 'Y') ? api.getViewCache("iframe") : api.getViewCache("ckeditor").getData()
+                            "body": ($("#templateDetails").find("input[name='UseTemplateStudio']").val() == 'N' || UIManager.getAction("editsource")) ? api.getViewCache("ckeditor").getData(): api.getViewCache("iframe")
                         },
                         $(".btn-preview > span"),
                         $("<span/>").append("<i class='icon-spinner icon-spin'></i>"),
