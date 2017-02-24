@@ -11,17 +11,20 @@
         <tr>
           <td valign="top" width="650">
             <table theme="085" class="js-drop-zone" width="100%" cellpadding="0" cellspacing="0" style="font-family: {{{font}}};color:#7B716F;background-color:#FFFFFF">
-              <tr>
-              <td>
-                  <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                    <tr>
-                      <td style="padding:40px 0 70px 0; text-align:center;">
+              
+              <tr class="js-drop-item" draggable="true">
+                <td valign="top" align="center" style="padding:40px 0 70px 0;">
+                  <div class="js-editable-section editable-section" type="image" style="width:250px;">
+                  <table cellpadding="0" cellspacing="0" border="0" width="250">
+                    <tr class="js-image-section">
+                      <td style="text-align:center;">
                         <a href="javascript:void(0);" target="_blank">
                           <img border="0" src="{{TemplateHeaderLogoDark}}" width="250" />
                         </a>
                       </td>
                     </tr>
                   </table>
+                </div>
               </td>
             </tr>
               
@@ -49,56 +52,13 @@
                                   <tr>
                                     <td valign="top">
                                       <table align="left" cellpadding="0" cellspacing="0" border="0" width="100%">
-                                        <tr class="js-drop-item" draggable="true">
-                                          <td valign="top" width="240" style="padding-left:75px;padding-top:8px;">
-                                            <div class="js-editable-section editable-section" type="agent">
-                                            <table cellpadding="0" cellspacing="0" border="0">
-                                              <tr>
-                                               <td width="150" valign="top" align="left">
-                                                    {{#AgentPhoto}}
-                                                    <a href="javascript:void(0);">
-                                                        <img alt="logo" border="0" src="{{AgentPhoto}}" width="150" height="150" />
-                                                    </a>
-                                                    {{/AgentPhoto}}
-                                                </td>
-                                              </tr>
-                                              <tr>
-                                                <td valign="top" style="padding-top:20px;">
-                                                  <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                                                      <tr>
-                                                          <td valign="top" width="280" style="text-align:left;"><span style="color:#333333; font-size: 16px; font-weight:bold; line-height: 23px;font-family:Georgia;">{{AgentNameFirst}} {{AgentNameLast}}</span>
-                                                          </td>
-                                                      </tr>
-                                                       {{#Agentdesignation}}
-                                                      <tr>
-                                                          <td valign="top"><span style="font-family:Arial, Helvetica, sans-serif; font-size: 13px; line-height: 20px; color:#333333;">{{Agentdesignation}}</span>
-                                                          </td>
-                                                      </tr>
-                                                      {{/Agentdesignation}}
-                                                      {{#AgentTitle}}
-                                                      <tr>
-                                                          <td valign="top"><span style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 20px; color:#333333;">{{AgentTitle}}</span>
-                                                          </td>
-                                                      </tr>
-                                                      {{/AgentTitle}}
-                                                      <tr>
-                                                          <td valign="top" style="padding-top:15px;"><span style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 20px; color:#333333;">{{#AgentPhoneOffice}} {{AgentPhoneOffice}} {{/AgentPhoneOffice}}</span>
-                                                          </td>
-                                                      </tr>
-                                                      {{#AgentEmail}}
-                                                      <tr>
-                                                          <td valign="top"><span style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 20px; color:#333333;">
-                                                              <a href="mailto:{{AgentEmail}}" style="text-decoration:none; color: #333333;">{{AgentEmail}}</a></span>
-                                                          </td>
-                                                      </tr>
-                                                      {{/AgentEmail}}
-                                                  </table>
-                                                </td>
-                                              </tr>
-                                            </table>
-                                          </div>
-                                        </td>
-                                       </tr>
+                                          <tr class="js-drop-item" draggable="true">
+                                            <td valign="top" width="240" style="padding-left:75px;padding-top:8px;">
+                                                <div class="js-editable-section editable-section" type="agent">
+                                                    {{{agentDefaultSection}}}
+                                                </div>
+                                            </td>
+                                        </tr>
                                        <tr>
                                         <td valign="top" align="left" style="padding-left:70px;padding-top:10px;">
                                           <table align="left" cellpadding="0" cellspacing="0" border="0" width="110">

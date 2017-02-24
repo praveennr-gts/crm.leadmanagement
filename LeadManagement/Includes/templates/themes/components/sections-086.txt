@@ -1,6 +1,6 @@
 {{=<% %>=}}
 
-<script type="text/mustache-template" id="agent-new-section" class="js-template-section" override="true">
+<script type="text/mustache-template" id="agent-default-section" class="js-template-section" override="true" priority="2">
     <table width="100%" cellspacing="0" cellpadding="0" border="0">
         <tr>
             <td align="left">
@@ -11,6 +11,9 @@
                       <a href="javascript:void(0);">
                           <img alt="logo" border="0" src="{{AgentPhoto}}" width="150" height="150" />
                       </a>
+                      {{/AgentPhoto}}
+                       {{^AgentPhoto}}
+                        <div style="background-color: #D8D8D8; width:150px; height: 150px;"></div>
                       {{/AgentPhoto}}
                   </td>
                 </tr>

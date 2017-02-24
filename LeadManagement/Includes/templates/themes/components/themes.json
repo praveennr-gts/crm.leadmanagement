@@ -71,7 +71,15 @@
   "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
   "font": "Georgia, serif",
   "themeGroup": "Culturally Inclined"
-}, {
+},
+{
+  "id": "095",
+  "privateGroup": "sir",
+  "img": "../includes/images/themes/095.jpg",
+  "title":"95 Billion Sales Volume",
+  "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer"
+},
+{
   "id": "037",
   "privateGroup": "sir",
   "img": "../includes/images/themes/037.jpg",
@@ -120,7 +128,8 @@
   "title": "PERPECTIVES Market Report",
   "description": "<b>Section:</b> header with logo, text and agent details",
   "lead": true
-}, {
+},
+{
   "id": "087",
   "privateGroup": "sir",
   "img": "../includes/images/themes/087.jpg",
@@ -427,70 +436,48 @@
   "title":"February Newsletter",
   "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
   "font":"Georgia, serif"
-},   
-{
-  "id":"052",
-  "privateID":"474",
-  "img":"../includes/images/themes/052.jpg",
-  "title":"This Week's Spotlight",
-  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-  "themeGroup": "Xcelerate Library" 
-},   
-{
-  "id":"051",
-  "privateID":"529",
-  "img":"../includes/images/themes/051.jpg",
-  "title":"CIRE Exclusive",
-  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-  "themeGroup": "Xcelerate Library"     
-},   
+},     
 {
   "id":"079",
   "privateID":"529",
   "img":"../includes/images/themes/079.jpg",
   "title":"From The CEO",
-  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-  "themeGroup": "Xcelerate Library"    
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer"   
 },   
 {
   "id":"080",
   "privateID":"529",
   "img":"../includes/images/themes/080.jpg",
   "title":"The Luxury Edition",
-  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-  "themeGroup": "Xcelerate Library"    
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer"
 },   
 {
   "id":"081",
   "privateID":"529",
   "img":"../includes/images/themes/081.jpg",
   "title":"Christie’s Art Business News",
-  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-  "themeGroup": "Xcelerate Library"    
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer"
 }, {
   "id": "082",
   "privateID": "533",
   "img": "../includes/images/themes/082.jpg",
   "title": "Agent Newsletter 1",
   "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-  "font": "Georgia, serif",
-  "themeGroup": "Xcelerate Library"
+  "font": "Georgia, serif"
 }, {
   "id": "083",
   "privateID": "533",
   "img": "../includes/images/themes/083.jpg",
   "title": "Newsletter Template",
   "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-  "font": "Georgia, serif",
-  "themeGroup": "Xcelerate Library"
+  "font": "Georgia, serif"
 }, {
   "id": "084",
   "privateID": "533",
   "img": "../includes/images/themes/084.jpg",
   "title": "Agent Newsletter 2",
   "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
-  "font": "Georgia, serif",
-  "themeGroup": "Xcelerate Library"
+  "font": "Georgia, serif"
 }, {
   "id": "085",
   "privateGroup": "sir",
@@ -535,4 +522,4 @@
   "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
   "themeGroup": "Xcelerate Library"
 }
- ]
+]
