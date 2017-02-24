@@ -17,8 +17,8 @@
                                     <table border="0" cellpadding="0" cellspacing="0" width="100%">
                                         <tr>
                                             <td style="padding:30px; text-align:center;">
-                                                <a href="javascript:void(0);" target="_blank">
-                                                    <img border="0" width="180" height="62" src="https://xcelerate-us.s3.amazonaws.com/logos/dark/sircorp.png" alt="logo"> </a>
+                                             <div style="display: none; font-size: 0px; line-height: 0px; max-height: 0px; max-width: 0px; width: 0px; opacity: 0; overflow: hidden;">95 Billion Sales Volume</div>                                               
+                                                <img border="0" width="180" height="62" src="https://xcelerate-us.s3.amazonaws.com/logos/dark/sircorp.png" alt="">
                                             </td>
                                         </tr>
                                     </table>
@@ -32,7 +32,7 @@
                                     <table width="600" border="0" cellpadding="0" cellspacing="0">
                                         <tr class="js-image-section">
                                             <td style="color: #555555; font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px;">
-                                                <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/950.jpg" width="600" height="auto" alt="Thank You">
+                                                <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/950.jpg" width="600" height="auto" alt="">
                                             </td>
                                         </tr>
                                     </table>
@@ -46,7 +46,7 @@
                                     <table width="600" border="0" cellpadding="0" cellspacing="0">
                                         <tr class="js-image-section">
                                             <td style="color: #555555; font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px;">
-                                                <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/951.jpg" width="600" height="auto" alt="Global">
+                                                <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/951.jpg" width="600" height="auto" alt="">
                                             </td>
                                         </tr>
                                     </table>
@@ -60,7 +60,7 @@
                                     <table width="600" border="0" cellpadding="0" cellspacing="0">
                                         <tr class="js-image-section">
                                             <td style="color: #555555; font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px;">
-                                                <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/952.jpg" width="600" height="auto" alt="70 Countires">
+                                                <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/952.jpg" width="600" height="auto" alt="">
                                             </td>
                                         </tr>
                                     </table>
@@ -125,7 +125,7 @@
                                 <div class="js-editable-section editable-section" type="text">
                                     <table width="600" border="0" cellpadding="0" cellspacing="0">
                                         <tr class="js-text-section">
-                                            <td valign="top" align="center" style="color:#000000; font-family:arial,helvetica,sans-serif; font-size:18px; text-transform: uppercase; line-height: 22px;padding-bottom:10px; padding-top: 30px; font-weight: bold;">EXPANSION IN THE UNITED STATES
+                                            <td valign="top" align="center" style="color:#000000; font-family:arial,helvetica,sans-serif; font-size:18px; text-transform: uppercase; line-height: 22px;padding-bottom:10px; padding-top: 24px; font-weight: bold;">EXPANSION IN THE UNITED STATES
                                             </td>
                                         </tr>
                                     </table>
@@ -143,19 +143,15 @@
                                     </tr>
                                 </table>
                             </td>
-                        </tr>
+                        </tr>                       
 
                         <tr class="js-drop-item" draggable="true">
-                            <td width="100%" style="padding-bottom: 0px">
-                                <div class="js-editable-section editable-section" type="text">
+                            <td width="100%" valign="top">
+                                <div class="js-editable-section editable-section" type="image">
                                     <table width="600" border="0" cellpadding="0" cellspacing="0">
-                                        <tr class="js-text-section">
-                                            <td width="33%" valign="top" align="center" style="color:#000000; font-family:Impact,Charcoal; font-size:11px; text-transform: initial; line-height: 22px; padding-bottom:10px; padding-top: 30px; padding-left: 30px;">Gulf Shores, Alabama<br />Holland, Michigan<br />
-                                            Pittsburgh, Pennsylvania <br />Virginia Beach, Virginia
-                                            </td>
-                                            <td width="33%" valign="top" align="center" style="color:#000000; font-family:Impact,Charcoal; font-size:11px; text-transform: initial; line-height: 22px; padding-bottom:10px; padding-top: 30px; padding-right: 10px; padding-left: 10px;">Sutter Creek, California<br />Yountville, California<br />Kennewick, Washington<br />Pawley’s Island, South Carolina
-                                            </td>
-                                            <td width="33%" valign="top" align="center" style="color:#000000; font-family:Impact,Charcoal; font-size:11px; text-transform: initial; line-height: 22px; padding-bottom:10px; padding-top: 30px; padding-right: 30px;">Lexington and Concord, Massachusetts<br />Southern Rhode Island<br />Kauai, Hawaii<br />and more
+                                        <tr class="js-image-section">
+                                            <td style="color: #555555; font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px; padding-top: 30px; padding-left: 30px; padding-right: 30px;">
+                                                <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/958.jpg" width="540" height="auto" alt="Expansion in US">
                                             </td>
                                         </tr>
                                     </table>
@@ -288,16 +284,19 @@
                         <tr class="js-drop-item" draggable="true">
                             <td width="100%" style="padding-top: 10px">
                                 <div class="js-editable-section editable-section" type="text">
-                                    <a href="http://www.sothebysrealty.com/eng/videos?wm_video_id=jvmcfb415d868gv" target="_blank" style="text-decoration: none;">
-                                        <table width="600" border="0" cellpadding="0" cellspacing="0">
-                                            <tr class="js-text-section">
-                                                <td width="150"></td>
-                                                <td valign="top" width="300" align="center" style="color:#ffffff; font-family:arial,helvetica,sans-serif; font-size:14px; text-transform: uppercase; line-height: 22px;padding:10px;letter-spacing: 1px; background-color: #000000;"><b>CLICK HERE</b> FOR VIDEO
-                                                </td>
-                                                <td width="150"></td>
-                                            </tr>
-                                        </table>
-                                    </a>
+                                   
+                                    <table width="600" border="0" cellpadding="0" cellspacing="0">
+                                        <tr class="js-text-section">
+                                            <td width="150"></td>
+                                            <td valign="top" width="300" align="center" style="color:#ffffff; font-family:arial,helvetica,sans-serif; font-size:14px; text-transform: uppercase; line-height: 22px;padding:10px;letter-spacing: 1px; background-color: #000000;">
+                                                <span style="color: #FFFFFF;text-decoration: none;"><font color="#FFFFFF">
+                                                <a style="color: #FFFFFF; text-decoration: none;" href="http://www.sothebysrealty.com/eng/videos?wm_video_id=jvmcfb415d868gv" target="_blank">CLICK HERE FOR VIDEO</a>
+                                                </font></span>
+                                            </td>
+                                            <td width="150"></td>
+                                        </tr>
+                                    </table>
+                                    
                                 </div>
                             </td>
                         </tr>
@@ -325,21 +324,33 @@
                                                         <a href="https://www.facebook.com/sothebysrealty" target="_blank" style="text-decoration: none;">
                                                         <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_fb_blackround.png" width="35">
                                                         </a>
+                                                    </td>
+                                                    <td valign="top">
                                                         <a href="https://twitter.com/sothebysrealty" target="_blank" style="text-decoration: none;">
                                                         <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_twitter_blackround.png" width="35">
                                                         </a>
+                                                    </td>
+                                                    <td valign="top">
                                                         <a href="https://www.linkedin.com/company/sothebys-international-realty" target="_blank" style="text-decoration: none;">
                                                         <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_linkedin_blackround.png" width="35">
                                                         </a>
+                                                    </td>
+                                                    <td valign="top">
                                                         <a href="https://www.youtube.com/user/sothebysrealty" target="_blank" style="text-decoration: none;">
                                                         <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_black_yt.png" width="35">
                                                         </a>
+                                                    </td>
+                                                    <td valign="top">
                                                         <a href="https://plus.google.com/+sothebysrealty" target="_blank" style="text-decoration: none;">
                                                         <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_black_gp.png" width="35">
                                                         </a>
+                                                    </td>
+                                                    <td valign="top">
                                                         <a href="https://www.instagram.com/sothebysrealty/" target="_blank" style="text-decoration: none;">
                                                         <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_black_insta.png" width="35">
                                                         </a>
+                                                    </td>
+                                                    <td valign="top">
                                                         <a href="http://www.sothebysrealty.com/extraordinary-living-blog/" target="_blank" style="text-decoration: none;">
                                                         <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_black_blog.jpg" width="35">
                                                         </a>
@@ -358,7 +369,7 @@
                                     <table width="600" border="0" cellpadding="0" cellspacing="0">
                                         <tr class="js-text-section">
                                             <td valign="top" align="center" style="padding-top: 50px;">
-                                            <span style="color:#000000; font-family:'Times New Roman', Times, serif; font-size:16px; text-transform: initial; line-height: 22px;font-weight: bold;">Sotheby’s International Realty Affiliates LLC</span> 
+                                            <span style="color:#000000; font-family:'Times New Roman', Times, serif; font-size:18px; text-transform: initial; line-height: 22px;font-weight: bold;">Sotheby’s International Realty Affiliates LLC</span> 
                                             </td>
                                         </tr>
                                     </table>

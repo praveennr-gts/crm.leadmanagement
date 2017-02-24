@@ -34,7 +34,7 @@
                                        <tr class="js-text-section">
                                           <td valign="top" width="100%" align="center" style="padding-top:70px;">
                                              <div class="js-editable-section editable-section" type="text" >
-                                                <table border="0" cellpadding="0" cellspacing="0">
+                                                <table border="0" cellpadding="0" cellspacing="0" align="center">
                                                    <tr>
                                                       <td align="center" valign="top" style="font-size:14pt; font-weight:normal; color:#796F6E; font-family:FreigTexProBook; text-align: center;">
                                                          PLEASE JOIN ME AND YOUR FELLOW NEIGHBORS FOR A
@@ -47,7 +47,7 @@
                                        <tr class="js-text-section">
                                           <td valign="top" width="100%" align="center" style="padding-top:45px;">
                                              <div class="js-editable-section editable-section" type="text" >
-                                                <table border="0" cellpadding="0" cellspacing="0">
+                                                <table border="0" cellpadding="0" cellspacing="0" align="center">
                                                    <tr>
                                                       <td align="center" valign="top" style="font-size:55pt; font-weight:900; color:#796F6E; font-family:FreigTexProBook; text-align: center;">
                                                          sushi gathering
@@ -60,7 +60,7 @@
                                        <tr class="js-text-section">
                                           <td valign="top" width="100%" align="center" style="padding-top:45px;">
                                              <div class="js-editable-section editable-section" type="text" >
-                                                <table border="0" cellpadding="0" cellspacing="0">
+                                                <table border="0" cellpadding="0" cellspacing="0" align="center">
                                                    <tr>
                                                       <td align="center" valign="top" style="font-size:14pt; font-weight:normal; color:#796F6E; font-family:FreigTexProBook; text-align: center;">
                                                          DAY, DATE FROM 5PM - 7PM | ADDRESS, APARTMENT ___
@@ -73,7 +73,7 @@
                                        <tr class="js-text-section">
                                           <td valign="top" width="100%" align="center" style="padding-top:45px;">
                                              <div class="js-editable-section editable-section" type="text" >
-                                                <table border="0" cellpadding="0" cellspacing="0">
+                                                <table border="0" cellpadding="0" cellspacing="0" align="center">
                                                    <tr>
                                                       <td align="center" valign="top" style="font-size:14pt; font-weight:normal; color:#796F6E; font-family:FreigTexProBook; text-align: center;">
                                                          SPONSORED BY WARBURG REALTY AND BANK OF AMERICA.<br/>PLEASE RSVP TO EVENTS@WARBURGREALTY.COM BY ____.
