@@ -22,7 +22,10 @@
                                     <div class="btn btn-xs btn-red btn-delete"><i class="icon-pencil"></i></div>
                                 </div>
                                 <div class="addfield">
-                                    <input type="email" placeholder="Email" name="Email" class="emailorphone validate[groupRequired[emailorphone]]" data-prompt-position="topLeft" />
+                                    <input type="email" placeholder="Email" name="Email" />
+                                    <span>
+                                        <input type="checkbox" name="EmailVerified" value="EmailVerified" class="icheck contactflag emailverified" /><label class="text-info">Verified</label>
+                                    </span>
                                 </div>
                             </div>
                             <div class="form-group">
@@ -32,7 +35,10 @@
                                     <div class="btn btn-xs btn-red btn-delete"><i class="icon-pencil"></i></div>
                                 </div>
                                 <div class="addfield">
-                                    <input type="text" name="Phone" placeholder="Phone number" class="emailorphone validate[groupRequired[emailorphone]]" data-prompt-position="topLeft" />
+                                    <input type="text" name="Phone" placeholder="Phone number" />
+                                    <span>
+                                        <input type="checkbox" name="PhoneVerified" value="PhoneVerified" class="icheck contactflag phoneverified" /><label class="text-info">Verified</label>
+                                    </span>
                                 </div>
                             </div>
                             {{#LeadMode}}

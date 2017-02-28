@@ -13,7 +13,7 @@
                         </tr>
                         <tr>
                             <td><div>Email</div></td>
-                            <td><div>{{Email}}</div>
+                            <td><div>{{Email}} {{#EmailVerified}}<span class="tip contactflag" title="Email Verified"><i class="icon-ok green" /></span>{{/EmailVerified}}</div>
 							{{#ExtraInfoEmails}}
 								<div>{{email}}</div>
                             {{/ExtraInfoEmails}}
@@ -21,7 +21,7 @@
                         </tr>
                         <tr>
                             <td><div>Phone</div></td>
-                            <td><div>{{Phone}}</div>
+                            <td><div>{{Phone}} {{#PhoneVerified}}<span class="tip contactflag" title="Phone Verified"><i class="icon-ok green"/></span>{{/PhoneVerified}}</div>
                             {{#ExtraInfoPhones}}
 								<div>{{#ptDisplay}}{{phonetype}}{{/ptDisplay}}: {{phonenumber}}</div>
                             {{/ExtraInfoPhones}}

@@ -17,6 +17,15 @@
             if (typeof (formData["LeadFlag"]) == "object") {
                 formData["LeadFlag"] = formData["LeadFlag"].join(",");
             }
+            var tempContactFlag = [];
+            if (formData["EmailVerified"]) {
+                tempContactFlag.push(formData["EmailVerified"])
+            }
+            if (formData["PhoneVerified"]) {
+                tempContactFlag.push(formData["PhoneVerified"])
+            }
+            formData["ContactFlag"] = tempContactFlag.join(',');
+            
             if (modalOptions.LeadMode) {
                 if (formData["Email"] == "" || formData["Phone"] == "") {
 
@@ -33,6 +42,7 @@
             formData["Tag"] = tags.join(",");
 
             formData = $.extend(formData, { LeadMode: modalOptions.LeadMode, "extraInfo": JSON.stringify(info), "idparentcontact": modalOptions.idParentContact });
+           
             api.addContact(formData, function (result) {
                 modalComplete(result);
                 if (callback) callback(formData, result);
@@ -115,7 +125,17 @@
                         if (typeof (formData["LeadFlag"]) == "object") {
                             formData["LeadFlag"] = formData["LeadFlag"].join(",");
                         }
+                        var tempContactFlag = [];
+                        if (formData["EmailVerified"]) {
+                            tempContactFlag.push(formData["EmailVerified"])
+                        }
+                        if (formData["PhoneVerified"]) {
+                            tempContactFlag.push(formData["PhoneVerified"])
+                        }
+                        formData["ContactFlag"] = tempContactFlag.join(',');
+
                         formData = $.extend({ "LeadFlag": "" }, formData, { "idcontact": lead.IdContact, "idlead": idLead, "LeadMode": true, "extraInfo": JSON.stringify(info) });
+                        
                         api.updateContact(formData, function (result) {
                             if (result.Status) {
                                 if (callback) callback(formData, result);
@@ -143,7 +163,8 @@
                         "showAgents": null,
                         "showReferralAgents": { "referralAgents": result },
                         "showLeadFlag": { "leadflag": api.getLeadFlag(), "adminMode": adminMode },
-                        "enableGTS": enableGTS
+                        "enableGTS": enableGTS,
+                        "ContactFlag":lead.ContactFlag
                     });
                     //console.log("showEditLeadEditor");
                     //console.log(modalOptions);
@@ -192,12 +213,21 @@
                                 }
                                 console.log("tags" + tags.join(","));
                                 formData["Tag"] = tags.join(",");
-
+                                
+                                var tempContactFlag = [];
+                                if (formData["EmailVerified"]) {
+                                    tempContactFlag.push(formData["EmailVerified"])
+                                }
+                                if (formData["PhoneVerified"]) {
+                                    tempContactFlag.push(formData["PhoneVerified"])
+                                }
+                                formData["ContactFlag"] = tempContactFlag.join(',');
                                 formData = $.extend(formData, { "idcontact": idContact, "extraInfo": JSON.stringify(info) });
-
+                                
                                 api.updateContact(formData, function (result) {
                                     if (result.Status) {
-                                        if (callback) callback(formData, result);
+                                        if (callback)
+                                            callback(formData, result);
                                     }
                                     modalComplete(result);
                                 });
@@ -218,8 +248,12 @@
                             "IdLead": -1,
                             "showAgents":  { agents: agents },
                             "idagent": contact.IdAgent,
-                            "enableGTS":options["enableGTS"]
+                            "enableGTS": options["enableGTS"],
+                            "ContactFlag":contact.ContactFlag
+                            
                         });
+                        
+
                         modalLoad(modalOptions, modalCallback, extraInfo);
                     }
                 });
@@ -256,6 +290,13 @@
         modalOptions["LocationTag"] = locationTag;
         modalOptions["Tag"] = showTags;
        
+        if(modalOptions["Email"] && modalOptions["ContactFlag"] && modalOptions["ContactFlag"].indexOf("EmailVerified")>-1 ){
+            modalOptions['EmailVerified']="EmailVerified";
+        }
+        if (modalOptions["Phone"] && modalOptions["ContactFlag"] && modalOptions["ContactFlag"].indexOf("PhoneVerified") > -1) {
+            modalOptions['PhoneVerified'] = "PhoneVerified";
+        }
+      
         modalOptions = $.extend({
             "Name": "",
             "Email": "",
@@ -269,7 +310,8 @@
             "PredefinedTagValues": api.getPredefinedTagValues(),
             "showLeadFlag": null,
             "enableGTS": false,
-            "Flag": ""
+            "Flag": "",
+
         }, modalOptions);
         //console.log(modalOptions);
 
@@ -303,6 +345,12 @@
             //console.log(api.getViewCache("tags"));
             if (!modal.loaded) {
                 
+                modal.on("change", "[name='Email']", function () {
+                    $(".emailverified").iCheck("uncheck");
+                });
+                modal.on("change", "[name='Phone']", function () {
+                    $(".phoneverified").iCheck("uncheck");
+                });
                 modal.on("ifChanged",".leadflag", function () {
                     if ($(this).prop("value") == "Company Lead" || $(this).prop("value") == "DBSIR") {
                         if($(this).prop("checked"))

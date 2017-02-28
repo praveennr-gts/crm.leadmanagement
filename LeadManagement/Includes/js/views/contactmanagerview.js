@@ -88,6 +88,8 @@
                             }, true);                            
                             var contacts = $.each(result.Data.contacts, function (ind, ele) {
                                 ele.IdContactGroup = paddingWithZeros(ele.IdContactGroup);
+                                ele.EmailVerified = ele.ContactFlag && ele.ContactFlag.indexOf("EmailVerified") > -1;
+                                ele.PhoneVerified = ele.ContactFlag && ele.ContactFlag.indexOf("PhoneVerified") > -1;
                             });
                             callback({ "data": contacts });
                         }
@@ -785,18 +787,24 @@
             if (aData.ContactGroupName == "Agent Private Group") {
                 aData.ContactGroupName = (api.getUserType() == "Broker") ? aData.ContactGroupName : aData.ContactGroupName.replace("Agent", api.getUserName() + "'s");
             }
+            
+            var phoneverified = aData.PhoneVerified && aData.Phone ? " <span class='tip contactflag' title='Phone Verified'><i class='icon-ok green'></i></span>" : "";
+            var emailverified = aData.EmailVerified && aData.Email ? " <span  class='tip contactflag' title='Email Verified'><i class='icon-ok green'></i></span>" : "";
+
 
             var actionhtml = "";
             if (config.allowChildContactsPerAccount) {
                 $('td:eq(2)', nRow).html((aData.IdParentContact > 0) ? '<a href="javascript:void(0);" data-id="' + aData.IdParentContact + '" class="btn-contact-detail">' + aData.ParentContactName + '</a>' : "--");
                 actionhtml = "<button class='tip btn btn-blue edit' title='Edit' data-id='" + aData.IdContact + "'><i class='icon-edit'></i></button>";
+                
                 if (api.getViewCache("enableAgentContactGroup")) {
                     $('td:eq(3)', nRow).html(aData.ContactGroupName);
-                    $('td:eq(5)', nRow).html(displayPhoneFormatter(aData.Phone));
+                    $('td:eq(4)', nRow).html(aData.Email + emailverified);
+                    $('td:eq(5)', nRow).html(displayPhoneFormatter(aData.Phone) + phoneverified);
                     $('td:eq(7)', nRow).html(actionhtml);
                 } else {
-                   
-                    $('td:eq(4)', nRow).html(displayPhoneFormatter(aData.Phone));
+                    $('td:eq(3)', nRow).html(aData.Email + emailverified);
+                    $('td:eq(4)', nRow).html(displayPhoneFormatter(aData.Phone) + phoneverified);
                     $('td:eq(6)', nRow).html(actionhtml);
                 }
                 
@@ -810,11 +818,12 @@
                 }
                 if (api.getViewCache("enableAgentContactGroup")) {
                     $('td:eq(2)', nRow).html(aData.ContactGroupName);
-                    $('td:eq(4)', nRow).html(displayPhoneFormatter(aData.Phone));
+                    $('td:eq(3)', nRow).html(aData.Email + emailverified);
+                    $('td:eq(4)', nRow).html(displayPhoneFormatter(aData.Phone) + phoneverified);
                     $('td:eq(6)', nRow).html(actionhtml);
                 } else {
-                    
-                    $('td:eq(3)', nRow).html(displayPhoneFormatter(aData.Phone));
+                    $('td:eq(2)', nRow).html(aData.Email + emailverified);
+                    $('td:eq(3)', nRow).html(displayPhoneFormatter(aData.Phone) + phoneverified);
                     $('td:eq(5)', nRow).html(actionhtml);
                 }                
                
@@ -921,7 +930,8 @@
 
             var callback = function (formData, response) {
                 var aData = response.Data.contact;
-
+                aData.EmailVerified = aData.ContactFlag && aData.ContactFlag.indexOf("EmailVerified") > -1;
+                aData.PhoneVerified = aData.ContactFlag && aData.ContactFlag.indexOf("PhoneVerified") > -1;
                 //i need to find the row by id cause that is what im passing
                 var nRow = $(e.currentTarget).closest("tr")[0];
                

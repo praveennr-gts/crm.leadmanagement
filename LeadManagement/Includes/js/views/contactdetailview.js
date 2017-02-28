@@ -92,6 +92,7 @@
         },
         loadContactData: function () {
             api.getContact({ idcontact: api.getViewCache("idContact") }, function (response) {
+                console.log(response);
                 if (response.Status) {
                     var result = response.Data.contact;
                     //we keep the original data for lookup
@@ -104,8 +105,11 @@
                     }catch (ex) {
                         //do nothing
                     }
-                    
+                    result.EmailVerified = result.Email && result.ContactFlag.indexOf("EmailVerified") > -1;
+                    result.PhoneVerified = result.Phone && result.ContactFlag.indexOf("PhoneVerified") > -1;
+
                     api.setViewCache("contactContext", result);
+
                     if (result.IdLead != -1) {
                         $("#btn_leadDetails").parent().show();
                     } else {
@@ -216,6 +220,7 @@
                     };
                     var contacthtml = UIManager.getTemplate({ path: "misc/", template: "contact", data: result });
                     $("#dataContact").html(contacthtml).find(".tip").tooltip();
+                    
                 }
 
 
@@ -237,11 +242,10 @@
             });
         },
         editContact: function (e) {
-            api.getTags(function (tags) {
-                var callback = $.proxy(this.loadContactData, this);
+            var callback = $.proxy(this.loadContactData, this);
+            api.getTags(function (tags) {               
                 contactManager.showEditContactEditor({ enableGTS: config.enableGTS, idContact: api.getViewCache("idContact") }, callback);
-            });
-            
+            });           
 
         }
 

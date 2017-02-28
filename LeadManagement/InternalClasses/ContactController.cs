@@ -63,9 +63,9 @@ namespace Gabriels.CRM.LeadManagement
             {
                
                 string strSqlProcedureLog = "usp_CRM_GetContacts " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogException(new CRMException("start getting contacts " + strSqlProcedureLog));
+                //ExceptionLogger.LogException(new CRMException("start getting contacts " + strSqlProcedureLog));
                 DataSet userContact = DbHelperSQL.RunProcedure("usp_CRM_GetContacts", parameters, "Contact");
-                ExceptionLogger.LogException(new CRMException("end running  usp_CRM_GetContacts"));
+                //ExceptionLogger.LogException(new CRMException("end running  usp_CRM_GetContacts"));
                 if (userContact != null)
                 {
                     if (userContact != null && userContact.Tables.Count > 0)
@@ -213,7 +213,10 @@ namespace Gabriels.CRM.LeadManagement
                                         int? LeadType = null,
                                         int? LeadStatus = null, 
                                         string LeadFlag = null, 
-                                        bool AutoConvertToLead = false){
+                                        bool AutoConvertToLead = false,
+                                        string ContactFlag = null)
+        {  
+        
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdContactGroup", IdContactGroup),
@@ -230,6 +233,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdLeadStatus", LeadStatus),
                                                 new SqlParameter("@LeadFlag", LeadFlag),
                                                 new SqlParameter("@AutoConvertToLead", AutoConvertToLead? "Y" : "N"), 
+                                                new SqlParameter("@ContactFlag", ContactFlag)
                                             };
             try
             {
@@ -339,7 +343,8 @@ namespace Gabriels.CRM.LeadManagement
                                             string IdAgent,
                                             int? IdEmailPreference = null,
                                             string Tag=null, 
-                                            string Active = null)
+                                            string Active = null,
+                                            string ContactFlag=null)
         {
             if(!String.IsNullOrEmpty(Tag) )
             {
@@ -358,7 +363,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdAgent", IdAgent),
                                                 new SqlParameter("@Tag", Tag),
                                                 new SqlParameter("@IdEmailPreference",IdEmailPreference),
-                                                new SqlParameter("@ACTIVE", String.IsNullOrEmpty(Active) ? null : Convert.ToBoolean(Active) ? "Y" : "N")
+                                                new SqlParameter("@ACTIVE", String.IsNullOrEmpty(Active) ? null : Convert.ToBoolean(Active) ? "Y" : "N"),
+                                                new SqlParameter("@ContactFlag", ContactFlag)
                                             };
             try
             {

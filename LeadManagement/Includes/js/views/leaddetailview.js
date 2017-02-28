@@ -554,6 +554,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                 api.getLeadDetail(idLead, function (responsedata) {
                     if (responsedata.Status) {
                         var result = responsedata.Data.lead;
+
+                        
                         var isRegisteredUser = (result.IdUser > 0);
                         api.setViewCache("leadDetails", { "idContact": result.IdContact, "email": result.Email, "name": result.Name, "agentName": result.AgentName });
                         var allowAgentDeleteLead = (api.getUserType() == "Broker");
@@ -608,8 +610,13 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                             if (response.Status) {
                                 var data = response.Data.contact;
                                 //we keep the original data for lookup
+                                result.EmailVerified = data.Email && data.ContactFlag.indexOf("EmailVerified") > -1;
+                                result.PhoneVerified = data.Phone && data.ContactFlag.indexOf("PhoneVerified") > -1;
+
                                 api.setViewCache("contactContext", data);
                                 result.ContactGroupName = data.ContactGroupName;
+                               
+
                                 result.Tag = "";
                                 if (data.Tag) {
                                     var arrTags = data.Tag.split(",").filter(function (t) {

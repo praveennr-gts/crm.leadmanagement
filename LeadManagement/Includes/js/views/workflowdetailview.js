@@ -22,7 +22,7 @@
                 var name = workflow.Name;
                 var description = workflow.Description;
                 var modal = UIManager.loadModal('modal-create-workflow',
-                    { title: "Update Workflow", caption:"Update Workflow" },
+                    { title: "Update Workflow", caption: "Update Workflow", "edit": true },
                     {Name:name, Description:description},
                     function (formData, modalComplete) {
                         var params = $.extend({}, formData, { IdDripMarketingWorkflow: api.getViewCache("idWorkflow") });

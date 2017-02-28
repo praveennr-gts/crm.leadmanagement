@@ -141,6 +141,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                                     var leads = $.each(result.Data.leads, function (ind, ele) {
                                         ele.LeadType = paddingWithZeros(ele.LeadType);
                                         api.getViewCache("addon").preProcessLeadEle(ele);
+                                        ele.EmailVerified = ele.ContactFlag && ele.ContactFlag.indexOf("EmailVerified") > -1;
+                                        ele.PhoneVerified = ele.ContactFlag && ele.ContactFlag.indexOf("PhoneVerified") > -1;
                                     });
                                     leads = api.getViewCache("addon").filterLeadByFlag(leads);
                                     callback({ "data": leads });
@@ -206,7 +208,17 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                         $('td:eq(0)', nRow).html('<input type="checkbox"' + checked + ' class="icheck" id="' + aData.IdLead + '"  />');
                         $('td:eq(1)', nRow).html('<a target = "' + target + '" href="/LeadDetail/' + aData.IdLead + '"  class="btn-lead-detail" data-id="' + aData.IdLead + '">' + (aData.Name ? aData.Name : "[no name]") + '</a>' + flag + tag + (aData.IsRegistered ? ' <icon class="icon-star"></icon>' : ''));
 
-                        $('td:eq(2)', nRow).html(displayPhoneFormatter(aData.Phone));
+                        var phoneverified = aData.PhoneVerified && aData.Phone ? " <span class='tip contactflag' title='Phone Verified' ><i class='icon-ok green'/></span>" : "";
+                        var emailverified = aData.EmailVerified && aData.Email ? " <span class='tip contactflag' title='Email Verified' ><i class='icon-ok green'/></span>" : "";
+                        var temp = [];
+                        temp.push(displayPhoneFormatter(aData.Phone) + phoneverified);
+                        temp.push(aData.Email + emailverified);
+
+                        temp = temp.filter(function (ele) { return ele != "" });
+                        console.log(temp.join('<br/>'));
+                        $('td:eq(2)', nRow).html(temp.join('<br/>'));
+
+
                         var actionContext = { row: [{ href: "/LeadDetail/" + aData.IdLead, "LeadDetailLinkTarget": api.getViewCache("addon").getLeadDetailLinkTarget(), idlead: aData.IdLead, idagent: aData.IdAgent, isMobile: false}] };
                         var actionhtml = UIManager.getTemplate({ path: "misc/", template: "action", data: actionContext });
 
@@ -290,7 +302,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                             }
 
                         });
-
+                        $(nRow).find(".tip").tooltip("destroy").tooltip();
                     },
                     "footerCallback": function (thead, data, start, end, display) {
                         $("#lbl_count").html(display.length);
@@ -1350,7 +1362,10 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 var lead = $("#myLeads table").DataTable().row(nRow).data();
                 var callback = function (formData, response) {
                     var aData = response.Data.lead;
+                    aData.EmailVerified = aData.ContactFlag && aData.ContactFlag.indexOf("EmailVerified") > -1;
+                    aData.PhoneVerified = aData.ContactFlag && aData.ContactFlag.indexOf("PhoneVerified") > -1;
                     //console.log(aData);
+
                     var newTagList = formData.Tag.split(",");
                     var ind = api.getViewCache("tags").length;
                     $.each(newTagList, function (i, e) {

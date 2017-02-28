@@ -113,6 +113,11 @@ namespace Gabriels.CRM.LeadManagement
         /// </summary>
         public int IdEmailPreference { get; set; }
 
+
+        /// <summary>
+        /// ContactFlag - coma sep. string
+        /// </summary>
+        public string ContactFlag { get; set; }
         #endregion
         public Contact[] ChildContacts { get; set; }
 
@@ -155,8 +160,8 @@ namespace Gabriels.CRM.LeadManagement
                 Active = (Record.Table.Columns.Contains("Active")) &&
                          (Convert.ToString(Record["Active"]).ToUpper() == "Y" ? true : false);
                 Tag = (Record.Table.Columns.Contains("Tag")) ? Convert.ToString(Record["Tag"]).ToUpper() : "";
-
-                if(!String.IsNullOrEmpty(Tag))
+                ContactFlag = (Record.Table.Columns.Contains("ContactFlag")) ? Convert.ToString(Record["ContactFlag"]) : "";
+                if (!String.IsNullOrEmpty(Tag))
                 {
                     string[] tags = Tag.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(T => T.Trim()).ToArray();
                     Tag = String.Format(",{0},", String.Join(",", tags));

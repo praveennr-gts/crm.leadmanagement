@@ -2489,7 +2489,8 @@ namespace Gabriels.CRM.LeadManagement
                                                               Parameters.GetIntOrNull("LeadType"),
                                                               Parameters.GetIntOrNull("LeadStatus"),
                                                               UserType==UserType.Broker?Parameters.GetString("LeadFlag"):null,
-                                                              autoConvertToLead);
+                                                              autoConvertToLead,
+                                                              Parameters.GetString("ContactFlag"));
 
 
                         if (kvpResult.Key < 0)
@@ -2549,7 +2550,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                  Parameters.GetString("IdAgent"),
                                                                  Parameters.GetIntOrNull("IdEmailPreference"),
                                                                  Parameters.GetString("Tag"),
-                                                                 Parameters.GetString("Active"));
+                                                                 Parameters.GetString("Active"),
+                                                                 Parameters.GetString("ContactFlag"));
                         bool leadMode = Parameters.Exists("LeadMode") && Parameters.GetBool("LeadMode");
                         bool includeLeadData = Parameters.GetInt("IdLead") > 0 && leadMode;
                         if(includeLeadData & status)

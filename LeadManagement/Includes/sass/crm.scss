@@ -420,6 +420,9 @@ $linkcolor: #C8C8C8;
         }
     }
 }
+#myLeads .contactflag{
+    .green{ color: #6EB056;}
+}
 
 #tableFilter > input { padding: 1px 20px 0px 7px; height: auto; margin-top: 4px; }
 
@@ -542,7 +545,9 @@ $linkcolor: #C8C8C8;
 } 
 
 #dataLead .ibutton-container { margin-right: 10px; }
-
+#dataLead .contactflag {
+   .green {color:#6d963b;}
+}
 #detailLead { 
     position: relative; 
     .arrow { 
@@ -844,7 +849,10 @@ $linkcolor: #C8C8C8;
         }
     }
 }
-
+#listingNotes{
+    ul {width:90%}
+    button { width: 18px;padding: 2px; float:right; margin:1px}
+}
 #listingDetailsCrest{
     display:none;
     .box-content:{
@@ -933,6 +941,10 @@ select#IdTemplate {
     table .btn-green { @include btn-padding(4px, 7px); } 
 }
 /* Contacts */
+#myContacts .contactflag{
+    .green {color:#6d963b;}
+}
+
 #myContacts {
     .table-header { 
         @include table-header-div; 
@@ -1028,6 +1040,10 @@ select#IdTemplate {
 
 
 /* Contact Details */
+
+#detailContact .contactflag {
+   .green {color:#6d963b;}
+}
 #detailContact .address {
     border-bottom: 1px solid #eeeeee; margin-bottom: 5px; padding-bottom: 5px;
     &:last-child { border-bottom: medium none; margin-bottom: 0; padding-bottom: 0; }
