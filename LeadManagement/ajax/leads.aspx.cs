@@ -158,9 +158,12 @@ namespace LeadManagement.Includes.ajax
                                 mycontacts = mycontacts.Where(C => C.IdLead > 0).ToList();
 
                             }
-                            string strAllTags = String.Join(",", mycontacts.Select(O => O.Tag).ToArray());
+
+                            List<KeyValuePair<string, int>> contactTags = curLoginUser.GetContactTags();
+                            string strAllTags = String.Join(",", contactTags.Select(O => O.Key).ToArray());
 
                             string[] allTags = strAllTags.Split(',').Distinct().OrderBy(X=>X).ToArray();
+
                             List<string> predefinedTags = curLoginUser.GetPredefinedTagValues();
                             allTags = allTags.Where(T => !String.IsNullOrEmpty(T) && !predefinedTags.Contains(T)).ToArray();
 
