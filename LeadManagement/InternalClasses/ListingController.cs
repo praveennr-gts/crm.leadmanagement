@@ -238,6 +238,31 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
 
+        public static bool DeleteListingNote(int IdNote, string AuthenticationToken)
+        {
+            try
+            {
+                SqlParameter[] parameters = new SqlParameter[]
+                                                {
+                                                    new SqlParameter("@IdNote", IdNote),
+                                                    new SqlParameter("@AuthenticationToken", AuthenticationToken)
+                                                };
+
+                string parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : null)).ToArray());
+
+                int RowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_DeleteListingNote", parameters, out RowsAffected);
+                return (RowsAffected > 0);
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("ListingController Delete Listing Note {0}", IdNote), ex));
+            }
+            return false;
+        }
+
         #endregion
 
 

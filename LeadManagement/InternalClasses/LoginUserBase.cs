@@ -509,6 +509,10 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Methods
+        public bool DeleteListingNote(int IdNote)
+        {
+            return ListingController.DeleteListingNote(IdNote, Token);
+        }
         public List<QuickSearchResult> GetQuickSearchResult(string Term)
         {
             return ContactController.GetQuickSearchResult(Token, Term);

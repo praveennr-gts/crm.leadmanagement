@@ -229,7 +229,17 @@ namespace LeadManagement.Includes.ajax
                         }
                         break;
                     }
+                case PageAction.DeleteListingNote:
+                    {
+                        if (ActionParameters.GetInt("IdNote") != 0)
+                        {
 
+                            bool status = curLoginUser.DeleteListingNote(ActionParameters.GetInt("IdNote"));
+                            result = new ProcessActionResult { Status = status, Data = null };
+                            returnValue = LeadManagementHelper.Serialize(result);
+                        }
+                        break;
+                    }
                 case PageAction.GetListingNotes:
                     {
                         if (!String.IsNullOrEmpty(ActionParameters.GetString("idlisting")))

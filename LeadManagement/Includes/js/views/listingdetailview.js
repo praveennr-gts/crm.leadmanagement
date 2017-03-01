@@ -366,6 +366,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             "click #btn_addNote,.toolbar-link.notes": "processNote",
             "click .btn-editShowing": "editShowing",
             "click .btn-editNote": "editNote",
+            "click .btn-deleteNote": "deleteNote",
             "click #btn_editInstruct": "editInstruct",
             "click #btn_addDeal": "addDeal",
             "click #btn_printShowing": "printShowings",
@@ -1755,6 +1756,11 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
         editNote: function (e) {
             var id = $(e.currentTarget).data("id");
             notesManager.editNote(id);
+        },
+        deleteNote: function (e) {
+            var id = $(e.currentTarget).data("id");
+            console.log(id);
+            notesManager.deleteNote(id);
         },
         editShowing: function (e) {
             var id = $(e.currentTarget).data("id");

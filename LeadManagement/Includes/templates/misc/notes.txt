@@ -15,9 +15,25 @@
                 <div class="box padded">
                     <div class="fields">
                         <div class="avatar" >{{#AgentPhoto}}<img class="avatar-small" src="{{AgentPhoto}}" />{{/AgentPhoto}}{{^AgentPhoto}}<i class="icon-user icon-2x"></i>{{/AgentPhoto}}</div>
-                        <ul>
+                        <ul style="width:90%">
                             <li class="note"><b>{{CreatedBy}}</b> on {{DateCreated}} </li>
-                            <li ><b><!--a href="javascript:void(0);" class="btn-editNote" data-id="{{IdNote}}">{{Note}}</a-->{{Note}}</b></li>
+                            <li>
+                                <b>
+                                    {{#IsNoteAuthor}}
+                                    <a href="javascript:void(0);" class="btn-editNote" data-id="{{IdNote}}">
+                                        {{Note}}
+                                    </a> 
+                                   
+                                        <button class="tip btn btn-red  btn-deleteNote"  title="Delete Note" data-id="{{IdNote}}"><i class="icon-trash"></i></button>
+                                        <button class="tip btn btn-green  btn-editNote"  title="Edit Note" data-id="{{IdNote}}"><i class="icon-edit"></i></button>                                        
+                                    
+                                    {{/IsNoteAuthor}}  
+                                    {{^IsNoteAuthor}}
+                                        {{Note}}
+                                    {{/IsNoteAuthor}}                                                                 
+                                
+                                </b>
+                            </li>
                         </ul>
                     </div>
                 </div>

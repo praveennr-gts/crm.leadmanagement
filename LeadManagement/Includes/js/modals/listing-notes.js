@@ -4,17 +4,11 @@
     notesManager.render = function (parentNode, options) {
         notesManager.IdListing = options.idListing;
         notesManager.Permissions = options.permissions;
-        notesManager.renderNotes(parentNode.find("#Notes"));
+        notesManager.renderNotes(parentNode.find("#Notes"));        
     };
 
     notesManager.showAddEditNotes = function (defaults, callback) {
-        var modal = UIManager.loadModal('modal-listing-notes',
-                { "title": defaults.title }, defaults, callback);
-        if (defaults.title == "Edit Notes")
-            modal.find(".btn-delete").show();
-        else
-            modal.find(".btn-delete").hide();
-
+        var modal = UIManager.loadModal('modal-listing-notes',{ "title": defaults.title }, defaults, callback);
         modal.modal("show");
     };
 
@@ -32,25 +26,36 @@
         notesManager.showAddEditNotes(defaults, callback);
     };
 
+    notesManager.deleteNote = function (id) {
+        var data = $.grep(api.getViewCache("notesContext"), function (ele) {
+            return ele.IdNote == id;
+        });        
+        var modal = UIManager.loadModal('modal-confirmation', { title: "Delete Note", what: 'note' }, {}, function (formData, modalComplete) {
+            formData = $.extend(formData, { idNote: id });
+            api.deleteListingNote(formData, function (result) {
+                modalComplete($.extend(result,{title:"Delete note!"}));
+                notesManager.renderNotes($("#Notes"));
+            });
+        });
+        modal.modal("show");
+       
+    };
+
     notesManager.editNote = function (id) {
         var data = $.grep(api.getViewCache("notesContext"), function (ele) {
             return ele.IdNote == id;
         });
         var defaults = { "title": "Edit Note", "note": data[0].Note };
+
         var callback = function (formData, modalComplete) {
-            if (formData.submittype == "delete") {
-                api.deleteListingNote({ idNote: id }, function (result) {
-                    modalComplete(result);
-                    notesManager.renderNotes($("#Notes"));
-                });
-            }
-            else {
+
+            
                 formData = $.extend(formData, { idNote: id });
                 api.updateListingNote(formData, function (result) {
                     modalComplete(result);
                     notesManager.renderNotes($("#Notes"));
                 });
-            }
+            
 
         };
         notesManager.showAddEditNotes(defaults, callback);
@@ -73,10 +78,17 @@
                             if (createdBy.length > 0) {
                                 note["CreatedBy"] = createdBy[0].AgentNameFirst + ' ' + createdBy[0].AgentNameLast;
                                 note["AgentPhoto"] = createdBy[0].AgentPhoto;
+
                             }else {
                                 note["CreatedBy"] = "Admin";
                                 note["AgentPhoto"] = '';
+                                
                             }
+
+                            note["IsNoteAuthor"] = (api.getIdUser() == note.IdAgent);
+                            console.log(note["IsNoteAuthor"]);
+                            console.log(api.getIdUser());
+                            console.log(note.IdAgent);
                         })
                         api.setViewCache("notesContext", result);
                         //var eof = response.Data.eof;

@@ -20,8 +20,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-blue btn-submit">Save changes</button>
-				<button type="button" class="btn btn-red btn-submit btn-delete" data-submittype="delete">Delete</button>
+                <button type="button" class="btn btn-blue btn-submit">Save</button>				
             </div>
         </div>
     </div>
