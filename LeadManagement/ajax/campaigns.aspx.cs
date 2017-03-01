@@ -65,15 +65,6 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-                #region GetWorkflowData
-                case PageAction.GetWorkflowData:
-                    {
-                        List<DripMarketingCampaignTask> tasks = curLoginUser.GetDripMarketingCampaignById(ActionParameters.GetInt("idcampaign"));
-                        actionResult = new ProcessActionResult { Status = true, Data = new { workflowdata = tasks.ToArray() } };
-                        returnValue = LeadManagementHelper.Serialize(actionResult);
-                        break;
-                    }
-                #endregion
                 #region GetWorkflows
                 case PageAction.GetWorkflows:
                     {

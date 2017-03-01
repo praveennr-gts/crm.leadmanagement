@@ -875,43 +875,7 @@ namespace Gabriels.CRM.LeadManagement
 
         #region workflowtasks
 
-        public static List<DripMarketingCampaignTask> GetDripMarketingCampaignById(int IdCampaign, string AuthenticationToken)
-        {
-            List<DripMarketingCampaignTask> tasks = new List<DripMarketingCampaignTask>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                               
-                                                new SqlParameter("@IdCampaign", IdCampaign),
-                                                new SqlParameter("@AuthenticationToken", AuthenticationToken)
-                                            };
-            try
-            {
-                DataSet workflowtasks = DbHelperSQL.RunProcedure("usp_CRM_GetDripMarketingCampaignById", parameters, "tasks");
-
-                if (workflowtasks != null)
-                {
-                    tasks.AddRange(from DataRow record in workflowtasks.Tables[0].Rows select new DripMarketingCampaignTask(record));
-                   
-                    tasks[0].TaskTime = tasks[0].DelayInDays;
-                    for(int ind =1; ind<tasks.Count-1; ind++)
-                    {
-                        tasks[ind].TaskTime = tasks[ind].DelayInDays - tasks[ind-1].DelayInDays;
-                    }
-
-
-                
-                }
-
-                
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("CRM Getting GetDripMarketingCampaignById  Details for {0} Error ", IdCampaign ), ex));
-            }
-
-            return tasks;
-        }
+      
 
         
         #endregion

@@ -77,7 +77,7 @@ namespace Gabriels.CRM.LeadManagement
         List<KeyValuePair<int, string>> GetServiceProviderCategories();
         List<DripMarketingWorkflow> GetDripMarketingWorkflows(int IdCampaignType = 50);
 
-        List<DripMarketingCampaignTask> GetDripMarketingCampaignById(int IdCampaign);
+        
         List<WorkflowTask> GetDripMarketingWorkflowTasks(int IdDripMarketingWorkflow);
 
         List<ListingSearchCampaign> GetListingSearches();

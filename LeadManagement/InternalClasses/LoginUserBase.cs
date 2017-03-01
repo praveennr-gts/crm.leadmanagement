@@ -1393,10 +1393,7 @@ namespace Gabriels.CRM.LeadManagement
             return ListingController.GetListingsByIds(Ids, this._Website);
         }
 
-        public List<DripMarketingCampaignTask> GetDripMarketingCampaignById(int IdCampaign)
-        {
-            return CampaignController.GetDripMarketingCampaignById(IdCampaign, this.Token);
-        }
+       
 
         public List<WorkflowTask> GetDripMarketingWorkflowTasks(int IdDripMarketingWorkflow)
         {

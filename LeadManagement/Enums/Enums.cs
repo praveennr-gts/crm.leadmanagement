@@ -199,7 +199,6 @@
         EmailPdfBrochure,
         GetPredefinedTagValues,
         GetLeadFlag,
-        GetWorkflowData,
         GetAllActivityType,
         GetTagCount,
         ViewMyListings,
