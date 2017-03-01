@@ -165,6 +165,7 @@
         {{/dripEmailDetails}}
     </script>
 
+
     <script type="text/mustache-template" id="tpl_workflowDetails">
         <div class="box-header">
             <span class="title">Workflow Details</span>
@@ -174,13 +175,13 @@
                 <tbody>
                     <tr>
                         <td class="blue"><div>Name</div></td>
-                        <td><div>{{Name}}</div></td>
+                        <td><div>{{Name}} {{#FixedDate}}<span class="pull-right label label-blue">Fixed-Date</span>{{/FixedDate}}</div></td>
                         <td class="blue"><div>Description</div></td>
                         <td><div>{{Description}}</div></td>
                     </tr>
                     <tr>
                         <td class="blue"><div>Duration</div></td>
-                        <td><div>{{Duration}} days</div></td>
+                        <td><div>{{Duration}}</div></td>
                         <td class="blue"><div>Status</div></td>
                         <td><div>{{#Active}}Active{{/Active}}{{^Active}}Inactive{{/Active}}</div></td>
                     </tr>

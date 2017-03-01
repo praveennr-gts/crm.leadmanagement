@@ -891,11 +891,15 @@ namespace Gabriels.CRM.LeadManagement
                 if (workflowtasks != null)
                 {
                     tasks.AddRange(from DataRow record in workflowtasks.Tables[0].Rows select new DripMarketingCampaignTask(record));
+                   
                     tasks[0].TaskTime = tasks[0].DelayInDays;
                     for(int ind =1; ind<tasks.Count-1; ind++)
                     {
                         tasks[ind].TaskTime = tasks[ind].DelayInDays - tasks[ind-1].DelayInDays;
                     }
+
+
+                
                 }
 
                 
@@ -978,30 +982,41 @@ namespace Gabriels.CRM.LeadManagement
             string Token, 
             int IdDripMarketingWorkflow, 
             int TaskType, 
-            int DelayInDays, 
+            int DelayUnit,
+            int DelayValue,
+            string ScheduledDate,
             string Description,
             string EmailSubject,
             string EmailBody,
             string CalendarEventTitle,
             string CalendarEventDescription)
         {
-            SqlParameter[] parameters = new SqlParameter[]
+            List<SqlParameter> parameters = new List<SqlParameter>
                                             {
                                                 new SqlParameter("@AuthenticationToken",Token),
                                                 new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow ),
-                                                new SqlParameter("@TaskType", TaskType ),
-                                                new SqlParameter("@DelayInDays", DelayInDays),
+                                                new SqlParameter("@TaskType", TaskType ),                                                
                                                 new SqlParameter("@Description", Description ),
                                                 new SqlParameter("@Email_Subject", EmailSubject),
                                                 new SqlParameter("@Email_Body", EmailBody),
                                                 new SqlParameter("@CalendarEvent_Title", CalendarEventTitle), 
                                                 new SqlParameter("@CalendarEvent_Description", CalendarEventDescription), 
+
                                             };
 
+            if (DelayUnit > 0 && DelayValue > 0)
+            {
+                parameters.Add(new SqlParameter("@DelayUnit", DelayUnit));
+                parameters.Add(new SqlParameter("@DelayValue", DelayValue));
+            }
+            if (!String.IsNullOrEmpty(ScheduledDate))
+            {
+                parameters.Add(new SqlParameter("@ScheduledDate", ScheduledDate));
+            }           
 
             try
             {
-                DataSet workflowtask = DbHelperSQL.RunProcedure("usp_CRM_CreateDripMarketingWorkflowTask", parameters, "workflowtask");
+                DataSet workflowtask = DbHelperSQL.RunProcedure("usp_CRM_CreateDripMarketingWorkflowTask", parameters.ToArray(), "workflowtask");
                 if (workflowtask != null && workflowtask.Tables.Count > 0 && workflowtask.Tables[0].Rows.Count > 0)
                 {
                     return Convert.ToInt32(workflowtask.Tables[0].Rows[0]["IdDripMarketingWorkflowTask"]);
@@ -1018,20 +1033,21 @@ namespace Gabriels.CRM.LeadManagement
            int IdDripMarketingWorkflow,
            int IdDripMarketingWorkflowTask,
            int TaskType,
-           int DelayInDays,
+           int DelayUnit,
+           int DelayValue,
+           string ScheduledDate,
            string Description,
            string EmailSubject,
            string EmailBody,
            string CalendarEventTitle,
            string CalendarEventDescription)
         {
-            SqlParameter[] parameters = new SqlParameter[]
+            List<SqlParameter> parameters = new List<SqlParameter>
                                             {
                                                 new SqlParameter("@AuthenticationToken",Token),
                                                 new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow ),
                                                 new SqlParameter("@IdDripMarketingWorkflowTask", IdDripMarketingWorkflowTask ),
                                                 new SqlParameter("@TaskType", TaskType ),
-                                                new SqlParameter("@DelayInDays", DelayInDays),
                                                 new SqlParameter("@Description", Description ),
                                                 new SqlParameter("@Email_Subject", EmailSubject),
                                                 new SqlParameter("@Email_Body", EmailBody),
@@ -1039,11 +1055,19 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@CalendarEvent_Description", CalendarEventDescription), 
                                             };
 
-
+            if (DelayUnit > 0 && DelayValue > 0)
+            {
+                parameters.Add(new SqlParameter("@DelayUnit", DelayUnit));
+                parameters.Add(new SqlParameter("@DelayValue", DelayValue));
+            }
+            if (!String.IsNullOrEmpty(ScheduledDate))
+            {
+                parameters.Add(new SqlParameter("@ScheduledDate", ScheduledDate));
+            }
             try
             {
                 int recordsAffected;
-                DbHelperSQL.RunProcedure("usp_CRM_UpdateDripMarketingWorkflowTask", parameters, out recordsAffected);
+                DbHelperSQL.RunProcedure("usp_CRM_UpdateDripMarketingWorkflowTask", parameters.ToArray(), out recordsAffected);
                 return recordsAffected > 0;
             }
             catch (Exception ex)

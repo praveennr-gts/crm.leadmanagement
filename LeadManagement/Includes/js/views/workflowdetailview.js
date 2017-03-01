@@ -81,7 +81,7 @@
                         "columns": [
                             { "data": null, "width": "400px" },
                             { "data": "WorkflowTaskDescription" },
-                            { "data": "DelayInDays", "width": "260px" },
+                            { "data": null, "width": "260px" },
                             { "data": null, "width": "120px" }
                         ],
                         "columnDefs": [
@@ -99,7 +99,13 @@
 
                             $('td:eq(0)', nRow).html(aData.TaskType == 10 ? "<i class='icon-envelope-alt'/> " + aData.Email_Subject : "<i class='icon-calendar' /> " + link);
                             $('td:eq(1)', nRow).html(aData.WorkflowTaskDescription);
-                            $('td:eq(2)', nRow).html("starts in " + aData.DelayInDays + " days");
+                            if (api.getViewCache("workflow").FixedDate) {
+                                $('td:eq(2)', nRow).html("Starts on " + aData.DisplayScheduledDate);
+                            } else {
+                                var unit = getValueByKey([{ Key: 10, Value: "day(s)" }, { Key: 20, Value: "week(s)" }, { Key: 30, Value: "month(s)" }, { Key: 40, Value: "year(s)" }], aData.DelayUnit);
+                                $('td:eq(2)', nRow).html("Starts in " + aData.DelayValue + " " + unit  );
+                            }
+                            
                             $('td:eq(3)', nRow).html(actionhtml);
 
                         },
@@ -419,7 +425,7 @@
             addTask: function () {
                 var getWorkflowById = $.proxy(this.getWorkflowById, this);
                 var modal = UIManager.loadModal('modal-workflowtask',
-                    { title: "Add Workflow Task", updatemode: true },
+                    { title: "Add Workflow Task", updatemode: true, FixedDate:api.getViewCache("workflow").FixedDate },
                     {},
                     function (formData, modalComplete) {
 
@@ -496,7 +502,7 @@
                 });
                 var defaults = $.extend({},  task[0]);
                 var modal = UIManager.loadModal('modal-workflowtask',
-                    { title: "Edit Workflow Task", updatemode: true  },
+                    { title: "Edit Workflow Task", updatemode: true, FixedDate: api.getViewCache("workflow").FixedDate },
                     defaults,
                     function (formData, modalComplete) {
                         var params = $.extend({}, { "Email_Body": api.getViewCache("ckeditor").getData(),
