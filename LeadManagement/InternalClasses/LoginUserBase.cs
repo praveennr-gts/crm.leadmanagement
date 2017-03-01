@@ -177,7 +177,8 @@ namespace Gabriels.CRM.LeadManagement
         public string FacebookUrl { get; set; }
         public string TwitterUrl { get; set; }
         public string LinkedInUrl { get; set; }
-
+        public string RealtorProfileUrl { get; set; }
+        
         public string InstagramUrl { get; set; }
         public string ContactEmail { get; set; }
         public string ContactMobile { get; set; }
@@ -204,6 +205,7 @@ namespace Gabriels.CRM.LeadManagement
                                 string UserFacebookUrl,
                                 string UserTwitterUrl,
                                 string UserLinkedInUrl,
+                                string UserRealtorProfileUrl,
                                 string UserLeadRoutingEnabled,
                                 Website Website,
                                 RecordType RecordType,
@@ -284,6 +286,7 @@ namespace Gabriels.CRM.LeadManagement
                             _EneRecord.Add("AgentPhonePrimary", row["AgentPhonePrimary"].ToString());
                             _EneRecord.Add("AgentPhoneOffice", row["AgentPhoneOffice"].ToString());
                             _EneRecord.Add("AgentPhoneMobile", row["AgentPhoneMobile"].ToString());
+                            _EneRecord.Add("RealtorProfileUrl", row["RealtorProfileUrl"].ToString());
                         }
 
                         break;
@@ -308,6 +311,7 @@ namespace Gabriels.CRM.LeadManagement
             FacebookUrl = UserFacebookUrl;
             TwitterUrl = UserTwitterUrl;
             LinkedInUrl = UserLinkedInUrl;
+            RealtorProfileUrl = UserRealtorProfileUrl;
             ContactEmail = UserContactEmail;
             ContactMobile = UserContactMobile;
             ContactWebsite = UserContactWebsite;
@@ -2269,6 +2273,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                               Parameters.GetString("twitterurl"),
                                                                               Parameters.GetString("IdNotificationPreference"),
                                                                               Parameters.GetString("linkedinurl"),
+                                                                              Parameters.GetString("RealtorProfileUrl"),
                                                                               LeadRoutingEnabled: Parameters.GetString("LeadRoutingEnabled"),
                                                                               ContactEmail: Parameters.GetString("ContactEmail"),
                                                                               ContactMobile: Parameters.GetString("ContactMobile"),
@@ -2280,6 +2285,7 @@ namespace Gabriels.CRM.LeadManagement
                             FacebookUrl = Parameters.GetString("facebookurl");
                             TwitterUrl = Parameters.GetString("twitterurl");
                             LinkedInUrl = Parameters.GetString("linkedinurl");
+                            RealtorProfileUrl = Parameters.GetString("RealtorProfileUrl");
                             IdNotificationPreference = Parameters.GetString("IdNotificationPreference");
                             ContactEmail = Parameters.GetString("ContactEmail");
                             ContactMobile = Parameters.GetString("ContactMobile");

@@ -53,21 +53,25 @@
 
                     <div class="row">
                         <div class="col-lg-6">
+                            <label>Realtor.com Profile</label>
+                            <input type="text" placeholder="Realtor.com Profile Url" name="RealtorProfileUrl" value="{{RealtorProfileUrl}}" />
+                        </div>
+                        <div class="col-lg-6">
                             <label>Contact Email</label>
-                            <input type="text" placeholder="Contact Email" name="contactemail"  value="{{ContactEmail}}"/>
+                            <input type="text" placeholder="Contact Email" name="contactemail" value="{{ContactEmail}}" />
+                        </div>                       
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <label>Contact Website</label>
+                            <input type="text" placeholder="Contact Website" name="contactwebsite" value="{{ContactWebsite}}" />
                         </div>
                         <div class="col-lg-6">
                             <label>Contact Mobile</label>
                             <input type="text" placeholder="Contact Mobile" name="contactmobile"  value="{{ContactMobile}}"   />
                         </div>
                     </div>
-                     <div class="row">
-                        <div class="col-lg-6">
-                            <label>Contact Website</label>
-                            <input type="text" placeholder="Contact Website" name="contactwebsite"  value="{{ContactWebsite}}" />
-                        </div>
-                    </div>
-
+                   
                     <div class="row">
                         {{^isAdmin}}
                         <div class="col-lg-6">

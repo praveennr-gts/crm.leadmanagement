@@ -57,6 +57,7 @@ namespace Gabriels.CRM.LeadManagement
                         string facebookUrl = Convert.ToString(record["FacebookUrl"]);
                         string twitterUrl = Convert.ToString(record["TwitterUrl"]);
                         string linkedInUrl = Convert.ToString(record["LinkedInUrl"]);
+                        string realtorProfileUrl = Convert.ToString(record["RealtorProfileUrl"]);                        
 
                         string contactEmail = Convert.ToString(record["ContactEmail"]);
                         string contactMobile = Convert.ToString(record["ContactMobile"]);
@@ -71,7 +72,8 @@ namespace Gabriels.CRM.LeadManagement
                         bool googleSyncEnabled = Convert.ToString(record["GoogleSyncEnabled"]) == "Y";
                         int idPermissionGroup = Convert.ToInt32(record["IdPermissionGroup"]);
                         string restrictedViews = Convert.ToString(record["RestrictedViews"]);
-                        string idNotificationPreference = Convert.ToString( record["IdNotificationPreference"]);
+                        string idNotificationPreference = Convert.ToString(record["IdNotificationPreference"]);
+
                         Website website = LeadManagementHelper.GetAccountWebsite(idAccountGroup, idAccount);
                         string AppUserName = Convert.ToString(record["FirstName"]) + " " + Convert.ToString(record["LastName"]);
                         if (website != null)
@@ -86,14 +88,14 @@ namespace Gabriels.CRM.LeadManagement
                                         user =
                                             (ILoginUser)
                                             new Broker(idAppUser, AppUserName, idAccountGroup, idAccount, email, token, idPermissionGroup, restrictedViews, facebookUrl, twitterUrl,
-                                                       linkedInUrl, leadRoutingEnabled, website, recordType, featureConfiguration, googleSyncEnabled, templateHeaderLogo, 
+                                                       linkedInUrl, realtorProfileUrl, leadRoutingEnabled, website, recordType, featureConfiguration, googleSyncEnabled, templateHeaderLogo, 
                                                        idNotificationPreference, contactEmail, contactMobile, contactWebsite, instagramUrl);
                                      break; 
                                     }
                                    
                                 case RecordType.Agent:
                                     user = (ILoginUser)new Agent(idAppUser, AppUserName, idAccountGroup, idRecord, idAccount, token, idPermissionGroup, restrictedViews, email, 
-                                        facebookUrl, twitterUrl, linkedInUrl, 
+                                        facebookUrl, twitterUrl, linkedInUrl, realtorProfileUrl,
                                         leadRoutingEnabled, website, featureConfiguration, googleSyncEnabled, templateHeaderLogo, idNotificationPreference,
                                         contactEmail, contactMobile, contactWebsite, instagramUrl);
                                     break;                              
@@ -271,7 +273,8 @@ namespace Gabriels.CRM.LeadManagement
             string FacebookUrl = null, 
             string TwitterUrl = null,
             string IdNotificationPreference = null,
-            string LinkedInUrl = null, 
+            string LinkedInUrl = null,
+            string RealtorProfileUrl = null,
             string AuthenticationToken = null,
             string GoogleSyncEnabled = null, 
             string GoogleSyncAccessToken = null,
@@ -305,6 +308,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@ContactEmail", ContactEmail),
                                                 new SqlParameter("@ContactMobile", ContactMobile),
                                                 new SqlParameter("@ContactWebsite", ContactWebsite),
+                                                new SqlParameter("@RealtorProfileUrl", RealtorProfileUrl)
                                             };
                                                
             try
@@ -374,7 +378,8 @@ namespace Gabriels.CRM.LeadManagement
             string ContactEmail = null,
             string ContactMobile = null,
             string ContactWebsite = null,
-            string InstagramUrl = null)
+            string InstagramUrl = null,
+            string RealtorProfileUrl = null)
         {
             Dictionary<string, object> result = new Dictionary<string, object>();
 
@@ -390,7 +395,8 @@ namespace Gabriels.CRM.LeadManagement
                                                new SqlParameter("@ContactEmail", ContactEmail ),
                                                new SqlParameter("@ContactMobile", ContactMobile ),
                                                new SqlParameter("@ContactWebsite", ContactWebsite),
-                                               new SqlParameter("@InstagramUrl", InstagramUrl)
+                                               new SqlParameter("@InstagramUrl", InstagramUrl),
+                                               new SqlParameter("@RealtorProfileUrl", RealtorProfileUrl)
                                            };
 
             DataSet ds = DbHelperSQL.RunProcedure("usp_CRM_CreateAppUser", parameters, "user");

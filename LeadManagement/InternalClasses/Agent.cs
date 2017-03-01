@@ -22,7 +22,8 @@ namespace Gabriels.CRM.LeadManagement
             string UserEmail, 
             string UserFacebookUrl, 
             string UserTwitterUrl, 
-            string UserLinkedInUrl, 
+            string UserLinkedInUrl,
+            string UserRealtorProfileUrl,
             string UserLeadRoutingEnabled, 
             Website Website, 
             String FeatureConfiguration, 
@@ -34,7 +35,7 @@ namespace Gabriels.CRM.LeadManagement
             IdAgent, IdAccount, 
             UserEmail, Token, IdPermissionGroup, 
             RestrictedViews, UserFacebookUrl, 
-            UserTwitterUrl, UserLinkedInUrl, 
+            UserTwitterUrl, UserLinkedInUrl, UserRealtorProfileUrl,
             UserLeadRoutingEnabled, Website, RecordType.Agent, 
             FeatureConfiguration, GoogleSyncEnabled, TemplateHeaderLogo, IdNotificationPreference,
              ContactEmail, ContactMobile,  ContactWebsite,  InstagramUrl)
