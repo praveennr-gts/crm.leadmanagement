@@ -284,8 +284,7 @@ namespace Gabriels.CRM.LeadManagement
                                             };
 
                 DataSet listingImpressionsRecordsets = DbHelperSQL.RunProcedure("usp_Report_GetListingInquiryImpressions", parameters, "listingImpressions");
-                
-                if (listingImpressionsRecordsets != null && listingImpressionsRecordsets.Tables.Count > 1 && listingImpressionsRecordsets.Tables[0].Rows.Count > 0 )
+                 if (listingImpressionsRecordsets != null && listingImpressionsRecordsets.Tables.Count > 1 && listingImpressionsRecordsets.Tables[0].Rows.Count > 0 )
                 {
                     DataTable ImpressionsData = listingImpressionsRecordsets.Tables[0].AsEnumerable()
                       .Where(r => (Convert.ToDateTime(r.Field<string>("ReportDate"))) > DateTime.Now.AddYears(-1))

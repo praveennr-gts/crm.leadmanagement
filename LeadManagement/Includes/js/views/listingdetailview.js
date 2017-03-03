@@ -366,7 +366,6 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             "click #btn_addNote,.toolbar-link.notes": "processNote",
             "click .btn-editShowing": "editShowing",
             "click .btn-editNote": "editNote",
-            "click .btn-deleteNote": "deleteNote",
             "click #btn_editInstruct": "editInstruct",
             "click #btn_addDeal": "addDeal",
             "click #btn_printShowing": "printShowings",
@@ -1232,6 +1231,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             var idlisting = api.getViewCache("idListing").indexOf("-expired") > 0 ? api.getViewCache("idListing").split("-expired")[0] : api.getViewCache("idListing");
 
             api.getlistingImpressionsReportData({ IdListing: idlisting, Mode: mode }, function (response) {
+                console.log(response);
                 if (response.Status) {
                     var listingImpressionsData = response.Data.listingImpressionsReportData.Impressions;
                     var listingLeadData = response.Data.listingImpressionsReportData.LeadData;
@@ -1757,11 +1757,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             var id = $(e.currentTarget).data("id");
             notesManager.editNote(id);
         },
-        deleteNote: function (e) {
-            var id = $(e.currentTarget).data("id");
-            console.log(id);
-            notesManager.deleteNote(id);
-        },
+       
         editShowing: function (e) {
             var id = $(e.currentTarget).data("id");
             showingManager.editShowing(id);

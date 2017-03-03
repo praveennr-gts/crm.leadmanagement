@@ -8,7 +8,13 @@
     };
 
     notesManager.showAddEditNotes = function (defaults, callback) {
-        var modal = UIManager.loadModal('modal-listing-notes',{ "title": defaults.title }, defaults, callback);
+        var modal = UIManager.loadModal('modal-listing-notes', { "title": defaults.title }, defaults, callback);
+        console.log(defaults.title);
+        if (defaults.title == "Add Listing Note")
+            modal.find(".btn-delete").hide();
+        else
+            modal.find(".btn-delete").show();
+
         modal.modal("show");
     };
 
@@ -22,41 +28,30 @@
                 notesManager.renderNotes($("#Notes"));
             });
         };
-
         notesManager.showAddEditNotes(defaults, callback);
     };
 
-    notesManager.deleteNote = function (id) {
-        var data = $.grep(api.getViewCache("notesContext"), function (ele) {
-            return ele.IdNote == id;
-        });        
-        var modal = UIManager.loadModal('modal-confirmation', { title: "Delete Note", what: 'note' }, {}, function (formData, modalComplete) {
-            formData = $.extend(formData, { idNote: id });
-            api.deleteListingNote(formData, function (result) {
-                modalComplete($.extend(result,{title:"Delete note!"}));
-                notesManager.renderNotes($("#Notes"));
-            });
-        });
-        modal.modal("show");
-       
-    };
-
+   
     notesManager.editNote = function (id) {
         var data = $.grep(api.getViewCache("notesContext"), function (ele) {
             return ele.IdNote == id;
         });
-        var defaults = { "title": "Edit Note", "note": data[0].Note };
+        var defaults = { "title": "Edit/Delete Note", "note": data[0].Note };
 
-        var callback = function (formData, modalComplete) {
-
-            
-                formData = $.extend(formData, { idNote: id });
+        var callback = function (formData, modalComplete) {            
+            formData = $.extend(formData, { idNote: id });
+            console.log(formData);
+            if (formData.submittype == "delete") {
+                api.deleteListingNote(formData, function (result) {
+                    modalComplete(result);
+                    notesManager.renderNotes($("#Notes"));
+                });
+            } else {
                 api.updateListingNote(formData, function (result) {
                     modalComplete(result);
                     notesManager.renderNotes($("#Notes"));
                 });
-            
-
+            }
         };
         notesManager.showAddEditNotes(defaults, callback);
     };
