@@ -12,10 +12,12 @@ var template = {
   "menu": {
     "header":{
       "active":true,
-      "layouts":[
-        {"id":0, "active":true , "name":"logo left"},
-        {"id":1, "active":false, "name":"logo right"}
-      ]
+        "layout":{
+          "options":[
+            {"id":0, "active":true , "name":"logo left"},
+            {"id":1, "active":false, "name":"logo right"}
+          ]
+        }
     },
     "image":false,
     "text":false,
@@ -91,6 +93,12 @@ var template = {
 
          if (agentData.IdWebsite == 525) {
           main.find($(".js-address-price")).html(listingData.AddressDisplay +", Belize"+ '<br>' + text);
+         }
+
+         if (agentData.IdWebsite == 552) {
+           main.find($(".js-theme-modifier")).css("background-color","rgb(22, 115, 120)");
+           main.find($(".js-footer-list")).css("background-color","rgb(22, 115, 120)");
+           
          }
 
         //adding agent data

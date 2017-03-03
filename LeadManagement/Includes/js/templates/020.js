@@ -24,10 +24,10 @@ var template = {
         "layout":{
           "options":[
             {"id":0, "active":true , "name":"Copy Banner on Photo"},
-            {"id":1, "active":false, "name":"Copy under Photo"},
+            {"id":1, "active":false, "name":"Copy under Photo"}
           ]
         }
-        },
+      },
       "image":false,
       "text":false,
       "agent": {

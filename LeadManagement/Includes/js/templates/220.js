@@ -12,16 +12,13 @@ var template = {
   "wordsnumber": 200,
   "menu": {
       "header": {
-          "active": true,
-          "layouts": [{
-              "id": 0,
-              "active": true,
-              "name": "logo right"
-          }, {
-              "id": 1,
-              "active": false,
-              "name": "logo left"
-          }]
+        "active": true,
+        "layout":{
+          "options":[
+            {"id": 0, "active": true, "name": "logo right"},
+            {"id": 1, "active": false, "name": "logo left"}
+          ]
+        }
       },
       "image": {
         "active":false,

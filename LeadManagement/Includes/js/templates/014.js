@@ -150,7 +150,7 @@ var template = {
               "text0": me.textEditorCollection[0],
               "text1": me.textEditorCollection[1],
               "text2": me.textEditorCollection[2],
-              "agent": me.template.agentOptions(me, agentData[0], showImage, 120, 135, 0, "100%") 
+              "agent": me.template.agentOptions(me, agentData[0], showImage, 80, 102, 0, "100%") 
             };
             me.renderSection(section, "#imagelayout1", options, "image");
             me.addSectionToKeep();
@@ -267,17 +267,17 @@ var template = {
       switch (parseInt(me.selectedAgentLayout)) {
           case 0:
             options = { 
-              "agent": me.template.agentOptions(me, agentData[0], showImage, 130, 145, 0, "50%") 
+              "agent": me.template.agentOptions(me, agentData[0], showImage, 80, 102, 0, "50%") 
             };
             me.renderSection(section, "#agentlayout1", options, "agent");
           break;
           case 1:
             options = {
                 left: { 
-                  "agent": me.template.agentOptions(me, agentData[0], showImage, 130, 145, 0, "50%") 
+                  "agent": me.template.agentOptions(me, agentData[0], showImage, 80, 102, 0, "50%") 
                 },
                 right: { 
-                  "agent": me.template.agentOptions(me, agentData[1], showImage, 130, 145, 1, "50%") 
+                  "agent": me.template.agentOptions(me, agentData[1], showImage, 80, 102, 1, "50%") 
                 }
             }; 
             me.renderSection(section, "#agentlayout2", options, "agent");
@@ -285,11 +285,11 @@ var template = {
           case 2:
             options = {
               sections: [{
-                "agent": me.template.agentOptions(me, agentData[0], showImage, 130, 145, 0, 355)
+                "agent": me.template.agentOptions(me, agentData[0], showImage, 80, 102, 0, 355)
               },{
-                "agent": me.template.agentOptions(me, agentData[1], showImage, 130, 145, 1, 354)
+                "agent": me.template.agentOptions(me, agentData[1], showImage, 80, 102, 1, 354)
               },{
-                "agent": me.template.agentOptions(me, agentData[2], showImage, 130, 145, 2, 355)
+                "agent": me.template.agentOptions(me, agentData[2], showImage, 80, 102, 2, 355)
               }]
             }; 
             me.renderSection(section, "#agentlayout3", options, "agent");

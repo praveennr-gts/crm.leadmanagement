@@ -113,6 +113,12 @@ var template = {
        main.find($(".js-advertiser-name")).css("color","#666");
      }
 
+     if (agentData.IdWebsite == 552) {
+           main.find($(".js-theme-modifier")).css("background-color","rgb(22, 115, 120)");
+           main.find($(".js-footer-list")).css("background-color","rgb(22, 115, 120)");
+           
+         }
+
        if (agentData.IdWebsite == 479) {
           html = '<td>'+
                 '<table width="600" align="center" border="0" cellpadding="0" cellspacing="0" style="background:#012B5D"><tr>'+

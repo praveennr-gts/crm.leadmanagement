@@ -22,10 +22,12 @@ var template = {
   "menu": {
       "header":{
         "active":true,
-        "layouts":[
-          {"id":0, "active":true , "name":"gray logo"},
-          {"id":1, "active":false, "name":"white logo"}
-        ]
+        "layout":{
+          "options":[
+            {"id":0, "active":true , "name":"gray logo"},
+            {"id":1, "active":false, "name":"white logo"}
+          ]
+        }
       },
       "image":false,
       "text":false,

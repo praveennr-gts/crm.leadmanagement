@@ -10,11 +10,13 @@ var template = {
   "hasLayoutsInComponentsFolder": false,
   "menu": {
     "header":{
-      "active":true,
-      "layouts":[
-        {"id":0, "active":true , "name":"logo left"},
-        {"id":1, "active":false, "name":"logo right"}
-      ]
+        "active":true,
+        "layout":{
+            "options":[
+                {"id":0, "active":true , "name":"logo left"},
+                {"id":1, "active":false, "name":"logo right"}
+            ]
+        }
     },
     "image":false,
     "text":false,
@@ -155,6 +157,11 @@ var template = {
         if (agentData.IdWebsite == 525) {
            main.find($(".js-header-title")).css("color","#666");
          }
+         if (agentData.IdWebsite == 552) {
+           main.find($(".js-theme-modifier")).css("background-color","rgb(22, 115, 120);");
+           main.find($(".js-footer-list")).css("background-color","rgb(22, 115, 120);");
+           
+         }
 
 
 
@@ -280,7 +287,7 @@ var template = {
                         '</table>' +
                     '</td>' +
                     '</tr>' + 
-               '<tr> <td style="padding: 10px 0 0; background:#002349;" class="js-footer-list"> <div align="center"> <table class="js-theme-modifier" modifier-type="background" border="0" cellspacing="0" cellspacing="0" width="600" style="background:#002349;">'+
+               '<tr> <td style="padding: 10px 0 0;" class="js-footer-list"> <div align="center"> <table class="js-theme-modifier" modifier-type="background" border="0" cellspacing="0" cellspacing="0" width="600" style="background:#002349;">'+
               '<tr>' + 
                 '<td style="border:none; padding:10px 20px">' + 
                   '<div style="font-size:15px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:13px; color:#FFF;">'+

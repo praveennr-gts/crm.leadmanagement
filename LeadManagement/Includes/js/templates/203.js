@@ -11,10 +11,12 @@ var template = {
   "menu": {
     "header":{
       "active":true,
-      "layouts":[
-        {"id":0, "active":true , "name":"logo right"},
-        {"id":1, "active":false, "name":"logo left"}
-      ]
+      "layout":{
+        "options":[
+          {"id":0, "active":true , "name":"logo right"},
+          {"id":1, "active":false, "name":"logo left"}
+        ]
+      }
     },
     "image":false,
     "text":false,
@@ -119,6 +121,18 @@ var template = {
            main.find($(".js-header-title")).css("color","#666");
            main.find($(".js-advertiser-name")).css("color","#666");
          }
+
+         if (agentData.IdWebsite == 552) {
+           main.find($(".js-theme-modifier")).css("background-color","rgb(22, 115, 120)");
+           main.find($(".js-footer-list")).css("background-color","rgb(22, 115, 120)");
+           
+         }
+
+         if (agentData.IdWebsite == 346){
+            main.find($(".js-header-logo")).css("padding","20px");
+            main.find($(".js-header-title")).css("padding","20px");
+            main.find($(".js-property-description")).css({"font-family":"&#39;Segoe UI&#39;,&#39;sans-serif&#39;","color":"rgb(0, 43, 94)","font-size":"13px"});
+          }
 
         if (agentData.IdWebsite == 479) {
         html = '<td>'+
@@ -358,7 +372,7 @@ var template = {
               '</tr>'+
               '<tr>'+ //text
                 '<td align="center" valign="top">'+
-                  '<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%"> '+
+                  '<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color:#fff"> '+
                     '<tr>'+
                       '<td valign="top" style="border: 1px solid #EEE;">'+
                         '<table border="0" cellpadding="0" cellspacing="0" width="100%"> '+

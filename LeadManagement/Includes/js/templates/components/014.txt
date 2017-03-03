@@ -258,7 +258,7 @@
                 </td>
                 <td valign="middle" width="40%" align="right">
                   {{#logo}}
-                  <img height="80" src="{{url}}"/>
+                  <img height="65" src="{{url}}"/>
                   {{/logo}}
                 </td>
               </tr>

@@ -868,7 +868,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
     generateTemplate.editAgentCommon = function(id, text){
         var me = this,
             modal = api.getViewCache("generateTemplate"),
-            iframe = modal.find(".js-edit-zone").contents();
+            iframe = api.getViewCache("iframe");
 
         modal.find(".js-edit-placeholder").append(Mustache.render($("#agent-edit").html()));
         modal.find(".js-agents-list > input").select2({ 

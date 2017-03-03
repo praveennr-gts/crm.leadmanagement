@@ -16,11 +16,13 @@ var template = {
   "wordsnumber": 150, 
   "menu": {
       "header":{
-        "active":false,
-        "layouts":[
-          {"id":0, "active":true , "name":"logo right"},
-          {"id":1, "active":false, "name":"logo left"}
-        ]
+        "active":true,
+        "layout":{
+          "options":[
+            {"id":0, "active":true , "name":"logo right"},
+            {"id":1, "active":false, "name":"logo left"}
+          ]
+        }
       },
       "image":false,
       "text":false,
@@ -81,6 +83,16 @@ var template = {
     me.companyLogo(me.agentData, ".js-header-logo", "white");
     me.companyLogo(me.agentData, ".js-second-logo", "black");
 
+    if (agentData.IdWebsite == 552) {
+           main.find($(".js-theme-color-change")).css("background-color","rgb(22, 115, 120)");
+           
+         }
+
+         if (agentData.IdWebsite == 437) {
+           main.find($(".british-description")).css("text-align","justify");
+           
+         }
+
     if (agentData.IdWebsite == 525) {
       main.find($(".js-header-address")).css("color","#000");
     }
@@ -99,11 +111,14 @@ var template = {
     var section = me.modal.find(".js-agent:visible");
     var agent = (me.currentTemplateParams.Agent1 == undefined) ? me.currentTemplateParams.DefaultAgent : me.currentTemplateParams.Agent1;
     var options = me.template.agentOptions(me, agent, false); 
-    me.renderSection(section, "#agentlayout1", options, "agent");
+  var agentLayoutOption = (me.agentData.IdWebsite == 437)? "#agentlayout2" : "#agentlayout1";
+  me.renderSection(section, agentLayoutOption, options, "agent");
+
   },
   changeAgentLayout : function (layout, documentType, me, add, action) { //selectedAgentData comes from the 'modal' used to edit agent data
     var section = (add == true) ? true : me.modal.find(".js-agent:visible");
     var p = me.currentTemplateParams, agent, title;
+    var agentLayoutOption="";
 
     switch (action){
       //CONTENT
@@ -122,12 +137,14 @@ var template = {
         switch (layout) {
           case "0":
             var options = me.template.agentOptions(me, agent, false);
-            me.renderSection(section, "#agentlayout1", options, "agent");
+            agentLayoutOption = (me.agentData.IdWebsite == 437)? "#agentlayout2" : "#agentlayout1";
+            me.renderSection(section, agentLayoutOption, options, "agent");
             me.agentScheme[0] = 0;
           break;
           case "1":
             var options = me.template.agentOptions(me, agent, true);
-            me.renderSection(section, "#agentlayout1", options, "agent");
+            agentLayoutOption = (me.agentData.IdWebsite == 437)? "#agentlayout2" : "#agentlayout1";
+            me.renderSection(section, agentLayoutOption, options, "agent");
             me.agentScheme[0] = 1;
           break;
         };
@@ -138,17 +155,20 @@ var template = {
         switch (layout) {
           case "0":
             var options = me.template.agentOptions(me, p.Agent1, title);
-            me.renderSection(section, "#agentlayout1", options, "agent");
+             agentLayoutOption = (me.agentData.IdWebsite == 437)? "#agentlayout2" : "#agentlayout1";
+              me.renderSection(section, agentLayoutOption, options, "agent");
             me.agentScheme[1] = 0;
           break;
           case "1":
             var options = me.template.agentOptions(me, p.Agent2, title);
-            me.renderSection(section, "#agentlayout1", options, "agent");
+            agentLayoutOption = (me.agentData.IdWebsite == 437)? "#agentlayout2" : "#agentlayout1";
+            me.renderSection(section, agentLayoutOption, options, "agent");
             me.agentScheme[1] = 1;
           break;
           case "2":
             var options = me.template.agentOptions(me, p.DefaultAgent, title);
-            me.renderSection(section, "#agentlayout1", options, "agent");
+            agentLayoutOption = (me.agentData.IdWebsite == 437)? "#agentlayout2" : "#agentlayout1";
+            me.renderSection(section, agentLayoutOption, options, "agent");
             me.agentScheme[1] = 2;
             me.agentScheme[0] = 1;
           break;
@@ -201,7 +221,7 @@ var template = {
           '<tr>' +
           '<td valign="top">' +
             '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
-            '<tr class="js-theme-modifier" modifier-type="background" bgcolor="#002B5E"> <td valign="middle" style="padding: 20px;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="font-size:15px; height:100px"> <td class="js-header-address" valign="middle" width="50%" align="left" style="border:none;color:#FFFFFF;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="border:none;color:#FFF"> <td>Recently Sold Over Asking With Multiple Offers</td></tr><tr style="border:none;color:#FFF"> <td>185 Via Lerida, Greenbrae</td></tr></table> </td><td class="js-header-logo" valign="middle" width="50%" align="right" style="border:none;color:#FFFFFF;"></td></tr></table> </td></tr>' + 
+            '<tr class="js-theme-color-change" modifier-type="background" bgcolor="#002B5E"> <td valign="middle" style="padding: 20px;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="font-size:15px; height:100px"> <td class="js-header-address" valign="middle" width="50%" align="left" style="border:none;color:#FFFFFF;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="border:none;color:#FFF"> <td>Recently Sold Over Asking With Multiple Offers</td></tr><tr style="border:none;color:#FFF"> <td>185 Via Lerida, Greenbrae</td></tr></table> </td><td class="js-header-logo" valign="middle" width="50%" align="right" style="border:none;color:#FFFFFF;"></td></tr></table> </td></tr>' + 
             '<tr>'+
               '<td class="js-drop-zone js-big-image" valign="middle" height="593" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">Drop image here</td>' + 
             '</tr>' +
@@ -223,7 +243,7 @@ var template = {
                             '<td class="js-property-price" style="padding:10px 20px; color: #002B5E; font-size: 16px;"></td>' + 
                           '</tr>'+
                           '<tr>' +
-                            '<td style="padding:10px 20px; color: #002B5E; font-size: 16px;">' +
+                            '<td class="british-description" style="padding:10px 20px; color: #002B5E; font-size: 16px;">' +
                               '<div class="js-property-description"></div>' +
                               '<br>' +
                               '<a class="js-property-details" modifier-type="text" style="color: #002B5E; text-decoration:none;" href=""></a>' +

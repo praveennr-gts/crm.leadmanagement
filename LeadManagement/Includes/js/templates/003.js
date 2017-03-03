@@ -17,11 +17,13 @@ var template = {
   "menu": {
       "header":{
         "active":false,
-        "layouts":[
-          {"id":0, "active":true , "name":"logo left"},
-          {"id":1, "active":false, "name":"logo right"},
-          {"id":1, "active":false, "name":"logo centered"}
-        ]
+        "layout":{
+          "options":[
+            {"id":0, "active":true , "name":"logo left"},
+            {"id":1, "active":false, "name":"logo right"},
+            {"id":2, "active":false, "name":"logo centered"}
+          ]
+        }
       },
       "image":false,
       "text":false,

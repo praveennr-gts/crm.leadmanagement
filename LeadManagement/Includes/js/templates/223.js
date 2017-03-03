@@ -11,10 +11,12 @@ var template = {
   "menu": {
     "header":{
       "active":true,
-      "layouts":[
-        {"id":0, "active":true , "name":"New Listing Eblast"},
-        {"id":1, "active":false, "name":"Open House"}
-      ]
+      "layout":{
+        "options":[
+          {"id":0, "active":true , "name":"New Listing Eblast"},
+          {"id":1, "active":false, "name":"Open House"}
+        ]
+      }
     },
     "image":false,
     "text":false,

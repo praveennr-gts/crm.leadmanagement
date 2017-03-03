@@ -86,6 +86,13 @@ var template = {
     //main.find($(".js-property-description")).html('<div class="js-edit-text edit-text" data-type="text">' + me.limitWords(data, me.template.wordsnumber) + '</div>');
     //adding footer logo
     me.companyLogo(me.agentData, ".js-footer-logo", "white");
+
+    if (agentData.IdWebsite == 552) {
+           main.find($(".js-theme-modifier")).css("background-color","rgb(22, 115, 120) !important");
+           main.find($(".js-footer-list")).css("background-color","rgb(22, 115, 120) !important");
+           main.find($(".js-theme-color-change")).css("background-color","rgb(22, 115, 120) !important");
+           
+         }
   
     if (agentData.IdWebsite == 525) {
       main.find($(".js-property-addrdisplay")).css("color","#001F50");
@@ -332,7 +339,7 @@ var template = {
             '<tr>' +
                 '<td style="border:none;">' +
                     '<div style="font-size:18px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:13px; color:#FFF;">' +
-                        '<table border="0" cellspacing="0" cellspacing="0" width="100%"  style="background:#002349;">' +
+                        '<table class="js-theme-color-change" border="0" cellspacing="0" cellspacing="0" width="100%"  style="background:#002349;">' +
                             '<tr>' +   
                               '<td style="text-align:left;" width="290">'+
                                 '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
@@ -446,7 +453,7 @@ var template = {
                     '<div style="font-size:15px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:13px; color:#FFF;">' +
                         '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
                             '<tr>' +   
-                              '<td class="js-left-agent" style="text-align:left" width="290">'+
+                              '<td class="js-left-agent " style="text-align:left" width="290">'+
                                 '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
                                     '<tr class="js-agent"><td>&#nbsp;</td></tr>'+
                                  '</table>' + 

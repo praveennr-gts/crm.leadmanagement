@@ -11,12 +11,14 @@ var template = {
   "menu": {
     "header":{
       "active":true,
-      "layouts":[
-        {"id":0, "active":true , "name":"new price"},
-        {"id":1, "active":false, "name":"sold"},
-        {"id":2, "active":false ,"name":"editable"},
-        {"id":3, "active":false ,"name":"color logo"}
-      ]
+      "layout":{
+        "options":[
+          {"id":0, "active":true , "name":"new price"},
+          {"id":1, "active":false, "name":"sold"},
+          {"id":2, "active":false ,"name":"editable"},
+          {"id":3, "active":false ,"name":"color logo"}
+        ]
+      }
     },
     "image":false,
     "text":false,

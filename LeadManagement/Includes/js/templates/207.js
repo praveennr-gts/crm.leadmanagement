@@ -12,19 +12,21 @@ var template = {
   "menu": {
     "header":{
       "active":true,
-      "layouts":[
-        {"id":0, "active":true  , "name":"Default Image"},
-        {"id":1, "active":false , "name":"Using Shape - #1"},
-        {"id":2, "active":false , "name":"Using Shape - #2"},
-        {"id":3, "active":false , "name":"Using Shape - #3"},
-        {"id":4, "active":false , "name":"Ultra Clean - #1"},
-        {"id":5, "active":false , "name":"Ultra Clean - #2"},
-        {"id":6, "active":false , "name":"Solid Color - Gray"},
-        {"id":7, "active":false , "name":"Solid Color - Cyan"},
-        {"id":8, "active":false , "name":"Solid Color - Magenta"},
-        {"id":9, "active":false , "name":"Cutouts - Cyan"},
-        {"id":10,"active":false , "name":"Cutouts - Gray"}
-      ]
+      "layout":{
+        "options":[
+          {"id":0, "active":true  , "name":"Default Image"},
+          {"id":1, "active":false , "name":"Using Shape - #1"},
+          {"id":2, "active":false , "name":"Using Shape - #2"},
+          {"id":3, "active":false , "name":"Using Shape - #3"},
+          {"id":4, "active":false , "name":"Ultra Clean - #1"},
+          {"id":5, "active":false , "name":"Ultra Clean - #2"},
+          {"id":6, "active":false , "name":"Solid Color - Gray"},
+          {"id":7, "active":false , "name":"Solid Color - Cyan"},
+          {"id":8, "active":false , "name":"Solid Color - Magenta"},
+          {"id":9, "active":false , "name":"Cutouts - Cyan"},
+          {"id":10,"active":false , "name":"Cutouts - Gray"}
+        ]
+      }
     },
     "image":false,
     "text":false,

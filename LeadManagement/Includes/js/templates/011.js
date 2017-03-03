@@ -20,10 +20,12 @@ var template = {
   "menu": {
       "header":{
         "active":true,
-        "layouts":[
-          {"id":0, "active":true , "name":"logo left"},
-          {"id":1, "active":false, "name":"logo right"}
-        ]
+        "layout":{
+          "options":[
+            {"id":0, "active":true , "name":"logo left"},
+            {"id":1, "active":false, "name":"logo right"}
+          ]
+        }
       },
       "image":false,
       "text":false,

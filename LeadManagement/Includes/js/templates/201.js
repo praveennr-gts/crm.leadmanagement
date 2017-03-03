@@ -11,10 +11,12 @@ var template = {
   "menu": {
     "header":{
       "active":true,
-      "layouts":[
-        {"id":0, "active":true , "name":"logo left"},
-        {"id":1, "active":false, "name":"logo right"}
-      ]
+      "layout":{
+        "options":[
+          {"id":0, "active":true , "name":"logo left"},
+          {"id":1, "active":false, "name":"logo right"}
+        ]
+      }
     },
     "image":false,
     "text":false,
@@ -68,6 +70,9 @@ var template = {
                 me.flyerContent.propertyDetail = data;
                 el.html(data); } 
 
+        el = main.find(".js-more");
+        (listingData.SeoURL != '' && listingData.SeoURL != null) ? el.find('a').attr("href", listingData.SeoURL) : el.remove();
+
          if (agentData.IdWebsite == 525) {
           main.find($(".js-address-price")).html(listingData.AddressDisplay +", Belize"+ '<br>' + text);
          }
@@ -78,6 +83,11 @@ var template = {
 
         if (agentData.IdWebsite == 525) {
            main.find($(".js-header-title")).css("color","#666666");
+         }
+         if (agentData.IdWebsite == 552) {
+           main.find($(".js-theme-modifier")).css("background-color","rgb(22, 115, 120)");
+           main.find($(".js-footer-list")).css("background-color","rgb(22, 115, 120)");
+           
          }
         
 
@@ -322,6 +332,9 @@ var template = {
             '<td style="padding: 0 25px 15px;line-height:15.0pt">' + 
             '<span class="js-property-description" style="font-size:9.0pt; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;; color:#777777"></span>' + 
             '<br><br>' + 
+            '</tr>'+
+            '<tr class="js-more">'+
+            '<td>'+
             '<div><a class="js-property-details" href="" style="font-size:9.0pt; text-decoration:underline; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;; color:#195D93;">To view the property website please click here!</a>'+
             '</div>'+
             '</td>'+

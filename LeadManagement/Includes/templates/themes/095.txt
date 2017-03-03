@@ -183,6 +183,20 @@
                                 </table>
                             </td>
                         </tr>
+
+                        <tr class="js-drop-item" draggable="true">
+                            <td width="100%" valign="top">
+                                <div class="js-editable-section editable-section" type="image">
+                                    <table width="600" border="0" cellpadding="0" cellspacing="0">
+                                        <tr class="js-image-section">
+                                            <td valign="center" style="padding-top: 0px;">
+                                                <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/954.png" width="600" height="auto" alt="vr-appletv">
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </td>
+                        </tr>
                         
                         <tr class="js-drop-item" draggable="true">
                             <td width="100%" valign="top">

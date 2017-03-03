@@ -13,15 +13,17 @@ var template = {
   "menu": {
     "header":{
       "active":true,
-      "layouts":[
-        {"id":0, "active":true , "name":"New on the Market 1"},
-        {"id":1, "active":false, "name":"New on the Market 2"},
-        {"id":2, "active":false, "name":"Open House 1"},
-        {"id":3, "active":false, "name":"Open House 2"},
-        {"id":4, "active":false, "name":"Just Sold 1"},
-        {"id":5, "active":false, "name":"Just Sold 2"},
-        {"id":6, "active":false, "name":"DE General Template"}
-      ]
+      "layout":{
+        "options":[
+          {"id":0, "active":true , "name":"New on the Market 1"},
+          {"id":1, "active":false, "name":"New on the Market 2"},
+          {"id":2, "active":false, "name":"Open House 1"},
+          {"id":3, "active":false, "name":"Open House 2"},
+          {"id":4, "active":false, "name":"Just Sold 1"},
+          {"id":5, "active":false, "name":"Just Sold 2"},
+          {"id":6, "active":false, "name":"DE General Template"}
+        ]
+      }
     },
     "image":{
       "active":false,
