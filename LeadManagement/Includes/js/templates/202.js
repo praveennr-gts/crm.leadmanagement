@@ -97,7 +97,6 @@ var template = {
 
          if (agentData.IdWebsite == 552) {
            main.find($(".js-theme-modifier")).css("background-color","rgb(22, 115, 120)");
-           main.find($(".js-footer-list")).css("background-color","rgb(22, 115, 120)");
            
          }
 

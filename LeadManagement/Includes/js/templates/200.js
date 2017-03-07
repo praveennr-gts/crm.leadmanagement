@@ -282,7 +282,7 @@ var template = {
                                         '</tr>' +
                                     '</table>' +
                                 '</td>' +
-                                '<td class="js-agent-photo" width="80" align="right" height="102" valign="top" style="padding:10px"></td>' +
+                                '<td class="js-agent-photo" width="80" align="right" height="160" valign="top" style="padding:10px"></td>' +
                             '</tr>' +
                         '</table>' +
                     '</td>' +

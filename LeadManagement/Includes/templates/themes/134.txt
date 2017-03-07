@@ -1,0 +1,96 @@
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <title>134</title>
+  <link rel="stylesheet" type="text/css" href="../includes/templates/themes/style.css">
+</head>
+
+<body style="padding:0; margin:0;">
+  <div class="js-main">
+    <table style="padding:0; margin:0; min-height:100%; font-family:{{{font}}};" align="center" bgcolor="#e3e3e3" cellspacing="0" cellpadding="0" border="0" width="100%">
+      <tr>
+        <td>
+          <table theme="134" class="js-drop-zone" style="font-family:{{{font}}};" align="center" bgcolor="#ffffff" cellpadding="0" cellspacing="0" border="0" width="600">
+            
+            <!-- logo -->
+            <tr class="js-drop-item" draggable="true">
+              <td>
+                <div class="js-editable-section editable-section" type="image">
+                  <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tr>
+                      <td style="padding:30px; text-align:center;">
+                        <a href="javascript:void(0);" target="_blank">
+                          <img border="0" src="{{TemplateHeaderLogoDark}}" style="max-width:540px;">
+                        </a>
+                      </td>
+                    </tr>                  
+                  </table>
+                </div>
+              </td>
+            </tr>
+
+            <!-- image section -->
+            <tr class="js-drop-item" draggable="true">
+              <td>
+                <div class="js-editable-section editable-section" type="image">
+                  <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tr>
+                      <td>
+                        <a href="javascript:void(0);">
+                          <img alt="cover" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/1340.jpg" width="600">
+                        </a>
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+              </td>
+            </tr>
+
+            <!-- content -->
+            <tr class="js-drop-item" draggable="true">
+              <td valign="top" align="center" style="padding-top:30px; font-size:14px; line-height:22px;">
+                <div class="js-editable-section editable-section" type="text">
+                  <table align="center" cellpadding="0" cellspacing="0" border="0" width="400">
+                    <tr class="js-text-section">
+                      <td align="center" style="color:#555555; font-family: Helvetica,arial,sans-serif; font-size:14px; line-height:22px;">
+                        <table width="400" cellspacing="0" cellpadding="0" border="0" align="center">
+                          <tr>
+                            <td valign="top" align="center" style="color:#555555; font-family:arial,helvetica,sans-serif; font-size:14px; line-height:22px;padding-bottom:10px;">
+                              Ebis et vellut et faccus, comnimpor sandam consequi im quibus ame cullab in Ant officim re necestrum ipsus acero volorem quatibus magnatias etur rem quae venit et faccum, il ium que simetus, que cuscite mperro illit aliquia id ea cullam quam remolor epratiis quam latas
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+              </td>
+            </tr>
+
+            <tr class="js-drop-item" draggable="true">
+              <td valign="top" align="center" width="100%" style="padding-top:10px;">
+                <table align="center" cellpadding="0" cellspacing="0" border="0" width="100">
+                  <tr>
+                    <td align="center" style="border-bottom:1px solid #999;">
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- agent -->
+            <tr class="js-drop-item" draggable="true">
+              <td valign="top">
+                <div class="js-editable-section editable-section" type="agent">
+                  {{{agentDefaultSection}}}
+                </div>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </div>
+</body>
+</html>
