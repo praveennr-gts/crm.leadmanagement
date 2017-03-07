@@ -1772,7 +1772,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                            Parameters.Exists("DelayUnit")?Parameters.GetInt("DelayUnit"):-1,
                                                                            Parameters.Exists("DelayValue") ? Parameters.GetInt("DelayValue") : -1,
                                                                            Parameters.GetString("ScheduledDate") ,
-                                                                           Parameters.GetString("Description"),
+                                                                           Parameters.GetString("WorkflowTaskDescription"),
                                                                            Parameters.GetString("Email_Subject"),
                                                                            Parameters.GetString("Email_Body"),
                                                                            Parameters.GetString("CalendarEvent_Title"),

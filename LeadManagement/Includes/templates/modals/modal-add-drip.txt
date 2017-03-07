@@ -28,7 +28,7 @@
 					        <label>Start Date</label>
 					        <input type="text" class="form_datetime validate[required]"  name="StartDate">
 					    </div>
-					    <div class="col-lg-6">
+					    <div class="col-lg-6" style="display:none;">
 					        <label>End Date</label>
 					        <input type="text" class="form_datetime validate[required]" name="EndDate">
 					    </div>

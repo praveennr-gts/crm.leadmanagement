@@ -18,8 +18,8 @@
                 workflow: {}
             }, defaults);
 
-
-
+        wizardDefaults.workflow["CalculatedDuration"] = wizardDefaults["FixedDate"] ? null:calculateDuration(wizardDefaults.workflow["Duration"]) ;
+        
 
         this.showWizard = function (options, spinnerTarget, spinnerEle) {
             var excluderecipients = api.getViewCache("recipients").map(function (ele) { return ele.IdContacts[0]; });
@@ -63,6 +63,52 @@
             }
         };
 
+
+        //this function is to be used to adjust the end_date/start_date changes for non fixedDate Workflows
+        //and depends on the value returned by Duration - expects NumberSpaceUnit(s). If returned value is changed in db - will break.
+        //right now the end_date datetime control is not displayed. will prob. remove the logic ..
+        function calculateDuration(duration) {
+            calculatedDuration = 0;
+            try{
+                var value = parseInt(duration.split(" ")[0]);
+                var unit = duration.split(" ")[1];
+           
+           
+                switch (unit) {
+                    case "Day(s)":
+                        calculatedDuration = value;
+                        break;
+                    case "Week(s)":
+                        calculatedDuration = value * 7;
+                        break;
+                    case "Month(s)":
+                        var d = new Date();
+                        var year = d.getFullYear();
+                        var month = d.getMonth();
+                        var day = d.getDate();
+                        var newdate = new Date(year, month + value, day);
+                        var currentdate = new Date(year, month, day);
+                        calculatedDuration = Math.round((newdate - currentdate) / (1000 * 60 * 60 * 24));
+                        break;
+                    case "Year(s)":
+                        var d = new Date();
+                        var year = d.getFullYear();
+                        var month = d.getMonth();
+                        var day = d.getDate();
+                        var newdate = new Date(year + value, month, day);
+                        var currentdate = new Date(year, month, day);
+                        calculatedDuration = Math.round((newdate - currentdate) / (1000 * 60 * 60 * 24));
+                        break;
+                    default:
+                        break;
+                }
+            } catch (ex) {
+                //do nothing - return 0;
+            }            
+            return calculatedDuration;
+
+        }
+
         /* Utility functions */
         function getActiveCardIndex() {
             var ind = 0;
@@ -93,6 +139,7 @@
             } else { initContacts = wizardContext.initcontacts = wizardContext.contacts; }
 
             var wizardModal = UIManager.loadWizard("wizard-drip-recipients", wizardContext, { buttons: { submitText: "Add", submittingText: "Adding"} });
+
             $(".wizard-modal-footer").on("click", ".wizard-back", function (e) {
                 wizardModal.changeNextButton("Next", "btn wizard-next btn-blue");
             });
@@ -386,6 +433,7 @@
             });
 
             wizardModal.cards["confirm"].on("loaded", function (card) {
+
                 api.setViewCache("duration", 0);
                 card.el.find(".form_datetime").datetimepicker({
                     format: "m/d/yyyy",
@@ -398,34 +446,42 @@
                     startDate: getTodayDate("mm/dd/yyyy"),
                     pickerPosition: "bottom-left"
                 });
-                card.el.find(".form_datetime[name='StartDate']").datetimepicker("setDate", new Date());
-                card.el.find(".form_datetime[name='EndDate']").datetimepicker("setDate", new Date());
 
-                var setEndDate = function (startDate, duration) {
-                    var endDate = new Date(startDate);
-                    var minDate = new Date();
-                    endDate.setDate(endDate.getDate() + duration);
-                    minDate.setDate(minDate.getDate() + duration);
-                    card.el.find(".form_datetime[name='EndDate']").datetimepicker("setDate", endDate);
-                    card.el.find(".form_datetime[name='EndDate']").datetimepicker("setStartDate", minDate);
-                };
-                var setStartDate = function (endDate, duration) {
-                    var startDate = new Date(endDate);
-                    startDate.setDate(startDate.getDate() - duration);
-                    card.el.find(".form_datetime[name='StartDate']").datetimepicker("setDate", new Date(startDate));
-                };
-                api.setViewCache("duration", wizardDefaults.workflow["Duration"]);
-                console.log("duration " + wizardDefaults.workflow["Duration"]);
-                setEndDate(card.el.find(".form_datetime[name='StartDate']").val(), wizardDefaults.workflow["Duration"]);
+               
+                if (!wizardDefaults.workflow["FixedDate"]) {
 
-                card.el.on("change", ".form_datetime[name='StartDate']", function (e) {
-                    console.log(api.getViewCache("duration"));
-                    setEndDate(card.el.find(".form_datetime[name='StartDate']").val(), api.getViewCache("duration"));
-                });
-                card.el.on("change", ".form_datetime[name='EndDate']", function (e) {
-                    console.log(api.getViewCache("duration"));
-                    setStartDate(card.el.find(".form_datetime[name='EndDate']").val(), api.getViewCache("duration"));
-                });
+                    card.el.find(".form_datetime[name='StartDate']").datetimepicker("setDate", new Date());
+                    card.el.find(".form_datetime[name='EndDate']").datetimepicker("setDate", new Date());
+
+                    var setEndDate = function (startDate, duration) {
+                        var endDate = new Date(startDate);
+                        var minDate = new Date();
+                        endDate.setDate(endDate.getDate() + duration);
+                        minDate.setDate(minDate.getDate() + duration);
+                        card.el.find(".form_datetime[name='EndDate']").datetimepicker("setDate", endDate);
+                        card.el.find(".form_datetime[name='EndDate']").datetimepicker("setStartDate", minDate);
+                    };
+                    var setStartDate = function (endDate, duration) {
+                        var startDate = new Date(endDate);
+                        startDate.setDate(startDate.getDate() - duration);
+                        card.el.find(".form_datetime[name='StartDate']").datetimepicker("setDate", new Date(startDate));
+                    };
+                    api.setViewCache("duration", wizardDefaults.workflow["CalculatedDuration"]);
+                    console.log("duration " + wizardDefaults.workflow["CalculatedDuration"]);
+                    setEndDate(card.el.find(".form_datetime[name='StartDate']").val(), wizardDefaults.workflow["CalculatedDuration"]);
+
+                    card.el.on("change", ".form_datetime[name='StartDate']", function (e) {
+                        //console.log(api.getViewCache("duration"));
+                        setEndDate(card.el.find(".form_datetime[name='StartDate']").val(), api.getViewCache("duration"));
+                    });
+                    card.el.on("change", ".form_datetime[name='EndDate']", function (e) {
+                        //console.log(api.getViewCache("duration"));
+                        setStartDate(card.el.find(".form_datetime[name='EndDate']").val(), api.getViewCache("duration"));
+                    });
+                } else {
+                   //We have no logic for fixedDate workflow yet. Right now the end date is not shown, and enddate is not returned     
+                }
+                
 
                 $.uniform.update();
 

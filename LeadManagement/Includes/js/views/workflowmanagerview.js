@@ -87,6 +87,7 @@
 
                 if (source.length > 0) {
                     source[0]["Name"] += "_Copy";
+                    source[0]["FixedDate"] = source[0]["FixedDate"] ? "Y" : "N";
                     api.createDripMarketingWorkflow(source[0], function (response) {
                         UIManager.promptResult(response, "Copy Workflow");
                         //var id = response.Data.id;
@@ -143,13 +144,12 @@
                     {Name:name, Description:description},
                     function (formData, modalComplete) {
                         var params = $.extend({}, formData, { IdDripMarketingWorkflow: id });
-                        api.updateDripMarketingWorkflow(params, function (response) {
-                            usp_CRM_CreateDripMarketingWorkflow
-
+                        api.updateDripMarketingWorkflow(params, function (response) {                         
+                            modalComplete(response);
                             if (response.Status) {
                                 $("#myWorkflows table").DataTable().ajax.reload();
                             }
-                            usp_CRM_CreateDripMarketingWorkflow
+                            
                         });
                     }, true);
                 

@@ -82,6 +82,7 @@ namespace Gabriels.CRM.LeadManagement
         public int TaskType { get; set; }
         public int DelayUnit { get; set; }
         public int DelayValue { get; set; }
+        public string DelayInDays { get; set; }
         public string Email_Subject { get; set; }
         public string Email_Body { get; set; }
         public string CalendarEvent_Title { get; set; }
@@ -105,7 +106,7 @@ namespace Gabriels.CRM.LeadManagement
             CalendarEvent_Title = (Record.Table.Columns.Contains("CalendarEvent_Title") && Record["CalendarEvent_Title"] != System.DBNull.Value) ? Convert.ToString(Record["CalendarEvent_Title"]) : "";
             CalendarEvent_Description = (Record.Table.Columns.Contains("CalendarEvent_Description")) ? Convert.ToString(Record["CalendarEvent_Description"]) : "";
             WorkflowTaskDescription = (Record.Table.Columns.Contains("Description")) ? Convert.ToString(Record["Description"]) : "";
-
+            DelayInDays = (Record.Table.Columns.Contains("DelayInDays")) ? Convert.ToString(Record["DelayInDays"]) : "";
         }
     }
 

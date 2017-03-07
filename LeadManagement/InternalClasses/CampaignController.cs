@@ -721,7 +721,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdLead", IdLead),
                                                 new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow),
                                                 new SqlParameter("@CreatedBy ", CreatedBy),
-                                                new SqlParameter("@StartDate ", StartDate),
+                                                new SqlParameter("@StartDate", StartDate),
                                                 new SqlParameter("@IdListing", IdListing),
                                                 new SqlParameter("@IdAccount", IdAccount),
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),

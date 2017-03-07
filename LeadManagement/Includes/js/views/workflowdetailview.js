@@ -102,8 +102,8 @@
                             if (api.getViewCache("workflow").FixedDate) {
                                 $('td:eq(2)', nRow).html("Starts on " + aData.DisplayScheduledDate);
                             } else {
-                                var unit = getValueByKey([{ Key: 10, Value: "day(s)" }, { Key: 20, Value: "week(s)" }, { Key: 30, Value: "month(s)" }, { Key: 40, Value: "year(s)" }], aData.DelayUnit);
-                                $('td:eq(2)', nRow).html("Starts in " + aData.DelayValue + " " + unit  );
+                                $('td:eq(2)', nRow).html(aData.DelayInDays);
+                            
                             }
                             
                             $('td:eq(3)', nRow).html(actionhtml);
