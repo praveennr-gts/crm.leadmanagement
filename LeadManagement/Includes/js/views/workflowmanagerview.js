@@ -123,7 +123,7 @@
                     actionhtml = "<button class='tip btn btn-green editworkflow' title='Detail' data-id='" + aData.IdDripMarketingWorkflow + "'><i class='icon-book'></i></button>&nbsp;" +
                                     "<button class='tip btn btn-gold copyworkflow' title='Copy' data-id='" + aData.IdDripMarketingWorkflow + "'><i class='icon-copy'></i></button>&nbsp;";
                 } else {
-                    actionhtml = "<button class='tip btn btn-blue updateworkflow' title='Update Workflow' data-id='" + aData.IdDripMarketingWorkflow + "' data-name='" + aData.Name + "' data-description='" + aData.Description + "' data-fixeddate='" + aData.FixedDate + "' ><i class='icon-edit'></i></button>&nbsp;" +
+                    actionhtml = "<button class='tip btn btn-blue updateworkflow' title='Update Workflow' data-id='" + aData.IdDripMarketingWorkflow + "' data-name='" + aData.Name + "' data-description='" + aData.Description + "' data-fixeddate='" + (aData.FixedDate?'Y':'N') + "' ><i class='icon-edit'></i></button>&nbsp;" +
                                  "<button class='tip btn btn-green editworkflow' title='Detail' data-id='" + aData.IdDripMarketingWorkflow + "'><i class='icon-book'></i></button>&nbsp;" +
                                  "<button class='tip btn btn-gold copyworkflow' title='Copy' data-id='" + aData.IdDripMarketingWorkflow + "'><i class='icon-copy'></i></button>&nbsp;" +
                                  "<button class='tip btn btn-red deleteworkflow' data-recipients='" + aData.CountActiveRecipient + "' data-idworkflow='" + aData.IdDripMarketingWorkflow + "' title='Delete' "  + " data-id='" + aData.IdDripMarketingWorkflow + "'><i class='icon-trash'></i></button>";
@@ -141,7 +141,7 @@
                 var id = $(e.currentTarget).data("id");
                 var modal = UIManager.loadModal('modal-create-workflow',
                     { title: "Update Workflow", caption:"Update Workflow", "edit":true },
-                    {Name:name, Description:description},
+                    {Name:name, Description:description,FixedDate:fixeddate},
                     function (formData, modalComplete) {
                         var params = $.extend({}, formData, { IdDripMarketingWorkflow: id });
                         api.updateDripMarketingWorkflow(params, function (response) {                         

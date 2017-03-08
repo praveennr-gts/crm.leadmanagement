@@ -23,7 +23,7 @@
                 var description = workflow.Description;
                 var modal = UIManager.loadModal('modal-create-workflow',
                     { title: "Update Workflow", caption: "Update Workflow", "edit": true },
-                    {Name:name, Description:description},
+                    {Name:name, Description:description, FixedDate:workflow.FixedDate? 'Y':'N'},
                     function (formData, modalComplete) {
                         var params = $.extend({}, formData, { IdDripMarketingWorkflow: api.getViewCache("idWorkflow") });
                         api.updateDripMarketingWorkflow(params, function (response) {
@@ -53,6 +53,8 @@
                 var data = $.extend({}, options);
                 this.$el.html(UIManager.getTemplate({ template: "workflowdetail", data: data }));
                 UIManager.formatView(this);
+                //hide add recipient button only if there are tasks
+                $("#btnAddRecipient").parent().hide();
                 //hide buttons enable only if allow update
                 $("#btnAddTask").parent().hide();
                 $("#btnEditWorkflow").parent().hide();
@@ -73,8 +75,14 @@
                         "ajax": function (data, callback) {
                             api.getWorkflowTasks({ id: api.getViewCache("idWorkflow") }, function (result) {
                                 if (result.Status) {
-                                    api.setViewCache("workflowTasks", result.Data.workflowTasks);
-                                    callback({ "data": result.Data.workflowTasks });
+                                    var tasks = result.Data.workflowTasks;
+                                    if (tasks.length > 0)
+                                        $("#btnAddRecipient").parent().show();
+                                    else
+                                        $("#btnAddRecipient").parent().hide();
+
+                                    api.setViewCache("workflowTasks", tasks);
+                                    callback({ "data": tasks });
                                 }
                             });
                         },

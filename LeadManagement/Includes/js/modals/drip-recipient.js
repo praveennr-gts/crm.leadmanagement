@@ -447,12 +447,10 @@
                     pickerPosition: "bottom-left"
                 });
 
-               
+                card.el.find(".form_datetime[name='StartDate']").datetimepicker("setDate", new Date());
+                card.el.find(".form_datetime[name='EndDate']").datetimepicker("setDate", new Date());
+
                 if (!wizardDefaults.workflow["FixedDate"]) {
-
-                    card.el.find(".form_datetime[name='StartDate']").datetimepicker("setDate", new Date());
-                    card.el.find(".form_datetime[name='EndDate']").datetimepicker("setDate", new Date());
-
                     var setEndDate = function (startDate, duration) {
                         var endDate = new Date(startDate);
                         var minDate = new Date();

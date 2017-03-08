@@ -6,6 +6,7 @@ define(['config'], function (config) {
     var accessToken = "";
     var api = {};
     var userDetail = null;
+    var leadConfig = null;
     var cache = {};
     
 
@@ -1104,28 +1105,75 @@ define(['config'], function (config) {
 
 
     api.getLeadStatus = function (mode) {
-
         mode = mode || 1;
-        if (mode == 1) {
-            return config.leadStatus.filter(function (ele) {
-                return ele.Value < 1000;
-            });
-        } else if (mode == 2) {
-            return config.leadStatus.filter(function (ele) {
-                return ele.Value >= 1000;
-            });
+
+        var callback = function (userLeadConfig, mode) {
+            if (mode == 1) {
+                return userLeadConfig.leadStatus.filter(function (ele) {
+                    return ele.Value < 1000;
+                });
+            } else if (mode == 2) {
+                return userLeadConfig.leadStatus.filter(function (ele) {
+                    return ele.Value >= 1000;
+                });
+            }
+        };
+
+        if (isMobile) {            
+            if (leadConfig) {
+                return callback(leadConfig, mode);
+            } else {
+                var result = apiRequest("/ajax/leads.aspx", "GetLeadStatusTypeAndFlag", {}, function (response) {
+                    if (response.Status) {
+                        leadConfig = response.leadConfig;
+                        return callback(leadConfig, mode);
+                    }
+                }, true);
+                return callback(leadConfig, mode);
+            }
+        } else {
+            return callback(config, mode);  
+        }      
+
+    };
+    api.getLeadType = function () {
+        
+        if (isMobile) {
+            if (leadConfig) {
+                    return leadConfig.leadType;
+            } else {           
+                var result = apiRequest("/ajax/leads.aspx", "GetLeadStatusTypeAndFlag", {}, function (response) {
+                    if (response.Status) {
+                        leadConfig = response.leadConfig;
+                        return leadConfig.leadType;
+                    }
+                }, true);
+                
+                return leadConfig.leadType;
+            }
+        } else {
+            return config.leadType;
         }
 
     };
-
-    api.getLeadType = function () {
-        return config.leadType;
-    };
-
     api.getLeadFlag = function () {
-        return config.leadFlag;
-
+        if (isMobile) {
+            if (leadConfig) {
+                return leadConfig.leadFlag;
+            } else {
+                var result = apiRequest("/ajax/leads.aspx", "GetLeadStatusTypeAndFlag", {}, function (response) {
+                    if (response.Status) {
+                        leadConfig = response.leadConfig;
+                        return leadConfig.leadFlag;
+                    }
+                }, true);
+                return leadConfig.leadFlag;
+            }
+        } else {
+            return config.leadFlag;
+        }
     };
+
 
     api.getActivityType = function () {
         if (!cache.ActivityTypeLookup) {
@@ -1924,7 +1972,6 @@ define(['config'], function (config) {
         if (spinnerTarget && spinnerEl) {
             spinnerTarget.append(spinnerEl);
         }
-
         return $.ajax({
             async: (sync) ? false : true,
             url: host + url,
@@ -1945,7 +1992,7 @@ define(['config'], function (config) {
                 api.loginUser(api.loadData("authData"), function (result) {
                     if (result.success) {
                         //then try to call one more time the current request
-                        apiRequest(url, action, params, callback);
+                        apiRequest(url, action, params, callback, sync);
                     }
                 });
             }

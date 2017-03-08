@@ -19,7 +19,10 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                 this.renderMobile(options);
             }
             else {
+                console.log("leadtype");
+                console.log(api.getLeadType());
                 this.renderBrowser(options);
+                
             }
 
             return this;
