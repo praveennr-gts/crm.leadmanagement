@@ -29,6 +29,10 @@
                     <span class="badge badge-cyan"></span>
                 </li>
                 {{/enableMessageCenter}}
+                <li>
+                    <a class="tip active" title="Mail" href="http://mail.warburgrealty.com" target="_blank"><i class="icon-envelope"></i></a>
+                    <span class="badge badge-cyan"></span>
+                </li>
                 <li class="calendars">
                     <a id="Calendars" class="tip active" title="Calendar" data-ref="calendarmanager"><i class="icon-calendar"></i></a>
                     <span class="badge badge-cyan"></span>
