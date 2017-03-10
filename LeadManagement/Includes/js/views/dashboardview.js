@@ -726,8 +726,13 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                 "ajax": function (data, callback) {
                     api.getRSVPEvents({}, function (result) {
                         if (result.Status) {
-                            api.setViewCache("rsvpEvents", result.Data.rsvpEvents);
-                            callback({ "data": result.Data.rsvpEvents });
+                            var today = new Date();
+                            today.setHours(0, 0, 0, 0);                             
+                            var result = result.Data.rsvpEvents.filter(function (evt) {
+                                return (new Date(evt.StartDate)).getTime() >= today.getTime();
+                            });
+                            api.setViewCache("rsvpEvents", result);
+                            callback({ "data": result });
                         }
                     });
                 },
