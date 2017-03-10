@@ -7,9 +7,9 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         //charts should be moved inside template-studio.js and be used for leads details page as well
         'charts' : [{ id: 1, imgsource: "../Includes/images/charts/c1.png", title: "Market Snapshot" },
                     { id: 2, imgsource: "../Includes/images/charts/c2.png", title: "Sale Price – Single Bar" },
-                    { id: 3, imgsource: "../Includes/images/charts/c3.png", title: "List Price vs. Sale Price" },
+                    //{ id: 3, imgsource: "../Includes/images/charts/c3.png", title: "List Price vs. Sale Price" },
                     { id: 4, imgsource: "../Includes/images/charts/c4.png", title: "Number of Homes Sold" },
-                    { id: 5, imgsource: "../Includes/images/charts/c5.png", title: "Number Listed Vs. Sold"},
+                    //{ id: 5, imgsource: "../Includes/images/charts/c5.png", title: "Number Listed Vs. Sold"},
                     { id: 6, imgsource: "../Includes/images/charts/c6.png", title: "Percent in Contract" },
                     { id: 7, imgsource: "../Includes/images/charts/c7.png", title: "Homes Sold by Area" },
                     { id: 8, imgsource: "../Includes/images/charts/c8.png", title: "Homes Sold by Price"}]
