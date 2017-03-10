@@ -267,7 +267,7 @@
 
                 if (typeof defaults[key] == "object") {
                     $.each(defaults[key], function (ind, o) {
-                        if (key == "tcounty") {
+                        if (key == "areas") {
                             arrKeyNames.push(o.split("|")[1].split(":")[0]);
                         } else {
                             arrKeyNames.push(o.split("|")[1]);
@@ -277,7 +277,7 @@
                 } else {
                     if (defaults[key].indexOf("|") > 0) {
 
-                        if (key == "tcounty") {
+                        if (key == "areas") {
                             displayFilters[key] = defaults[key].split("|")[1].split(":")[0];
                         }
                         else {

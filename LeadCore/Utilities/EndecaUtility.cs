@@ -269,7 +269,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
                                                       "Open_House",
                                                       "DataSourceType",
                                                       "PetPolicy",
-                                                      "TCounty",
+                                                      "Areas",
                                                       "Parking",
                                                       "Lot_Acreage"
                                                   };
@@ -671,6 +671,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
             }
         }
         #endregion
+
         #region Filtered Listings
         public static IEnumerable<Dictionary<string, string>> GetFilteredListings(int IdWebsite, 
             IEnumerable<long> Refinements, 
@@ -939,7 +940,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
                     if(d!=null)
                     {
                         DimValList dvl = d.Refinements;
-                        if(refinementName == "TCounty")
+                        if(refinementName == "Areas")
                         {
                             refFilter.AddRange(from DimVal dimVal in dvl select new KeyValuePair<string, string>(dimVal.Name.Split(':')[0], String.Format("{0}:{1}", Convert.ToString(dimVal.Id), dimVal.Name.Split(':')[1]) + "|" + dimVal.Name));
                        

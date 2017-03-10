@@ -358,7 +358,7 @@
                             //for multiselect 
                             $.each(selectedFilters[key], function (ind, o) {
                                 arrKeyValues.push(o.split("|")[0]);
-                                if (key == "tcounty") {
+                                if (key == "areas") {
                                     arrKeyNames.push(o.split("|")[1].split(":")[0]);
                                 } else {
                                     arrKeyNames.push(o.split("|")[1]);

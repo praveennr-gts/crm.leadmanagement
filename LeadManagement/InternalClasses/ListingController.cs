@@ -682,16 +682,17 @@ namespace Gabriels.CRM.LeadManagement
                 {
                     string[] locations = Parameters.GetString("location").Split(',');
                     refinements.AddRange(locations.Where(L => Int64.Parse(L.Split(':')[0])!=0).Select(L => Int64.Parse(L.Split(':')[0])));
+
                 }
                 if (!String.IsNullOrEmpty(Parameters.GetString("propertytype")))
                 {
                     refinements.AddRange(Parameters.GetString("propertytype").Split(',').Select(Int64.Parse).ToList());
                 }
 
-                if (!String.IsNullOrEmpty(Parameters.GetString("tcounty")))
+                if (!String.IsNullOrEmpty(Parameters.GetString("areas")))
                 {
                    // refinements.AddRange(Parameters.GetString("tcounty").Split(',').Select(long.Parse).ToList());
-                    string[] counties = Parameters.GetString("tcounty").Split(',');
+                    string[] counties = Parameters.GetString("areas").Split(',');
                     refinements.AddRange(counties.Where(T => Int64.Parse(T.Split(':')[0]) != 0).Select(T => Int64.Parse(T.Split(':')[0])));
                 }
                 
@@ -734,8 +735,7 @@ namespace Gabriels.CRM.LeadManagement
                 if (!String.IsNullOrEmpty(Parameters.GetString("baths")) && Convert.ToInt32(Parameters.GetString("baths")) > 0)
                 {
                     baths = Convert.ToInt32(Parameters.GetString("baths"));
-                }
-                
+                }               
                 
                 if(!String.IsNullOrEmpty(Parameters.GetString("agent")))
                 {

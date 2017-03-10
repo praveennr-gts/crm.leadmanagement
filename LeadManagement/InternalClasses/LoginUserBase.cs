@@ -1961,12 +1961,12 @@ namespace Gabriels.CRM.LeadManagement
                             }
                             
                         }
-                        if (!String.IsNullOrEmpty(Parameters.GetString("tcounty")))
+                        if (!String.IsNullOrEmpty(Parameters.GetString("areas")))
                         {
-                            string county = Parameters.GetString("tcounty");
+                            string county = Parameters.GetString("areas");
                             if (county.Contains(","))
                             {
-                                string[] counties = Parameters.GetString("tcounty").Split(',');
+                                string[] counties = Parameters.GetString("areas").Split(',');
                                 string[] c = counties.Select(L => L.Split(':')[1]).ToArray();
                                 searchIdRegionCounty = String.Join(",", c);
                             }
@@ -2134,12 +2134,12 @@ namespace Gabriels.CRM.LeadManagement
                                 idregion = loc.Split(':')[1];
                             }
                         }
-                        if (!String.IsNullOrEmpty(Parameters.GetString("tcounty")))
+                        if (!String.IsNullOrEmpty(Parameters.GetString("areas")))
                         {
-                            string county = Parameters.GetString("tcounty");
+                            string county = Parameters.GetString("areas");
                             if (county.Contains(","))
                             {
-                                string[] counties = Parameters.GetString("tcounty").Split(',');
+                                string[] counties = Parameters.GetString("areas").Split(',');
                                 string[] c = counties.Select(L => L.Split(':')[1]).ToArray();
                                 idregioncounty = String.Join(",", c);
                             }

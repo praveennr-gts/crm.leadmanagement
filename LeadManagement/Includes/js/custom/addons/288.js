@@ -200,7 +200,7 @@
                 "parking": "",
                 "lotacreage": "",
                 "customfilters": "",
-                "tcounty": "121091:200006006041|MARIN COUNTY:200006006041",
+                "areas": "121091:200006006041|MARIN COUNTY:200006006041",
                 "agent": ""
             });
 
@@ -305,7 +305,7 @@
             "parking": "",
             "lotacreage": "",
             "customfilters": "",
-            "tcounty": "121091:200006006041|MARIN COUNTY:200006006041",
+            "areas": "121091:200006006041|MARIN COUNTY:200006006041",
             "agent": ""
         });
     };

@@ -182,7 +182,7 @@
                 "parking": "",
                 "lotacreage": "",
                 "customfilters": "",
-                "tcounty": "",
+                "areas": "",
                 "agent": ""
             };
 
@@ -454,7 +454,7 @@
                 "parking": "",
                 "lotacreage": "",
                 "customfilters": "",
-                "tcounty": "",
+                "areas": "",
                 "agent": ""
             }, formData);
 

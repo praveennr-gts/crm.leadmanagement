@@ -144,7 +144,7 @@
             "parking": "",
             "lotacreage": "",
             "customfilters": "",
-            "tcounty": "",
+            "areas": "",
             "dateavailablefrom": "",
             "dateavailableto": "",
             "owner": "",

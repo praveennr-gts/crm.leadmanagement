@@ -19,12 +19,12 @@
                         <div class="col-lg-4">
                             <div class="form-group">
                                <label>County:</label>
-                               <select class="chzn-select" multiple="multiple" name="tcounty" id="tcounty" data-placeholder="County">
-									{{#tcounty}}
+                               <select class="chzn-select" multiple="multiple" name="areas" id="areas" data-placeholder="Areas">
+									{{#areas}}
 									<option value="{{Value}}">
 										{{Key}}
 									</option>
-									{{/tcounty}}	
+									{{/areas}}	
 							  </select>
                             </div>
                         </div>

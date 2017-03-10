@@ -305,7 +305,7 @@
                     //for multiselect 
                     $.each(selectedFilters[key], function (ind, o) {
                         arrKeyValues.push(o.split("|")[0]);
-                        if (key == "tcounty") {
+                        if (key == "areas") {
                             arrKeyNames.push(o.split("|")[1].split(":")[0]);
                         } else {
                             arrKeyNames.push(o.split("|")[1]);
@@ -663,8 +663,8 @@
             var arrCampaignNameParts = [];
             if (displayFilters.keyword !== "")
                 arrCampaignNameParts.push("Keyword:" + displayFilters.keyword.toUpperCase());
-            if (typeof displayFilters["tcounty"] != undefined && displayFilters["tcounty"] !== "")
-                arrCampaignNameParts.push(displayFilters.tcounty);
+            if (typeof displayFilters["areas"] != undefined && displayFilters["areas"] !== "")
+                arrCampaignNameParts.push(displayFilters.areas);
             if (displayFilters.location.length != 0)
                 arrCampaignNameParts.push(displayFilters.location.split(";").join("; "));
             if (displayFilters.pricemin !== "$0" || displayFilters.pricemax != "$Max")
