@@ -63,7 +63,8 @@ namespace Gabriels.CRM.LeadManagement
         public string AddressCountry { get; set; }
         public string AddressZip { get; set; }
         public string AgentFax { get; set; }
-        
+        public string AgentDesignation { get; set; }
+
         public ListingAgent()
         {
         }
@@ -85,8 +86,9 @@ namespace Gabriels.CRM.LeadManagement
              AddressStreet = (Record.Table.Columns.Contains("BrokerAddress1")) ? Convert.ToString(Record["BrokerAddress1"]) : "";
              AddressCity = (Record.Table.Columns.Contains("BrokerAddressCity")) ? Convert.ToString(Record["BrokerAddressCity"]) : "";
              AddressState = (Record.Table.Columns.Contains("BrokerAddressState")) ? Convert.ToString(Record["BrokerAddressState"]) : "";
-            AddressCountry = (Record.Table.Columns.Contains("BrokerAddressCountry")) ? Convert.ToString(Record["BrokerAddressCountry"]) : "";
+             AddressCountry = (Record.Table.Columns.Contains("BrokerAddressCountry")) ? Convert.ToString(Record["BrokerAddressCountry"]) : "";
              AddressZip = (Record.Table.Columns.Contains("BrokerAddressZip")) ? Convert.ToString(Record["BrokerAddressZip"]) : "";
+             AgentDesignation = (!Record.Table.Columns.Contains("AgentDesignation")  || Record["AgentDesignation"] is DBNull) ?  "" : Convert.ToString(Record["AgentDesignation"]);
         }
         
 
