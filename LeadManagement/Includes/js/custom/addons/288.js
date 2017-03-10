@@ -8,7 +8,18 @@
     var calendarmanagerview = {};
     var pocketlistingmanagerview = {};
     var documentmanagerview = {};
-       
+    var chartmanagerview = {};
+    chartmanagerview.getCharts = function () {
+        var charts = [{ id: 1, imgsource: "../Includes/images/charts/c1.png", title: "Market Snapshot", url: "" },
+             { id: 2, imgsource: "../Includes/images/charts/c2.png", title: "Sale Price – Single Bar", url: "" },
+             //{ id: 3, imgsource: "../Includes/images/charts/c3.png", title: "List Price vs. Sale Price", url: "" },
+             { id: 4, imgsource: "../Includes/images/charts/c4.png", title: "Number of Homes Sold", url: "" },
+             //{ id: 5, imgsource: "../Includes/images/charts/c5.png", title: "Number Listed Vs. Sold", url: "" },
+             { id: 6, imgsource: "../Includes/images/charts/c6.png", title: "Percent in Contract", url: "" },
+             { id: 7, imgsource: "../Includes/images/charts/c7.png", title: "Homes Sold by Area", url: "" },
+             { id: 8, imgsource: "../Includes/images/charts/c8.png", title: "Homes Sold by Price", url: "" }];
+        return charts;
+    }
     documentmanagerview.addDefaultFolders = function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName ) {
         
             result.splice(0, 0, {
@@ -308,6 +319,7 @@
         dashboardview: dashboardview,
         calendarmanagerview: calendarmanagerview,
         pocketlistingmanagerview: pocketlistingmanagerview,
-        documentmanagerview: documentmanagerview
+        documentmanagerview: documentmanagerview,
+        chartmanagerview:chartmanagerview
     };
 });
