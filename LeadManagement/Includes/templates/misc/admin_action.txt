@@ -1,14 +1,14 @@
 ﻿{{#row}}
     {{^iduser}}
-        <button class="btn btn-blue register" data-id="{{idrecord}}" title="Register" >Create Account</button>
+        <button class="btn btn-blue register " data-id="{{idrecord}}" title="Register"  {{disabled}}>Create Account</button>
     {{/iduser}}
     {{#iduser}}
 	    
         <div class="btn-group">
-            <button class="btn btn-default dropdown-toggle" data-toggle="dropdown">
+            <button class="btn btn-default dropdown-toggle" data-toggle="dropdown" {{disabled}} >
                 <i class="icon-cog"></i> <span class="caret"></span>
             </button>
-            <ul class="dropdown-menu" data-id="{{iduser}}">
+            <ul class="dropdown-menu" data-id="{{iduser}}" >
                 <li>
                     <a href="javascript:void(0)" class="action" data-action="login">Login As</a>
                 </li>

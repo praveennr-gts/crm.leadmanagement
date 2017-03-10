@@ -73,12 +73,14 @@
                     if (aData.IdAppUser == 0) {
                         status = "Unregistered";
                     }
-
+                    var valid = aData.Email && aData.Email != "";
+                    $('td:eq(2)', nRow).html(valid ? aData.Email : "<span style='color:red'>[Missing Email]</span>");
                     $('td:eq(4)', nRow).html(status);
                     var name = aData.FirstName + " " + aData.LastName;
-                    var actionContext = { row: [{ idrecord: aData.IdRecord, iduser: aData.IdAppUser, active: aData.Active, isAdmin: (aData.RecordType == 3), name: name}] };
+                    var actionContext = { row: [{ idrecord: aData.IdRecord, iduser: aData.IdAppUser, active: aData.Active, isAdmin: (aData.RecordType == 3), name: name, disabled: (valid ? "" : "disabled") }] };
                     var actionhtml = UIManager.getTemplate({ path: "misc/", template: "admin_action", data: actionContext });
                     //var actionhtml = Mustache.render($("#tpl_action").html(), actionContext);
+                    
                     $('td:eq(5)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
                 },
