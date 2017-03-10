@@ -6329,7 +6329,7 @@ select#IdTemplate {
 @media (min-width: 768px) {
   /* line 2123, ../sass/crm.scss */
   .modal[data-title="Add Expense"] .modal-dialog {
-    width: 850px;
+    width: 900px;
   }
 }
 
