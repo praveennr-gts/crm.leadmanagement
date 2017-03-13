@@ -10,7 +10,7 @@ ul, li {list-style-type:none; font-size:14px; font-weight:600;}
 <body>
 	<div class="container padded">
 		<div class="row">
-			<div class="col-md-8">
+			<div class="col-md-12">
 
 				<div>{{#wrappedAddress}}{{address}}{{/wrappedAddress}}</div>
 
@@ -26,6 +26,7 @@ ul, li {list-style-type:none; font-size:14px; font-weight:600;}
                                     <td>Buyer</td>
 									<td>Company</td>
 									<td>Status</td>
+                                    <td>Notes</td>
 								</tr>
 							</thead>
 							<tbody>
@@ -38,6 +39,7 @@ ul, li {list-style-type:none; font-size:14px; font-weight:600;}
                                     <td>{{Buyer}}</td>
 									<td>{{ShowingAgentCompany}}</td>
 									<td>{{#wrappedStatus}}{{IdShowingStatusOption}}{{/wrappedStatus}}</td>
+                                    <td>{{Note}}</td>
 								</tr>
 								{{/showings}}
 							</tbody>

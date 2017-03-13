@@ -1775,7 +1775,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
         },
         printShowings: function () {
             var content = showingManager.printShowings(api.getViewCache("addressDisplay"), window.document.domain);
-            var printShowingWindow = window.open("", 'printShowing', "width=850, height=750, scrollbars=yes");
+            var printShowingWindow = window.open("", 'printShowing', "width=1050, height=750, scrollbars=yes");
             printShowingWindow.document.write(content);
         },
         getDocumentData: function (e) {
