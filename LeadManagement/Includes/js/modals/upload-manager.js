@@ -51,8 +51,9 @@
                             console.log(value);
                            
                             var extension = (/[.]/.exec(value.name)) ? /[^.]+$/.exec(value.name) : undefined;
+                            console.log(extension);
                             if (extension) {
-                                isInvalidType = ($.inArray(extension[0], ['txt', 'jpeg', 'jpg', 'gif', 'png', 'bmp', 'pdf', 'doc', 'docx', 'xlsx', 'xls', 'csv', 'eps','psd','xml', 'msg','pptx', 'ppt']) == -1);
+                                isInvalidType = ($.inArray(extension[0], ['txt', 'jpeg', 'jpg', 'gif', 'png', 'bmp', 'pdf', 'doc', 'docx', 'xlsx', 'xls', 'csv', 'eps','psd','xml', 'msg','pptx', 'ppt','vcf']) == -1);
                             }                        
 
                             if (isInvalidType) {

@@ -46,23 +46,21 @@
 
                     modal.off(".protectedUpload");
                     modal.on("change.protectedUpload", "input[type='file']", function (e) {
-                        var types = ['image/jpeg', 'image/jpg', 'image/gif', 'image/png', 'image/bmp', 'application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
-
+                        
+                        var typesPrompt = "The file type is not supported."
                         var isMac = (navigator.platform.toLowerCase().indexOf('mac') != -1);
-
+                        //TODO: more types? 
                         $.each(e.target.files, function (key, value) {
+                            
 
-                            var isInvalidType = ($.inArray(value.type, types) == -1);
-                            //add additional checks for Mac
-                            if (isMac && isInvalidType) { //&& value.type == "binary/octet-stream" ?? 
-                                var extension = (/[.]/.exec(value.name)) ? /[^.]+$/.exec(value.name) : undefined;
-                                if (extension) {
-                                    isInvalidType = ($.inArray(extension[0], ['txt', 'jpeg', 'jpg', 'gif', 'png', 'bmp', 'pdf', 'doc', 'docx', 'xlsx', 'xls', 'csv']) == -1);
-                                }
+                            var extension = (/[.]/.exec(value.name)) ? /[^.]+$/.exec(value.name) : undefined;
+                            
+                            if (extension) {
+                                isInvalidType = ($.inArray(extension[0], ['txt', 'jpeg', 'jpg', 'gif', 'png', 'bmp', 'pdf', 'doc', 'docx', 'xlsx', 'xls', 'csv', 'eps', 'psd', 'xml', 'msg', 'pptx', 'ppt', 'vcf']) == -1);
                             }
 
                             if (isInvalidType) {
-                                modal.find(".error").html("* Only image/jpeg, image/jpg, image/gif, image/bmp, application/pdf, application/msword files are allowed").show();
+                                modal.find(".error").html(typesPrompt).show();
                                 $("input[type = 'file']").val("");
                                 $.uniform.update();
                             } else {
