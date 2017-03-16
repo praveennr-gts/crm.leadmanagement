@@ -56,6 +56,10 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/calendar.aspx", "ViewAllRsvpEvents", params, callback);
     };
+    api.deleteRSVPEvent = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/calendar.aspx", "DeleteRsvpEvent", params, callback);
+    };
     api.getRSVPEventById = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/calendar.aspx", "ViewRsvpEventDetail", params, callback);

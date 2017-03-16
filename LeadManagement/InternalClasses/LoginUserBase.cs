@@ -509,6 +509,10 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Methods
+        public bool DeleteRsvpEvent(int IdRsvpEvent)
+        {
+            return CalendarController.DeleteRsvpEvent(IdRsvpEvent);
+        }
         public bool DeleteListingNote(int IdNote)
         {
             return ListingController.DeleteListingNote(IdNote, Token);

@@ -70,6 +70,10 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
+                case PageAction.DeleteRsvpEvent:
+                    bool stat = curLoginUser.DeleteRsvpEvent(ActionParameters.GetInt("IdRsvpEvent"));
+                    returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = stat});
+                    break;
                 case PageAction.ViewAll:
                 case PageAction.ViewScheduled:
                     {

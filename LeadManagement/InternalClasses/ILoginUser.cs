@@ -218,6 +218,7 @@ namespace Gabriels.CRM.LeadManagement
         bool ForwardLead(int IdLead, string Email);
        
         List<RsvpEvent> GetRsvpEvents();
+        bool DeleteRsvpEvent(int IdRsvpEvent);
 
         bool AcknowledgeRsvpEvent(int IdRsvpEvent);
         RsvpEvent GetRsvpEventById(int IdRsvpEvent);

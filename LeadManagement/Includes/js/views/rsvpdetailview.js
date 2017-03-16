@@ -40,10 +40,7 @@
                             html = Mustache.render($("#rsvp_participants").html(), { participants: participants });
                         }
                         $("#rsvpEventParticipants").html(html);
-
-
                     }
-
 
                 });
 
@@ -58,6 +55,7 @@
                         api.setViewCache("rsvpEvent", rsvpEvent);
                         var data = $.extend({}, rsvpEvent, { "DisplayParticipants": participants.length + " out of " + rsvpEvent["ParticipantLimit"], EndDate: (rsvpEvent.IsAllDay == 'Y') ? "All Day" : rsvpEvent.EndDate });
                         console.log(data);
+
                         var rsvpDetailHtml = Mustache.render($("#rsvp_detail").html(), data);
                         $("#rsvpDetails").html(rsvpDetailHtml).find(".tip").tooltip();
                     }
@@ -110,23 +108,34 @@
                 var timeArr = ["12:00 AM", "12:30 AM", "1:00 AM", "1:30 AM", "2:00 AM", "2:30 AM", "3:00 AM", "3:30 AM", "4:00 AM", "4:30 AM", "5:00 AM", "5:30 AM", "6:00 AM", "6:30 AM", "7:00 AM", "7:30 AM", "8:00 AM", "8:30 AM", "9:00 AM", "9:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM", "12:00 PM", "12:30 PM", "1:00 PM", "1:30 PM", "2:00 PM", "2:30 PM", "3:00 PM", "3:30 PM", "4:00 PM", "4:30 PM", "5:00 PM", "5:30 PM", "6:00 PM", "6:30 PM", "7:00 PM", "7:30 PM", "8:00 PM", "8:30 PM", "9:00 PM", "9:30 PM", "10:00 PM", "10:30 PM", "11:00 PM", "11:30 PM"];
 
                 var modal = UIManager.loadModal('modal-add-rsvpevent',
-                { "title": "Edit RSVP Event" },
+                { "title": "Edit/Delete RSVP Event" , isEdit:true},
                 modalDefaults,
                 function (formData, modalComplete) {
                     console.log(formData.date + " " + formData.endTime);
+                    if (formData.submittype == "delete") {
+                        api.deleteRSVPEvent({ "idRsvpEvent": api.getViewCache("idRsvpEvent") }, function (response) {
+                            modalComplete(response);
+                            if (response.Status) {
+                                //redirect back to manager page
+                                setTimeout(function () { UIManager.navigateTo("RSVPManager"); }, 500);
+                            }
+                        });
 
-                    var params = $.extend({}, formData, {
-                        "startDate": formData.date + " " + formData.startTime,
-                        "endDate": formData.date + " " + formData.endTime,
-                        "idRsvpEvent": api.getViewCache("idRsvpEvent"),
-                        "isAllDay": showAll ? 'N' : 'Y'
-                    });
-                    api.updateRsvpEvent(params, function (response) {
-                        modalComplete(response);
-                        if (response.Status) {
-                            callback();
-                        }
-                    });
+                    } else {
+                        var params = $.extend({}, formData, {
+                            "startDate": formData.date + " " + formData.startTime,
+                            "endDate": formData.date + " " + formData.endTime,
+                            "idRsvpEvent": api.getViewCache("idRsvpEvent"),
+                            "isAllDay": showAll ? 'N' : 'Y'
+                        });
+                        api.updateRsvpEvent(params, function (response) {
+                            modalComplete(response);
+                            if (response.Status) {
+                                callback();
+                            }
+                        });
+                    }
+
                 }, true);
 
                 var showAll = true;

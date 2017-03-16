@@ -301,6 +301,7 @@
         GetRsvpEventRecipientsById,
         CreateRsvpEvent,
         ViewRsvpEventDetail,
+        DeleteRsvpEvent,
         GetFileTag,
         RequestListingSupport,
         AEConfiguration,

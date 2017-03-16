@@ -453,9 +453,34 @@ namespace Gabriels.CRM.LeadManagement
                 }
                 return -1;
         }
-          
-#endregion
 
+        #endregion
+
+        #region Delete RSVP Event
+        public static bool DeleteRsvpEvent(int IdRsvpEvent)
+        {
+            //usp_CRM_DeleteRSVPEvent
+            //@IdRSVPEvent
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                                new SqlParameter("@IdRSVPEvent", IdRsvpEvent)
+                                           };
+
+            //string parametersValues = String.Join(",", parameters.Where(P => P.Value != null).Select(P => String.Format(" {0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
+
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_DeleteRSVPEvent", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("DeleteRSVPEvent [{0}]", IdRsvpEvent), ex));
+            }
+            return false;           
+        }
+        #endregion
         #region Update RSVP Event
         public static bool UpdateRsvpEvent(int IdRsvpEvent,
                                         string Name,
