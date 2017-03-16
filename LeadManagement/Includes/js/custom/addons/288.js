@@ -220,7 +220,8 @@
             api.getOfflineListings(filters, function (response) {
                 if (response.Status) {
                     response.Data.listings = response.Data.listings.filter(function (listing) {
-                        return listing.IdMLS.toLowerCase() == "db private";
+                        return listing.IdMLS.toLowerCase() == "db private" ||
+                            listing.IdMLS.toLowerCase() == "pre-market";
                     });
                     ///WARNING - assumption that we dont have more than 500 records in offline pipeline
                     response.Data.totalListingCount = response.Data.listings.length;

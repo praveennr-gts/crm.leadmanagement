@@ -100,7 +100,7 @@
                 "columns": [
                     { "data": null, "width": "40px" },
                     { "data": "PropertyThumbnail", "width": "84px" },
-                    { "data": "IdMLS", "width": "84px" },
+                    { "data": "IdMLS", "width": "86px" },
                     { "data": "AddressDisplay" },
                     { "data": "DecodePropertyType", "width": "150px" },
                     { "data": "Price", "width": "150px" },
