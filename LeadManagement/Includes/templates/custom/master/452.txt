@@ -196,6 +196,11 @@
              </a>
              <ul id="Templates" class="collapse">
                  <li>
+                     <a data-ref="massemailmanager">
+                         Email Stats
+                     </a>
+                 </li>
+                 <li>
                      <a data-ref="templatemanager/general" data-id="general">
                          General
                      </a>
