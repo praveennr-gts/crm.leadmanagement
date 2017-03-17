@@ -211,7 +211,7 @@
                     });
                     ///WARNING - assumption that we dont have more than 500 records in offline pipeline
                     response.Data.totalListingCount = response.Data.listings.length;
-                    console.log(response.Data.totalListingCount);
+                    //console.log(response.Data.totalListingCount);
                 }
                 callback(response);
             });
@@ -224,17 +224,17 @@
                         });
                         callback(response);
                     } else { //for agent
-                        console.log(response.Data.listings);
+                        //console.log(response.Data.listings);
                         response.Data.listings = response.Data.listings.filter(function (listing) {
                             return listing.IdMLS.toLowerCase() == "db private";
                         });
-                        console.log(response.Data.listings);
+                        //console.log(response.Data.listings);
                         api.getMyListings($.extend({}, { type: ListingTypeEnum.OFFLINE }, filters), function (resp) {
                             if (resp.Status) {
                                 var agentOfflineListings = resp.Data.listings.filter(function (listing) {
                                     return listing.IdMLS.toLowerCase() == "db private" || listing.IdMLS.toLowerCase() == "pre-market" ;
                                 });
-                                console.log(agentOfflineListings.length);
+                                //console.log(agentOfflineListings.length);
                                 ///WARNING - assumption that we dont have more than 500 records in offline pipeline
                                                              
                                 response.Data.listings = response.Data.listings.concat(agentOfflineListings);
@@ -246,9 +246,9 @@
                                     }
                                 }
 
-                                console.log(response.Data.listings.length);
+                                //console.log(response.Data.listings.length);
                                 response.Data.totalListingCount = response.Data.listings.length;
-                                console.log(response.Data.totalListingCount);
+                                //console.log(response.Data.totalListingCount);
                                 callback(response);
                             }
                             
