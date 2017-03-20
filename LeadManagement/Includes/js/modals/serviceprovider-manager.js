@@ -1,7 +1,7 @@
 ﻿define(["mustache", "uimanager", "api", "star-rating"], function (Mustache, UIManager, api) {
     var serviceManager = {};
     var templatesLoaded = false;
-
+    var predifinedGeoLocationTagLookup = { "northbay": "North Bay", "siliconvalley": "Silicon Valley" };
 
     serviceManager.showAddServiceProviderEditor = function (modalOptions, callback) {
         loadExtraInfoTemplates();
@@ -9,6 +9,9 @@
         var modalCallback = function (formData, modalComplete) {
             var newServiceProvider = $("#contactDetails");
             var info = getContactInfo(newServiceProvider);
+            if (formData["Tag"] && formData["Tag"]!="") {
+                formData["Tag"] = formData["Tag"].replace(/\s/g, '').toLowerCase();
+            }
             formData = $.extend(formData, { "extraInfo": JSON.stringify(info) });
             api.addServiceProvider(formData, function (result) {
                 modalComplete(result);
@@ -36,7 +39,18 @@
                     // potential ExtraInfo serialization bug
                     // ignore all Extrainfo.
                 }
+                
+                if (serviceProvider.Tag && serviceProvider.Tag != "") {
+                    var temptag = serviceProvider.Tag.toLowerCase().split(",");
+                    console.log(temptag);
+                    var temp = [];                     
+                    $.each(temptag, function (ind, ele) {
+                        console.log(ele);
+                        temp.push(predifinedGeoLocationTagLookup[ele]);
+                    });
+                    serviceProvider.Tag = temp.join(",");
 
+                }
                 var modalCallback = function (formData, modalComplete) {
                     var contactDetails = $("#contactDetails");
                     var info = getContactInfo(contactDetails);
@@ -48,6 +62,9 @@
                     //    });
 
                     //} else {
+                    if (formData["Tag"] && formData["Tag"] != "") {
+                        formData["Tag"] = formData["Tag"].replace(/\s/g, '').toLowerCase();
+                    }
                     formData = $.extend(formData, { "idserviceprovider": id, "extraInfo": JSON.stringify(info) });
                     
                     api.updateServiceProvider(formData, function (result) {
@@ -65,9 +82,10 @@
                     "Email": serviceProvider.Email,
                     "Phone": serviceProvider.Phone,
                     "Company": serviceProvider.Company,
-                    "IdServiceProviderCategory": serviceProvider.IdServiceProviderCategory
+                    "IdServiceProviderCategory": serviceProvider.IdServiceProviderCategory,
+                    "Tag": serviceProvider.Tag
                 };
-
+                console.log(modalOptions);
                 modalLoad(modalOptions, modalCallback, extraInfo);
             }
         });
@@ -77,7 +95,6 @@
         var modalCallback = function (formData, modalComplete) {
             var contactDetails = $("#reviewDetails");
             var info = getReviewInfo(contactDetails);
-
             formData = $.extend(formData, { "idserviceprovider": id }, info);
             if (formData["rating"] == "0") {
                 $("#rating-label").validationEngine('showPrompt', 'Not Rated - Please select at least one star.', 'load');
@@ -127,7 +144,7 @@
         };
 
         modalInit(modal, {});
-
+        modal.find(".tagsinput input").attr("disabled", true);
         modal.modal("show");
     };
 
@@ -139,9 +156,11 @@
             "Phone": "",
             "IdServiceProviderCategory": 0,
             "Company": "",
-            "title": "Add Service Provider"
+            "title": "Add Service Provider",
+            "PredefinedTagValues": ["North Bay", "Silicon Valley"],
+            "Tag":""
         }, modalOptions);
-
+        console.log(modalOptions);
 
         api.getServiceProviderCategories({ forcerefresh: true }, function (data) {
             var modal = UIManager.loadModal('modal-serviceprovider', { "serviceprovidercategory": data }, modalOptions, modalCallback, true);
@@ -177,7 +196,7 @@
             }
 
             modalInit(modal, extraInfo);
-
+            modal.find(".tagsinput input").attr("disabled", true);
             modal.modal("show");
         });
 

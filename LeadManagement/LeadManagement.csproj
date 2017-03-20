@@ -1006,6 +1006,7 @@
     <Content Include="Includes\templates\custom\modals\modal-filter-listings\514.txt" />
     <Content Include="Includes\templates\custom\modals\modal-help\514.txt" />
     <Content Include="Includes\templates\custom\modals\modal-save-campaign\288.txt" />
+    <Content Include="Includes\templates\custom\modals\modal-serviceprovider\288.txt" />
     <Content Include="Includes\templates\custom\modals\modal-showing\483.txt" />
     <Content Include="Includes\templates\expiredlistingmanager.txt" />
     <Content Include="Includes\templates\media.txt" />

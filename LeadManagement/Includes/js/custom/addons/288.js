@@ -8,7 +8,7 @@
     var calendarmanagerview = {};
     var pocketlistingmanagerview = {};
     var documentmanagerview = {};
-   
+     
     documentmanagerview.addDefaultFolders = function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName ) {
         
             result.splice(0, 0, {
