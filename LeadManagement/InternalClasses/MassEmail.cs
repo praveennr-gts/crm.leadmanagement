@@ -9,6 +9,7 @@ namespace Gabriels.CRM.LeadManagement
         public int ProcessStatus { get; set; }
         public string ScheduledDateTime { get; set; }
         public string PublicAccessToken { get; set; } //for social share link 
+        
         #endregion
         #region Constructor
 
@@ -28,7 +29,9 @@ namespace Gabriels.CRM.LeadManagement
 
 
         #endregion
+
     }
 
-    
+
+
 }

@@ -331,7 +331,10 @@ namespace Gabriels.CRM.LeadManagement
 
         #region Virtual Members - Must be overriden in inherited class
         public virtual UserType UserType { get; set; }
-     
+
+        public  virtual QueueDripEmailPending GetQueueDripEmailPending(int id) {
+            throw new NotImplementedException();
+        }
         protected virtual List<AgentInfo> GetAgents()
         {
             throw new NotImplementedException();
@@ -698,6 +701,29 @@ namespace Gabriels.CRM.LeadManagement
             }
             return null;
         }
+        protected QueueDripEmailPending GetQueueDripEmail(int Id)
+        {
+            
+            SqlParameter[] parameters = new SqlParameter[]
+                                           {
+                                               new SqlParameter("@IdCampaign", Id)
+                                           };
+
+            try
+            {
+                DataSet dripEmail = DbHelperSQL.RunProcedure("usp_CRM_GetQueueDripEmailPending", parameters, "DripEmail");
+                if (dripEmail != null && dripEmail.Tables.Count > 0 && dripEmail.Tables[0].Rows.Count > 0)
+                {
+                    return new QueueDripEmailPending(dripEmail.Tables[0].Rows[0]);
+    }
+
+}
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving GetQueueDrip IdDripEmail {0} Error ", Id.ToString()), ex));
+            }
+            return null;
+            }
         protected List<AgentInfo> GetDBAgents(string IdAgent = null, bool SetToken = false)
         {
             List<AgentInfo> agents = new List<AgentInfo>();
@@ -3346,6 +3372,11 @@ namespace Gabriels.CRM.LeadManagement
                     case PageAction.RemoveWorkflowTask:
                         status = CampaignController.RemoveWorkflowTask(this.Token,Parameters.GetInt("idTask"),Parameters.GetInt("idWorkflow"));
                         return new ProcessActionResult { Status = status, Message = (status) ? "" : "Error removing task", Data = null };
+                    #endregion
+                    #region Case UpdateQueueDripEmail
+                    case PageAction.UpdateQueueDripEmail:
+                        status = CampaignController.UpdateQueueDripEmail(Parameters.GetInt("IdDripEmail"), Parameters.GetString("Subject"), Parameters.GetString("Body"));
+                        return new ProcessActionResult { Status = status, Message = (status) ? "" : "Error updating pending drip email", Data = null };
                     #endregion
                     #region Case RemoveWorkflow
                     case PageAction.RemoveWorkflow:

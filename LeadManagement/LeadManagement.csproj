@@ -1036,6 +1036,7 @@
     <Content Include="Includes\templates\modals\modal-agent-blog.txt" />
     <Content Include="Includes\templates\modals\modal-chart-details.txt" />
     <Content Include="Includes\templates\modals\modal-confirmation.txt" />
+    <Content Include="Includes\templates\modals\modal-edit-drip.txt" />
     <Content Include="Includes\templates\modals\modal-listing-support.txt" />
     <Content Include="Includes\templates\modals\modal-mpsemail.txt" />
     <Content Include="Includes\templates\modals\modal-property-domain.txt" />

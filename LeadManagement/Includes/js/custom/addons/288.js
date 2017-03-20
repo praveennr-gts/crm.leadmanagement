@@ -167,7 +167,7 @@
     };
 
     listingmanagerview.loadDefaultFilter = function () {
-
+        //var defaultArea = api.getUserIdAccount()==?
         var recentFilters = api.loadSessionData("selectedFilters");
         console.log($.isEmptyObject(recentFilters));
         if (recentFilters == null || $.isEmptyObject(recentFilters)) {

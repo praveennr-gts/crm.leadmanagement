@@ -317,7 +317,9 @@
         GetCMSWebsiteRedirect,
         DeleteListingNote,
         GetMPSEmailById,
-        GetQuickSearchResults
+        GetQuickSearchResults,
+        GetQueueDripEmailPending,
+        UpdateQueueDripEmail
     }
 
     public enum ListingFilterType

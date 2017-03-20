@@ -108,5 +108,33 @@ namespace Gabriels.CRM.LeadManagement
        }
    }
 
-    
+    public class QueueDripEmailPending
+    {
+        #region Fields and Properties
+        public int IdDripEmail { get; set; }
+        public string Subject { get; set; }
+        public string Body { get; set; }
+
+
+        #endregion
+        #region Constructor
+
+
+        public QueueDripEmailPending()
+        {
+            
+        }
+
+        public QueueDripEmailPending(DataRow Record)
+        {
+            Subject = (Record.Table.Columns.Contains("Subject")) ? Convert.ToString(Record["Subject"]) : "";
+            Body = (Record.Table.Columns.Contains("Body")) ? Convert.ToString(Record["Body"]) : "";
+            IdDripEmail = (Record.Table.Columns.Contains("IdDripEmail")) ? Convert.ToInt32(Record["IdDripEmail"]) : -1;
+        }
+
+
+        #endregion
+
+    }
+
 }

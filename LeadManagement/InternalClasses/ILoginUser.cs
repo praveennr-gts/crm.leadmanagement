@@ -52,6 +52,8 @@ namespace Gabriels.CRM.LeadManagement
         Configuration Configuration { get; }
         bool GoogleSyncEnabled { get; set; }
         List<AgentInfo> GetTeamAgentsByTeamId(int IdTeam);
+        QueueDripEmailPending GetQueueDripEmailPending(int id);
+
         Dictionary<string, object> RenderContext { get; }
         
         List<AgentInfo> Agents { get; }

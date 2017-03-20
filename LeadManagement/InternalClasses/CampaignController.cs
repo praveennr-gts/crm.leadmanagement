@@ -67,6 +67,31 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         #endregion
+        #region UpdateDripEmail subject and body for peding campaigns
+        public static bool UpdateQueueDripEmail(int IdDripEmail,  string Subject, string Body)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdDripEmail", IdDripEmail),
+                                                //new SqlParameter("@AuthenticationToken",AuthenticationToken),
+                                                new SqlParameter("@Body",Body),
+                                                new SqlParameter("@Subject",Subject)
+                                            };
+
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_UpdateQueueDripEmail", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Update UpdateQueueDripEmail (body or subject) {0}", IdDripEmail), ex));
+            }
+            return false;
+            
+        }
+        #endregion
         #region UpdateDripEmailStatus - approve/reject
         public static bool UpdateDripEmailStatus(int IdDripEmail, int ProcessStatus)
         {

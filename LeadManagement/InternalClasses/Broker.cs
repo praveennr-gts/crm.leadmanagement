@@ -63,6 +63,10 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Overrides
+        public override QueueDripEmailPending GetQueueDripEmailPending(int Id)
+        {
+            return GetQueueDripEmail(Id);
+        }
         public override AgentBlog GetAgentBlog(int Id)
         {
             //should we check if id is under the broker account?

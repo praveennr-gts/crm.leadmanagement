@@ -35,7 +35,17 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
-                
+
+                #endregion
+                #region GetQueueDripEmailPending
+                case PageAction.GetQueueDripEmailPending:
+                    {
+                        int id = ActionParameters.GetInt("idcampaign");
+                        QueueDripEmailPending queueDripEmail = curLoginUser.GetQueueDripEmailPending(id);
+                        actionResult = new ProcessActionResult { Status = (queueDripEmail!=null), Data = new { queueDripEmail = queueDripEmail } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
                 #endregion
                 #region ViewAll
 
@@ -51,6 +61,7 @@ namespace LeadManagement.Includes.ajax
                         else if(type== CampaignType.MassEmail)
                         {
                             List<MassEmailCampaign> massEmails = curLoginUser.GetMassEmails();
+                            
                             actionResult = new ProcessActionResult 
                                                 { Status = true, Data = new { campaigns = massEmails } };
                             returnValue = LeadManagementHelper.Serialize(actionResult); 
@@ -144,6 +155,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+               
                 #region GetCampaignEmails
                 case PageAction.GetCampaignEmails: //TODO:refactor to return ProcessActionResult
                     {
@@ -258,7 +270,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-               
+                
                 case PageAction.AddLeadCampaign:
                 case PageAction.AddDripMarketingCampaign:
                 case PageAction.AddDripMarketingCampaignRecipients:
@@ -272,6 +284,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.UpdateDripMarketingWorkflow:
                 case PageAction.RemoveWorkflow:
                 case PageAction.RemoveWorkflowTask:
+               
                     {
                         actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(actionResult);
