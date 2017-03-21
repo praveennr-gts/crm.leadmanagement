@@ -25,6 +25,17 @@
    *
    * @class IntroJs
    */
+
+  //Custom Function for Intro Hotspots
+  function _pulseCheck(targetElm){
+   var hints = document.querySelectorAll('.introjs-hint');
+    if (hints && hints.length > 0) {
+      for (var i = 0; i < hints.length; i++) {
+        $(hints[i]).toggle('introjs-hidehint');
+      }
+    }
+  }
+  
   function IntroJs(obj) {
     this._targetElement = obj;
     this._introItems = [];
@@ -92,7 +103,6 @@
   function _introForElement(targetElm) {
     var introItems = [],
         self = this;
-        console.log("intoFoe.."+this._options.steps);
     if (this._options.steps) {
       console.log("intoFor.." + this._options.steps.length);
       //use steps passed programmatically
@@ -1540,7 +1550,7 @@
     closeButton.onclick = _hideHint.bind(this, stepId);
 
     tooltipTextLayer.appendChild(tooltipWrapper);
-    tooltipTextLayer.appendChild(closeButton);
+    //tooltipTextLayer.appendChild(closeButton); //"Got It" button hidden for hint section
 
     arrowLayer.className = 'introjs-arrow';
     tooltipLayer.appendChild(arrowLayer);
@@ -1664,8 +1674,7 @@
       this._options = _mergeOptions(this._options, options);
       return this;
     },
-    start: function () {
-      console.log("intro started..");
+    start: function () {     
       _introForElement.call(this, this._targetElement);
       return this;
     },
@@ -1768,6 +1777,10 @@
     },
     hideHints: function () {
       _hideHints.call(this);
+      return this;
+    },
+    pulseCheck: function () {
+      _pulseCheck.call(this);
       return this;
     }
   };

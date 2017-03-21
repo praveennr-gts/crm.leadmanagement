@@ -395,6 +395,96 @@
   "img": "../includes/images/themes/012.jpg",
   "title": "Sunshine Kids",
   "description": "<b>Description:</b>Sunshine Kids Campaign Template<b>Section:</b> header, main section with photo and description, two sub-sections and footer"
+}, {
+  "id":"143",
+  "img":"../includes/images/themes/143.jpg",
+  "title":"Ramadan",
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Xcelerate Library"
+}, {
+  "id":"144",
+  "img":"../includes/images/themes/144.jpg",
+  "title":"Memorial Day",
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Xcelerate Library"
+}, {
+  "id":"145",
+  "img":"../includes/images/themes/145.jpg",
+  "title":"Canadian Day",
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Xcelerate Library"
+}, {
+  "id":"146",
+  "img":"../includes/images/themes/146.jpg",
+  "title":"Independence Day",
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Xcelerate Library"
+}, {
+  "id":"147",
+  "img":"../includes/images/themes/147.jpg",
+  "title":"Labor Day",
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Xcelerate Library"
+}, {
+  "id":"148",
+  "img":"../includes/images/themes/148.jpg",
+  "title":"Rosh Hashanah",
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Xcelerate Library"
+}, {
+  "id":"149",
+  "img":"../includes/images/themes/149.jpg",
+  "title":"Columbus Day",
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Xcelerate Library"
+}, {
+  "id":"150",
+  "img":"../includes/images/themes/150.jpg",
+  "title":"Halloween Day",
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Xcelerate Library"
+}, {
+  "id":"151",
+  "img":"../includes/images/themes/151.jpg",
+  "title":"Veteran's Day",
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Xcelerate Library"
+}, {
+  "id":"152",
+  "img":"../includes/images/themes/152.jpg",
+  "title":"Thanksgiving Day",
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Xcelerate Library"
+}, {
+  "id":"153",
+  "img":"../includes/images/themes/153.jpg",
+  "title":"Hanukkah",
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Xcelerate Library"
+}, {
+  "id":"154",
+  "img":"../includes/images/themes/154.jpg",
+  "title":"Christmas",
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Xcelerate Library"
+}, {
+  "id":"155",
+  "img":"../includes/images/themes/155.jpg",
+  "title":"Boxing Day",
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Xcelerate Library"
+}, {
+  "id":"156",
+  "img":"../includes/images/themes/156.jpg",
+  "title":"Kwanzaa",
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Xcelerate Library"
+}, {
+  "id":"161",
+  "img":"../includes/images/themes/161.jpg",
+  "title":"Happy Holidays",
+  "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "themeGroup": "Xcelerate Library"
 },
 {
   "id":"069",
@@ -445,7 +535,7 @@
   "title":"February Newsletter",
   "description":"<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
   "font":"Georgia, serif"
-},     
+},   
 {
   "id":"079",
   "privateID":"529",
@@ -524,8 +614,6 @@
  
 }, {
   "id": "091",
-  "privateGroup": "sir",
-  "privateID": "479",
   "img": "../includes/images/themes/091.jpg",
   "title": "Happy Birthday #H",
   "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",

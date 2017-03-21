@@ -100,7 +100,7 @@
                 "columns": [
                     { "data": null, "width": "40px" },
                     { "data": "PropertyThumbnail", "width": "84px" },
-                    { "data": "IdMLS", "width": "84px" },
+                    { "data": "IdMLS", "width": "86px" },
                     { "data": "AddressDisplay" },
                     { "data": "DecodePropertyType", "width": "150px" },
                     { "data": "Price", "width": "150px" },
@@ -234,10 +234,13 @@
             }
 
             $('td:eq(0)', nRow).html('<input type="checkbox" ' + checked + ' class="icheck" id="' + aData.IdListing + '" data-address="' + aData.AddressDisplay + '"/>');
-
+            var addressDisplay = aData.AddressDisplay;
+            if (aData.AgentDirectoryNames && aData.AgentDirectoryNames.length > 0) {
+                addressDisplay += "<p><i class='icon-user'/> " + aData.AgentDirectoryNames.join(", ") + "</p>";
+            }
             if (isMobile) {
                 $(nRow).addClass("checkRow");
-                $('td:eq(2)', nRow).html(aData.AddressDisplay);
+                $('td:eq(2)', nRow).html(addressDisplay);
                 var actionhtml = "<button class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + aData.IdListing + "'><i class='icon-book'></i></button>";
                 $('td:eq(3)', nRow).html(actionhtml);
                 $(nRow).find(".tip").tooltip("destroy").tooltip();
@@ -245,7 +248,7 @@
 
                 if ($('td', nRow).length == 3) {
                     $('td:eq(1)', nRow).html(aData.IdMLS);
-                    $('td:eq(2)', nRow).html(aData.AddressDisplay);
+                    $('td:eq(2)', nRow).html(addressDisplay);
                     //$('td:eq(1)', nRow).html('<a style="text-decoration:underline" class="text-info" href="' + aData.SeoURL + '" target="_blank">' + aData.AddressDisplay + '</a>');
                 }
                 else {
@@ -259,7 +262,7 @@
                     }
                     //$('td:eq(2)', nRow).html('<a style="text-decoration:underline" class="text-info" href="' + aData.SeoURL + '" target="_blank">' + aData.AddressDisplay + '</a>');
                     $('td:eq(2)', nRow).html(aData.IdMLS);
-                    $('td:eq(3)', nRow).html(aData.AddressDisplay);
+                    $('td:eq(3)', nRow).html(addressDisplay);
                     $('td:eq(4)', nRow).html(aData.DecodePropertyType);
                     $('td:eq(5)', nRow).html(aData.Price);
                     $('td:eq(6)', nRow).html(aData.Bedroom);

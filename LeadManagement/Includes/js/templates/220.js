@@ -299,7 +299,7 @@ var template = {
                           'Agent1': (A1 == false) ? false : {
                               'AgentName': A1.AgentName,
                               'AgentTitle': A1.AgentTitle,
-                              'AgentDestination': A.AgentDestination,
+                              'AgentDesignation': A1.AgentDesignation,
                               'AgentEmail': A1.AgentEmail,
                               'AgentEmailmailto':A1.AgentEmail+'?subject=Inquiry on '+me.listingData.Address,
                               'AgentPhonePrimary': A1.AgentPhonePrimary,
@@ -308,7 +308,7 @@ var template = {
                           'Agent2': (A2 == false) ? false : {
                               'AgentName': A2.AgentName,
                               'AgentTitle': A2.AgentTitle,
-                              'AgentDestination': A.AgentDestination,
+                              'AgentDesignation': A2.AgentDesignation,
                               'AgentEmail': A2.AgentEmail,
                               'AgentEmailmailto': A2.AgentEmail+'?subject=Inquiry on '+me.listingData.Address,
                               'AgentPhonePrimary': A2.AgentPhonePrimary,
@@ -382,7 +382,7 @@ var template = {
           return (A == false) ? false : {
               'AgentName': A.AgentName,
               'AgentTitle': A.AgentTitle.replace('HI License',''),
-              'AgentDestination': A.AgentDestination,
+              'AgentDesignation': A.AgentDesignation,
               'AgentEmail': A.AgentEmail,
               'AgentEmailmailto': A.AgentEmail+'?subject=Inquiry on '+me.listingData.Address,
               'AgentPhonePrimary': A.AgentPhonePrimary,

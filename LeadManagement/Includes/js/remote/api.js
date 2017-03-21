@@ -56,6 +56,10 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/calendar.aspx", "ViewAllRsvpEvents", params, callback);
     };
+    api.deleteRSVPEvent = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/calendar.aspx", "DeleteRsvpEvent", params, callback);
+    };
     api.getRSVPEventById = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/calendar.aspx", "ViewRsvpEventDetail", params, callback);
@@ -947,6 +951,13 @@ define(['config'], function (config) {
     api.getMassEmailReciepientGroups = function (formData, callback) {
         apiRequest("/ajax/campaigns.aspx", "GetMassEmailReciepientGroups", formData, callback);
     };
+
+    api.getQueueDripEmailPending = function (formData, callback) {
+        apiRequest("/ajax/campaigns.aspx", "GetQueueDripEmailPending", formData, callback);
+    };
+    api.updateQueueDripEmail = function (formData, callback) {
+        apiRequest("/ajax/email.aspx", "UpdateQueueDripEmail", formData, callback);
+    };
     //---------------------------------------END CAMPAINGS---------------------------------
 
     //---------------------------------------TEMPLATES-------------------------------------
@@ -1512,6 +1523,9 @@ define(['config'], function (config) {
     api.getUserToken = function () {
         //TODO:WHY do we have this function?
     };
+    api.getUserIdAccount = function () {
+        return (userDetail) ? userDetail.IdAccount : null;
+    };
     api.getUserName = function () {
         return (userDetail) ? userDetail.Name : null;
     };
@@ -1646,6 +1660,7 @@ define(['config'], function (config) {
         apiRequest("/ajax/auth.aspx", "Logout", {}, callback);
 
         if (isMobile) api.saveData("persistLogin", 0);
+        api.saveData("introJS",  0);
     };
 
     api.loginUser = function (formData, callback) {
@@ -1655,11 +1670,15 @@ define(['config'], function (config) {
                 accessToken = result.success ? result.token : "";
             }
 
-            if ((result.success) && (formData.saveData || isMobile)) api.saveData("authData", formData);
+            (result.success) ? api.saveData("introJS",  1) : api.saveData("introJS",  0);     
+            if ((result.success) && (formData.saveData || isMobile)) {
+                api.saveData("authData", formData);
+            }
 
             callback(result);
         });
     };
+
     //--------------------------------END AUTHORIZATION------------------------------------
 
     //--------------------------------SESSION STORAGE--------------------------------------
@@ -1730,7 +1749,6 @@ define(['config'], function (config) {
     api.persistLogin = function () {
         return ((api.loadData("persistLogin") == 1) && (isMobile)) ? api.loadData('authData') : null;
     };
-
 
     //--------------------------------END LOCAL STORAGE---------------------------------
 

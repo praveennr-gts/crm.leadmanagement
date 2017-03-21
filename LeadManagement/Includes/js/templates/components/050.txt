@@ -45,15 +45,15 @@
                             </td>
                           </tr>
                           <tr>
-                            <td valign="top">
+                            <td valign="top" style="border-bottom:1px solid black;padding:5px 0px;">
                                 <table width="100%" border="0" cellspacing="0" cellpadding="0">
                                    {{{content1}}}                                                                          
                                 </table>
                             </td>
-                          </tr>
+                          </tr> 
                           <tr>                                            
-                            <td width="100%" align="center" style="border-top:1px solid black;padding:5px 0px;"></td>          
-                          </tr>
+                            <td width="100%" align="center" style="border-top:1px solid black;padding-bottom: 20px"></td>          
+                          </tr>                         
                          <tr>
                             <td valign="top">
                               <table width="100%" border="0" cellspacing="0" cellpadding="0">
@@ -77,7 +77,7 @@
 
   {{#text1}}
   <tr>
-    <td valign="top" style="text-transform: uppercase; color: #a9924c; font-size: 60px; padding:15px 8px;font-family: FreightDispProMedItlc; text-align: center; overflow: hidden; text-overflow: ellipsis;">
+    <td valign="top" style="text-transform: uppercase; color: #a9924c; font-size: 60px; padding:0px 8px;font-family: FreightDispProMedItlc; text-align: center; overflow: hidden; text-overflow: ellipsis;">
       <div class="js-text-container text-container">
         <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height:{{height}}">
           {{text}}       
@@ -89,7 +89,7 @@
 
   {{#text2}}
   <tr>
-    <td valign="top" style="text-transform: uppercase; color: #a9924c; font-size: 30px; padding:5px 8px;font-family: FreigDisProMed; text-align: center;overflow: hidden; text-overflow: ellipsis;">          
+    <td valign="top" style="text-transform: uppercase; color: #a9924c; font-size: 30px; padding-bottom:20px;font-family: FreigDisProMed; text-align: center;overflow: hidden; text-overflow: ellipsis;">          
       <div class="js-text-container text-container">
         <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height:{{height}}">
           <span style="font-size: 30px;">  {{text}}  </span>           
@@ -102,7 +102,7 @@
 
   {{#text3}}
     <tr>
-      <td valign="top" style="color: #2b2e34; font-size: 25px; padding:5px 8px;font-family: GillSansLight; text-align: center; overflow: hidden; text-overflow: ellipsis;">        
+      <td valign="top" style="color: #2b2e34; font-size: 25px; padding-bottom:8px;font-family: GillSansLight; text-align: center; overflow: hidden; text-overflow: ellipsis;">        
         <div class="js-text-container text-container">
           <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height:{{height}}">
             {{text}}         

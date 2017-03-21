@@ -1911,8 +1911,10 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
 
 /* Mass Email */
 #myMassEmail {
+
     .table-header { @include table-header-div; }
-    .btn-green, .btn-blue, .btn-red { @include btn-padding(4px, 7px); }
+    .btn-green, .btn-blue, .btn-red, .btn-warning { @include btn-padding(4px, 7px); }
+    .btn-warning{background-color:#f0ad4e;}
     .progress { 
         position: relative; margin-bottom: 0; 
         > div { position: absolute; z-index: 1; top: 0; left: 0; }
@@ -2083,7 +2085,11 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
 
 /* End of Wizard Modal Overwrite */
 
-
+.modal[data-title="Edit Pending Campaign"] .modal-dialog {
+    @include respond-to(min-width, 768px) {
+        width: 970px; 
+    }
+}
 .modal[data-title="My Portfolio Users"] .modal-dialog {
     @include respond-to(min-width, 768px) {
         width: 770px; 
@@ -2511,6 +2517,50 @@ $brochure-width: 1200px;
                 &[private="510"] {
                     display:inline-block;
                 }
+            }
+        }
+        &[website-id="452"]{
+            .flyer-type {
+                display:inline-block;
+                &[id="000"] {
+                    display: none;
+                }
+                &[id="001"] {
+                    display: none;
+                }
+                &[id="002"] {
+                    display: none;
+                }
+                &[id="006"] {
+                    display: none;
+                } 
+                &[id="008"] {
+                    display: none;
+                } 
+                &[id="022"] {
+                    display: none;
+                }                
+            }
+            .newsletter-type {
+                    display:inline-block;
+                    &[id="200"] {
+                        display: none;
+                    }
+                    &[id="201"] {
+                        display: none;
+                    }
+                    &[id="202"] {
+                        display: none;
+                    }
+                     &[id="203"] {
+                        display: none;
+                    }
+                    &[id="204"] {
+                        display: none;
+                    }
+                    &[id="205"] {
+                        display: none;
+                    }
             }
         }
         &[website-id="346"]{

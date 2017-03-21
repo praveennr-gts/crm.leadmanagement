@@ -8,6 +8,8 @@
 
                 AddonManager.getAddon(options.view, options, function (addon) {
                     api.setViewCache("addon", addon);
+                    api.setViewCache("geotag", options["id"]);
+                    console.log(api.getViewCache("geotag"));
                     me.render(options);
                 });
 
@@ -49,6 +51,11 @@
                                 var tags = $.grep(result.Data.tags, function (s) { return $.trim(s).length != 0; });
                                 tags.unshift(""); //one empty tag to make sure we have initial value
                                 api.setViewCache("tags", tags);
+                                if (api.getViewCache("geotag")) {
+                                    result.Data.serviceProviders = result.Data.serviceProviders.filter(function (ele) {
+                                        return ele.Tag.toLowerCase().indexOf(api.getViewCache("geotag")) > -1;
+                                    })
+                                }
                                 callback({ "data": result.Data.serviceProviders });
                             }
                         });
@@ -128,16 +135,22 @@
 
             addServiceProvider: function () {
                 var callback = function () {
-                    $("#myContacts table").DataTable().ajax.reload();
+                    
                 };
+               
                 serviceProviderManager.showAddServiceProviderEditor({}, callback);
             },
 
             editServiceProvider: function (e) {
-                var callback = function (formData, response) {
-                    var aData = response.Data.serviceProvider;
-                    var nRow = $(e.currentTarget).closest("tr")[0];
-                    $("#myContacts table").DataTable().row(nRow).data(aData).draw();
+                var callback = function (formData, response) {                    
+                    if (api.getViewCache("geotag")) {
+                        $("#myContacts table").DataTable().ajax.reload();
+                    } else {
+                        var aData = response.Data.serviceProvider;
+                        var nRow = $(e.currentTarget).closest("tr")[0];
+                        $("#myContacts table").DataTable().row(nRow).data(aData).draw();
+                    }
+                    
                 };
                 serviceProviderManager.showEditServiceProviderEditor($(e.currentTarget).data("id"), callback);
             },

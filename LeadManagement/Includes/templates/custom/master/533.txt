@@ -217,7 +217,7 @@
              <span class="glow"></span>
              <a data-ref="documentmanager">
                  <i class="icon-edit icon-2x"></i>
-                 <span>Forms</span>
+                 <span>Forms &amp; Documents</span>
              </a>
          </li>
         {{#enableContactManager}}
