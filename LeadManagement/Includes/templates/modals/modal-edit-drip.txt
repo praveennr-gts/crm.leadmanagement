@@ -1,0 +1,24 @@
+﻿<div class="modal fade" data-title="Edit Pending Campaign">
+    <div class="modal-dialog">
+        <div class="modal-content">           
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                    <p id="modal-formLabel">Edit Pending Campaign</p>
+                </div>
+           
+                <div class="modal-body">
+                    <form class="form-horizontal fill-up separate-sections">
+                        <label>Subject:</label><input type="text" name="Subject" />
+                        <label>Body:</label>
+                        <textarea name="textarea-edit" id="textarea-edit" rows="40" cols="160" />
+                        <input type="hidden" name="IdDripEmail" />
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-default" data-dismiss="modal">Cancel</button>
+                    <button class="btn btn-blue btn-submit">Save</button>
+                </div>
+            
+        </div>
+    </div>
+</div>
