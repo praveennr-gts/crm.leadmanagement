@@ -123,7 +123,9 @@
 	    }
 	    &[active="true"] figure { @include box-shadow (0px 0px 8px adjust-color($light-color, $alpha: -0.2)); }
 	}
-
+	.fullscreen-chart {
+		.modal-header { background: $color-primary; }
+	}
 }
 
 //inputs image

@@ -35,13 +35,7 @@ var template = {
         }
       },
       "footer":false,
-      "theme": {
-        "active":true,
-        "availableOnPage": 1,
-        "layouts":[
-          {"id":0, "active":true , "name":"marine blue"}
-        ]
-      },
+      "theme": false,
       "page": false
   },
   "config": { //each section is inserted inside the base html at a specific position

@@ -17,9 +17,13 @@
                   {{#AgentTitle}}
                     <div style="font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;">{{{AgentTitle}}}</div>  
                   {{/AgentTitle}}
-                   <div style="font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;">M:{{{AgentPhonePrimary}}}</div>
+                  {{#AgentPhoneMobile}}
+                   <div style="font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;">M:{{{AgentPhoneMobile}}}</div>
+                   {{/AgentPhoneMobile}}
+                   {{#AgentPhoneOffice}}
                    <div class="js-agent-phoneO" style="font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;">O:{{{AgentPhoneOffice}}}</div>
-                  <div><a href="{{{AgentWebsite}}}" style="text-decoration:none;color:#000; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;">{{{AgentEmail}}}</a></div>
+                   {{/AgentPhoneOffice}}
+                  <div><a href="mailto:{{AgentEmail}}" style="text-decoration:none;color:#000; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;">{{{AgentEmail}}}</a></div>
                  
                 </span> 
              </span>  

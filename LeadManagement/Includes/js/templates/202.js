@@ -179,7 +179,7 @@ var template = {
       me.renderSection(section, "#agentlayout1", options, "agent");
 
     },
-     changeAgentLayout : function (layout, documentType, me, add, action) { //selectedAgentData comes from the 'modal' used to edit agent data
+    changeAgentLayout : function (layout, documentType, me, add, action) { //selectedAgentData comes from the 'modal' used to edit agent data
       var section =  me.modal.find(".js-agent:visible");
       var p = me.currentTemplateParams;
     
@@ -209,10 +209,12 @@ var template = {
           switch (layout) {
             case "0":
                   var options = me.template.agentOptions(me, A1, A2, false);
+                  me.template.agentLayout = "#agentlayout1";
                   me.renderSection(section, me.template.agentLayout, options, "agent");
             break;
             case "1":
                   var options = me.template.agentOptions(me, A1, A2, true);
+                  me.template.agentLayout = "#agentlayout2";
                   me.renderSection(section, me.template.agentLayout, options, "agent");
             break;
           };

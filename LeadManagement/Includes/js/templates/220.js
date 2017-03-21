@@ -11,12 +11,12 @@ var template = {
   "supportForAgentCustomization": false,
   "wordsnumber": 200,
   "menu": {
-      "header": {
-        "active": true,
+      "header":{
+        "active":true,
         "layout":{
           "options":[
-            {"id": 0, "active": true, "name": "logo right"},
-            {"id": 1, "active": false, "name": "logo left"}
+            {"id":0, "active":true , "name":"logo right"},
+            {"id":1, "active":false, "name":"logo left"}
           ]
         }
       },
@@ -70,18 +70,22 @@ var template = {
   },
   changeHeaderLayout: function(layout, documentType) {
       var title = $(".js-header-title:visible"),
-          logo = $(".js-header-logo:visible");
-      switch (layout) {
-          case "0":
-              logo.before(title);
-              logo.attr("align", "right");
-              title.attr("align", "left");
-              break;
-          case "1":
-              title.before(logo);
-              logo.attr("align", "left");
-              title.attr("align", "right");
-              break;
+        logo = $(".js-header-logonew:visible");
+        var main = $(".js-main-table:visible");
+
+    switch (layout) {
+        case "0":
+            logo.before(title);
+            logo.attr("align", "right");
+            main.find($(".js-header-logonew")).css('text-align','center');
+             main.find($(".js-header-title")).css('text-align','left');
+            break;
+        case "1":
+            title.before(logo);
+            logo.attr("align", "left");
+            main.find($(".js-header-logonew")).css('text-align','center');
+             main.find($(".js-header-title")).css('text-align','right');
+            break;
       }
   },
   addData: function(generateBrochure, data) {
@@ -295,6 +299,7 @@ var template = {
                           'Agent1': (A1 == false) ? false : {
                               'AgentName': A1.AgentName,
                               'AgentTitle': A1.AgentTitle,
+                              'AgentDestination': A.AgentDestination,
                               'AgentEmail': A1.AgentEmail,
                               'AgentEmailmailto':A1.AgentEmail+'?subject=Inquiry on '+me.listingData.Address,
                               'AgentPhonePrimary': A1.AgentPhonePrimary,
@@ -303,6 +308,7 @@ var template = {
                           'Agent2': (A2 == false) ? false : {
                               'AgentName': A2.AgentName,
                               'AgentTitle': A2.AgentTitle,
+                              'AgentDestination': A.AgentDestination,
                               'AgentEmail': A2.AgentEmail,
                               'AgentEmailmailto': A2.AgentEmail+'?subject=Inquiry on '+me.listingData.Address,
                               'AgentPhonePrimary': A2.AgentPhonePrimary,
@@ -399,10 +405,10 @@ var template = {
                     '<td style="padding:14px">'+
                       '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="background:#012466">'+
                         '<tr>'+
-                          '<td class="js-header-title" width="50%" align="left" style="font-family:trebuchet ms,helvetica,sans-serif;">'+
+                          '<td class="js-header-title" width="50%" style="font-family:trebuchet ms,helvetica,sans-serif;">'+
                            '<div style="font-size:15px;color:#ffffff"><span style="font-size:25px;">Featured Property</span><br>Portlock Classic</div>'+
                           '</td>'+
-                          '<td width="270" height="79" style="border:none;color:#FFFFFF;text-align:center"><img src="https://xcelerate-us.s3.amazonaws.com/logos/bright/listsir.png" width="230"></td>'+
+                          '<td class="js-header-logonew" width="270" height="79" style="border:none;color:#FFFFFF;text-align:center"><img src="https://xcelerate-us.s3.amazonaws.com/logos/bright/listsir.png" width="230"></td>'+
                         '</tr>'+
                       '</table>'+
                     '</td>'+
@@ -500,7 +506,7 @@ var template = {
                           '</tr>'+
                           '<tr>'+
                             '<td style="font-size: 9px;color: #ffffff;text-align:center;">'+
-                              '<div><span style="color: #FFFF00;">KAHALA OFFICE</span>:42&nbsp;|&nbsp;|&nbsp;Waialae Avenue Suite 100&nbsp;|&nbsp;Honolulu. HI 96816&nbsp;| t 808.735.2411&nbsp;| f808.739.4411&nbsp;|&nbsp;<a href="www.listsothebysrealty.com" style="color:#ffffff;text-decoration:none">www.listsothebysrealty.com</a></div>'+
+                              '<div><span style="color: #FFFF00;">KAHALA OFFICE</span>:&nbsp;4211&nbsp;Waialae Avenue Suite 100&nbsp;|&nbsp;Honolulu. HI 96816&nbsp;| t 808.735.2411&nbsp;| f808.739.4411&nbsp;|&nbsp;<a href="www.listsothebysrealty.com" style="color:#ffffff;text-decoration:none">www.listsothebysrealty.com</a></div>'+
                             '</td>'+
                           '</tr>'+
                           '<tr>'+

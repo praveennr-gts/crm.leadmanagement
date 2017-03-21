@@ -13,6 +13,7 @@ var template = {
     "page-count" : 2
   },
   "hasLayoutsInComponentsFolder": true,
+  "fonts": [{name: 'BentonSans-Book', file: 'BentonSans-Book.otf'}],
   "supportForAgentCustomization": true,
   "menu": {
       "header":false,
@@ -113,7 +114,7 @@ var template = {
         p = me.currentTemplateParams;
 
     //          H  , W   
-    var size = [613, 1124]; 
+    var size = [580, 1074]; 
     var images = me.renderImage(size);
     var options = {
       'image': { 'height': size[0], width: size[1], url: images[0], urlO: me.cachedImages[0] }

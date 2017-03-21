@@ -1,5 +1,5 @@
 var template = {
-  "version": 2,                   //version 2.0
+  "version": 2.1,                   //version 2.1
   "documenttype":"flyer",         //specify document type (value: flyer or newsletter)
   "templayouts": { 
     "agent": 0,                   //this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
@@ -138,14 +138,16 @@ var template = {
         var options = {
            text1: { 'id': 1, 'text': p.Listing.Address, 'width': 650},
            text2: { 'id': 2, 'text': p.Listing.AddrCity+', '+p.Listing.AddrStateAbbr+','+p.Listing.AddrZip, 'width': 650},
-           agent: { 'WebsiteURL': p.DefaultAgent.WebsiteURL, 'LogoURL': p.LogoURL ,'width':435}
+           agent: { 'WebsiteURL': p.DefaultAgent.WebsiteURL, 'LogoURL': p.LogoURL ,'width':435},
+           headercolor:(me.agentData.IdWebsite == 552)?"rgb(22, 115, 120)":false
         };
         me.renderSection(section, "#headerlayout1", options, "header");
       } else {
         var options = {
            text1: { 'id': 1, 'text': p.Listing.Address, 'width': 450},
            text2: { 'id': 2, 'text': p.Listing.AddrCity+', '+p.Listing.AddrStateAbbr+','+p.Listing.AddrZip, 'width': 450},
-           agent: { 'WebsiteURL': p.DefaultAgent.WebsiteURL, 'LogoURL': p.LogoURL}
+           agent: { 'WebsiteURL': p.DefaultAgent.WebsiteURL, 'LogoURL': p.LogoURL},
+            headercolor:(me.agentData.IdWebsite == 552)?"rgb(22, 115, 120)":false
         };
         me.renderSection(section, "#headerlayout1", options, "header");        
       break;
@@ -208,6 +210,7 @@ var template = {
   changeAgentLayout : function(layout, me, add, action) {
     var section = (add == true) ? true : me.modal.find(".js-agent:visible");
     var p = me.currentTemplateParams;
+    //var layoutoption="";
 
     switch (action){
       //LAYOUT
@@ -216,11 +219,11 @@ var template = {
         switch (layout) {
           case "0":
                 var options = me.template.agentOptions(me, A1, A2, me.agentScheme[1]==1);
-                me.renderSection(section, "#agentlayout1", options, "agent");
+            me.renderSection(section, "#agentlayout1", options, "agent");
           break;
           case "1": 
                 var options = me.template.agentOptions(me, A1, false, me.agentScheme[1]==1);
-                me.renderSection(section, "#agentlayout1", options, "agent");
+            me.renderSection(section, "#agentlayout1", options, "agent");
           break;
         };
         me.agentScheme[0] = parseInt(layout);
@@ -233,11 +236,11 @@ var template = {
         switch (layout) {
           case "0":
                 var options = me.template.agentOptions(me, A1, A2, false);
-                me.renderSection(section, "#agentlayout1", options, "agent");
+            me.renderSection(section, "#agentlayout1", options, "agent");
           break;
           case "1":
                 var options = me.template.agentOptions(me, A1, A2, true);
-                me.renderSection(section, "#agentlayout1", options, "agent");
+            me.renderSection(section, "#agentlayout1", options, "agent");
           break;
         };
         me.agentScheme[1] = parseInt(layout);
@@ -254,6 +257,7 @@ var template = {
                     'AgentTitle': (me.agentScheme[1]==1 || (A1.AgentTitle == void 0 && A1.AgentTitle == void 0)) ? false : A1.AgentTitle,
                     'AgentEmail': A1.AgentEmail,
                     'AgentPhonePrimary': A1.AgentPhonePrimary,
+                    'AgentPhoneOffice': A1.AgentPhoneOffice,
                     'AgentPhoto': me.generateImage(80, 102, A1.AgentPhoto, true)
                    },
                    'Agent2': (A2 == false) ? false : {
@@ -261,6 +265,7 @@ var template = {
                     'AgentTitle': (me.agentScheme[1]==1 || (A2.AgentTitle == void 0 && A2.AgentTitle == void 0)) ? false : A2.AgentTitle,
                     'AgentEmail': A2.AgentEmail,
                     'AgentPhonePrimary': A2.AgentPhonePrimary,
+                    'AgentPhoneOffice': A2.AgentPhoneOffice,
                     'AgentPhoto': me.generateImage(80, 102, A2.AgentPhoto, true)
                    },
                 };
@@ -273,9 +278,10 @@ var template = {
                    'Agent1': p.DefaultAgent,
                    'Agent2': false
                 };
-                me.renderSection(section, "#agentlayout1", options, "agent");
+            me.renderSection(section, "#agentlayout1", options, "agent");
           break;
         };
+        console.log(me.agentData.IdWebsite, layoutoption, "content", layout);
         me.agentScheme[2] = parseInt(layout);
         me.template.updateAgentMenu(me);
       break;
@@ -291,7 +297,8 @@ var template = {
           var options = {};
         }else{ 
           var options = {
-             text: (p.Listing.AdvertiserName != '') ? p.Listing.AdvertiserName : false
+             text: (p.Listing.AdvertiserName != '') ? p.Listing.AdvertiserName : false,
+              headercolor:(me.agentData.IdWebsite == 552)?"rgb(22, 115, 120)":false
           };
        }
         me.renderSection(section, "#footerlayout1", options, "footer");
@@ -344,6 +351,7 @@ var template = {
             'AgentTitle': title ? false : A.AgentTitle,
             'AgentEmail': A.AgentEmail,
             'AgentPhonePrimary': A.AgentPhonePrimary,
+            'AgentPhoneOffice': A.AgentPhoneOffice,
             'AgentPhoto': me.generateImage(80, 102, A.AgentPhoto, true)
       }
     }

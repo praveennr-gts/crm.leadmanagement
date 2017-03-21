@@ -10,8 +10,8 @@ var template = {
   "multipleagents": true,
   "hasLayoutsInComponentsFolder": true,
   "pdfsettings": {
-    "page-height" : "11.13in",    //1449px
-    "page-width" : "25.63in",     //3337px
+    "page-height" : "11.13in",    //1449px changed to 1336 and 120px/in resolution 
+    "page-width" : "25.63in",     //3337px changed to 3076 and 120px/in resolution (because of the "empty row issue") -0.084
     "page-count" : 2
   },
   "custompreview": true, 
@@ -66,6 +66,7 @@ var template = {
     "texttwopagetwo": 'content6',
     "textonepageone":'content7',
     "texttwopageone":'content8',
+    "textthreepageone":'content13',
     "textonepagefour":'content9',
     "textonepagesix":'content10',
     "texttwopagesix":'content11',
@@ -102,34 +103,56 @@ var template = {
      },{
       'id': 2,
       'height':'35px',
-      'text': "Optional text here. Please update or delete.<br/><br/>  ",
-      'type': "property-description"
+      'text': "Optional text here. Please update or delete. ",
+      'type': "single-row",
+      'mandatory': true
      },{
       'id': 3,
       'height':'35px',
-      'text': "Optional text here. Please update or delete.<br/><br/>  ",
-      'type': "property-description"
+      'text': "Optional text here. Please update or delete. ",
+      'type': "single-row",
+      'mandatory': true
      },{
       'id': 4,
       'height':'35px',
-      'text': "Optional text here. Please update or delete.<br/><br/>  ",
-      'type': "property-description"
+      'text': "Optional text here. Please update or delete. ",
+      'type': "single-row",
+      'mandatory': true
      },{
       'id': 5,
       'height':'35px',
-      'text': "Optional text here. Please update or delete.<br/><br/>  ",
-      'type': "property-description"
+      'text': "Optional text here. Please update or delete. ",
+      'type': "single-row",
+      'mandatory': true
      },{
       'id': 6,
       'height':'35px',
-      'text': "Optional text here. Please update or delete.<br/><br/>  ",
-      'type': "property-description"
+      'text': "Optional text here. Please update or delete. ",
+      'type': "single-row",
+      'mandatory': true
      },{
       'id': 7,
       'height':'35px',
-      'text': "Optional text here. Please update or delete.<br/><br/>  ",
-      'type': "property-description"
-     }];
+      'text': "Optional text here. Please update or delete. ",
+      'type': "single-row",
+      'mandatory': true
+     },{
+      'id': 8,
+      'width': 948,
+      'text': me.buildString([me.listingData.Neighborhood,me.listingData.AddrCity, me.listingData.AddrStateAbbr]),
+      'type': "single-row"
+     }, {
+      'id': 9,
+      'width': 948,
+      'text': me.listingData.Address,
+      'type': "single-row"
+    },{
+      'id': 10,
+      'height':'35px',
+      'text': "Optional text here. Please update or delete. ",
+      'type': "single-row",
+      'mandatory': true
+     },];
 
     //load each section
     me.template.changeHeaderLayout("0", me, true); 
@@ -141,6 +164,7 @@ var template = {
 
     me.template.textOnePageOne(me);
     me.template.textTwoPageOne(me);
+    me.template.textThreePageOne(me);
     me.template.textOnePageFour(me);
     me.template.textOnePageSix(me);
     me.template.textTwoPageSix(me);
@@ -157,6 +181,12 @@ var template = {
       "text1": me.textEditorCollection[3]
     };
     me.renderSection(true, null, options, "texttwopageone");
+  },
+  textThreePageOne: function(me){
+    var options = {
+      "text1": me.textEditorCollection[10]
+    };
+    me.renderSection(true, null, options, "textthreepageone");
   },
   textOnePageFour : function(me){
     var options = {
@@ -255,8 +285,10 @@ var template = {
     var section = (add == true) ? true : me.modal.find(".js-image:visible");
         p = me.currentTemplateParams;
     var options = {
-       text1: { 'id': 1, 'text': me.buildString([p.Listing.Neighborhood, p.Listing.AddrCity, p.Listing.AddrStateAbbr]), 'width': 914},
-       text2: { 'id': 2, 'text': p.Listing.Address, 'width': 914},
+      "text8": me.textEditorCollection[8],
+      "text9": me.textEditorCollection[9],
+       // text1: { 'id': 1, 'text': me.buildString([p.Listing.Neighborhood, p.Listing.AddrCity, p.Listing.AddrStateAbbr]), 'width': 914},
+       // text2: { 'id': 2, 'text': p.Listing.Address, 'width': 914},
     };
     me.renderSection(section, "#imagelayout1", options, "image");
   },

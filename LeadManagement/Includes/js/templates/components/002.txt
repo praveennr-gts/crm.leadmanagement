@@ -85,7 +85,7 @@
 </script>
 
 <script type="text/mustache-template" id="headerlayout1" class="js-template-remove">
-    <tr class="js-header js-theme-modifier" height="135" modifier-type="background" bgcolor="#002B5E">
+    <tr class="js-header js-theme-modifier" height="135" modifier-type="background" {{#headercolor}}style="background-color:rgb(22, 115, 120)"{{/headercolor}}{{^headercolor}}bgcolor="#002B5E"{{/headercolor}}>
         <td valign="middle" style="padding: 30px 55px;">
             <table width="100%" border="0" cellpadding="0" cellspacing="0">
                 <tr style="font-size:14px;">
@@ -193,8 +193,80 @@
     </tr>
 </script>
 
+<script type="text/mustache-template" id="agentlayout2" class="js-template-remove">
+    <tr class="js-agent">
+      {{#Agent1}}
+            <td valign="top" class="js-left-agent" width="50%" style="padding-top:10px;">
+                <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                   <tr>
+                     {{#AgentPhoto}}
+                       <td valign="top" width="90">
+                          <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                             <tr>
+                                <td valign="top" align="left" class="photo" style="padding-right:10px;" width="{{AgentPhotoWidth}}">
+                                    <div width="{{AgentPhotoWidth}}px" height="{{AgentPhotoHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{AgentPhotoHeight}}px; width: {{AgentPhotoWidth}}px; background-size: {{AgentPhotoWidth}}px {{AgentPhotoHeight}}px;"></div>
+                                </td> 
+                             </tr>
+                          </table>
+                       </td>
+                      {{/AgentPhoto}}
+                       <td valign="top">
+                          <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                             <tr>
+                                <td style="font-size: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
+                                   <div style="color:#002B5E; font-weight:bold; padding-right:0px">{{{AgentName}}}</div> 
+                                    {{#AgentPhonePrimary}}
+                                     <div style="color: #333;">C {{{AgentPhonePrimary}}}</div>
+                                    {{/AgentPhonePrimary}}
+                                    {{#AgentPhoneOffice}}
+                                     <div style="color: #333;">O {{{AgentPhoneOffice}}}</div>
+                                    {{/AgentPhoneOffice}}
+                                    <div style="color: #333; word-break: break-all; ">{{{AgentEmail}}}</div>
+                                    <div style="color: #333; word-break: break-all; "><a href="www.bvisir.com" style="text-decoration:none;color:#333;" target="_blank">www.bvisir.com</a></div>
+                                </td>
+                             </tr>
+                          </table>
+                       </td>
+                    </tr>
+                </table>
+            </td>
+        {{/Agent1}}
+        {{#Agent2}}
+            <td valign="top" class="js-right-agent" width="50%" style="text-align:right;padding-top:10px;" width="290">
+                <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                    <tr>
+                       <td width="83%" align="right" valign="top" width="auto" style="font-size: 15px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"> 
+                          <div style="color:#002B5E; font-weight:bold; padding-right:0px">{{{AgentName}}}</div> 
+                          {{#AgentPhonePrimary}}
+                           <div style="color: #333;">C {{{AgentPhonePrimary}}}</div>
+                          {{/AgentPhonePrimary}}
+                          {{#AgentPhoneOffice}}
+                           <div style="color: #333;">O {{{AgentPhoneOffice}}}</div>
+                          {{/AgentPhoneOffice}}
+                          <div style="color: #333; word-break: break-all; ">{{{AgentEmail}}}</div>
+                          <div style="color: #333; word-break: break-all; "><a href="www.bvisir.com" style="text-decoration:none;color:#333;" target="_blank">www.bvisir.com</a></div>
+
+                        </td> 
+                        {{#AgentPhoto}}
+                        <td valign="top" style="padding-left:15px">
+                          <table width="100%" border="0" cellpadding="0" cellspacing="0" align="right">
+                             <tr>
+                                <td valign="top" class="photo" align="right" width="{{AgentPhotoWidth}}">
+                                    <div width="{{AgentPhotoWidth}}px" height="{{AgentPhotoHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{AgentPhotoHeight}}px; width: {{AgentPhotoWidth}}px; background-size: {{AgentPhotoWidth}}px {{AgentPhotoHeight}}px;"></div>
+                                </td> 
+                             </tr>
+                          </table>
+                       </td>
+                       {{/AgentPhoto}}
+                    </tr>
+                </table>
+            </td>
+        {{/Agent2}}   
+    </tr>
+</script>
+
 <script type="text/mustache-template" id="footerlayout1" class="js-template-remove">
-     <tr class="js-content-section js-content-footer js-theme-modifier" height="109" bgcolor="#002B5E" modifier-type="background">
+     <tr class="js-content-section js-content-footer js-theme-modifier" height="109" {{#footercolor}}style="background-color:rgb(22, 115, 120)"{{/footercolor}}{{^footercolor}}bgcolor="#002B5E"{{/footercolor}} modifier-type="background">
          {{#agent479}}
             <td class="js-footer js-font-bottom" align="{{align}}" valign="top" style="padding: 20px 50px 25px; font-size:15px; text-align:{{{align}}}"> 
                 <div style="color:{{color}}; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 16px; font-weight:bold; padding-bottom:10px;">KAHALA OFFICE: 4211 Waialae Avenue, Suite 100 | Honolulu, HI 96816 | t 808.735.2411 | f 808.739.4411</div> 
@@ -203,7 +275,7 @@
                 </div> 
                 <div class="js-font-small" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 13px; font-style: italic;color:{{color}};">The above information was gathered from sources deemed reliable but is not guaranteed by LIST Sotheby&#39;s International Realty or its agents. All square footage is approximate and may not match tax office records</div>  
               </td>  
-         {{/agent479}}
+         {{/agent479}}         
          {{^agent479}}
             {{#agent514}}
                 <td class="js-footer js-font-bottom" align="{{align}}" valign="top" style="padding: 20px 20px 25px; font-size:15px; text-align: {{{align}}}"> 
@@ -213,9 +285,16 @@
                 </td> 
             {{/agent514}} 
             {{^agent514}}
+            {{#agent437}}
+            <td class="js-footer js-font-bottom" align="{{align}}" valign="top" style="padding: 20px 20px 25px; font-size:15px; text-align: {{{align}}}"> 
+              <div class="js-font-small" style="color:{{color}}; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 13px; font-style: italic;">Sotheby's International Realty and the Sotheby's Realty logo are registered (or unregistered) service marks used with permission. Sotheby's International Realty Affiliates LLC fully supports the principles of the Fair Housing Act and the Equal opportunity Act. Each office is independently owned and operated. if your property is listed with a real estate broker, please disregard. It is not our intention to solicit the offerings of other real estate brokers. We are happy to work with them and cooperate fully.</div>  
+            </td> 
+               {{/agent437}}
+               {{^agent437}}
                 <td class="js-footer js-font-bottom" align="{{align}}" valign="top" style="padding: 20px 20px 25px; font-size:15px; text-align: {{{align}}}"> 
                   <div class="js-font-small" style="color:{{color}}; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 13px; font-style: italic;">The above information was gathered from sources deemed reliable but is not guaranteed by {{{brokerName}}} or its agents. All square footage is approximate and may not match tax office records. </div>  
                 </td> 
+                {{/agent437}}
             {{/agent514}}   
         {{/agent479}}
     </tr>      

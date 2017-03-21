@@ -104,6 +104,17 @@ var template = {
         me.companyLogo(me.agentData, ".js-header-logo", "white","180");
         me.companyLogo(me.agentData, ".js-second-logo", "black","200");
 
+        if (agentData.IdWebsite == 552) { 
+           main.find($(".js-theme-modifier")).css("background-color","rgb(22, 115, 120)");
+           main.find($(".js-footer-list")).css("background-color","rgb(22, 115, 120)");
+           
+         }
+
+         if (agentData.IdWebsite == 437) { 
+           main.find($(".british-sold")).html("Just Sold!");
+           
+         }
+
         // $('.js-header-logo img').attr('width','180');
         $('.js-header-logo img').css('margin','0 10px');
         me.template.addAgentData(me)
@@ -174,12 +185,14 @@ var template = {
     var section = me.modal.find(".js-agent:visible");
     // var options = me.template.agentOptions(me, me.currentTemplateParams.Agent1, false, false); 
     var options = me.template.agentOptions(me, A1, A2, me.agentScheme[1]==1);
-    me.renderSection(section, "#agentlayout1", options, "agent");
+    var layoutoption = (me.agentData.IdWebsite == 437)? "#agentlayout2" : "#agentlayout1";
+    me.renderSection(section, layoutoption, options, "agent");
 
   },
    changeAgentLayout : function (layout, documentType, me, add, action) { //selectedAgentData comes from the 'modal' used to edit agent data
     var section =  me.modal.find(".js-agent:visible");
     var p = me.currentTemplateParams;
+    var layoutoption = "";
     switch (action){
       //LAYOUT
       case "layout":
@@ -187,11 +200,13 @@ var template = {
         switch (layout) {
           case "0":
                 var options = me.template.agentOptions(me, A1, A2, me.agentScheme[1]==1);
-                me.renderSection(section, "#agentlayout1", options, "agent");
+            layoutoption = (me.agentData.IdWebsite == 437)? "#agentlayout2" : "#agentlayout1";
+            me.renderSection(section, layoutoption, options, "agent");
           break;
           case "1": 
                 var options = me.template.agentOptions(me, A1, false, me.agentScheme[1]==1);
-                me.renderSection(section, "#agentlayout1", options, "agent");
+            layoutoption = (me.agentData.IdWebsite == 437)? "#agentlayout2" : "#agentlayout1";
+            me.renderSection(section, layoutoption, options, "agent");
           break;
         };
         me.agentScheme[0] = parseInt(layout);
@@ -204,11 +219,13 @@ var template = {
         switch (layout) {
           case "0":
                 var options = me.template.agentOptions(me, A1, A2, false);
-                me.renderSection(section, "#agentlayout1", options, "agent");
+                layoutoption = (me.agentData.IdWebsite == 437)? "#agentlayout2" : "#agentlayout1";
+            me.renderSection(section, layoutoption, options, "agent");
           break;
           case "1":
                 var options = me.template.agentOptions(me, A1, A2, true);
-                me.renderSection(section, "#agentlayout1", options, "agent");
+                layoutoption = (me.agentData.IdWebsite == 437)? "#agentlayout2" : "#agentlayout1";
+            me.renderSection(section, layoutoption, options, "agent");
           break;
         };
         me.agentScheme[1] = parseInt(layout);
@@ -227,6 +244,7 @@ var template = {
                     'AgentWebsite': A1.AgentUrl,
                     'AgentAddressHTML': A1.AgentAddressHTML,
                     'AgentPhonePrimary': A1.AgentPhonePrimary,
+                    'AgentPhoneOffice': A1.AgentPhoneOffice,
                     'AgentPhoto': me.generateImage(100, 130, A1.AgentPhoto, true)
                    },
                    'Agent2': (A2 == false) ? false : {
@@ -236,10 +254,12 @@ var template = {
                     'AgentAddressHTML': A2.AgentAddressHTML,
                     'AgentEmail': A2.AgentEmail,
                     'AgentPhonePrimary': A2.AgentPhonePrimary,
+                    'AgentPhoneOffice': A2.AgentPhoneOffice,
                     'AgentPhoto': me.generateImage(100, 130, A2.AgentPhoto, true)
                    },
                 };
-                me.renderSection(section, "#agentlayout1", options, "agent");
+               layoutoption = (me.agentData.IdWebsite == 437)? "#agentlayout2" : "#agentlayout1";
+            me.renderSection(section, layoutoption, options, "agent");
           break;
           case "1":
                 if (p.DefaultAgent.AgentTitle == void 0) { me.agentScheme[1]=1 }
@@ -248,7 +268,8 @@ var template = {
                    'Agent1': p.DefaultAgent,
                    'Agent2': false
                 };
-                me.renderSection(section, "#agentlayout1", options, "agent");
+               layoutoption = (me.agentData.IdWebsite == 437)? "#agentlayout2" : "#agentlayout1";
+            me.renderSection(section, layoutoption, options, "agent");
           break;
         };
         me.agentScheme[2] = parseInt(layout);
@@ -302,6 +323,7 @@ var template = {
             'AgentTitle': title ? false : A.AgentTitle,
             'AgentEmail': A.AgentEmail,
             'AgentPhonePrimary': A.AgentPhonePrimary,
+            'AgentPhoneOffice': A.AgentPhoneOffice,
             'AgentWebsite': A.AgentUrl,
             'AgentAddressHTML': A.AgentAddressHTML,
             'AgentPhoto': me.generateImage(100, 130, A.AgentPhoto, true)
@@ -429,7 +451,7 @@ var template = {
                   '<table align="left" width="550" height="100%" border="0" cellspacing="0" cellpadding="0">'+
                     '<tr>'+                       
                       '<td align="left" width="100%" style="font-size:17px;color:#57585A;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">'+
-                        '<p style="color:#002349;font-size: 27px;text-align: center;">Just Listed!  <span class="js-property-addresscity"> </span> </p>'+
+                        '<p style="color:#002349;font-size: 27px;text-align: center;"><span class="british-sold">Just Listed!</span>  <span class="js-property-addresscity"> </span> </p>'+
                       '</td>'+ 
                     '</tr>'+
                     '<tr>'+

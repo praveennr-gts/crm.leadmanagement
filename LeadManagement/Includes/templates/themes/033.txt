@@ -86,15 +86,10 @@
                                     </table>
                                  </td>
                               </tr>
-                              <tr>
-                                 <td valign="top" width="100%" align="center" style="padding-top:45px; padding-bottom:15px;">
-                                    <img style="border:0;" height="100" src="https://xcelerate-us.s3.amazonaws.com/logos/custom/warburg/warburg-logo-gray.png"/>
-                                 </td>
-                              </tr>
                               
                               <!--agent subsection-->
-                              <tr class="js-drop-item" draggable="true">
-                                  <td width="420">
+                              <tr class="js-drop-item" draggable="true" >
+                                  <td width="420" style="padding-top:25px; padding-bottom:20px;">
                                       <div class="js-editable-section editable-section" type="agent">
                                         {{{agentDefaultSection}}}
                                       </div>

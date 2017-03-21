@@ -3,14 +3,14 @@
   <table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">
     <tr>
       <td>
-        <table bgcolor="#FFF" class="js-main-container" align="center" width="1124" border="0" cellpadding="0" cellspacing="0">
+        <table bgcolor="#FFF" class="js-main-container" align="center" width="1074" border="0" cellpadding="0" cellspacing="0">
           <tr>
             <td>
-              <table class="js-multiple-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFF" page-number="0" active="true" align="center" bgcolor="#FFF" width="1124" height="733" border="0" cellpadding="0" cellspacing="0">
+              <table class="js-multiple-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFF" page-number="0" active="true" align="center" bgcolor="#FFF" width="1074" height="700" border="0" cellpadding="0" cellspacing="0">
                 {{{content1}}}
                 {{{content2}}}
               </table>
-              <table class="js-multiple-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;background-color:#FFF" page-number="1" active="false" align="center" bgcolor="#FFF" width="1124" height="733" border="0" cellpadding="0" cellspacing="0">
+              <table class="js-multiple-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;background-color:#FFF" page-number="1" active="false" align="center" bgcolor="#FFF" width="1074" height="700" border="0" cellpadding="0" cellspacing="0">
                   <tr>
                      <td valign="top" style="padding:50px;">
                         <table border="0" cellpadding="0" cellspacing="0" width="100%">
@@ -19,14 +19,14 @@
                               <table border="0" cellpadding="0" cellspacing="0" width="100%">
                                 {{{content3}}}
                                 <tr>
-                                  <td style="font-family:sans-serif;color: #002B5E; font-size: 10px; letter-spacing: 0.9px;text-align:justify;">This material is based upon information which we consider reliable, but because it has been supplied by third parties, we cannot represent that it is accurate or complete, and it should not be relied upon as such. This offering is subject to errors, omissions and changes including price or withdrawal without notice. ©MMXVI Sotheby's International Realty Affiliates LLC. All Rights Reserved. Sotheby's International Realty is a licensed trademark to Sotheby's International Realty Affiliates LLC. An Equal Opportunity Company.  Equal Housing Opportunity. Each Office is Independently Owned and Operated. If your property is listed with a real estate broker, please disregard. It is not our intention to solicit the offerings of other real estate brokers. We are happy to work with them and cooperate fully. If your home is currently listed with another agent this is not intended as a solicitation.
+                                  <td style="font-family:BentonSans-Book, Arial, sans-serif; color: #002B5E; font-size: 9px; text-align:justify; line-height: 10px;">This material is based upon information which we consider reliable, but because it has been supplied by third parties, we cannot represent that it is accurate or complete, and it should not be relied upon as such. This offering is subject to errors, omissions and changes including price or withdrawal without notice. ©MMXVI Sotheby's International Realty Affiliates LLC. All Rights Reserved. Sotheby's International Realty is a licensed trademark to Sotheby's International Realty Affiliates LLC. An Equal Opportunity Company.  Equal Housing Opportunity. Each Office is Independently Owned and Operated. If your property is listed with a real estate broker, please disregard. It is not our intention to solicit the offerings of other real estate brokers. We are happy to work with them and cooperate fully. If your home is currently listed with another agent this is not intended as a solicitation.
                                   </td>
                                 </tr>
                               </table>
                             </td>
                             <td valign="top" width="50%" height="100%" style="padding-left:15px;">
                               <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                                  {{{content4}}}    
+                                {{{content4}}}
                               </table>                              
                             </td>
                           </tr>
@@ -47,13 +47,13 @@
     <td valign="middle" height="120" style="padding:0 50px;">
       <table width="100%" border="0" cellpadding="0" cellspacing="0">
         <tr>
-          <td align="left" valign="middle" style="color: #FFFFFF; font-family:sans-serif;" width="730">                                                
+          <td align="left" valign="middle" style="color: #FFFFFF; font-family:sans-serif;" width="680">                                                
             <table width="100%" border="0" cellpadding="0" cellspacing="0">
               {{#text0}}
               <tr>
                 <td valign="middle" width="100%" align="left">
                   <div class="js-text-container text-container">
-                    <div class="js-text-filtered" data-id="{{id}}" style="height:35px; width:730px; color:#FFFFFF; font-size: 22pt;">
+                    <div class="js-text-filtered" data-id="{{id}}" style="height:35px; width:680px; color:#FFFFFF; font-size: 25px;">
                       {{{text}}}
                     </div>
                   </div>
@@ -64,7 +64,7 @@
               <tr>
                 <td valign="middle" width="100%" align="left">
                   <div class="js-text-container text-container">
-                    <div class="js-text-filtered" data-id="{{id}}" style="height:35px; width:730px; color:#FFFFFF; font-size: 20pt;">
+                    <div class="js-text-filtered" data-id="{{id}}" style="height:35px; width:680px; color:#FFFFFF; font-size: 25px;">
                       {{{text}}}
                     </div>
                   </div>
@@ -109,16 +109,16 @@
 
 <script type="text/mustache-template" id="textlayout1" class="js-template-remove">
   <tr class="js-text">
-    <td height="360" valign="top">
+    <td height="365" valign="top">
       <table width="100%" border="0" cellspacing="0" cellpadding="0">
         {{#text2}}
         <tr>
             <td>
                 <table width="100%" border="0" cellspacing="0" cellpadding="0">
                     <tr>
-                        <td valign="top" width="100%" style="padding:5px 0 10px; font-family:sans-serif; font-weight:lighter 300; color: #002B5E; font-size: 17px; text-align:left; word-spacing: 0; text-align:justify;">
+                        <td valign="top" width="100%" style="padding:5px 0 10px; font-family:sans-serif; font-weight:lighter 300; color: #002B5E; font-size: 16px; text-align:left; word-spacing: 0; text-align:justify;">
                             <div class="js-text-container text-container">
-                              <div class="js-text-filtered" data-id="{{id}}" style="height:350px;" type="{{type}}">
+                              <div class="js-text-filtered" data-id="{{id}}" style="height:355px;" type="{{type}}">
                                 {{{text}}}
                               </div>
                             </div>
@@ -152,13 +152,13 @@
                             {{/image}}
                             <td align="left" valign="bottom" width="auto">
                               {{#showingAgent}}
-                              <div style="word-break: break-word; color:#000000; font-size: 16pt; line-height: 20pt; font-family:sans-serif;">Showing Agent:</div>
+                              <div style="word-break: break-word; color:#000000; font-size: 18px; line-height: 20pt; font-family:sans-serif;">Showing Agent:</div>
                               {{/showingAgent}}
-                              <div style="word-break: break-word; color:#002B5E; font-size: 15pt; line-height: 18pt; font-family:sans-serif;">{{name}}</div>
-                              <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 13pt; font-family:sans-serif;">{{phone}}</div>
-                              <div style="word-break: break-word; color:#002B5E; font-size: 10pt; line-height: 13pt; font-family:sans-serif;">{{email}}</div>
+                              <div style="word-break: break-word; color:#002B5E; font-size: 17px; line-height: 18pt; font-family:sans-serif;">{{name}}</div>
+                              <div style="word-break: break-word; color:#002B5E; font-size: 15px; line-height: 13pt; font-family:sans-serif;">{{phone}}</div>
+                              <div style="word-break: break-word; color:#002B5E; font-size: 12px; line-height: 13pt; font-family:sans-serif;">{{email}}</div>
                               {{#title}}
-                              <div style="word-break: break-word; color:#002B5E; font-size: 10pt; line-height: 13pt; font-family:sans-serif;">{{title}}</div>
+                              <div style="word-break: break-word; color:#002B5E; font-size: 12px; line-height: 13pt; font-family:sans-serif;">{{title}}</div>
                               {{/title}}
                             </td>
                           </tr>
@@ -194,13 +194,13 @@
                               {{/image}}
                               <td align="left" valign="bottom" width="auto">
                                 {{#showingAgent}}
-                                <div style="word-break: break-word; color:#000000; font-size: 16pt; line-height: 20pt; font-family:sans-serif;">Showing Agent:</div>
+                                <div style="word-break: break-word; color:#000000; font-size: 18px; line-height: 20pt; font-family:sans-serif;">Showing Agent:</div>
                                 {{/showingAgent}}
-                                <div style="word-break: break-word; color:#002B5E; font-size: 15pt; line-height: 18pt; font-family:sans-serif;">{{name}}</div>
-                                <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 13pt; font-family:sans-serif;">{{phone}}</div>
-                                <div style="word-break: break-word; color:#002B5E; font-size: 10pt; line-height: 13pt; font-family:sans-serif;">{{email}}</div>
+                                <div style="word-break: break-word; color:#002B5E; font-size: 17px; line-height: 18pt; font-family:sans-serif;">{{name}}</div>
+                                <div style="word-break: break-word; color:#002B5E; font-size: 15px; line-height: 13pt; font-family:sans-serif;">{{phone}}</div>
+                                <div style="word-break: break-word; color:#002B5E; font-size: 12px; line-height: 13pt; font-family:sans-serif;">{{email}}</div>
                                 {{#title}}
-                                <div style="word-break: break-word; color:#002B5E; font-size: 10pt; line-height: 13pt; font-family:sans-serif;">{{title}}</div>
+                                <div style="word-break: break-word; color:#002B5E; font-size: 12px; line-height: 13pt; font-family:sans-serif;">{{title}}</div>
                                 {{/title}}
                               </td>
                             </tr>
@@ -258,7 +258,7 @@
         {{/logo}}
         {{#text3}}
         <tr valign="top">
-          <td valign="top" style="padding:15px 0 0; font-family:sans-serif; color: #002B5E; font-size: 20px;">
+          <td valign="top" style="padding:15px 0 0; font-family:sans-serif; color: #002B5E; font-size: 18px;">
             <div class="js-text-container text-container">
               <div class="js-text-filtered" data-id="{{id}}" style="height:70px;">
                 {{{text}}}

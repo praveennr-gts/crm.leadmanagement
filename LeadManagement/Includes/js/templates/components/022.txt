@@ -20,8 +20,8 @@
                                   <td align="left" valign="bottom" width="auto">
                                     <div style="word-break: break-word; color:#002B5E; font-size: 15pt; line-height: 21pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{name}}</div>
                                     <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 15pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{phone}}</div>
-                                    <div style="word-break: break-word; color:#002B5E; font-size: 7pt; line-height: 15pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{title}}</div>
-                                    <div style="word-break: break-word; color: #333; font-size: 7pt; line-height: 11pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
+                                    <div style="word-break: break-word; color:#002B5E; font-size: 9pt; line-height: 15pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{title}}</div>
+                                    <div style="word-break: break-word; color: #002B5E; font-size: 7pt; line-height: 11pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
                                   </td>
                                </tr>
                               </table>
@@ -34,8 +34,8 @@
                                   <td align="right" valign="bottom" width="auto">
                                     <div style="word-break: break-word; color:#002B5E; font-size: 15pt; line-height: 21pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{name}}</div>
                                     <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 15pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{phone}}</div>
-                                    <div style="word-break: break-word; color:#002B5E; font-size: 7pt; line-height: 15pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{title}}</div>
-                                    <div style="word-break: break-word; color: #333; font-size: 7pt; line-height: 11pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
+                                    <div style="word-break: break-word; color:#002B5E; font-size: 9pt; line-height: 15pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{title}}</div>
+                                    <div style="word-break: break-word; color: #002B5E; font-size: 7pt; line-height: 11pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
                                   </td>
                                   {{#image}}
                                       <td align="right" valign="top" class="photo" valign="top" style="padding-left:15px">
@@ -81,9 +81,9 @@
                                     {{#offc}}
                                     <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 15pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">O {{offc}}</div>
                                     {{/offc}}
-                                    <div style="word-break: break-word; color: #333; font-size: 7pt; line-height: 11pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
+                                    <div style="word-break: break-word; color:#002B5E; font-size: 7pt; line-height: 11pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
                                      {{#url}}
-                                    <div style="word-break: break-word; color: #333; font-size: 7pt; line-height: 11pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;"><a href="www.bvisir.com" style="text-decoration:none;color:#333;" target="_blank">{{url}}</a></div>
+                                    <div style="word-break: break-word; color: #333; font-size: 7.5pt; line-height: 11pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;"><a href="www.bvisir.com" style="text-decoration:none;color:#333;" target="_blank">{{url}}</a></div>
                                     {{/url}}
                                   </td>
                                </tr>
@@ -102,7 +102,7 @@
                                     {{#offc}}
                                     <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 15pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">O {{offc}}</div>
                                     {{/offc}}
-                                    <div style="word-break: break-word; color: #333; font-size: 7pt; line-height: 11pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
+                                    <div style="word-break: break-word; color: #002B5E; font-size: 7pt; line-height: 11pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
                                     {{#url}}
                                     <div style="word-break: break-word; color: #333; font-size: 7pt; line-height: 11pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;"><a href="www.bvisir.com" style="text-decoration:none;color:#333;" target="_blank">{{url}}</a></div>
                                     {{/url}}

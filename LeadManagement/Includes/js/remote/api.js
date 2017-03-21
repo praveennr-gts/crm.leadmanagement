@@ -56,10 +56,6 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/calendar.aspx", "ViewAllRsvpEvents", params, callback);
     };
-    api.deleteRSVPEvent = function (formData, callback) {
-        var params = $.extend({}, formData);
-        apiRequest("/ajax/calendar.aspx", "DeleteRsvpEvent", params, callback);
-    };
     api.getRSVPEventById = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/calendar.aspx", "ViewRsvpEventDetail", params, callback);
@@ -951,13 +947,6 @@ define(['config'], function (config) {
     api.getMassEmailReciepientGroups = function (formData, callback) {
         apiRequest("/ajax/campaigns.aspx", "GetMassEmailReciepientGroups", formData, callback);
     };
-
-    api.getQueueDripEmailPending = function (formData, callback) {
-        apiRequest("/ajax/campaigns.aspx", "GetQueueDripEmailPending", formData, callback);
-    };
-    api.updateQueueDripEmail = function (formData, callback) {
-        apiRequest("/ajax/email.aspx", "UpdateQueueDripEmail", formData, callback);
-    };
     //---------------------------------------END CAMPAINGS---------------------------------
 
     //---------------------------------------TEMPLATES-------------------------------------
@@ -1517,9 +1506,6 @@ define(['config'], function (config) {
     };
     api.getUserToken = function () {
         //TODO:WHY do we have this function?
-    };
-    api.getUserIdAccount = function () {
-        return (userDetail) ? userDetail.IdAccount : null;
     };
     api.getUserName = function () {
         return (userDetail) ? userDetail.Name : null;

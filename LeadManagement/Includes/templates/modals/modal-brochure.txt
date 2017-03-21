@@ -71,6 +71,22 @@
 				  				<div class="js-name">Property Flyer</div>
 				  				<div class="dimensions">8.5" × 11"</div>
 				  			</a>
+				  			<a class="flyer-type common-type js-select-type" id="055" type="0" private="437">
+				  				<figure>
+				  					<span class="inside-object text" style="height: 5%; margin-top: 10%;"></span>
+				  					<span class="inside-object image" style="margin-top: 0;"></span>
+				  					<div style="height: 13%;margin-left: 11.5%; margin-right: 11.5%; margin-top: -9%;">
+					  					<span class="inside-object text" style="width: 32%; float:left; height: 100%;"></span>
+					  					<span class="inside-object text" style="width: 32%; float:left; height: 100%;margin-left: 1%;"></span>
+					  					<span class="inside-object text" style="width: 32%; height: 100%; float:left; margin-left: 1%; "></span>
+				  					</div>
+				  					<span class="inside-object text" style="margin-top: 0; height:3%;"></span>
+				  					<span class="inside-object text" style="margin-top: 0; height:5%;"></span>
+				  					<span class="inside-object text" style="margin-top: 0; height:5%;"></span>
+				  				</figure> 
+				  				<div class="js-name">Property Flyer</div>
+				  				<div class="dimensions">8.5" × 11"</div>
+				  			</a>
 				  			<a class="flyer-type common-type js-select-type" id="001" type="0">
 				  				<figure style="height: 120px;">
 				  					<span class="inside-object text" style="width: 87%; height:10%;"></span>
@@ -80,6 +96,32 @@
 				  				<div class="dimensions">8.5" × 5.5" (2 pages)</div>
 				  			</a>
 				  			<a class="flyer-type common-type js-select-type" id="002" type="0">
+				  				<figure>
+				  					<span class="inside-object text" style="height: 7%; margin-top: 10%;"></span>
+				  					<div style="height: 24%; margin-left: 11.5%; margin-right: 11.5%; margin-bottom: 2%;">
+					  					<span class="inside-object text" style="width: 57%; float:left; margin-top: 0; margin-right: 2%; height: 100%;"></span>
+					  					<span class="inside-object text" style="margin-top: 0; width: 40%; height: 47%; float:right; margin-left: 1%;"></span>
+					  					<span class="inside-object text" style="margin-top: 0; width: 40%; height: 47%; float:right; margin-left: 1%; margin-top: 2%;"></span>
+				  					</div>
+				  					<div style="height: 12%; margin-left: 11.5%; margin-right: 11.5%; margin-bottom: 2%;">
+					  					<span class="inside-object text" style="width: 57%; float:left; margin-top: 0; margin-right: 2%; height: 100%;"></span>
+					  					<span class="inside-object text" style="margin-top: 0; width: 40%; height: 100%; float:right; margin-left: 1%; "></span>
+				  					</div>
+				  					<div style="height: 13%; margin-left: 11.5%; margin-right: 11.5%; margin-bottom: 2%;">
+					  					<span class="inside-object text" style="width: 57%; float:left; margin-top: 0; margin-right: 2%; height: 100%;"></span>
+					  					<span class="inside-object text" style="margin-top: 0; width: 40%; height: 100%; float:right; margin-left: 1%;"></span>
+				  					</div>
+				  					<div style="height: 12%; margin-left: 11.5%; margin-right: 11.5%; margin-bottom: 2%;">
+					  					<span class="inside-object text" style="width: 57%; float:left; margin-top: 0; margin-right: 2%; height: 100%;"></span>
+					  					<span class="inside-object text" style="margin-top: 0; width: 40%; height: 100%; float:right; margin-left: 1%;"></span>
+				  					</div>
+				  					<span class="inside-object text" style="margin-top: 0; height: 9%;"></span>
+				  				</figure> 
+				  				<div class="js-name">Fact Sheet</div>
+				  				<div class="dimensions">8.5" × 11"</div>
+				  			</a>
+
+				  			<a class="flyer-type common-type js-select-type" id="056" type="0" private="437">
 				  				<figure>
 				  					<span class="inside-object text" style="height: 7%; margin-top: 10%;"></span>
 				  					<div style="height: 24%; margin-left: 11.5%; margin-right: 11.5%; margin-bottom: 2%;">
@@ -530,7 +572,7 @@
 				  					<span class="inside-object text" style="width: 87%; height:10%;"></span>
 				  					<span class="inside-object image" style="height: 70%; margin-top: 4%; width: 87%;"></span>
 				  				</figure> 
-				  				<div class="js-name">Postcard - Just Sold</div>
+				  				<div class="js-name"> Postcard Option A</div>
 				  				<div class="dimensions">8" × 5" (2 pages)</div>
 				  			</a>
 				  			<a class="flyer-type common-type js-select-type" id="048" type="0" private="533">
@@ -547,7 +589,7 @@
 				  				<div class="js-name">Warburg Flyer #A</div>
 				  				<div class="dimensions">Letter (2 pages)</div>
 				  			</a>
-				  			<!--a class="flyer-type common-type js-select-type" id="049" type="0" private="533">
+				  			<!--a class="flyer-type common-type js-select-type"  id="049" type="0" private="533">
 				  				<figure style="height: 120px;">
 				  					<span class="inside-object text" style="height:10%"></span>
 				  					<div style="height: 70%; margin-left: 11.5%; margin-right: 11.5%; margin-bottom: 2%;">
@@ -558,7 +600,22 @@
 				  				</figure>
 				  				<div class="js-name">Postcard - Listing Info</div>
 				  				<div class="dimensions">6" × 4</div>
-				  			</a-->
+				  			</a--> 
+				  			<a class="flyer-type common-type js-select-type" id="050" type="0" private="452">
+				  				<figure>
+				  					
+				  					<span class="inside-object image" style="margin-top: 10%;"></span>
+				  					<div style="height: 13%;margin-left: 11.5%; margin-right: 11.5%; margin-top: -9%;">
+					  					<span class="inside-object text" style="width: 32%; float:left; height: 100%;"></span>
+					  					<span class="inside-object text" style="width: 33%; float:left; height: 100%;margin-left: 1%;"></span>
+					  					<span class="inside-object text" style="width: 32%; height: 100%; float:left; margin-left: 1%; "></span>
+				  					</div>
+				  					<span class="inside-object text" style="margin-top: 2%;height: 15%;"></span>
+				  					<span class="inside-object text" style="margin-top: 1%;height: 10%;"></span>
+				  				</figure> 
+				  				<div class="js-name">Kuper SIR - Flyer</div>
+				  				<div class="dimensions">8.5" × 11"</div>
+				  			</a>
 				  			<a class="flyer-type common-type js-select-type" id="054" type="0" private="346">
 			  					<figure style="height: 120px;">
 				  					<span class="inside-object text" style="width: 87%; height:14%;"></span>
@@ -567,12 +624,20 @@
 				  				<div class="js-name">Artisan - Postcard</div>
 				  				<div class="dimensions">8.5" × 5.5"</div>
 				  			</a>
+				  			<a class="flyer-type common-type js-select-type" id="057" type="0">
+				  				<figure style="height: 120px;">
+				  					<span class="inside-object text" style="height: 75%;"></span>
+					  				<span class="inside-object text" style="height: 5%;margin-top:0;"></span>	
+				  				</figure>
+				  				<div class="js-name">Standard Brochure Layout</div>
+				  				<div class="dimensions">(double sided)</div>
+				  			</a>
 				  			<a class="flyer-type common-type js-select-type" id="058" type="0" private="533">
 			  					<figure style="height: 120px;">				  					
 				  					<span class="inside-object image" style="height: 70%; margin-top: 1%; width: 87%;"></span>
 				  					<span class="inside-object text" style="width: 87%; height:14%;"></span>
 				  				</figure>
-				  				<div class="js-name">New Property Cards</div>
+				  				<div class="js-name"> Postcard Option B</div>
 				  				<div class="dimensions">8.5" × 5.5"</div>
 				  			</a>
 				  		</div>
@@ -1140,7 +1205,7 @@
 				  					<div style="height: 35%; margin-left: 11.5%; margin-right: 11.5%; margin-bottom: 2%;">
 					  					<span class="inside-object text" style="width: 60%; float:left; margin-top: 0; margin-right: 2%; height: 100%;"></span>
 					  					<span class="inside-object text" style="margin-top: 0; width: 35%; height: 45%; float:right; margin-left: 1%;"></span>
-					  					<span class="inside-object text" style="margin-top: 0; width: 35%; height: 45%; float:right; margin-left: 1%; margin-top: 5%;"></span>
+					  					<span class="inside-object text" style="margin-top: 0; width: 35%; height: 45%; float:right; margin-left: 1%;margin-top: 5%;"></span>
 					  				</div>
 					  				<div style="height: 15%; margin-left: 11.5%; margin-right: 11.5%; margin-bottom: 2%;">
 					  					<span class="inside-object text" style="margin-top: 0; width: 30%; height: 100%; float:right; margin-left: 6%; margin-top: 5%;"></span>
@@ -1182,6 +1247,77 @@
 				  				</figure>
 				  				<div class="js-name">Open House_Without Video</div>
 				  				<div class="dimensions">One Page</div>
+				  			</a>
+				  			<a class="newsletter-type common-type js-select-type" id="245" type="2" private="479">
+				  				<figure style="height: 220px;">
+				  					<div style="height: 54%; margin-left: 11.5%; margin-right: 11.5%; margin-bottom: 2%;">
+					  					<span class="inside-object text" style="width: 46%; margin-top: 8%; margin-right: 2%; height: 20%;float:left"></span>
+					  					<span class="inside-object text" style="width: 46%; margin-top: 8%; margin-right: 2%; height: 20%;float:right"></span>
+					  				   <span class="inside-object text" style="width: 98%; margin-top: 8%; margin-right: 2%; height:50%;"></span>
+					  				   <span class="inside-object text" style="width: 98%; margin-top: 8%; margin-right: 2%; height: 20%;"></span>
+					  				   <span class="inside-object text" style="width: 46%; margin-top: 8%; margin-right: 2%; height: 20%;float:left"></span>
+					  				  <span class="inside-object text" style="width: 46%; margin-top: 8%; margin-right: 2%; height: 20%;float:right"></span>
+					  				  <span class="inside-object text" style="width: 98%; margin-top: 8%; margin-right: 2%; height: 20%;float:left"></span>
+				  					</div>
+				  				</figure>
+				  				<div class="js-name">SIR Corp - Just Listed</div>
+				  				<div class="dimensions">Five Images</div>
+				  			</a>
+				  			<a class="newsletter-type common-type js-select-type" id="246" type="2" private="479">
+				  				<figure style="height: 220px;">
+				  					<div style="height: 54%; margin-left: 11.5%; margin-right: 11.5%; margin-bottom: 2%;">
+					  					<span class="inside-object text" style="width: 46%; margin-top: 8%; margin-right: 2%; height: 20%;float:left"></span>
+					  					<span class="inside-object text" style="width: 46%; margin-top: 8%; margin-right: 2%; height: 20%;float:right"></span>
+					  				   <span class="inside-object text" style="width: 98%; margin-top: 8%; margin-right: 2%; height:50%;"></span>
+					  				   <span class="inside-object text" style="width: 98%; margin-top: 8%; margin-right: 2%; height: 20%;"></span>
+					  				   <span class="inside-object text" style="width: 46%; margin-top: 8%; margin-right: 2%; height: 20%;float:left"></span>
+					  				  <span class="inside-object text" style="width: 46%; margin-top: 8%; margin-right: 2%; height: 20%;float:right"></span>
+					  				  <span class="inside-object text" style="width: 98%; margin-top: 8%; margin-right: 2%; height: 20%;float:left"></span>
+				  					</div>
+				  				</figure>
+				  				<div class="js-name">SIR Corp - Open House</div>
+				  				<div class="dimensions">One Image</div>
+				  			</a>
+				  			<a class="newsletter-type common-type js-select-type" id="247" type="2" private="346">
+				  				<figure>
+				  					<span class="inside-object text" style="height: 7%; margin-top: 10%;"></span>
+				  					<span class="inside-object image" style="height: 25%; margin-top: 2%; margin-bottom: 0;"></span>
+				  					<span class="inside-object text" style="margin-top: 0;"></span>
+				  					<span class="inside-object text" style="margin-top: 0;"></span>
+				  					<span class="inside-object text" style="margin-top: 0;"></span>
+				  					<span class="inside-object text" style="height: 10%; margin-top:8%"></span>
+				  					<span class="inside-object text" style="margin-top: 0;"></span>
+				  				</figure>
+				  				<div class="js-name">New Listing (1 image)</div>
+				  				<div class="dimensions">spacious layout</div>
+				  			</a>
+				  			<a class="newsletter-type common-type js-select-type" id="248" type="2" private="346">
+				  				<figure style="height:220px">
+				  					<span class="inside-object text" style="height: 7%; margin-top: 10%;"></span>
+				  					<span class="inside-object image" style="height: 30%; margin-top: 2%; margin-bottom: 0;"></span>
+				  					<span class="inside-object text" style="width: 77%; height: 17%; margin-top:2%"></span>
+				  					<span class="inside-object text" style="margin-top: 0;width: 37.5%;height: 17%;"></span>
+				  					<span class="inside-object text" style="width: 37.5%;display: inline-block;margin-top: 0;height: 17%;"></span>
+				  					<span class="inside-object text" style="margin-top: 0;"></span>
+				  				</figure>
+				  				<div class="js-name">Price Reduced (1 image)</div>
+				  				<div class="dimensions">dual agent layout</div>
+				  			</a>
+				  			<a class="newsletter-type common-type js-select-type" id="249" type="2" private="346">
+				  				<figure>
+				  					<span class="inside-object text" style="height: 5%; margin-top: 10%;"></span>
+				  					<span class="inside-object image" style="margin-top: 0;"></span>
+				  					<div style="height: 13%;margin-left: 11.5%; margin-right: 11.5%; margin-top: -9%;">
+					  					<span class="inside-object text" style="width: 32%; float:left; height: 100%;"></span>
+					  					<span class="inside-object text" style="width: 32%; float:left; height: 100%;margin-left: 1%;"></span>
+					  					<span class="inside-object text" style="width: 32%; height: 100%; float:left; margin-left: 1%; "></span>
+				  					</div>
+				  					<span class="inside-object text" style="margin-top: 0; height:3%;"></span>
+				  					<span class="inside-object text" style="margin-top: 0; height:5%;"></span>
+				  					<span class="inside-object text" style="margin-top: 0; height:5%;"></span>
+				  				</figure>
+				  				<div class="js-name">Listing Info (4 images)</div>
+				  				<div class="dimensions">1 cover, 3 thumb images</div>
 				  			</a>
 				  		</div>
 				  	</div>

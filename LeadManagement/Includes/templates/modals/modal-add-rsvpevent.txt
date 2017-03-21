@@ -167,10 +167,7 @@
             </div>
             <div class="modal-footer">
 			   <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
-               <button class="btn btn-blue btn-submit submit">Submit</button>
-                {{#isEdit}}
-                    <button class="btn  btn-submit btn-red submit" data-submittype="delete" style="float:left;">Delete</button>
-                {{/isEdit}}
+                <button class="btn btn-blue btn-submit submit">Submit</button>
             </div>
         </div>
     </div>

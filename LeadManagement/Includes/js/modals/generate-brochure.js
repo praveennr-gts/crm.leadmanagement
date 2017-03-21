@@ -1912,7 +1912,9 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
             mainTable = $(".js-main-table:visible");
 
         mainTable.find($(".js-small-image:hidden")).remove();
-        mainTable.after('<div class="js-final-template js-remove-main final-template">' + mainTable.parent().clone().html() + "</div>");
+        var el = mainTable.parent().clone();
+        me.removeEditingAreas(el);
+        mainTable.after('<div class="js-final-template js-remove-main final-template">' + el.html() + "</div>");
         me.resizeAgentImage();
         me.templateContent = $(".js-final-template").html();
     };

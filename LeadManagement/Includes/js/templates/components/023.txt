@@ -204,10 +204,10 @@
                 <tr>
                   <td valign="top" width="100%" style="position:relative;">
                     <div style="background-color: {{bgcol}}; position: {{pos}}; top: -300px; width: 100%;">
-                      <div style="padding: 40px; color:#FFFFFF;">
+                      <div style="padding: 33px; color:#FFFFFF;">
                         {{#text1}}
                           <div class="js-text-container text-container">
-                            <div class="js-text-filtered" edit-align="left" data-id="{{id}}"  type="{{type}}"  style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:{{color}}; font-size:28px; font-family:FreigTexProBook; line-height:28px;">
+                            <div class="js-text-filtered" edit-align="left" data-id="{{id}}"  type="{{type}}"  style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:{{color}}; font-size:28px; font-family:FreigTexProBook; line-height:35px;">
                               {{{text}}}
                             </div>
                           </div>
@@ -215,7 +215,7 @@
                         {{#text2}}
                           <div>
                             <div class="js-text-container text-container">
-                              <div class="js-text-filtered" edit-align="left" data-id="{{id}}"  type="{{type}}" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:{{color}}; font-size:55px; font-family:FreigTexProBook; line-height: 60px;">
+                              <div class="js-text-filtered" edit-align="left" data-id="{{id}}"  type="{{type}}" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:{{color}}; font-size:55px; font-family:FreigTexProBook; line-height: 70px;">
                                 {{{text}}}
                               </div>
                             </div>
@@ -274,10 +274,10 @@
                 <tr>
                   <td valign="top" width="100%">
                     <div style="background-color: #FFFFFF; width: 100%;">
-                      <div style="padding: 40px; color:#FFFFFF;">
+                      <div style="padding: 33px; color:#FFFFFF;">
                         {{#text1}}
                           <div class="js-text-container text-container">
-                            <div class="js-text-filtered" edit-align="left" data-id="{{id}}"  type="{{type}}" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:{{color}}; font-size:28px; font-family:FreigTexProBook; line-height:28px;">
+                            <div class="js-text-filtered" edit-align="left" data-id="{{id}}"  type="{{type}}" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:{{color}}; font-size:28px; font-family:FreigTexProBook; line-height:35px;">
                               {{{text}}}
                             </div>
                           </div>

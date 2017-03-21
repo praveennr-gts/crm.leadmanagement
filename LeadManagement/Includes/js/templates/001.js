@@ -89,6 +89,7 @@ var template = {
          }
 
          if (agentData.IdWebsite == 437) {
+
            main.find($(".british-description")).css("text-align","justify");
            
          }
@@ -204,6 +205,7 @@ var template = {
         'AgentTitle': title ? false : agent.AgentTitle,
         'AgentEmail': agent.AgentEmail,
         'AgentPhoneMobile': agent.AgentPhoneMobile,
+        'AgentPhonePrimary': agent.AgentPhonePrimary,
         'AgentPhoneOffice': agent.AgentPhoneOffice,
         'AgentPhoto': me.generateImage(imageWidth, imageHeight, agent.AgentPhoto, true),
         'ImageWidth': imageWidth,

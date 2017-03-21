@@ -116,11 +116,11 @@ var template = {
       'charges': l.MonthlyCCMaintainence,
       'type':    l.DecodePropertyType,
       'mls':     l.IdMLS,
-      'amenities': l.Inclusions.split(","),
+      'amenities': (l.Inclusions != '') l.Inclusions.split(",") : '',
       'bedroom': l.Bedroom,
       'fullbath':   l.BathsFull,
       'halfbath': l.BathsPartial,
-      'interior': (l.SqFeetInteriorDisplay != '') ? (l.SqFeetInteriorDisplay > 999 ? (l.SqFeetInteriorDisplay/1000).toFixed(1) + 'k' : l.SqFeetInteriorDisplay) + ' sqft ' : '',
+      'interior': (l.SqFeetInteriorDisplay != '') ? l.SqFeetInteriorDisplay.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + ' Sq.Ft. ' : '',
       'exterior': (l.LotSizeDisplay != '') ? parseFloat(l.LotSizeDisplay) + ' Acres' : '',
       'builtYear': l.BuiltYear,
       'bedroomText': ((l.Bedroom)>1) ? 'BEDROOMS' : 'BEDROOM',
@@ -144,7 +144,7 @@ var template = {
       'text': 'Additional Text Goes Here',
       'type': 'single-row'
     }];
-
+    
     //load each section
     me.template.changeHeaderLayout("0", me, true); 
     me.template.changeAgentLayout("0", me, true, "layout"); 

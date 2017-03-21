@@ -8,6 +8,7 @@
 
             AddonManager.getAddon(options.view, options, function (addon) {
 
+        api.setViewCache("selectedFile",{"IdParentFile":0});
                 api.setViewCache("addon", addon);
                 me.file = new publicUpload({ IdFileType: FileTypeEnum.DOCUMENT });
                 api.setViewCache("file", me.file); //just in case..
@@ -115,7 +116,7 @@
 
                         });
                     },
-                    "multiple": false //disable multi select
+                    "multiple": true //enable multi select
                 },
                 "contextmenu": { "items": customMenu },
                 "types": {
@@ -138,7 +139,7 @@
                 } else {
                     var ele = {};
                     var selected = data.instance.get_node(data.selected[0]).original;
-
+            api.setViewCache("selectedFile",{"IdParentFile":(selected.type !== "folder") ? selected.parent : selected.IdFile}); 
                     ele.FileName = selected.FileName;
                     if (ele.Url !== "") ele.Url = selected.Url;
                     ele.DateCreated = selected.DateCreated;

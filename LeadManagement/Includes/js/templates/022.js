@@ -273,7 +273,7 @@ var template = {
                                         '</td>'+
                                     '</tr>'+
                                     '<tr class="js-keep-section" data-id="0" style="color: #002B5F;">'+
-                                      '<td width="100%" height="30" valign="top" style="padding:15px 5px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;" class="js-theme-modifier" modifier-type="text">'+   
+                                      '<td width="100%" height="30" valign="top" style="padding:18px 5px 15px 5px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;" class="js-theme-modifier" modifier-type="text">'+   
                                         '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
                                           '<tr >'+
                                             '<td class="js-edit-text edit-text" type="custom" valign="middle" width="70%" style="color: #002B5F;font-size: 19pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" align="left">' +

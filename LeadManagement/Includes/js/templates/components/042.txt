@@ -328,12 +328,12 @@
                                       {{/text4}}
                                     </table>                              
                                 </td>
-                                <td  align="right" width="75%" style="padding:20px 0px;text-align: right;" valign="top">                            
+                                <td  align="right" width="75%" style="padding:20px 0px; text-align: right;" valign="top">
                                   <table width="100%" cellpadding="0" cellspacing="0">
                                     {{#text5}}<tr>
-                                      <td style="font-size:20px;color:#000;word-break:break-all;font-family:GillSansLight;">
+                                      <td style="font-size:20px;color:#000;word-break:break-all;font-family:GillSansLight; text-align: right;">
                                         <div class="js-text-container text-container">
-                                          <div class="js-text-filtered" edit-align="left" mandatory="{{mandatory}}" data-id="{{id}}" type="{{type}}" style="height: 28px;"><b>{{text}}</b></div>
+                                          <div class="js-text-filtered" edit-align="left" mandatory="{{mandatory}}" data-id="{{id}}" type="{{type}}" style="height: 28px; text-align: right;"><b>{{text}}</b></div>
                                           </div>
                                         </td>
                                       </tr>

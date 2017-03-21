@@ -71,7 +71,7 @@ var template = {
       'type': "single-row"
     },{
       'id': 1,
-      'text': l.Price,
+      'text': "Asking: "+l.Price,
       'type': "single-row"
     },{
       'id': 2,

@@ -20,7 +20,7 @@
                                 <label>Category:</label>
                                 <select class="uniform" name="IdServiceProviderCategory">
                                     {{#serviceprovidercategory}}
-                                        <option value={{Key}}>{{Value}}</option>
+                                    <option value={{Key}}>{{Value}}</option>
                                     {{/serviceprovidercategory}}
                                 </select>
                             </div>
@@ -34,7 +34,7 @@
                                 <label>Company:</label>
                                 <input type="text" placeholder="Company" name="Company" />
                             </div>
-                        </div>                       
+                        </div>
                     </div>
 					<div class="divider"><span></span></div>
                     <div class="row">

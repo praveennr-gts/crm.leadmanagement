@@ -149,7 +149,7 @@
           <div style="padding: 40px; color:#FFFFFF;">
             {{#text1}}
               <div class="js-text-container text-container">
-                <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#FFFFFF; font-size:28px; font-family:FreigTexProBook; line-height:20pt;">{{text}}</div>
+                <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#FFFFFF; font-size:28px; font-family:FreigTexProBook; line-height:40px;">{{text}}</div>
               </div>      
             {{/text1}}
             {{#text2}}

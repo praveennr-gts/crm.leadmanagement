@@ -24,16 +24,18 @@
                                                 $.extend({}, modaldefaults, fileManagerContext),
                                                 uploadCallback);
                 modal.modal("show");
-                
             } else {
                 api.getUtilityServiceContext({}, function (result) {
                     fileManagerContext = $.extend({}, fileManagerDefaults, result);
+                    var IdParentFile = api.getViewCache("selectedFile");   
 
                     modal = UIManager.loadModal('modal-upload',
                                                 { title: title, "ServiceUrl": fileManagerContext.ServiceUrl },
-                                                $.extend({}, modaldefaults, fileManagerContext),
+                                                $.extend({}, IdParentFile, modaldefaults, fileManagerContext),
                                                 uploadCallback);
 
+                    modal.find(".error").hide();
+                    
                     modal.off(".publicUpload");
                     modal.on("change.publicUpload", "input[type='file']", function (e) {
                         //var types = ['image/jpeg', 'image/jpg', 'image/gif', 'image/png'];
@@ -53,15 +55,17 @@
                             var extension = (/[.]/.exec(value.name)) ? /[^.]+$/.exec(value.name) : undefined;
                             console.log(extension);
                             if (extension) {
-                                isInvalidType = ($.inArray(extension[0], ['txt', 'jpeg', 'jpg', 'gif', 'png', 'bmp', 'pdf', 'doc', 'docx', 'xlsx', 'xls', 'csv', 'eps','psd','xml', 'msg','pptx', 'ppt','vcf']) == -1);
+                                isInvalidType = ($.inArray(extension[0], ['txt', 'jpeg', 'jpg', 'gif', 'png', 'bmp', 'pdf', 'doc', 'docx', 'xlsx', 'xls', 'csv', 'eps','psd','xml', 'msg','pptx', 'ppt','indd','vcf']) == -1);
                             }                        
 
                             if (isInvalidType) {
-                                modal.find(".error").html(typesPrompt).show();
+                                modal.find(".error").html(typesPrompt).css('color','red').show();
                                 $("input[type = 'file']").val("");
                                 $.uniform.update();
                             } else {
-                                modal.find(".error").hide();
+                               // modal.find(".error").hide();
+                               var appendMsg = ($("input:file")[0].files.length > 1) ? " Files selected." : " File selected."
+                               modal.find(".error").html($("input:file")[0].files.length + appendMsg).css('color','#337ca1').show();
                             }
                         });
                     });
@@ -90,15 +94,12 @@
             if (message.status) {
                 Growl.success({ title: message.title, text: message.text });
                 if (message.refresh) {
-                    $("body").trigger("refresh.publicUpload");
+                    setTimeout(function() {$("body").trigger("refresh.publicUpload");}, 10);
                 }
             } else {
                 Growl.error({ title: message.title, text: message.text });
             }
         });
-
-
-
 
     };
 });
