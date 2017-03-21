@@ -366,7 +366,35 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
 
+        public static List<Theme> GetThemes(int IdAccount, int IdAccountGroup)
+        {
+            List<Theme> themes = new List<Theme>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAccount", IdAccount),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
 
+                                            };
+            try
+            {
+                DataSet themeDS = DbHelperSQL.RunProcedure("usp_CRM_GetTemplateStudioTheme", parameters, "TemplateTokens");
+                if (themeDS.Tables.Count > 0)
+                {
+                    DataRowCollection rows = themeDS.Tables[0].Rows;                   
+                    if (rows.Count > 0)
+                    {
+                        themes.AddRange(from DataRow record in rows select new Theme(record));
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM User Retrieving themes for {0} Error ", IdAccount), ex));
+
+            }
+            return themes;
+        }
 
 
     }

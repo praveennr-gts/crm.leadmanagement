@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Net;
 using Gabriels.CRM.LeadManagement;
+using System.Linq;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -17,6 +18,7 @@ namespace LeadManagement.Includes.ajax
             switch (Action)
             {
                 #region ViewAll
+                
                 case PageAction.ViewAll:
                     {
                         List<Template> templates = new List<Template>();
@@ -28,6 +30,7 @@ namespace LeadManagement.Includes.ajax
                         {
                             templates = curLoginUser.GetTemplates();
                         }
+                        
                         actionResult = new ProcessActionResult
                                            {Status = true, Data = new {templates = templates.ToArray()}};
                         returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -126,7 +129,17 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+                #region GetThemes
+                case PageAction.GetThemes:
+                    {
+                        List<Theme> themes = new List<Theme>();
+                        themes = curLoginUser.GetThemes(); 
+                        List<ThemeWrapper> jsonthemes = themes.Select(T => T.ToWrapper()).ToList();
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { themes = jsonthemes }, Status = true });                                              
+                        break;
+                    }
                     
+                #endregion
 
             }
             if (!Response.IsClientConnected) return;

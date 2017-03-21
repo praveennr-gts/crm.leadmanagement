@@ -977,6 +977,11 @@ define(['config'], function (config) {
             callback(cache.BrokerAgentsAllFields);
         }
     };
+    api.getThemes = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/templates.aspx", "GetThemes", params, callback);
+    };
+
     api.getTemplates = function (formData, callback) {
         var params = $.extend({}, formData);
         console.log(params);

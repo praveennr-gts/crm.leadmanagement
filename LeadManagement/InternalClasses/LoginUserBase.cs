@@ -1480,6 +1480,10 @@ namespace Gabriels.CRM.LeadManagement
         {
             return LeadController.GetMPSEmailById(IdEmail);
         }
+        public List<Theme> GetThemes()
+        {
+            return TemplateController.GetThemes(IdAccount, IdAccountGroup);
+        }
         #endregion
 
         #region ProcessAction

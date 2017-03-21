@@ -85,7 +85,7 @@
 
         GetSearchFilters,
         GetSuggest,
-
+        GetThemes,
         ReassignLead,
         AddLeadActivity,
         AddLeadCampaign,
