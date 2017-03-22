@@ -133,7 +133,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetThemes:
                     {
                         List<Theme> themes = new List<Theme>();
-                        themes = curLoginUser.GetThemes(); 
+                        themes = curLoginUser.GetThemes(ActionParameters.GetString("Section")); 
                         List<ThemeWrapper> jsonthemes = themes.Select(T => T.ToWrapper()).ToList();
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { themes = jsonthemes }, Status = true });                                              
                         break;

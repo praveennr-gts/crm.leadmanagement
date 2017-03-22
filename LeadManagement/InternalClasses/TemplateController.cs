@@ -366,14 +366,14 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
 
-        public static List<Theme> GetThemes(int IdAccount, int IdAccountGroup)
+        public static List<Theme> GetThemes(int IdAccount, int IdAccountGroup, string Section)
         {
             List<Theme> themes = new List<Theme>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAccount", IdAccount),
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
-
+                                                new SqlParameter("@Section", Section),
                                             };
             try
             {

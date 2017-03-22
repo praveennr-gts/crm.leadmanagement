@@ -39,6 +39,7 @@ namespace Gabriels.CRM.LeadManagement
             ThemeGroup = (Record.Table.Columns.Contains("ThemeGroup")) ? Convert.ToString(Record["ThemeGroup"]) : "";
             PreviewImageUrl = (Record.Table.Columns.Contains("PreviewImageUrl")) ? Convert.ToString(Record["PreviewImageUrl"]) : "";
             ThemeFlag = (Record.Table.Columns.Contains("ThemeFlag")) ? Convert.ToString(Record["ThemeFlag"]) : "";
+            Font = (Record.Table.Columns.Contains("Font")) ? Convert.ToString(Record["Font"]) : "";
         }
         #endregion
 
@@ -52,6 +53,7 @@ namespace Gabriels.CRM.LeadManagement
             tw.font = Font;
             tw.img = PreviewImageUrl;
             tw.ThemeFlag = ThemeFlag;
+            tw.themeGroup = ThemeGroup;
             return tw;
         }
         #endregion

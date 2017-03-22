@@ -227,7 +227,7 @@ namespace Gabriels.CRM.LeadManagement
         LogMPSEmail GetMPSEmailById(int IdEmail);
         List<QuickSearchResult> GetQuickSearchResult(string term);
         bool DeleteListingNote(int IdNote);
-        List<Theme> GetThemes();
+        List<Theme> GetThemes(string Section);
     }
 
     
