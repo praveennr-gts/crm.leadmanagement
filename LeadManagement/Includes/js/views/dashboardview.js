@@ -29,9 +29,7 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
         },
 
         renderBrowser: function (options) {
-            api.getThemes({ Section: "leads" }, function (response) {
-                console.log(JSON.stringify(response));
-            });
+          
             var view = this;
             var adminMode = (api.getUserType() == "Broker");
             var getUpcomingEvents = $.proxy(this.getUpcomingEvents, this);
