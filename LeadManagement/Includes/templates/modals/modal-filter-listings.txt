@@ -1,5 +1,5 @@
 ﻿<div class="modal fade" data-title="Filter Listings">
-    <div class="modal-dialog" style="width: 760px;">
+    <div class="modal-dialog custom-filter-dialog">
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
@@ -9,14 +9,26 @@
             <div class="modal-body">
                 <form id="filterListings" class="fill-up">
                     <div class="row">
-                        <div class="col-lg-6">
+                        <div class="col-lg-4">
                             <div class="form-group" style="position:relative;">
                                 <label>Location:</label>
                                 <input type="text" class="autocomplete-location" value="" allowdefault="false"></input>
                                 <div id="suggestBox"></div>
                             </div>
                         </div>
-                        <div class="col-lg-6">
+                        <div class="col-lg-4">
+                            <div class="form-group">
+                               <label>Areas:</label>
+                               <select class="chzn-select" multiple="multiple" name="areas" id="areas" data-placeholder="Areas">
+									{{#areas}}
+									<option value="{{Value}}">
+										{{Key}}
+									</option>
+									{{/areas}}	
+							  </select>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
                             <div class="form-group">
                                 <label>Keyword :</label>
                                 <div class="row">
