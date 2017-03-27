@@ -17,17 +17,35 @@ using System.Web.UI;
 using System.Configuration;
 using Gabriels.CRM.LeadManagement.SAML.Schema;
 using Gabriels.CRM.LeadCore.Exceptions;
+using System.IO.Compression;
+
 namespace Gabriels.CRM.LeadManagement
 {
     public class SamlRequestHandler : IHttpHandler, IRequiresSessionState
     {
         #region SamlRequestHandler Members
-
+        
         public bool IsReusable
         {
             // Return false in case your Managed Handler cannot be reused for another request.
             // Usually this would be false in case you have some state information preserved per request.
             get { return true; }
+        }
+      
+        public static string UnZipStr(byte[] input)
+        {
+            using (MemoryStream inputStream = new MemoryStream(input))
+            {
+                using (DeflateStream gzip =
+                  new DeflateStream(inputStream, CompressionMode.Decompress))
+                {
+                    using (StreamReader reader =
+                      new StreamReader(gzip, System.Text.Encoding.UTF8))
+                    {
+                        return reader.ReadToEnd();
+                    }
+                }
+            }
         }
 
         public void ProcessRequest(HttpContext context)
@@ -39,12 +57,12 @@ namespace Gabriels.CRM.LeadManagement
                 //SP-initiated sso process - docusign sends the assertion for processing, the assertion is processed and we redirect process to our sso/saml.aspx page
                 //to build saml response
                 ExceptionLogger.LogException(new CRMException(String.Format("{0}[METHOD]; -- {1}[Raw SAMLRequest]", context.Request.HttpMethod, (context.Request.Params["SAMLRequest"] ?? string.Empty).ToString())));
-
-                switch (context.Request.HttpMethod)
-                {
-                    case "POST":
-                        // Checking to verify that a SAML Assertion is included
-                        if (context.Request.Params["SAMLRequest"] == null )
+                
+                //switch (context.Request.HttpMethod)
+                //{
+                //case "POST":
+                // Checking to verify that a SAML Assertion is included
+                if (context.Request.Params["SAMLRequest"] == null )
                         {
                             context.Response.End();                            
                         }
@@ -57,15 +75,25 @@ namespace Gabriels.CRM.LeadManagement
                         }
 
                         // pull Base 64 encoded XML saml assertion from Request and decode it
-                        XmlDocument SAMLXML = new XmlDocument();
-                        String SAMLRequestString = System.Text.Encoding.UTF8.GetString(
-                            Convert.FromBase64String(context.Request.Params["SAMLRequest"].ToString()));
 
+                        XmlDocument SAMLXML = new XmlDocument();
+                        String SAMLRequestString = "";
+                        try
+                        {
+                            SAMLRequestString = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(context.Request.Params["SAMLRequest"]));
+                            SAMLXML.LoadXml(SAMLRequestString);                            
+                        }
+                        catch(Exception exc)
+                        {
+                            //if the loadxml fires error lets try and deflate the string - could be zipped xml
+                            SAMLRequestString = UnZipStr(Convert.FromBase64String(context.Request.Params["SAMLRequest"]));
+                            SAMLXML.LoadXml(SAMLRequestString);                            
+                        } 
                         ExceptionLogger.LogException(new CRMException(String.Format(" ASSERTION {0} -  RELAYSTATE {1}", SAMLRequestString, relayState)));
                         string issuer = "";
                         try
                         {
-                            SAMLXML.LoadXml(SAMLRequestString);
+                            //SAMLXML.LoadXml(SAMLRequestString);
                             string consumerurl = GetConsumerServiceURL(SAMLXML);
                             
                             if (!String.IsNullOrEmpty(consumerurl))
@@ -102,8 +130,8 @@ namespace Gabriels.CRM.LeadManagement
                         context.Session["SAMLRequest"] = SAMLRequestString;
 
                         context.Response.Redirect("/SSO");
-                        break;
-                }
+                        //break;
+                //}
 
             }
             catch (Exception ex)

@@ -57,11 +57,7 @@ namespace LeadManagement
                     string assertionIssuer = "";
                     
                    
-                    if (curLoginUser.Website.IdWebsite == 533)
-                    {
-                        assertionIssuer = "http://dashboard2.warburgrealty.com/SSO";
-                    }
-                    else if (curLoginUser.Website.IdWebsite == 452)
+                    if (curLoginUser.Website.IdWebsite == 452)
                     {
                         
                         SsoCredentials sso = curLoginUser.GetSSOLoginCredentials(SSOProvider.DotLoop);
@@ -73,8 +69,9 @@ namespace LeadManagement
                             userId = sso.UserID;
                         }
                         
-                        assertionIssuer = "http://connect.kuperrealty.com/SSO";
+                        //assertionIssuer = "http://connect.kuperrealty.com/SSO";
                     }
+                    assertionIssuer = (Request.IsSecureConnection ? "https://" : "http://") + curLoginUser.Website.WebsiteUrl + "/SSO";
                     Dictionary<string, string> SAMLAttributes = new Dictionary<string, string>();
                     SAMLAttributes.Add("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress", emailAddress);
                     //TODO: firstname lastname - just split by the first space from the end
