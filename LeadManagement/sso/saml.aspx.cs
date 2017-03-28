@@ -71,7 +71,7 @@ namespace LeadManagement
                         
                         //assertionIssuer = "http://connect.kuperrealty.com/SSO";
                     }
-                    assertionIssuer = (Request.IsSecureConnection ? "https://" : "http://") + curLoginUser.Website.WebsiteUrl + "/SSO";
+                    assertionIssuer =  Request.Url.GetLeftPart(UriPartial.Authority) + "/SSO";
                     Dictionary<string, string> SAMLAttributes = new Dictionary<string, string>();
                     SAMLAttributes.Add("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress", emailAddress);
                     //TODO: firstname lastname - just split by the first space from the end
@@ -104,10 +104,6 @@ namespace LeadManagement
                         consumerUrl,
                         SAMLAttributes,
                         SigningCert);
-
-                    // Here is the problem!!!
-                    
-                    //what is SP URL redirect value? or all our requests are first go through identity validation?
 
                     SAMLResponse.Value = samlResponse;
                     RelayState.Value = samlRelay;
