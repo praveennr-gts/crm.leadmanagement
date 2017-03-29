@@ -1438,6 +1438,7 @@
 
     function setupQuickSearch() {
         var autocompletefield = $(".search-query");
+        
         var ajaxQuickSearchSource = function (request, response) {
 
             api.getQuickSearchResults({ keyword: request.term, maxRecords: 10 }, function (returndata) {
@@ -1458,10 +1459,25 @@
             }, $("#quicksearchLoader"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
         };
 
+        autocompletefield.on("click", function (e) {
+            $(e.currentTarget).attr("placeholder", "Type min 3 char to search");
+            console.log(e.keyCode);
+           
+        });
+        autocompletefield.on("focusout", function (e) {
+            $(e.currentTarget).attr("placeholder", "Search");
+        });
+        autocompletefield.on("keydown", function (e) {
+            if (e.keyCode == 13) {
+                //this.cancelSearch(e);
+                $(e.currentTarget).trigger("focusout");
+                e.preventDefault();
+                //we can call cancerSearch(e)?
+            }
+        });
 
-
-        autocompletefield.one("keydown", function () {
-
+        autocompletefield.one("keyup", function (e) {
+            
             autocompletefield.autocomplete({
                 source: ajaxQuickSearchSource,
                 minLength: 3,
@@ -1472,29 +1488,29 @@
                     })[0];
                     //create a link and simulate the click event 
                     var qsnavigatelink = $(".quicksearchnavigate");
-                   
+
                     qsnavigatelink.attr("href", item.Link);
                     qsnavigatelink.attr("target", item.LinkTarget);
                     qsnavigatelink[0].click();
-                    
+
                     //UIManager.navigateTo("ContactDetail", { id: item.Id });
                 },
                 appendTo: "#quickSearchSuggest",
                 response: function (event, ui) {
                     // ui.content is the array that's about to be sent to the response callback.
                     if (ui.content.length === 0) {
-                        
+
                         $("#quicksearch-empty-message").text("No results found");
                     } else {
-                        
+
                         $("#quicksearch-empty-message").empty();
                     }
                 }
             }).data("ui-autocomplete")._renderItem = function (ul, item) {
-                 return $("<li></li>")
-                    .data("item.autocomplete", item)
-                    .append("<a>" + item.label + "</a>")
-                    .appendTo(ul);
+                return $("<li></li>")
+                   .data("item.autocomplete", item)
+                   .append("<a>" + item.label + "</a>")
+                   .appendTo(ul);
             };
 
             autocompletefield.one("autocompletesearch", function () {
