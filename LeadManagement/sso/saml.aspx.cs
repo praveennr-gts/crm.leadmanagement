@@ -23,7 +23,14 @@ namespace LeadManagement
         {
             //relay state is not sent with dotloop
             //remove from check
-
+            //SSO?ConsumerServiceUrl=http://resources.ggsir.com/&RelayState=&Issuer=http://resources.ggsir.com/wp-content/plugins/miniorange-saml-20-single-sign-on/
+            if (Request["RelayState"] != null && Request["ConsumerServiceUrl"] != null && Request["Issuer"] != null)
+            {
+                Session["RelayState"] = Request.Params["RelayState"].ToString(); 
+                Session["ConsumerServiceUrl"] = Request.Params["ConsumerServiceUrl"].ToString();
+                Session["Issuer"] = Request.Params["Issuer"].ToString();
+            }
+            
             if (Session["RelayState"] == null ||
                 Session["ConsumerServiceUrl"] == null ||
                 Session["Issuer"] == null)
@@ -35,6 +42,7 @@ namespace LeadManagement
 
                 ExceptionLogger.LogException(new CRMException("One of Session Variables set to null or doesn't exists " + temp));
                 Response.Redirect("/home");
+                Response.End();
             }
             try
             {
@@ -42,6 +50,7 @@ namespace LeadManagement
                 {
                     //this is not what we worry about as we assume the agent logs into docusign as direct link
                     Response.Redirect("/Home?redirectUrl=SSO");
+                    Response.End();
                 }
                 else
                 {
@@ -99,6 +108,11 @@ namespace LeadManagement
                     SAMLResponse.Value = samlResponse;
                     RelayState.Value = samlRelay;
                     IdPFormRedirect.Action = consumerUrl;
+
+                    //Before redirecting should we clear the session keys
+                    Session["RelayState"] = null;
+                    Session["ConsumerServiceUrl"] = null;
+                    Session["Issuer"] = null;
 
                     HtmlGenericControl body = (HtmlGenericControl)this.Page.FindControl("bodySSO");
                     if (body != null)

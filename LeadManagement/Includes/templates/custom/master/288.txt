@@ -395,6 +395,20 @@
                     Office 365 Webmail
                 </a>                
             </li>
+             <li>
+                 <a href="/SSO?ConsumerServiceUrl=http://resources.ggsir.com/&RelayState=&Issuer=http://resources.ggsir.com/wp-content/plugins/miniorange-saml-20-single-sign-on/" target="_blank" style="background:
+                                                                                     linear-gradient(
+                                                                                     to left,
+                                                                                     #134366 0,
+                                                                                     #134366 10%,
+                                                                                     white 10%,
+                                                                                     white 80%,
+                                                                                     #134366 10%,
+                                                                                     #134366 )no-repeat;
+                                                                                     background-size:100% 1px ;">
+                    GGSIR Resources
+                 </a>
+             </li>
          </ul>
      </li>
      {{#AdminMode}}
