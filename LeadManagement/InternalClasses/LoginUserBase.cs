@@ -75,6 +75,22 @@ namespace Gabriels.CRM.LeadManagement
                 return _AppUserName;
             }
         }
+        private string _FirstName { get; set; }
+        public string FirstName
+        {
+            get
+            {
+                return _FirstName;
+            }
+        }
+        private string _LastName { get; set; }
+        public string LastName
+        {
+            get
+            {
+                return _LastName;
+            }
+        }
 
         private string _Token { get; set; }
 
@@ -195,6 +211,8 @@ namespace Gabriels.CRM.LeadManagement
 
         protected LoginUserBase(int IdAppUser, 
                                 string AppUsrName, 
+                                string AppUsrFirstName,
+                                string AppUsrLastName,
                                 int IdAccountGroup,
                                 string IdUser,
                                 int IdAccount,
@@ -227,6 +245,8 @@ namespace Gabriels.CRM.LeadManagement
             _RestrictedViews = RestrictedViews;
             _RecordType = RecordType;
             _AppUserName = AppUsrName;
+            _FirstName = AppUsrFirstName;
+            _LastName = AppUsrLastName;
             switch (RecordType)
             {
                 case RecordType.Virtual:

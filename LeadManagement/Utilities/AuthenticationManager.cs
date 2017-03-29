@@ -76,6 +76,8 @@ namespace Gabriels.CRM.LeadManagement
 
                         Website website = LeadManagementHelper.GetAccountWebsite(idAccountGroup, idAccount);
                         string AppUserName = Convert.ToString(record["FirstName"]) + " " + Convert.ToString(record["LastName"]);
+                        string AppUserFirstName = Convert.ToString(record["FirstName"]);
+                        string AppUserLastName = Convert.ToString(record["LastName"]);
                         if (website != null)
                         {
                             RecordType recordType = (RecordType) (Convert.ToInt32(record["RecordType"]));
@@ -87,14 +89,14 @@ namespace Gabriels.CRM.LeadManagement
                                     {
                                         user =
                                             (ILoginUser)
-                                            new Broker(idAppUser, AppUserName, idAccountGroup, idAccount, email, token, idPermissionGroup, restrictedViews, facebookUrl, twitterUrl,
+                                            new Broker(idAppUser, AppUserName, AppUserFirstName, AppUserLastName, idAccountGroup, idAccount, email, token, idPermissionGroup, restrictedViews, facebookUrl, twitterUrl,
                                                        linkedInUrl, realtorProfileUrl, leadRoutingEnabled, website, recordType, featureConfiguration, googleSyncEnabled, templateHeaderLogo, 
                                                        idNotificationPreference, contactEmail, contactMobile, contactWebsite, instagramUrl);
                                      break; 
                                     }
                                    
                                 case RecordType.Agent:
-                                    user = (ILoginUser)new Agent(idAppUser, AppUserName, idAccountGroup, idRecord, idAccount, token, idPermissionGroup, restrictedViews, email, 
+                                    user = (ILoginUser)new Agent(idAppUser, AppUserName, AppUserFirstName, AppUserLastName, idAccountGroup, idRecord, idAccount, token, idPermissionGroup, restrictedViews, email, 
                                         facebookUrl, twitterUrl, linkedInUrl, realtorProfileUrl,
                                         leadRoutingEnabled, website, featureConfiguration, googleSyncEnabled, templateHeaderLogo, idNotificationPreference,
                                         contactEmail, contactMobile, contactWebsite, instagramUrl);

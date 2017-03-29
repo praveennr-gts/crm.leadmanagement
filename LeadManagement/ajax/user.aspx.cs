@@ -170,6 +170,8 @@ namespace LeadManagement.Includes.ajax
                                 RecordType = Enum.GetName(typeof(RecordType), curLoginUser.RecordType),
                                 IdPermissionGroup = curLoginUser.IdPermissionGroup,
                                 Name = curLoginUser.Name,
+                                LastName = curLoginUser.LastName,
+                                FirstName = curLoginUser.FirstName,
                                 Email = curLoginUser.Email,
                                 PhotoUrl = curLoginUser.PhotoUrl,
                                 TwitterUrl = curLoginUser.TwitterUrl,

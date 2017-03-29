@@ -45,21 +45,16 @@ namespace LeadManagement
                 }
                 else
                 {
-                    // get the certificate
-                    // user is not null
-                    //this is fallback logic - 
-                    string name = curLoginUser.Name;
-                    int idx = curLoginUser.Name.LastIndexOf(' ');
-                    string lastName = curLoginUser.Name.Substring(idx + 1);
-                    string firstName = curLoginUser.Name.Substring(0, idx);
-                    string emailAddress = curLoginUser.Email;
-                    string userId = curLoginUser.Email; //previously used curLoginUser.IdAppUser - make sure it works after change for warburg
-                    string assertionIssuer = "";
-                    
                    
+                    string lastName = curLoginUser.LastName;
+                    string firstName = curLoginUser.FirstName;
+                    string emailAddress = curLoginUser.Email;
+                    string userId = curLoginUser.Email;
+                    string assertionIssuer = Request.Url.GetLeftPart(UriPartial.Authority) + "/SSO";
+
                     if (curLoginUser.Website.IdWebsite == 452)
                     {
-                        
+                        //TODO: if kuperrealty will implement saml for other sso providers we need to verify provider type here - ConsumerServiceUrl? 
                         SsoCredentials sso = curLoginUser.GetSSOLoginCredentials(SSOProvider.DotLoop);
                         if (sso.IsValid)
                         {
@@ -67,19 +62,15 @@ namespace LeadManagement
                             firstName = sso.FirstName;
                             emailAddress = sso.EmailAddress;
                             userId = sso.UserID;
-                        }
-                        
+                        }                        
                         //assertionIssuer = "http://connect.kuperrealty.com/SSO";
                     }
-                    assertionIssuer =  Request.Url.GetLeftPart(UriPartial.Authority) + "/SSO";
+                    
                     Dictionary<string, string> SAMLAttributes = new Dictionary<string, string>();
                     SAMLAttributes.Add("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress", emailAddress);
-                    //TODO: firstname lastname - just split by the first space from the end
-
-                    
-
-                    SAMLAttributes.Add("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname", firstName);
+                                        SAMLAttributes.Add("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname", firstName);
                     SAMLAttributes.Add("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/surname", lastName);
+                    
                     // optional -- "http://schemas.account.docusign.com/ws/2015/09/identity/claims/accountid"  if we have DocuSign ID for the account associated with the user
                     // optional - "http://schemas.account.docusign.com/ws/2015/09/identity/claims/permissionprofileid" 
 
