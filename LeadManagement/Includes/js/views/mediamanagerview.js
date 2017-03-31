@@ -20,9 +20,9 @@
                 this.$el.html(UIManager.getTemplate({ template: "mediamanager", data: options }));
 
 
-                this.renderFileBrowser();
+                //this.renderFileBrowser();
                 //this.renderMediaBrowser();
-                //this.renderTemplateBrowser();
+                this.renderTemplateBrowser(); // disaster with styles
             }
 
             UIManager.formatView(this);
@@ -276,7 +276,7 @@
         addAgentImageAssociation: function (event) {
             var id = $(event.currentTarget).attr("data-id");
             var idAgent = $(event.currentTarget).attr("data-idagent");
-            var renderFileBrowser = $.proxy(this.renderFileBrowser);
+            var renderMediaBrowser = $.proxy(this.renderMediaBrowser);
             api.getAgents(function (result) {
                 var agents = $.extend(true, [], result);
                 agents.unshift({ "Key": "", "Value": "" });
@@ -289,7 +289,7 @@
                                     if (data.Status) {
                                         console.log(params["idagent"]);
                                         //$(event.currentTarget).attr("data-idagent", params["idagent"]);
-                                        renderFileBrowser();
+                                        renderMediaBrowser();
 
                                     }
                                 });
@@ -301,14 +301,14 @@
         deleteImage: function (event) {
             var id = $(event.currentTarget).attr("data-id");
             //console.log(api.getViewCache("fileBrowser").currentPath);           
-            var renderFileBrowser = $.proxy(this.renderFileBrowser);
+            var renderMediaBrowser = $.proxy(this.renderMediaBrowser);
            
             api.deleteFile({ "IdFile": id }, function (result) {
                 if (result.Status) {
                     //$(event.currentTarget).parent().parent().parent().remove();
                     Growl.success({ title: "Deleted", text: "The image was deleted" });
                     //removing the element from the tree does not remove it from the data, data has to be refreshed...
-                    renderFileBrowser();
+                    renderMediaBrowser();
                 } else {
                     Growl.error({ title: "Deleted", text: "Error deleting image" });
                 }
@@ -327,7 +327,7 @@
         },
         generateImage: function (e, file) {
             //var createEle = $.proxy(this.createEle, this);
-            var renderFileBrowser = $.proxy(this.renderFileBrowser);
+            var renderMediaBrowser = $.proxy(this.renderMediaBrowser);
             console.log(api.getViewCache("fileBrowser").currentPath);
             console.log($(e.currentTarget).parent());            
             //<i class="icon-spinner icon-spin js-loader"></i>
@@ -352,7 +352,7 @@
                             var message = JSON.parse(xmlHttpRequest.responseText);
                             if (message.status) {                                
                                 Growl.success({ title: message.title, text: message.text });
-                                renderFileBrowser();                               
+                                renderMediaBrowser();
                             }
                             else {
                                 Growl.error({ title: message.title, text: message.text });
