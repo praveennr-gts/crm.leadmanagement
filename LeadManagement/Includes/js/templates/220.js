@@ -293,6 +293,9 @@ var template = {
           case "source":
               me.agentScheme[0] == 1 ? (A1 = p.Agent1, A2 = false) : (A1 = p.Agent1, A2 = p.Agent2);
               name = (me.agentScheme[0] == 0) ? "#agentlayout2" :"#agentlayout1";
+              var imageWidth = 134,
+                  imageHeight = 172;
+
               switch (layout) {
                   case "0":
                       var options = {
@@ -303,7 +306,9 @@ var template = {
                               'AgentEmail': A1.AgentEmail,
                               'AgentEmailmailto':A1.AgentEmail+'?subject=Inquiry on '+me.listingData.Address,
                               'AgentPhonePrimary': A1.AgentPhonePrimary,
-                              'AgentPhoto': (me.agentScheme[1] == 0) ? me.generateImage(100, 130, A1.AgentPhoto, true) : false
+                              'AgentPhoto': (me.agentScheme[1] == 0) ? me.generateImage(imageWidth, imageHeight, A1.AgentPhoto, true) : false,
+                              'imageWidth': imageWidth,
+                              'imageHeight': imageHeight
                           },
                           'Agent2': (A2 == false) ? false : {
                               'AgentName': A2.AgentName,
@@ -312,7 +317,9 @@ var template = {
                               'AgentEmail': A2.AgentEmail,
                               'AgentEmailmailto': A2.AgentEmail+'?subject=Inquiry on '+me.listingData.Address,
                               'AgentPhonePrimary': A2.AgentPhonePrimary,
-                              'AgentPhoto': (me.agentScheme[1] == 0) ? me.generateImage(100, 130, A1.AgentPhoto, true) : false
+                              'AgentPhoto': (me.agentScheme[1] == 0) ? me.generateImage(imageWidth, imageHeight, A1.AgentPhoto, true) : false,
+                              'imageWidth': imageWidth,
+                              'imageHeight': imageHeight
                           },
                       };
                           console.log(options);
@@ -378,6 +385,9 @@ var template = {
       }
   },
   agentOptions: function(me, A1, A2, image) {
+    var imageWidth = 134,
+        imageHeight = 172;
+
       modifier = function(A) {
           return (A == false) ? false : {
               'AgentName': A.AgentName,
@@ -386,7 +396,9 @@ var template = {
               'AgentEmail': A.AgentEmail,
               'AgentEmailmailto': A.AgentEmail+'?subject=Inquiry on '+me.listingData.Address,
               'AgentPhonePrimary': A.AgentPhonePrimary,
-              'AgentPhoto': image ? me.generateImage(100, 140, A.AgentPhoto, true) : false
+              'AgentPhoto': image ? me.generateImage(imageWidth, imageHeight, A.AgentPhoto, true) : false,
+              'imageWidth': imageWidth,
+              'imageHeight': imageHeight
           }
       }
       return {
@@ -394,13 +406,13 @@ var template = {
           'Agent2': modifier(A2)
       }
   },
-  "html":'<table class="js-main-table main-table" style="font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif; background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">'+
+  "html":'<table class="js-main-table main-table" style="font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;; background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">'+
    '<tr>'+
       '<td>'+
-         '<table bgcolor="#FFF" class="js-main-container" width="650" style="font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;" align="center" border="0" cellpadding="0" cellspacing="0">'+
+         '<table bgcolor="#FFF" class="js-main-container" width="650" style="font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;;background-color:#ffffff" align="center" border="0" cellpadding="0" cellspacing="0">'+
             '<tr>'+
               '<td>'+
-                '<table bgcolor="#FFF" width="650" style="font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;" align="center" border="0" cellpadding="0" cellspacing="0">'+
+                '<table bgcolor="#FFF" width="650" style="font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;;background-color:#ffffff" align="center" border="0" cellpadding="0" cellspacing="0">'+
                   '<tr style="background:#012466">'+
                     '<td style="padding:14px">'+
                       '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="background:#012466">'+
@@ -415,17 +427,17 @@ var template = {
                   '</tr>'+
                   '<tr>'+
                    '<td>'+
-                      '<table  width="100%" border="0" cellpadding="0" cellspacing="0" style="font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;">'+
+                      '<table  width="100%" border="0" cellpadding="0" cellspacing="0" style="font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;;">'+
                          '<tr>'+
                             '<td>'+
-                               '<table width="100%" border="0" cellpadding="0" cellspacing="6" style="color:#A2ABB2;font-size:16px;font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;">'+
+                               '<table width="100%" border="0" cellpadding="0" cellspacing="6" style="font-size:16px;font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;;">'+
                                   '<tr>'+
                                      '<td width="10%">&nbsp;</td>'+
                                      '<td>'+
-                                        '<table border="0" cellpadding="0" cellspacing="0" style="color:#A2ABB2;font-size:15px;font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;" width="100%">'+
+                                        '<table border="0" cellpadding="0" cellspacing="0" style="font-size:15px;font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;;" width="100%">'+
                                           '<tbody>'+
                                             '<tr>'+
-                                              '<td style="text-align: center;font-size:18px;line-height:22px;padding:8px 0;"><span class="address"></span>&nbsp;|&nbsp;<span class="city"></span></td>'+
+                                              '<td style="text-align: center;font-size:18px;line-height:22px;padding:8px 0;color: #A2ABB2;"><span style="color: #A2ABB2;" class="address"></span>&nbsp;|&nbsp;<span style="color: #A2ABB2;" class="city"></span></td>'+
                                             '</tr>'+
                                           '</tbody>'+
                                         '</table>'+
@@ -437,7 +449,7 @@ var template = {
                          '</tr>'+
                          '<tr>'+
                             '<td>'+
-                               '<table width="100%" border="0" cellpadding="0" cellspacing="0" >'+
+                               '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="background-color:#ffffff;">'+
                                   '<tr class="js-headerimage">'+
                                   '</tr>'+
                                '</table>'+
@@ -465,12 +477,12 @@ var template = {
                          '</tr>'+
                          '<tr>'+
                             '<td>'+
-                               '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="font-size:19px;font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;color:#A2ABB2;">'+
+                               '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="font-size:19px;font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;;">'+
                                  '<tr>'+
-                                     '<td align="center" class="js-property-price" style="padding-bottom:0px;padding-top:15px;font-size: 24px;"></td>'+
+                                     '<td align="center" class="js-property-price" style="padding-bottom:0px;padding-top:15px;font-size: 24px;color: #A2ABB2;"></td>'+
                                   '</tr>'+
                                   '<tr>'+
-                                     '<td align="center" class="mls" style="padding-top:0px"></td>'+
+                                     '<td align="center" class="mls" style="padding-top:0px;color: #A2ABB2;"></td>'+
                                   '</tr>'+
                                '</table>'+
                             '</td>'+
@@ -479,7 +491,7 @@ var template = {
                             '<td style="padding:8px 0px">'+
                                '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="text-align:center">'+
                                   '<tr>'+
-                                     '<td align="center" class="js-property-description" style="font-size:13px;font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;text-align: justify;padding:7px 0px"></td>'+
+                                     '<td align="center" class="js-property-description" style="font-size:13px;font-family: &#39;Lucida Sans Unicode&#39;,&#39;Lucida Grande&#39;,sans-serif;;text-align: justify;padding:7px 0px"></td>'+
                                   '</tr>'+
                                '</table>'+
                             '</td>'+
@@ -506,7 +518,7 @@ var template = {
                           '</tr>'+
                           '<tr>'+
                             '<td style="font-size: 9px;color: #ffffff;text-align:center;">'+
-                              '<div><span style="color: #FFFF00;">KAHALA OFFICE</span>:&nbsp;4211&nbsp;Waialae Avenue Suite 100&nbsp;|&nbsp;Honolulu. HI 96816&nbsp;| t 808.735.2411&nbsp;| f808.739.4411&nbsp;|&nbsp;<a href="www.listsothebysrealty.com" style="color:#ffffff;text-decoration:none">www.listsothebysrealty.com</a></div>'+
+                              '<div><span style="color: #FFFF00;">KAHALA OFFICE</span>:&nbsp;4211&nbsp;Waialae Avenue Suite 100&nbsp;|&nbsp;Honolulu. HI 96816&nbsp;| t 808.735.2411&nbsp;| f808.739.4411&nbsp;|&nbsp;<a href="http://www.listsothebysrealty.com" style="text-decoration:none"><span style="color:#ffffff;">www.listsothebysrealty.com</span></a></div>'+
                             '</td>'+
                           '</tr>'+
                           '<tr>'+

@@ -392,7 +392,7 @@ var template = {
                         '<td width="100%" style="vertical-align:top;">' +
                           '<table width="100%" border="0" cellpadding="0" cellspacing="0">' +
                             '<tr>' +
-                              '<td class="js-drop-zone js-big-image" height="369" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">' +
+                              '<td class="js-drop-zone js-big-image" width="100%" height="369" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">' +
                                 'Drop image here' +
                               '</td>' +
                             '</tr>' +

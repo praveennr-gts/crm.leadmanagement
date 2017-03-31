@@ -475,16 +475,16 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 html = me.agentDataGeneration(agent, '#agent-new');
                 break;
             case "media-new":
-                html = Mustache.render($(template).html(), {
-                    'item': [{ img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_rss.png", name: "Blog", link: "" },
-                             { img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_facebook.png", name: "Facebook", link: "" },
-                             { img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_twitter.png", name: "Twitter", link: "" },
-                             { img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_linkedin.png", name: "LinkedIn", link: "" },
-                             { img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_instagram.png", name: "Instagram", link: "" },
-                             { img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_pinterest.png", name: "Pinterest", link: "" },
-                             { img: "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icon_youtube.png", name: "YouTube", link: ""}],
-                    'font': me.font
+                var mediaDefaultSection = Mustache.render($("#media-default-section").html(), {
+                    'rss':       {link: ''},
+                    'facebook':  {link: ''},
+                    'twitter':   {link: ''},
+                    'linkedin':  {link: ''},
+                    'instagram': {link: ''},
+                    'pinterest': {link: ''},
+                    'youtube':   {link: ''}
                 });
+                html = Mustache.render($(template).html(), {'mediaDefaultSection': mediaDefaultSection});
                 break;
             case "video-new":
                 html = Mustache.render($(template).html(), { 
@@ -908,9 +908,9 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             modal = api.getViewCache("generateTemplate"),
             iframe = api.getViewCache("iframe");
 
-        var x = [], i=0,
-            url = 'https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/',
-            a = ["Blog", "Facebook", "Twitter", "LinkedIn", "Instagram", "Pinterest", "YouTube"],
+        var x = [], i = 0,
+            url = 'https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/',
+            a = ["Rss", "Facebook", "Twitter", "LinkedIn", "Instagram", "Pinterest", "YouTube"],
             b = ["icon_rss.png", "icon_facebook.png", "icon_twitter.png", "icon_linkedin.png", "icon_instagram.png", "icon_pinterest.png", "icon_youtube.png"];
 
         for (i=0; i<a.length; i++){
@@ -1323,24 +1323,41 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         }
     };
 
-    generateTemplate.saveMedia = function (el){
-        var me = this, 
+    generateTemplate.saveMedia = function (el) {
+        var me = this,
             modal = api.getViewCache("generateTemplate");
-        var x = [], i=0;
+        var x = [], i = 0, options = {} ;
 
-        modal.find('.js-media-item').each(function(){
-            if ($(this).find('input[type="checkbox"]').is(':checked') != false){
-                x[i] = { img: $(this).find('img').attr('src'), 
-                         name: $(this).find('img').attr('alt'), 
-                         link: $(this).find('input[type="text"]').val()};
-                i+=1;
+        modal.find('.js-media-item').each(function () {
+            var available = $(this).find('input[type="checkbox"]').is(':checked'),
+                condition = $(this).find('img').attr('alt'),
+                link = $(this).find('input[type="text"]').val();
+            switch(condition){
+                case 'Rss':
+                    available ? $.extend(options, {'rss': {'link': link}}) : $.extend(options, {'rss': false});
+                break;
+                case 'Facebook':
+                    available ? $.extend(options, {'facebook': {'link': link}}) : $.extend(options, {'facebook': false});
+                break;
+                case 'Twitter':
+                    available ? $.extend(options, {'twitter': {'link': link}}) : $.extend(options, {'twitter': false});
+                break;
+                case 'LinkedIn':
+                    available ? $.extend(options, {'linkedin': {'link': link}}) : $.extend(options, {'linkedin': false});
+                break;
+                case 'Instagram':
+                    available ? $.extend(options, {'instagram': {'link': link}}) : $.extend(options, {'instagram': false});
+                break;
+                case 'Pinterest':
+                    available ? $.extend(options, {'pinterest': {'link': link}}) : $.extend(options, {'pinterest': false});
+                break;
+                case 'YouTube':
+                    available ? $.extend(options, {'youtube': {'link': link}}) : $.extend(options, {'youtube': false});
+                break;
             }
-        })
-
-        html = Mustache.render($("#media-new-section").html(), {
-            item: x
         });
 
+        html = Mustache.render($("#media-default-section").html(), options);
         el.children('table').replaceWith(html);
     };
 

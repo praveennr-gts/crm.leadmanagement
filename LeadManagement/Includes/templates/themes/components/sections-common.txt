@@ -1,5 +1,5 @@
 ﻿{{=<% %>=}}
-    <!--agent related templates-->
+    <!--agent-->
     <script type="text/mustache-template" id="agent-edit" class="js-template-section">
         <div class="text-section edit__section-container">
             <div class="edit__section--title">Agent Section</div>
@@ -84,11 +84,62 @@
         </tr>
     </script>
 
-    <!--<script type="text/mustache-template" id="agent-new-section" class="js-template-section">
-        {{{agentDefaultSection}}}
-    </script>-->
+    <!--social media-->
+    <script type="text/mustache-template" id="media-default-section" class="js-template-section">
+        <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
+            <tr>
+                <td style="padding: 5px 0; text-align: center;">
+                    {{#rss}}
+                    <a class="js-item" style="display:inline-block;" href="{{link}}" target="_blank">
+                        <img width="16" height="16" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/icon_rss.png" alt="Rss" />
+                    </a>
+                    {{/rss}}
+                    {{#facebook}}
+                    <a class="js-item" style="display:inline-block;" href="{{link}}" target="_blank">
+                        <img width="16" height="16" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/icon_facebook.png" alt="Facebook"/>
+                    </a>
+                    {{/facebook}}
+                    {{#twitter}}
+                    <a class="js-item" style="display:inline-block;" href="{{link}}" target="_blank">
+                        <img width="16" height="16" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/icon_twitter.png" alt="Twitter"/>
+                    </a>
+                    {{/twitter}}
+                    {{#linkedin}}
+                    <a class="js-item" style="display:inline-block;" href="{{link}}" target="_blank">
+                        <img width="16" height="16" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/icon_linkedin.png" alt="LinkedIn"/>
+                    </a>
+                    {{/linkedin}}
+                    {{#instagram}}
+                    <a class="js-item" style="display:inline-block;" href="{{link}}" target="_blank">
+                        <img width="16" height="16" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/icon_instagram.png" alt="Instagram"/>
+                    </a>
+                    {{/instagram}}
+                    {{#pinterest}}
+                    <a class="js-item" style="display:inline-block;" href="{{link}}" target="_blank">
+                        <img width="16" height="16" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/icon_pinterest.png" alt="Pinterest"/>
+                    </a>
+                    {{/pinterest}}
+                    {{#youtube}}
+                    <a class="js-item" style="display:inline-block;" href="{{link}}" target="_blank">
+                        <img width="16" height="16" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/icon_youtube.png" alt="YouTube"/>
+                    </a>
+                    {{/youtube}}
+                </td>
+            </tr>
+        </table> 
+    </script>
 
-    <!--divider related templates-->
+    <script type="text/mustache-template" id="media-new" class="js-template-section">
+        <tr class="js-drop-item js-new-dropped" draggable="true">
+            <td>
+                <div class="js-editable-section editable-section" type="media">
+                    {{{mediaDefaultSection}}}
+                </div>
+            </td>
+        </tr>
+    </script>
+
+    <!--divider-->
     <script type="text/mustache-template" id="divider-edit" class="js-template-section">
         <div class="divider-section edit__section-container">
             <div class="edit__section--title">Divider Section</div>
@@ -542,40 +593,6 @@
             {{/item}}
             </ul>
         </div>
-    </script>
-
-    <script type="text/mustache-template" id="media-new" class="js-template-section">
-        <tr class="js-drop-item js-new-dropped" draggable="true">
-            <td>
-                <div class="js-editable-section editable-section" type="media">
-                    <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
-                        <tr>
-                            <td style="padding: 5px 0; text-align: center;">
-                                {{#item}}
-                                <a class="js-item" style="display:inline-block;" href="{{link}}">
-                                    <img width="16" height="16" border="0" src="{{img}}" alt="{{name}}"/>
-                                </a>
-                                {{/item}}
-                            </td>
-                        </tr>
-                    </table> 
-                </div>
-            </td>
-        </tr>
-    </script>
-
-    <script type="text/mustache-template" id="media-new-section" class="js-template-section">
-        <table width="540" cellspacing="0" cellpadding="0" border="0" align="center">
-            <tr>
-                <td style="padding: 5px 0; text-align: center;">
-                    {{#item}}
-                    <a class="js-item" style="display:inline-block;" href="{{link}}">
-                        <img width="16" height="16" border="0" src="{{img}}" alt="{{name}}"/>
-                    </a>
-                    {{/item}}
-                </td>
-            </tr>
-        </table> 
     </script>
 
     <script type="text/mustache-template" id="multiple-listings-new" class="js-template-section">

@@ -259,6 +259,46 @@
   "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
   "font": "Georgia, serif",
   "themeGroup": "New Agent Announcement"
+},{
+  "id": "142",
+  "privateID": "533",
+  "img": "../includes/images/themes/142.jpg",
+  "title": "Warburg Agent Announcement - Exciting News!",
+  "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "font": "Georgia, serif",
+  "themeGroup": "New Agent Announcement"
+},{
+  "id": "157",
+  "privateID": "533",
+  "img": "../includes/images/themes/157.jpg",
+  "title": "Warburg Agent Announcement -My New (Real Estate) Home",
+  "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "font": "Georgia, serif",
+  "themeGroup": "New Agent Announcement"
+},{
+  "id": "158",
+  "privateID": "533",
+  "img": "../includes/images/themes/158.jpg",
+  "title": "Warburg Agent Announcement - My New Home",
+  "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "font": "Georgia, serif",
+  "themeGroup": "New Agent Announcement"
+},{
+  "id": "159",
+  "privateID": "533",
+  "img": "../includes/images/themes/159.jpg",
+  "title": "Warburg Agent Announcement - I am now with Warburg Realty",
+  "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "font": "Georgia, serif",
+  "themeGroup": "New Agent Announcement"
+},{
+  "id": "160",
+  "privateID": "533",
+  "img": "../includes/images/themes/160.jpg",
+  "title": "Warburg Agent Announcement - Text",
+  "description": "<b>Section:</b> header, main section with photo and description, two sub-sections and footer",
+  "font": "Georgia, serif",
+  "themeGroup": "New Agent Announcement"
 }, {
   "id": "015",
   "privateID": "279",

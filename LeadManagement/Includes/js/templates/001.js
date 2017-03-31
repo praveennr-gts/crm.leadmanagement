@@ -13,7 +13,7 @@ var template = {
     "page-count" : 2
   },
   "hasLayoutsInComponentsFolder": true,
-  "wordsnumber": 150, 
+  "wordsnumber": 130, 
   "menu": {
       "header":{
         "active":true,
@@ -223,7 +223,7 @@ var template = {
           '<tr>' +
           '<td valign="top">' +
             '<table border="0" cellpadding="0" cellspacing="0" width="100%">' +
-            '<tr class="js-theme-color-change" modifier-type="background" bgcolor="#002B5E"> <td valign="middle" style="padding: 20px;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="font-size:15px; height:100px"> <td class="js-header-address" valign="middle" width="50%" align="left" style="border:none;color:#FFFFFF;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="border:none;color:#FFF"> <td>Recently Sold Over Asking With Multiple Offers</td></tr><tr style="border:none;color:#FFF"> <td>185 Via Lerida, Greenbrae</td></tr></table> </td><td class="js-header-logo" valign="middle" width="50%" align="right" style="border:none;color:#FFFFFF;"></td></tr></table> </td></tr>' + 
+            '<tr class="js-theme-modifier js-theme-color-change" modifier-type="background" bgcolor="#002B5E"> <td valign="middle" style="padding: 20px;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="font-size:15px; height:100px"> <td class="js-header-address" valign="middle" width="50%" align="left" style="border:none;color:#FFFFFF;"> <table width="100%" border="0" cellpadding="0" cellspacing="0"> <tr style="border:none;color:#FFF"> <td>Recently Sold Over Asking With Multiple Offers</td></tr><tr style="border:none;color:#FFF"> <td>185 Via Lerida, Greenbrae</td></tr></table> </td><td class="js-header-logo" valign="middle" width="50%" align="right" style="border:none;color:#FFFFFF;"></td></tr></table> </td></tr>' + 
             '<tr>'+
               '<td class="js-drop-zone js-big-image" valign="middle" height="593" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">Drop image here</td>' + 
             '</tr>' +

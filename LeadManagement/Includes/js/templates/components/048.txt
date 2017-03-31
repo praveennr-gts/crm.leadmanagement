@@ -124,7 +124,7 @@
                                       </tr>
 
                                       <tr>
-                                        <td width="100%" valign="top" style="font-family:FreigTexProBook; font-size:10px; color:#796F6E; padding-top:10px;">Warburg Realty Partnership LTD, as the Exclusive Agent, represents the seller of this property. All information in this document is from sources deemed reliable but is subject to errors, omissions, or changes without prior notice. No representation is made as to the accuracy of any information, including, without limitation, any description, amenities, floor plans, measurements or square footage. All information should be independently confirmed and any reliance is solely at buyer’s own risk. Real estate brokers and salespeople affiliated with Warburg Realty are independent contractors and are not employees of Warburg Realty. Equal Housing Opportunity.</td>
+                                        <td width="100%" valign="top" style="font-family:FreigTexProBook; font-size:10px; color:#796F6E; padding-top:10px;">Warburg Realty Partnership LTD, as the Exclusive Agent, represents the seller of this property. All information in this document is from sources deemed reliable but is subject to errors, omissions, or changes without prior notice. No representation is made as to the accuracy of any information, including, without limitation, any description, amenities, floor plans, measurements or square footage. Equal Housing Opportunity. <span><img src="https://xcelerate-us.s3.amazonaws.com/assets/warburg/equal_housing_logo.jpg" width="10" /></span></td>
                                       </tr>
 
                                     </table>

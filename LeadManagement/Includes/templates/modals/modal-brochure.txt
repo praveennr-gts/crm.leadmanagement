@@ -278,6 +278,7 @@
 				  				</figure>
 				  				<div class="js-name">DE Showsheet</div>
 				  				<div class="dimensions">Letter Size </div>
+				  			</a>	
 							<a class="flyer-type common-type js-select-type" id="019" type="0" private="243">
 				  				<figure>
 				  					<span class="inside-object image" style="margin-top: 20;margin-bottom:0px"></span>
@@ -459,7 +460,6 @@
 				  				<div class="js-name">FFPC_OCT 2-PG Brochure</div>
 				  				<div class="dimensions">6.08" x 11.08" (double sided)</div>
 				  			</a-->
-				  			<a class="flyer-type common-type js-select-type" id="039" type="0" private="533">
 				  			<!--a class="flyer-type common-type js-select-type" id="039" type="0" private="533">
 			  					<figure style="height: 120px;">
 			  						<div class="inside-object image" style="height: 50%; width: 87%;"></div>
@@ -1199,7 +1199,7 @@
 				  				<div class="js-name">Kuper SIR Listing eBlast</div>
 				  				<div class="dimensions">1 image</div>
 				  			</a>
-				  			<!--a class="newsletter-type common-type js-select-type" id="239" type="2" private="524">
+				  			<a class="newsletter-type common-type js-select-type" id="239" type="2" private="524">
 			  					<figure style="height: 200px;">
 				  					<span class="inside-object text" style="height:10%"></span>
 				  					<div style="height: 35%; margin-left: 11.5%; margin-right: 11.5%; margin-bottom: 2%;">
@@ -1217,7 +1217,7 @@
 				  				</figure>
 				  				<div class="js-name">Single Property Open House</div>
 				  				<div class="dimensions">One Page</div>
-				  			</a-->
+				  			</a>
 				  			<a class="newsletter-type common-type js-select-type" id="241" type="2" private="452">
 				  				<figure style="height: 220px;">
 				  					<div style="height: 54%; margin-left: 11.5%; margin-right: 11.5%; margin-bottom: 2%;">

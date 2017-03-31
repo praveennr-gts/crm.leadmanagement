@@ -55,4 +55,48 @@
         </tr>
     </table>
 </script>
+
+<script type="text/mustache-template" id="media-default-section" class="js-template-section" override="true" priority="2">
+    <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center">
+        <tr>
+            <td>
+                {{#rss}}
+                <a class="js-item" style="display:inline-block;" href="{{link}}" target="_blank">
+                    <img width="22" height="22" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/black/icon_rss.png" alt="Rss"/>
+                </a>
+                {{/rss}}
+                {{#facebook}}
+                <a class="js-item" style="display:inline-block;" href="{{link}}" target="_blank">
+                    <img width="22" height="22" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/black/icon_facebook.png" alt="Facebook"/>
+                </a>
+                {{/facebook}}
+                {{#twitter}}
+                <a class="js-item" style="display:inline-block;" href="{{link}}" target="_blank">
+                    <img width="22" height="22" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/black/icon_twitter.png" alt="Twitter"/>
+                </a>
+                {{/twitter}}
+                {{#linkedin}}
+                <a class="js-item" style="display:inline-block;" href="{{link}}" target="_blank">
+                    <img width="22" height="22" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/black/icon_linkedin.png" alt="LinkedIn"/>
+                </a>
+                {{/linkedin}}
+                {{#instagram}}
+                <a class="js-item" style="display:inline-block;" href="{{link}}" target="_blank">
+                    <img width="22" height="22" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/black/icon_instagram.png" alt="Instagram"/>
+                </a>
+                {{/instagram}}
+                {{#pinterest}}
+                <a class="js-item" style="display:inline-block;" href="{{link}}" target="_blank">
+                    <img width="22" height="22" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/black/icon_pinterest.png" alt="Pinterest"/>
+                </a>
+                {{/pinterest}}
+                {{#youtube}}
+                <a class="js-item" style="display:inline-block;" href="{{link}}" target="_blank">
+                    <img width="22" height="22" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/black/icon_youtube.png" alt="YouTube"/>
+                </a>
+                {{/youtube}}
+            </td>
+        </tr>
+    </table> 
+</script>
 <%={{ }}=%>

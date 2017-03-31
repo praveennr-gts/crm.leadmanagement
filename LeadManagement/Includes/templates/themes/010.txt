@@ -21,24 +21,31 @@
                                     <td>
                                        <table width="100%" cellspacing="0" cellpadding="0" border="0" style="padding:20px 0 20px;">
                                           <tr>
-                                             <td valign="top" width="320" style="padding-right:10px;font-family:{{{font}}};">
+                                             <td valign="top" width="320" style="padding-right:10px;font-family:{{{font}}};text-align:left;">
                                                 <div>
                                                    <img border="0" width="180" height="90" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/60.jpg">
                                                 </div>
                                                 <div style="word-break: break-word; font-size:52px; padding-top:40px;padding-left:10px; color: #79706E;  font-family:{{{font}}};">
-                                                   Welcome {{#AgentName}}{{AgentName}}{{/AgentName}}{{^AgentName}}{{AgentNameFirst}}{{/AgentName}},
+                                                   Welcome {{#AgentName}}{{AgentName}}{{/AgentName}}{{^AgentName}}{{AgentNameFirst}}{{/AgentName}}.
                                                 </div>
                                              </td>
-                                             <td valign="top" width="240" style="padding-left:40px">
-                                                {{#AgentPhoto}}
-                                                  <a href="javascript:void(0);">
+                                            {{#AgentPhoto}}
+                                             <td width="100" valign="top" align="right">
+                                                 <a href="javascript:void(0);">
                                                       <img alt="agent image" border="0" src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?W=240&amp;H=0&amp;IDListing=CRM&amp;Option=N&amp;ImageUrl={{AgentPhoto}}" width="240"/>
                                                   </a>
-                                                  {{/AgentPhoto}}
-                                                  {{^AgentPhoto}}
-                                                     <div style="background-color: #D8D8D8; height:315px;"></div>
-                                                  {{/AgentPhoto}}
-                                             </td>
+                                            </td>
+                                           {{/AgentPhoto}}
+                                           {{^AgentPhoto}}
+                                           <td valign="top" width="240">
+                                            <table align="right" cellspacing="0" cellpadding="0" width="100%" bgcolor ="#D8D8D8" style="background-color:#D8D8D8">
+                                              <tr>
+                                                <td width="100" valign="top" bgcolor="#D8D8D8" align="right" style=" height:240px;width:240px;background-color:#D8D8D8;text-align:right;">
+                                                </td>
+                                              </tr>
+                                              </table>
+                                           </td>
+                                            {{/AgentPhoto}}
                                           </tr>
                                        </table>
                                     </td>
@@ -49,32 +56,32 @@
                                         <div class="js-text">
                                             <table cellspacing="0" cellpadding="0" border="0">
                                              <tr>
-                                              <td valign="top" style="padding-bottom:15px;color: #79706E; font-family:{{{font}}}; font-size:14px;">
+                                              <td valign="top" style="padding-bottom:15px;color: #79706E; font-family:{{{font}}}; font-size:17px;">
                                                  Good Afternoon,
                                               </td>
                                              </tr>
                                              <tr>
-                                              <td valign="top" style="padding-bottom:15px;color: #79706E; font-family:{{{font}}}; font-size:14px;">
+                                              <td valign="top" style="padding-bottom:15px;color: #79706E; font-family:{{{font}}}; font-size:17px;text-align:left;">
                                                  I am excited to announce that I recently joined Warburg Realty, a legacy real estate brokerage known for its commitment to integrity and professionalism, as well as its premier properties. I am especially thrilled to be joining Warburg at a moment of expansion through new office launches, a revitalized brand, and a suite of innovative agent tech tools.
                                               </td>
                                              </tr>
                                              <tr>
-                                              <td valign="top" style="padding-bottom:15px;color: #79706E;font-family:{{{font}}}; font-size:14px;"> 
+                                              <td valign="top" style="padding-bottom:15px;color: #79706E;font-family:{{{font}}}; font-size:17px;text-align:left;"> 
                                                  This new role will allow me to offer my clients access to Warburg’s excellent marketing resources and reach, as well as their industry leading support with complex transactions and closings. I’m also excited to be working in the Flatiron District at 18 West 21st Street just off of Fifth Avenue.
                                               </td>
                                              </tr>
                                              <tr>
-                                              <td valign="top" style="padding-bottom:15px; color: #79706E; font-family:{{{font}}}; font-size:14px;">
+                                              <td valign="top" style="padding-bottom:15px; color: #79706E; font-family:{{{font}}}; font-size:17px;text-align:left;">
                                                  Please find my updated contact information below and attach to update on your iPads, iPhones, Droids, etc. I look forward to connecting with you soon.
                                               </td>
                                              </tr>
                                              <tr>
-                                              <td valign="top" style="padding-bottom:15px;color: #79706E; font-family:{{{font}}}; font-size:14px;"> 
+                                              <td valign="top" style="padding-bottom:15px;color: #79706E; font-family:{{{font}}}; font-size:17px;text-align:left;"> 
                                                  I am delighted to be part of the development of this legacy brokerage. As always, I am here to assist with any of your real estate needs and those of any friends and referrals you send my way.
                                               </td>
                                               </tr>
                                               <tr>
-                                               <td valign="top" style="color: #79706E; font-family:{{{font}}}; font-size:14px;"> 
+                                               <td valign="top" style="color: #79706E; font-family:{{{font}}}; font-size:17px;"> 
                                                  Best,
                                                </td>
                                               </tr>
@@ -84,10 +91,10 @@
                                     </td>
                                  </tr>
                                  <tr>
-                                    <td valign="top" align="left" style="color:#79706E; padding-left:10px; padding-top:7px; font-size:14px; font-family: {{{font}}}; line-height:15pt">
+                                    <td valign="top" align="left" style="color:#79706E; padding-left:10px; padding-top:15px; font-size:17px; font-family: {{{font}}}; line-height:17pt">
                                       <span style="color:#e05957;"><b>{{#AgentName}}{{AgentName}}{{/AgentName}}{{^AgentName}}{{AgentNameFirst}} {{AgentNameLast}}{{/AgentName}}</b>
                                       </span>
-                                      <span style="color: #796F6E; font-family:{{{font}}}; font-size: 14px;">
+                                      <span style="color: #796F6E; font-family:{{{font}}}; font-size: 17px;">
                                       {{#AgentTitle}}<br />{{{AgentTitle}}}{{/AgentTitle}}
                                       {{#AgentAddressHTML}}<br>{{{AgentAddressHTML}}}{{/AgentAddressHTML}}
                                       {{#AgentPhoneOffice}}<br />O: {{AgentPhoneOffice}}{{/AgentPhoneOffice}} {{#AgentPhoneMobile}} | M: {{AgentPhoneMobile}}<br> {{/AgentPhoneMobile}}

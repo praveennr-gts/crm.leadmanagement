@@ -14,27 +14,27 @@
                   <td valign="top" style="padding:60px;">
                     <table border="0" cellpadding="0" cellspacing="0" width="100%">
                       <tr>
-                        <td valign="top" width="40%" height="100%" style="border-right:2px dotted #000000; padding-right:15px;">
+                        <td valign="top" width="50%" height="100%" style="padding-right:15px;">
                           <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                            {{{content3}}}
                             <tr>
-                              <td valign="top" style="font-family:FreigTexProBook; font-weight:lighter 300; color: #796F6E; font-size: 20px; text-align:left; word-spacing: 0; font-style: italic; padding: 10px 0px;">
-                                Meet Your Warburg Representative:
+                              <td width="300" valign="top">
+                                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                  {{{content3}}}
+                                  <tr>
+                                    <td valign="top" style="font-family:FreigTexProBook; font-weight:lighter; color: #796F6E; font-size: 20px; text-align:left; word-spacing: 0; font-style: italic; padding: 10px 0px;">
+                                      Meet Your Warburg Representative:
+                                    </td>
+                                  </tr>
+                                  {{{content4}}}
+                                </table>
+                              </td>
+                              <td width="50" valign="top" style="font-family:FreigSanMed; font-size:10px; color:#796F6E; position: relative;">
+                                <div style="-ms-transform: rotate(270deg); -webkit-transform: rotate(270deg); transform: rotate(270deg); width: 600px; position: absolute; left: -260px; top: 280px; line-height: 11px; text-align: justify;">If your property is listed with another brokerage company, please disregard. Warburg is pleased to cooperate with all licensed real estate brokers and salespersons. If this mailing involves a specific Warburg Realty listing, Warburg as the Exclusive Agent represents the seller of this property. While the information in this document is from sources deemed reliable, it is subject to errors, omissions, or changes without prior notice. No representation is made as to the accuracy of any information, including, without limitation, any description, amenities, floor plans, measurements or square footage. Equal Housing Opportunity. <span><img src="https://xcelerate-us.s3.amazonaws.com/assets/warburg/equal_housing_logo.jpg" width="10" /></span></div>
                               </td>
                             </tr>
-                            {{{content4}}}
                           </table>
                         </td>
-                        <!-- <td valign="top" width="20%">
-                          <table border="0" cellpadding="0" cellspacing="0" width="100%" class="rotate" style="width:100%;">
-                            <tr>
-                              <td style="width:50px; float:left; position:relative; color: #796F6E; font-size: 13px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif'; -moz-transform: rotate(0deg); -webkit-transform: rotate(0deg); -ms-transform: rotate(0deg);-o-transform: rotate(0deg); transform: rotate(0deg);">
-                                If your property is listed with another brokerage company, please disregard. We are happy to work with all licensed real estate brokers and salespeople. Warburg Realty Partnership LTD, as the Exclusive Agent, represented by the seller of this property. All information in this document is from sources deemed reliable but is subject to errors, omissions, or changes without prior notice. Real estate brokers and sales people affiliated with Warburg Realty are independent contractors and are not employees of Warburg Realty. Equal Housing.
-                              </td>
-                            </tr>
-                          </table>
-                        </td> -->
-                        <td valign="top" width="40%" height="100%" style="padding-left:15px;">
+                        <td valign="top" width="50%" height="100%" style="padding-left:15px;">
                           <table border="0" cellpadding="0" cellspacing="0" width="100%">
                             {{{content5}}}
                           </table>
@@ -57,29 +57,29 @@
     <td valign="top" height="85">
       <table width="100%" border="0" cellpadding="0" cellspacing="0">
         <tr>
-          <td align="right" valign="top" width="390">
+          <td align="right" valign="middle" width="390">
             <table width="100%" border="0" cellpadding="0" cellspacing="0">
               <tr>
-                <td valign="top" width="100%" align="right">
-                  <img height="45" src="https://xcelerate-us.s3.amazonaws.com/logos/custom/warburg/warburg-logo-gray.png" />
+                <td width="100%" align="right">
+                  <img height="40" src="https://xcelerate-us.s3.amazonaws.com/logos/custom/warburg/warburg-logo-gray.png" />
                 </td>
               </tr>
             </table>
           </td>
-          <td align="center" valign="top" width="134">
+          <td align="center" valign="middle" width="134">
             <table width="100%" border="0" cellpadding="0" cellspacing="0">
               <tr>
-                <td valign="top" width="100%" align="center" style="color:#796F6E; white-space: nowrap; font-size: 35px; font-family:FreigTexProBook;">&nbsp;|&nbsp;Just Listed.&nbsp;  
+                <td width="100%" align="center" style="color:#796F6E; white-space: nowrap; font-size: 35px; font-family:FreigTexProBook;">&nbsp;|&nbsp;Just Listed.&nbsp;  
                 </td>
               </tr>
             </table>
           </td>
-          <td align="center" valign="top" style="color: #796F6E; font-family:sans-serif;" width="600">
+          <td align="center" valign="middle" width="600" style="color: #796F6E; font-family:sans-serif;">
             <table width="100%" border="0" cellpadding="0" cellspacing="0">
               {{#text0}}
               <tr>
-                <td valign="top" width="100%" align="left">
-                  <div class="js-new-edit" edit-align="left" data-id="{{id}}" style="width: 600px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#796F6E; font-size: 35px; line-height: 45px; font-family:FreigTexProBook;">
+                <td width="100%" align="left">
+                  <div class="js-new-edit" edit-align="center" type="single-row" data-id="{{id}}" style="width: 600px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#796F6E; font-size: 35px; line-height: 45px; font-family:FreigTexProBook;">
                   {{{text}}}
                   </div>
                 </td>
@@ -97,34 +97,10 @@
   <tr class="js-images">
     <td valign="top" style="height: 578px; padding-top: 70px; padding-left: 75px; padding-right: 75px;">
       <table width="100%" border="0" cellpadding="0" cellspacing="0">
-        
-        <tr>
-          {{#IMAGE}}
-          {{#url}}
-          <td class="js-drop-zone js-big-image" height="{{height}}" width="{{container}}" bgcolor="transparent" align="center">
-            <img class="js-dropped-image" height="{{height}}" width="{{width}}" originalImage="{{urlO}}" src="{{url}}" />
-          </td>
-          {{/url}} {{^url}}
-          <td class="js-drop-zone js-big-image" height="{{height}}" width="{{width}}" bgcolor="#DDD" align="center" style="color:#999; font-size:19px;">
-            Drop image here
-          </td>
-          {{/url}}
-          {{/IMAGE}}
-          
-        </tr>
-      </table>
-    </td>
-  </tr>
-</script>
-
-<script type="text/mustache-template" id="imagelayout2" class="js-template-remove">
-  <tr class="js-images">
-    <td valign="top" style="height: 578px; padding-top: 70px; padding-left: 75px; padding-right: 75px;">
-      <table width="100%" border="0" cellpadding="0" cellspacing="0">
         <tr>
           {{#IMAGE}}
             {{#url}}
-            <td class="js-drop-zone js-big-image" height="{{height}}" width="{{container}}" bgcolor="transparent" align="center">
+            <td class="js-drop-zone js-big-image" height="{{height}}" width="{{width}}" bgcolor="transparent" align="center">
               <img class="js-dropped-image" height="{{height}}" width="{{width}}" originalImage="{{urlO}}" src="{{url}}" />
             </td>
             {{/url}} {{^url}}
@@ -133,8 +109,8 @@
             </td>
             {{/url}}
           {{/IMAGE}}
+          {{#small}}
           <td valign="top">
-            {{#small}}
             <table width="100%" border="0" cellspacing="0" cellpadding="0">
               {{#images}} 
                 <tr>
@@ -160,8 +136,8 @@
                 </tr>
               {{/images}}
             </table>
-            {{/small}}
           </td>
+          {{/small}}
         </tr>
       </table>
     </td>
@@ -297,7 +273,7 @@
           </td>
         </tr>
         {{/logo}} {{#text3}}
-        <tr valign="top">
+        <tr>
           <td valign="top" style="padding:10px 0 0; font-family:FreigTexProBook; font-weight: lighter; color: #796F6E; font-size: 20px;">
             <div class="js-text-container text-container">
               <div class="js-text-filtered" data-id="{{id}}" style="height:70px;">

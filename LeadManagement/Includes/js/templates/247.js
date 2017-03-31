@@ -9,23 +9,11 @@ var template = {
   "multipleagents": false,
   "hasLayoutsInComponentsFolder": true,
   "menu": {
-    "header":{
-      "active":true,
-      "layouts":[
-        {"id":0, "active":true , "name":"logo left"},
-        {"id":1, "active":false, "name":"logo right"}
-      ]
-    },
+    "header":false,
     "image":false,
     "text":false,
     "agent": {
       "active":false,
-      "content":{
-        "options":[
-          {"id":0, "active":true , "name":"standard a"},
-          {"id":1, "active":false, "name":"standard b"}
-        ]
-      },
       "source":{
         "options":[
           {"id":0, "active":true , "name":"listing agent"},
@@ -187,8 +175,7 @@ var template = {
                       'AgentWebsite': A1.AgentUrl,
                       'AgentAddressHTML': A1.AgentAddressHTML,
                       'AgentPhonePrimary': A1.AgentPhonePrimary,
-                      'AgentPhoneMobile': A.AgentPhoneMobile,
-                      'AgentPhoneOffice': ($.trim(A1.AgentPhoneOffice) == "")? false : A1.AgentPhoneOffice,
+                      'AgentPhoneOffice': A1.AgentPhoneOffice,
                       'AgentPhoto': me.generateImage(100, 140, A1.AgentPhoto, true)
                      },
                      'Agent2': (A2 == false) ? false : {
@@ -198,8 +185,7 @@ var template = {
                       'AgentAddressHTML': A2.AgentAddressHTML,
                       'AgentEmail': A2.AgentEmail,
                       'AgentPhonePrimary': A2.AgentPhonePrimary,
-                      'AgentPhoneMobile': A.AgentPhoneMobile,
-                      'AgentPhoneOffice': ($.trim(A2.AgentPhoneOffice) == "")? false : A2.AgentPhoneOffice,
+                      'AgentPhoneOffice': A2.AgentPhoneOffice,
                       'AgentPhoto': me.generateImage(100, 140, A2.AgentPhoto, true)
                      },
                   };
@@ -330,10 +316,10 @@ var template = {
             '<br><br>' + 
             '</tr>'+
             '<tr class="js-more">'+
-              '<td align="center" style="padding:5px 0 15px">' + 
-                '<table align="center" class="js-theme-modifier" modifier-type="background" bgcolor="#002349" border="0" cellspacing="0" cellspacing="0" style="background-color: #002349">' +
+              '<td align="center" style="padding:5px 0 15px;">' + 
+                '<table align="center" width="20%" class="js-theme-modifier" modifier-type="background" bgcolor="#002349" border="0" cellspacing="0" cellspacing="0" style="background-color: #002349">' +
                   '<tr>'+
-                    '<td style="padding:5px 10px 5px 10px;"><a target="_blank" style="text-decoration:none; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#FFF;text-decoration:none">View more info</a></td>'+
+                    '<td style="padding:5px 10px 5px 10px;" width="100%"><a target="_blank" style="text-decoration:none; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#FFF;text-decoration:none">View more info</a></td>'+
                   '</tr>' + 
                 '</table>' +
               '</td>'+

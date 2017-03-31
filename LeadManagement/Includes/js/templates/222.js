@@ -220,27 +220,27 @@ var template = {                   //Warburg Listing Announcement
     switch (parseInt(me.selectedAgentLayout)) {
         case 0:
           options = { 
-            "Agent1": me.template.agentOptions(me, agentData[0], showImage, 115, 135, 0, 400) 
+            "Agent1": me.template.agentOptions(me, agentData[0], showImage, 115, 115, 0, 400) 
           };
 
           me.renderSection(section, "#agentlayout1", options, "agent");
         break;
         case 1:
           options = {
-                "Agent1": me.template.agentOptions(me, agentData[0], showImage, 115, 135, 0, 537), 
-                "Agent2": me.template.agentOptions(me, agentData[1], showImage, 115, 135, 1, 537) 
+                "Agent1": me.template.agentOptions(me, agentData[0], showImage, 115, 115, 0, 537), 
+                "Agent2": me.template.agentOptions(me, agentData[1], showImage, 115, 115, 1, 537) 
           }; 
           //console.log("options2.."+JSON.stringify(options));
           me.renderSection(section, "#agentlayout1", options, "agent");
         break;
         case 2:
           options = {
-              "Agent1": me.template.agentOptions(me, agentData[0], showImage, 115, 135, 0, 355),
-              "Agent2": me.template.agentOptions(me, agentData[1], showImage, 115, 135, 1, 354),
-              "Agent3": me.template.agentOptions(me, agentData[2], showImage, 115, 135, 2, 355)
+              "Agent1": me.template.agentOptions(me, agentData[0], showImage, 115, 115, 0, 355),
+              "Agent2": me.template.agentOptions(me, agentData[1], showImage, 115, 115, 1, 354),
+              "Agent3": me.template.agentOptions(me, agentData[2], showImage, 115, 115, 2, 355)
           }; 
 
-          me.renderSection(section, "#agentlayout2", options, "agent");
+          me.renderSection(section, "#agentlayout1", options, "agent");
         break;
     }
     me.addAgentEditButtons();
@@ -249,7 +249,7 @@ var template = {                   //Warburg Listing Announcement
     modifier = function(agent){
       return (agent == false) ? false : {
         'AgentName' : agent.AgentName, 
-        'AgentPhonePrimary': (((agent.AgentPhonePrimary.replace(/\+1/g,"").toString()).length) > 0) ? 'O: '+ agent.AgentPhonePrimary.replace(/\+1/g,"") + ((((agent.AgentPhoneOffice.replace(/\+1/g,"").toString()).length) > 0) ? ' | M: '+(agent.AgentPhoneOffice.replace(/\+1/g,"").toString()) : '' ): '', 
+        'AgentPhonePrimary': (((agent.AgentPhoneOffice.replace(/\+1/g,"").toString()).length) > 0) ? 'O: '+ agent.AgentPhoneOffice.replace(/\+1/g,"") + ((((agent.AgentPhoneMobile.replace(/\+1/g,"").toString()).length) > 0) ? ' | M: '+(agent.AgentPhoneMobile.replace(/\+1/g,"").toString()) : '' ): '', 
         'AgentTitle': agent.AgentTitle, 
         'AgentEmail': agent.AgentEmail, 
         'AgentPhoto': (agent.AgentPhoto == undefined || agent.AgentPhoto == '' || image == false) ? false : me.generateImage(imageWidth, imageHeight, agent.AgentPhoto, true, true),

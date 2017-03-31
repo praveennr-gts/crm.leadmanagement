@@ -9,23 +9,11 @@ var template = {
   "multipleagents": true,
   "hasLayoutsInComponentsFolder": true,
   "menu": {
-    "header":{
-      "active":true,
-      "layouts":[
-        {"id":0, "active":true , "name":"logo right"},
-        {"id":1, "active":false, "name":"logo left"}
-      ]
-    },
+    "header":false,
     "image":false,
     "text":false,
     "agent": {
       "active":false,
-      "content":{
-        "options":[
-          {"id":0, "active":true , "name":"standard a"},
-          {"id":1, "active":false, "name":"standard b"}
-        ]
-      },
       "source":{
         "options":[
           {"id":0, "active":true , "name":"listing agent"},
@@ -82,7 +70,7 @@ var template = {
         el = details.find(".built");
         (listingData.BuiltYear != '' && listingData.BuiltYear != null) ? el.text("Year Built: " + listingData.BuiltYear) : el.remove(); 
         el = main.find(".js-more");
-        (listingData.SeoURL != '' && listingData.SeoURL != null) ? el.find('a').attr("href", listingData.SeoURL) : el.remove();
+        (listingData.SeoURL != '' && listingData.SeoURL != null) ? el.find('a').attr("href", listingData.SeoURL) .css('color','#FFFFFF'): el.remove();
         
          el = main.find($(".js-advertiser-name"));
         el.empty();
@@ -328,10 +316,10 @@ var template = {
           '<table class="js-main-container js-theme-modifier" align="center" bgcolor="#FFFFFF" border="0" cellspacing="0" cellpadding="0" width="600" style="background-color:#FFFFFF">'+
               '<tr >'+
                 '<td valign="top">' +
-                    '<table class="js-theme-modifier" modifier-type="background" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color:#002349">' +
+                    '<table class="js-theme-modifier" modifier-type="background" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color:#002349;">' +
                       '<tr>' +
-                        '<td width="50%" class="js-header-title" align="left" style="border:none;margin:0; padding:20px; font-family: times new roman,times,serif; font-size: 20px; color:#FFF;">' +
-                            '<div style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:22px;">PRICE REDUCTION</div>' +
+                        '<td width="50%" class="js-header-title" align="left" style="border:none;margin:0; padding:20px; font-family: times new roman,times,serif;;font-size: 20px; ">' +
+                            '<div style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:22px;"><font color="#FFFFFF">PRICE REDUCTION</font></div>' +
                             '<div style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: #888; font-size: 15px;">Shown by Appointment Only</div>' +
                         '</td>' + 
                         '<td width="50%" class="js-header-logo" style="border:none;margin: 0; padding: 20px;" align="right">' +
@@ -383,9 +371,9 @@ var template = {
                           '</tr>'+
                           '<tr class="js-more">'+
                             '<td align="center" style="padding:5px 0 15px">' + 
-                              '<table class="js-theme-modifier" modifier-type="background" bgcolor="#002349" border="0" cellspacing="0" cellspacing="0" style="background-color: #002349">' +
+                              '<table align="center" width="20%" class="js-theme-modifier" modifier-type="background" bgcolor="#002349" border="0" cellspacing="0" cellspacing="0" style="background-color: #002349">' +
                                 '<tr>'+
-                                  '<td style="padding:5px 10px 5px 10px;"><a target="_blank" style="text-decoration:none; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#FFF;">View more info</a></td>'+
+                                  '<td width="100%" style="padding:5px 10px 5px 10px;text-align:center"><a target="_blank" style="text-decoration:none; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"><font color="#FFFFFF">View more info</font></a></td>'+
                                 '</tr>' + 
                               '</table>' +
                             '</td>'+
@@ -398,7 +386,6 @@ var template = {
               '</tr>'+
               '<tr bgcolor="#E9E9E9">'+
                 '<td style="margin: 0 0 10px">'+
-                  '<div align="center">'+
                 '<table border="0" cellspacing="0" cellspacing="0" width="600" bgcolor="#FFF" style="background-color:#FFF"> <tr> <td valign="top" style="border:none; border-top:dotted #DDDDDD 1px; padding:0"> <table border="0" cellspacing="0" cellspacing="0" width="100%">'+
                 '<tr>'+
                 '<td style="padding:20px">'+
@@ -412,7 +399,6 @@ var template = {
                 '</td>'+
                 '</tr>'+
                 '</table>'+
-                '</div>'+
                 '</td>'+
             '</tr>'+
               '<tr> <td style="padding: 0px 0 0" class="js-footer-list"> <div align="center"> <table class="js-theme-modifier" modifier-type="background" border="0" cellspacing="0" cellspacing="0" width="600" style="background:#002349;">'+
