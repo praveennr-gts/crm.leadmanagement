@@ -209,9 +209,9 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 }
             });                   
 
-            templateStudio.getThemes(api.getViewCache("IdWebsite"), 'leads', function(themes){
-                me.themes = themes;
-                $(".js-themes-placeholder").replaceWith(Mustache.render($('.js-theme-thumbnail').html(), { "themes": themes }));
+            api.getThemes({ Section: "general" }, function (response) {
+                me.themes = response.Data.themes;
+                $(".js-themes-placeholder").replaceWith(Mustache.render($('.js-theme-thumbnail').html(), { "themes": me.themes }));
                 bindButtonEvents();
             });
 

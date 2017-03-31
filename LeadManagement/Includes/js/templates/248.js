@@ -318,8 +318,8 @@ var template = {
                 '<td valign="top">' +
                     '<table class="js-theme-modifier" modifier-type="background" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color:#002349;">' +
                       '<tr>' +
-                        '<td width="50%" class="js-header-title" align="left" style="border:none;margin:0; padding:20px; font-family: times new roman,times,serif;;font-size: 20px; ">' +
-                            '<div style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:22px;"><font color="#FFFFFF">PRICE REDUCTION</font></div>' +
+                        '<td width="50%" class="js-header-title" align="left" style="border:none;margin:0; padding:20px; font-size: 20px;color:#FFFFFF">' +
+                            '<div style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:22px;">PRICE REDUCTION</div>' +
                             '<div style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: #888; font-size: 15px;">Shown by Appointment Only</div>' +
                         '</td>' + 
                         '<td width="50%" class="js-header-logo" style="border:none;margin: 0; padding: 20px;" align="right">' +
@@ -373,7 +373,7 @@ var template = {
                             '<td align="center" style="padding:5px 0 15px">' + 
                               '<table align="center" width="20%" class="js-theme-modifier" modifier-type="background" bgcolor="#002349" border="0" cellspacing="0" cellspacing="0" style="background-color: #002349">' +
                                 '<tr>'+
-                                  '<td width="100%" style="padding:5px 10px 5px 10px;text-align:center"><a target="_blank" style="text-decoration:none; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"><font color="#FFFFFF">View more info</font></a></td>'+
+                                  '<td width="100%" style="color:#fff;padding:5px 10px 5px 10px;text-align:center"><a target="_blank" style="text-decoration:none; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"><span style="color:#fff">View more info</span></a></td>'+
                                 '</tr>' + 
                               '</table>' +
                             '</td>'+
@@ -407,8 +407,8 @@ var template = {
             '<div align="center" style="font-size:15px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:13px; color:#FFF;">'+
               '<table border="0" cellspacing="0" cellspacing="0" width="100%">' + 
                 '<tr>' +
-                  '<td width="60%" align="center" class="js-footer-information js-footer" style="padding: 5px 0">'+
-                    '<div style="font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:13px; color:#FFF;" class="js-advertiser-name"></div>' +
+                  '<td width="60%" align="center" class="js-footer-information js-footer" style="padding: 5px 0;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">'+
+                    '<div style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:13px; color:#FFF;" class="js-advertiser-name"></div>' +
                   '</td>' +
                  
                 '</tr>' +

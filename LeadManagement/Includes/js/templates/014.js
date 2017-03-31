@@ -13,7 +13,8 @@ var template = {
     "page-count" : 2
   },
   "hasLayoutsInComponentsFolder": true,
-  "fonts": [{name: 'BentonSans-Book', file: 'BentonSans-Book.otf'}],
+  "fonts": [{name: 'BentonSans-Book', file: 'BentonSans-Book.ttf'},
+            {name: 'BentonSans-Medium', file: 'BentonSans-Medium.ttf'}],
   "supportForAgentCustomization": true,
   "menu": {
       "header":false,

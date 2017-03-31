@@ -136,9 +136,10 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                             if (nameInput.val() == '') {
                                 nameInput.validationEngine("showPrompt", "Name is required!", "load")
                             } else if (generate.prop("checked")) {
-                                templateStudio.getThemes(api.getViewCache("IdWebsite"), 'general', function(themes){
-                                    me.themes = themes;
-                                    $(".js-themes-placeholder").replaceWith(Mustache.render($('.js-theme-thumbnail').html(), { "themes": themes }));
+                                api.getThemes({ Section: "general" }, function (response) {
+                                    //console.log(response.Data.themes);
+                                    me.themes = response.Data.themes;
+                                    $(".js-themes-placeholder").replaceWith(Mustache.render($('.js-theme-thumbnail').html(), { "themes": me.themes }));
                                     me.settings.name = nameInput.val();
                                     me.chooseTheme();
                                 });
@@ -1484,9 +1485,13 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             imgCurrentSrc = el.find('img').attr('src'),
             imgWidth = isNaN(parseInt(el.find('img').attr("width"))) ? 0 : parseInt(el.find('img').attr("width")),
             imgHeight = isNaN(parseInt(el.find('img').attr("height"))) ? 0 : parseInt(el.find('img').attr("height")),
-            topVal =  el.find('h2').css('top'),
-            leftVal =  el.find('h2').css('left'),
+            topVal = el.find('h2').css('top'),
+            leftVal = el.find('h2').css('left'),
+            textDecoration = el.find('h2').css('text-decoration'),
+            letterSpacing = el.find('h2').css('letter-spacing'),
             fontStyle = false;
+
+            textDecoration = (textDecoration.indexOf("underline")> -1) ? "underline" : textDecoration;
 
             if (fontCustom != undefined && isNaN(fontCustom)) {
                 fontStyle = '';
@@ -1511,19 +1516,23 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 color: fontColor,
                 fontSize:fontSize,
                 fontStyle:fontStyle,
+                textDecoration:textDecoration,
+                letterSpacing:letterSpacing,
                 font:font,
                 text: textVal,
                 top: topVal,
                 left: leftVal
             });
 
-            console.log("generate-template:1512 >> "+html);
+            //console.log("generate-template:1512 >> "+html);
 
             var post = $.post('https://fileservice.crm.gabriels.net/htmlToImage', { width: imgWidth, data: html });
             post.done(function (data) {
                 el.find('h2').data("text", textVal);
                 el.find('h2').css("top", topVal);
                 el.find('h2').css("left", leftVal);
+                el.find('h2').css("letter-spacing", letterSpacing);
+                el.find('h2').css("text-decoration", textDecoration);
                 el.find('h2').empty();
                 el.find('h2').css("display", 'none');
                 el.find('img').attr('src', JSON.parse(data).Data);

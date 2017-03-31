@@ -88,18 +88,31 @@
                                               <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center">
                                                 <tr>
                                                   <td>
-                                                    <a class="js-item" style="display:inline-block;" href="https://www.facebook.com/sothebysrealty" target="_blank">
-                                                      <img width="22" height="22" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/black/icon_facebook.png" alt="Facebook"/>
-                                                    </a>
-                                                    <a class="js-item" style="display:inline-block;" href="https://twitter.com/sothebysrealty" target="_blank">
-                                                      <img width="22" height="22" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/black/icon_twitter.png" alt="Twitter"/>
-                                                    </a>
-                                                    <a class="js-item" style="display:inline-block;" href="https://www.pinterest.com/sothebysrealty/" target="_blank">
-                                                      <img width="22" height="22" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/black/icon_pinterest.png" alt="Pinterest"/>
-                                                    </a>
-                                                    <a class="js-item" style="display:inline-block;" href="https://www.linkedin.com/start/join?session_redirect=https%3A%2F%2Fwww.linkedin.com%2Fcompany%2Fsothebys-international-realty&source=sentinel_org_block&trk=login_reg_redirect" target="_blank">
-                                                      <img width="22" height="22" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/black/icon_linkedin.png" alt="LinkedIn"/>
-                                                    </a>
+                                                    <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center">
+                                                      <tr>
+                                                        <td style="padding: 0 2px; align: left;" width="22">
+                                                          <a class="js-item" href="https://www.facebook.com/sothebysrealty" target="_blank">
+                                                            <img width="22" height="22" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/black/icon_facebook.png" alt="Facebook"/>
+                                                          </a>
+                                                        </td>
+                                                        <td style="padding: 0 2px; align: left;" width="22">
+                                                          <a class="js-item" href="https://twitter.com/sothebysrealty" target="_blank">
+                                                            <img width="22" height="22" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/black/icon_twitter.png" alt="Twitter"/>
+                                                          </a>
+                                                        </td>
+                                                        <td style="padding: 0 2px; align: left;" width="22">
+                                                          <a class="js-item" href="https://www.pinterest.com/sothebysrealty/" target="_blank">
+                                                            <img width="22" height="22" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/black/icon_pinterest.png" alt="Pinterest"/>
+                                                          </a>
+                                                        </td>
+                                                        <td style="padding: 0 2px; align: left;" width="22">
+                                                          <a class="js-item" href="https://www.linkedin.com/start/join?session_redirect=https%3A%2F%2Fwww.linkedin.com%2Fcompany%2Fsothebys-international-realty&source=sentinel_org_block&trk=login_reg_redirect" target="_blank">
+                                                            <img width="22" height="22" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/black/icon_linkedin.png" alt="LinkedIn"/>
+                                                          </a>
+                                                        </td>
+                                                        <td width="auto"></td>
+                                                      </tr>
+                                                    </table>
                                                   </td>
                                                 </tr>
                                               </table>
@@ -199,18 +212,31 @@
                                             <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center">
                                               <tr>
                                                 <td>
-                                                  <a class="js-item" style="display:inline-block;" href="https://www.facebook.com/sothebysrealty" target="_blank">
-                                                    <img width="22" height="22" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/black/icon_facebook.png" alt="Facebook"/>
-                                                  </a>
-                                                  <a class="js-item" style="display:inline-block;" href="https://twitter.com/sothebysrealty" target="_blank">
-                                                    <img width="22" height="22" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/black/icon_twitter.png" alt="Twitter"/>
-                                                  </a>
-                                                  <a class="js-item" style="display:inline-block;" href="https://www.pinterest.com/sothebysrealty/" target="_blank">
-                                                    <img width="22" height="22" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/black/icon_pinterest.png" alt="Pinterest"/>
-                                                  </a>
-                                                  <a class="js-item" style="display:inline-block;" href="https://www.linkedin.com/start/join?session_redirect=https%3A%2F%2Fwww.linkedin.com%2Fcompany%2Fsothebys-international-realty&source=sentinel_org_block&trk=login_reg_redirect" target="_blank">
-                                                    <img width="22" height="22" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/black/icon_linkedin.png" alt="LinkedIn"/>
-                                                  </a>
+                                                  <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center">
+                                                    <tr>
+                                                      <td style="padding: 0 2px; align: left;" width="22">
+                                                        <a class="js-item" style="display:inline-block;" href="https://www.facebook.com/sothebysrealty" target="_blank">
+                                                          <img width="22" height="22" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/black/icon_facebook.png" alt="Facebook"/>
+                                                        </a>
+                                                      </td>
+                                                      <td style="padding: 0 2px; align: left;" width="22">
+                                                        <a class="js-item" style="display:inline-block;" href="https://twitter.com/sothebysrealty" target="_blank">
+                                                          <img width="22" height="22" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/black/icon_twitter.png" alt="Twitter"/>
+                                                        </a>
+                                                      </td>
+                                                      <td style="padding: 0 2px; align: left;" width="22">
+                                                        <a class="js-item" style="display:inline-block;" href="https://www.pinterest.com/sothebysrealty/" target="_blank">
+                                                          <img width="22" height="22" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/black/icon_pinterest.png" alt="Pinterest"/>
+                                                        </a>
+                                                      </td>
+                                                      <td style="padding: 0 2px; align: left;" width="22">
+                                                        <a class="js-item" style="display:inline-block;" href="https://www.linkedin.com/start/join?session_redirect=https%3A%2F%2Fwww.linkedin.com%2Fcompany%2Fsothebys-international-realty&source=sentinel_org_block&trk=login_reg_redirect" target="_blank">
+                                                          <img width="22" height="22" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/black/icon_linkedin.png" alt="LinkedIn"/>
+                                                        </a>
+                                                      </td>
+                                                      <td width="auto"></td>
+                                                    </tr>
+                                                  </table>
                                                 </td>
                                               </tr>
                                             </table>

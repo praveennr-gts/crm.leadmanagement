@@ -59,8 +59,9 @@
             UIManager.formatView(this);
             api.setViewCache("IdWebsite", options.UserDetail.IdWebsite);
             
-            templateStudio.getThemes(api.getViewCache("IdWebsite"), api.getViewCache("page"), function (themes) {
+            api.getThemes({ Section: api.getViewCache("page") }, function (response) {
                 
+                var themes = response.Data.themes;
                 var temp = themes.map(function (t) {
                     return t.themeGroup||'';
                 });

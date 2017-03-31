@@ -304,7 +304,7 @@ var template = {
             '<tr>'+
             '<td style="padding:25px 25px 20px">'+
             '<p style="line-height:27.0pt">'+
-            '<span class="js-address-price" style="width:80%;  text-align: left; color: #002B5E; font-weight:600; font-size: 18px;">'+
+            '<span class="js-address-price" style="width:80%;  text-align: left; color: #002B5E; font-weight:600; font-size: 18px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">'+
             '</span>'+
             '</p>'+
             '</td>'+
@@ -352,8 +352,8 @@ var template = {
             '<div align="center" style="font-size:15px; font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:13px; color:#FFF;">'+
               '<table border="0" cellspacing="0" cellspacing="0" width="100%">' + 
                 '<tr>' +
-                  '<td width="60%" align="center" class="js-footer-information js-footer" style="padding: 5px 0; color:#FFF;">'+
-                    '<div style="font-family:&#39;Georgia&#39;,&#39;sans-serif&#39;; font-size:13px; color:#FFF;" class="js-advertiser-name"></div>' +
+                  '<td width="60%" align="center" class="js-footer-information js-footer" style="padding: 5px 0; color:#FFF;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">'+
+                    '<div style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;font-size:13px; color:#FFF;" class="js-advertiser-name"></div>' +
                   '</td>' +
                  
                 '</tr>' +

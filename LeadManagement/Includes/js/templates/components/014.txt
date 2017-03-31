@@ -144,7 +144,7 @@
                                         </td>
                                         {{#image}}
                                             <td align="right" class="photo" valign="bottom" width="135" style="padding-left:15px">
-                                              <img src="{{image}}" width="120" height="135">
+                                              <img src="{{image}}" width="120">
                                             </td>
                                         {{/image}}
                                       </tr>
@@ -362,7 +362,7 @@
                           </td>
                         {{#image}}
                             <td align="right" class="photo" valign="bottom" width="135" style="padding-left:15px">
-                              <img src="{{image}}" width="120" height="135">
+                              <img src="{{image}}" width="120">
                             </td>
                         {{/image}}
                       </tr>
@@ -393,7 +393,7 @@
                         <tr>
                           {{#image}}
                               <td align="left" class="photo" valign="bottom" style="padding-right:15px">
-                                <img src="{{image}}" width="120" height="135">
+                                <img src="{{image}}" width="120">
                               </td>
                           {{/image}}
                           <td align="left" valign="bottom" width="auto" style="font-size: 7pt;">
@@ -426,7 +426,7 @@
                             </td>
                           {{#image}}
                               <td align="right" valign="bottom" class="photo" style="padding-left:15px">
-                                <img src="{{image}}" width="120" height="135">
+                                <img src="{{image}}" width="120">
                               </td>
                           {{/image}}
                         </tr>

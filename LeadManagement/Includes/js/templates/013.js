@@ -13,7 +13,8 @@ var template = {
     "page-count" : 1
   },
   "hasLayoutsInComponentsFolder": true,
-  "fonts": [{name: 'BentonSans-Book', file: 'BentonSans-Book.otf'}],
+  "fonts": [{name: 'BentonSans-Book', file: 'BentonSans-Book.ttf'},
+            {name: 'BentonSans-Medium', file: 'BentonSans-Medium.ttf'}],
    //"wordsnumber":120, this was removed; some text sections have an attribute called "words" or the attribute is missing if the text has only one row and ellipsis
   "supportForAgentCustomization": true,
   "menu": {

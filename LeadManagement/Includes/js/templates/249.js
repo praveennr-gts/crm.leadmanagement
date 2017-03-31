@@ -413,8 +413,8 @@ var template = {
                   '<td width="99%" style="vertical-align:top; padding: 10px 30px 0 30px;">'+
                     '<table width="100%" border="0" cellspacing="0" cellpadding="0" >' +  
                       '<tr>'+ 
-                        '<td class="js-property-addressdisp" valign="top"  style="width:80%;  text-align: left; color: #002B5E; font-weight:600; font-size: 18px;"></td>'+ 
-                        '<td class="js-property-price" valign="top" style="text-align: right; width: 20%; color: #002B5E;  font-weight:600; font-size: 18px;"></td>'+
+                        '<td class="js-property-addressdisp" valign="top"  style="width:80%;  text-align: left; color: #002B5E; font-weight:600; font-size: 18px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></td>'+ 
+                        '<td class="js-property-price" valign="top" style="text-align: right; width: 20%; color: #002B5E;  font-weight:600; font-size: 18px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></td>'+
                       '</tr>'+
                     '</table>' +
                   '</td>'+ 

@@ -152,13 +152,13 @@
                         {{/image}}
                         <td align="left" valign="bottom" width="auto">
                           {{#showingAgent}}
-                          <div style="word-break: break-word; color:#000000; font-size: 18px; line-height: 20pt; font-family:sans-serif;">Showing Agent:</div>
+                          <div style="word-break: break-word; color:#000000; font-size: 18px; line-height: 20pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Showing Agent:</div>
                           {{/showingAgent}}
-                          <div style="word-break: break-word; color:#002B5E; font-size: 17px; line-height: 18pt; font-family:sans-serif;">{{name}}</div>
-                          <div style="word-break: break-word; color:#002B5E; font-size: 15px; line-height: 13pt; font-family:sans-serif;">{{phone}}</div>
-                          <div style="word-break: break-word; color:#002B5E; font-size: 12px; line-height: 13pt; font-family:sans-serif;">{{email}}</div>
+                          <div style="word-break: break-word; color:#002B5E; font-size: 17px; line-height: 18pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{name}}</div>
+                          <div style="word-break: break-word; color:#002B5E; font-size: 15px; line-height: 13pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{phone}}</div>
+                          <div style="word-break: break-word; color:#002B5E; font-size: 12px; line-height: 13pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
                           {{#title}}
-                          <div style="word-break: break-word; color:#002B5E; font-size: 12px; line-height: 13pt; font-family:sans-serif;">{{title}}</div>
+                          <div style="word-break: break-word; color:#002B5E; font-size: 12px; line-height: 13pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{title}}</div>
                           {{/title}}
                         </td>
                       </tr>
@@ -194,13 +194,13 @@
                         {{/image}}
                         <td align="left" valign="bottom" width="auto">
                           {{#showingAgent}}
-                          <div style="word-break: break-word; color:#000000; font-size: 18px; line-height: 20pt; font-family:sans-serif;">Showing Agent:</div>
+                          <div style="word-break: break-word; color:#000000; font-size: 18px; line-height: 20pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Showing Agent:</div>
                           {{/showingAgent}}
-                          <div style="word-break: break-word; color:#002B5E; font-size: 17px; line-height: 18pt; font-family:sans-serif;">{{name}}</div>
-                          <div style="word-break: break-word; color:#002B5E; font-size: 15px; line-height: 13pt; font-family:sans-serif;">{{phone}}</div>
-                          <div style="word-break: break-word; color:#002B5E; font-size: 12px; line-height: 13pt; font-family:sans-serif;">{{email}}</div>
+                          <div style="word-break: break-word; color:#002B5E; font-size: 17px; line-height: 18pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{name}}</div>
+                          <div style="word-break: break-word; color:#002B5E; font-size: 15px; line-height: 13pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{phone}}</div>
+                          <div style="word-break: break-word; color:#002B5E; font-size: 12px; line-height: 13pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
                           {{#title}}
-                          <div style="word-break: break-word; color:#002B5E; font-size: 12px; line-height: 13pt; font-family:sans-serif;">{{title}}</div>
+                          <div style="word-break: break-word; color:#002B5E; font-size: 12px; line-height: 13pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{title}}</div>
                           {{/title}}
                         </td>
                       </tr>
@@ -215,13 +215,13 @@
                         <tr>                              
                           <td align="right" valign="bottom" width="auto">
                             {{#showingAgent}}
-                              <div style="word-break: break-word; color:#000000; font-size: 18px; line-height: 20pt; font-family:sans-serif;">Showing Agent:</div>
+                              <div style="word-break: break-word; color:#000000; font-size: 18px; line-height: 20pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Showing Agent:</div>
                               {{/showingAgent}}
-                              <div style="word-break: break-word; color:#002B5E; font-size: 17px; line-height: 18pt; font-family:sans-serif;">{{name}}</div>
-                              <div style="word-break: break-word; color:#002B5E; font-size: 15px; line-height: 13pt; font-family:sans-serif;">{{phone}}</div>
-                              <div style="word-break: break-word; color:#002B5E; font-size: 12px; line-height: 13pt; font-family:sans-serif;">{{email}}</div>
+                              <div style="word-break: break-word; color:#002B5E; font-size: 17px; line-height: 18pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{name}}</div>
+                              <div style="word-break: break-word; color:#002B5E; font-size: 15px; line-height: 13pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{phone}}</div>
+                              <div style="word-break: break-word; color:#002B5E; font-size: 12px; line-height: 13pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
                               {{#title}}
-                              <div style="word-break: break-word; color:#002B5E; font-size: 12px; line-height: 13pt; font-family:sans-serif;">{{title}}</div>
+                              <div style="word-break: break-word; color:#002B5E; font-size: 12px; line-height: 13pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{title}}</div>
                               {{/title}}
                           </td>
                           {{#image}}

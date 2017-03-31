@@ -6,8 +6,8 @@
         <table border="0" cellspacing="0" cellspacing="0" width="100%" style="background-color:#ffffff;">
             <tr>
                 {{#AgentPhoto}}
-                <td align="left" valign="top" width="{{imageWidth}}"  style="padding-right:10px;">                  
-                  <img width="{{imageWidth}}"  src="{{{AgentPhoto}}}"  style="display:block" />
+                <td align="left" valign="top" width="{{imageWidth}}" height="{{imageHeight}}"  style="padding-right:10px;">                  
+                  <img width="{{imageWidth}}" height="{{imageHeight}}"  src="{{{AgentPhoto}}}"  style="display:block" />
                 </td>
                 {{/AgentPhoto}}
                 <td align="left" valign="bottom" width="auto" style="padding-left:6px">
@@ -34,8 +34,8 @@
         <table border="0" cellspacing="0" cellspacing="0" width="100%" style="background-color:#ffffff;">
             <tr>
                 {{#AgentPhoto}}
-                <td align="left" valign="top" width="{{imageWidth}}"  style="padding-right:10px;">                  
-                  <img  width="{{imageWidth}}"  src="{{{AgentPhoto}}}" style="display:block" />
+                <td align="left" valign="top" width="{{imageWidth}}" height="{{imageHeight}}"  style="padding-right:10px;">                  
+                  <img  width="{{imageWidth}}"  height="{{imageHeight}}" src="{{{AgentPhoto}}}" style="display:block" />
                 </td>
                 {{/AgentPhoto}}
                 <td align="left" valign="bottom" width="auto" style="padding-left:6px">
@@ -69,8 +69,8 @@
                     <div style="color: #333; font-size: 12px; word-break: break-all; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"><a href="mailto:{{{AgentEmailmailto}}}" style="text-decoration:none;color: #333;">{{{AgentEmail}}}</a></div>
                 </td>
                 {{#AgentPhoto}}
-                <td align="right" valign="top" width="{{imageWidth}}" >
-                  <img width="{{imageWidth}}"  src="{{{AgentPhoto}}}" style="display:block" />
+                <td align="right" valign="top" width="{{imageWidth}}" height="{{imageHeight}}">
+                  <img width="{{imageWidth}}" height="{{imageHeight}}" src="{{{AgentPhoto}}}" style="display:block" />
                 </td>
                 {{/AgentPhoto}}
             </tr>

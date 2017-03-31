@@ -391,7 +391,7 @@ var template = {
       modifier = function(A) {
           return (A == false) ? false : {
               'AgentName': A.AgentName,
-              'AgentTitle': A.AgentTitle.replace('HI License',''),
+              'AgentTitle': A.AgentTitle,
               'AgentDesignation': A.AgentDesignation,
               'AgentEmail': A.AgentEmail,
               'AgentEmailmailto': A.AgentEmail+'?subject=Inquiry on '+me.listingData.Address,

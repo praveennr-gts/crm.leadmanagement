@@ -1,7 +1,7 @@
-﻿<html>
+<html>
   <head>
     <meta charset="utf-8">
-    <title>089
+    <title>090
     </title>
     <link rel="stylesheet" type="text/css" href="../includes/templates/themes/style.css">
   </head>
@@ -10,7 +10,7 @@
       <table align="center" width="650" cellpadding="0" cellspacing="0" style="font-family: {{{font}}};background-color:#FFFFFF">
         <tr>
           <td valign="top" width="650">
-            <table theme="089" class="js-drop-zone" width="100%" cellpadding="0" cellspacing="0" style="font-family: {{{font}}};color:#7B716F;background-color:#FFFFFF">
+            <table theme="090" class="js-drop-zone" width="100%" cellpadding="0" cellspacing="0" style="font-family: {{{font}}};color:#7B716F;background-color:#FFFFFF">
 
               <tr class="js-drop-item" draggable="true">
                 <td align="center" valign="top">
@@ -55,7 +55,7 @@
                               <table align="center" cellpadding="0" cellspacing="0" border="0" width="100%">
                                 <tr class="js-image-section">
                                   <td align="left" valign="top"> 
-                                      <a href="http://waieagrandpenthouse.com/" target="_blank" style="text-decoration:none"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/892.jpg" width="230" /></a>
+                                      <a href="http://waieagrandpenthouse.com/" target="_blank" style="text-decoration:none"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/892.jpg" width="225"  height="460" /></a>
                                   </td>
                                 </tr>
                               </table>
@@ -70,8 +70,8 @@
              </tr>
 
              <tr class="js-drop-item" draggable="true">
-                <td width="600" align="center" valign="top" style="padding-top:15px;width:600px;">
-                  <div class="js-editable-section editable-section" type="image">
+                <td width="600" align="center" valign="top" style="padding-top:15px;">
+                  <div class="js-editable-section editable-section" type="image" style="width:600px;">
                     <table align="center" cellpadding="0" cellspacing="0" border="0" width="600">
                       <tr class="js-image-section">
                         <td align="center" valign="top"> 
@@ -85,7 +85,7 @@
 
               <tr class="js-drop-item" draggable="true">
                 <td align="center" valign="top" style="padding-top:15px;padding-bottom:10px;">
-                  <div class="js-editable-section editable-section" type="image">
+                  <div class="js-editable-section editable-section" type="image" style="width:600px;">
                     <table align="center" cellpadding="0" cellspacing="0" border="0" width="100%">
                       <tr class="js-image-section">
                         <td align="center" valign="top"> 
@@ -99,7 +99,7 @@
 
               <!--agent subsection-->
               <tr>
-                <td valign="top" style="background-color:#333;width:600px;">
+                <td valign="top" style="background-color:#000000;width:600px;">
                   <table align="left" cellpadding="0" cellspacing="0" border="0" width="100%">
                      <tr>
                       <td colspan="2" valign="top" style="padding: 15px 0 10px 0;">
@@ -117,54 +117,13 @@
                     <tr>
                       <td valign="top" width="380">
                         <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                          <tr class="js-drop-item" draggable="true">
+                         <tr class="js-drop-item" draggable="true">
                             <td valign="top" width="330" style="padding-left:30px;padding-top:8px;">
-                              <div class="js-editable-section editable-section" type="agent">
-                              <table cellpadding="0" cellspacing="0" border="0">
-                                <tr>
-                                 <td width="105" valign="top" align="left">
-                                      {{#AgentPhoto}}
-                                      <a href="javascript:void(0);">
-                                          <img alt="logo" border="0" src="{{AgentPhoto}}" width="100" height="110" />
-                                      </a>
-                                      {{/AgentPhoto}}
-                                  </td>
-                                  <td valign="top" style="padding-top:10px;padding-left:10px;">
-                                    <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                                        <tr>
-                                            <td valign="top" width="280" style="text-align:left;"><span style="color:#FFFFFF; font-size: 16px; font-weight:bold; line-height: 23px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{AgentNameFirst}} {{AgentNameLast}}</span>
-                                            </td>
-                                        </tr>
-                                         {{#Agentdesignation}}
-                                        <tr>
-                                            <td valign="top"><span style="font-family: &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 13px; line-height: 20px; color:#FFFFFF;">{{Agentdesignation}}</span>
-                                            </td>
-                                        </tr>
-                                        {{/Agentdesignation}}
-                                        {{#AgentTitle}}
-                                        <tr>
-                                            <td valign="top"><span style="font-family: &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 13px; line-height: 20px; color:#FFFFFF;">{{AgentTitle}}</span>
-                                            </td>
-                                        </tr>
-                                        {{/AgentTitle}}
-                                        <tr>
-                                            <td valign="top" ><span style="font-family: &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 13px; line-height: 20px; color:#FFFFFF; font-weight:bold;">{{#AgentPhoneOffice}} {{AgentPhoneOffice}} {{/AgentPhoneOffice}}</span>
-                                            </td>
-                                        </tr>
-                                        {{#AgentEmail}}
-                                        <tr>
-                                            <td valign="top"><span style="font-family: &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 10px; line-height: 20px; color:#FFFFFF;">
-                                                <a href="mailto:{{AgentEmail}}" style="text-decoration:none; color: #FFFFFF;">{{AgentEmail}}</a></span>
-                                            </td>
-                                        </tr>
-                                        {{/AgentEmail}}
-                                    </table>
-                                  </td>
-                                </tr>
-                              </table>
-                            </div>
-                          </td>
-                         </tr>
+                                <div class="js-editable-section editable-section" type="agent">
+                                    {{{agentDefaultSection}}}
+                                </div>
+                            </td>
+                          </tr>
                        </table>
                      </td>
                       <td valign="middle" align="left">
@@ -190,12 +149,12 @@
                       <table cellpadding="0" cellspacing="0" border="0" width="100%">
                         <tr>
                           <td valign="top" align="center" style="color:#FFFFFF;font-size:9px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
-                            KAHALA OFFICE: 4211 Waialae Ave Suite 100 | Honolulu. HI 96816 | T (808) 735-2411 | F808.739.4411 <br/> ALA MOANA OFFICE: 677 Ala Moana Blvd. Suite 111 | Honolulu, HI 96813 | T (808) 439-8510 | F 808.439-8539 <br/> www.listsothebysrealty.com
+                            KAHALA OFFICE: 4211 Waialae Ave Suite 100 | Honolulu. HI 96816 | T (808) 735-2411 | F808.739.4411 <br/> ALA MOANA OFFICE: 677 Ala Moana Blvd. Suite 111 | Honolulu, HI 96813 | T (808) 439-8510 | F 808.439-8539 <br/>  <span style="color:#FFFFFF;"><a href="http://www.listsothebysrealty.com/eng" style="text-decoration:none;color:#FFFFFF;" target="_blank">www.listsothebysrealty.com</a></span>
                           </td>
                         </tr>
                         <tr>
                           <td valign="top" valign="top" align="center" style="color:#FFFFFF;font-size:9px;padding-top:10px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
-                            EACH OFFICE IS INDEPENDENTLY OWNED AND OPERATED
+                            EACH OFFICE IS INDEPENDENTLY OWNED AND OPERATED.
                           </td>
                         </tr>
                         <tr>
