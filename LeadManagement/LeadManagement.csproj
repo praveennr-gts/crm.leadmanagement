@@ -183,6 +183,7 @@
     <!--Content Include="Includes\css\accordion.css" /-->
     <Content Include="Includes\css\application.css" />
     <Content Include="Includes\css\crm.css" />
+    <Content Include="Includes\css\filemanager.css" />
     <Content Include="Includes\css\fonts.css" />
     <Content Include="Includes\css\ie.css" />
     <Content Include="Includes\css\introjs.css" />
@@ -792,6 +793,8 @@
     <Content Include="Includes\js\templates\components\237.txt" />
     <Content Include="Includes\js\templates\components\238.txt" />
     <Content Include="Includes\js\views\chartmanagerview.js" />
+    <Content Include="Includes\js\views\folderview.js" />
+    <Content Include="Includes\js\views\mediamanagerview.js" />
     <Content Include="Includes\js\views\rsvpdetailview.js" />
     <Content Include="Includes\js\views\rsvpmanagerview.js" />
     <Content Include="Includes\js\templates\000.js" />
@@ -1009,7 +1012,9 @@
     <Content Include="Includes\templates\custom\modals\modal-serviceprovider\288.txt" />
     <Content Include="Includes\templates\custom\modals\modal-showing\483.txt" />
     <Content Include="Includes\templates\expiredlistingmanager.txt" />
+    <Content Include="Includes\templates\folderview.txt" />
     <Content Include="Includes\templates\media.txt" />
+    <Content Include="Includes\templates\mediamanager.txt" />
     <Content Include="Includes\templates\misc\admin_action.txt" />
     <Content Include="Includes\templates\misc\advancedfilters.txt" />
     <Content Include="Includes\templates\misc\bhhscontact.txt" />

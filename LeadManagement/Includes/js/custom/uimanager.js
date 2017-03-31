@@ -100,6 +100,7 @@
             "massemaildetailview": "Mass Email Detail",
             "massemailmanagerview": "Mass Email Manager",
             "mediaview": "Media Manager",
+            "mediamanagerview": "Media Manager",
             "offlinelistingmanagerview": "Listing Manager",
             "pocketlistingdetailview": "Listing Detail",
             "pocketlistingmanagerview": "Listing Manager",

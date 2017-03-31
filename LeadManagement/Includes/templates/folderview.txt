@@ -1,0 +1,121 @@
+﻿
+<div class="filemanager">
+    <div class="search">
+        <input type="search" placeholder="{{searchPlaceholder}}" />
+    </div>
+    <div class="breadcrumbs"></div>
+    <ul class="data box-content js-image-container media-container clearfix"></ul>
+    <!--div class="nothingfound">
+        <div class="nofiles"></div>
+        <span>No files here.</span>
+    </div-->
+</div>
+{{=<% %>=}}
+<script type="text/mustache-template" id="tpl_folders">
+{{#folders}}
+    <li class="folders jsfolders">
+        <a href="{{_path}}" title="{{_path}}" class="folders">
+            <span class="icon folder {{_class}}"></span>
+            <span class="name">{{_name}}</span>
+            <span class="details">{{_length}}</span>
+        </a>
+    </li>
+{{/folders}}
+{{#allowUpload}}
+    <div class="js-dotted media-dragzone">
+        <span class="dotted-text">Drag an drop image here or click to add
+            <i class="icon-spinner icon-spin js-loader" style="display:none;"></i>
+        </span>        
+        <div class="plus">+</div>
+    </div>
+    <input class="js-select-image" name="file" type="file" accept="image/jpeg, image/gif, image/png, image/bmp" style="display:none" />
+{{/allowUpload}}
+</script>
+<script type="text/mustache-template" id="tpl_media">    
+    {{#files}}   
+    <div class="media-container__photo js-photo  jsfiles">
+        <div class="thumb">
+            <div class="centered">
+               <img src="{{Url}}">
+            </div>
+        </div>
+        <div class="media-container__wrap">
+            <div class="photo-info">
+                <div class="name js-name">{{FileName}}</div>
+                <div class="date">{{DateCreated}}</div>
+            </div>
+            <div class="buttons">
+                {{#allowAddAgentImageAssociation}}
+                <a class="circle js-agent" title="Agent" data-idagent="{{IdAgent}}" data-id="{{IdFile}}">
+                    <i class="icon-user"></i>
+                </a>
+                {{/allowAddAgentImageAssociation}}
+                <a href="{{Url}}" class="circle" title="Download" download="">
+                    <i class="icon-download-alt"></i>
+                </a>
+                {{#allowUpload}}
+                <a class="circle js-delete" title="Delete" data-id="{{IdFile}}">
+                    <i class="icon-trash"></i>
+                </a>
+                {{/allowUpload}}
+             </div>
+        </div>
+    </div>
+    {{/files}}   
+</script>
+
+<script type="text/mustache-template" id="tpl_files">
+    {{#files}}
+    <li class="files jsfiles">
+        <a href="javascript:void(0)" title="{{_path}}">
+            <span class="icon file f-{{_fileType}}">.{{_fileType}}</span>
+            <span class="name">{{_name}}</span>
+            <span class="details">{{_fileSize}}</span>
+        </a>
+    </li>
+    {{/files}}
+</script>
+
+<script type="text/mustache-template" id="tpl_templates">
+
+    {{#files}}
+    <div class="col-lg-3 col-md-4 col-sm-6 js-template-thumb jsfiles">
+        <div class="template" data-id="{{IdEmailTemplate}}">
+            <div class="template-screenshot">
+
+                {{#PreviewImageUrl}}<img data-original="{{{PreviewImageUrl}}}" alt="{{Name}}" class="lazy" />{{/PreviewImageUrl}}
+                {{^PreviewImageUrl}}<img src="/includes/images/templatescreen-sample.png" alt="{{Name}}" />{{/PreviewImageUrl}}
+
+                <div class="templateSnipHover">
+                    <div class="templateSnip">
+                        <a href="/TemplateDetail/{{IdEmailTemplate}}?referer={{referer}}">
+                            <div align="center" class="templateSnipTitleBox">
+                                <div align="center" class="templateSnipTitle">{{Name}}</div>
+                            </div>
+                        </a>
+                        <div align="right" width="100%">
+                            <div class="btn btn-edit-template btn-blue" title="Email Settings"><i class="icon-cog"></i></div>
+                            <div class="btn btn-clone-template btn-gold" title="Clone"><i class="icon-clone"></i></div>
+                        </div>
+                    </div>
+                </div>
+
+                {{#studio}}<span title="Created with Template Studio" class="template-studio-icon small" position="bottom right"></span>{{/studio}}
+            </div>
+            <h5 class="template-name">
+                <div class="template-title">
+                    <span title="{{Name}}">{{Name}}</span>
+                </div>
+                <div class="template-date">
+                    <span class="date-modified">Modified on {{#wrapped}}{{DateModified}}{{/wrapped}}</span>
+                    <span class="is-shared">{{#checked}}{{IsShared}}{{/checked}}</span>
+                </div>
+            </h5>
+
+        </div>
+    </div>
+    {{/files}}
+</script>
+<%={{ }}=%>
+
+
