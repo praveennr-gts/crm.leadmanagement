@@ -989,6 +989,7 @@
     <Content Include="Includes\templates\custom\master\529.txt" />
     <Content Include="Includes\templates\custom\master\530.txt" />
     <Content Include="Includes\templates\custom\master\533.txt" />
+    <Content Include="Includes\templates\custom\master\546.txt" />
     <Content Include="Includes\templates\custom\misc\admin_action\514.txt" />
     <Content Include="Includes\templates\custom\misc\advancedfilters\487.txt" />
     <Content Include="Includes\templates\custom\misc\extrainfo\513.txt" />
