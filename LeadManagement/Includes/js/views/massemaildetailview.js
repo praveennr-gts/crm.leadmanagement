@@ -1,4 +1,4 @@
-﻿define(["uimanager", "addonmanager", "api", "backbone"], function (UIManager, AddonManager, api) {
+﻿define(["uimanager", "addonmanager", "api", "backbone", "ckeditor-jquery"], function (UIManager, AddonManager, api) {
     return Backbone.View.extend({
         el: "#mainContentView",
         initialize: function (options) {
@@ -243,8 +243,9 @@
 
                                                 return statusDisplay;
                                             };
-                                        }
-
+                                        },
+                                        editPendingCampaign: (groups.ProcessStatus == 100 && api.getUserType() == "Broker")?true:false
+                                        //
                                     });
 
                                 api.setViewCache("totalEmail", total);
@@ -291,8 +292,38 @@
             "click .action-nav-button": "emailDetail",
             "click #btnToCSV": "downloadCSV",
             "click #btnViewCampaign": "viewCampaign",
+            "click #btnEditPendingCampaign": "editPendingMassEmailCampaign",
             "click .rd-impressions": "showContactImpressions",
-            "click #btnConfirmApproveReject": "showApproveRejectDialog"
+            "click #btnConfirmApproveReject": "showApproveRejectDialog"           
+        },
+        editPendingMassEmailCampaign: function (e) {
+            var id = api.getViewCache("id");
+
+            var callback = function (formData, modalComplete) {
+                console.log(formData);
+                var body = CKEDITOR.instances["textarea-edit"].getData();
+                var subject = formData["Subject"];
+                var iddripemail = formData["IdDripEmail"];
+                var params = $.extend({}, { body: body, IdDripEmail: iddripemail, subject: subject });
+                api.updateQueueDripEmail(params, function (result) {
+                    modalComplete(result);                    
+                });
+            };
+            var modal = UIManager.loadModal('modal-edit-drip', {}, {}, callback, true);
+
+            api.getQueueDripEmailPending({ "idcampaign": id }, function (response) {
+                if (response.Status) {
+                    modal.find("[name='Subject']").val(response.Data.queueDripEmail.Subject);
+                    modal.find("[name='IdDripEmail']").val(response.Data.queueDripEmail.IdDripEmail);
+                    var myEditor = CKEDITOR.replace("textarea-edit", {
+                        customConfig: '../ckeditor/config_full.js'
+                    });
+                    myEditor.setData(response.Data.queueDripEmail.Body);
+                    myEditor.updateElement();
+                    modal.modal("show");
+                }
+            });
+
         },
         showApproveRejectDialog: function () {
             var processStatus = 0;
@@ -433,6 +464,13 @@
                 api.setViewCache("activeEmail", name);
             }
         }
+
+        /*
+         if (status >= 100 && api.getUserType()=="Broker") {
+                        
+                        actionhtml += " <button class='tip btn btn-massemail-edit btn-warning' title='Edit' data-id='" + aData.Id + "'><i class='icon-pencil'></i></button>";
+                    }
+        */
 
     });
 });

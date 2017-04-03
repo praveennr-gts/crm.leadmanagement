@@ -39,7 +39,7 @@
             "pagingType": "full_numbers",
                 "dom": "<\"table-header\">t<\"table-footer\"ip>"
             };
-            var width = api.getUserType()=="Broker"? "150px": "120px";
+            //var width = api.getUserType()=="Broker"? "150px": "120px";
             var listTableConfig = $.extend(tableDefaults, {
                 "ajax": function (data, callback) {
                     api.getCampaigns({ campaigntype: CampaignTypeEnum.MASSEMAIL }, function (response) {
@@ -55,7 +55,7 @@
                     { "data": "Name" },
                     { "data": "DateCreated" },
                     { "data": "EmailSent", "width": "100px" },
-                    { "data": "Id", "width": width },
+                    { "data": "Id", "width": "120px" },
                     { "data": "Active" }
 
                 ],
@@ -120,11 +120,7 @@
                     if (aData.PublicAccessToken != "") {
                         actionhtml += " <button class='tip btn btn-green share' title='Share' data-id='" + aData.PublicAccessToken + "'><i class='icon-share-alt'></i></button>";
                     }
-                    
-                    if (status >= 100 && api.getUserType()=="Broker") {
-                        
-                        actionhtml += " <button class='tip btn btn-massemail-edit btn-warning' title='Edit' data-id='" + aData.Id + "'><i class='icon-pencil'></i></button>";
-                    }
+                                      
 
                     $('td:eq(3)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
@@ -228,8 +224,7 @@
         },
 
         events: {
-            "click .btn-massemail-detail": "navigateToDetail",
-            "click .btn-massemail-edit":"editPendingMassEmailCampaign",
+            "click .btn-massemail-detail": "navigateToDetail",           
             "click .archive": "archiveMassEmailCampaign",
             "click .share": "shareCampaign"
         },
@@ -241,39 +236,7 @@
             });
 
         },
-        editPendingMassEmailCampaign:function(e){
-            var id = $(e.currentTarget).closest("button").data("id");
-
-            var callback = function (formData, modalComplete) {
-                console.log(formData);
-                var body = CKEDITOR.instances["textarea-edit"].getData();
-                var subject = formData["Subject"];
-                var iddripemail = formData["IdDripEmail"];
-                var params = $.extend({}, { body: body, IdDripEmail: iddripemail, subject:subject });
-                api.updateQueueDripEmail(params, function (result) {
-                    modalComplete(result);
-                    if (result.Status) {
-                        var oTable = $("#myMassEmail table").DataTable();
-                        oTable.ajax.reload();
-                    }
-                });
-            };
-            var modal = UIManager.loadModal('modal-edit-drip', { }, {}, callback, true);
-
-            api.getQueueDripEmailPending({ "idcampaign": id }, function (response) {
-                if (response.Status) {
-                    modal.find("[name='Subject']").val(response.Data.queueDripEmail.Subject);
-                    modal.find("[name='IdDripEmail']").val(response.Data.queueDripEmail.IdDripEmail);
-                    var myEditor = CKEDITOR.replace("textarea-edit", {
-                        customConfig: '../ckeditor/config_full.js'
-                    });
-                    myEditor.setData(response.Data.queueDripEmail.Body);                    
-                    myEditor.updateElement();
-                    modal.modal("show");
-                }
-            });   
-            
-        },
+        
         navigateToDetail: function (e) {
             var id = $(e.currentTarget).closest("button").data("id");
             UIManager.navigateTo("MassEmailDetail", { id: id });

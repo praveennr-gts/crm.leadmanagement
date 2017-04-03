@@ -114,7 +114,10 @@
                             -->
                         <div style="text-align:right;">
                             
-                            <button class="btn btn-blue" id="btnViewCampaign" data-token="{{token}}">View Campaign</button>   
+                            <button class="btn btn-blue" id="btnViewCampaign" data-token="{{token}}">View Campaign</button>
+                            {{#editPendingCampaign}} 
+                            <button class="btn btn-blue" id="btnEditPendingCampaign">Edit Campaign</button>
+                            {{/editPendingCampaign}}    
                         </div>  
                     </div>
                 </div>
