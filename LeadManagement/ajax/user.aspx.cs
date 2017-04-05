@@ -272,11 +272,6 @@ namespace LeadManagement.Includes.ajax
 
                         List<string> tags = curLoginUser.GetFileTag(ActionParameters.GetInt("IdFileType"));
                         tags.RemoveAll(String.IsNullOrEmpty);
-
-                        if(tag!=null)
-                        {
-                            result = result.Where(R => R.Tag.ToLower() == tag.ToLower()).ToList();
-                        }
                         
                         actionResult = new ProcessActionResult { Status = true, Data = new { files = result, tags = tags, root = curLoginUser.Website.WebsiteDisplayName + " Documents" } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
