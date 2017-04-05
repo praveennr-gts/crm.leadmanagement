@@ -275,7 +275,7 @@ namespace LeadManagement.Includes.ajax
 
                         if(tag!=null)
                         {
-                            result = result.Where(R => R.Tag == tag).ToList();
+                            result = result.Where(R => R.Tag.ToLower() == tag.ToLower()).ToList();
                         }
                         
                         actionResult = new ProcessActionResult { Status = true, Data = new { files = result, tags = tags, root = curLoginUser.Website.WebsiteDisplayName + " Documents" } };
