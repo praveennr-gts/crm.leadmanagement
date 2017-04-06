@@ -208,6 +208,10 @@
                                                 var csscls = [];
 
                                                 switch (status) {
+                                                    case -1:
+                                                        displayStatus.push("Rejected");
+                                                        csscls.push("red");
+                                                        break;
                                                     case 0:
                                                         displayStatus.push("Queued");
                                                         csscls.push("default");
