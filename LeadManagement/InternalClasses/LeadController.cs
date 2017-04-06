@@ -420,7 +420,7 @@ namespace Gabriels.CRM.LeadManagement
 
            return result;
        }
-       public static List<KeyValuePair<string, int>> GetLeadType(int IdAccountGroup, int IdAccount)
+       public static List<KeyValuePair<string, int>> GetLeadType(int IdAccountGroup, int IdAccount, string WebsiteName = null)
        {
 
            List<KeyValuePair<string, int>> result = new List<KeyValuePair<string, int>>();
@@ -435,7 +435,17 @@ namespace Gabriels.CRM.LeadManagement
                DataSet leadtype = DbHelperSQL.RunProcedure("usp_Configuration_LeadType", parameters, "type");
                if (leadtype != null)
                {
-                   result.AddRange(from DataRow record in leadtype.Tables[0].Rows select (new KeyValuePair<string, int>(Convert.ToString(record["Name"]), Convert.ToInt32(record["IdLeadType"]))));
+                    bool useWebsiteNameForWebLeadType = false;
+                  if(!String.IsNullOrEmpty(WebsiteName) && IdAccountGroup != 10 && IdAccountGroup != 170)
+                  {
+                        useWebsiteNameForWebLeadType = true;
+                  }
+                  foreach(DataRow record in leadtype.Tables[0].Rows)
+                  {
+                        string leadtypename = useWebsiteNameForWebLeadType && Convert.ToInt32(record["IdLeadType"]) == 10 ? WebsiteName : Convert.ToString(record["Name"]);
+                        result.Add(new KeyValuePair<string, int>(leadtypename, Convert.ToInt32(record["IdLeadType"])));
+                  }
+                  
                }
 
            }

@@ -70,16 +70,18 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Constructor
-        public Configuration(string Configuration = null, int IdWebsite = -1, int IdAccountGroup = -1, int IdAccount = -1)
+        public Configuration(string Configuration = null, Website Website = null, int IdAccountGroup = -1, int IdAccount = -1)
         {
 
             Dictionary<string, object> c = String.IsNullOrEmpty(Configuration) ?
                     new Dictionary<string, object>()
                     : (Dictionary<string, object>)LeadManagementHelper.Deserialize(Configuration, typeof(Dictionary<string, object>)); ;
-           
-            if(IdAccount > -1 && IdAccountGroup > -1)
+
+            int IdWebsite = (Website == null) ? -1 : Website.IdWebsite;
+            string WebsiteName = (Website == null) ? "" : Website.WebsiteUrl.Replace("www.","");
+            if (IdAccount > -1 && IdAccountGroup > -1)
             {
-                c.Add("leadType", LeadController.GetLeadType(IdAccountGroup, IdAccount));
+                c.Add("leadType", LeadController.GetLeadType(IdAccountGroup, IdAccount, WebsiteName));
                 c.Add("leadFlag", LeadController.GetLeadFlag(IdAccountGroup, IdAccount));
                 c.Add("leadStatus", LeadController.GetLeadStatus(IdAccountGroup, IdAccount));
             }
