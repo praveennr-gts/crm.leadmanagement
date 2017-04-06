@@ -20,7 +20,7 @@ namespace Gabriels.CRM.LeadManagement
         public string DateCreated { get; set; }
         public string Tag { get; set; }
         public string IdAgent { get; set; }
-
+        public bool AllowDelete { get; set; }
         #endregion
         #region Constructor
         public UploadedFile(DataRow Record)

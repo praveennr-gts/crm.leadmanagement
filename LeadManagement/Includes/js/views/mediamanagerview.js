@@ -21,8 +21,8 @@
 
 
                 //this.renderFileBrowser();
-                //this.renderMediaBrowser();
-                this.renderTemplateBrowser(); // disaster with styles
+                this.renderMediaBrowser();
+                //this.renderTemplateBrowser(); // disaster with styles
             }
 
             UIManager.formatView(this);

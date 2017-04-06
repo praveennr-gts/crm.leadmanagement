@@ -269,6 +269,10 @@ namespace LeadManagement.Includes.ajax
                         //"" - "default" no-tag tag for "unmarked" file
                         string tag = (ActionParameters.GetString("Tag") == null || ActionParameters.GetString("Tag") == "all") ? null : ActionParameters.GetString("Tag");
                         List<UploadedFile> result = curLoginUser.GetFiles(ActionParameters.GetInt("IdFileType"), tag);
+                        foreach(UploadedFile file in result)
+                        {
+                            file.AllowDelete = curLoginUser.UserType == UserType.Broker || file.IdAgent == curLoginUser.IdUser;
+                        }
 
                         List<string> tags = curLoginUser.GetFileTag(ActionParameters.GetInt("IdFileType"));
                         tags.RemoveAll(String.IsNullOrEmpty);

@@ -1926,7 +1926,6 @@ define(['config'], function (config) {
         var url = data.url;
         var icon = data.icon;
         var iconclass = data.iconclass;
-        //https://amwtv8f76f.execute-api.us-east-1.amazonaws.com/Production/rssfeed?url=
         $.ajax({
             type: "GET",
             //"https://fileservice.crm.gabriels.net/rssfeed?url=" + encodeURIComponent(url),

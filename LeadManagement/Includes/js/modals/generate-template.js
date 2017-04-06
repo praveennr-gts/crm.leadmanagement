@@ -1776,6 +1776,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
     };
 
     generateTemplate.createEle = function (ele, preload) {
+        
         var imgEle = Mustache.render($(".js-image-template").html(), { 'preloader': preload, 'element': ele });
         return imgEle;
     };

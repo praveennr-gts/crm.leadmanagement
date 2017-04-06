@@ -887,9 +887,11 @@
             </div>
             <div class="image-container__wrap">
                 <a class="bait js-select-photo" data-id="{{IdFile}}"></a>
-                <a class="js-delete-photo delete-photo" title="Delete" data-id="{{IdFile}}">
-                    <i class="icon-trash"></i>
-                </a>
+                {{#AllowDelete}}
+                    <a class="js-delete-photo delete-photo" title="Delete" data-id="{{IdFile}}">
+                        <i class="icon-trash"></i>
+                    </a>
+                {{/AllowDelete}}
                 <div class="photo-name">
                     <div class="name js-name">{{FileName}}</div>
                 </div>
