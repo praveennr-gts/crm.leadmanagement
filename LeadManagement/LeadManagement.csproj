@@ -314,6 +314,7 @@
     <Content Include="Includes\index.html" />
     <Content Include="Includes\js\custom\addonmanager.js" />
     <Content Include="Includes\js\custom\addons\242.js" />
+    <Content Include="Includes\js\custom\addons\258.js" />
     <Content Include="Includes\js\custom\addons\274.js" />
     <Content Include="Includes\js\custom\addons\288.js" />
     <Content Include="Includes\js\custom\addons\328.js" />
@@ -964,6 +965,7 @@
     <Content Include="Includes\templates\contactdetail.txt" />
     <Content Include="Includes\templates\campaignmanager.txt" />
     <Content Include="Includes\templates\credits.txt" />
+    <Content Include="Includes\templates\custom\dashboard\258.txt" />
     <Content Include="Includes\templates\custom\dashboard\288.txt" />
     <Content Include="Includes\templates\custom\dashboard\434.txt" />
     <Content Include="Includes\templates\custom\dashboard\452.txt" />
