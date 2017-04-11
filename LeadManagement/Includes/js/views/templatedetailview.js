@@ -53,7 +53,6 @@
                     var result = response.Data.template;
                     if (!config.enableGTS) {
                         result.DefaultFromName = result.DefaultFromName.replace(" <crm@gabriels.net>", "");
-
                     }
                     api.setViewCache("IdEmailTemplateType", result.IdEmailTemplateType);
                     if (UIManager.getAction("sendemail")) {
@@ -62,7 +61,7 @@
                     var templateStudio = result.UseTemplateStudio == 'Y' ? true : false;
                     console.log(templateStudio);
                     if (UIManager.getAction("editsource")) {
-                        templateStudio = false;                        
+                        templateStudio = false;
                     }
                     console.log(templateStudio);
                     options = $.extend(options, { "update": (result.AllowUpdate != "N"), "studio": templateStudio });
@@ -95,6 +94,10 @@
                     };
                     api.setViewCache("defaultFrom", result.DefaultFrom);
                     return this;
+                }
+                else {
+                   
+                    this.$el.html("<div class='alert alert-error'></strong><button type=''button' class='close' data-dismiss='alert'>×</button>Something went wrong on this page. Please check if you have proper access permission.</div>");                    
                 }
             }, this);
             api.getTemplate({ IdEmailTemplate: options.id }, loadTemplateDetail);

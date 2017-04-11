@@ -44,14 +44,15 @@ namespace LeadManagement.Includes.ajax
                         if(template==null)
                         {
                             //should we add here 
-                            HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized Template");
+                            //HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized Template");
+                            actionResult = new ProcessActionResult { Status = false, Data = null, Message = "Unauthorized" };
                         }
                         else
                         {
                             actionResult = new ProcessActionResult {Status = true, Data = new {template = template}};
-                            returnValue = LeadManagementHelper.Serialize(actionResult);
+                           
                         }
-                        
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
 
