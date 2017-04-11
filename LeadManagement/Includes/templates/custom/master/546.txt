@@ -147,7 +147,7 @@
                 </li>
                 <li>
                     <a data-ref="listingmanager">
-                        Active Listings
+                        MLS Listings
                     </a>
                 </li>
                 <li>
