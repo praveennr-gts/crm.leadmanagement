@@ -741,7 +741,12 @@ namespace Gabriels.CRM.LeadManagement
                 {
                     IdAgent = Parameters.GetString("agent");
                 }
-                IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetFilteredListings(Website.IdWebsite , refinements, Parameters.GetString("keyword"), priceMin, priceMax, sqFeetMin, sqFeetMax, out totalRecords,  beds, baths,  new List<string>
+                string customNeighborhood = null;
+                if (!String.IsNullOrEmpty(Parameters.GetString("neighborhood")))
+                {
+                    customNeighborhood = Parameters.GetString("neighborhood");
+                }
+                IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetFilteredListings(Website.IdWebsite , refinements, Parameters.GetString("keyword"), customNeighborhood, priceMin, priceMax, sqFeetMin, sqFeetMax, out totalRecords,  beds, baths,  new List<string>
                                                                                                                                                                                                                                                        {
                                                                      "PropertyThumbnail",
                                                                      "Photos",

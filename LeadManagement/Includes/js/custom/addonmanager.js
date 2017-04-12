@@ -1,6 +1,8 @@
 define(["config", "api", "uimanager"], function (config, api, UIManager) {
     var AddonManager = {};
 
+    var shared = { 398: 288, 561: 288 };
+
     var defaultAddon = {
         documentmanagerview: {
             getManagerFolder: function () {
@@ -356,9 +358,9 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
         } else {
             var viewName = view.substr(0, view.indexOf("view"));
             var idWebsite = options.UserDetail.IdWebsite;
-
-            if (idWebsite) {
-                require(["custom/addons/" + idWebsite], function (custom) {
+            var id = shared[idWebsite] || idWebsite;
+            if (id) {
+                require(["custom/addons/" + id], function (custom) {
                     $.extend(addon, custom[view]);
                     callback(addon);
                 }, function (err) {

@@ -1352,7 +1352,7 @@
         var options = $.extend({}, defaults, params);
        
         var customTKey = options.path == "" ? options.template : "/" + options.path + options.template;
-        var t = config.templates[customTKey] || (options.path + options.template);
+        var t = config.templates[customTKey]  || (options.path + options.template);
         var template = mustache_templates[t];
         
         if (!template) {

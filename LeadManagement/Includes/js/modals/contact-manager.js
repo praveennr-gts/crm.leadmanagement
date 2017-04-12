@@ -56,6 +56,7 @@
                 });
                 flag = temp.join();
             }
+            var defaultLeadType = getValueByKey(api.getLeadType(), "Others") ||api.getLeadType()[0].Value;
             api.getAgents(function (result) {
                 api.getReferralAgents({}, function (response) {
                     modalOptions = $.extend({}, modalOptions, {
@@ -64,7 +65,7 @@
                         "showReferralAgents": { referralAgents: response },
                         "LastActive": getTodayDate(),
                         "LeadStatus": vendor ? 2000 : api.getLeadStatus()[0].Value,
-                        "LeadType": api.getLeadType()[0].Value,
+                        "LeadType": defaultLeadType,
                         "Flag": flag,
                         "idagent": "",
                         "showLeadFlag": adminMode ? { "leadflag": api.getLeadFlag(), "adminMode": true} : null
@@ -526,6 +527,10 @@
         //custom logic for mauritius idwebsite=487 countries 
         //$("#countries").val("MUS");
         //$.uniform.update();
+
+        modal.find("[name='LeadType']").val()
+        $.uniform.update();
+
         try {
             $.each(extraInfo, function (ind, ele) {
                 ele.ptSelected = function () {

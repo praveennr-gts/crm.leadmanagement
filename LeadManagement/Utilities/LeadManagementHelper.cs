@@ -12,7 +12,7 @@ using Gabriels.CRM.LeadCore.Utilities;
 using System.Data;
 using System.Data.SqlClient;
 using System.Web.Script.Serialization;
-
+using System.Collections;
 namespace Gabriels.CRM.LeadManagement
 {
     public class Website
@@ -43,8 +43,15 @@ namespace Gabriels.CRM.LeadManagement
         public static bool IsDebugEnabled { get; set; }
         public static GoogleSyncConfiguration GoogleSyncConfiguration { get; set; }
         public static Dictionary<int, Dictionary<string, string>> CustomTemplateCollection { get; set; }
+        public static Hashtable sharedCustomTemplates = new Hashtable ();
 
-        private static readonly object locker = new object();
+        //we can use DB to retrieve shared sites...
+        static LeadManagementHelper() {
+            sharedCustomTemplates.Add(288, new List<int> { 398, 561 } );            
+        }
+
+        private static readonly object locker = new object();     
+
         public static string GetRefreshVersion(System.Web.Caching.Cache appCache)
         {
             string version = appCache["Version"] as string;
@@ -74,6 +81,7 @@ namespace Gabriels.CRM.LeadManagement
         #region GetCustomTemplates
         
         public static Dictionary<int, Dictionary<string, string>> GetCustomTemplates(string TemplatesPath){
+           
             Dictionary<int, Dictionary<string, string>> tempCollection =
                 new Dictionary<int, Dictionary<string, string>>();
            
@@ -114,6 +122,21 @@ namespace Gabriels.CRM.LeadManagement
                                         tempCollection.Add(idWebsite, new Dictionary<string, string>());
                                     }
                                     tempCollection[idWebsite].Add(templatekey, template);
+
+
+                                    if (sharedCustomTemplates.Contains(idWebsite))
+                                    {
+                                        foreach(int sharedIdWebsite in (List<int>)sharedCustomTemplates[idWebsite])
+                                        {
+                                            if (!tempCollection.ContainsKey(sharedIdWebsite))
+                                            {
+                                                tempCollection.Add(sharedIdWebsite, new Dictionary<string, string>());
+                                            }
+                                            tempCollection[sharedIdWebsite].Add(templatekey, template);
+                                        }                                       
+                                       
+                                    }
+                                    
                                 }
                             }
                     }

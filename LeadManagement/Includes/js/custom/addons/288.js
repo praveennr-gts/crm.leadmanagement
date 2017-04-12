@@ -220,19 +220,19 @@
                 if (response.Status) { //Broker will have the same as my offline listings, agent will have dboffline and agent's offline listings (with filters)
                     if (api.getUserType() == "Broker") {
                         response.Data.listings = response.Data.listings.filter(function (listing) {
-                            return listing.IdMLS.toLowerCase() == "db private" || listing.IdMLS.toLowerCase() == "pre-market";
+                            return listing.IdMLS.toLowerCase() == "db private" || listing.IdMLS.toLowerCase() == "pre-market" || listing.IdMLS.toLowerCase() == "gg private";
                         });
                         callback(response);
                     } else { //for agent
                         //console.log(response.Data.listings);
                         response.Data.listings = response.Data.listings.filter(function (listing) {
-                            return listing.IdMLS.toLowerCase() == "db private";
+                            return listing.IdMLS.toLowerCase() == "db private" || listing.IdMLS.toLowerCase() == "gg private";
                         });
                         //console.log(response.Data.listings);
                         api.getMyListings($.extend({}, { type: ListingTypeEnum.OFFLINE }, filters), function (resp) {
                             if (resp.Status) {
                                 var agentOfflineListings = resp.Data.listings.filter(function (listing) {
-                                    return listing.IdMLS.toLowerCase() == "db private" || listing.IdMLS.toLowerCase() == "pre-market" ;
+                                    return listing.IdMLS.toLowerCase() == "db private" || listing.IdMLS.toLowerCase() == "pre-market" || listing.IdMLS.toLowerCase() == "gg private";
                                 });
                                 //console.log(agentOfflineListings.length);
                                 ///WARNING - assumption that we dont have more than 500 records in offline pipeline
@@ -324,7 +324,8 @@
             "lotacreage": "",
             "customfilters": "",
             "areas": "114869:200006006041|Marin County:200006006041",
-            "agent": ""
+            "agent": "",
+            "neighborhood":""
         });
     };
     return {

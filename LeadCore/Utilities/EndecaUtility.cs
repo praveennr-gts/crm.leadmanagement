@@ -297,6 +297,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
                             agents.Add(new KeyValuePair<string, string>(agentName, agentId + "|" + agentName));
                         }
                     }
+                    //get custom neighborhoods
+
 
                 }
                 catch (Exception ex)
@@ -305,12 +307,56 @@ namespace Gabriels.CRM.LeadCore.Utilities
                         new CRMException(String.Format("EndecaUtility: CRM GetDBAgents for WebsiteFilters   {0} Error ", IdAccount), ex));
 
                 }
+
+                //get custom neighborhoods
+                List<KeyValuePair<string, string>> customNeihgborhood = new List<KeyValuePair<string, string>>();
+                /*parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdWebsite", IdWebsite)
+                                            };
+                try
+                {
+                    DataSet customneighlist = DbHelperSQL.RunProcedure("usp_CRM_GetCustomNeighborhoods", parameters, "customeneighborhoods");
+                    if (customneighlist != null)
+                    {
+                        foreach (DataRow record in customneighlist.Tables[0].Rows)
+                        {
+                            string nName = Convert.ToString(record["Name"]);
+                            string nValue = String.Format("{0}:{1}|{0}", Convert.ToString(record["Name"]), Convert.ToString(record["RegionId"]));
+                            customNeihgborhood.Add(new KeyValuePair<string, string>(nName, nValue));
+                        }
+                    }
+
+                }
+                catch (Exception ex)
+                {
+                    ExceptionLogger.LogException(
+                        new CRMException(String.Format("EndecaUtility: CRM usp_CRM_GetCustomNeighborhoods for WebsiteFilters   {0} Error ", IdWebsite), ex));
+
+                }*/
+
+                customNeihgborhood.Add(new KeyValuePair<string, string>("Debordieu Colony", "Debordieu Colony:2000470000125.001|Debordieu Colony"));
+                customNeihgborhood.Add(new KeyValuePair<string, string>("Heritage Plantation", "Heritage Plantation:2000470000262.001|Heritage Plantation"));
+                customNeihgborhood.Add(new KeyValuePair<string, string>("Historic District Of Georgetown", "Historic District Of Georgetown:2000470000125.002|Historic District Of Georgetown"));
+                customNeihgborhood.Add(new KeyValuePair<string, string>("Litchfield Beaches", "Litchfield Beaches:2000470000262.006|Litchfield Beaches"));
+                customNeihgborhood.Add(new KeyValuePair<string, string>("Litchfield Plantation", "Litchfield Plantation:2000470000262.005|Litchfield Plantation"));
+                customNeihgborhood.Add(new KeyValuePair<string, string>("Pawleys Plantation", "Pawleys Plantation:2000470000262.010|Pawleys Plantation"));
+                customNeihgborhood.Add(new KeyValuePair<string, string>("Pawleys Retreat", "Pawleys Retreat:2000470000262.004|Pawleys Retreat"));
+                customNeihgborhood.Add(new KeyValuePair<string, string>("Prince George", "Prince George:2000470000262.009|Prince George"));
+                customNeihgborhood.Add(new KeyValuePair<string, string>("Ricefields Plantation", "Ricefields Plantation:2000470000262.002|Ricefields Plantation"));
+                customNeihgborhood.Add(new KeyValuePair<string, string>("Wachesaw East", "Wachesaw East:2000470000235.002|Wachesaw East"));
+                customNeihgborhood.Add(new KeyValuePair<string, string>("Wachesaw Plantation", "Wachesaw Plantation:2000470000235.001|Wachesaw Plantation"));
+                customNeihgborhood.Add(new KeyValuePair<string, string>("Waverly", "Waverly:2000470000262.003|Waverly"));
+                customNeihgborhood.Add(new KeyValuePair<string, string>("Willbrook Plantation", "Willbrook Plantation:2000470000262.008|Willbrook Plantation"));
+
+                
+
                 Dictionary<string, List<KeyValuePair<string, string>>> filters = GetSearchFilters(IdWebsite, IdAccount, IdAccountGroup, refinements);
                 if(filters!=null)
                 {
                     filters.Add("agents", agents);
-                    RefinementsLookup.Add(IdWebsite, filters);
-                    
+                    filters.Add("neighborhood", customNeihgborhood);
+                    RefinementsLookup.Add(IdWebsite, filters);                    
                 }
                 
             }
@@ -676,6 +722,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
         public static IEnumerable<Dictionary<string, string>> GetFilteredListings(int IdWebsite, 
             IEnumerable<long> Refinements, 
             string Keyword, 
+            string CustomNeighborhood,
             double PriceMin, 
             double PriceMax, 
             double SqFeetMin,
@@ -795,6 +842,13 @@ namespace Gabriels.CRM.LeadCore.Utilities
                 
                 erecSearchList.Add(i, new ERecSearch(SearchInterface, Keyword));
                 i++;
+                
+            }
+            if (!String.IsNullOrEmpty(CustomNeighborhood))
+            {
+                
+                erecSearchList.Add(i, new ERecSearch("AddrNeighborhoodPrimary", CustomNeighborhood));
+                i++;                
                 
             }
 

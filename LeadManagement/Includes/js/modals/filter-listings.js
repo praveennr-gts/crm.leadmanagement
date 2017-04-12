@@ -183,7 +183,8 @@
                 "lotacreage": "",
                 "customfilters": "",
                 "areas": "",
-                "agent": ""
+                "agent": "",
+                "neighborhood":""
             };
 
             wizardDefaults = $.extend({}, defaultFilterSettings, defaults);
@@ -455,7 +456,8 @@
                 "lotacreage": "",
                 "customfilters": "",
                 "areas": "",
-                "agent": ""
+                "agent": "",
+                "neighborhood":""
             }, formData);
 
             var locations = [];
@@ -497,6 +499,7 @@
             if (formData["keyword"] == "") {
                 formData["si"] = "";
             }
+
 
             var sel = $.extend({}, wizardDefaults,  formData);
             console.log($.extend({}, { 'source': 'filter module - getSelectedFilters' }, sel));

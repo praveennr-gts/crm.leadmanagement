@@ -148,7 +148,8 @@
             "dateavailablefrom": "",
             "dateavailableto": "",
             "owner": "",
-            "rentalterms": ""
+            "rentalterms": "",
+            "neigborhood":""
         });
     };
     /*

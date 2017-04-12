@@ -78,7 +78,9 @@ namespace Gabriels.CRM.LeadManagement
                     : (Dictionary<string, object>)LeadManagementHelper.Deserialize(Configuration, typeof(Dictionary<string, object>)); ;
 
             int IdWebsite = (Website == null) ? -1 : Website.IdWebsite;
-            string WebsiteName = (Website == null) ? "" : Website.WebsiteUrl.Replace("www.","");
+
+            string WebsiteName = (Website == null) ? "" : Website.WebsiteUrl.Replace("www.","").Split('?')[0];
+            
             if (IdAccount > -1 && IdAccountGroup > -1)
             {
                 c.Add("leadType", LeadController.GetLeadType(IdAccountGroup, IdAccount, WebsiteName));
