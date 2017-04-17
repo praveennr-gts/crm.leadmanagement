@@ -57,7 +57,7 @@
                         <table width="400" cellspacing="0" cellpadding="0" border="0" align="center">
                           <tr>
                             <td valign="top" align="center" style="color:#555555; font-family:arial,helvetica,sans-serif; font-size:14px; line-height:22px;padding-bottom:10px;">
-                              Ebis et vellut et faccus, comnimpor sandam consequi im quibus ame cullab in Ant officim re necestrum ipsus acero volorem quatibus magnatias etur rem quae venit et faccum, il ium que simetus, que cuscite mperro illit aliquia id ea cullam quam remolor epratiis quam latas
+                              [Input Text Here]
                             </td>
                           </tr>
                         </table>

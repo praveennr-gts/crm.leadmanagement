@@ -18,7 +18,8 @@
   <link rel="shortcut icon" href="{{favicon}}" type="image/x-icon" />
   <link rel="stylesheet" href="/includes/css/jquery.sapling.css">
   <link rel="stylesheet" href="/includes/css/zabuto_calendar.min.css">
-  <link rel="stylesheet" href="/includes/css/filemanager.css">
+  <link rel="stylesheet" href="/includes/css/filemanager.css"> 
+  <link rel="stylesheet" href="/includes/css/introjs.css"> 
   <script src="https://www.facebook.com/assets.php/en_US/sdk.js" async></script>
 </head>
 

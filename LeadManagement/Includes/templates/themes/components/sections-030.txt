@@ -1,6 +1,6 @@
 {{=<% %>=}}
 <script type="text/mustache-template" id="agent-default-section" class="js-template-section" override="true" priority="2">
-  <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center" style="background-color: rgb(223, 223, 223);">
+  <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center" style="background-color: rgb(255, 255, 255);">
       <tr>
           <td style="padding: 10px 0;">
               <table width="100%" cellspacing="0" cellpadding="0" border="0">

@@ -1,4 +1,4 @@
-define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIManager, api, config, AddonManager) {
+define(["uimanager", "api", "config", "addonmanager","intro", "backbone" ], function (UIManager, api, config, AddonManager, introJs) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -29,7 +29,6 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
         },
 
         renderBrowser: function (options) {
-          
             var view = this;
             var adminMode = (api.getUserType() == "Broker");
             var getUpcomingEvents = $.proxy(this.getUpcomingEvents, this);
@@ -59,9 +58,17 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
                 api.getViewCache("addon").init(loadTab);
                 getNewListings();
                 getRsvpEvents();
-                UIManager.formatView(view);
-               
+                UIManager.formatView(view);               
 
+                $el.find(".title").first().append('<span style="font-size: 16px;vertical-align: middle;margin-top: 12px; cursor: pointer;"  class="introTrigger-btn icon icon-info-sign"></span>');
+               
+                if(api.loadData("introJS") !=null){
+                    if(parseInt(api.loadData("introJS").split("^")[1]) == 1) {
+                        introJs().start(); 
+                        console.log("Check value: "+ api.loadData("introJS").split("^")[0] + "^2");
+                        api.saveData("introJS" , api.loadData("introJS").split("^")[0] + "^2");
+                    }
+                }
                 $("body").on('click', '[data-toggle=crm-buttons]', function (e) {
                     var $btn = $(e.target);
                     var $btngroup = $(e.currentTarget);
@@ -157,8 +164,16 @@ define(["uimanager", "api", "config", "addonmanager", "backbone"], function (UIM
             "click .events": "loadEvents",
             "click #btnCompleted": "completeEvent",
             "click .btn-rsvp": "acknowledgeRsvpEvent",
+            "click .hotspot-btn": "introHotspot",
+            "click .introTrigger-btn": "introTrigger",            
             "click #btn_test": "testZillowConnect"//"testCustomSqlType"
+        },
+        introHotspot: function () {
 
+                introJs().addHints();introJs().pulseCheck();
+
+        },introTrigger: function () {
+                introJs().start();
         },
         getRssFeed: function () {
             var feedData = [];

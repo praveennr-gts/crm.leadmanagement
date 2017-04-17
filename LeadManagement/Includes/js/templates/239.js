@@ -230,7 +230,7 @@ var template = {
         me.renderSection(section, "#imagelayout1", options, "image");
         break;
       case "1":
-        var size = [350, 598, 180, 297];
+        var size = [400, 598, 180, 297];
         var images = me.renderImage(size);
         var options = {
           IMAGE: {
@@ -342,13 +342,14 @@ var template = {
   changeData: function(me, schemeNumber, layout, section, conditions) {
     p = me.currentTemplateParams,
 
-      A1 = conditions[0] ? p.DefaultAgent : (p.Agent1 != false) ? p.Agent1 : p.DefaultAgent;
+    A1 = conditions[0] ? p.DefaultAgent : (p.Agent1 != false) ? p.Agent1 : p.DefaultAgent;
     A2 = conditions[1] ? p.Agent2 : conditions[4] ? p.Agent2 : false;
     A3 = conditions[4] ? p.Agent3 : false;
     img = conditions[2] ? true : false;
-    name = conditions[3] ? "#agentlayout1" : conditions[4] ? "#agentlayout1" : "#agentlayout1"; //layout1 for single agent (image on the left and text on the right); layout2 - two agents (image on top and text below)
-
+    name = conditions[3] ? "#agentlayout1" : conditions[4] ? "#agentlayout3" : "#agentlayout2"; //layout1 for single agent (image on the left and text on the right); layout2 - two agents (image on top and text below)
+    console.log(conditions);
     options = me.template.agentOptions(me, A1, A2, A3, img); //generated JSON for the mustache template
+    console.log(options);
     me.renderSection(section, name, options, "agent"); //generate the HTML
     me.agentScheme[schemeNumber] = parseInt(layout); //update scheme
     me.template.updateAgentMenu(me); //update UI

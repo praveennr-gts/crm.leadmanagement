@@ -15,8 +15,8 @@
                      <td valign="top" style="padding:50px;">
                         <table border="0" cellpadding="0" cellspacing="0" width="100%">
                           <tr>
-                            <td valign="top" width="50%" height="100%" style="border-right:2px dotted #000000; padding-right:15px;">
-                              <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                            <td valign="top" width="49%" height="100%" style="padding-right:0px;">
+			    <table border="0" cellpadding="0" cellspacing="0" width="100%">
                                 {{{content3}}}
                                 <tr>
                                   <td style="font-family:BentonSans-Book, Arial, sans-serif; color: #002B5E; font-size: 9px; text-align:justify; line-height: 10px;">This material is based upon information which we consider reliable, but because it has been supplied by third parties, we cannot represent that it is accurate or complete, and it should not be relied upon as such. ©MMXVI Sotheby's International Realty Affiliates LLC. All Rights Reserved. Sotheby's International Realty is a licensed trademark to Sotheby's International Realty Affiliates LLC. An Equal Opportunity Company.  Equal Housing Opportunity. Each Office is Independently Owned and Operated. We are happy to work with them and cooperate fully. If your home is currently listed with another agent this is not intended as a solicitation.
@@ -24,7 +24,11 @@
                                 </tr>
                               </table>
                             </td>
-                            <td valign="top" width="50%" height="100%" style="padding-left:15px;">
+<td valign="top" width="50" height="100%" style="position: relative;">
+                              <div style="color: black; font-weight: bold; font-size: 30px; left: -270px; top: 280px; position: absolute; width: 600px; -webkit-transform: rotate(90deg); -moz-transform: rotate(90deg); -ms-transform: rotate(90deg); -o-transform: rotate(90deg); transform: rotate(90deg); overflow: hidden;">..........................................................................
+                              </div>
+                            </td>
+                            <td valign="top" width="49%" height="100%" style="padding-left:25px;">
                               <table border="0" cellpadding="0" cellspacing="0" width="100%">
                                 {{{content4}}}
                               </table>                              
@@ -44,7 +48,7 @@
 
 <script type="text/mustache-template" id="headerlayout1" class="js-template-remove">
   <tr class="js-header js-theme-modifier" modifier-type="background">
-    <td valign="middle" height="120" style="padding:0 50px;">
+    <td valign="middle" height="124" style="padding:0 50px;">
       <table width="100%" border="0" cellpadding="0" cellspacing="0">
         <tr>
           <td align="left" valign="middle" style="color: #FFFFFF; font-family:sans-serif;" width="680">                                                
@@ -75,7 +79,7 @@
           </td>
           <td align="right" valign="middle">
             {{#logo}}
-            <img height="58" src="{{url}}"/>
+            <img height="60" src="{{url}}"/>
             {{/logo}}
           </td> 
         </tr>
@@ -250,7 +254,7 @@
         {{#logo}}
         <tr valign="top">
           <td valign="top">
-            <span style="display:inline-block; padding:15px 15px 15px 0; background-color: #fff;">
+            <span style="display:inline-block; padding-bottom: 15px; background-color: #fff;">
               <img height="53" src="{{url}}"/>
             </span>
           </td>

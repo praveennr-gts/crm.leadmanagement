@@ -1,0 +1,282 @@
+{{=<% %>=}}
+<script type="text/mustache-template" id="html-base" class="js-template-remove">
+  <table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">
+    <tr>
+      <td>
+        <table bgcolor="#FFF" class="js-main-container" align="center" width="1121" border="0" cellpadding="0" cellspacing="0">
+          <tr>
+            <td>
+              <table class="js-multiple-page multiple-page" style="font-family: HelveticaNeueLTPro-Cn; background-color:#FFF" page-number="0" active="true" align="center" bgcolor="#FFF" width="1121" height="796" border="0" cellpadding="0" cellspacing="0">
+              <tr>
+              <td valign="top" width="1061" align="center" style="padding:60px 50px 0 50px;height:560px;">
+                <table cellpadding="0" cellspacing="0" border="0" width="1011" height="560">
+                  <tr>
+                    <td class="js-drop-zone js-big-image" width="1011" bgcolor="#DDD" align="center" style="color:#999; font-size:19px;">
+                      Drop image here
+                    </td
+                  </tr>
+                </table>
+                </td>
+              </tr>
+                {{{content1}}}
+              </table>
+              <table class="js-multiple-page multiple-page" style="font-family: HelveticaNeueLTPro-Cn; background-color:#FFF" page-number="1" active="false" align="center" bgcolor="#FFF" width="1121" height="796" border="0" cellpadding="0" cellspacing="0">
+               {{{content2}}}
+              </table>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</script>
+
+<script type="text/mustache-template" id="headerlayout1" class="js-template-remove">
+  <tr class="js-header js-theme-modifier" modifier-type="background">
+    <td valign="top" height="146" style="padding:0 50px 0 50px;">
+      <table width="100%" border="0" cellpadding="0" cellspacing="0">
+        <tr>
+          <td valign="top" align="left" style="color: #FFFFFF; font-family:HelveticaNeueLTPro-Cn;" width="730">                                                
+            <table width="100%" border="0" cellpadding="0" cellspacing="0">
+              {{#text0}}
+              <tr>
+                <td valign="top" style="font-family: Sentinel-Book; line-height:20pt; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#CDCED0; font-size:22px; font-weight:bold;padding:10px 30px 0 0;">  
+                   <div class="js-text-container text-container">
+                    <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" mandatory="{{mandatory}}" style="height:{{height}};">
+                      {{{text}}}
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              {{/text0}}
+              {{#text1}}
+              <tr>
+               <td valign="top" style="font-family:HelveticaNeueLTPro-Cn; line-height:35px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#D2D3D4; font-size:55px; padding:10px 30px 10px 0;position:absolute;font-weight:bold;width:730px;">
+                  <div class="js-text-container text-container">
+                    <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" mandatory="{{mandatory}}" style="height:{{height}};">
+                      N<sup style="font-size:25px;font-weight:bold;">O</sup> 150
+                    </div>
+                  </div>
+                </td>
+              </tr>
+               {{/text1}}
+            </table>
+          </td>
+          <td align="right" valign="top" style="padding:0 10px 0 0">
+          <table cellpadding="0" cellspacing="0" border="0" width="100%">
+          <tr>
+          <td style="line-height:20px;padding-bottom:40px;">
+          &nbsp;
+          </td>
+          </tr>
+          <tr>
+           <td valign="top" align="right" style="padding-top:0;">
+            {{#logo}}
+            <img width="130" src="https://xcelerate-us.s3.amazonaws.com/logos/custom/core/CORE-logo.png" />
+            {{/logo}}
+            <td>
+          </tr>
+          <td valign="bottom">
+            &nbsp;
+            <td>
+            </tr>
+            </table>
+          </td> 
+        </tr>
+      </table>
+    </td>
+  </tr>
+</script>
+
+<script type="text/mustache-template" id="textlayout1" class="js-template-remove">
+  <tr class="js-text">
+   <td valign="top" style="padding:50px 30px;">
+   <table cellpadding="0" cellspacing="0" cellpadding="0" border="0" height="700">
+   <tr>
+    <td valign="top" style="padding:0 0 0 30px;">
+      <table cellpadding="0" cellspacing="0" border="0">
+        <tr>
+          <td valign="middle" width="150">
+            {{#logo}}
+            <img width="150" src="https://xcelerate-us.s3.amazonaws.com/logos/custom/core/CORE-logo.png"/>
+            {{/logo}}
+          </td>
+          <td valign="top" style="font-family: HNCn; font-size: 14px; letter-spacing: 0px; padding: 10px; text-align: left; color: #7A7A7D;">104 Fifth Ave · New York, NY 10011 · 212-609-9100 · corenyc.com
+          </td> 
+        </tr>
+      </table>
+      </td>
+  </tr>
+  <tr>
+    <td valign="top">
+     <table cellpadding="0" cellspacing="0" border="0" width="100%" height="500">
+     <tr>
+     <td valign="top" style="border-right:1px solid #333;width:400px;padding-left:30px;">
+     <table cellpadding="0" cellspacing="0" border="0" width="380">
+     {{#text5}}
+      <tr>
+        <td valign="top" style="padding:0 30px 0 0; font-family: HNBdCn; color: #CDCED0; font-size: 28px; text-align:left; word-spacing: 0; text-align:justify;font-weight:bold;">
+            <div class="js-text-container text-container">
+              <div class="js-text-filtered" data-id="{{id}}" style="height:50px;" type="{{type}}">
+                {{{text}}}
+              </div>
+            </div>
+        </td>
+      </tr>
+      {{/text5}}
+     {{#text2}}
+      <tr>
+        <td valign="top" style="padding:10px 30px 10px 0; font-family:  HNLt; color: #717174; font-size: 17px; text-align:left; word-spacing: 0; text-align:justify;line-height:1.5">
+            <div class="js-text-container text-container">
+              <div class="js-text-filtered" data-id="{{id}}" style="height:350px;" type="{{type}}">
+                {{{text}}}
+              </div>
+            </div>
+        </td>
+      </tr>
+      {{/text2}}
+      <tr>
+          <td valign="top" height="100%" valign="bottom">
+              <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                 <tr> 
+                  <td valign="bottom">
+                    <table width="100%" height="150" border="0" cellspacing="0" cellpadding="0">
+                      <tr class="js-agent">
+                        {{#agent}}
+                          <td width="50%" valign="bottom" style="padding:0 0;">
+                              <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                  <tr>
+                                    {{#Agent1}}
+                                      <td valign="bottom" width="50%">
+                                          <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                              <tr>
+                                                {{#image}}
+                                                <td align="left" valign="top" class="photo" valign="top" style="width:90px;">
+                                                  <div style="background-image: url({{image}}); background-size: 100%; width:90px; height: 102px; overflow:hidden;"></div>
+                                                </td>
+                                               {{/image}}
+                                                <td valign="bottom" align="left" width="auto" style="padding-left:10px;">
+                                                  {{#AgentName}}<div style="word-break: break-word;font-size:17px;color:#A6A7AA;font-weight:bold;font-family: HNCn;">{{AgentName}}</div>{{/AgentName}}
+                                                  {{#AgentTitle}}<div style="word-break: break-word;font-size:17px;color:#A6A7AA;font-family: HelveticaNeueLTPro-Cn;margin-top:5px;">{{AgentTitle}}</div>{{/AgentTitle}}
+                                                  {{#AgentPhoneOffice}}<div style="word-break: break-word;font-size:17px;color:#A6A7AA;font-family: HelveticaNeueLTPro-Cn;margin-top:5px;">{{AgentPhoneOffice}}</div>{{/AgentPhoneOffice}}
+                                                  {{#AgentEmail}}<div style="word-break: break-word;font-size:17px;color:#A6A7AA;font-family: HelveticaNeueLTPro-Cn;margin-top:5px;">{{AgentEmail}}</div>{{/AgentEmail}}
+                                                </td>
+                                              </tr>
+                                          </table>
+                                      </td>
+                                    {{/Agent1}}
+                                  </tr>      
+                              </table>
+                          </td>
+                        {{/agent}}
+                        {{#text0}}
+                          <td width="50%">
+                            <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                                <tr>
+                                    <td width="100%" style="padding:10px 0 10px 10px; font-family:  Sentinel-Book; color: rgb(0, 43, 94);font-size: 16px;text-align:justify;">
+                                        <div style="height:110px;" data-id="{{id}}" type="property-description" words="{{words}}" wpl="{{wordsPerLine}}" class="js-new-edit">
+                                            <div class="js-edit-text edit-text" data-type="text">{{{text}}}
+                                                <div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                          </td>
+                        {{/text0}}
+                      </tr>
+                    </table>
+                </td>  
+                 </tr>
+              </table>
+           </td>
+        </tr>
+      </table>
+     </td>
+     <td valign="bottom" align="center" style="border-right:1px solid #333;width:300px;">
+       <table cellpadding="0" cellspacing="0" border="0" width="280">
+          {{#text3}}
+         <tr>
+            <td valign="top" style="font-family:HNCn; line-height:20pt; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#F72F29; font-size:20px; padding:10px;font-weight:bold;">  
+                  SUCCESS Sold for {{{text}}}         
+            </td>
+         </tr>
+            {{/text3}}
+             {{#text4}}
+          <tr>
+            <td valign="top" style="padding:0 10px; font-family: HelveticaNeueLTPro-Cn; color: #F72F29; font-size: 18px; text-align:left; word-spacing: 0; text-align:left;line-height:1.6">
+                <div class="js-text-container text-container">
+                  <div class="js-text-filtered" data-id="{{id}}" style=" type="{{type}}">
+                   {{{text}}}
+                  </div>
+                </div>
+            </td>
+          </tr>
+            {{/text4}}
+       </table>
+           </td>
+           <td valign="bottom">
+             <table cellpadding="0" cellspacing="0" border="0" width="100%" height="100%">
+               <tr>
+                 <td valign="bottom" style="padding-left:10px;"><img src="https://xcelerate-us.s3.amazonaws.com/logos/custom/core/equal_housing_logo_JMS.png" width="50">
+                 </td>
+               </tr>
+             </table>
+           </td>
+          </tr>
+     </table>
+    </td>
+    </tr>
+    </table>
+    </td>
+    </tr>
+</script>
+<script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
+  <tr class="js-agent">
+    {{#Agent1}}
+  <td valign="top" width="50%">
+      <table border="0" cellspacing="0" cellspacing="0" width="100%" height="100%">
+          <tr>
+            {{#image}}
+            <td align="left" valign="top" class="photo" valign="top" style="width:90px;">
+              <div style="background-image: url({{image}}); background-size: 100%; width:90px; height: 102px; overflow:hidden;"></div>
+            </td>
+           {{/image}}
+            <td valign="bottom" align="left" width="auto" style="padding-left:10px;">
+              {{#AgentName}}<div style="word-break: break-word;font-size:17px;color:#A6A7AA;font-weight:bold;font-family: HelveticaNeueLTPro-Cn;">{{AgentName}}</div>{{/AgentName}}
+              {{#AgentTitle}}<div style="word-break: break-word;font-size:17px;color:#A6A7AA;font-family: HelveticaNeueLTPro-Cn;margin-top:5px;">{{AgentTitle}}</div>{{/AgentTitle}}
+              {{#AgentPhoneOffice}}<div style="word-break: break-word;font-size:17px;color:#A6A7AA;font-family: HelveticaNeueLTPro-Cn;margin-top:5px;">{{AgentPhoneOffice}}</div>{{/AgentPhoneOffice}}
+              {{#AgentEmail}}<div style="word-break: break-word;font-size:17px;color:#A6A7AA;font-family: HelveticaNeueLTPro-Cn;margin-top:5px;">{{AgentEmail}}</div>{{/AgentEmail}}
+            </td>
+          </tr>
+      </table>
+  </td>
+   {{/Agent1}}
+  </tr>
+</script>
+<script type="text/mustache-template" id="agent-window" class="js-template-remove">
+  <div class="js-editing-overlay editing-overlay">
+    <div class="edit-box" style="left:calc(50% - {{leftDistance}}px); width: {{windowWidth}}px;">
+      <div class="header">Edit agent</div>
+      <div>
+        <div class="editbox__header">"Showing Agent" text:</div>
+        <div class="editbox__radio">
+          <input type="radio" name="icheck" class="icheck js-hide-showingagent"/>
+          <label>Hide</label>
+          <input type="radio" name="icheck" class="icheck js-show-showingagent"/>
+          <label>Show</label>
+        </div>
+        <div class="editbox__header">Change Agent</div>
+        <div class="editbox__select js-agents-list">
+          <input type="hidden"/>
+        </div>
+      </div>
+      <div class="wrap-btn">
+        <button type="button" class="js-cancel-editing btn btn-default">Cancel</button>
+        <button type="button" class="js-done-editing btn btn-blue">Save</button>
+      </div>
+    </div>
+  </div>
+</script>
+<%={{ }}=%>

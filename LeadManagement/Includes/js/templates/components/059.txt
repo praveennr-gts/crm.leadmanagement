@@ -48,7 +48,7 @@
                                                         <table border="0" cellpadding="0" cellspacing="0" width="100%">
                                                           <tr>
                                                             <!-- agent left -->
-                                                            <td width="100%" valign="bottom" style="font-family:HNCn; padding-top:20px;">
+                                                            <td width="100%" valign="bottom" style="font-family:HNCn; padding-top:0px;">
                                                               <table border="0" cellpadding="0" cellspacing="0" width="100%"  height="130">{{{content2}}}</table>
                                                             </td>
                                                           </tr>
@@ -212,7 +212,7 @@
                   </table>
                 </td>
               </tr>
-              <tr height="170">
+              <tr height="190">
                 <td width="100%" valign="bottom">
                   <table border="0" cellpadding="0" cellspacing="0" width="100%">
                     <tr>
@@ -221,7 +221,7 @@
                           <div style="color:#FFFFFF;">
                             {{#text1}}
                               <div class="js-text-container text-container">
-                                <div class="js-text-filtered" edit-align="left" data-id="{{id}}" mandatory="{{mandatory}}" type="{{type}}" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:{{color}}; font-size:36px; font-family:HNBdCn; line-height:46px; height:{{height}}; text-transform: uppercase; font-weight: bold;">
+                                <div class="js-text-filtered" edit-align="left" data-id="{{id}}" mandatory="{{mandatory}}" type="{{type}}" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:{{color}}; font-size:40px; font-family:HNBdCn; line-height:46px; height:{{height}}; text-transform: uppercase; font-weight: bold;">
                                   {{{text}}}
                                 </div>
                               </div>
@@ -229,7 +229,7 @@
                             {{#text2}}
                               <div>
                                 <div class="js-text-container text-container">
-                                  <div class="js-text-filtered" edit-align="left" data-id="{{id}}" mandatory="{{mandatory}}" type="{{type}}" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:{{color}}; font-size:68px; font-family:HNBdCn; line-height: 68px; height:{{height}}; text-transform: uppercase;font-weight: bold;">
+                                  <div class="js-text-filtered" edit-align="left" data-id="{{id}}" mandatory="{{mandatory}}" type="{{type}}" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:{{color}}; font-size:72px; font-family:HNBdCn; line-height:72px; height:{{height}}; text-transform: uppercase;font-weight: bold;">
                                     {{{text}}}
                                   </div>
                                 </div>
@@ -257,46 +257,44 @@
   <tr class="js-agent">
     {{#Agent1}}
     <td valign="bottom" width="40%">
-        <table border="0" cellspacing="0" cellspacing="0" width="100%" style="font-family:HNMdCn;">
-            <tr>
-                {{#AgentPhoto}}
-                <td align="left" valign="bottom" width="{{imageWidth}}" height="{{imageHeight}}" style="padding-right:10px;">
-                  <div width="{{imageWidth}}px" height="{{imageHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{imageHeight}}px; width: {{imageWidth}}px; background-size: {{imageWidth}}px {{imageHeight}}px;"></div>
-                </td>
-                {{/AgentPhoto}}
-                <td align="left" valign="bottom" width="auto" style="padding-left:6px">
-                    <div style="word-break: break-word; color: #706F73; font-size: 15px; line-height: 18px; font-family: HelveticaNeueLTPro-Cn;">{{{AgentName}}}</div>
-                    {{#AgentTitle}}
-                    <div style="word-break: break-word; color: #B7B7B9; font-size: 13px;line-height: 18px;font-family: HelveticaNeueLTPro-Cn; text-transform: uppercase;">{{{AgentTitle}}}</div>
-                    {{/AgentTitle}}
-                    <div style="word-break: break-word; color: #B7B7B9; font-size: 14px;line-height: 18px;font-family: HelveticaNeueLTPro-Cn;">{{{AgentPhonePrimary}}}</div>
-                    <div style="word-break: break-word; color: #B7B7B9; font-size: 14px;line-height: 18px;font-family: HelveticaNeueLTPro-Cn;">{{{AgentEmail}}}</div>
-                    {{{SocialLinksHTML​}}}
-                </td>
-            </tr>
-        </table>
+      <table border="0" cellspacing="0" cellspacing="0" width="100%" style="font-family:HNMdCn;">
+        <tr>
+          {{#AgentPhoto}}
+          <td align="left" valign="bottom" width="{{imageWidth}}" height="{{imageHeight}}" style="padding-right:10px;">
+            <div width="{{imageWidth}}px" height="{{imageHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{imageHeight}}px; width: {{imageWidth}}px; background-size: {{imageWidth}}px {{imageHeight}}px;"></div>
+          </td>
+          {{/AgentPhoto}}
+          <td align="left" valign="bottom" width="auto" style="padding-left:6px">
+            <div style="word-break: break-word; color: #717073; font-size: 16px; line-height: 18px; font-family: HNCn; text-transform: uppercase;">{{{AgentName}}}</div>
+            {{#AgentTitle}}
+            <div style="word-break: break-word; color: #A1A1A4; font-size: 13px;line-height: 18px;font-family: HNCn;">{{{AgentTitle}}}</div>
+            {{/AgentTitle}}
+            <div style="word-break: break-word; color: #A1A1A4; font-size: 14px;line-height: 18px;font-family: HNCn;">{{{AgentPhonePrimary}}}</div>
+            <div style="word-break: break-word; color: #A1A1A4; font-size: 14px;line-height: 18px;font-family: HNCn;">{{{AgentEmail}}}</div>
+          </td>
+        </tr>
+      </table>
     </td>
     {{/Agent1}} 
     {{#Agent2}}
     <td valign="bottom" width="40%" style="padding-left: 20px;">
-        <table border="0" cellspacing="0" cellspacing="0" width="100%" style="font-family:HNMdCn;">
-            <tr>
-                {{#AgentPhoto}}
-                <td align="left" valign="bottom" width="{{imageWidth}}" height="{{imageHeight}}" style="padding-right:10px;">
-                  <div width="{{imageWidth}}px" height="{{imageHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{imageHeight}}px; width: {{imageWidth}}px; background-size: {{imageWidth}}px {{imageHeight}}px;"></div>
-                </td>
-                {{/AgentPhoto}}
-                <td align="left" valign="bottom" width="auto" style="padding-left:6px">
-                    <div style="word-break: break-word; color: #706F73; font-size: 15px; line-height: 18px; font-family: HelveticaNeueLTPro-Cn;">{{{AgentName}}}</div>
-                    {{#AgentTitle}}
-                    <div style="word-break: break-word; color: #B7B7B9; font-size: 13px;line-height: 18px;font-family: HelveticaNeueLTPro-Cn; text-transform: uppercase;">{{{AgentTitle}}}</div>
-                    {{/AgentTitle}}
-                    <div style="word-break: break-word; color: #B7B7B9; font-size: 14px;line-height: 18px;font-family: HelveticaNeueLTPro-Cn;">{{{AgentPhonePrimary}}}</div>
-                    <div style="word-break: break-word; color: #B7B7B9; font-size: 14px;line-height: 18px;font-family: HelveticaNeueLTPro-Cn;">{{{AgentEmail}}}</div>
-                    {{{SocialLinksHTML​}}}
-                </td>
-            </tr>
-        </table>
+      <table border="0" cellspacing="0" cellspacing="0" width="100%" style="font-family:HNMdCn;">
+        <tr>
+          {{#AgentPhoto}}
+          <td align="left" valign="bottom" width="{{imageWidth}}" height="{{imageHeight}}" style="padding-right:10px;">
+            <div width="{{imageWidth}}px" height="{{imageHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{imageHeight}}px; width: {{imageWidth}}px; background-size: {{imageWidth}}px {{imageHeight}}px;"></div>
+          </td>
+          {{/AgentPhoto}}
+          <td align="left" valign="bottom" width="auto" style="padding-left:6px">
+            <div style="word-break: break-word; color: #717073; font-size: 16px; line-height: 18px; font-family: HNCn; text-transform: uppercase;">{{{AgentName}}}</div>
+            {{#AgentTitle}}
+            <div style="word-break: break-word; color: #A1A1A4; font-size: 13px;line-height: 18px;font-family: HNCn;">{{{AgentTitle}}}</div>
+            {{/AgentTitle}}
+            <div style="word-break: break-word; color: #A1A1A4; font-size: 14px;line-height: 18px;font-family: HNCn;">{{{AgentPhonePrimary}}}</div>
+            <div style="word-break: break-word; color: #A1A1A4; font-size: 14px;line-height: 18px;font-family: HNCn;">{{{AgentEmail}}}</div>
+          </td>
+        </tr>
+      </table>
     </td>
     {{/Agent2}}
     {{^Agent2}}
@@ -316,53 +314,51 @@
         <tr>
           <td valign="top" style="padding-top: 70px;">
             <div class="js-text-container text-container">
-              <div class="js-text-filtered" data-id="{{id}}" type="{{type}}" edit-align="left" style="width:425px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #B7B7B9; font-size: 38px; font-family:HNBdCn; line-height:46px; text-transform: uppercase; font-weight: bold;">{{{text}}}
+              <div class="js-text-filtered" data-id="{{id}}" type="{{type}}" edit-align="left" style="width:425px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #CECED0; font-size: 38px; font-family:HNBdCn; line-height:46px; text-transform: uppercase; font-weight: bold; height: 95px;">{{{text}}}
               </div>
             </div>
           </td>
         </tr>
         {{/text4}}
-        {{#text3}}
         <tr>
           <td width="100%" valign="top" style="padding-top: 30px;">
             <table width="100%" border="0" cellspacing="0" cellpadding="0">
               <tr>
-                <td style="border-left: 2px solid #E42D1D; padding-right: 5px"></td>
+                <td style="border-left: 1px solid #F26B62; padding-right: 5px"></td>
                 <td>
                   <table width="100%" border="0" cellspacing="0" cellpadding="0">
-                    {{#type}}
+                    {{#text6}}
                     <tr>
-                      <td style="color: #A0A0A4; font-size: 18px; font-family:HNLtCn; line-height:28px; text-transform: uppercase; font-weight: bold;">{{type}}</td>
+                      <td style="color: #A1A1A4; font-size: 18px; font-family:HNLtCn; line-height:28px; text-transform: uppercase; font-weight: bold;">
+                        <div class="js-text-container text-container">
+                          <div class="js-text-filtered" data-id="{{id}}" type="{{type}}" edit-align="left" mandatory="{{mandatory}}" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; height: 120px;">
+                            {{{text}}}
+                          </div>
+                        </div>
+                      </td>
                     </tr>
-                    {{/type}}
+                    {{/text6}}
+                    {{#text5}}
                     <tr>
-                      <td style="color: #A0A0A4; font-size: 18px; font-family:HNLtCn; line-height:28px; text-transform: uppercase; font-weight: bold;">{{bedroom}} {{bedroomText}} / {{baths}} {{bathText}}</td>
+                      <td style="color: #F26B62; font-size: 18px; font-family:HNCn; line-height:28px; text-transform: uppercase; padding-top: 30px; font-weight: bold;">offered at: <br />
+                        <div class="js-text-container text-container">
+                          <div class="js-text-filtered" data-id="{{id}}" type="{{type}}" edit-align="left" mandatory="{{mandatory}}" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #F26B62; font-size: 18px; font-family:HNCn; line-height:28px; text-transform: uppercase; font-weight: bold; height: 30px;">{{{text}}}
+                          </div>
+                        </div>
+                      </td>
                     </tr>
-                    <tr>
-                      <td style="color: #A0A0A4; font-size: 18px; font-family:HNLtCn; line-height:28px; text-transform: uppercase; font-weight: bold;">{{surface}}</td>
-                    </tr>
-                    {{#tax}}
-                    <tr>
-                      <td style="color: #A0A0A4; font-size: 18px; font-family:HNCn; line-height:28px; text-transform: uppercase; font-weight: bold;">RET: {{tax}} / MO</td>
-                    </tr>
-                    {{/tax}}
-                    {{#price}}
-                    <tr>
-                      <td style="color: #E42D1D; font-size: 18px; font-family:HNCn; line-height:28px; text-transform: uppercase; padding-top: 30px; font-weight: bold;">offered at: <br /> {{price}}</td>
-                    </tr>
-                    {{/price}}
+                    {{/text5}}
                   </table>
                 </td>
               </tr>
             </table>
           </td>
         </tr>
-        {{/text3}}
         <tr>
           {{#text0}}
-          <td style="color: #A0A0A4; font-size: 20px; font-family: HNLt; line-height:24px;  padding-top: 50px;">
+          <td style="color: #717073; font-size: 20px; font-family: HNLt; line-height:24px;  padding-top: 50px;">
             <div class="js-text-container text-container">
-              <div class="js-text-filtered" data-id="{{id}}" type="{{type}}" edit-align="left" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:{{color}}; font-size:18px; font-family:HNLt; line-height: 24px; height:750px;">{{{text}}}
+              <div class="js-text-filtered" data-id="{{id}}" type="{{type}}" edit-align="left" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:{{color}}; font-size:18px; font-family:HNLt; line-height: 24px; height:730px;">{{{text}}}
               </div>
             </div>
           </td>

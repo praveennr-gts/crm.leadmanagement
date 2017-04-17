@@ -6,10 +6,10 @@
         <table bgcolor="#FFF" class="js-main-container" align="center" width="1335" border="0" cellpadding="0" cellspacing="0">
           <tr>
             <td>
-              <table class="js-multiple-page js-rotate-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFFFFF;" active="true" align="center" width="1335" height="1028" bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0" page-number="0">
+              <table class="js-multiple-page js-rotate-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFFFFF;" active="true" align="center" width="100%" height="1028" bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0" page-number="0">
                 {{{content1}}}
               </table>
-              <table class="js-multiple-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFFFFF;" active="false" align="center" width="1335" height="1027" bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0" page-number="1">
+              <table class="js-multiple-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#002349;" active="false" align="center" width="1335" height="1027" bgcolor="#002349" border="0" cellpadding="0" cellspacing="0" page-number="1">
                 {{{content2}}}
               </table>
               <table class="js-multiple-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFFFFF;" active="false" align="center" width="1335" height="1028" bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0" page-number="2">
@@ -362,7 +362,7 @@
                           </td>
                         {{#image}}
                             <td align="right" class="photo" valign="bottom" width="135" style="padding-left:15px">
-                              <img src="{{image}}" width="120" height="135">
+                              <img src="{{image}}" width="120">
                             </td>
                         {{/image}}
                       </tr>
@@ -393,7 +393,7 @@
                         <tr>
                           {{#image}}
                               <td align="left" class="photo" valign="bottom" style="padding-right:15px">
-                                <img src="{{image}}" width="120" height="135">
+                                <img src="{{image}}" width="120">
                               </td>
                           {{/image}}
                           <td align="left" valign="bottom" width="auto" style="font-size: 7pt;">
@@ -426,7 +426,7 @@
                           </td>
                           {{#image}}
                               <td align="right" valign="bottom" class="photo" style="padding-left:15px">
-                                <img src="{{image}}" width="120" height="135">
+                                <img src="{{image}}" width="120">
                               </td>
                           {{/image}}
                         </tr>
@@ -524,7 +524,7 @@
 
 <script type="text/mustache-template" id="headerlayout1" class="js-template-remove">
   <tr class="js-header js-theme-modifier" modifier-type="background">
-    <td valign="middle" style="padding: 0 54px;" height="140">
+    <td valign="middle" style="padding: 0 54px;" height="150">
       <table width="100%" border="0" cellpadding="0" cellspacing="0">
         <tr>
           <td align="left" valign="middle" style="color: #FFFFFF; font-family:sans-serif;" width="900">                                                

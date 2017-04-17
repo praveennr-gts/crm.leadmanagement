@@ -15,7 +15,7 @@
                 <div class="box padded">
                     <div class="fields">
                         <div class="avatar" >{{#AgentPhoto}}<img class="avatar-small" src="{{AgentPhoto}}" />{{/AgentPhoto}}{{^AgentPhoto}}<i class="icon-user icon-2x"></i>{{/AgentPhoto}}</div>
-                        <ul style="width:90%">
+                        <ul>
                             <li class="note"><b>{{CreatedBy}}</b> on {{DateCreated}} </li>
                             <li>
                                 <b>

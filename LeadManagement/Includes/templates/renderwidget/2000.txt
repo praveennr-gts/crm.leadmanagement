@@ -50,12 +50,12 @@
                     <div class="tab-pane active" id="leadsummary" data-id="leadsummary" data-source="leadmanager">
                         
                         <div class="row">
-                            <div style="margin-top: 5px;" class="col-md-5 separate-sections">
+                            <div style="margin-top: 5px;" class="col-md-5 separate-sections" data-step="2" data-intro="Displays leads count in different Lead Status." data-hint="Displays leads count in different Lead Status." data-hintPosition="top-left" data-position="bottom-right-aligned">
                                 <h6 style="margin-top:0;">Lead Status Subtotal</h6>
                                 <div class="row" id="leadStatusCount">
                                 </div>
                             </div>
-                            <div class="col-md-7">
+                            <div class="col-md-7" data-step="3" data-intro="Displays lead count graph for past 10 days, 10 weeks and 10 months" data-hint="Displays lead count graph for past 10 days, 10 weeks and 10 months" data-hintPosition="top-left" data-position="bottom-right-aligned">
                                 <label>Recent Lead Count By </label>
                                 <div class="btn-group chart-mode clearfix" data-toggle="crm-buttons">
                                     <div class="btn btn-default active" style="width:30%">

@@ -106,6 +106,7 @@ var template = {
            
          }
 
+
     me.companyLogo(me.agentData, ".js-header-logo", "white","180");
     me.companyLogo(me.agentData, ".js-second-logo", "black","200");
     main.find($('.js-agent-photo img').css('height','102px'));
@@ -181,6 +182,36 @@ var template = {
     var agentLayoutOption = (me.agentData.IdWebsite == 437)? "#agentlayout2" : "#agentlayout1";
     me.renderSection(section, agentLayoutOption, options, "agent");
   },
+  changeThemeLayout : function (layout) {
+        var main = $(".js-main-table:visible");
+        var backgroundModifier = main.find(".js-theme-modifier[modifier-type='background']"),
+            textModifier = main.find(".js-theme-modifier[modifier-type='text']"),
+            borderModifier = main.find(".js-theme-modifier[modifier-type='border']"),
+            blue = '#002349',
+            burgundy = '#791029',
+            wineberry = '#4F1E42';
+
+        switch (layout) {
+            //marine blue      
+            case "0":
+                backgroundModifier.attr("bgcolor", blue).css("background-color", blue);
+                textModifier.css("color", blue);
+                borderModifier.css("border-color", blue);
+                break;
+            //burgundy      
+            case "1":
+                backgroundModifier.attr("bgcolor", burgundy).css("background-color", burgundy);
+                textModifier.css("color", burgundy);
+                borderModifier.css("border-color", burgundy);
+                break;
+            //wine berry      
+            case "2":
+                backgroundModifier.attr("bgcolor", wineberry).css("background-color", wineberry);
+                textModifier.css("color", wineberry);
+                borderModifier.css("border-color", wineberry);
+                break;
+        }
+    },
   changeAgentLayout : function (layout, documentType, me, add, action) { //selectedAgentData comes from the 'modal' used to edit agent data
     var section = (add == true) ? true : me.modal.find(".js-agent:visible");
     var p = me.currentTemplateParams;

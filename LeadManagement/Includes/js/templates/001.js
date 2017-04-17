@@ -80,8 +80,8 @@ var template = {
         main.find($(".js-property-description")).html(data);
     };
 
-    me.companyLogo(me.agentData, ".js-header-logo", "white");
-    me.companyLogo(me.agentData, ".js-second-logo", "black");
+    me.companyLogo(me.agentData, ".js-header-logo", "white",'',90);
+    me.companyLogo(me.agentData, ".js-second-logo", "black",'',90);
 
     if (agentData.IdWebsite == 552) {
            main.find($(".js-theme-color-change")).css("background-color","rgb(22, 115, 120)");

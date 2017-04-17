@@ -2,128 +2,142 @@
   <script type="text/mustache-template" id="html-base" class="js-template-remove">
     <table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">
         <tr>
-            <td>
-              <table bgcolor="#FFF" class="js-main-container" width="600" align="center" border="0" cellpadding="0" cellspacing="0"  style="background-color:#FFF; text-align: center; border-collapse: collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; table-layout: fixed;">
-                  <tr>
-                    <td valign="top" width="600" style="border: 1px solid #412c14" align="center">
-                      <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                        {{{content1}}}
-                        {{{content6}}}
-                        {{{content2}}}
-                        {{{content4}}}
-                        {{{content5}}}
-                        <tr class="js-footer">
-                          <td valign="top" width="100%">
-                            <table cellspacing="0" cellpadding="0" border="0" width="100%">
-                              <tr>
-                                <td valign="top" width="100%" style="height: 40px; vertical-align: middle; max-width: 100%; width: 100%; background-color: #88c1d9; font-family: ariel, Helvetica, sans-serif;">
-                                  <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                                    <tr>
-                                      <td style="color: #412c14; font-size: 10px; line-height: 12px; padding-left: 10px; padding-right: 10px; text-transform: uppercase; text-decoration: none; font-weight: bold;"><a href="http://www.hamptonsrealestate.com/eng/advanced-search/sales" target="_blank" style="color: #412c14;text-decoration: none;">SEARCH PROPERTIES</a></td>
-                                      <td style="color: #412c14; font-size: 10px; line-height: 12px; padding-left: 10px; padding-right: 10px; text-transform: uppercase; text-decoration: none; font-weight: bold;"><a href="http://www.hamptonsrealestate.com/eng/sales/the-hamptons-ny-area/open-house-sort/all-open-house" target="_blank" style="color: #412c14;text-decoration: none;">open houses</a></td>
-                                      <!-- <td style="color: #412c14; font-size: 10px; line-height: 12px; padding-left: 10px; padding-right: 10px; text-transform: uppercase; text-decoration: none; font-weight: bold;"><a href="http://www.hamptonsrealestate.com/eng/associates/int/last-name-sort" target="_blank" style="color: #412c14;text-decoration: none;">FIND AN AGENT</a></td> -->
-                                      <td style="color: #412c14; font-size: 10px; line-height: 12px; padding-left: 10px; padding-right: 10px; text-transform: uppercase; text-decoration: none; font-weight: bold;"><a href="http://www.hamptonsrealestate.com/eng/saundersbrand" target="_blank" style="color: #412c14;text-decoration: none;">OUR APPROACH</a></td>
-                                      <td style="color: #412c14; font-size: 10px; line-height: 12px; padding-left: 10px; padding-right: 10px; text-transform: uppercase; text-decoration: none; font-weight: bold;"><a href="http://www.hamptonsrealestate.com/eng/the-saunders-report" target="_blank" style="color: #412c14;text-decoration: none;">MARKET INTELLIGENCE</a></td>
-                                      <td style="color: #412c14; font-size: 10px; line-height: 12px; padding-left: 10px; padding-right: 10px; text-transform: uppercase; text-decoration: none; font-weight: bold;"><a href="http://www.hamptonsrealestate.com/eng/localguide/the-hamptons-ny-area" target="_blank" style="color: #412c14;text-decoration: none;">HAMPTONS GUIDES</a></td>
-                                    </tr>
-                                  </table>
-                                </td>
-                              </tr>
-                              <tr>
-                                <td valign="top" width="100%" style="padding: 10px; background-color: #412c14;">
-                                  <table cellspacing="0" cellpadding="0" border="0" width="100%">
-                                    <tr>
-                                      <td width="100%" style="text-align: center;">
-                                        <table cellspacing="0" cellpadding="0" border="0" width="100%">
+          <td>
+            <table bgcolor="#FFF" class="js-main-container" width="600" align="center" border="0" cellpadding="0" cellspacing="0"  style="background-color:#FFF; text-align: center; border-collapse: collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; table-layout: fixed;">
+              <tr>
+                <td valign="top" width="600" style="border: 1px solid #412c14" align="center">
+                  <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    {{{content1}}}
+                    {{{content6}}}
+                    {{{content2}}}
+                    {{{content4}}}
+                    {{{content5}}}
+                    <tr class="js-footer">
+                      <td valign="top" width="100%">
+                        <table cellspacing="0" cellpadding="0" border="0" width="100%">
+                          <tr>
+                            <td valign="top" width="100%" style="height: 40px; vertical-align: middle; max-width: 100%; width: 100%; background-color: #88c1d9; font-family: ariel, Helvetica, sans-serif;">
+                              <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                <tr>
+                                  <td style="color: #412c14; font-size: 10px; line-height: 12px; padding-left: 10px; padding-right: 10px; text-transform: uppercase; text-decoration: none; font-weight: bold;"><a href="http://www.hamptonsrealestate.com/eng/advanced-search/sales" target="_blank" style="color: #412c14;text-decoration: none;">SEARCH PROPERTIES</a></td>
+                                  <td style="color: #412c14; font-size: 10px; line-height: 12px; padding-left: 10px; padding-right: 10px; text-transform: uppercase; text-decoration: none; font-weight: bold;"><a href="http://www.hamptonsrealestate.com/eng/sales/the-hamptons-ny-area/open-house-sort/all-open-house" target="_blank" style="color: #412c14;text-decoration: none;">OPEN HOUSES</a></td>
+                                  <!-- <td style="color: #412c14; font-size: 10px; line-height: 12px; padding-left: 10px; padding-right: 10px; text-transform: uppercase; text-decoration: none; font-weight: bold;"><a href="http://www.hamptonsrealestate.com/eng/associates/int/last-name-sort" target="_blank" style="color: #412c14;text-decoration: none;">FIND AN AGENT</a></td> -->
+                                  <td style="color: #412c14; font-size: 10px; line-height: 12px; padding-left: 10px; padding-right: 10px; text-transform: uppercase; text-decoration: none; font-weight: bold;"><a href="http://www.hamptonsrealestate.com/eng/saundersbrand" target="_blank" style="color: #412c14;text-decoration: none;">OUR APPROACH</a></td>
+                                  <td style="color: #412c14; font-size: 10px; line-height: 12px; padding-left: 10px; padding-right: 10px; text-transform: uppercase; text-decoration: none; font-weight: bold;"><a href="http://www.hamptonsrealestate.com/eng/the-saunders-report" target="_blank" style="color: #412c14;text-decoration: none;">MARKET INTELLIGENCE</a></td>
+                                  <td style="color: #412c14; font-size: 10px; line-height: 12px; padding-left: 10px; padding-right: 10px; text-transform: uppercase; text-decoration: none; font-weight: bold;"><a href="http://www.hamptonsrealestate.com/eng/localguide/the-hamptons-ny-area" target="_blank" style="color: #412c14;text-decoration: none;">HAMPTONS GUIDES</a></td>
+                                </tr>
+                              </table>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td valign="top" width="100%" style="padding: 10px; background-color: #412c14;">
+                              <table cellspacing="0" cellpadding="0" border="0" width="100%">
+                                <tr>
+                                  <td width="100%" style="text-align: center;">
+                                    <table cellspacing="0" cellpadding="0" border="0" width="100%">
+                                      <tr>
+                                        <td width="50%" style="text-align: center;">
                                           <tr>
-                                            <td width="100%" style="text-align: center;">
-                                              <span style="padding-right: 5px;">
-                                                <a href="https://www.facebook.com/SaundersAssociates" target="new"><img src="https://xcelerate-us.s3.amazonaws.com/assets/Saunders/facebook-icon.png" style="width: 20px; height: 20px;"></a>
-                                              </span>
-                                              <span style="padding-right: 5px;">
-                                                <a href="http://pinterest.com/saundersre/" target="new"><img src="https://xcelerate-us.s3.amazonaws.com/assets/Saunders/pinterest-icon.png" width="20" style="width: 20px;"></a>
-                                              </span>
-                                              <span style="padding-right: 5px;">
-                                                <a href="http://instagram.com/hamptonsrealestate" target="new"><img src="https://xcelerate-us.s3.amazonaws.com/assets/Saunders/instagram-icon.png" width="20" style="width: 20px;"></a>
-                                              </span>
-                                              <span style="padding-right: 5px;">
-                                                <a href="https://twitter.com/saundersre" target="new"><img src="https://xcelerate-us.s3.amazonaws.com/assets/Saunders/twitte-icon.png" width="20" style="width: 20px;"></a>
-                                              </span>
-                                              <span style="padding-right: 0px;">
-                                                <a href="https://vimeo.com/saundersassociates" target="new"><img src="https://xcelerate-us.s3.amazonaws.com/assets/Saunders/vimeo-icon.png" width="20" style="width: 20px;"></a>
-                                              </span>
-                                            </td>
+                                            <table cellspacing="0" cellpadding="0" border="0" width="100%">
+                                              <tr>
+                                                <td width="38%">&nbsp;</td>
+                                                <td width="24%">
+                                                  <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                                    <tr>
+                                                      <td width="25%">
+                                                        <a href="https://www.facebook.com/SaundersAssociates" target="new"><img src="https://xcelerate-us.s3.amazonaws.com/assets/Saunders/facebook-icon.png" width="20" style="width: 20px;display:block"></a>
+                                                      </td>
+                                                      <td width="25%">
+                                                        <a href="http://pinterest.com/saundersre/" target="new"><img src="https://xcelerate-us.s3.amazonaws.com/assets/Saunders/pinterest-icon.png" width="20" style="width: 20px;display:block"></a>
+                                                      </td>
+                                                      <td width="25%">
+                                                        <a href="http://instagram.com/hamptonsrealestate" target="new"><img src="https://xcelerate-us.s3.amazonaws.com/assets/Saunders/instagram-icon.png" width="20" style="width: 20px;display:block"></a>
+                                                      </td>
+                                                      <td width="25%">
+                                                        <a href="https://twitter.com/saundersre" target="new"><img src="https://xcelerate-us.s3.amazonaws.com/assets/Saunders/twitte-icon.png" width="20" style="width: 20px;display:block"></a>
+                                                      </td>
+                                                      <td width="25%">
+                                                        <a href="https://vimeo.com/saundersassociates" target="new"><img src="https://xcelerate-us.s3.amazonaws.com/assets/Saunders/vimeo-icon.png" width="20" style="width: 20px;display:block"></a>
+                                                      </td>
+                                                    </tr>
+                                                  </table>
+                                                </td>
+                                                <td width="38%">&nbsp;</td>
+                                              </tr>
+                                            </table>
                                           </tr>
-                                        </table>
-                                      </td>
-                                    </tr>
-                                  </table>
-                                </td>
-                              </tr>
-                              <tr>
-                                <td valign="top" width="100%" style="padding: 0px; background-color: #412c14;">
-                                  <table cellspacing="0" cellpadding="0" border="0" width="100%">
-                                    <tr>
-                                      <td width="100%" style="text-align: center; font-size: 18px;">
-                                        <span style="color: #ffffff; font-family: ariel, Helvetica, sans-serif; text-decoration: none;"><a href="http://www.Saunders.com" target="_blank" style="text-decoration: none; color: #FFFFFF;">Saunders.com</a>  |<a href="http://www.hamptonsrealestate.com" target="_blank" style="text-decoration: none; color: #FFFFFF;"> HamptonsRealEstate.com</a>
-                                        </span>
-                                      </td>
-                                    </tr>
-                                  </table>
-                                </td>
-                              </tr>
-                              <tr>
-                                <td valign="top" width="100%" style="padding: 10px; background-color: #412c14;">
-                                  <table cellspacing="0" cellpadding="0" border="0" width="100%">
-                                    <tr>
-                                      <td width="33%">
-                                        <table cellspacing="0" cellpadding="0" border="0" width="100%">
-                                          <tr>
-                                            <td width="100%" style="font-size: 9px; text-align: left;">
-                                              <span style="color: #ffffff; text-transform: uppercase; font-family: ariel, Helvetica, sans-serif;"><a href="http://www.hamptonsrealestate.com/office/524-b-527-br99264/southampton-office" style="text-decoration: none;" target="_blank"><span style="color: #ffffff;">Southampton office</span></a>:</span>
-                                              <a href="tel:+16312835050" style="text-decoration: none;" target="_blank"><span style="color: #88c1d9; font-family: ariel, Helvetica, sans-serif;">(631) 283-5050</span></a><br>
-                                              <span style="color: #666; font-family: ariel, Helvetica, sans-serif;">14 Main Street</span><br>
-                                              <span style="color: #666; font-family: ariel, Helvetica, sans-serif;">Southampton, NY 11968</span>
-                                            </td>
-                                          </tr>
-                                        </table>
-                                      </td>
-                                      <td width="33%">
-                                        <table cellspacing="0" cellpadding="0" border="0" width="100%">
-                                          <tr>
-                                            <td width="100%" style="font-size: 9px; text-align: left;">
-                                              <span style="color: #ffffff; text-transform: uppercase; font-family: ariel, Helvetica, sans-serif;"><a href="http://www.hamptonsrealestate.com/office/524-b-526-br99263/bridgehampton-office" style="text-decoration: none;" target="_blank"><span style="color: #ffffff;">Bridgehampton office</span></a>:</span>
-                                              <a href="tel:+16315375454" style="text-decoration: none;" target="_blank"><span style="color: #88c1d9; font-family: ariel, Helvetica, sans-serif;">(613) 537-5454</span></a><br>
-                                              <span style="color: #666; font-family: ariel, Helvetica, sans-serif;">2287 Montauk Highway, PO Box 603</span><br>
-                                              <span style="color: #666; font-family: ariel, Helvetica, sans-serif;">Bridgehampton, NY 11932</span>
-                                            </td>
-                                          </tr>
-                                        </table>
-                                      </td>
-                                      <td width="33%">
-                                        <table cellspacing="0" cellpadding="0" border="0" width="100%">
-                                          <tr>
-                                            <td width="100%" style="font-size: 9px; text-align: left;">
-                                              <span style="color: #ffffff; text-transform: uppercase; font-family: ariel, Helvetica, sans-serif;"><a href="http://www.hamptonsrealestate.com/office/524-b-528-br99265/east-hampton-office" style="text-decoration: none;" target="_blank"><span style="color: #ffffff;">East Hampton office</span></a>:</span>
-                                              <a href="tel:+16313247575" style="text-decoration: none;" target="_blank"><span style="color: #88c1d9; font-family: ariel, Helvetica, sans-serif;">(631) 324-7575</span></a><br>
-                                              <span style="color: #666; font-family: ariel, Helvetica, sans-serif;">26 Montauk Highway</span><br>
-                                              <span style="color: #666; font-family: ariel, Helvetica, sans-serif;">East Hampton, NY 11937</span>
-                                            </td>
-                                          </tr>
-                                        </table>
-                                      </td>
-                                    </tr>
-                                  </table>
-                                </td>
-                              </tr>
-                            </table>
-                          </td>
-                        </tr>
-                      </table>
-                    </td>
-                  </tr>
-                </table>
-            </td>
+                                        </td>
+                                      </tr>
+                                    </table>
+                                  </td>
+                                </tr>
+                              </table>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td valign="top" width="100%" style="padding: 0px; background-color: #412c14;">
+                              <table cellspacing="0" cellpadding="0" border="0" width="100%">
+                                <tr>
+                                  <td width="100%" style="text-align: center; font-size: 18px;">
+                                    <span style="color: #ffffff; font-family: ariel, Helvetica, sans-serif; text-decoration: none;"><a href="http://www.Saunders.com" target="_blank" style="text-decoration: none; color: #FFFFFF;">Saunders.com</a>  |<a href="http://www.hamptonsrealestate.com" target="_blank" style="text-decoration: none; color: #FFFFFF;"> HamptonsRealEstate.com</a>
+                                    </span>
+                                  </td>
+                                </tr>
+                              </table>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td valign="top" width="100%" style="padding: 10px; background-color: #412c14;">
+                              <table cellspacing="0" cellpadding="0" border="0" width="100%">
+                                <tr>
+                                  <td width="33%">
+                                    <table cellspacing="0" cellpadding="0" border="0" width="100%">
+                                      <tr>
+                                        <td width="100%" style="font-size: 9px; text-align: left;">
+                                          <span style="color: #ffffff; text-transform: uppercase; font-family: ariel, Helvetica, sans-serif;"><a href="http://www.hamptonsrealestate.com/office/524-b-527-br99264/southampton-office" style="text-decoration: none;" target="_blank"><span style="color: #ffffff;">Southampton office</span></a>:</span>
+                                          <a href="tel:+16312835050" style="text-decoration: none;" target="_blank"><span style="color: #88c1d9; font-family: ariel, Helvetica, sans-serif;">(631) 283-5050</span></a><br>
+                                          <span style="color: #666; font-family: ariel, Helvetica, sans-serif;">14 Main Street</span><br>
+                                          <span style="color: #666; font-family: ariel, Helvetica, sans-serif;">Southampton, NY 11968</span>
+                                        </td>
+                                      </tr>
+                                    </table>
+                                  </td>
+                                  <td width="33%">
+                                    <table cellspacing="0" cellpadding="0" border="0" width="100%">
+                                      <tr>
+                                        <td width="100%" style="font-size: 9px; text-align: left;">
+                                          <span style="color: #ffffff; text-transform: uppercase; font-family: ariel, Helvetica, sans-serif;"><a href="http://www.hamptonsrealestate.com/office/524-b-526-br99263/bridgehampton-office" style="text-decoration: none;" target="_blank"><span style="color: #ffffff;">Bridgehampton office</span></a>:</span>
+                                          <a href="tel:+16315375454" style="text-decoration: none;" target="_blank"><span style="color: #88c1d9; font-family: ariel, Helvetica, sans-serif;">(631) 537-5454</span></a><br>
+                                          <span style="color: #666; font-family: ariel, Helvetica, sans-serif;">2287 Montauk Highway, PO Box 603</span><br>
+                                          <span style="color: #666; font-family: ariel, Helvetica, sans-serif;">Bridgehampton, NY 11932</span>
+                                        </td>
+                                      </tr>
+                                    </table>
+                                  </td>
+                                  <td width="33%">
+                                    <table cellspacing="0" cellpadding="0" border="0" width="100%">
+                                      <tr>
+                                        <td width="100%" style="font-size: 9px; text-align: left;">
+                                          <span style="color: #ffffff; text-transform: uppercase; font-family: ariel, Helvetica, sans-serif;"><a href="http://www.hamptonsrealestate.com/office/524-b-528-br99265/east-hampton-office" style="text-decoration: none;" target="_blank"><span style="color: #ffffff;">East Hampton office</span></a>:</span>
+                                          <a href="tel:+16313247575" style="text-decoration: none;" target="_blank"><span style="color: #88c1d9; font-family: ariel, Helvetica, sans-serif;">(631) 324-7575</span></a><br>
+                                          <span style="color: #666; font-family: ariel, Helvetica, sans-serif;">26 Montauk Highway</span><br>
+                                          <span style="color: #666; font-family: ariel, Helvetica, sans-serif;">East Hampton, NY 11937</span>
+                                        </td>
+                                      </tr>
+                                    </table>
+                                  </td>
+                                </tr>
+                              </table>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+            </table>
+          </td>
         </tr>
     </table>
   </script>
@@ -356,7 +370,106 @@
                                         {{#AgentEmail}}
                                         <tr>
                                           <td valign="top" style="color: #88c1d9; padding-bottom: 12px; font-weight: bold; font-size: 12px; width: 100px; text-align: left;">
-                                            {{AgentEmail}}
+                                            <a href="mailto:{{AgentEmail}}" style="text-decoration:none;color: #88c1d9;">{{AgentEmail}}</a>
+                                          </td>
+                                        </tr>
+                                        {{/AgentEmail}}
+                                        <tr>
+                                          <td valign="top" width="100%" style="color: #666; padding-bottom: 20px; font-weight: bold; font-size: 12px; line-height: 17px; text-align: left;">
+                                            {{#AgentPhonePrimary}}Cell: {{AgentPhonePrimary}}<br>{{/AgentPhonePrimary}}
+                                            {{#AgentPhoneOffice}}Office: {{AgentPhoneOffice}}<br>{{/AgentPhoneOffice}}
+                                            {{#AgentFax}}Fax: {{AgentFax}}{{/AgentFax}}
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                    <td valign="top" width="50%" align="right">
+                                      <table border="0" cellspacing="0" cellpadding="0" width="100%">
+                                        <tr>
+                                          <td valign="top" width="100%" style="font-weight: bold; font-size: 12px; text-align: right;">
+                                            <a href="mailto:{{AgentEmail}}" style="color: #88c1d9; font-weight: bold; font-size: 12px; text-align: right; text-decoration: none;">Email</a>
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td valign="top" width="100%" style="font-weight: bold; font-size: 12px; text-align: right;"><a style="color: #88c1d9; font-weight: bold; font-size: 12px; text-align: right; text-decoration: none;" href="{{AgentUrl}}"  target="_blank">Website</a>
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td valign="top" width="100%" style=" padding-bottom: 20px; font-weight: bold; font-size: 12px; text-align: right;">
+                                          <a href="http://www.hamptonsrealestate.com/eng/reno/vcard/vcardhandler.ashx?agentid=524-a-{{AgentId}}" style="color: #88c1d9; padding-bottom: 20px; font-weight: bold; font-size: 12px; text-align: right; text-decoration: none;" target="_blank">V-Card</a>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                  <tr>
+                                    <td valign="top" width="100%" style="color: #666; padding-bottom: 10px; font-weight: bold; font-size: 12px; line-height: 1.5; text-align: left;">{{{AgentAddressHTML}}}</td>
+                                  </tr>
+                                </table>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          {{/Agent1}}
+        </table>
+      </td>
+    </tr>
+  </script>
+
+  <script type="text/mustache-template" id="agentlayout2" class="js-template-remove">
+    <tr class="js-agent">
+      <td>
+        <table width="100%" border="0" cellpadding="0" cellspacing="0">
+          {{#Agent1}}
+          <tr>
+            <td style="padding-left: 10px; padding-bottom: 10px; padding-right: 5px; width: 100%;">
+              <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                <tr>
+                  {{#AgentPhoto}}
+                  <td width="50%" valign="top">
+                    <table border="0" cellspacing="0" cellpadding="0" width="100%">
+                      <tr>
+                        <td valign="top" width="{{imageWidth}}" height="{{imageHeight}}" style="padding: 0;">
+                          <img width="{{imageWidth}}" height="{{imageHeight}}" src="{{{AgentPhoto}}}" alt="Agent Photo" />
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                  {{/AgentPhoto}}
+                  <td width="50%" valign="top">
+                    <table border="0" cellspacing="0" cellpadding="0" width="100%">
+                      <tr>
+                        <td style="padding-bottom: 1px;">
+                          <table border="0" cellspacing="0" cellpadding="0" width="100%">
+                            <tr>
+                              <td valign="top" width="100%" style="padding: 10px 20px; background-color: #f8f8f8; line-height: 1.5; margin-bottom: 1px; font-weight: bold; text-align: left;">
+                                <span style=" font-family: Ariel ,Helvetica,sans-serif; font-style: normal; color: #88c1d9; text-transform: uppercase; line-height: 1.5; font-size: 16px;">{{AgentName}}</span><br>
+                                <span style="font-size: 12px; font-family: Ariel,Helvetica,sans-serif; color: #666; line-height: 1.5;">{{AgentTitle}}</span>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>
+                          <table border="0" cellspacing="1" cellpadding="0" width="100%">
+                            <tr>
+                              <td valign="top" width="100%" style="padding: 10px 20px; background-color: #f8f8f8; line-height: 1.5; margin-bottom: 1px; font-weight: bold; font-family: Ariel ,Helvetica,sans-serif; font-style: normal;">
+                                <table border="0" cellspacing="0" cellpadding="0" width="100%">
+                                  <tr>
+                                    <td valign="top" width="50%" align="left">
+                                      <table border="0" cellspacing="0" cellpadding="0" width="100%">
+                                        {{#AgentEmail}}
+                                        <tr>
+                                          <td valign="top" style="color: #88c1d9; padding-bottom: 12px; font-weight: bold; font-size: 12px; width: 100px; text-align: left;">
+                                            <a href="mailto:{{AgentEmail}}" style="text-decoration:none;color: #88c1d9;">{{AgentEmail}}</a>
                                           </td>
                                         </tr>
                                         {{/AgentEmail}}
@@ -446,7 +559,197 @@
                                         {{#AgentEmail}}
                                         <tr>
                                           <td valign="top" style="color: #88c1d9; padding-bottom: 12px; font-weight: bold; font-size: 12px; width: 100px; text-align: left;">
-                                            {{AgentEmail}}
+                                           <a href="mailto:{{AgentEmail}}" style="text-decoration:none;color: #88c1d9;">{{AgentEmail}}</a>
+                                          </td>
+                                        </tr>
+                                        {{/AgentEmail}}
+                                        <tr>
+                                          <td valign="top" width="100%" style="color: #666; padding-bottom: 20px; font-weight: bold; font-size: 12px; line-height: 17px; text-align: left;">
+                                            {{#AgentPhonePrimary}}Cell: {{AgentPhonePrimary}}<br>{{/AgentPhonePrimary}}
+                                            {{#AgentPhoneOffice}}Office: {{AgentPhoneOffice}}<br>{{/AgentPhoneOffice}}
+                                            {{#AgentFax}}Fax: {{AgentFax}}{{/AgentFax}}
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                    <td valign="top" width="50%" align="right">
+                                      <table border="0" cellspacing="0" cellpadding="0" width="100%">
+                                        <tr>
+                                          <td valign="top" width="100%" style="color: #88c1d9; font-weight: bold; font-size: 12px; text-align: right;">
+                                            <a href="mailto:{{AgentEmail}}" style="color: #88c1d9; font-weight: bold; font-size: 12px; text-align: right; text-decoration: none;">Email</a>
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td valign="top" width="100%" style="color: #88c1d9; font-weight: bold; font-size: 12px; text-align: right;"><a style="color: #88c1d9; font-weight: bold; font-size: 12px; text-align: right; text-decoration: none;" href="{{AgentUrl}}"  target="_blank">Website</a>
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td valign="top" width="100%" style="color: #88c1d9; padding-bottom: 20px; font-weight: bold; font-size: 12px; text-align: right;">
+                                          <a href="http://www.hamptonsrealestate.com/eng/reno/vcard/vcardhandler.ashx?agentid=524-a-{{AgentId}}" style="color: #88c1d9; padding-bottom: 20px; font-weight: bold; font-size: 12px; text-align: right; text-decoration: none;" target="_blank">V-Card</a>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                  <tr>
+                                    <td valign="top" width="100%" style="color: #666; padding-bottom: 10px; font-weight: bold; font-size: 12px; line-height: 1.5; text-align: left;">{{{AgentAddressHTML}}}</td>
+                                  </tr>
+                                </table>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          {{/Agent2}}
+          
+        </table>
+      </td>
+    </tr>
+  </script>
+
+  <script type="text/mustache-template" id="agentlayout3" class="js-template-remove">
+    <tr class="js-agent">
+      <td>
+        <table width="100%" border="0" cellpadding="0" cellspacing="0">
+          {{#Agent1}}
+          <tr>
+            <td style="padding-left: 10px; padding-bottom: 10px; padding-right: 5px; width: 100%;">
+              <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                <tr>
+                  {{#AgentPhoto}}
+                  <td width="50%" valign="top">
+                    <table border="0" cellspacing="0" cellpadding="0" width="100%">
+                      <tr>
+                        <td valign="top" width="{{imageWidth}}" height="{{imageHeight}}" style="padding: 0;">
+                          <img width="{{imageWidth}}" height="{{imageHeight}}" src="{{{AgentPhoto}}}" alt="Agent Photo" />
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                  {{/AgentPhoto}}
+                  <td width="50%" valign="top">
+                    <table border="0" cellspacing="0" cellpadding="0" width="100%">
+                      <tr>
+                        <td style="padding-bottom: 1px;">
+                          <table border="0" cellspacing="0" cellpadding="0" width="100%">
+                            <tr>
+                              <td valign="top" width="100%" style="padding: 10px 20px; background-color: #f8f8f8; line-height: 1.5; margin-bottom: 1px; font-weight: bold; text-align: left;">
+                                <span style=" font-family: Ariel ,Helvetica,sans-serif; font-style: normal; color: #88c1d9; text-transform: uppercase; line-height: 1.5; font-size: 16px;">{{AgentName}}</span><br>
+                                <span style="font-size: 12px; font-family: Ariel,Helvetica,sans-serif; color: #666; line-height: 1.5;">{{AgentTitle}}</span>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>
+                          <table border="0" cellspacing="1" cellpadding="0" width="100%">
+                            <tr>
+                              <td valign="top" width="100%" style="padding: 10px 20px; background-color: #f8f8f8; line-height: 1.5; margin-bottom: 1px; font-weight: bold; font-family: Ariel ,Helvetica,sans-serif; font-style: normal;">
+                                <table border="0" cellspacing="0" cellpadding="0" width="100%">
+                                  <tr>
+                                    <td valign="top" width="50%" align="left">
+                                      <table border="0" cellspacing="0" cellpadding="0" width="100%">
+                                        {{#AgentEmail}}
+                                        <tr>
+                                          <td valign="top" style="color: #88c1d9; padding-bottom: 12px; font-weight: bold; font-size: 12px; width: 100px; text-align: left;">
+                                            <a href="mailto:{{AgentEmail}}" style="text-decoration:none;color: #88c1d9;">{{AgentEmail}}</a>
+                                          </td>
+                                        </tr>
+                                        {{/AgentEmail}}
+                                        <tr>
+                                          <td valign="top" width="100%" style="color: #666; padding-bottom: 20px; font-weight: bold; font-size: 12px; line-height: 17px; text-align: left;">
+                                            {{#AgentPhonePrimary}}Cell: {{AgentPhonePrimary}}<br>{{/AgentPhonePrimary}}
+                                            {{#AgentPhoneOffice}}Office: {{AgentPhoneOffice}}<br>{{/AgentPhoneOffice}}
+                                            {{#AgentFax}}Fax: {{AgentFax}}{{/AgentFax}}
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                    <td valign="top" width="50%" align="right">
+                                      <table border="0" cellspacing="0" cellpadding="0" width="100%">
+                                        <tr>
+                                          <td valign="top" width="100%" style="color: #88c1d9; font-weight: bold; font-size: 12px; text-align: right;">
+                                            <a href="mailto:{{AgentEmail}}" style="color: #88c1d9; font-weight: bold; font-size: 12px; text-align: right; text-decoration: none;">Email</a>
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td valign="top" width="100%" style="color: #88c1d9; font-weight: bold; font-size: 12px; text-align: right;"><a style="color: #88c1d9; font-weight: bold; font-size: 12px; text-align: right; text-decoration: none;" href="{{AgentUrl}}"  target="_blank">Website</a>
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td valign="top" width="100%" style="color: #88c1d9; padding-bottom: 20px; font-weight: bold; font-size: 12px; text-align: right;">
+                                          <a href="http://www.hamptonsrealestate.com/eng/reno/vcard/vcardhandler.ashx?agentid=524-a-{{AgentId}}" style="color: #88c1d9; padding-bottom: 20px; font-weight: bold; font-size: 12px; text-align: right; text-decoration: none;" target="_blank">V-Card</a>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                  <tr>
+                                    <td valign="top" width="100%" style="color: #666; padding-bottom: 10px; font-weight: bold; font-size: 12px; line-height: 1.5; text-align: left;">{{{AgentAddressHTML}}}</td>
+                                  </tr>
+                                </table>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          {{/Agent1}}
+          {{#Agent2}}
+          <tr>
+            <td style="padding-left: 10px; padding-bottom: 10px; padding-right: 5px; width: 100%;">
+              <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                <tr>
+                  {{#AgentPhoto}}
+                  <td width="50%" valign="top">
+                    <table border="0" cellspacing="0" cellpadding="0" width="100%">
+                      <tr>
+                        <td valign="top" width="{{imageWidth}}" height="{{imageHeight}}" style="padding: 0;">
+                          <img width="{{imageWidth}}" height="{{imageHeight}}" src="{{{AgentPhoto}}}" alt="Agent Photo" />
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                  {{/AgentPhoto}}
+                  <td width="50%" valign="top">
+                    <table border="0" cellspacing="0" cellpadding="0" width="100%">
+                      <tr>
+                        <td style="padding-bottom: 1px;">
+                          <table border="0" cellspacing="0" cellpadding="0" width="100%">
+                            <tr>
+                              <td valign="top" width="100%" style="padding: 10px 20px; background-color: #f8f8f8; line-height: 1.5; margin-bottom: 1px; font-weight: bold; text-align: left;">
+                                <span style=" font-family: Ariel ,Helvetica,sans-serif; font-style: normal; color: #88c1d9; text-transform: uppercase; line-height: 1.5; font-size: 16px;">{{AgentName}}</span><br>
+                                <span style="font-size: 12px; font-family: Ariel,Helvetica,sans-serif; color: #666; line-height: 1.5;">{{AgentTitle}}</span>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>
+                          <table border="0" cellspacing="1" cellpadding="0" width="100%">
+                            <tr>
+                              <td valign="top" width="100%" style="padding: 10px 20px; background-color: #f8f8f8; line-height: 1.5; margin-bottom: 1px; font-weight: bold; font-family: Ariel ,Helvetica,sans-serif; font-style: normal;">
+                                <table border="0" cellspacing="0" cellpadding="0" width="100%">
+                                  <tr>
+                                    <td valign="top" width="50%" align="left">
+                                      <table border="0" cellspacing="0" cellpadding="0" width="100%">
+                                        {{#AgentEmail}}
+                                        <tr>
+                                          <td valign="top" style="color: #88c1d9; padding-bottom: 12px; font-weight: bold; font-size: 12px; width: 100px; text-align: left;">
+                                           <a href="mailto:{{AgentEmail}}" style="text-decoration:none;color: #88c1d9;">{{AgentEmail}}</a>
                                           </td>
                                         </tr>
                                         {{/AgentEmail}}
@@ -536,7 +839,7 @@
                                         {{#AgentEmail}}
                                         <tr>
                                           <td valign="top" style="color: #88c1d9; padding-bottom: 12px; font-weight: bold; font-size: 12px; width: 100px; text-align: left;">
-                                            {{AgentEmail}}
+                                            <a href="mailto:{{AgentEmail}}" style="text-decoration:none;color: #88c1d9;">{{AgentEmail}}</a>
                                           </td>
                                         </tr>
                                         {{/AgentEmail}}
@@ -629,6 +932,44 @@
     </tr>
   </script>
 
+  <script type="text/mustache-template" id="imagelayout2" class="js-template-remove">
+    <tr class="js-images">
+      <td valign="top">
+        <table width="100%" border="0" cellpadding="0" cellspacing="0">
+          {{#IMAGE}}
+          <tr>
+            {{#url}}
+              <td height="{{height}}" width="{{width}}" bgcolor="transparent" align="center" style="color:#FFFFFF; font-size:12px;">
+                <a href="{{SeoURL}}" TARGET="_blank" style="text-decoration:none;display:block;">
+                  <div class="js-drop-zone js-big-image" style="height:400px;width:599px">
+                    <img class="js-dropped-image dummt" width="599" height="400" style="height:400px;width:599px" originalImage="{{urlO}}" src="{{url}}"/>
+                  </div>
+                </a>
+              </td>
+            {{/url}}
+            {{^url}}
+              <td class="js-small-image" width="{{width}}" style="padding-top: 0px;">
+                <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="{{height}}" width="100%">
+                  <tr>
+                    <td width="100%" bgcolor="#DDD" align="center" style="color:#FFF; font-size:12px;">
+                      <a href="{{SeoURL}}" TARGET="_blank" style="text-decoration:none; display:block;">
+                        <div class="js-drop-zone js-big-image" style="height:{{height}}px;width:599px">
+                          <span style="position: relative; line-height: {{height}}px;">Drop image here</span>
+                        </div>
+                      </a>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            {{/url}}
+          </tr>
+          {{/IMAGE}}
+        </table>
+      </td>
+    </tr>
+  </script>
+
+
   <script type="text/mustache-template" id="imagelayout1" class="js-template-remove">
     <tr class="js-images">
       <td valign="top">
@@ -636,21 +977,21 @@
           {{#IMAGE}}
           <tr>
             {{#url}}
-              <td height="{{height}}" width="{{container}}" bgcolor="transparent" align="center" style="color:#FFFFFF; font-size:12px;">
+              <td height="{{height}}" width="{{width}}" bgcolor="transparent" align="center" style="color:#FFFFFF; font-size:12px;">
                 <a href="{{SeoURL}}" TARGET="_blank" style="text-decoration:none;display:block;">
-                  <div class="js-drop-zone js-big-image" style="height:400px;width:100%">
-                  <img class="js-dropped-image dummt" style="height:400px;width:100%" originalImage="{{urlO}}" src="{{url}}"/>
-                   </div>
+                  <div class="js-drop-zone js-big-image" style="height:400px;width:599px">
+                    <img class="js-dropped-image dummt" width="599" height="400" style="height:400px;width:599px" originalImage="{{urlO}}" src="{{url}}"/>
+                  </div>
                 </a>
               </td>
             {{/url}}
             {{^url}}
               <td height="{{height}}" width="{{width}}" bgcolor="#DDD" align="center" style="color:#FFF; font-size:12px;">
-               <a href="{{SeoURL}}" TARGET="_blank" style="text-decoration:none;display:block;">
-                  <div class="js-drop-zone js-big-image" style="height:400px;width:100%;">
-                  <span style="position: relative; line-height: {{height}}px;">Drop image here</span>
+                <a href="{{SeoURL}}" TARGET="_blank" style="text-decoration:none;display:block;">
+                  <div class="js-drop-zone js-big-image" style="height:400px;width:599px">
+                    <span style="position: relative; line-height: {{height}}px;">Drop image here</span>
                   </div>
-                  </a>
+                </a>
               </td>
             {{/url}}
           </tr>
@@ -667,9 +1008,9 @@
                               <tr>
                               <td align="center" bgcolor="transparent" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">
                                 <a href="{{SeoURL}}" TARGET="_blank" style="text-decoration:none;display:block;">
-                                  <div class="js-drop-zone" style="height:{{height}}px;width:100%">
-                                  <img class="js-dropped-image" style="height:{{height}}px;width:100%" originalImage="{{urlO}}" src="{{url}}"/>
-                                   </div>
+                                  <div class="js-drop-zone" style="height:{{height}}px;width:297px">
+                                    <img class="js-dropped-image" width="297" height="{{height}}" style="height:{{height}}px;width:297px" originalImage="{{urlO}}" src="{{url}}"/>
+                                  </div>
                                 </a>
                               </td>
                               </tr>
@@ -682,7 +1023,7 @@
                               <tr>
                               <td align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFF; font-size:12px;">
                                <a href="{{SeoURL}}" TARGET="_blank" style="text-decoration:none;display:block;">
-                                  <div class="js-drop-zone" style="height:{{height}}px;width:100%;">
+                                  <div class="js-drop-zone" style="height:{{height}}px;width:297px">
                                     <span style="position: relative; line-height: {{height}}px;">Drop image here</span>
                                   </div>
                                   </a>
@@ -701,5 +1042,4 @@
       </td>
     </tr>
   </script>
-
 <%={{ }}=%>

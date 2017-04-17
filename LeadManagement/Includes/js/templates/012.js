@@ -359,7 +359,7 @@ var template = {
         'phone': agent.AgentPhonePrimary.replace(/\+1/g,""), 
         'title': agent.AgentTitle, 
         'email': agent.AgentEmail, 
-        'image': (agent.AgentPhoto == undefined || agent.AgentPhoto == '' || showImage == false) ? false : me.generateImage(imageWidth, imageHeight, agent.AgentPhoto, true, true),
+        'image': agent.AgentPhoto, //(agent.AgentPhoto == undefined || agent.AgentPhoto == '' || showImage == false) ? false : me.generateImage(imageWidth, imageHeight, agent.AgentPhoto, true, true),
         'width': containerWidth
       }
     };

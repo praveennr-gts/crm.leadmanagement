@@ -118,7 +118,7 @@ var template = {
         var backgroundModifier = main.find(".js-theme-modifier[modifier-type='background']"),
             textModifier = main.find(".js-theme-modifier[modifier-type='text']"),
             borderModifier = main.find(".js-theme-modifier[modifier-type='border']"),
-            blue = '#002B5E',
+            blue = '#002349',
             black = '#000000';
 
         switch (layout) {

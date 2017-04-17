@@ -1,4 +1,4 @@
-//Warburg Listing Showsheet
+//Warburg Postcard Option A
 var template = {
   "version": 2.1,
   "documenttype":"flyer",
@@ -9,8 +9,8 @@ var template = {
   "imageasbackground": true,
   "multipleagents": true,
   "pdfsettings": { //resolution 130.2
-    "page-height" : "5.13in",    //1059px
-    "page-width" : "8.13in",      //668px
+    "page-height" : "5.75in",    //749px
+    "page-width" : "8.75in",      //1139px
     "page-count" : 2
   },
   "hasLayoutsInComponentsFolder": true,
@@ -258,7 +258,7 @@ var template = {
   },
   agentOptions: function(me, A1, A2, A3, image){
     var imageWidth = 100,
-        imageHeight = 120;
+        imageHeight = 110;
 
     modifier = function(a){
       return (a == false) ? false : {

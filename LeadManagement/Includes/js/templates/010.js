@@ -115,7 +115,7 @@ var template = {
         p = me.currentTemplateParams;
 
     //          H  , W   
-    var size = [580, 1074]; 
+    var size = [585, 1074]; 
     var images = me.renderImage(size);
     var options = {
       'image': { 'height': size[0], width: size[1], url: images[0], urlO: me.cachedImages[0] }

@@ -57,7 +57,7 @@
                       <img style="height:90px;width:{{width}}px" src="{{{LogoURL}}}"/>
                     {{/width}}
                     {{^width}}
-                      <img style="height:95px;" src="{{{LogoURL}}}"/>
+                      <img style="height:90px;" src="{{{LogoURL}}}"/>
                     {{/width}}  
                   {{/agent}}
                 </td>

@@ -81,6 +81,11 @@ var template = {
       'Agent3': A3
     }; 
 
+    var bedroomText =  (me.listingData.Bedroom>1) ? ' BEDS / ' : ' BED / ',
+        bathText = (me.listingData.BathsFull>1) ? ' BATHS' : ' BATH',
+        SqFeetInteriorDisplay = (me.listingData.SqFeetInteriorDisplay != '') ? Math.round(me.listingData.SqFeetInteriorDisplay) + ' SF' : ' ',
+        tax = (me.listingData.RealEstateTaxMonthly != '') ? 'RET: ' + me.listingData.RealEstateTaxMonthly + '/ MO' : '';
+
     me.textEditorCollection = [{
       'id': 0,
       'text': me.textRemoveHTMLTags(me.listingData.CommentsLong, "property-description"),
@@ -95,7 +100,7 @@ var template = {
       'mandatory': true
     }, {
       'id': 2,
-      'height':'70px',
+      'height':'74px',
       'width':795,
       'text':  me.listingData.Neighborhood,
       'type': "single-row",
@@ -107,7 +112,7 @@ var template = {
       'baths':   me.listingData.BathsFull,
       'price':   me.listingData.Price,
       'address': me.listingData.Address + '<br />' + me.listingData.AddrCity + ', ' + me.listingData.AddrStateAbbr + ' ' + me.listingData.AddrZip,
-      'type':    me.listingData.DecodePropertyType,
+      'propertyType':    me.listingData.DecodePropertyType,
       'surface': (me.listingData.SqFeetInteriorDisplay != '') ? me.listingData.SqFeetInteriorDisplay + ' SF' : '',
       'mls':     me.listingData.IdMLS,
       'rooms': parseInt(me.listingData.Bedroom) + parseInt(me.listingData.BathsFull),
@@ -115,15 +120,26 @@ var template = {
       'tax': me.listingData.RealEstateTaxMonthly,
       'bedroomText': ((me.listingData.Bedroom)>1) ? 'BEDS' : 'BED',
       'roomText': ((parseInt(me.listingData.Bedroom) + parseInt(me.listingData.BathsFull))>1) ? 'ROOMS' : 'ROOM',
-      'bathText': ((me.listingData.BathsFull)>1) ? 'BATHS' : 'BATH'
+      'bathText': ((me.listingData.BathsFull)>1) ? 'BATHS' : 'BATH',
+      'type': "property-description",
     }, {
       'id': 4,
       'text': me.listingData.Address + '<br />' + me.listingData.AddrCity + ', ' + me.listingData.AddrStateAbbr + ' ' + me.listingData.AddrZip,
       'type': "property-description",
       'mandatory': true,
       'width': 425
+    }, {
+      'id': 5,
+      'text': me.listingData.Price,
+      'type': 'single-row',
+      'mandatory': true
+    }, {
+      'id': 6,
+      'text': me.listingData.DecodePropertyType + '<br />' + me.listingData.Bedroom + bedroomText + me.listingData.BathsFull + bathText + '<br />' + SqFeetInteriorDisplay.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") + '<br/>' + tax,
+      'type': 'property-description'
     }];
 
+    console.log(me.textEditorCollection[6])
     //load each section
     me.template.changeHeaderLayout("0", me, true);
     me.template.changeTextLayout("0", me, true);
@@ -132,7 +148,7 @@ var template = {
 
   changeHeaderLayout : function(layout, me, add){
     var section = (add == true) ? true : me.modal.find(".js-header:visible");
-    var size = [1046, 635]; 
+    var size = [1026, 635]; 
     var images = me.renderImage(size);
     var options = {
       text1: me.textEditorCollection[1],
@@ -167,7 +183,9 @@ var template = {
     var options = {
       text0: me.textEditorCollection[0],
       text3: me.textEditorCollection[3],
-      text4: me.textEditorCollection[4]
+      text4: me.textEditorCollection[4],
+      text5: me.textEditorCollection[5],
+      text6: me.textEditorCollection[6]
     };
     me.renderSection(section, "#textlayout1", options, "text");
   },

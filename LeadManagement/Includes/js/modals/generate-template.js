@@ -1283,6 +1283,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                             var s = me.listingSettings[Math.abs(me.listingsNumber - 3)]; //current settings based on the number of listings
                             html = Mustache.render($("#listing-new").html(), {
                                 listing: {
+                                    font: me.font,
                                     width: s.width,
                                     height: s.height,
                                     number: currentSelection,

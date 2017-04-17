@@ -11,7 +11,7 @@
 
 {{^isMobile}}
 <div class="container padded">
-    <div class="row">
+    <div class="row" data-step="1" data-intro="Breadcrumb indicates the level of that page relative to the page links beside it." data-hint="Breadcrumb indicates the level of that page relative to the page links beside it."  data-position="bottom-right-aligned">
 
         <!-- Breadcrumb line -->
         <div id="breadcrumbs">
@@ -46,7 +46,7 @@
                         </a>
                     </li>
                      <li>
-                        <a href="#floorduty" data-toggle="tab" class="tab activity" >
+                        <a href="#floorduty" data-toggle="tab" class="tab activity" data-step="3" data-intro="Displays Agent floor duty schedule" data-hint="Displays Agent floor duty schedule." data-hintPosition="top-left" data-position="bottom-right-aligned">
                             <div>Floor Duty</div>
                         </a>
                     </li>
@@ -56,12 +56,12 @@
                 <div class="tab-content">
                     <div class="tab-pane active" id="leadsummary">
                         <div class="row">
-                            <div style="margin-top: 5px;" class="col-md-5 separate-sections">
+                            <div style="margin-top: 5px;" class="col-md-5 separate-sections" data-step="2" data-intro="Displays leads count in different Lead Status." data-hint="Displays leads count in different Lead Status." data-hintPosition="top-left" data-position="bottom-right-aligned">
                                 <h6 style="margin-top:0;">Lead Status Subtotal</h6>
                                 <div class="row" id="leadStatusCount">
                                 </div>
                             </div>
-                            <div class="col-md-7">                      
+                            <div class="col-md-7" data-step="4" data-intro="Displays lead count graph for past 10 days, 10 weeks and 10 months" data-hint="Displays lead count graph for past 10 days, 10 weeks and 10 months" data-hintPosition="top-left" data-position="bottom-right-aligned">                      
                                 <label>Recent Lead Count By </label>
                                 <div class="btn-group chart-mode clearfix" data-toggle="crm-buttons">
                                     <div class="btn btn-default active" style="width:30%">
@@ -95,19 +95,19 @@
                 <ul class="nav nav-tabs nav-tabs-left">
                     <li class="active">
                         <a href="#upcomingEvents" data-toggle="tab" class="tab events">
-                            <div>Upcoming Events </div>
+                            <div data-step="5" data-intro="Displays all upcoming Calendar events." data-position="right" data-hint="Displays all upcoming Calendar events." data-hintPosition="top-left" data-position="bottom-right-aligned">Upcoming Events </div>
                         </a>
                     </li>
                    {{^isMobile}}
                     <li>
                         <a href="#pastdueEvents" data-toggle="tab" class="tab events" >
-                            <div>Past Due Events </div>
+                            <div data-step="6" data-intro="Displays the past events from the calendar." data-position="right" data-hint="Displays the past events from the calendar." data-hintPosition="top-left" data-position="bottom-right-aligned">Past Due Events </div>
                         </a>
                     </li>
                     {{/isMobile}}
                 </ul>
                 {{^isMobile}}
-                <ul class="box-toolbar">
+                <ul class="box-toolbar" data-step="7" data-intro="Click to view the calendar" data-position="right" data-hint="Click to view the calendar" data-hintPosition="top-left" data-position="bottom-right-aligned">
                     <li><a href="javascript:void(0);" id="btnViewCalendar" class="label label-lightgray">View Calendar</a></li>
                 </ul>
                 {{/isMobile}}
@@ -133,7 +133,7 @@
         </div>
 
     <div class="col-md-6">
-        <div class="box">
+        <div class="box" data-step="8" data-intro="Displays the most recent inquiries from different lead source." data-position="left" data-position="right" data-hint="Displays the most recent inquiries from different lead source." data-hintPosition="top-left" data-position="bottom-right-aligned">
             <div class="box-header">
                 <span class="title">Recent Inquiries</span>
                 
@@ -161,7 +161,7 @@
       {{#enableNewListingsWidget}}
             <div class="row">
                 <div class="col-md-6">
-                <div class="box">
+                <div class="box" data-step="9" data-intro="Displays the most recent inquiries from different lead source." data-position="left" data-position="right" data-hint="Displays the most recent inquiries from different lead source." data-hintPosition="top-left" data-position="bottom-right-aligned">
                     <div class="box-header">
                     <span class="title">New Exclusive Listings Announcement</span>
             

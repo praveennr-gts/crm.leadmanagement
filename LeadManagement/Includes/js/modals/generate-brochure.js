@@ -828,6 +828,11 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
         textContainer.on('click', function(){
             me.textEllipsisEditor($(this));
         });
+        textFiltered.each(function(){
+            if ($(this).text().indexOf("...")!=-1){
+                $(this).addClass("is-truncated");
+            }
+        });
     };
 
     generateBrochure.updateMenuSettings = function(element, layout, action){//e.g agent 1 content

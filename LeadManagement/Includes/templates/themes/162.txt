@@ -1,0 +1,145 @@
+<html>
+   <head>
+      <meta charset="utf-8">
+      <title>162</title>
+      <link rel="stylesheet" type="text/css" href="../includes/templates/themes/style.css">
+   </head>
+   <body style="padding:0; margin:0;">
+      <div class="js-main">
+         <table style="padding:0; margin:0; min-height:100%;" align="center" bgcolor="#ffffff" border="0" cellpadding="0" cellspacing="0" width="100%">
+            <tr>
+               <td align="center">
+                  <table theme="162" class="js-drop-zone" align="center" bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0" width="600" style="font-family:{{{font}}};">
+                     <tr class="js-drop-item" draggable="true">
+                        <td valign="top" align="center" style="padding:15px 20px 0 20px;">
+                           <div class="js-editable-section editable-section" type="image">
+                              <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                 <tr class="js-image-section">
+                                    <td valign="top" align="center"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/1620.jpg" width="600" /></td>
+                                 </tr>
+                              </table>
+                           </div>
+                        </td>
+                     </tr>
+                     
+                     <tr class="js-drop-item" draggable="true">
+                      <td valign="top" align="center" style="padding:0 20px;">
+                         <div class="js-editable-section editable-section" type="text">
+                              <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                <tr class="js-text-section">
+                                  <td valign="top">
+                                    <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                      <tr>
+                                        <td valign="top" align="center" style="font-family:{{{font}}};padding-top:10px;color:#E05957;font-weight:normal;font-size:22px;line-height:25px;">Anxiety and Commitment
+                                        </td>
+                                      </tr>
+                                      <tr>
+                                          <td valign="top" align="center" style="font-family:{{{font}}};color:#7B716F;font-size:18px;line-height:22px;">Frederick Peters, CEO of Warburg Realty: the embrace of the future in anxious times.
+                                          </td>
+                                      </tr>
+                                      <tr>
+                                          <td valign="top" align="center" style="font-family:{{{font}}};color:#5555FC;line-height:22px;"><a href="http://www.warburgrealty.com/2017/02/anxiety-and-commitment/" target="_blank">http://bit.ly/2jULszI</a>
+                                          </td>
+                                      </tr>
+                                    </table>
+                                  </td>
+                                </tr>
+                              </table>
+                           </div>
+                        </td>
+                       </tr>
+
+                      <tr>
+                        <td valign="top" align="right" style="padding:0 20px 0 0">
+                          <table cellpadding="0" cellspacing="0" border="0" width="25%">
+                            <tr>
+                              <td valign="top" align="right"><a href="https://medium.com/freds-view-of-new-york-real-estate" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/medium_icon.png" width="30" /></a>
+                              </td>
+                               <td valign="top" align="right"><a href="https://www.facebook.com/WarburgRealty/" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/fb-blueicon.png" width="30" /></a>
+                              </td>
+                              <td valign="top" align="right"><a href="https://twitter.com/WarburgRealty" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/tweet_skyblue.png" width="30" /></a>
+                              </td>
+                               <td valign="top" align="right"><a href="https://www.instagram.com/warburgrealty/" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/instagram_color_icon.jpg" width="30" /></a>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+
+                       <tr class="js-drop-item" draggable="true">
+                        <td valign="top" align="center" style="padding:0 20px;">
+                         <div class="js-editable-section editable-section" type="text">
+                              <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                <tr class="js-text-section">
+                                  <td valign="top">
+                                    <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                      <tr>
+                                        <td valign="top" align="left" style="font-family:{{{font}}};padding-top:10px;color:#7B716F;font-size:16px;line-height:18px;">
+                                            Our Federal anti-discrimination laws were created to prohibit discrimination against those who, for any number of reasons, were discriminated against by landlords. Frequently these prospective tenants felt powerless in the face of this discrimination, because they perceived themselves to be too small or unimportant to be protected by the “System.” And too often, before fair housing laws came into being, they were right.
+                                        </td>
+                                      </tr>
+                                      <tr>
+                                          <td valign="top" align="left" style="font-family:{{{font}}};color:#7B716F;font-size:16px;padding-top:15px;line-height:18px;">
+                                             If I did in our housing market what the government is doing at the airports, I would lose my license and be subject to prosecution and fines. In fact, I have devoted my career to attempting to do precisely the opposite. It’s a source of great pride to me that I have consistently used my expertise to get the Sephardic family, or the black family, or the gay couple, into the co-op of their choosing. I refuse to let Warburg be a gatekeeper; our job as agents (and, in my opinion, Americans) is to break down these barriers rather than uphold or enable them.
+                                          </td>
+                                      </tr>
+                                      <tr>
+                                          <td valign="top" align="left" style="font-family:{{{font}}};color:#7B716F;padding-top:15px;font-size:16px;line-height:18px;">
+                                             At the federal level, fair housing laws enjoin discrimination against prospective tenants on the basis of, among other things, “race, color, creed, or national origin.” As real estate agents, we must pay particular care in the advertising language we use to make certain no protected group
+                                             feel excluded. New York has its own stringent fair housing laws – here in the Big Apple we are also prohibited from taking marital status or sexual orientation into consideration. In other words, a law abiding legal resident with decent credit and an adequate bank balance can’t legally be stopped from renting or purchasing a home because they are African American, or gay, or Jewish, or from Syria.
+                                          </td>
+                                      </tr>
+                                      <tr>
+                                          <td valign="top" align="left" style="font-family:{{{font}}};color:#7B716F;padding-top:15px;font-size:16px;line-height:18px;">
+                                             So how is it that we acknowledge this need for protection for residents of our country, but have a different standard for those who would enter it? How does a sitting President “prioritize” Christians over Muslims? Haven’t we seen too many times, and to our national detriment, the terrible drawbacks of prejudice and how it creates a cancer on the body politic? Are the flames being fanned here in keeping Muslims from war-ravaged countries out of our immigration pipeline so different from those which resulted in the lynching of Emmet Till or the bombing murder of three young black girls in Alabama? Are they so different from the decision to turn away the St. Louis during World War II, condemning a boatload of innocent Jews to the gas chambers because isolationist elements in this country believed that there might be anarchists or Communists among them?
+                                          </td>
+                                      </tr>
+                                      <tr>
+                                          <td valign="top" align="left" style="font-family:{{{font}}};color:#7B716F;padding-top:15px;font-size:16px;line-height:18px;">
+                                             I am of Jewish, German, and Irish descent. My wife, who came to America with her family seeking greater opportunity at the age of ten, is Anglo Irish and Italian. Almost all of these groups – the Irish, the Italians, the Jews – were denied opportunity in this country when they first arrived. But at least they arrived! The gates to America were always open and hard work and education really DID enable one immigrant group after another to change their life circumstances and become, wherever they originated, Americans. When I look at the roster of residents of my building, or agents and employees of my company, I see last names from every continent and so many ethnic groups that it makes me proud. Gay, straight, black, white, Christian, Muslim – they are just Americans, my neighbors, my colleagues, my family.
+                                          </td>
+                                      </tr>
+                                      <tr>
+                                          <td valign="top" align="left" style="font-family:{{{font}}};color:#7B716F;padding-top:15px;font-size:16px;line-height:18px;">
+                                             An admired friend posted this quote Saturday on Facebook:<br/>
+                                             <i>“Send these, the homeless tempest-tost to me;<br/>
+                                             I lift my lamp beside the golden door.” </i><br/>
+                                             Offer expires in 2017.
+                                          </td>
+                                      </tr>
+                                      <tr>
+                                          <td valign="top" align="left" style="font-family:{{{font}}};color:#7B716F;padding-top:15px;font-size:16px;line-height:18px;">
+                                             We can’t reject tenants or buyers because they are Syrian, or Iraqi, or Muslim. Isn’t what’s good enough for the housing market good enough for the USA?
+                                          </td>
+                                      </tr>
+                                      <tr>
+                                          <td valign="top" align="right" style="font-family:{{{font}}};color:#7B716F;font-size:16px;line-height:18px;padding-top:30px;">For more up-to-the-minute information, please visit the <a href="http://www.warburgrealty.com/blog/" target="_blank" style="color:#175D9E">Warburg Blog</a>.
+                                          </td>
+                                      </tr>
+                                    </table>
+                                  </td>
+                                </tr>
+                              </table>
+                           </div>
+                        </td>
+                       </tr>
+
+                       <tr class="js-drop-item" draggable="true">
+                          <td align="right" valign="top" style="padding:30px 20px 20px 20px;">
+                             <div class="js-editable-section editable-section" type="image" style="width:150px;">
+                                <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                   <tr class="js-image-section">
+                                      <td valign="top" align="right"><a href="http://www.warburgrealty.com/" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/logos/vert/dark/Warburg-Logo_Dark.png" width="150" /></a></td>
+                                   </tr>
+                                </table>
+                             </div>
+                          </td>
+                       </tr>
+                  </table>
+               </td>
+            </tr>
+         </table>
+      </div>
+   </body>
+</html>
+

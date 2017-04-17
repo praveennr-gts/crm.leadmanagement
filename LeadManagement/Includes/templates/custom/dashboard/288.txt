@@ -11,7 +11,7 @@
 
 {{^isMobile}}
 <div class="container padded">
-    <div class="row">
+    <div class="row" data-step="1" data-intro="Breadcrumb indicates the level of that page relative to the page links beside it." data-hint="Breadcrumb indicates the level of that page relative to the page links beside it."  data-position="bottom-right-aligned" data-hintPosition="top-middle">
 
         <!-- Breadcrumb line -->
         <div id="breadcrumbs">
@@ -44,13 +44,13 @@
                 <ul class="nav nav-tabs nav-tabs-left">
                     <li class="active">
                         <a href="#upcomingEvents" data-toggle="tab" class="tab events">
-                            <div>Upcoming Events</div>
+                            <div data-step="4" data-intro="Displays all upcoming Calendar events." data-position="right" data-hint="Displays all upcoming Calendar events." data-hintPosition="top-middle">Upcoming Events</div>
                         </a>
                     </li>
                     {{^isMobile}}
                     <li>
                        <a href="#pastdueEvents" data-toggle="tab" class="tab events" >
-                            <div>Past Due Events</div>
+                            <div data-step="5" data-intro="Displays the past events from the calendar." data-position="right" data-hint="Displays the past events from the calendar." data-hintPosition="top-middle">Past Due Events</div>
                         </a>
                     </li>
                     {{/isMobile}}
@@ -83,7 +83,7 @@
         </div>
       </div>
     <div class="col-md-6" data-source="leadmanager">
-        <div class="box">
+        <div class="box" data-step="6" data-intro="Displays the most recent inquiries from different lead source." data-hint="Displays the most recent inquiries from different lead source." data-hintPosition="top-middle" data-position="bottom-right-aligned">
             <div class="box-header">
                 <span class="title">Recent Inquiries</span>
 				
@@ -112,7 +112,7 @@
         {{#enableNewListingsWidget}}
 
         <div class="col-md-6">
-            <div class="box">
+            <div class="box" data-step="7" data-intro="Displays all newly added listings." data-position="right" data-hint="Displays all newly added listings." data-hintPosition="top-middle">
                 <div class="box-header">
                     <span class="title">New Exclusive Listings Announcement</span>
                 </div>

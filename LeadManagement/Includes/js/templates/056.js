@@ -270,7 +270,7 @@ var template = {
                  me.renderSection(section, "#agentlayout1", options, "agent");
           break;
           case "1":
-                var options = me.template.agentOptions(me, A1, A2, false, false);
+                var options = me.template.agentOptions(me, A1, A2, true, true);
                  me.renderSection(section, "#agentlayout1", options, "agent");
           break;
         };
@@ -292,25 +292,28 @@ var template = {
                     'AgentEmail': A1.AgentEmail,
                     'AgentPhonePrimary': A1.AgentPhonePrimary,
                     'AgentPhoneOffice': A1.AgentPhoneOffice,
-                    'AgentPhoto': me.generateImage(agentPhotoWidth, agentPhotoHeight, A1.AgentPhoto, true)
+                    'AgentPhoto': me.generateImage(agentPhotoWidth, agentPhotoHeight, A1.AgentPhoto, true),
+                    'AgentPhotoHeight': agentPhotoHeight,
+                    'AgentPhotoWidth': agentPhotoWidth
                    },
                    'Agent2': (A2 == false) ? false : {
                     'AgentName': A2.AgentName,
                     'AgentTitle': (me.agentScheme[1]==1 || (A2.AgentTitle == void 0 && A2.AgentTitle == void 0)) ? false : A2.AgentTitle,
                     'AgentEmail': A2.AgentEmail,
                     'AgentPhoneOffice': A2.AgentPhoneOffice,
-                    'AgentPhoto': me.generateImage(agentPhotoWidth, agentPhotoHeight, A2.AgentPhoto, true)
+                    'AgentPhoto': me.generateImage(agentPhotoWidth, agentPhotoHeight, A2.AgentPhoto, true),
+                    'AgentPhotoHeight': agentPhotoHeight,
+                    'AgentPhotoWidth': agentPhotoWidth
                    },
                 };
+
                  me.renderSection(section, "#agentlayout1", options, "agent");
           break;
           case "1":
                 if (p.DefaultAgent.AgentTitle == void 0) { me.agentScheme[1]=1 }
                 me.agentScheme[0] = 1;
-                var options = {
-                   'Agent1': p.DefaultAgent,
-                   'Agent2': false
-                };
+                var options = me.template.agentOptions(me, p.DefaultAgent, false, true, true);
+                console.log(options)
                  me.renderSection(section, "#agentlayout1", options, "agent");
           break;
         };
@@ -352,29 +355,29 @@ var template = {
         modifier('content', 0, 'available', false),
         modifier('content', 0, 'active',    false),
         modifier('content', 1, 'active',    true );
-        me.updateMenuSettings('agent',   1, 'layout');
-        me.updateMenuSettings('content', 1, 'content');
+        me.updateMenuSettings('agent', 1, 'layout');
+        me.updateMenuSettings('agent', 1, 'content');
       break;
     }
   },
-  agentOptions: function(me, A1, A2, title, photo){
+  agentOptions: function(me, A1, A2, title){
     var agentPhotoWidth = 80,
         agentPhotoHeight = 102;
     modifier = function(A){
       return (A == false) ? false : {
-            'AgentName': A.AgentName,
-            'AgentTitle': title ? A.AgentTitle : false,
-            'AgentEmail': A.AgentEmail,
-            'AgentPhonePrimary': A.AgentPhonePrimary,
-            'AgentPhoneOffice':A.AgentPhoneOffice,
-            'AgentPhoto': photo ? me.generateImage(agentPhotoWidth, agentPhotoHeight, A.AgentPhoto, true) : false,
-            'AgentPhotoHeight': agentPhotoHeight,
-            'AgentPhotoWidth': agentPhotoWidth
+        'AgentName': A.AgentName,
+        'AgentTitle': title ? A.AgentTitle : false,
+        'AgentEmail': A.AgentEmail,
+        'AgentPhonePrimary': A.AgentPhonePrimary,
+        'AgentPhoneOffice':A.AgentPhoneOffice,
+        'AgentPhoto': me.generateImage(agentPhotoWidth, agentPhotoHeight, A.AgentPhoto, true),
+        'AgentPhotoHeight': agentPhotoHeight,
+        'AgentPhotoWidth': agentPhotoWidth
       }
     }
     return {
-        'Agent1': modifier(A1),
-        'Agent2': modifier(A2)
+      'Agent1': modifier(A1),
+      'Agent2': modifier(A2)
     }
   },
   textEditor : function(e, me){

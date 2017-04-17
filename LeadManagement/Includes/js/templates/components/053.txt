@@ -1,0 +1,372 @@
+{{=<% %>=}}
+  <script type="text/mustache-template" id="html-base" class="js-template-remove">
+    <table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">
+      <tr>
+        <td>
+          <table bgcolor="#FFF" class="js-main-container" align="center" width="1124" border="0" cellpadding="0" cellspacing="0">
+          <tr>
+            <td valign="top">
+              <table style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFFFFF;" bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0"  width="100%" height="1449">
+                  <tr>
+                    <td valign="top" style="padding:10px 50px">
+                       <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                          {{{content1}}}
+                          <tr>
+                             <td valign="top" style="padding-top:10px">
+                                <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                   <tr>
+                                      <td valign="top" class="js-drop-zone js-big-image" align="center" bgcolor="#DDD" height="390" width="100%" style="color:#999; font-size:16px;display:block; text-align:center;line-height:390px; background-color: #DDD;">Drop image here</td>
+                                   </tr>
+                                </table>
+                             </td>
+                          </tr>
+                          <tr>
+                             <td valign="top" style="padding-top:20px">
+                                <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                   <tr>
+                                      <td valign="top" width="50%" style="padding-right:20px">
+                                         <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                            <tr>
+                                               <td valign="top" class="js-drop-zone js-small-image" align="center" bgcolor="#DDD" height="220" width="100%" style="color:#999; font-size:16px;display:block; text-align:center; background-color: #DDD;">Drop image here</td>
+                                            </tr>
+                                         </table>
+                                      </td>
+                                      <td  valign="top" width="50%" style="padding-left:20px">
+                                         <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                            <tr>
+                                               <td  valign="top" class="js-drop-zone js-small-image" align="center" bgcolor="#DDD" height="220" width="100%" style="color:#999; font-size:16px;display:block; text-align:center; background-color: #DDD;">Drop image here</td>
+                                            </tr>
+                                         </table>
+                                      </td>
+                                   </tr>
+                                </table>
+                             </td>
+                          </tr>
+                          {{{content2}}}
+                          {{{content3}}}
+                       </table>
+                    </td>
+                 </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </script>
+
+<script type="text/mustache-template" id="headerlayout1" class="js-template-remove">
+    <tr class="js-header" height="100">
+      <td valign="top">
+        <table width="100%" cellspacing="0" cellpadding="0" border="0">
+           <tr>
+              <td  valign="top" align="left" width="50%">
+                 <img src="{{logo}}" height="110">
+              </td>
+              <td  valign="top" align="right" width="50%">
+                <table width="100%" cellspacing="0" cellpadding="0" border="0"> 
+                  {{#text0}}
+                    <tr>
+                      <td valign="top"  align="right">
+                        <div class="js-text-container text-container" style="font-family:Times new roman, Times;font-size:18px;height:25px;text-align:right;color:#000">
+                          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}">
+                            <div style="font-family:Times new roman, Times;font-size:18px;height:25px;text-align:right;">{{text}}</div>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  {{/text0}}
+                  {{#text1}}
+                    <tr>
+                      <td valign="top" align="right">
+                        <div class="js-text-container text-container" style="font-family:Times new roman, Times;font-size:16px;height:25px;text-align:right;color:#000">
+                          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}">
+                            <div style="font-family:Times new roman, Times;font-size:16px;height:25px;text-align:right;">{{text}}</div>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  {{/text1}}
+                  {{#text2}}
+                  {{#text}}
+                    <tr>
+                      <td valign="top" align="right">
+                        <div class="js-text-container text-container" style="font-family:Times new roman, Times;font-size:16px;height:25px;text-align:right;color:#000">
+                          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}">
+                            <div style="font-family:Times new roman, Times;font-size:16px;height:25px;text-align:right;">{{text}}</div>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                    {{/text}}
+                  {{/text2}}
+                  {{#text3}}
+                    <tr>
+                      <td valign="top" align="right">
+                        <div class="js-text-container text-container" style="font-family:Times new roman, Times;font-size:16px;height:25px;text-align:right;color:#000">
+                          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}">
+                            <div style="font-family:Times new roman, Times;font-size:16px;height:25px;text-align:right;">{{text}}</div>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  {{/text3}}
+                </table>
+              </td>
+           </tr>
+        </table>
+      </td>
+    </tr>
+</script>
+
+<script type="text/mustache-template" id="textlayout1" class="js-template-remove">
+  <tr class="js-text">
+    <td valign="top">
+      <table width="100%" cellspacing="0" cellpadding="0" border="0">        
+        <tr>
+           <td valign="top">
+              <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                 {{#text4}}
+                    <tr>
+                      <td  valign="top" style="padding-top:16px">
+                        <div class="js-text-container text-container" style="font-family:Times new roman, Times;font-size:16px;height:120px;text-align:justify;text-overflow: ellipsis;">
+                          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="font-family:Times new roman, Times;font-size:16px;height:120px;text-align:justify;text-overflow: ellipsis;">{{text}}
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  {{/text4}}
+                  {{#text6}}
+                    <tr>
+                       <td valign="top" style="padding-top:30px">
+                          <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                            <tr>
+                                <td valign="top" width="50%" style="padding-right:10px">
+                                  <div style="background-color:#007079;color:#fff;font-size:20px;padding:10px;text-align:center;">Offered</div>
+                                </td>
+                                <td valign="top"  width="50%" style="padding-left:10px">
+                                  <div style="background-color:#007079;color:#fff;font-size:20px;padding:10px;text-align:center;">Location Specifies</div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td valign="top" width="50%" style="padding-right:10px">
+                                  <table class="js-property-details js-edit-text edit-text" type="custom" data-id="1" width="100%" border="0" cellpadding="0" cellspacing="0" style="line-height:18px; word-wrap: break-word;color:#000;">
+                                    <tr align="left">
+                                        <td align="left"  width="50%" style="line-height:40px;font-size:21px;color:#000;">
+                                          <div>Square Footage:</div>
+                                        </td>
+                                        <td align="left"  width="50%" style="line-height:40px;font-size:21px;color:#000;"><div style="text-align:center">{{SquareFootage}}</div></td>
+                                    </tr>
+                                      <tr align="left">
+                                          <td  align="left"  width="50%" style="line-height:40px;font-size:21px;color:#000;">
+                                            <div>Lease Term:</div>
+                                          </td>
+                                          <td align="left"  width="50%" style="line-height:40px;font-size:21px;color:#000;"><div style="text-align:center">-</div></td>
+                                      </tr>
+                                    <tr align="left">
+                                        <td align="left"  width="50%" style="line-height:40px;font-size:21px;color:#000;">
+                                          <div>Annual Rent Rate:</div>
+                                        </td>
+                                        <td align="left"  width="50%" style="line-height:40px;font-size:21px;color:#000;"><div style="text-align:center">-</div></td>
+                                    </tr>
+                                    <tr align="left" >
+                                        <td align="left"  width="50%" style="line-height:40px;font-size:21px;color:#000;">
+                                          <div>Annual CAM Charge:</div>
+                                        </td>
+                                        <td align="left"  width="50%" style="line-height:40px;font-size:21px;color:#000;"><div style="text-align:center">-</div></td>
+                                    </tr>
+                                    <tr align="left">
+                                        <td align="left"  width="50%" style="line-height:40px;font-size:21px;color:#000;">
+                                          <div>Total:</div>
+                                        </td>
+                                        <td align="left"  width="50%" style="line-height:40px;font-size:21px;color:#000;"><div style="text-align:center">-</div></td>
+                                    </tr>
+                                    <tr align="left" >
+                                        <td align="left"  width="50%" style="line-height:40px;font-size:21px;color:#000;">
+                                          <div>Annual Electricity Rate:</div>
+                                        </td>
+                                        <td  width="50%" style="line-height:40px;font-size:21px;color:#000;"><div style="text-align:center">-</div></td>
+                                    </tr>
+                                    <tr align="left" >
+                                        <td align="left"  width="50%" style="line-height:40px;font-size:21px;color:#000;">
+                                          <div>Parking:</div>
+                                        </td>
+                                        <td><div style="text-align:center;color:#000;">-</div></td>
+                                    </tr>
+                                    <tr align="left"  width="50%" style="line-height:40px;font-size:21px;color:#000;">
+                                        <td align="left">
+                                          <div>Other:</div>
+                                        </td>
+                                        <td  width="50%" style="line-height:40px;font-size:21px;color:#000;"><div style="text-align:center">-</div></td>
+                                    </tr>
+                                  </table>
+                                </td>
+                                <td valign="top" width="50%" style="padding-left:10px">
+                                  <table class="js-property-details1 js-edit-text edit-text" type="custom" data-id="2" width="100%" border="0" cellpadding="0" cellspacing="0" style=" word-wrap: break-word;color:#000;">
+                                    <tr align="left">
+                                        <td align="left" width="50%" style="line-height:40px;font-size:21px;color:#000;">
+                                          <div>#of Buildings:</div>
+                                        </td>
+                                        <td align="left"  width="50%" style="line-height:40px;font-size:21px;color:#000;"><div style="text-align:center">-</div></td>
+                                    </tr>
+                                      <tr align="left">
+                                          <td align="left"  width="50%" style="line-height:40px;font-size:21px;color:#000;">
+                                            <div>Building Sq Ft:</div>
+                                          </td>
+                                          <td align="left"  width="50%" style="line-height:40px;font-size:21px;color:#000;"><div style="text-align:center">-</div></td>
+                                      </tr>
+                                    <tr align="left">
+                                        <td align="left"  width="50%" style="line-height:40px;font-size:21px;color:#000;">
+                                          <div>Tenant Businesses:</div>
+                                        </td>
+                                        <td align="left"  width="50%" style="line-height:40px;font-size:21px;color:#000;"><div style="text-align:center">-</div></td>
+                                    </tr>
+                                    <tr align="left" >
+                                        <td align="left"  width="50%" style="line-height:40px;font-size:21px;color:#000;">
+                                          <div>Stand by generator:</div>
+                                        </td>
+                                        <td align="left"  width="50%" style="line-height:40px;font-size:21px;color:#000;"><div style="text-align:center">-</div></td>
+                                    </tr>
+                                    <tr align="left" width="50%" style="line-height:40px;font-size:21px;color:#000;">
+                                        <td align="left">
+                                          <div>Security:</div>
+                                        </td>
+                                        <td align="left"  width="50%" style="line-height:40px;font-size:21px;color:#000;"><div style="text-align:center">-</div></td>
+                                    </tr>
+                                  </table>
+                                </td>
+                            </tr>
+                          </table>
+                       </td>
+                    </tr>
+                  {{/text6}}
+              </table>
+           </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</script>
+
+
+<script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
+  <tr class="js-agent js-keep-section">
+    <td valign="top" height="100%" valign="bottom" style="padding-top:12px">
+        <table width="100%" cellspacing="0" cellpadding="0" border="0">
+           <tr>
+              <td valign="top" align="left">
+                 <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                    <tr>
+                       <td valign="top" style="font-size:19px;color:#000;line-height:31px">
+                            Morley Realty Limited
+                       </td>
+                    </tr>
+                    <tr>
+                       <td valign="top" style="font-size:17px;color:#000;">
+                            P.O. Box SS-19085 Nassau, The Bahamas
+                       </td>
+                    </tr>
+                    <tr>
+                       <td valign="top" style="font-size:17px;color:#000;">
+                            Tel:&nbsp;(242)&nbsp;394-7069&nbsp;Fax:&nbsp;(242)&nbsp;394-7069
+                       </td>
+                    </tr>
+                    <tr>
+                       <td valign="top" style="font-size:17px;color:#000;">
+                            <a href="www.morleyrealty.com" target="_blank" style="text-decoration:none;color:#000;">www.morleyrealty.com</a>
+                       </td>
+                    </tr>
+                    <tr>
+                       <td valign="top" style="font-size:17px;color:#000;">
+                            <a href="mailto:morleyrealty@morleyrealty.com" target="_blank" style="text-decoration:none;color:#000;">morleyrealty@morleyrealty.com</a>
+                       </td>
+                    </tr>
+                    <tr>
+                      <td align="left" valign="top">
+                        <span><a href="https://www.facebook.com/morleyrealty/" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/MorleyRealty/fb.png"></a></span>
+                        <span><a href="https://twitter.com/morleyrealtyltd" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/MorleyRealty/twitter.png"></a></span>
+                        <span><a href="https://www.pinterest.com/morleyrealtyltd/" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/MorleyRealty/print.png"></a></span>
+                        <span><a href="https://www.instagram.com/morleyrealtyltd/" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/MorleyRealty/social_icon.png"></a></span>
+                        <span><a href="https://www.linkedin.com/company/morley-realty-ltd./" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/MorleyRealty/linked.png"></a></span>
+                      </td>
+                    </tr>
+                 </table>
+              </td>
+              {{#agent}}{{#Agent1}}
+              <td align="right" valign="top" style="border: #000;">
+                <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                  <tr>
+                    <td valign="top" align="right" width="auto" style="padding-right:10px">
+                      {{#AgentName}}<div style="word-break: break-word;font-size:17px;color:#000;line-height:31px">{{AgentName}}</div>{{/AgentName}}
+                      {{#AgentTitle}}<div style="word-break: break-word;font-size:17px;color:#000;">{{AgentTitle}}</div>{{/AgentTitle}}
+                      {{#AgentPhoneOffice}}<div style="word-break: break-word;font-size:17px;color:#000;">Tel:&nbsp;{{AgentPhoneOffice}}</div>{{/AgentPhoneOffice}}
+                      {{#AgentPhoneMobile}}<div style="word-break: break-word;font-size:17px;color:#000;">Cell:&nbsp;{{AgentPhoneMobile}}</div>{{/AgentPhoneMobile}}
+                      {{#AgentEmail}}<div style="word-break: break-word;font-size:17px;color:#000;"><a href="mailto:{{AgentEmail}}" target="_blank" style="text-decoration:none;color:#000;">{{AgentEmail}}</a></div>{{/AgentEmail}}
+                      <div style="word-break: break-word;font-size:17px;color:#000;">Listing Reference:</div>
+                    </td>
+                    {{#AgentPhoto}}
+                    <td align="right" valign="top" class="photo" width="{{imageWidth}}">
+                      <!-- <img width="{{imageWidth}}" height="{{imageHeight}}" src="{{{AgentPhoto}}}"/> -->
+                      <div style="background-image: url({{AgentPhoto}}); background-size: 100%; width:{{imageWidth}}px; height: {{imageHeight}}px; overflow:hidden;"></div>
+                    </td>
+                    {{/AgentPhoto}}
+                  </tr>
+                </table>
+              </td>
+              {{/Agent1}}{{/agent}}
+           </tr>
+        </table>
+     </td>
+  </tr>
+</script>
+
+<script type="text/mustache-template" id="agentlayout2" class="js-template-remove">
+  <tr class="js-agent">
+       <td style="padding-top:12px">
+          <table width="100%" cellspacing="0" cellpadding="0" border="0">
+             <tr>
+                <td valign="top" align="center">
+                   <table align="center" width="100%" cellspacing="0" cellpadding="0" border="0">
+                      <tr>
+                         <td valign="top" style="font-size:19px;color:#000;text-align: center;line-height:31px">
+                              Morley Realty Limited
+                         </td>
+                      </tr>
+                      <tr>
+                         <td valign="top" style="font-size:17px;color:#000;text-align: center;">
+                              P.O. Box SS-19085 Nassau, The Bahamas
+                         </td>
+                      </tr>
+                      <tr>
+                         <td valign="top" style="font-size:17px;color:#000;text-align: center;">
+                              Tel:&nbsp;(242)&nbsp;394-7069&nbsp;Fax:&nbsp;(242)&nbsp;394-7069
+                         </td>
+                      </tr>
+                      <tr>
+                         <td valign="top" style="font-size:17px;color:#000;text-align: center;">
+                              <a href="www.morleyrealty.com" target="_blank" style="text-decoration:none;color:#000;">www.morleyrealty.com</a>
+                         </td>
+                      </tr>
+                      <tr>
+                         <td valign="top" style="font-size:17px;color:#000;text-align: center;">
+                              <a href="mailto:morleyrealty@morleyrealty.com" target="_blank" style="text-decoration:none;color:#000;">morleyrealty@morleyrealty.com</a>
+                         </td>
+                      </tr>
+                      <tr>
+                        <td align="center" valign="top">
+                          <span><a href="https://www.facebook.com/morleyrealty/" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/MorleyRealty/fb.png"></a></span>
+                          <span><a href="https://twitter.com/morleyrealtyltd" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/MorleyRealty/twitter.png"></a></span>
+                          <span><a href="https://www.pinterest.com/morleyrealtyltd/" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/MorleyRealty/print.png"></a></span>
+                          <span><a href="https://www.instagram.com/morleyrealtyltd/" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/MorleyRealty/social_icon.png"></a></span>
+                          <span><a href="https://www.linkedin.com/company/morley-realty-ltd./" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/MorleyRealty/linked.png"></a></span>
+                        </td>
+                      </tr>
+                   </table>
+                </td>
+             </tr>
+          </table>
+       </td>
+    </tr>
+</script>                               
+<%={{ }}=%>

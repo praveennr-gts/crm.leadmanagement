@@ -413,7 +413,8 @@ tr.introjs-showElement > th {
   -webkit-border-radius: 30px;
   -moz-border-radius: 30px;
   border-radius: 30px;
-  background-color: rgba(136, 136, 136, 0.24);
+  /*background-color: rgba(136, 136, 136, 0.24);*/
+  background-color: rgba(0, 150, 136, 0.7);
   z-index: 10;
   position: absolute;
   -webkit-transition: all 0.2s ease-out;
@@ -429,7 +430,8 @@ tr.introjs-showElement > th {
 }
 .introjs-hint-dot {
   box-sizing: content-box;
-  border: 10px solid rgba(146, 146, 146, 0.36);
+  /*border: 10px solid rgba(146, 146, 146, 0.36);*/
+  border: 10px solid rgba(0, 150, 136, 0.52);
   background: transparent;
   -webkit-border-radius: 60px;
   -moz-border-radius: 60px;

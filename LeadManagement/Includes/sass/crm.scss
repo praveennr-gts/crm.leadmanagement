@@ -849,8 +849,36 @@ $linkcolor: #C8C8C8;
         }
     }
 }
-#listingNotes{
-    ul {width:90%}
+#listingNotes{    
+    ul {
+         @media only screen 
+         and (max-width : 320px){
+             width: 76%;
+        }
+
+        @media only screen 
+        and (min-width : 321px)
+        and (max-width : 480px){
+            width: 80%;
+        }
+
+        @media only screen 
+        and (min-width : 768px)
+        and (max-width : 1024px){
+            width: 78%;
+        }
+
+        @media only screen 
+        and (min-width : 1224px){
+            width: 86%;
+        }
+
+        @media only screen 
+        and (min-width : 1824px){
+            width: 90%;
+        }
+    }
+    li a.btn-editNote{ word-break:break-all; }
     button { width: 18px;padding: 2px; float:right; margin:1px}
 }
 #listingDetailsCrest{
@@ -2867,6 +2895,8 @@ $brochure-width: 1200px;
     .rotate {
         @include transform (rotate(0deg) !important);
     }
+    max-height: 650px;
+    overflow-y: scroll;
     overflow-x: auto;
     $boxSize: 60px; //for flyers
     $smallBoxSize: 30px; //for newsletters

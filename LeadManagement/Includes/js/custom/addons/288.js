@@ -207,7 +207,7 @@
             api.getMyListings($.extend({}, { type: ListingTypeEnum.OFFLINE }, filters), function (response) {
                 if (response.Status) {
                     response.Data.listings = response.Data.listings.filter(function (listing) {
-                        return listing.IdMLS.toLowerCase() == "db private" || listing.IdMLS.toLowerCase() == "pre-market";
+                        return listing.IdMLS.toLowerCase() == "db private" || listing.IdMLS.toLowerCase() == "pre-market" || listing.IdMLS.toLowerCase() == "gg private";
                     });
                     ///WARNING - assumption that we dont have more than 500 records in offline pipeline
                     response.Data.totalListingCount = response.Data.listings.length;
@@ -218,10 +218,22 @@
         } else if (flag == "dboffline") {
             api.getOfflineListings(filters, function (response) {
                 if (response.Status) { //Broker will have the same as my offline listings, agent will have dboffline and agent's offline listings (with filters)
+                    
+                    response.Data.listings = response.Data.listings.filter(function (listing) {
+                        return listing.IdMLS.toLowerCase() == "db private" || listing.IdMLS.toLowerCase() == "gg private";
+                    });
+                    
+                    response.Data.totalListingCount = response.Data.listings.length;                        
+
+                    callback(response);                    
+                    /*
                     if (api.getUserType() == "Broker") {
                         response.Data.listings = response.Data.listings.filter(function (listing) {
-                            return listing.IdMLS.toLowerCase() == "db private" || listing.IdMLS.toLowerCase() == "pre-market" || listing.IdMLS.toLowerCase() == "gg private";
+                            return listing.IdMLS.toLowerCase() == "db private" || listing.IdMLS.toLowerCase() == "gg private";
                         });
+                        
+                        response.Data.totalListingCount = response.Data.listings.length;                        
+
                         callback(response);
                     } else { //for agent
                         //console.log(response.Data.listings);
@@ -232,10 +244,8 @@
                         api.getMyListings($.extend({}, { type: ListingTypeEnum.OFFLINE }, filters), function (resp) {
                             if (resp.Status) {
                                 var agentOfflineListings = resp.Data.listings.filter(function (listing) {
-                                    return listing.IdMLS.toLowerCase() == "db private" || listing.IdMLS.toLowerCase() == "pre-market" || listing.IdMLS.toLowerCase() == "gg private";
+                                    return listing.IdMLS.toLowerCase() == "db private" || listing.IdMLS.toLowerCase() == "gg private";
                                 });
-                                //console.log(agentOfflineListings.length);
-                                ///WARNING - assumption that we dont have more than 500 records in offline pipeline
                                                              
                                 response.Data.listings = response.Data.listings.concat(agentOfflineListings);
 
@@ -246,14 +256,12 @@
                                     }
                                 }
 
-                                //console.log(response.Data.listings.length);
                                 response.Data.totalListingCount = response.Data.listings.length;
-                                //console.log(response.Data.totalListingCount);
+
                                 callback(response);
-                            }
-                            
+                            }                            
                         });
-                    }  
+                    }*/
                 }
                 
             });

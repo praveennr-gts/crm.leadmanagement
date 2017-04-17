@@ -9,7 +9,7 @@
               <table class="js-multiple-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFFFFF;" active="true" align="center" width="1335" height="1027" bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0" page-number="0">
                   {{{content2}}}
               </table>  
-              <table class="js-multiple-page js-rotate-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFFFFF;" active="false" align="center" width="1335" height="1028" bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0" page-number="1">
+              <table class="js-multiple-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFFFFF;" active="false" align="center" width="1335" height="1028" bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0" page-number="1">
                 <tr>
                   <td valign="top">
                     <table style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFF;display:block;" align="center" bgcolor="#FFF" width="1335" border="0" cellpadding="0" cellspacing="0">
@@ -27,7 +27,7 @@
 </script>
 
 <script type="text/mustache-template" id="imagelayout1" class="js-template-remove">
-  <tr class="js-images" height="888">
+  <tr class="js-images" height="894">
       <td valign="top">
           {{#small}}
           <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
@@ -488,7 +488,7 @@
 </script>
 
 <script type="text/mustache-template" id="imagepagetwolayout1" class="js-template-remove">
-  <tr height="888">
+  <tr height="896">
     <td valign="top">
       <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
         <tr>
@@ -527,13 +527,13 @@
     <td valign="middle" style="padding: 0 54px;" height="140">
       <table width="100%" border="0" cellpadding="0" cellspacing="0">
         <tr>
-          <td align="left" valign="middle" style="color: #FFFFFF; font-family:sans-serif;" width="900">                                                
+          <td align="left" valign="middle" style="color: #FFFFFF; font-family:sans-serif;" width="60%">                                                
             <table width="100%" border="0" cellpadding="0" cellspacing="0">
               {{#text4}}
               <tr>
                 <td valign="middle" width="100%" align="left">
                   <div class="js-text-container text-container">
-                    <div class="js-text-filtered" data-id="{{id}}" style="height:48px; width:900px; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:25pt; color:#FFFFFF;">
+                    <div class="js-text-filtered" data-id="{{id}}" style="height:48px; width:801px; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:25pt; color:#FFFFFF;">
                       {{{text}}}
                     </div>
                   </div>
@@ -544,7 +544,7 @@
               <tr>
                 <td valign="middle" width="100%" align="left">
                   <div class="js-text-container text-container">
-                    <div class="js-text-filtered" data-id="{{id}}" style="height:42px; width:900px; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:22pt; color: #7F90A3;">
+                    <div class="js-text-filtered" data-id="{{id}}" style="height:42px; width:801px; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size:22pt; color: #7F90A3;">
                       {{{text}}}
                     </div>
                   </div>
@@ -553,7 +553,7 @@
               {{/text5}}
             </table>
           </td>
-          <td align="right" valign="middle">
+          <td align="right" valign="middle" width="40%">
             {{#logo}}
             <img height="65" src="{{url}}"/>
             {{/logo}}

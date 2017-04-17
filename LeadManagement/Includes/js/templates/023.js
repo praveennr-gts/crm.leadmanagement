@@ -9,8 +9,8 @@ var template = {
   "imageasbackground": true,
   "multipleagents": true,
   "pdfsettings": {
-    "page-height" : "11.13in",    //1449px changed to 1336 and 120px/in resolution 
-    "page-width" : "17.13in",     //2230px changed to 2056 and 120px/in resolution (because of the "empty row issue")
+    "page-height" : "11.25in",    //0.125 bleed added; 1350px used
+    "page-width" : "17.25in",     //XTR-69             2070px used
     "page-count" : 2              
   },
   "hasLayoutsInComponentsFolder": true,
@@ -48,7 +48,8 @@ var template = {
              {"id":0, "active":true , "name":"3 Horizontal Images"},
              {"id":1, "active":false, "name":"2 Horizontal + 2 Square Images"},
              {"id":2, "active":false, "name":"2 Square + 1 Horizontal + 2 Square"},
-             {"id":3, "active":false, "name":"1 Horizontal + 3 Square Images + 1 Square Text"}
+             {"id":3, "active":false, "name":"1 Horizontal + 3 Square Images + 1 Square Text"},
+             {"id":4, "active":false, "name":"1 Image with text"}
           ]
       },
       "text":false,
@@ -148,14 +149,14 @@ var template = {
      },{
       'id': 7,
       'height':'35px',
-      'width':948,
+      'width':961,
       'text': me.buildString([me.listingData.Neighborhood, me.listingData.AddrCity, me.listingData.AddrStateAbbr]),
       'type': "single-row",
       'color':"#FFF"
      },{
       'id': 8,
       'height':'35px',
-      'width':948,
+      'width':961,
       'text':  me.listingData.Address,
       'type': "single-row",
       'color':"#FFF"
@@ -237,6 +238,16 @@ var template = {
       'text': "Optional text here. Please update or delete.",
       'type': "single-row",
       'mandatory': true
+     },{
+      'id': 22,
+      'height':'35px',
+      'text': "Optional text here. Please update or delete.",
+      'type': "single-row",
+      'mandatory': true
+     },{
+      'id': 23,
+      'text': me.textRemoveHTMLTags(me.listingData.CommentsLong, "property-description"),
+      'type': "property-description"
      }]; 
     //load each section
     me.template.changeCoverLayout("0", me, true); 
@@ -289,6 +300,13 @@ var template = {
             }; 
           me.renderSection(section, "#textpageonefourlayout1", options, "textpageoneone");
           break;
+          case "4":
+            var options = {
+              "text0": me.textEditorCollection[22],
+              "text1": me.textEditorCollection[23]
+            }; 
+          me.renderSection(section, "#textpageonefivelayout1", options, "textpageoneone");
+          break;
        }   
   },
 
@@ -303,7 +321,7 @@ var template = {
     me.storeImages();
     switch (layout) {
       case "0":
-        var size = [1024, 635]; 
+        var size = [1031, 635]; 
         var images = me.renderImage(size);
         var options = {
           text1: me.textEditorCollection[7],
@@ -351,7 +369,7 @@ var template = {
         me.renderSection(section, "#coverlayout2", options, "cover");        
       break;
       case "2":
-        var size = [1024, 635]; 
+        var size = [1031, 635]; 
         var images = me.renderImage(size);
         var options = {
            text1: me.textEditorCollection[7],
@@ -375,7 +393,7 @@ var template = {
         me.renderSection(section, "#coverlayout1", options, "cover");        
       break;
       case "3":
-        var size = [1336, 635]; 
+        var size = [1350, 635]; 
         var images = me.renderImage(size);
         var options = {
            text1: me.textEditorCollection[7],

@@ -1660,7 +1660,7 @@ define(['config'], function (config) {
         apiRequest("/ajax/auth.aspx", "Logout", {}, callback);
 
         if (isMobile) api.saveData("persistLogin", 0);
-        api.saveData("introJS",  0);
+        //api.saveData("introJS",  0);
     };
 
     api.loginUser = function (formData, callback) {
@@ -1669,8 +1669,15 @@ define(['config'], function (config) {
                 api.saveData("persistLogin", result.success ? 1 : 0);
                 accessToken = result.success ? result.token : "";
             }
+          
+            if((result.success) && (api.loadData("introJS") == null)){
+                api.saveData("introJS",  formData.email+"^1");                    
+            }else{                
+                if((result.success) && !(api.loadData("introJS") === (formData.email+"^2"))) {
+                    api.saveData("introJS",  formData.email+"^1");
+                }
+            }
 
-            (result.success) ? api.saveData("introJS",  1) : api.saveData("introJS",  0);     
             if ((result.success) && (formData.saveData || isMobile)) {
                 api.saveData("authData", formData);
             }

@@ -9,8 +9,8 @@ var template = {
   "imageasbackground": true,
   "multipleagents": true,
   "pdfsettings": {
-    "page-height" : "11.13in",    //1449px
-    "page-width" : "8.63in",      //1124px
+    "page-height" : "11.25in",    //with 0.125" bleed
+    "page-width" : "8.75in",      
     "page-count" : 2
   },
   "hasLayoutsInComponentsFolder": true,
@@ -83,12 +83,12 @@ var template = {
 
     me.textEditorCollection = [{
       'id': 0,
-      'width': 914,
+      'width': 877,
       'text': me.listingData.Neighborhood + ', ' + me.listingData.AddrCity+', ' +me.listingData.AddrStateAbbr,
       'type': "single-row"
     }, {
       'id': 1,
-      'width': 914,
+      'width': 877,
       'text': me.listingData.Address,
       'type': "single-row"
     }, {
@@ -142,7 +142,7 @@ var template = {
         me.renderSection(section, "#headerlayout1", options, "header");
       break;
        case "1":
-         var size = ['', '', 901, 400];
+         var size = ['', '', 870, 400];
                 var images = me.renderImage(size);
                 console.log(images);
         var options = {

@@ -9,7 +9,7 @@ var template = {
   "multipleagents": true,          
   "pdfsettings": {
     "page-height" : "8.63in",     
-    "page-width" : "11.13in", //1335px  actual -1446
+    "page-width" : "11.13in", //1335px 
     "page-count" : 2
   },
   "hasLayoutsInComponentsFolder": true,
@@ -138,60 +138,60 @@ var template = {
     me.storeImages();
     me.storeSectionToKeep();
     switch (layout) {
-        case "0":
-            //          H  , W   , h  , w 
-            var size = [448, 599, 290, 389]; 
-            var images = me.renderImage(size);
-            var options = {
-              "small": { images: [{height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[1], padding: '50px 15px 30px 54px', containerwidth: '458'},
-                                  {height: size[2], width: size[3], url: images[2], urlO: me.cachedImages[2], padding: '50px 15px 30px 15px', containerwidth: '419'},
-                                  {height: size[2], width: size[3], url: images[3], urlO: me.cachedImages[3], padding: '50px 54px 30px 15px', containerwidth: '458'}] 
-                      },
-              "IMAGE": { height: size[0], width: size[1], url: images[0], urlO: me.cachedImages[0] },
-              "text0": me.textEditorCollection[0],
-              "text1": me.textEditorCollection[1],
-              "text2": me.textEditorCollection[2],
-              "agent": me.template.agentOptions(me, agentData[0], showImage, 80, 102, 0, "100%") 
-            };
-            me.renderSection(section, "#imagelayout1", options, "image");
-            me.addSectionToKeep();
-        break;
-        case "1":
-            var size = [448, 599, 290, 284]; 
-            var images = me.renderImage(size);
-            var options = {
-              small: { images: [{height: size[2], width: size[3],   url: images[1], urlO: me.cachedImages[1], padding: '50px 15px 30px 54px', containerwidth: '353'},
-                                {height: size[2], width: size[3],   url: images[2], urlO: me.cachedImages[2], padding: '50px 15px 30px 15px', containerwidth: '314'},
-                                {height: size[2], width: size[3],   url: images[3], urlO: me.cachedImages[3], padding: '50px 15px 30px 15px', containerwidth: '314'},
-                                {height: size[2], width: size[3]+1, url: images[4], urlO: me.cachedImages[4], padding: '50px 54px 30px 15px', containerwidth: '354'}] 
-                      },
-              IMAGE: {  height: size[0], width: size[1], url: images[0], urlO: me.cachedImages[0] }
-            };
-            me.renderSection(section, "#imagelayout1", options, "image");
-            me.addSectionToKeep();
-        break;
-        case "2":
-            var size = [768, 599, 290, 284]; 
-            var images = me.renderImage(size);
-            var options = {
-              IMAGE: {  height: size[0], width: size[1], url: images[0], urlO: me.cachedImages[0] },
-              small: { images: [{height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[1], padding: '50px 15px 30px 15px', containerwidth: '314'},
-                                {height: size[2], width: size[3], url: images[2], urlO: me.cachedImages[2], padding: '50px 54px 30px 15px', containerwidth: '354'}] 
-                      }
-            };
-            me.renderSection(section, "#imagelayout2", options, "image");
-            me.addSectionToKeep();
-        break;
-        case "3":
-            var size = [768, 599, 290, 599]; 
-            var images = me.renderImage(size);
-            var options = {
-              IMAGE: {  height: size[0], width: size[1], url: images[0], urlO: me.cachedImages[0] },
-              small: { images: [{height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[1], padding: '50px 54px 30px 15px', containerwidth: '100%'}] }
-            };
-            me.renderSection(section, "#imagelayout2", options, "image");
-            me.addSectionToKeep();
-        break;
+      case "0":
+          //          H  , W   , h  , w 
+          var size = [448, 599, 290, 389]; 
+          var images = me.renderImage(size);
+          var options = {
+            "small": { images: [{height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[1], padding: '50px 15px 30px 54px', containerwidth: '458'},
+                                {height: size[2], width: size[3], url: images[2], urlO: me.cachedImages[2], padding: '50px 15px 30px 15px', containerwidth: '419'},
+                                {height: size[2], width: size[3], url: images[3], urlO: me.cachedImages[3], padding: '50px 54px 30px 15px', containerwidth: '458'}] 
+                    },
+            "IMAGE": { height: size[0], width: size[1], url: images[0], urlO: me.cachedImages[0] },
+            "text0": me.textEditorCollection[0],
+            "text1": me.textEditorCollection[1],
+            "text2": me.textEditorCollection[2],
+            "agent": me.template.agentOptions(me, agentData[0], showImage, 100, 120, 0, "100%") 
+          };
+          me.renderSection(section, "#imagelayout1", options, "image");
+          me.addSectionToKeep();
+      break;
+      case "1":
+          var size = [448, 599, 290, 284]; 
+          var images = me.renderImage(size);
+          var options = {
+            small: { images: [{height: size[2], width: size[3],   url: images[1], urlO: me.cachedImages[1], padding: '50px 15px 30px 54px', containerwidth: '353'},
+                              {height: size[2], width: size[3],   url: images[2], urlO: me.cachedImages[2], padding: '50px 15px 30px 15px', containerwidth: '314'},
+                              {height: size[2], width: size[3],   url: images[3], urlO: me.cachedImages[3], padding: '50px 15px 30px 15px', containerwidth: '314'},
+                              {height: size[2], width: size[3]+1, url: images[4], urlO: me.cachedImages[4], padding: '50px 54px 30px 15px', containerwidth: '354'}] 
+                    },
+            IMAGE: {  height: size[0], width: size[1], url: images[0], urlO: me.cachedImages[0] }
+          };
+          me.renderSection(section, "#imagelayout1", options, "image");
+          me.addSectionToKeep();
+      break;
+      case "2":
+          var size = [768, 599, 290, 284]; 
+          var images = me.renderImage(size);
+          var options = {
+            IMAGE: {  height: size[0], width: size[1], url: images[0], urlO: me.cachedImages[0] },
+            small: { images: [{height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[1], padding: '50px 15px 30px 15px', containerwidth: '314'},
+                              {height: size[2], width: size[3], url: images[2], urlO: me.cachedImages[2], padding: '50px 54px 30px 15px', containerwidth: '354'}] 
+                    }
+          };
+          me.renderSection(section, "#imagelayout2", options, "image");
+          me.addSectionToKeep();
+      break;
+      case "3":
+          var size = [768, 599, 290, 599]; 
+          var images = me.renderImage(size);
+          var options = {
+            IMAGE: {  height: size[0], width: size[1], url: images[0], urlO: me.cachedImages[0] },
+            small: { images: [{height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[1], padding: '50px 54px 30px 15px', containerwidth: '100%'}] }
+          };
+          me.renderSection(section, "#imagelayout2", options, "image");
+          me.addSectionToKeep();
+      break;
     }
   },
   changeTextLayout : function(layout, me, add) {
@@ -268,17 +268,18 @@ var template = {
       switch (parseInt(me.selectedAgentLayout)) {
           case 0:
             options = { 
-              "agent": me.template.agentOptions(me, agentData[0], showImage, 80, 102, 0, "50%") 
+              "agent": me.template.agentOptions(me, agentData[0], showImage, 100, 120, 0, "50%") 
             };
+
             me.renderSection(section, "#agentlayout1", options, "agent");
           break;
           case 1:
             options = {
                 left: { 
-                  "agent": me.template.agentOptions(me, agentData[0], showImage, 80, 102, 0, "50%") 
+                  "agent": me.template.agentOptions(me, agentData[0], showImage, 100, 120, 0, "50%") 
                 },
                 right: { 
-                  "agent": me.template.agentOptions(me, agentData[1], showImage, 80, 102, 1, "50%") 
+                  "agent": me.template.agentOptions(me, agentData[1], showImage, 100, 120, 1, "50%") 
                 }
             }; 
             me.renderSection(section, "#agentlayout2", options, "agent");
@@ -286,11 +287,11 @@ var template = {
           case 2:
             options = {
               sections: [{
-                "agent": me.template.agentOptions(me, agentData[0], showImage, 80, 102, 0, 355)
+                "agent": me.template.agentOptions(me, agentData[0], showImage, 95, 115, 0, 355)
               },{
-                "agent": me.template.agentOptions(me, agentData[1], showImage, 80, 102, 1, 354)
+                "agent": me.template.agentOptions(me, agentData[1], showImage, 95, 115, 1, 354)
               },{
-                "agent": me.template.agentOptions(me, agentData[2], showImage, 80, 102, 2, 355)
+                "agent": me.template.agentOptions(me, agentData[2], showImage, 95, 115, 2, 355)
               }]
             }; 
             me.renderSection(section, "#agentlayout3", options, "agent");
@@ -302,7 +303,7 @@ var template = {
     var p = me.currentTemplateParams;
 
     var options = { 
-      "IMAGE": { "height": 888, "width": 1335 }
+      "IMAGE": { "height": 896, "width": 1335 }
     };
     me.renderSection(true, null, options, "imagepagetwo");
   },
@@ -317,6 +318,9 @@ var template = {
     me.renderSection(true, null, options, "header");
   },
   agentOptions: function(me, agent, showImage, imageWidth, imageHeight, id, containerWidth){
+    // var imageWidth = 100,
+    //     imageHeight = 120;
+
     modifier = function(agent){
       return (agent == false) ? false : {
         'id': id,
@@ -325,8 +329,10 @@ var template = {
         'phone': agent.AgentPhonePrimary.replace(/\+1/g,""), 
         'title': agent.AgentTitle, 
         'email': agent.AgentEmail, 
-        'image': (agent.AgentPhoto == undefined || agent.AgentPhoto == '' || showImage == false) ? false : me.generateImage(imageWidth, imageHeight, agent.AgentPhoto, true, true),
-        'width': containerWidth
+        'image': agent.AgentPhoto,//(agent.AgentPhoto == undefined || agent.AgentPhoto == '' || showImage == false) ? false : me.generateImage(imageWidth, imageHeight, agent.AgentPhoto, true,'','',true),
+        'width': containerWidth,
+        'imageWidth': imageWidth,
+        'imageHeight': imageHeight
       }
     };
     return modifier(agent);

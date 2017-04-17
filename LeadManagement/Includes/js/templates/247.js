@@ -107,7 +107,7 @@ var template = {
         var backgroundModifier = main.find(".js-theme-modifier[modifier-type='background']"),
             textModifier = main.find(".js-theme-modifier[modifier-type='text']"),
             borderModifier = main.find(".js-theme-modifier[modifier-type='border']"),
-            blue = '#002B5E',
+            blue = '#002349',
             black = '#000000';
 
         switch (layout) {
@@ -319,7 +319,7 @@ var template = {
               '<td align="center" style="padding:5px 0 15px;">' + 
                 '<table align="center" width="20%" class="js-theme-modifier" modifier-type="background" bgcolor="#002349" border="0" cellspacing="0" cellspacing="0" style="background-color: #002349">' +
                   '<tr>'+
-                    '<td style="padding:5px 10px 5px 10px;" width="100%"><a target="_blank" style="text-decoration:none; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#FFF;text-decoration:none">View more info</a></td>'+
+                    '<td style="padding:5px 10px 5px 10px;text-align:center" width="100%"><a target="_blank" style="text-decoration:none; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#FFF;text-align:center">View more info</a></td>'+
                   '</tr>' + 
                 '</table>' +
               '</td>'+

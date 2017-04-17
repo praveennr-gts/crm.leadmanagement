@@ -131,13 +131,14 @@ var template = {
         p = me.currentTemplateParams;
     //for this type of layout we don't have any options available so we only need to load the default content
     var width = "";
+    var addrStateZip = (p.Listing.AddrZip == "")? p.Listing.AddrStateAbbr : p.Listing.AddrStateAbbr+','+p.Listing.AddrZip;
     
     switch (layout) {
       case "0":
       if (me.agentData.IdWebsite == 328 || me.agentData.IdWebsite == 531) {
         var options = {
            text1: { 'id': 1, 'text': p.Listing.Address, 'width': 650},
-           text2: { 'id': 2, 'text': p.Listing.AddrCity+', '+p.Listing.AddrStateAbbr+','+p.Listing.AddrZip, 'width': 650},
+           text2: { 'id': 2, 'text': p.Listing.AddrCity+', '+addrStateZip, 'width': 650},
            agent: { 'WebsiteURL': p.DefaultAgent.WebsiteURL, 'LogoURL': p.LogoURL ,'width':435},
            headercolor:(me.agentData.IdWebsite == 552)?"rgb(22, 115, 120)":false
         };
@@ -145,7 +146,7 @@ var template = {
       } else {
         var options = {
            text1: { 'id': 1, 'text': p.Listing.Address, 'width': 450},
-           text2: { 'id': 2, 'text': p.Listing.AddrCity+', '+p.Listing.AddrStateAbbr+','+p.Listing.AddrZip, 'width': 450},
+           text2: { 'id': 2, 'text': p.Listing.AddrCity+', '+addrStateZip, 'width': 450},
            agent: { 'WebsiteURL': p.DefaultAgent.WebsiteURL, 'LogoURL': p.LogoURL},
             headercolor:(me.agentData.IdWebsite == 552)?"rgb(22, 115, 120)":false
         };
@@ -210,7 +211,7 @@ var template = {
   changeAgentLayout : function(layout, me, add, action) {
     var section = (add == true) ? true : me.modal.find(".js-agent:visible");
     var p = me.currentTemplateParams;
-    //var layoutoption="";
+    var layoutoption="";
 
     switch (action){
       //LAYOUT
@@ -218,36 +219,41 @@ var template = {
         me.agentScheme[2] == 0 ? (A1 = p.Agent1, A2 = p.Agent2) : (A1 = p.DefaultAgent, A2 = false);
         switch (layout) {
           case "0":
-                var options = me.template.agentOptions(me, A1, A2, me.agentScheme[1]==1);
-            me.renderSection(section, "#agentlayout1", options, "agent");
+          console.log( me.agentScheme[1]);
+                var options = me.template.agentOptions(me, A1, A2, me.agentScheme[1]==1, true);
+                 me.renderSection(section, "#agentlayout1", options, "agent");
           break;
           case "1": 
-                var options = me.template.agentOptions(me, A1, false, me.agentScheme[1]==1);
-            me.renderSection(section, "#agentlayout1", options, "agent");
+                var options = me.template.agentOptions(me, A1, false, me.agentScheme[1]==1, true);
+                 me.renderSection(section, "#agentlayout1", options, "agent");
           break;
         };
         me.agentScheme[0] = parseInt(layout);
         me.template.updateAgentMenu(me);
       break;
+
       //CONTENT
       case "content":
         me.agentScheme[2] == 0 ? (A1 = p.Agent1, A2 = p.Agent2) : (A1 = p.DefaultAgent, A2 = false);
         A2 = (me.agentScheme[0] == 1) ? false : A2;
         switch (layout) {
           case "0":
-                var options = me.template.agentOptions(me, A1, A2, false);
-            me.renderSection(section, "#agentlayout1", options, "agent");
+                var options = me.template.agentOptions(me, A1, A2, true, true);
+                 me.renderSection(section, "#agentlayout1", options, "agent");
           break;
           case "1":
-                var options = me.template.agentOptions(me, A1, A2, true);
-            me.renderSection(section, "#agentlayout1", options, "agent");
+                var options = me.template.agentOptions(me, A1, A2, true, true);
+                 me.renderSection(section, "#agentlayout1", options, "agent");
           break;
         };
         me.agentScheme[1] = parseInt(layout);
         me.template.updateAgentMenu(me);
       break;
+
       //SOURCE
       case "source":
+        var agentPhotoWidth = 80,
+            agentPhotoHeight = 102;
         me.agentScheme[0] == 1 ? (A1 = p.Agent1, A2 = false) : (A1 = p.Agent1, A2 = p.Agent2);
         switch (layout) {
           case "0":
@@ -258,30 +264,31 @@ var template = {
                     'AgentEmail': A1.AgentEmail,
                     'AgentPhonePrimary': A1.AgentPhonePrimary,
                     'AgentPhoneOffice': A1.AgentPhoneOffice,
-                    'AgentPhoto': me.generateImage(80, 102, A1.AgentPhoto, true)
+                    'AgentPhoto': me.generateImage(agentPhotoWidth, agentPhotoHeight, A1.AgentPhoto, true),
+                    'AgentPhotoHeight': agentPhotoHeight,
+                    'AgentPhotoWidth': agentPhotoWidth
                    },
                    'Agent2': (A2 == false) ? false : {
                     'AgentName': A2.AgentName,
                     'AgentTitle': (me.agentScheme[1]==1 || (A2.AgentTitle == void 0 && A2.AgentTitle == void 0)) ? false : A2.AgentTitle,
                     'AgentEmail': A2.AgentEmail,
-                    'AgentPhonePrimary': A2.AgentPhonePrimary,
                     'AgentPhoneOffice': A2.AgentPhoneOffice,
-                    'AgentPhoto': me.generateImage(80, 102, A2.AgentPhoto, true)
+                    'AgentPhoto': me.generateImage(agentPhotoWidth, agentPhotoHeight, A2.AgentPhoto, true),
+                    'AgentPhotoHeight': agentPhotoHeight,
+                    'AgentPhotoWidth': agentPhotoWidth
                    },
                 };
-                me.renderSection(section, "#agentlayout1", options, "agent");
+
+                 me.renderSection(section, "#agentlayout1", options, "agent");
           break;
           case "1":
                 if (p.DefaultAgent.AgentTitle == void 0) { me.agentScheme[1]=1 }
                 me.agentScheme[0] = 1;
-                var options = {
-                   'Agent1': p.DefaultAgent,
-                   'Agent2': false
-                };
-            me.renderSection(section, "#agentlayout1", options, "agent");
+                var options = me.template.agentOptions(me, p.DefaultAgent, false, true, true);
+                console.log(options)
+                 me.renderSection(section, "#agentlayout1", options, "agent");
           break;
         };
-        console.log(me.agentData.IdWebsite, layoutoption, "content", layout);
         me.agentScheme[2] = parseInt(layout);
         me.template.updateAgentMenu(me);
       break;

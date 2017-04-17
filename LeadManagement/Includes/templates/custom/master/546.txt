@@ -180,7 +180,7 @@
                 </li>
                 <li>
                     <a data-ref="massemailmanager">
-                        Mass Email
+                        Mass Email Stats
                     </a>
                 </li>
 
