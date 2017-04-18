@@ -11,7 +11,7 @@ namespace Gabriels.CRM.LeadManagement
     public static class ListingDocumentController
     {
         #region AddListingDocument
-        public static int AddListingDocument(string IdListing,
+        public static int AddListingDocument(string IdListing,int IdAppUser, 
                             string IdDocumentTemplate,
                             int? IdDocumentType,
                             string DocumentName,
@@ -26,6 +26,7 @@ namespace Gabriels.CRM.LeadManagement
                 SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdListing", IdListing),
+                                               new SqlParameter("@IdAppUser", IdAppUser),
                                                new SqlParameter("@IdDocumentTemplate", IdDocumentTemplate),
                                                new SqlParameter("@IdDocumentType", IdDocumentType),
                                                new SqlParameter("@DocumentName", DocumentName),
@@ -54,7 +55,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
         #region UpdateListingDocument
 
-        public static bool UpdateListingDocument(int IdDocument,
+        public static bool UpdateListingDocument(int IdDocument, int IdAppUser,
                             string IdDocumentTemplate,
                             int? IdDocumentType,
                             string DocumentName,
@@ -66,6 +67,7 @@ namespace Gabriels.CRM.LeadManagement
             SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdDocument", IdDocument),
+                                               new SqlParameter("@IdAppUser", IdAppUser),
                                                new SqlParameter("@IdDocumentTemplate", IdDocumentTemplate),
                                                new SqlParameter("@IdDocumentType", IdDocumentType),
                                                new SqlParameter("@DocumentName", DocumentName),
@@ -115,11 +117,12 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #region DeleteListingDocument
-        public static bool DeleteListingDocument(int IdDocument)
+        public static bool DeleteListingDocument(int IdDocument, int IdAppUser)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@IdDocument", IdDocument)
+                                                new SqlParameter("@IdDocument", IdDocument),
+                                                new SqlParameter("@IdAppUser", IdAppUser)
                                             };
             try
             {
