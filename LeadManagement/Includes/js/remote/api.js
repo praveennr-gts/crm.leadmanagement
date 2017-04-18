@@ -1541,6 +1541,9 @@ define(['config'], function (config) {
     api.getIdAppUser = function () {
         return (userDetail) ? userDetail.IdAppUser : null;
     };
+    api.getIdWebsite = function () {
+        return (userDetail) ? userDetail.IdWebsite : null;
+    };
     api.getUserType = function () {
         return (userDetail) ? userDetail.UserType : null;
     };

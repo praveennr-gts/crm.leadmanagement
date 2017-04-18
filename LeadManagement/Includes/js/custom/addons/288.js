@@ -8,9 +8,20 @@
     var calendarmanagerview = {};
     var pocketlistingmanagerview = {};
     var documentmanagerview = {};
-     
-    documentmanagerview.addDefaultFolders = function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName ) {
-        
+
+    documentmanagerview.addDefaultFolders = function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
+        var idwebsite = api.getIdWebsite();
+        rootName = "GoldenGateSIR Documents";
+        //CLM-3128 - customizing office folder text for 288 and 398        
+        var office_text = "Office"; //region folder
+        console.log(idwebsite);
+        if (idwebsite == 288) {
+            office_text = "Marin Documents";
+        } else if (idwebsite == 398) {
+            office_text = "Silicon Valley Agents";
+        }
+        //for 561 we should not display region folder, we only display "company" which is the office for them...
+        if (idwebsite == 561) {
             result.splice(0, 0, {
                 "id": "0",
                 "parent": "#",
@@ -23,35 +34,75 @@
                 "FileType": "folder",
                 "state": { "opened": true }
             },
-                   
-                            { "id": "20",
-                                "parent": "0",
-                                "text": "Company",
-                                "type": "folder",
-                                "IdFile": "20",
-                                "FileName": "Office",
-                                "Url": "",
-                                "DateCreated": "",
-                                "FileType": "folder",
-                                "state": { "opened": isOfficeAccount || isCorporateAccount }
-                            });
+            {
+                "id": "20",
+                "parent": "0",
+                "text": "Company",
+                "type": "folder",
+                "IdFile": "20",
+                "FileName": "Office",
+                "Url": "",
+                "DateCreated": "",
+                "FileType": "folder",
+                "state": { "opened": isOfficeAccount }
+            });
 
-            if (isAgentAccount) {
-                result.splice(3, 0, { "id": "30",
-                    "parent": "0",
-                    "text": "My Storage",
-                    "type": "folder",
-                    "IdFile": "30",
-                    "FileName": "My Storage",
-                    "Url": "",
-                    "DateCreated": "",
-                    "FileType": "folder",
-                    "state": { "opened": true }
-                });
-            }
-            return result;
-                                
-        
+        } else {
+            result.splice(0, 0, {
+                "id": "0",
+                "parent": "#",
+                "text": rootName,
+                "type": "folder",
+                "IdFile": "0",
+                "FileName": rootName,
+                "Url": "",
+                "DateCreated": "",
+                "FileType": "folder",
+                "state": { "opened": true }
+            },
+            {
+                "id": "10",
+                "parent": "0",
+                "text": office_text,
+                "type": "folder",
+                "IdFile": "10",
+                "FileName": "Company",
+                "Url": "",
+                "DateCreated": "",
+                "FileType": "folder",
+                "state": { "opened": isOfficeAccount }
+            },
+            {
+                "id": "20",
+                "parent": "0",
+                "text": "Company",
+                "type": "folder",
+                "IdFile": "20",
+                "FileName": "Office",
+                "Url": "",
+                "DateCreated": "",
+                "FileType": "folder",
+                "state": { "opened": isOfficeAccount || isCorporateAccount }
+            });
+        }
+
+        if (isAgentAccount) {
+            result.splice(3, 0, {
+                "id": "30",
+                "parent": "0",
+                "text": "My Documents",
+                "type": "folder",
+                "IdFile": "30",
+                "FileName": "My Storage",
+                "Url": "",
+                "DateCreated": "",
+                "FileType": "folder",
+                "state": { "opened": true }
+            });
+        }
+        return result;
+
+
     };
     pocketlistingmanagerview.enableMarketingButton = function () {
         $(".btn-listing-marketing").hide();
@@ -69,7 +120,7 @@
         modal.find(".icheck").iCheck('update');
         modal.find("#chkDedicatedDomain").hide();
     };
-    
+
     listingdetailview.showUserNameAndPassword = function () {
         return (api.getPermissionGroup() == 800 || api.getPermissionGroup() == 1000);
     };
@@ -170,8 +221,17 @@
         //var defaultArea = api.getUserIdAccount()==?
         var recentFilters = api.loadSessionData("selectedFilters");
         console.log($.isEmptyObject(recentFilters));
-        if (recentFilters == null || $.isEmptyObject(recentFilters)) {
-            api.saveSessionData("selectedFilters", { "lifestyle": "",
+        var idwebsite = api.getIdWebsite();
+        var defaultarea = "";
+        if (idwebsite == 288) {
+            defaultarea = "114869:200006006041|Marin County:200006006041";
+        } else if (idwebsite == 398) {
+            defaultarea = "508680:200006006127|Silicon Valley:200006006127";
+        }
+        console.log("defaultarea" + defaultarea);
+        if (recentFilters == null) {
+            api.saveSessionData("selectedFilters", {
+                "lifestyle": "",
                 "propertytype": "",
                 "petpolicy": "",
                 "beds": "0|0+",
@@ -189,7 +249,7 @@
                 "parking": "",
                 "lotacreage": "",
                 "customfilters": "",
-                "areas": "114869:200006006041|Marin County:200006006041",                
+                "areas": defaultarea,
                 "agent": ""
             });
 
@@ -207,7 +267,7 @@
             api.getMyListings($.extend({}, { type: ListingTypeEnum.OFFLINE }, filters), function (response) {
                 if (response.Status) {
                     response.Data.listings = response.Data.listings.filter(function (listing) {
-                        return listing.IdMLS.toLowerCase() == "db private" || listing.IdMLS.toLowerCase() == "pre-market" || listing.IdMLS.toLowerCase() == "gg private";
+                        return listing.IdMLS.toLowerCase() == "db private" || listing.IdMLS.toLowerCase() == "pre-market";
                     });
                     ///WARNING - assumption that we dont have more than 500 records in offline pipeline
                     response.Data.totalListingCount = response.Data.listings.length;
@@ -218,22 +278,19 @@
         } else if (flag == "dboffline") {
             api.getOfflineListings(filters, function (response) {
                 if (response.Status) { //Broker will have the same as my offline listings, agent will have dboffline and agent's offline listings (with filters)
-                    
                     response.Data.listings = response.Data.listings.filter(function (listing) {
                         return listing.IdMLS.toLowerCase() == "db private" || listing.IdMLS.toLowerCase() == "gg private";
                     });
-                    
-                    response.Data.totalListingCount = response.Data.listings.length;                        
 
-                    callback(response);                    
+                    response.Data.totalListingCount = response.Data.listings.length;
+
+                    callback(response);
                     /*
                     if (api.getUserType() == "Broker") {
                         response.Data.listings = response.Data.listings.filter(function (listing) {
-                            return listing.IdMLS.toLowerCase() == "db private" || listing.IdMLS.toLowerCase() == "gg private";
+                            return listing.IdMLS.toLowerCase() == "db private" || listing.IdMLS.toLowerCase() == "pre-market" || listing.IdMLS.toLowerCase() == "gg private";
                         });
-                        
-                        response.Data.totalListingCount = response.Data.listings.length;                        
-
+                        response.Data.totalListingCount = response.Data.listings.length;
                         callback(response);
                     } else { //for agent
                         //console.log(response.Data.listings);
@@ -244,8 +301,10 @@
                         api.getMyListings($.extend({}, { type: ListingTypeEnum.OFFLINE }, filters), function (resp) {
                             if (resp.Status) {
                                 var agentOfflineListings = resp.Data.listings.filter(function (listing) {
-                                    return listing.IdMLS.toLowerCase() == "db private" || listing.IdMLS.toLowerCase() == "gg private";
+                                    return listing.IdMLS.toLowerCase() == "db private" || listing.IdMLS.toLowerCase() == "pre-market" || listing.IdMLS.toLowerCase() == "gg private";
                                 });
+                                //console.log(agentOfflineListings.length);
+                                ///WARNING - assumption that we dont have more than 500 records in offline pipeline
                                                              
                                 response.Data.listings = response.Data.listings.concat(agentOfflineListings);
 
@@ -256,14 +315,16 @@
                                     }
                                 }
 
+                                //console.log(response.Data.listings.length);
                                 response.Data.totalListingCount = response.Data.listings.length;
-
+                                //console.log(response.Data.totalListingCount);
                                 callback(response);
-                            }                            
+                            }
+                            
                         });
                     }*/
                 }
-                
+
             });
         }
     };
@@ -333,7 +394,7 @@
             "customfilters": "",
             "areas": "114869:200006006041|Marin County:200006006041",
             "agent": "",
-            "neighborhood":""
+            "neighborhood": ""
         });
     };
     return {
