@@ -34,6 +34,7 @@
         'enableAdminV4SSO': false,
         'enableSendEmailUsingTemplateStudio': false,
         'enableRSVP': false,
+        'enableProjectManager': false,
         'enableAgentContactGroup':false,
         'templates' : []
     };

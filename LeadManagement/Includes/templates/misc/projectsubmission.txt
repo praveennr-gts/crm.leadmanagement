@@ -1,0 +1,16 @@
+﻿{{#submissions}}
+<li class="arrow-box-{{display}} gray">
+    {{#AgentPhoto}}<div class="avatar"><img class="avatar-small" src="{{AgentPhoto}}" /></div>{{/AgentPhoto}}
+    <div class="info">
+        <span class="name">
+            {{#AttachmentUrl}}<a href="{{{AttachmentUrl}}}" target="_blank"><button class="btn btn-xs btn-green"><i class="icon-link icon"></i></button></a>{{/AttachmentUrl}} <strong class="indent">{{CreatedByName}}</strong>
+        </span>
+        <span class="time"><i class="icon-time"></i>{{DateUpdated}}</span>
+    </div>
+    <div class="content">
+        <blockquote>
+            {{Comments}}
+        </blockquote>
+    </div>
+</li>
+{{/submissions}}

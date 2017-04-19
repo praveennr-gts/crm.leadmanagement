@@ -1279,9 +1279,16 @@ namespace Gabriels.CRM.LeadManagement
             return LeadController.GetFollowUpLeads(IdAccountGroup, IdAccount,
                                                    (UserType == UserType.Agent) ? IdUser : null);
         }
-
+        public List<AppUserBase> GetProjectUsers()
+        {
+            return ProjectTaskController.GetAppUsers(this.IdAccount, this.IdAccountGroup);
+        }
         public List<ProjectTask> GetProjectTasks() {
             return ProjectTaskController.GetProjectTasks(this.IdAppUser);
+        }
+        public bool DeleteProjectTask(int IdTask)
+        {
+            return ProjectTaskController.DeleteProjectTask(this.IdAppUser, IdTask);
         }
 
         public List<Template> GetTemplates(int IdType = 20)
@@ -3628,14 +3635,27 @@ namespace Gabriels.CRM.LeadManagement
                         status = ProjectTaskController.AddProjectTask(UserType == UserType.Agent ? IdUser : null,
                                                                         Parameters.GetString("IdListing"),
                                                                         Parameters.GetString("Title"),
-                                                                        Parameters.GetString("Description"),
-                                                                        String.IsNullOrEmpty(Parameters.GetString("Assignee")) ? null: Parameters.GetString("Assignee"),
+                                                                        Parameters.GetString("Description"),                                                                        
                                                                         Parameters.GetString("DueDate"),
-                                                                        this.Email
-                                                                );
+                                                                        this.IdAppUser, Parameters.GetIntOrNull("Assignee") > 0 ? Parameters.GetIntOrNull("Assignee") : null                                                                        
+                                                                        );
 
                         message = (!status) ? "Error Adding Project Task" : "";
                             return new ProcessActionResult() { Status = status, Message = message, Data = null }; 
+                        };
+                    #endregion
+
+                    #region Case AddProjectSubmission
+
+                    case PageAction.AddProjectSubmission:
+                        {
+                            status = ProjectTaskController.AddProjectSubmission(Parameters.GetInt("IdTask"), Parameters.GetString("Comments"),
+                                                                            Parameters.GetString("AttachementUrl"),
+                                                                            Parameters.GetInt("Status"),
+                                                                            this.IdAppUser);
+
+                            message = (!status) ? "Error Adding Project Submission" : "";
+                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
                         };
                         #endregion
 

@@ -1,6 +1,7 @@
 ﻿using System;
 using Gabriels.CRM.LeadManagement;
 using System.Collections.Generic;
+using System.Linq;
 namespace LeadManagement.Includes.ajax
 {
     public class projects : BaseAjaxPage
@@ -20,14 +21,45 @@ namespace LeadManagement.Includes.ajax
                         break;
 
                     }
+                #endregion
+                #region AddTask
                 case PageAction.AddProjectTask:
+                case PageAction.AddProjectSubmission:
                     {
                         actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(actionResult);                  
                         break;
                     }
 
-                    #endregion
+                #endregion
+                #region
+                case PageAction.DeleteProjectTask:
+                    {
+                        bool status = curLoginUser.DeleteProjectTask(ActionParameters.GetInt("IdTask"));
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = status});
+                        break;
+                    }
+                #endregion
+                #region GetAppUsers
+                case PageAction.ViewAllUsers:
+                    {
+                        List<AppUserBase> users = curLoginUser.GetProjectUsers();
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { users = users }, Status = true });
+                        break;
+                    }
+                  
+                #endregion
+                #region
+                case PageAction.Detail:
+                    {
+                        List<ProjectTask> projects = ProjectTaskController.GetProjectTaskDetail(ActionParameters.GetInt("IdTask"));
+                        var project = projects.Where(P => P.IdParentTask == 0).FirstOrDefault();
+                        var subtasks = projects.Where(P => P.IdParentTask > 0).ToArray();
+                        List<ProjectSubmission> submissions = ProjectTaskController.GetProjectSubmissions(ActionParameters.GetInt("IdTask"));
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { project = project, subtasks = subtasks, submissions = submissions }, Status = true });
+                        break;
+                    }
+               #endregion
             }
             if (!Response.IsClientConnected) return;
             // TODO: enable for loader testing and then remove it!

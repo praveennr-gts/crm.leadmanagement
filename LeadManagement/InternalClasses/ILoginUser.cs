@@ -43,11 +43,14 @@ namespace Gabriels.CRM.LeadManagement
         string ContactWebsite { get; set; }
 
         string IdNotificationPreference { get; }
+
+        bool DeleteProjectTask(int IdProjectTask);
+
         Website Website { get; }
         string HeaderLogo { get; }
 
         Dictionary<string, object> GetContactContext(string idContact);
-
+       
         string PropertyWebsiteURL { get; }
 
         bool Exists();
@@ -188,7 +191,7 @@ namespace Gabriels.CRM.LeadManagement
         List<RecommendedListing> GetRecommendedListings(string RecommendedLeadToken);
 
         List<AppUserInfo> GetAppUsers();
-
+        List<AppUserBase> GetProjectUsers();
         List< KeyValuePair<int, string>> GetPermissionGroupsLookup();
 
         string GetTempAuthenticationToken(int IdAppUser);

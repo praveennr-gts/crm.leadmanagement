@@ -1,0 +1,167 @@
+﻿define(["uimanager", "api", "config"], function (UIManager, api, config) {
+    var projectManager = {};
+    var loaded = false;
+    var projectStatus = api.getProjectStatus();
+    /*var projectStatus = [{ Key: 1, Value: "In Progress" },
+            { Key: 2, Value: "Pending For Review" },
+            { Key: 3, Value: "Approved" },
+            { Key: 4, Value: "Rejected" },
+            { Key: 5, Value: "Completed" }];*/
+    projectManager.deleteProjectTask = function (id, callback) {
+        var modal = UIManager.loadModal('modal-confirmation',
+            { title: "Delete Project Task", what: "project task", additional: "Deleting the project..." },
+            {},
+            function (formData, modalComplete) {
+                api.deleteProjectTask({ "IdTask": id }, function (response) {
+                    modalComplete(response);
+                    if (callback) callback(response);
+                });
+            });
+        modal.modal("show");
+        
+    };
+     projectManager.addProjectTask = function (settings, callback) {
+         //include current IdTask to create subtask on task detail page.
+        var modalCallback = function (formData, modalComplete) {
+            
+            api.addProjectTask($.extend({}, formData), function (data) {
+                modalComplete(data);
+                if (callback) callback(data);
+            });
+
+        };
+        var modalDefaults = {
+            Title: "",
+            Description: "",
+            IdListing: "",
+            DueDate: "",
+            Status: 1,
+            mode: "add"
+        };
+
+        modalDefaults = $.extend({ title: "Add Project" }, modalDefaults, settings);
+        loadModal(modalDefaults, function (formData, modalComplete) {
+            modalCallback(formData, modalComplete);
+        });
+
+    };
+     function loadModal(modalDefaults, modalCallback) {
+         api.getProjectUsers(function (data) {
+             var createdBy = api.getUserType() == "Agent" ? data.filter(function (user) { return user.IdAppUser == api.getIdAppUser() }) : data;
+             var modal = UIManager.loadModal('modal-project',
+                 {
+                     projectStatus: projectStatus,
+                     addMode: (modalDefaults.mode == "add"),
+                     title: (modalDefaults.mode == "add") ? "Add Project" : "Edit Project",
+                     assignee: data,
+                     createdBy: createdBy
+                 }, modalDefaults, modalCallback, true);
+             modal.find("#CreatedBy").val(api.getIdAppUser());
+             modal.find(".uniform").uniform();
+             if (!modal.loaded) {
+                 $('.form_datetime').datetimepicker('setStartDate', new Date());
+             }
+             var ajaxListingsSource = function (request, response) {
+                 api.getCompanyListings({ keyword: request.term, maxRecords: 10 }, function (returndata) {
+                     if (returndata.Status) {
+                         api.setViewCache("listingLookup", $.map(returndata.Data.listings, function (item) {
+                             return {
+                                 Channel: item.Channel,
+                                 ListingPrice: item.PriceUnformatted,
+                                 IdMLS: item.IdMLS,
+                                 PropertyThumbnail: item.PropertyThumbnail,
+                                 IdListing: item.IdListing
+                             };
+                         }));
+                         response($.map(returndata.Data.listings, function (item) {
+                             return {
+                                 label: item.AddressDisplay,
+                                 value: item.AddressDisplay,
+                                 id: item.IdListing
+                             };
+                         }));
+                     }
+
+                 }, modal.find("#loader"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
+             };
+
+
+             modal.find(".autocomplete-listing").one("keydown", function () {
+
+                 modal.find(".autocomplete-listing").autocomplete({
+                     source: ajaxListingsSource,
+                     minLength: 3,
+                     select: function (e, ui) {
+                         $(this).val(ui.item.value);
+                         var listing = api.getViewCache("listingLookup").filter(function (l) {
+                             return l.IdListing == ui.item.id;
+                         })[0];
+                         modal.find("input[name=IdListing]").val("");
+                         modal.find("input[name=IdListing]").val(ui.item.id);
+                     },
+                     appendTo: "#suggestBox",
+                     response: function (event, ui) {
+                         // ui.content is the array that's about to be sent to the response callback.
+                         if (ui.content.length === 0) {
+                             modal.find("#empty-message").text("No listings found");
+                         } else {
+                             modal.find("#empty-message").empty();
+                         }
+                     }
+                 });
+
+                 modal.find(".autocomplete-listing").one("autocompletesearch", function () {
+                     modal.find(".autocomplete-listing").autocomplete("option", "source", ajaxListingsSource);
+                 });
+
+             });
+
+             modal.modal("show");
+         });
+     };
+
+     projectManager.addProjectSubmission = function (settings, callback) {
+         var idtask = settings.IdTask;
+         var status = settings.Status;
+         var modal = UIManager.loadModal('modal-submission',{
+             projectStatus: projectStatus
+                     
+         }, {}, function (formData, modalComplete) {
+             var params = $.extend({}, formData, { IdTask: idtask })
+             api.addProjectSubmission(params, function (response) {
+                 modalComplete(response);
+                 if (callback) { callback(response) };
+             });
+                
+         }, true);
+         modal.find("#Status").val(status);
+         modal.find(".uniform").uniform();
+         var  selectFile = modal.find(".js-select-file");
+         selectFile.on('click', function () {
+             $(this).val("");
+         });
+
+         selectFile.on('change', function () {
+             for (var i = 0; i < this.files.length; i++) {
+                 var file = this.files[i];
+
+                 //if type is image lets pass parameter to generatefilecallback to include the image...
+                 //UIManager.generateFile(this, file, generateFileCallback);
+                 UIManager.generateFile(this, file, function (filename, url, type) {
+                     modal.find("#url").val(url);
+                 });
+
+             }
+         });
+
+         modal.find(".drag-drop").on("click", ".js-remove-file", function (e) {
+             console.log(e);
+             $(e.currentTarget).closest("li.js-ae-file").remove();
+         });
+
+         modal.modal("show");
+     }
+
+    return projectManager;
+});
+

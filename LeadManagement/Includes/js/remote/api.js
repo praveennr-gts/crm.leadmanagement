@@ -27,6 +27,21 @@ define(['config'], function (config) {
         return "https://deckerbullock-charting.crm.gabriels.net/" + id + "?IdAppUser=" + appuser + "&action=" + action;
         //return "http://localhost:8080/" + id + "?IdAppUser=" + appuser + "&action=" + action + "&env=dev";
     }
+    api.getProjectUsers = function (callback) {        
+       
+        if (api.getViewCache("appUsers") ) {
+            callback(api.getViewCache("appUsers"));
+        }
+        else {
+            apiRequest("/ajax/projects.aspx", "ViewAllUsers", {}, function (result) {
+                if (result.Status) {
+                    api.setViewCache("appUsers", result.Data.users);
+                    callback(result.Data.users);
+                }
+
+            });
+        }
+    }
     //---------------------------PROJECTS----------------------------------------------
     api.getProjects = function (formData, callback) {
         var params = $.extend({}, formData);
@@ -36,13 +51,26 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/projects.aspx", "AddProjectTask", params, callback);
     }
-    api.getProjectStatus = function (formData, callback) {
-        //
-        return [{ Key: 1, Value: "In Progress" },
-            { Key: 2, Value: "In Progress" },
-            { Key: 3, Value: "In Progress" },
-            { Key: 4, Value: "In Progress" },
-            { Key: 5, Value: "In Progress" }];
+    api.getProjectStatus = function () {
+       
+       return [{ Key: 1, Value: "In Progress" },
+               { Key: 2, Value: "Pending For Review" },
+               { Key: 3, Value: "Approved" },
+               { Key: 4, Value: "Rejected" },
+               { Key: 5, Value: "Completed" }];
+    }
+    api.getProjectDetail = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/projects.aspx", "Detail", params, callback);
+    }
+    api.deleteProjectTask = function (formData, callback)
+    {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/projects.aspx", "DeleteProjectTask", params, callback);
+    }
+    api.addProjectSubmission = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/projects.aspx", "AddProjectSubmission", params, callback);
     }
     //---------------------------END PROJECTS------------------------------------------
     

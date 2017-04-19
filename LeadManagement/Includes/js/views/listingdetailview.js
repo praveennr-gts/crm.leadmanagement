@@ -1042,8 +1042,10 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                     var html = "";
                     var type = '';
                     if (aData.IdDocumentType == 10) {
+                        var approveForPrintButton = (api.getUserType() == "Agent") ? '<button class="tip btn btn-gold js-approve-document" title="Submit to marketing for approval" data-id="' + aData.IdDocument + '"><i class="icon-legal"></i></button>' : '';
                         //document
-                        html = '<button class="tip btn btn-green js-edit-document" title="Edit" data-id="' + aData.IdDocument + '"><i class="icon-edit"/></button>' +
+                        html = approveForPrintButton +
+                               '<button class="tip btn btn-green js-edit-document" title="Edit" data-id="' + aData.IdDocument + '"><i class="icon-edit"/></button>' +
                                (config.enableListingDocumentPrintOrder ? '<button class="tip btn btn-blue js-order-print" title="Order prints" data-id="' + aData.IdDocument + '"><i class="icon-print"></i></button>' : '') +
                                '<button class="tip btn btn-red js-delete-document" title="Delete" data-id="' + aData.IdDocument + '"><i class="icon-trash"></i></button>';
                         type = 'Print';

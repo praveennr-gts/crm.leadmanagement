@@ -444,7 +444,68 @@
             });
         });
 
+        $("#ProjectTask").on('click', function () {
+            api.getProjectUsers(function (data) {
+                var createdBy = api.getUserType() == "Agent" ? data.filter(function (user) { return user.IdAppUser == api.getIdAppUser() }) : data;
+                var modal = UIManager.loadModal('modal-project', { title: "Add Project", assignee: data, createdBy : createdBy }, {}, function (formData, modalComplete) {
+                    api.addProjectTask($.extend({}, formData), function (data) {
+                        modalComplete(data);
+                        if (callback) callback(data);
+                    });
 
+                }, true);
+                modal.find("#CreatedBy").val(api.getIdAppUser());
+                modal.find(".uniform").uniform();
+                if (!modal.loaded) {
+                    $('.form_datetime').datetimepicker('setStartDate', new Date());
+                }
+                var ajaxListingsSource = function (request, response) {
+                    api.getCompanyListings({ keyword: request.term, maxRecords: 10 }, function (returndata) {
+                        if (returndata.Status) {
+                            response($.map(returndata.Data.listings, function (item) {
+                                return {
+                                    label: item.AddressDisplay,
+                                    value: item.AddressDisplay,
+                                    id: item.IdListing
+                                };
+                            }));
+                        }
+
+                    }, modal.find("#loader"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
+                };
+
+
+                modal.find(".autocomplete-listing").one("keydown", function () {
+
+                    modal.find(".autocomplete-listing").autocomplete({
+                        source: ajaxListingsSource,
+                        minLength: 3,
+                        select: function (e, ui) {
+                            $(this).val(ui.item.value);
+                            modal.find("input[name=IdListing]").val("");
+                            modal.find("input[name=IdListing]").val(ui.item.id);
+                        },
+                        appendTo: "#suggestBox",
+                        response: function (event, ui) {
+                            // ui.content is the array that's about to be sent to the response callback.
+                            if (ui.content.length === 0) {
+                                modal.find("#empty-message").text("No listings found");
+                            } else {
+                                modal.find("#empty-message").empty();
+                            }
+                        }
+                    });
+
+                    modal.find(".autocomplete-listing").one("autocompletesearch", function () {
+                        modal.find(".autocomplete-listing").autocomplete("option", "source", ajaxListingsSource);
+                    });
+
+                });
+
+                modal.modal("show");
+            });
+
+        });
         $("#Accountability").on('click', function () {
             var  getReviewInfo = function getReviewInfo(project) {
                 var review = project.serializeObjectById();
@@ -1395,6 +1456,7 @@
         }
         return container.html();
     }
+    UIManager.generateFile = generateFile;
     function generateFile(e, file, callback) {
 
         api.getUtilityServiceContext({}, function (result) {

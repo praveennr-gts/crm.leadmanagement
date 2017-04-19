@@ -320,7 +320,9 @@
         GetQuickSearchResults,
         GetQueueDripEmailPending,
         UpdateQueueDripEmail,
-        AddProjectTask
+        AddProjectTask,
+        DeleteProjectTask,
+        AddProjectSubmission
     }
 
     public enum ListingFilterType

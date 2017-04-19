@@ -22,6 +22,9 @@
         }
         //for 561 we should not display region folder, we only display "company" which is the office for them...
         if (idwebsite == 561) {
+            result = result.filter(function (file) { return file.parent == "20" }).length == 0 ? [] : result;
+            result = [];
+
             result.splice(0, 0, {
                 "id": "0",
                 "parent": "#",
@@ -40,7 +43,7 @@
                 "text": "Company",
                 "type": "folder",
                 "IdFile": "20",
-                "FileName": "Office",
+                "FileName": "Company",
                 "Url": "",
                 "DateCreated": "",
                 "FileType": "folder",

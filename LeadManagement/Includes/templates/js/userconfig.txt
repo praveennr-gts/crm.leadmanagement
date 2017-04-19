@@ -37,6 +37,7 @@
 		'enableSendEmailUsingTemplateStudio':false,
 		'enableAgentContactGroup':false,
 		'enableRSVP':false,
+        'enableProjectManager':false,
 		'templates':{}
 	};
     config = $.extend({ }, config, {{{options}}});

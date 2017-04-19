@@ -20,9 +20,11 @@ namespace Gabriels.CRM.LeadManagement
         public int Status { get; set; }
         public string DateCreated { get; set; }
         public string DateUpdated { get; set; }
-        public string CreatedBy { get; set; }
-        public string UpdatedBy { get; set; }
-        public string Assignee { get; set; }
+        public int CreatedBy { get; set; }
+        public string CreatedByName { get; set; }
+        public int UpdatedBy { get; set; }
+        public int Assignee { get; set; }
+        public string AssigneeName { get; set; }
         public string DueDate { get; set; }
         public bool IsAutoCreated { get; set; }
         public int IdSubmission_Final { get; set; }
@@ -40,13 +42,38 @@ namespace Gabriels.CRM.LeadManagement
             Status = (Record.Table.Columns.Contains("Status")) ? Convert.ToInt32(Record["Status"]) : 0;
             DateUpdated = (Record.Table.Columns.Contains("DateUpdated")) ? Convert.ToString(Record["DateUpdated"]) : "";
             DateCreated = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToString(Record["DateCreated"]) : "";
-            CreatedBy = (Record.Table.Columns.Contains("CreatedBy")) ? Convert.ToString(Record["CreatedBy"]) : "";
-            UpdatedBy = (Record.Table.Columns.Contains("UpdatedBy")) ? Convert.ToString(Record["UpdatedBy"]) : "";
-            Assignee = (Record.Table.Columns.Contains("Assignee")) ? Convert.ToString(Record["Assignee"]) : "";
+            CreatedBy = (Record.Table.Columns.Contains("CreatedBy")) ? Convert.ToInt32(Record["CreatedBy"]) : 0;
+            CreatedByName = (Record.Table.Columns.Contains("CreatedBy_FullName")) ? Convert.ToString(Record["CreatedBy_FullName"]) : "";
+            UpdatedBy = (Record.Table.Columns.Contains("UpdatedBy")) ? Convert.ToInt32(Record["UpdatedBy"]) : 0;
+            Assignee = (Record.Table.Columns.Contains("Assignee")) ? Convert.ToInt32(Record["Assignee"]) : 0;
+            AssigneeName = (Record.Table.Columns.Contains("Assignee_FullName")) ? Convert.ToString(Record["Assignee_FullName"]) : "";
             DueDate = (Record.Table.Columns.Contains("DueDate")) ? Convert.ToString(Record["DueDate"]) : "";
             IdSubmission_Final = (!Record.Table.Columns.Contains("IdSubmission_Final") || Record["IdSubmission_Final"] is DBNull) ? 0 :  Convert.ToInt32(Record["IdSubmission_Final"]) ;
             IsAutoCreated = (Record.Table.Columns.Contains("IsAutoCreated")) ? Convert.ToBoolean(Record["IsAutoCreated"]) : false;
 
+        }
+        #endregion
+    }
+    public class ProjectSubmission {
+        #region Fields and Properties
+        public int IdSubmission { get; set; }
+        public string AttachmentUrl { get; set; }
+        public string DateUpdated { get; set; }
+        public string Comments { get; set; }
+        public int CreatedBy { get; set; }
+        public string CreatedByName { get; set; }
+       
+        #endregion
+        #region Constructor
+        public ProjectSubmission(DataRow Record)
+        {
+            IdSubmission = (!Record.Table.Columns.Contains("IdSubmission") || Record["IdSubmission"] is DBNull) ? 0 : Convert.ToInt32(Record["IdSubmission"]);
+            AttachmentUrl = (Record.Table.Columns.Contains("AttachmentUrl")) ? Convert.ToString(Record["AttachmentUrl"]) : "";
+            DateUpdated = (Record.Table.Columns.Contains("DateUpdated")) ? Convert.ToString(Record["DateUpdated"]) : "";
+            Comments = (Record.Table.Columns.Contains("Comments")) ? Convert.ToString(Record["Comments"]) : "";
+            CreatedBy = (Record.Table.Columns.Contains("CreatedBy")) ? Convert.ToInt32(Record["CreatedBy"]) : 0;
+            CreatedByName = (Record.Table.Columns.Contains("CreatedBy_FullName")) ? Convert.ToString(Record["CreatedBy_FullName"]) : "";
+           
         }
         #endregion
     }

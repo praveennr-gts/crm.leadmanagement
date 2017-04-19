@@ -1,0 +1,57 @@
+﻿<div class="box">
+    <div class="box-header">
+        <span class="title">Project Detail </span>
+
+    </div>
+    <div class="box-content">
+        <div id="projectDetail">
+            <table cellpadding="0" cellspacing="0" border="0" class="dataTable">                
+                <thead>
+                    <div class="arrow arrow-down"></div>
+                </thead>
+                <tbody>                    
+                    <tr>
+                        <td class="blue"><div>Title</div></td>
+                        <td><div>{{Title}}</div></td>
+                        <td class="blue"><div>Description</div></td>
+                        <td><div>{{Description}}</div></td>
+                    </tr>
+                    <tr>
+                        <td class="blue"><div>Status</div></td>
+                        <td><div>{{DisplayStatus}}</div></td>
+                        <td class="blue"><div>Created By</div></td>
+                        <td><div>{{CreatedByName}}</div></td>
+                    </tr>
+                    <tr>
+                        <td class="blue"><div>Created</div></td>
+                        <td><div>{{DateCreated}}</div></td>
+                        <td class="blue"><div>Last Updated</div></td>
+                        <td><div>{{DateUpdated}}</div></td>
+                    </tr>
+
+
+                    <tr>
+                        <td class="blue"><div>Assignee</div></td>
+                        <td><div>{{AssigneeName}}</div></td>
+                        <td class="blue"><div class="bold">IdListing</div></td>
+                        <td><div><a href="javascript:void(0)" target="_blank" data-type="listing" data-id="{{IdListing}}" class="btn-detail">{{IdListing}}</div></td>
+                    </tr>                    
+                   
+                </tbody>
+            </table>           
+        </div>    
+    </div>
+   
+</div>
+<div class="box">
+    <div class="box-header">
+        <span class="title">Project Comments </span>
+
+    </div>    
+    <div class="box-content">
+      
+            <div style="margin:50px" id="messageCenter">
+                <ul class="chat-box timeline"></ul>
+            </div>
+    </div>
+</div>

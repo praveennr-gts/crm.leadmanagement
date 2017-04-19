@@ -309,6 +309,7 @@
             </ul>
         </li>
         {{/AdminMode}}
+         {{#enableProjectManager}}
          <li>
              <span class="glow"></span>
              <a data-ref="projectmanager">
@@ -316,6 +317,7 @@
                  <span>Projects</span>
              </a>
          </li>
+         {{/enableProjectManager}}
     </ul>
 	<div class="xcelerate-title">
         <div class="first">powered by</div>

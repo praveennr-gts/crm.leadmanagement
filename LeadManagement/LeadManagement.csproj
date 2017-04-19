@@ -1036,6 +1036,8 @@
     <Content Include="Includes\templates\misc\notes.txt" />
     <Content Include="Includes\templates\misc\printimpressions.txt" />
     <Content Include="Includes\templates\misc\printshowings.txt" />
+    <Content Include="Includes\templates\misc\projectsubmission.txt" />
+    <Content Include="Includes\templates\misc\projectTask.txt" />
     <Content Include="Includes\templates\misc\recommendedlistings.txt" />
     <Content Include="Includes\templates\misc\rss.txt" />
     <Content Include="Includes\templates\misc\serviceprovider.txt" />
@@ -1060,6 +1062,7 @@
     <Content Include="Includes\templates\modals\modal-remove-tag.txt" />
     <Content Include="Includes\templates\modals\modal-request-update.txt" />
     <Content Include="Includes\templates\modals\modal-route-lead.txt" />
+    <Content Include="Includes\templates\modals\modal-submission.txt" />
     <Content Include="Includes\templates\modals\modal-tag-contacts.txt" />
     <Content Include="Includes\templates\modals\modal-template-lead.txt" />
     <Content Include="Includes\templates\modals\modal-testimonial.txt" />

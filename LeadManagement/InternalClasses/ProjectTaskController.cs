@@ -38,7 +38,13 @@ namespace Gabriels.CRM.LeadManagement
         }
               
 
-        public static bool AddProjectTask(string IdAgent, string IdListing, string Title, string Description, string Assignee, string DueDate, string CreatedBy)
+        public static bool AddProjectTask(string IdAgent, 
+                                            string IdListing, 
+                                            string Title, 
+                                            string Description,                                              
+                                            string DueDate, 
+                                            int CreatedBy,
+                                            int? Assignee = null)
         {
             List<SqlParameter> parameters = new List<SqlParameter>
                                        {
@@ -60,7 +66,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 
                 DataSet ds = DbHelperSQL.RunProcedure("usp_AE_ProjectManager_CreateTask", parameters.ToArray(),"ds");
-                return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 1);
+                return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0);
             }
             catch (Exception ex)
             {
@@ -68,31 +74,135 @@ namespace Gabriels.CRM.LeadManagement
             }            
             return false;
         }
-        /*public static Deal GetDeal(int IdDeal, Website Website, string AuthenticationToken)
-{
-Deal deal = null;
-SqlParameter[] parameters = new SqlParameter[]
-                          {
-                              new SqlParameter("@IdDeal", IdDeal),
-                              new SqlParameter("@AuthenticationToken", AuthenticationToken),
-                          };
-try
-{
-DataSet dealSet = DbHelperSQL.RunProcedure("usp_CRM_GetDealById", parameters, "deal");
-if (dealSet != null)
-{
-  deal = new Deal(dealSet.Tables[0].Rows[0], Website.WebsiteUrl);
-}
+        #endregion
+        #region Delete Project 
+        public static bool DeleteProjectTask(int idAppUser, int idTask)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                       {
+                                            new SqlParameter("@IdTask",  idTask),
+                                            new SqlParameter("@DeletedBy", idAppUser)
+                                       };           
 
-}
-catch (Exception ex)
-{
-ExceptionLogger.LogException(
-  new CRMException(String.Format("CRM Agent Retrieving deal IdDeal {0} Error ", IdDeal), ex));
+            try
+            {
 
-}
-return deal;
-}*/
+                DataSet ds = DbHelperSQL.RunProcedure("usp_AE_ProjectManager_DeleteTask", parameters, "ds");
+                return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("Error deleting project task", ex));
+            }
+            return false;
+        }
+        #endregion
+        #region GetAppUsers
+        public static List<AppUserBase> GetAppUsers(int IdAccount, int IdAccountGroup)
+        {
+            List<AppUserBase> users = new List<AppUserBase>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAccount", IdAccount),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup)
+                                            };
+            try
+            {
+                DataSet dsusers = DbHelperSQL.RunProcedure("usp_AE_ProjectManager_GetUserDetails", parameters, "appusers");
+                if (dsusers != null)
+                {
+                    users.AddRange(from DataRow record in dsusers.Tables[0].Rows select new AppUserBase(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM GetAppUsers - AEProject for {0}-{1} Error ", IdAccount, IdAccountGroup), ex));
+
+            }
+            return users;
+        }
+        #endregion
+        #region Project Task Detail
+        public static List<ProjectTask> GetProjectTaskDetail(int IdTask)
+        {
+            List<ProjectTask> projectTasks = new List<ProjectTask>();
+            SqlParameter[] parameters = new SqlParameter[]
+                             {
+                                 new SqlParameter("@IdTask", IdTask),
+                                 //new SqlParameter("@IdAppUser", IdAppUser),
+                             };
+            try
+            {
+                DataSet dSet = DbHelperSQL.RunProcedure("usp_AE_ProjectManager_GetTaskDetails", parameters, "projecttaskdetail");
+                if (dSet != null)
+                {
+                    projectTasks.AddRange(from DataRow record in dSet.Tables[0].Rows select new ProjectTask(record));
+
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                new CRMException(String.Format("CRM GetProjectTaskDetail {0} ", IdTask), ex));
+
+            }
+            return projectTasks;
+        }
+        public static List<ProjectSubmission> GetProjectSubmissions(int IdTask)
+        {
+            List<ProjectSubmission> submissions = new List<ProjectSubmission>();
+            SqlParameter[] parameters = new SqlParameter[]
+                             {
+                                 new SqlParameter("@IdTask", IdTask)
+                             };
+            try
+            {
+                DataSet dSet = DbHelperSQL.RunProcedure("usp_AE_ProjectManager_GetAllSubmissions", parameters, "projectsubmissions");
+                if (dSet != null)
+                {
+                    submissions.AddRange(from DataRow record in dSet.Tables[0].Rows select new ProjectSubmission(record));
+
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                new CRMException(String.Format("CRM GetProjectSubmissions {0} ", IdTask), ex));
+
+            }
+            return submissions;
+        }
+        #endregion
+        #region AddProjectSubmission
+        public static bool AddProjectSubmission(int IdTask, string Comments, string AttachmentUrl, int Status, int IdAppUser)
+        {
+
+            SqlParameter[] parameters = new SqlParameter[]
+                                       {
+                                            new SqlParameter("@IdTask", IdTask),
+                                            new SqlParameter("@Comments", Comments),
+                                            new SqlParameter("@AttachmentUrl", AttachmentUrl),
+                                            new SqlParameter("@Status", Status),
+                                            new SqlParameter("@CreatedBy", IdAppUser)
+                                       };
+        
+            try
+            {
+                string strSqlProcedureLog = "usp_AE_ProjectManager_CreateSubmission " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException("--- AddProjectSubmission --- " + strSqlProcedureLog));
+
+                DataSet ds = DbHelperSQL.RunProcedure("usp_AE_ProjectManager_CreateSubmission", parameters, "ds");
+                return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("Error adding project submission", ex));
+            }
+            return false;           
+        }
+     
         #endregion
     }
 }
