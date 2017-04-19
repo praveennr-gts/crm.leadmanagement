@@ -33,9 +33,9 @@ var template = {                   //Warburg Listing Announcement
         "active":false,
         "layout":{
           "options":[
-            {"id":0, "active":true , "name":"one agent"},
-            {"id":1, "active":false, "name":"two agents"},
-            {"id":2, "active":false, "name":"three agents"}
+            {"id":0, "active":true , "name":"1 agent"},
+            {"id":1, "active":false, "name":"2 agents"},
+            {"id":2, "active":false, "name":"3 agents"}
           ]
         },
         "content":false,
@@ -52,7 +52,7 @@ var template = {                   //Warburg Listing Announcement
   },
   //-------------render--------------
   render : function (me) {
-    me.agentScheme = [0, 0, 0]; //default agent scheme; this means: One Agent, Complex, Listing Agent
+    me.agentScheme = [0, 0, 0]; //default agent scheme; this means: 1 Agent, Complex, Listing Agent
   
     var AD =  me.newAgentData[0],
         A1 = (me.newAgentData[1]!=undefined) ? me.newAgentData[1] : false,

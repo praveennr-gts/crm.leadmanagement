@@ -31,12 +31,12 @@ var template = {
       "image":false,
       "text":false,
       "agent": {
-        "active":true,
+        "active":false,
         "layout":{
           "options":[
-            {"id":0, "active":true , "name":"one agent"},
-            {"id":1, "active":false, "name":"two agents"},
-            {"id":2, "active":false, "name":"three agents"}
+            {"id":0, "active":true , "name":"1 agent"},
+            {"id":1, "active":false, "name":"2 agents"},
+            {"id":2, "active":false, "name":"3 agents"}
           ]
         },
         "content":{
@@ -64,7 +64,7 @@ var template = {
   },
   //-------------render--------------
   render : function (me) {
-    me.agentScheme = [0, 0, 0]; //default agent scheme; this means: One Agent, Complex, Listing Agent
+    me.agentScheme = [0, 0, 0]; //default agent scheme; this means: 1 Agent, Complex, Listing Agent
 
     var AD =  me.newAgentData[0],
         A1 = (me.newAgentData[1]!=undefined) ? me.newAgentData[1] : false,
@@ -257,8 +257,9 @@ var template = {
     A3   = conditions[4] ? p.Agent3 : false;
     img  = conditions[2] ? true : false;
     name = conditions[3] ? "#agentlayout1" : conditions[4] ? "#agentlayout3" : "#agentlayout2"; //layout1 for single agent (image on the left and text on the right); layout2 - two agents (image on top and text below)
-    
+    // console.log(conditions);
     options = me.template.agentOptions(me, A1, A2, A3, img);      //generated JSON for the mustache template
+    // console.log(options);
     me.renderSection(section, name, options, "agent");        //generate the HTML
     me.agentScheme[schemeNumber] = parseInt(layout);          //update scheme
     me.template.updateAgentMenu(me);                          //update UI

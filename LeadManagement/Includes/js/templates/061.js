@@ -32,7 +32,7 @@ var template = {
         "availableOnPage": 2,
         "layout":{
           "options":[
-            {"id":0, "active":true , "name":"one agent"},
+            {"id":0, "active":true , "name":"1 agent"},
             {"id":1, "active":false, "name":"2 agents"}
           ]
         },
@@ -82,7 +82,7 @@ var template = {
         'id': 2,
         'text': me.textRemoveHTMLTags(me.listingData.CommentsLong, "property-description"),
         'type': "property-description",
-        'height': 220
+        'height': 290
       },{
         'id': 3,
         'text': me.listingData.websiteURL,
@@ -113,12 +113,13 @@ var template = {
     var showImage = true;
     me.storeImages();
     me.storeSectionToKeep();
-    var size = [279, 635, 276, 413];
+    //          H  , W   , h  , w 
+    var size = [351, 635, 279, 413]; 
     var images = me.renderImage(size);
     var options = {
       "small": { images: [{height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[1], padding: '65px 33px 33px 65px'},
-                                  {height: size[2], width: size[3], url: images[2], urlO: me.cachedImages[2], padding: '65px 15px 30px 15px'},
-                                  {height: size[2], width: size[3], url: images[3], urlO: me.cachedImages[3], padding: '65px 65px 33px 33px'}] 
+                                  {height: size[2], width: size[3], url: images[2], urlO: me.cachedImages[2], padding: '65px 33px 33px 0px'},
+                                  {height: size[2], width: size[3], url: images[3], urlO: me.cachedImages[3], padding: '65px 65px 33px 0px'}] 
                       }, 
       "IMAGE": { height: size[0], width: size[1], url: images[0], urlO: me.cachedImages[0] },
       "text2": me.textEditorCollection[2],
@@ -142,23 +143,25 @@ var template = {
     switch (layout) {
         case "0":
             //          H  , W   , h  , w 
-            var size = [279, 635, 276, 413]; 
+            var size = [279, 635, 279, 413]; 
             var images = me.renderImage(size);
             var options = {
               "small": { images: [{height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[1], padding: '65px 33px 33px 65px'},
-                                  {height: size[2], width: size[3], url: images[2], urlO: me.cachedImages[2], padding: '65px 15px 30px 15px'},
-                                  {height: size[2], width: size[3], url: images[3], urlO: me.cachedImages[3], padding: '65px 65px 33px 33px'}] 
-                      } 
+                                  {height: size[2], width: size[3], url: images[2], urlO: me.cachedImages[2], padding: '65px 33px 33px 0px'},
+                                  {height: size[2], width: size[3], url: images[3], urlO: me.cachedImages[3], padding: '65px 65px 33px 0px'}] 
+                      }
             };
             me.renderSection(section, "#imagelayout1", options, "image");
             me.addSectionToKeep();
         break;
         case "1":
-            var size = [279, 635, 276, 635]; 
+            //          H  , W   , h  , w 
+            //var size = [279, 635, 276, 643,'',627]; 
+            var size = [279, 635, 279, 413]; 
             var images = me.renderImage(size);
             var options = {
-              "small": { images: [{height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[1], padding: '65px 33px 33px 65px'},
-                                {height: size[2], width: size[3], url: images[2], urlO: me.cachedImages[2], padding: '65px 65px 33px 33px'}] 
+              "small": { images: [{height: size[0], width: size[1], url: images[1], urlO: me.cachedImages[1], padding: '65px 33px 33px 65px'},
+                                {height: size[0], width: size[1], url: images[2], urlO: me.cachedImages[2], padding: '65px 65px 33px 0px'}] 
                       }        
             };
             me.renderSection(section, "#imagelayout1", options, "image");

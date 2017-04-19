@@ -34,11 +34,11 @@ var template = {
               "options": [{
                   "id": 0,
                   "active": true,
-                  "name": "two agents"
+                  "name": "2 agents"
               }, {
                   "id": 1,
                   "active": false,
-                  "name": "one agent"
+                  "name": "1 agent"
               }]
           },
           "content": {

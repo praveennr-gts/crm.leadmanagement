@@ -31,8 +31,8 @@ var template = {
       "availableOnPage": 1,
       "layout":{
         "options":[
-          {"id":0, "active":true , "name":"one agent"},
-          {"id":1, "active":false, "name":"two agents"}
+          {"id":0, "active":true , "name":"1 agent"},
+          {"id":1, "active":false, "name":"2 agents"}
         ]
       },
       "content":{
@@ -63,7 +63,7 @@ var template = {
 
   //-------------render--------------
   render : function (me) {
-    me.agentScheme = [0, 0, 0]; //default agent scheme; this means: One Agent, Complex, Listing Agent
+    me.agentScheme = [0, 0, 0]; //default agent scheme; this means: 1 Agent, Complex, Listing Agent
     // me.headerScheme = [0];
     // console.log(me);
     var AD =  me.newAgentData[0],

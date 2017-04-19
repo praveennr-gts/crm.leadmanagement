@@ -27,12 +27,12 @@ var template = {
         "options": [{
             "id": 0,
             "active": true,
-            "name": "one agent"
+            "name": "1 agent"
           },
           {
             "id": 1,
             "active": false,
-            "name": "two agents"
+            "name": "2 agents"
           }
         ]
       }

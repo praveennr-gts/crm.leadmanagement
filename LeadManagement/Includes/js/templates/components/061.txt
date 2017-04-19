@@ -6,7 +6,7 @@
         <table bgcolor="#FFF" class="js-main-container" align="center" width="1449" border="0" cellpadding="0" cellspacing="0">
           <tr>
             <td>
-              <table class="js-multiple-page multiple-page" style="background-color:#FFFFFF;" active="true" align="center" width="100%" height="1124" border="0" cellpadding="0" cellspacing="0" page-number="0">
+              <table class="js-multiple-page multiple-page" style="background-color:#FFFFFF;" active="true" align="center" width="1449" height="1124" border="0" cellpadding="0" cellspacing="0" page-number="0">
                 {{{content1}}}
               </table>
               <table class="js-multiple-page multiple-page" style="background-color:#FFFFFF;" active="false" align="center" width="1449" height="1124" border="0" cellpadding="0" cellspacing="0" page-number="1">
@@ -32,7 +32,7 @@
                 <td width="100%" valign="top">
                   <table width="100%" border="0" cellpadding="0" cellspacing="0">
                     <tr>
-                      <td class="js-drop-zone js-big-image" height="{{height}}" width="100%" bgcolor="#DDD" align="center" style="color:#999; font-size:19px;">
+                      <td class="js-drop-zone js-big-image" height="{{height}}" width="{{width}}" bgcolor="#DDD" align="center" style="color:#999; font-size:19px;">
                         Drop image here
                       </td>
                     </tr>
@@ -44,11 +44,11 @@
         </tr>
         {{/IMAGE}}
 
-        <tr class="js-theme-modifier" modifier-type="background" bgcolor="#002B5E" height="179">
+        <tr class="js-theme-modifier" modifier-type="background" bgcolor="#002B5E" height="167">
           <td valign="top" style="padding: 0 65px;" style="background-color:#002B5E;">
             <table width="100%" border="0" cellpadding="0" cellspacing="0">
               <tr>
-                <td align="left" valign="middle" style="color: #FFFFFF; font-family:GillSansMT;position:relative;top:46px" width="781">                                                
+                <td align="left" valign="middle" style="color: #FFFFFF; font-family:GillSansMT;position:relative;top:45px;" width="781">                                                
                   <table width="100%" border="0" cellpadding="0" cellspacing="0">
                     {{#Text0}}
                     <tr>
@@ -74,7 +74,7 @@
                     {{/Text1}}
                   </table>
                 </td>
-                <td align="right" valign="middle" style="border:0px solid #000;position:relative;top:51px">
+                <td align="right" valign="middle" style="border:0px solid #000;position:relative;top:48px;">
                   {{#Logo}}
                   <img width="{{width}}" height="{{height}}" src="{{url}}"/>
                   {{/Logo}}
@@ -92,13 +92,14 @@
   <tr>
       <td valign="top">
         <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
-          <tr height="958">
+          <tr height="944">
             <td valign="top">
               <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
          
                 <tr>
                   <td valign="top">
                     <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+
                         <tr class="js-images">
                           {{#small}}
                           <td valign="top">
@@ -106,10 +107,10 @@
                               <tr>
                                 {{#images}}
                                   {{#url}}
-                                    <td class="js-small-image" width="{{width}}" style="padding: {{padding}};">
-                                        <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="{{height}}" width="{{width}}">
+                                    <td class="js-small-image" height="{{height}}" width="{{width}}" style="padding: {{padding}};">
+                                        <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="{{height}}" width="100%">
                                             <tr>
-                                                <td class="js-drop-zone" align="center" height="{{height}}" width="{{width}}" bgcolor="transparent">
+                                                <td class="js-drop-zone" align="center" height="100%" width="100%" bgcolor="transparent">
                                                   <div class="js-dropped-image" originalImage="{{urlO}}" style="height: {{height}}px; width:{{width}}px; overflow:hidden; background-size: {{width}}px {{height}}px; background-repeat: no-repeat; background-image: url('{{url}}');"/>
                                                 </td>
                                             </tr>
@@ -117,10 +118,10 @@
                                     </td>
                                   {{/url}}
                                   {{^url}}
-                                    <td class="js-small-image" width="{{width}}" style="padding: {{padding}};">
-                                        <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="{{height}}" width="{{width}}">
+                                    <td class="js-small-image" height="{{height}}" width="{{width}}" style="padding: {{padding}};">
+                                        <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="{{height}}"  width="{{width}}">
                                             <tr>
-                                                <td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#999; font-size:19px;">Drop image here</td>
+                                                <td class="js-drop-zone" align="center" bgcolor="#DDD" height="{{height}}" width="{{width}}" style="color:#999; font-size:19px;">Drop image here</td>
                                             </tr>
                                         </table>
                                     </td>
@@ -131,6 +132,7 @@
                           </td>  
                          {{/small}} 
                         </tr>
+                        
                     </table>
                   </td>
                 </tr>
@@ -144,12 +146,24 @@
                             {{#IMAGE}}
                             <tr>
                               {{#url}}
-                              <td class="js-drop-zone js-big-image" height="{{height}}" width="{{width}}" bgcolor="transparent" align="center">
-                                <div class="js-dropped-image" originalImage="{{urlO}}" style="height: {{height}}px; width:{{width}}px; overflow:hidden; background-size: {{width}}px {{height}}px; background-repeat: no-repeat; background-image: url('{{url}}');"/>
+                              <td class="js-big-image" height="{{height}}" width="{{width}}"  bgcolor="transparent" align="center" style="color:#999; font-size:19px;">
+                                  <table border="0" cellpadding="0" cellspacing="0" bgcolor="transparent" height="{{height}}"  width="{{width}}">
+                                      <tr>
+                                          <td class="js-drop-zone" align="center" bgcolor="transparent" height="{{height}}" width="{{width}}" style="color:#999; font-size:19px;">
+                                           <div class="js-dropped-image" originalImage="{{urlO}}" style="height: {{height}}px; width:{{width}}px; overflow:hidden; background-size: {{width}}px {{height}}px; background-repeat: no-repeat; background-image: url('{{url}}');"/>
+                                          </td>
+                                      </tr>
+                                  </table>
                               </td>
                               {{/url}}
                               {{^url}}
-                              <td class="js-drop-zone js-big-image" height="{{height}}" width="{{width}}" bgcolor="#DDD" align="center" style="color:#999; font-size:19px;">Drop image here</td>
+                              <td class="js-big-image" height="{{height}}" width="{{width}}"  bgcolor="#DDD" align="center" style="color:#999; font-size:19px;">
+                                  <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="{{height}}"  width="{{width}}">
+                                      <tr>
+                                          <td class="js-drop-zone" align="center" bgcolor="#DDD" height="{{height}}" width="{{width}}" style="color:#999; font-size:19px;">Drop image here</td>
+                                      </tr>
+                                  </table>
+                              </td>
                               {{/url}}
                             </tr>
                             {{/IMAGE}}
@@ -212,27 +226,28 @@
                   <td valign="top">
                     <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
                       <tr class="js-agents">
-                        <td width="100%" height="230" valign="middle" style="padding:0 65px;">
+                        <td width="100%" height="" valign="middle" style="padding:0 65px 22px;">
                           <table border="0" cellpadding="0" cellspacing="0" width="100%" height="100%" style="border-top : 1px solid #333333;">
                             <tr>
                               <td valign="middle" height="100%" style="padding-top:13px;">
                                 <table border="0" cellpadding="0" cellspacing="0" width="100%" height="100%"> 
                                   <tr>
                                     {{#agent}}
-                                      <td width="50%"></td>
-                                      <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="50%" align="left" valign="middle">
+                                      <td width="50%" style="padding-right: 33px;padding-left:1px;"></td>
+                                      <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="50%" align="left" valign="middle" style="padding-left:15px; height:168px;">
                                         <table border="0" cellpadding="0" cellspacing="0" width="100%">
                                           <tr>
                                             {{#image}}
-                                              <td align="left" valign="middle" width="135" style="padding-left:15px">
-                                                <img src="{{image}}" height="135">
+                                              <td align="left" valign="middle" width="135" style="padding-right:13px">
+                                                <img src="{{image}}" width="130">
                                               </td>
                                             {{/image}}
-                                            <td align="left" valign="middle" width="auto" style="padding-left:13px">
+                                            <td align="left" valign="middle" width="auto">
                                               <div style="word-break: break-word; color:#000; font-weight: bold; font-size: 12pt; line-height:14pt; font-family: MinionPro;">{{{name}}}</div>
                                               <div style="word-break: break-word; color:#333333;font-weight: normal; font-size: 10pt; line-height:14pt; font-family: MinionPro;">{{{AdvertiserName}}}</div>
                                               <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{address}}}</div>
-                                              <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro; padding-top:10px;">{{{email}}}</div>
+                                              <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro; padding-top:10px;"></div>
+                                              <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro; padding-top:0px;">{{{email}}}</div>
                                               <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{phone}}}</div>
                                               <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{websiteURL}}}</div>
                                               <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{title}}}</div>
@@ -247,7 +262,8 @@
                             </tr>
                           </table>
                         </td>
-                      </tr>
+                      </tr>   
+
                     </table>
                   </td>
                 </tr>
@@ -313,39 +329,40 @@
 
 <script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
  <tr class="js-agents">
-  <td width="100%" height="230" valign="middle" style="padding:0 65px;">
+  <td width="100%" height="" valign="middle"  style="padding:0 65px 22px;">
     <table border="0" cellpadding="0" cellspacing="0" width="100%" height="100%" style="border-top : 1px solid #333333;">
-                          <tr>
-                            <td valign="middle" height="100%" style="padding-top:13px;">
-                              <table border="0" cellpadding="0" cellspacing="0" width="100%" height="100%"> 
-                                <tr>
-                                  {{#agent}}
-                                    <td width="50%"></td>
-                                    <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="50%" align="left" valign="middle">
-                                      <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                                        <tr>
-                                          {{#image}}
-                                            <td align="left" valign="middle" width="135" style="padding-left:15px">
-                                              <img src="{{image}}" height="135">
-                                            </td>
-                                          {{/image}}
-                                          <td align="left" valign="middle" width="auto" style="padding-left:13px">
-                                            <div style="word-break: break-word; color:#000; font-weight: bold; font-size: 12pt; line-height:14pt; font-family: MinionPro;">{{{name}}}</div>
-                                            <div style="word-break: break-word; color:#333333;font-weight: normal; font-size: 10pt; line-height:14pt; font-family: MinionPro;">{{{AdvertiserName}}}</div>
-                                            <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{address}}}</div>
-                                            <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro; padding-top:10px;">{{{email}}}</div>
-                                            <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{phone}}}</div>
-                                            <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{websiteURL}}}</div>
-                                            <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{title}}}</div>
-                                          </td>  
-                                        </tr>
-                                      </table>
-                                    </td>
-                                  {{/agent}}
-                                </tr>
-                              </table>
-                            </td>
-                          </tr>
+      <tr>
+        <td valign="middle" height="100%" style="padding-top:13px;">
+          <table border="0" cellpadding="0" cellspacing="0" width="100%" height="100%"> 
+            <tr>
+              {{#agent}}
+                <td width="50%" style="padding-right:33px;padding-left:1px;"></td>
+                <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="50%" align="left" valign="middle"  style="padding-left: 15px; height:168px;">
+                  <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tr>
+                      {{#image}}
+                        <td align="left" valign="middle" width="135" style="padding-right:13px">
+                          <img src="{{image}}"  width="130">
+                        </td>
+                      {{/image}}
+                      <td align="left" valign="middle" width="auto">
+                        <div style="word-break: break-word; color:#000; font-weight: bold; font-size: 12pt; line-height:14pt; font-family: MinionPro;">{{{name}}}</div>
+                        <div style="word-break: break-word; color:#333333;font-weight: normal; font-size: 10pt; line-height:14pt; font-family: MinionPro;">{{{AdvertiserName}}}</div>
+                        <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{address}}}</div>
+                        <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro; padding-top:10px;"></div>
+                        <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro; padding-top:0px;">{{{email}}}</div>
+                        <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{phone}}}</div>
+                        <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{websiteURL}}}</div>
+                        <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{title}}}</div>
+                      </td>  
+                    </tr>
+                  </table>
+                </td>
+              {{/agent}}
+            </tr>
+          </table>
+        </td>
+      </tr>
     </table>
   </td>
 </tr>                      
@@ -353,64 +370,66 @@
 
 <script type="text/mustache-template" id="agentlayout2" class="js-template-remove">
   <tr class="js-agents">
-  <td width="100%" height="230" valign="middle" style="padding:0 65px;">
+  <td width="100%" height="" valign="middle"  style="padding:0 65px 22px;">
     <table border="0" cellpadding="0" cellspacing="0" width="100%" height="100%" style="border-top : 1px solid #333333;">
-                          <tr>
-                            <td valign="middle" height="100%" style="padding-top:13px;">
-                              <table border="0" cellpadding="0" cellspacing="0" width="100%" height="100%"> 
-                                <tr>
-                                  {{#left}}
-                                  {{#agent}}
-                                    <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="50%" align="left" valign="middle">
-                                      <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                                        <tr>
-                                          {{#image}}
-                                            <td align="left" valign="middle" width="135" style="padding-left:15px">
-                                              <img src="{{image}}" height="135">
-                                            </td>
-                                          {{/image}}
-                                          <td align="left" valign="middle" width="auto" style="padding-left:13px">
-                                            <div style="word-break: break-word; color:#000; font-weight: bold; font-size: 12pt; line-height:14pt; font-family: MinionPro;">{{{name}}}</div>
-                                            <div style="word-break: break-word; color:#333333;font-weight: normal; font-size: 10pt; line-height:14pt; font-family: MinionPro;">{{{AdvertiserName}}}</div>
-                                            <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{address}}}</div>
-                                            <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro; padding-top:10px;">{{{email}}}</div>
-                                            <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{phone}}}</div>
-                                            <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{websiteURL}}}</div>
-                                            <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{title}}}</div>
-                                          </td>  
-                                        </tr>
-                                      </table>
-                                    </td>
-                                  {{/agent}}
-                                  {{/left}}
-                                  {{#right}}
-                                  {{#agent}}
-                                    <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="50%" align="left" valign="middle">
-                                      <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                                        <tr>
-                                          {{#image}}
-                                            <td align="left" valign="middle" width="135" style="padding-left:15px">
-                                              <img src="{{image}}" height="135">
-                                            </td>
-                                          {{/image}}
-                                          <td align="left" valign="middle" width="auto" style="padding-left:13px">
-                                            <div style="word-break: break-word; color:#000; font-weight: bold; font-size: 12pt; line-height:14pt; font-family: MinionPro;">{{{name}}}</div>
-                                            <div style="word-break: break-word; color:#333333;font-weight: normal; font-size: 10pt; line-height:14pt; font-family: MinionPro;">{{{AdvertiserName}}}</div>
-                                            <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{address}}</div>
-                                            <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro; padding-top:10px;">{{{email}}}</div>
-                                            <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{phone}}}</div>
-                                            <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{websiteURL}}}</div>
-                                            <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{title}}}</div>
-                                          </td>  
-                                        </tr>
-                                      </table>
-                                    </td>
-                                  {{/agent}}
-                                  {{/right}}
-                                </tr>
-                              </table>
-                            </td>
-                          </tr>
+      <tr>
+        <td valign="middle" height="100%" style="padding-top:13px;">
+          <table border="0" cellpadding="0" cellspacing="0" width="100%" height="100%"> 
+            <tr>
+              {{#left}}
+              {{#agent}}
+                <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="50%" align="left" valign="middle" style="padding-right:33px;padding-left:1px; height:168px;">
+                  <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tr>
+                      {{#image}}
+                        <td align="left" valign="middle" width="135" style="padding-right:13px">
+                          <img src="{{image}}" width="130">
+                        </td>
+                      {{/image}}
+                      <td align="left" valign="middle" width="auto">
+                        <div style="word-break: break-word; color:#000; font-weight: bold; font-size: 12pt; line-height:14pt; font-family: MinionPro;">{{{name}}}</div>
+                        <div style="word-break: break-word; color:#333333;font-weight: normal; font-size: 10pt; line-height:14pt; font-family: MinionPro;">{{{AdvertiserName}}}</div>
+                        <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{address}}}</div>
+                        <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro; padding-top:10px;"></div>
+                        <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro; padding-top:0px;">{{{email}}}</div>
+                        <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{phone}}}</div>
+                        <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{websiteURL}}}</div>
+                        <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{title}}}</div>
+                      </td>  
+                    </tr>
+                  </table>
+                </td>
+              {{/agent}}
+              {{/left}}
+              {{#right}}
+              {{#agent}}
+                <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="50%" align="left" valign="middle" style="padding-left: 15px; height:168px;">
+                  <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tr>
+                      {{#image}}
+                        <td align="left" valign="middle" width="135" style="padding-right:13px">
+                          <img src="{{image}}" width="130">
+                        </td>
+                      {{/image}}
+                      <td align="left" valign="middle" width="auto">
+                        <div style="word-break: break-word; color:#000; font-weight: bold; font-size: 12pt; line-height:14pt; font-family: MinionPro;">{{{name}}}</div>
+                        <div style="word-break: break-word; color:#333333;font-weight: normal; font-size: 10pt; line-height:14pt; font-family: MinionPro;">{{{AdvertiserName}}}</div>
+                        <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{address}}</div>
+                        <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro; padding-top:10px;"></div>
+                        <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro; padding-top:0px;">{{{email}}}</div>
+                        <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{phone}}}</div>
+                        <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{websiteURL}}}</div>
+                        <div style="word-break: break-word; color:#333333 ; font-weight: bold; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{title}}}</div>
+                      </td>  
+                    </tr>
+                  </table>
+                </td>
+              {{/agent}}
+              {{/right}}
+            </tr>
+          </table>
+        </td>
+      </tr>
     </table>
   </td>
 </tr> 

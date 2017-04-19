@@ -23,8 +23,8 @@ var template = {
       "active":true,
       "layout":{
         "options":[
-          { "id":0, "active":true , "name":"two agents"},
-          { "id":1, "active":false, "name":"one agent"}
+          { "id":0, "active":true , "name":"2 agents"},
+          { "id":1, "active":false, "name":"1 agent"}
         ]
       }
     },

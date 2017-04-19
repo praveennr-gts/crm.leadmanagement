@@ -113,11 +113,29 @@
                                        </tr>
 
                                        <tr> 
-                                       <td valign="top" align="center" style="font-family:{{{font}}};color:#7B716F;font-size:12px;line-height:20px;">
-                                        <a href="http://www.warburgrealty.com/" style="color:#175D9E" target="_blank">www.warburgrealty.com</a><br/>
-                                        upper east side | 654 Madison Avenue, NY, NY 10065 | 212.439.4500<br/>
-                                        flatiron | 18 West 21st Street, NY, NY 10010 | 212.300.1850<br/>
-                                        tribeca | 124 Hudson Street, NY, NY 10013 | 212.380.2400
+                                        <td valign="top" align="center" style="font-family:{{{font}}};color:#7B716F;font-size:12px;">
+                                           <table align="center" cellpadding="0" cellspacing="0" border="0" width="100%">
+                                            <tr>
+                                              <td valign="top" align="center" style="font-family:{{{font}}};color:#7B716F;font-size:12px;">
+                                                <a href="http://www.warburgrealty.com/" style="color:#175D9E" target="_blank">www.warburgrealty.com</a>
+                                              </td>
+                                             </tr>
+                                             <tr>
+                                              <td valign="top" align="center" style="font-family:{{{font}}};color:#7B716F;font-size:12px;padding-top:5px;">   
+                                                upper east side | 654 Madison Avenue, NY, NY 10065 | 212.439.4500
+                                              </td>
+                                             </tr>
+                                             <tr>
+                                              <td valign="top" align="center" style="font-family:{{{font}}};color:#7B716F;font-size:12px;padding-top:5px;">    
+                                                flatiron | 18 West 21st Street, NY, NY 10010 | 212.300.1850
+                                              </td>
+                                             </tr> 
+                                             <tr>
+                                              <td valign="top" align="center" style="font-family:{{{font}}};color:#7B716F;font-size:12px;padding-top:5px;"> 
+                                                tribeca | 124 Hudson Street, NY, NY 10013 | 212.380.2400
+                                              </td>
+                                            </tr>
+                                           </table>
                                        </td>
                                        </tr>
                                     </table>

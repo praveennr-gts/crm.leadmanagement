@@ -710,16 +710,25 @@
 					  				<span class="inside-object text" style="height: 5%;margin-top:0;"></span>	
 				  				</figure>
 				  				<div class="js-name">GoldenGate -2 Page Brochure</div>
-				  				<div class="dimensions">11" x 8" (double sided)</div>
+				  				<div class="dimensions">11" x 8.5" (double sided)</div>
 				  			</a>
 				  			<a class="flyer-type common-type js-select-type" id="062" type="0" private="288">
-				  				<figure style="height: 120px;">
-				  					<span class="inside-object text" style="height: 75%;"></span>
-					  				<span class="inside-object text" style="height: 5%;margin-top:0;"></span>	
-				  				</figure>
-				  				<div class="js-name">GoldenGate -1 Page Brochure</div>
-				  				<div class="dimensions">11" x 8" (double sided)</div>
-				  			</a>
+								<figure style="height: 120px;">
+									<div style="height: 50%; margin-left: 11.5%; margin-right: 11.5%; margin-bottom: 0%;height: 40%;">
+										<span class="inside-object text" style="margin-top: 0; width: 48%; height: 100%; float:right; margin-left: 2%; margin-top: 5%;"></span>
+										<span class="inside-object text" style="width: 48%; height: 100%; float:right; margin-right: 2%; margin-top: 5%;"></span>
+									</div>
+									<div style="height: 13%;margin-left: 11.5%; margin-right: 11.5%; height: 30%; margin-top: 0%;">
+					  					<span class="inside-object text" style="width: 30%; float:left; height: 100%;margin-right: 5%;"></span>
+					  					<span class="inside-object text" style="width: 30%; float:left; height: 100%;margin-right: 4%;"></span>
+					  					<span class="inside-object text" style="width: 30%; height: 100%; float:left; margin-left: 1%; "></span>
+				  					</div>	
+									<span class="inside-object text" style="height:10%; margin-top:4%"></span>
+									<span class="inside-object text" style="height:10%"></span>
+								</figure>
+								<div class="js-name">GoldenGate -1 Page Brochure</div>
+								<div class="dimensions">8.5" x 11" (Single sided)</div>
+							</a>
 				  			<a class="flyer-type common-type js-select-type" id="063" type="0" private="258">
 				  				<figure style="height: 120px;">
 				  					<span class="inside-object text" style="height: 75%;"></span>

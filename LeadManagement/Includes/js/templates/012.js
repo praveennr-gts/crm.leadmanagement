@@ -44,7 +44,7 @@ var template = {
         "availableOnPage": 1,
         "layout":{
           "options":[
-            {"id":0, "active":true , "name":"one agent"},
+            {"id":0, "active":true , "name":"1 agent"},
             {"id":1, "active":false, "name":"2 agents"},
             {"id":2, "active":false, "name":"3 agents"}
           ]
