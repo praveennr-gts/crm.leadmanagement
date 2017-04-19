@@ -319,7 +319,8 @@
         GetMPSEmailById,
         GetQuickSearchResults,
         GetQueueDripEmailPending,
-        UpdateQueueDripEmail
+        UpdateQueueDripEmail,
+        AddProjectTask
     }
 
     public enum ListingFilterType

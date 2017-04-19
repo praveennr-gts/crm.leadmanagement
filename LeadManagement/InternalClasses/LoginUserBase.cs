@@ -1280,6 +1280,10 @@ namespace Gabriels.CRM.LeadManagement
                                                    (UserType == UserType.Agent) ? IdUser : null);
         }
 
+        public List<ProjectTask> GetProjectTasks() {
+            return ProjectTaskController.GetProjectTasks(this.IdAppUser);
+        }
+
         public List<Template> GetTemplates(int IdType = 20)
         {
             return TemplateController.GetTemplates(this.IdAccount, this.IdAccountGroup, IdType, this.UserType == UserType.Agent? this.IdUser:null);
@@ -3613,9 +3617,28 @@ namespace Gabriels.CRM.LeadManagement
                                 (status) ? "Success deleting listing document" : "Error deleting listing document"
                         };
 
+                    #endregion
+
+
+
+                    #region Case AddProjectTask
+
+                    case PageAction.AddProjectTask:
+                        { 
+                        status = ProjectTaskController.AddProjectTask(UserType == UserType.Agent ? IdUser : null,
+                                                                        Parameters.GetString("IdListing"),
+                                                                        Parameters.GetString("Title"),
+                                                                        Parameters.GetString("Description"),
+                                                                        String.IsNullOrEmpty(Parameters.GetString("Assignee")) ? null: Parameters.GetString("Assignee"),
+                                                                        Parameters.GetString("DueDate"),
+                                                                        this.Email
+                                                                );
+
+                        message = (!status) ? "Error Adding Project Task" : "";
+                            return new ProcessActionResult() { Status = status, Message = message, Data = null }; 
+                        };
                         #endregion
 
-                        
                 }
 
             }

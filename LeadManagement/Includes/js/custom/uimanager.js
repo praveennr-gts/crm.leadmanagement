@@ -79,6 +79,8 @@
     UIManager.setPageTitle = function (viewname, id) {
         var displayViewName = "Xcelerate";
         var titleLookup = {
+            "projectmanagerview": "Project Manager",
+            "projectdetailview": "Project Detail",
             "calendarmanagerview": "Calendar Manager",
             "campaigndetailview": "Listing Alert",
             "campaignmanagerview": "Listing Alert Manager",

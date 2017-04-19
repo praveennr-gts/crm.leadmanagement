@@ -347,6 +347,14 @@
              </a>
          </li>
          {{/AdminMode}}
+
+         <li>
+             <span class="glow"></span>
+             <a data-ref="projectmanager">
+                 <i class="icon-tasks icon-2x"></i>
+                 <span>Projects</span>
+             </a>
+         </li>
     </ul>
 	<div class="xcelerate-title">
         <div class="first">powered by</div>

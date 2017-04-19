@@ -27,6 +27,25 @@ define(['config'], function (config) {
         return "https://deckerbullock-charting.crm.gabriels.net/" + id + "?IdAppUser=" + appuser + "&action=" + action;
         //return "http://localhost:8080/" + id + "?IdAppUser=" + appuser + "&action=" + action + "&env=dev";
     }
+    //---------------------------PROJECTS----------------------------------------------
+    api.getProjects = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/projects.aspx", "ViewAll", params, callback);
+    }
+    api.addProjectTask = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/projects.aspx", "AddProjectTask", params, callback);
+    }
+    api.getProjectStatus = function (formData, callback) {
+        //
+        return [{ Key: 1, Value: "In Progress" },
+            { Key: 2, Value: "In Progress" },
+            { Key: 3, Value: "In Progress" },
+            { Key: 4, Value: "In Progress" },
+            { Key: 5, Value: "In Progress" }];
+    }
+    //---------------------------END PROJECTS------------------------------------------
+    
     //---------------------------QUICKSEARCH-------------------------------------------
 
     api.getQuickSearchResults = function (formData, callback, spinnerTarget, spinnerEl) {

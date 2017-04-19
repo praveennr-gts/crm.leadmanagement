@@ -1,0 +1,53 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Data;
+using System.Web;
+
+namespace Gabriels.CRM.LeadManagement
+{
+
+    public class ProjectTask
+    {
+        #region Fields and Properties
+        public int IdTask { get; set; }
+        public int IdWebsite { get; set; }
+        public int IdParentTask { get; set; }
+        public string IdAgent { get; set; }
+        public string IdListing { get; set; }
+        public string Title { get; set; }
+        public string Description { get; set; }
+        public int Status { get; set; }
+        public string DateCreated { get; set; }
+        public string DateUpdated { get; set; }
+        public string CreatedBy { get; set; }
+        public string UpdatedBy { get; set; }
+        public string Assignee { get; set; }
+        public string DueDate { get; set; }
+        public bool IsAutoCreated { get; set; }
+        public int IdSubmission_Final { get; set; }
+        #endregion
+        #region Constructor
+        public ProjectTask(DataRow Record)
+        {
+            IdTask = (!Record.Table.Columns.Contains("IdTask") || Record["IdTask"] is DBNull) ? 0: Convert.ToInt32(Record["IdTask"]);
+            IdWebsite = (Record.Table.Columns.Contains("IdWebsite")) ? Convert.ToInt32(Record["IdWebsite"]) : 0;
+            IdParentTask = (!Record.Table.Columns.Contains("IdParentTask") || Record["IdParentTask"] is DBNull) ?  0 : Convert.ToInt32(Record["IdParentTask"]);
+            IdAgent = (Record.Table.Columns.Contains("IdAgent")) ? Convert.ToString(Record["IdAgent"]) : "";
+            IdListing = (Record.Table.Columns.Contains("IdListing")) ? Convert.ToString(Record["IdListing"]) : "";
+            Title = (Record.Table.Columns.Contains("Title")) ? Convert.ToString(Record["Title"]) : "";
+            Description = (Record.Table.Columns.Contains("Description")) ? Convert.ToString(Record["Description"]) : "";
+            Status = (Record.Table.Columns.Contains("Status")) ? Convert.ToInt32(Record["Status"]) : 0;
+            DateUpdated = (Record.Table.Columns.Contains("DateUpdated")) ? Convert.ToString(Record["DateUpdated"]) : "";
+            DateCreated = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToString(Record["DateCreated"]) : "";
+            CreatedBy = (Record.Table.Columns.Contains("CreatedBy")) ? Convert.ToString(Record["CreatedBy"]) : "";
+            UpdatedBy = (Record.Table.Columns.Contains("UpdatedBy")) ? Convert.ToString(Record["UpdatedBy"]) : "";
+            Assignee = (Record.Table.Columns.Contains("Assignee")) ? Convert.ToString(Record["Assignee"]) : "";
+            DueDate = (Record.Table.Columns.Contains("DueDate")) ? Convert.ToString(Record["DueDate"]) : "";
+            IdSubmission_Final = (!Record.Table.Columns.Contains("IdSubmission_Final") || Record["IdSubmission_Final"] is DBNull) ? 0 :  Convert.ToInt32(Record["IdSubmission_Final"]) ;
+            IsAutoCreated = (Record.Table.Columns.Contains("IsAutoCreated")) ? Convert.ToBoolean(Record["IsAutoCreated"]) : false;
+
+        }
+        #endregion
+    }
+}

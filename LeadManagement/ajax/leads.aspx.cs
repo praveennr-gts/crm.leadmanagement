@@ -50,7 +50,6 @@ namespace LeadManagement.Includes.ajax
                     }
                     
                 #endregion
-
                 #region ViewAll, ToCSV
                 case PageAction.LeadLookup:
                     {
@@ -110,8 +109,7 @@ namespace LeadManagement.Includes.ajax
                         break;
 
                     }
-                #endregion                
-                    
+                #endregion                                    
                 #region GetChildContacts
                 case PageAction.GetChildContacts:
                     {

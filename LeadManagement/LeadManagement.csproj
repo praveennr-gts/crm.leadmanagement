@@ -113,6 +113,7 @@
     <Content Include="ajax\notifications.aspx" />
     <Content Include="ajax\printorders.aspx" />
     <Content Include="ajax\processPayment.aspx" />
+    <Content Include="ajax\projects.aspx" />
     <Content Include="ajax\reports.aspx" />
     <Content Include="ajax\serviceproviders.aspx" />
     <Content Include="ajax\stats.aspx" />
@@ -703,6 +704,7 @@
     <Content Include="Includes\js\modals\listing-notes.js" />
     <Content Include="Includes\js\modals\listing-support.js" />
     <Content Include="Includes\js\modals\order-prints.js" />
+    <Content Include="Includes\js\modals\project-manager.js" />
     <Content Include="Includes\js\modals\serviceprovider-manager.js" />
     <Content Include="Includes\js\modals\showing-manager.js" />
     <Content Include="Includes\js\modals\drip-email-new.js" />
@@ -796,6 +798,8 @@
     <Content Include="Includes\js\views\chartmanagerview.js" />
     <Content Include="Includes\js\views\folderview.js" />
     <Content Include="Includes\js\views\mediamanagerview.js" />
+    <Content Include="Includes\js\views\projectdetailview.js" />
+    <Content Include="Includes\js\views\projectmanagerview.js" />
     <Content Include="Includes\js\views\rsvpdetailview.js" />
     <Content Include="Includes\js\views\rsvpmanagerview.js" />
     <Content Include="Includes\js\templates\000.js" />
@@ -1050,6 +1054,7 @@
     <Content Include="Includes\templates\modals\modal-edit-drip.txt" />
     <Content Include="Includes\templates\modals\modal-listing-support.txt" />
     <Content Include="Includes\templates\modals\modal-mpsemail.txt" />
+    <Content Include="Includes\templates\modals\modal-project.txt" />
     <Content Include="Includes\templates\modals\modal-property-domain.txt" />
     <Content Include="Includes\templates\modals\modal-propertywebsite-settings.txt" />
     <Content Include="Includes\templates\modals\modal-remove-tag.txt" />
@@ -1124,6 +1129,8 @@
     <Content Include="Includes\templates\pocketlistingdetail.txt" />
     <Content Include="Includes\templates\pocketlistingmanager.txt" />
     <Content Include="Includes\templates\printmanager.txt" />
+    <Content Include="Includes\templates\projectdetail.txt" />
+    <Content Include="Includes\templates\projectmanager.txt" />
     <Content Include="Includes\templates\quickmessages\000.txt" />
     <Content Include="Includes\templates\realplusleadmanager.txt" />
     <Content Include="Includes\templates\realplusleaddetail.txt" />
@@ -1405,6 +1412,10 @@
       <DependentUpon>processPayment.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="ajax\projects.aspx.cs">
+      <DependentUpon>projects.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
     <Compile Include="ajax\reports.aspx.cs">
       <DependentUpon>reports.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -1457,6 +1468,8 @@
     </Compile>
     <Compile Include="Billing\InternalClasses\BillingController.cs" />
     <Compile Include="InternalClasses\AEProject.cs" />
+    <Compile Include="InternalClasses\ProjectTask.cs" />
+    <Compile Include="InternalClasses\ProjectTaskController.cs" />
     <Compile Include="InternalClasses\SamlRequestHandler.cs" />
     <Compile Include="InternalClasses\TestimonialController.cs" />
     <Compile Include="Impersonate.aspx.cs">
